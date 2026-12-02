@@ -135,9 +135,15 @@ func (Driver) Login(adapter string) (agentdriver.Launch, bool) {
 	return agentdriver.Launch{Command: adapter, Args: []string{"--cli", "/login"}}, true
 }
 
-// SandboxEnv 关掉遥测、错误上报、自动更新这些用不着的联网。
+// SandboxEnv 关掉错误上报、自动更新和评分问卷。不能用 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC，
+// 也不能用 DISABLE_TELEMETRY / DO_NOT_TRACK：它们都会让 Claude Code 不拉功能开关，
+// 账号的模型就只剩没登录时那几个（Default、Opus、Fable、Sonnet、Haiku），旧模型都列不出来。
 func (Driver) SandboxEnv() map[string]string {
-	return map[string]string{"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
+	return map[string]string{
+		"DISABLE_ERROR_REPORTING":             "1",
+		"DISABLE_AUTOUPDATER":                 "1",
+		"CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
+	}
 }
 
 // projectDirMax Claude CLI 给项目目录名的长度上限：超过的截断后再接一段它自己算的散列。

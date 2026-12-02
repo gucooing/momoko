@@ -33,8 +33,9 @@ func (r *mcpRepo) ListMcpCredentials(ctx context.Context, userID string, perms [
 		}
 		s.Where(sql.Or(preds...))
 	})
-	return r.data.db.UserAPIKey.Query().
+	items, err := r.data.db.UserAPIKey.Query().
 		Where(userapikey.UserIDEQ(userID), granted).
 		Order(userapikey.ByCreateTime()).
 		All(ctx)
+	return openAPIKeys(items), err
 }

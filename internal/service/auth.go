@@ -45,6 +45,11 @@ func (s *AuthService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.Logi
 	if err := biz.CheckLoginLocked(attemptKey, cfg); err != nil {
 		return nil, err
 	}
+	// 按账号的锁定（不看 IP）：锁定期间只放行以前登录过的设备，在校验密码 / 验证码之前就拒绝。
+	accountKey := biz.LoginAccountKey(req)
+	if left, locked := biz.AccountLoginLocked(accountKey); locked && !s.uc.KnownLoginDevice(ctx, req) {
+		return nil, biz.ErrAccountLoginLocked(left)
+	}
 	switch req.Identity.(type) {
 	case *v1.LoginRequest_Username:
 		if !cfg.UsernameLoginEnabled {
@@ -61,6 +66,7 @@ func (s *AuthService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.Logi
 	}
 	if err != nil {
 		if biz.IsLoginCredentialError(err) {
+			biz.RecordAccountLoginFailure(accountKey, cfg)
 			if lockErr := biz.RecordLoginFailure(attemptKey, cfg); lockErr != nil {
 				return nil, lockErr
 			}
@@ -68,6 +74,7 @@ func (s *AuthService) Login(ctx context.Context, req *v1.LoginRequest) (*v1.Logi
 		return nil, err
 	}
 	biz.ClearLoginFailures(attemptKey)
+	biz.ClearAccountLoginFailures(accountKey)
 	if req.GetDeviceId() == "" {
 		return nil, biz.ErrNotDeviceID
 	}

@@ -1,5 +1,5 @@
 <!-- MCP 服务器的添加 / 编辑弹窗：名称、说明、传输方式（stdio：命令、参数、环境变量；HTTP：地址、请求头）、
-     新会话默认开启、测试连接。共享的（Agent 管理页里）多一项「共享给」。密钥只回脱敏后的后几位：已保存的值留空表示不修改。 -->
+     新会话默认开启。共享的（Agent 管理页里）多一项「共享给」。密钥只回脱敏后的后几位：已保存的值留空表示不修改。 -->
 <template>
   <AgDialog :model-value="modelValue" :title="form.id ? t('agent.mcp.editTitle') : t('agent.mcp.add')" @update:model-value="emit('update:modelValue', $event)">
     <div class="ag-mcp-cols ag-mcp-cols--name ag-grid-2">
@@ -110,14 +110,6 @@
       <AgSwitch v-model="form.defaultOn" :label="t('agent.mcp.defaultOn')" />
     </label>
 
-    <div class="ag-mcp-test">
-      <button type="button" class="ag-btn ag-btn--sm ag-btn--plain" :disabled="test.busy" @click="runTest">
-        <UIcon :name="test.busy ? 'i-lucide-loader-circle' : 'i-lucide-zap'" :class="{ 'ag-spin': test.busy }" />{{ t('agent.common.testConnection') }}
-      </button>
-      <span class="ag-pill" :class="testPill.cls">{{ testPill.text }}</span>
-      <span class="ag-mcp-test__note" :title="testNote">{{ testNote }}</span>
-    </div>
-
     <template #footer>
       <button type="button" class="ag-btn" @click="emit('update:modelValue', false)">{{ t('agent.common.cancel') }}</button>
       <button type="button" class="ag-btn ag-btn--p" :disabled="saving" @click="save">
@@ -129,7 +121,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { type AgentShare, createAgentMcpServer, testAgentMcpServer, updateAgentMcpServer } from '@/api/agent'
+import { type AgentShare, createAgentMcpServer, updateAgentMcpServer } from '@/api/agent'
 import type { AgentMcpServer, AgentSecretKV } from '@/types/v1/agent'
 import AgDialog from '@/views/agent/components/AgDialog.vue'
 import AgShareField from '@/views/agent/components/AgShareField.vue'
@@ -190,14 +182,6 @@ const saving = ref(false)
 // 共享范围，只有 shared 时用
 const share = ref<AgentShare>({ share: 'all', shareUserIds: [] })
 
-// —— 测试连接 ——
-const test = reactive({ status: '' as '' | 'ok' | 'fail', message: '', tools: [] as string[], busy: false })
-let testSeq = 0
-const resetTest = () => {
-  testSeq += 1
-  Object.assign(test, { status: '', message: '', tools: [], busy: false })
-}
-
 const draft = (): Partial<AgentMcpServer> => {
   const http = form.transport === 'http'
   return {
@@ -213,12 +197,6 @@ const draft = (): Partial<AgentMcpServer> => {
     ...(props.shared ? share.value : {}),
   }
 }
-
-// 换了传输方式，或者改了连接用到的任何一项，之前的测试结果就不算数了
-const connection = computed(() =>
-  JSON.stringify([form.transport, form.command, form.args, form.url, kvOut(form.env), kvOut(form.headers)]),
-)
-watch(connection, resetTest)
 
 watch(
   () => props.modelValue,
@@ -242,7 +220,6 @@ watch(
       shareUserIds: [...(s?.shareUserIds ?? [])],
     }
     saving.value = false
-    resetTest()
   },
 )
 
@@ -252,37 +229,6 @@ const checkTarget = (): boolean => {
   feedback.warning(t(http ? 'agent.mcp.toast.needUrl' : 'agent.mcp.toast.needCommand'))
   return false
 }
-
-const runTest = async () => {
-  if (test.busy || !checkTarget()) return
-  resetTest()
-  const seq = testSeq
-  test.busy = true
-  try {
-    const { data } = await testAgentMcpServer({ id: form.id || undefined, draft: draft() })
-    if (seq !== testSeq) return
-    Object.assign(test, { status: data.ok ? 'ok' : 'fail', message: data.message || '', tools: data.tools || [] })
-  } catch {
-    // 请求层已经提示过
-  } finally {
-    if (seq === testSeq) test.busy = false
-  }
-}
-
-const testPill = computed(() => {
-  if (test.status === 'ok') return { cls: 'ag-pill--ok', text: t('agent.mcp.status.ok') }
-  if (test.status === 'fail') return { cls: 'ag-pill--bad', text: t('agent.mcp.status.fail') }
-  return { cls: '', text: t('agent.common.notTested') }
-})
-const testNote = computed(() => {
-  if (test.busy) return t('agent.mcp.test.running')
-  if (test.status === 'fail') return test.message
-  if (test.status !== 'ok') return t('agent.mcp.test.idle')
-  const n = test.tools.length
-  if (!n) return t('agent.mcp.test.ok')
-  const names = test.tools.slice(0, 3).join(t('agent.mcp.test.sep'))
-  return t(n > 3 ? 'agent.mcp.test.okToolsMore' : 'agent.mcp.test.okTools', { n, names })
-})
 
 const save = async () => {
   if (saving.value) return
@@ -349,23 +295,6 @@ const save = async () => {
   font-size: 13px;
   font-weight: 600;
 }
-.ag-mcp-test {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: var(--m-s2);
-}
-.ag-mcp-test__note {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  color: var(--m-ink2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 @media (width < 992px) {
   // 两个选项的字比较长，手机上叠成两行
   .ag-seg.ag-mcp-seg {
@@ -379,13 +308,6 @@ const save = async () => {
   // 行尾的删除按钮在手机上是 40 宽
   .ag-kv.ag-mcp-kv {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 40px;
-  }
-  .ag-mcp-test {
-    flex-wrap: wrap;
-  }
-  .ag-mcp-test__note {
-    flex: 1 1 100%;
-    white-space: normal;
   }
 }
 </style>

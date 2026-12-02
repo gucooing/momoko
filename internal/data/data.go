@@ -101,6 +101,10 @@ func NewData(c *conf.Data) (*Data, func(), error) {
 	if err = backfillAPIKeyIDs(context.Background(), db); err != nil {
 		return nil, nil, err
 	}
+	// API Key 改为加密保存：把以前的明文加密（要在补齐 key_id 之后，补的时候要原文）
+	if err = encryptLegacyAPIKeys(context.Background(), db); err != nil {
+		return nil, nil, err
+	}
 	cleanup := func() {
 		db.Close()
 	}

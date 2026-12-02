@@ -14,6 +14,7 @@ import (
 	"momoko/pkg/selfupdate"
 	"momoko/pkg/servercore"
 	"momoko/pkg/sysservice"
+	"momoko/pkg/utils"
 	"momoko/pkg/version"
 
 	"github.com/go-kratos/kratos/v2"
@@ -140,6 +141,9 @@ func loadConfig() (*conf.Bootstrap, func()) {
 	var bc conf.Bootstrap
 	if err := c.Scan(&bc); err != nil {
 		panic(err)
+	}
+	if err := utils.SetTrustedProxies(bc.GetServer().GetHttp().GetTrustedProxies()); err != nil {
+		panic(fmt.Sprintf("server.http.trusted_proxies 配置有误: %v", err))
 	}
 	return &bc, func() { _ = c.Close() }
 }

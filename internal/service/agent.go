@@ -600,10 +600,6 @@ func (s *AgentService) SetAgentMcpDefault(ctx context.Context, req *v1.SetAgentM
 	return &v1.SetAgentMcpDefaultResponse{}, nil
 }
 
-func (s *AgentService) TestAgentMcpServer(ctx context.Context, req *v1.TestAgentMcpServerRequest) (*v1.TestAgentMcpServerResponse, error) {
-	return s.uc.TestMcpServer(ctx, req)
-}
-
 func (s *AgentService) ImportAgentMcpServers(ctx context.Context, req *v1.ImportAgentMcpServersRequest) (*v1.ImportAgentMcpServersResponse, error) {
 	servers, err := s.uc.ImportMcpServers(ctx, req)
 	if err != nil {

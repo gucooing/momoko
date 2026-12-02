@@ -77,7 +77,6 @@ import type {
   TestAgentProxyResponse,
   UpdateAgentSandboxResponse,
   SetAgentSessionOptionResponse,
-  TestAgentMcpServerResponse,
   TestAgentProviderResponse,
   UpdateAgentMcpServerResponse,
   UpdateAgentProviderResponse,
@@ -327,8 +326,6 @@ export const updateAgentMcpServer = (id: string, server: Partial<AgentMcpServer>
 export const deleteAgentMcpServer = (id: string) => request.delete(`/agent/mcp/${id}`)
 export const setAgentMcpDefault = (id: string, defaultOn: boolean) =>
   request.post(`/agent/mcp/${id}/default`, { defaultOn })
-export const testAgentMcpServer = (data: { id?: string; draft?: Partial<AgentMcpServer> }) =>
-  request.post<TestAgentMcpServerResponse>('/agent/mcp/test', data, SLOW)
 /** share：导入成共享的（Agent 管理页）；不给是导入成自己的 */
 export const importAgentMcpServers = (json: string, share?: AgentShare) =>
   request.post<ImportAgentMcpServersResponse>('/agent/mcp/import', { json, ...share })

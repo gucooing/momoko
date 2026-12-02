@@ -2,6 +2,7 @@ package biz
 
 import (
 	"context"
+	"crypto/subtle"
 	"fmt"
 	"momoko/internal/data/ent/gen/user"
 	"momoko/pkg/utils"
@@ -9,6 +10,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -34,6 +36,18 @@ const EmailCodeTTL = 5 * time.Minute
 
 // EmailCodeResendInterval 同一邮箱同一用途的验证码最短重发间隔。
 const EmailCodeResendInterval = 60 * time.Second
+
+// EmailCodeMaxAttempts 一个验证码最多能输错几次，错满就作废，要重新发。
+// 6 位数字只有一百万种，不限次数的话几十分钟就能穷举完。
+const EmailCodeMaxAttempts = 5
+
+// emailCode 发出去的一个验证码。到期时间在发出时定死：pkg/cache 每次读取都会续期，不能靠它判断过期，
+// 否则不停地猜就能让验证码一直有效。
+type emailCode struct {
+	code    string
+	expires time.Time
+	fails   int
+}
 
 // NonPersistentSessionTTL 登录时未勾选「保持登录」的会话有效期：超过该时长不活动即需重新登录。
 const NonPersistentSessionTTL = 24 * time.Hour
@@ -105,7 +119,9 @@ type AuthRepo interface {
 type AuthUsecase struct {
 	auth       AuthRepo
 	user       UserRepo
-	emailCodes *cache.Cache[string, string]
+	emailCodes *cache.Cache[string, *emailCode]
+	// emailCodeMu 串行化验证码的签发和校验（计错次数不能被并发请求绕过）。
+	emailCodeMu sync.Mutex
 	// emailCodeSent 验证码最近一次发送时间（重发节流）。
 	emailCodeSent *cache.Cache[string, time.Time]
 	// failNotified 登录失败提醒节流：同一用户 10 分钟内只发一条。
@@ -116,7 +132,7 @@ func NewAuthUsecase(auth AuthRepo, user UserRepo) *AuthUsecase {
 	return &AuthUsecase{
 		auth:          auth,
 		user:          user,
-		emailCodes:    cache.New[string, string](EmailCodeTTL),
+		emailCodes:    cache.New[string, *emailCode](EmailCodeTTL),
 		emailCodeSent: cache.New[string, time.Time](EmailCodeResendInterval),
 		failNotified:  cache.New[string, time.Time](loginFailNotifyInterval),
 	}
@@ -144,6 +160,35 @@ func (a *AuthUsecase) LoginByUsername(ctx context.Context, username, password st
 		return nil, ErrUserInactive
 	}
 	return userInfo, nil
+}
+
+// KnownLoginDevice 这次登录用的设备以前有没有在这个账号上成功登录过。账号被按账号锁定时只放行这样的设备。
+func (a *AuthUsecase) KnownLoginDevice(ctx context.Context, req *v1.LoginRequest) bool {
+	deviceID := strings.TrimSpace(req.GetDeviceId())
+	if deviceID == "" {
+		return false
+	}
+	var (
+		userInfo *gen.User
+		err      error
+	)
+	switch id := req.Identity.(type) {
+	case *v1.LoginRequest_Username:
+		name := strings.TrimSpace(id.Username)
+		userInfo, err = a.user.FindByName(ctx, name)
+		if gen.IsNotFound(err) && strings.Contains(name, "@") {
+			userInfo, err = a.user.FindByEmail(ctx, name)
+		}
+	case *v1.LoginRequest_Email:
+		userInfo, err = a.user.FindByEmail(ctx, strings.TrimSpace(id.Email))
+	default:
+		return false
+	}
+	if err != nil || userInfo == nil {
+		return false
+	}
+	_, sameDevice, err := a.auth.LoginHistory(ctx, userInfo.ID, deviceID)
+	return err == nil && sameDevice
 }
 
 func (a *AuthUsecase) LoginByEmail(ctx context.Context, email, code string) (*gen.User, error) {
@@ -234,7 +279,9 @@ func (a *AuthUsecase) IssueEmailCode(email string, codeType EmailCodeType, send 
 	if err != nil {
 		return ErrSystem(err)
 	}
-	a.emailCodes.Set(key, code)
+	a.emailCodeMu.Lock()
+	a.emailCodes.Set(key, &emailCode{code: code, expires: time.Now().Add(EmailCodeTTL)})
+	a.emailCodeMu.Unlock()
 	a.emailCodeSent.Set(key, time.Now())
 	if err := send(code); err != nil {
 		a.emailCodes.Del(key)
@@ -244,10 +291,24 @@ func (a *AuthUsecase) IssueEmailCode(email string, codeType EmailCodeType, send 
 	return nil
 }
 
+// VerifyEmailCode 校验并消费验证码：过期、或者输错满 EmailCodeMaxAttempts 次都作废。
 func (a *AuthUsecase) VerifyEmailCode(email string, code string, codeType EmailCodeType) error {
 	key := emailCodeCacheKey(codeType, email)
-	cachedCode, ok := a.emailCodes.Get(key)
-	if !ok || cachedCode != strings.TrimSpace(code) {
+	a.emailCodeMu.Lock()
+	defer a.emailCodeMu.Unlock()
+	entry, ok := a.emailCodes.Get(key)
+	if !ok || entry == nil {
+		return ErrEmailCodeInvalid
+	}
+	if !time.Now().Before(entry.expires) {
+		a.emailCodes.Del(key)
+		return ErrEmailCodeInvalid
+	}
+	if subtle.ConstantTimeCompare([]byte(entry.code), []byte(strings.TrimSpace(code))) != 1 {
+		entry.fails++
+		if entry.fails >= EmailCodeMaxAttempts {
+			a.emailCodes.Del(key)
+		}
 		return ErrEmailCodeInvalid
 	}
 	a.emailCodes.Del(key)

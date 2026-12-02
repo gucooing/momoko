@@ -4,7 +4,6 @@ export default {
     agent: {
       mcp: {
         count: '共 {n} 个 MCP 服务器',
-        okCount: '{n} 个连接正常',
         pasteImport: '粘贴 JSON 导入',
         add: '添加 MCP 服务器',
         editTitle: '编辑 MCP 服务器',
@@ -13,21 +12,9 @@ export default {
         defaultOn: '新会话默认开启',
         defaultOnOf: '新会话默认开启 {name}',
         defaultOnHint: '关闭后仍然可以在新会话里手动打开',
-        testOf: '测试连接 {name}',
         editOf: '编辑 {name}',
         deleteOf: '删除 {name}',
-        status: {
-          ok: '已连接',
-          fail: '连接失败',
-        },
-        note: {
-          ok: '{n} 个工具 · {time}',
-          okNoTime: '{n} 个工具',
-          untested: '保存后还没连过',
-        },
         toast: {
-          testOk: '{name}：连接正常，{n} 个工具',
-          testFail: '{name}：{message}',
           added: '已添加 {name}',
           saved: '已保存 {name}',
           deleted: '已删除 {name}',
@@ -63,14 +50,6 @@ export default {
           headersHint: '请求头的值加密保存。HTTP 类型需要 Agent 支持，不支持的 Agent 会在新会话里把它标成不可用。',
           savedSecret: '已保存 {masked}，留空表示不修改',
         },
-        test: {
-          idle: '保存前可以先测一下能不能连上。',
-          running: '正在连接…',
-          ok: '连接成功，读到了它提供的工具列表。',
-          okTools: '连接成功，读到了 {n} 个工具：{names}',
-          okToolsMore: '连接成功，读到了 {n} 个工具：{names} 等',
-          sep: '、',
-        },
         paste: {
           label: 'MCP 配置 JSON',
           phName: '名称',
@@ -84,7 +63,6 @@ export default {
     agent: {
       mcp: {
         count: '共 {n} 個 MCP 伺服器',
-        okCount: '{n} 個連線正常',
         pasteImport: '貼上 JSON 匯入',
         add: '新增 MCP 伺服器',
         editTitle: '編輯 MCP 伺服器',
@@ -93,21 +71,9 @@ export default {
         defaultOn: '新會話預設開啟',
         defaultOnOf: '新會話預設開啟 {name}',
         defaultOnHint: '關閉後仍然可以在新會話裡手動開啟',
-        testOf: '測試連線 {name}',
         editOf: '編輯 {name}',
         deleteOf: '刪除 {name}',
-        status: {
-          ok: '已連線',
-          fail: '連線失敗',
-        },
-        note: {
-          ok: '{n} 個工具 · {time}',
-          okNoTime: '{n} 個工具',
-          untested: '儲存後還未連線過',
-        },
         toast: {
-          testOk: '{name}：連線正常，{n} 個工具',
-          testFail: '{name}：{message}',
           added: '已新增 {name}',
           saved: '已儲存 {name}',
           deleted: '已刪除 {name}',
@@ -143,14 +109,6 @@ export default {
           headersHint: '請求標頭的值加密儲存。HTTP 類型需要 Agent 支援，不支援的 Agent 會在新會話裡把它標示為不可用。',
           savedSecret: '已儲存 {masked}，留空表示不修改',
         },
-        test: {
-          idle: '儲存前可以先測試一下能否連上。',
-          running: '正在連線…',
-          ok: '連線成功，讀到了它提供的工具列表。',
-          okTools: '連線成功，讀到了 {n} 個工具：{names}',
-          okToolsMore: '連線成功，讀到了 {n} 個工具：{names} 等',
-          sep: '、',
-        },
         paste: {
           label: 'MCP 設定 JSON',
           phName: '名稱',
@@ -164,7 +122,6 @@ export default {
     agent: {
       mcp: {
         count: '{n} MCP servers',
-        okCount: '{n} connected',
         pasteImport: 'Import from JSON',
         add: 'Add MCP server',
         editTitle: 'Edit MCP server',
@@ -173,21 +130,9 @@ export default {
         defaultOn: 'On by default in new sessions',
         defaultOnOf: 'On by default in new sessions: {name}',
         defaultOnHint: 'When off, it can still be turned on manually in a new session',
-        testOf: 'Test connection: {name}',
         editOf: 'Edit {name}',
         deleteOf: 'Delete {name}',
-        status: {
-          ok: 'Connected',
-          fail: 'Connection failed',
-        },
-        note: {
-          ok: '{n} tools · {time}',
-          okNoTime: '{n} tools',
-          untested: 'Not connected since it was saved',
-        },
         toast: {
-          testOk: '{name}: connected, {n} tools',
-          testFail: '{name}: {message}',
           added: 'Added {name}',
           saved: 'Saved {name}',
           deleted: 'Deleted {name}',
@@ -222,14 +167,6 @@ export default {
           headerValue: 'Header value',
           headersHint: 'Header values are stored encrypted. HTTP servers need agent support; agents without it mark the server as unavailable in new sessions.',
           savedSecret: 'Saved {masked}; leave empty to keep it',
-        },
-        test: {
-          idle: 'You can test the connection before saving.',
-          running: 'Connecting…',
-          ok: 'Connected and read the list of tools it provides.',
-          okTools: 'Connected, {n} tools: {names}',
-          okToolsMore: 'Connected, {n} tools: {names} and more',
-          sep: ', ',
         },
         paste: {
           label: 'MCP configuration JSON',

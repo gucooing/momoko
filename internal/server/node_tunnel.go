@@ -12,6 +12,7 @@ import (
 	"momoko/internal/service"
 	"momoko/pkg/nodetunnel"
 	"momoko/pkg/response"
+	"momoko/pkg/utils"
 )
 
 // startNodeTunnelServer 在节点上启动进程内 HTTP 服务，承接经 NodeAgent.Tunnel 进入的连接，
@@ -22,7 +23,8 @@ func startNodeTunnelServer(hs *khttp.Server, agentApi *service.NodeAgentService,
 		ConnContext: func(ctx context.Context, c net.Conn) context.Context {
 			if conn, ok := c.(*nodetunnel.ServerConn); ok {
 				if principal, ok := conn.Principal().(*biz.NodePrincipal); ok {
-					return biz.NewNodePrincipalContext(ctx, principal)
+					// 主控验过签名，它写的 X-Forwarded-For（浏览器的真实地址）可信
+					return biz.NewNodePrincipalContext(utils.WithTrustedForwarder(ctx), principal)
 				}
 			}
 			return ctx

@@ -282,10 +282,6 @@ service AgentService {
   rpc SetAgentMcpDefault(SetAgentMcpDefaultRequest) returns (SetAgentMcpDefaultResponse) {
     option (google.api.http) = { post: "/api/v1/agent/mcp/{id}/default" body: "*" };
   }
-  // 测试连接：由 Momoko 自己连一次，读它的工具列表
-  rpc TestAgentMcpServer(TestAgentMcpServerRequest) returns (TestAgentMcpServerResponse) {
-    option (google.api.http) = { post: "/api/v1/agent/mcp/test" body: "*" };
-  }
   // 粘贴 mcpServers JSON 导入
   rpc ImportAgentMcpServers(ImportAgentMcpServersRequest) returns (ImportAgentMcpServersResponse) {
     option (google.api.http) = { post: "/api/v1/agent/mcp/import" body: "*" };
@@ -1637,16 +1633,6 @@ message SetAgentMcpDefaultRequest {
   bool default_on = 2;
 }
 message SetAgentMcpDefaultResponse {}
-
-message TestAgentMcpServerRequest {
-  string id = 1;
-  AgentMcpServer draft = 2;
-}
-message TestAgentMcpServerResponse {
-  bool ok = 1;
-  string message = 2;
-  repeated string tools = 3;
-}
 
 message ImportAgentMcpServersRequest {
   string json = 1;

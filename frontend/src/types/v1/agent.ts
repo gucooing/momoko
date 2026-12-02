@@ -1363,17 +1363,6 @@ export interface SetAgentMcpDefaultRequest {
 export interface SetAgentMcpDefaultResponse {
 }
 
-export interface TestAgentMcpServerRequest {
-  id: string;
-  draft: AgentMcpServer | undefined;
-}
-
-export interface TestAgentMcpServerResponse {
-  ok: boolean;
-  message: string;
-  tools: string[];
-}
-
 export interface ImportAgentMcpServersRequest {
   json: string;
   /** 导入成共享的（Agent 管理页，要有 agent:admin）：all | users；空是导入成自己的 */

@@ -261,25 +261,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.ImportAgentMcpServersResponse'
-    /api/v1/agent/mcp/test:
-        post:
-            tags:
-                - AgentService
-            description: 测试连接：由 Momoko 自己连一次，读它的工具列表
-            operationId: AgentService_TestAgentMcpServer
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/v1.TestAgentMcpServerRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.TestAgentMcpServerResponse'
     /api/v1/agent/mcp/{id}:
         put:
             tags:
@@ -28135,24 +28116,6 @@ components:
                     type: string
                     description: 数量
             description: 任务类型及其数量
-        v1.TestAgentMcpServerRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                draft:
-                    $ref: '#/components/schemas/v1.AgentMcpServer'
-        v1.TestAgentMcpServerResponse:
-            type: object
-            properties:
-                ok:
-                    type: boolean
-                message:
-                    type: string
-                tools:
-                    type: array
-                    items:
-                        type: string
         v1.TestAgentNotifyChannelRequest:
             type: object
             properties:

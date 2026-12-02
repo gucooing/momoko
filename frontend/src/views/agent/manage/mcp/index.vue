@@ -1,5 +1,6 @@
-<!-- Agent 设置 · MCP：一行一个服务器（名称、传输方式、连接状态、说明和命令 / 地址），
-     行尾是「新会话默认开启」、测试连接、编辑、删除；右上可以粘贴 mcpServers JSON 导入。
+<!-- Agent 设置 · MCP：一行一个服务器（名称、传输方式、说明和命令 / 地址），
+     行尾是「新会话默认开启」、编辑、删除；右上可以粘贴 mcpServers JSON 导入。
+     没有「测试连接」：那要由面板自己去跑配置里的命令，等于让能用 Agent 的人在服务器上执行任意命令。
      哪些工作区能用、某个会话里连没连上都不在这里显示。
      自己的服务器，后面是管理员共享给自己的（只能用，没有操作按钮）。
      在 Agent 管理页里（useAgentAll）分两组：共享的（管理员在这里加、改、删，选共享给所有人还是指定的人），
@@ -8,10 +9,7 @@
   <div class="ag ag-page">
     <AgManageHeader>
       <template #default>
-        <template v-if="loaded">
-          {{ t('agent.mcp.count', { n: servers.length }) }} ·
-          <span class="ag-mcp-okn">{{ t('agent.mcp.okCount', { n: okCount }) }}</span>
-        </template>
+        <template v-if="loaded">{{ t('agent.mcp.count', { n: servers.length }) }}</template>
         <template v-else>{{ t('agent.common.loading') }}</template>
       </template>
       <template #actions>
@@ -34,8 +32,6 @@
               <span class="ag-mono">{{ r.s.name }}</span>
               <span class="ag-tag">{{ r.tag }}</span>
               <span v-if="r.shareTag" class="ag-tag ag-tag--p" :title="r.scope">{{ r.shareTag }}</span>
-              <span class="ag-pill" :class="r.pill.cls">{{ r.pill.text }}</span>
-              <span v-if="r.note" class="ag-mcp-note" :title="r.note">{{ r.note }}</span>
             </div>
             <div class="ag-rs">
               <template v-if="all && !r.shared">{{ r.owner }} · </template>
@@ -68,17 +64,6 @@
                 @update:model-value="setDefault(r.s, $event)"
               />
             </label>
-            <button
-              type="button"
-              class="ag-ib ag-ib--sm"
-              :aria-label="t('agent.mcp.testOf', { name: r.s.name })"
-              :title="t('agent.common.testConnection')"
-              :disabled="testing.has(r.s.id)"
-              @click="testRow(r.s)"
-            >
-              <UIcon v-if="testing.has(r.s.id)" name="i-lucide-loader-circle" class="ag-spin" />
-              <UIcon v-else name="i-lucide-zap" />
-            </button>
             <button
               type="button"
               class="ag-ib ag-ib--sm"
@@ -145,7 +130,6 @@ import {
   importAgentMcpServers,
   listAgentMcpServers,
   setAgentMcpDefault,
-  testAgentMcpServer,
 } from '@/api/agent'
 import type { AgentMcpServer, AgentUser } from '@/types/v1/agent'
 import AgConfirm from '@/views/agent/components/AgConfirm.vue'
@@ -155,7 +139,6 @@ import AgShareField from '@/views/agent/components/AgShareField.vue'
 import AgSwitch from '@/views/agent/components/AgSwitch.vue'
 import { useAgentAll } from '@/views/agent/composables/useAgentAll'
 import { useAgentOverview } from '@/views/agent/composables/useAgentOverview'
-import { relTime } from '@/views/agent/utils/format'
 import McpFormDialog from './McpFormDialog.vue'
 
 defineOptions({ name: 'AgentManageMcpView' })
@@ -163,7 +146,7 @@ defineOptions({ name: 'AgentManageMcpView' })
 const { t } = useI18n()
 /** 在 Agent 管理页里：所有人的服务器 */
 const all = useAgentAll()
-const { overview, refresh } = useAgentOverview()
+const { refresh } = useAgentOverview()
 
 // —— 列表 ——
 const servers = ref<AgentMcpServer[]>([])
@@ -188,30 +171,14 @@ onActivated(() => {
   if (loaded.value) void load()
 })
 
-const okCount = computed(() => Number(overview.value?.mcpOk ?? 0))
-
-// 失败原因短的直接写在状态里，长的状态写「连接失败」、原因放在后面
-const FAIL_PILL_MAX = 14
 const rows = computed(() =>
   servers.value.map((s) => {
     const http = s.transport === 'http'
     const cmd = http ? s.url : [s.command, ...(s.args || [])].join(' ').trim()
-    let pill = { cls: '', text: t('agent.common.notTested') }
-    let note = t('agent.mcp.note.untested')
-    if (s.status === 'ok') {
-      const time = relTime(s.testedAt)
-      pill = { cls: 'ag-pill--ok', text: t('agent.mcp.status.ok') }
-      note = time ? t('agent.mcp.note.ok', { n: s.toolCount, time }) : t('agent.mcp.note.okNoTime', { n: s.toolCount })
-    } else if (s.status === 'fail') {
-      const reason = (s.statusText || '').trim()
-      const inPill = !!reason && reason.length <= FAIL_PILL_MAX
-      pill = { cls: 'ag-pill--bad', text: inPill ? reason : t('agent.mcp.status.fail') }
-      note = inPill ? '' : reason
-    }
     const u = all ? users.value.find((x) => x.id === s.userId) : undefined
     const owner = u ? u.name || u.username : t('agent.admin.goneUser')
     const shared = s.userId === AGENT_SHARED_OWNER
-    return { s, tag: http ? 'HTTP' : 'stdio', pill, note, cmd, owner, shared, ...shareLabels(s, shared) }
+    return { s, tag: http ? 'HTTP' : 'stdio', cmd, owner, shared, ...shareLabels(s, shared) }
   }),
 )
 
@@ -244,23 +211,6 @@ const setDefault = async (s: AgentMcpServer, on: boolean) => {
     await setAgentMcpDefault(s.id, on)
   } catch {
     s.defaultOn = !on
-  }
-}
-
-// —— 测试连接 ——
-const testing = ref(new Set<string>())
-const testRow = async (s: Pick<AgentMcpServer, 'id' | 'name'>) => {
-  if (testing.value.has(s.id)) return
-  testing.value.add(s.id)
-  try {
-    const { data } = await testAgentMcpServer({ id: s.id })
-    if (data.ok) feedback.success(t('agent.mcp.toast.testOk', { name: s.name, n: (data.tools || []).length }))
-    else feedback.error(t('agent.mcp.toast.testFail', { name: s.name, message: data.message || t('agent.mcp.status.fail') }))
-    await reloadAll()
-  } catch {
-    // 请求层已经提示过
-  } finally {
-    testing.value.delete(s.id)
   }
 }
 
@@ -331,19 +281,6 @@ const doDelete = async () => {
 </script>
 
 <style lang="scss">
-.ag-mcp-okn {
-  color: var(--m-ok);
-  font-weight: 600;
-}
-.ag-mcp-note {
-  min-width: 0;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--m-ink2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .ag-mcp-def {
   display: flex;
   align-items: center;
@@ -369,14 +306,11 @@ const doDelete = async () => {
   white-space: nowrap;
 }
 @media (width < 992px) {
-  .ag-mcp-note {
-    white-space: normal;
-  }
   // 很长的地址或命令在卡片里折行，不撑出屏幕
   .ag-mcp-cmd {
     overflow-wrap: anywhere;
   }
-  // 卡片里：开关靠左，三个图标按钮靠右
+  // 卡片里：开关靠左，图标按钮靠右
   .ag-mcp-def {
     margin-right: auto;
   }

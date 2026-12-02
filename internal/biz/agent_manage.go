@@ -1844,67 +1844,6 @@ func (uc *AgentUsecase) SetMcpDefault(ctx context.Context, id string, on bool) e
 	return nil
 }
 
-// TestMcpServer 测试连接。只给 id 时测已保存的并把结果记下来；带草稿时测草稿，草稿里留空的密钥用已保存的同名值。
-func (uc *AgentUsecase) TestMcpServer(ctx context.Context, req *v1.TestAgentMcpServerRequest) (*v1.TestAgentMcpServerResponse, error) {
-	var stored *gen.AgentMcpServer
-	if req.GetId() != "" {
-		m, err := uc.editableMcp(ctx, req.GetId())
-		if err != nil {
-			return nil, err
-		}
-		stored = m
-	}
-	target := stored
-	if draft := req.GetDraft(); draft != nil {
-		target = &gen.AgentMcpServer{}
-		if stored != nil {
-			copied := *stored
-			target = &copied
-		}
-		if draft.Transport == "http" {
-			target.Transport, target.URL = agentmcpserver.TransportHTTP, strings.TrimSpace(draft.Url)
-			target.Headers = uc.mergeSecrets(target.Headers, draft.Headers)
-		} else {
-			target.Transport, target.Command, target.Args = agentmcpserver.TransportStdio, strings.TrimSpace(draft.Command), draft.Args
-			target.Env = uc.mergeSecrets(target.Env, draft.Env)
-		}
-	}
-	if target == nil {
-		return nil, response.BadRequest("缺少 MCP 服务器配置")
-	}
-	server := mcpprobe.Server{Transport: string(target.Transport)}
-	if target.Transport == agentmcpserver.TransportHTTP {
-		if target.URL == "" {
-			return nil, response.BadRequest("先填地址")
-		}
-		server.URL, server.Headers = target.URL, uc.secrets(target.Headers)
-	} else {
-		if target.Command == "" {
-			return nil, response.BadRequest("先填命令")
-		}
-		server.Command, server.Args, server.Env, server.Dir = target.Command, target.Args, uc.secrets(target.Env), uc.dir("tmp")
-	}
-	probeCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
-	defer cancel()
-	result, probeErr := mcpprobe.Probe(probeCtx, server)
-	resp := &v1.TestAgentMcpServerResponse{Ok: probeErr == nil}
-	if probeErr != nil {
-		resp.Message = probeErr.Error()
-	} else {
-		resp.Tools = result.Tools
-	}
-	if stored != nil && req.GetDraft() == nil {
-		now := time.Now()
-		stored.TestedAt = &now
-		stored.Status, stored.StatusText, stored.ToolCount = "ok", "", len(resp.Tools)
-		if !resp.Ok {
-			stored.Status, stored.StatusText, stored.ToolCount = "fail", resp.Message, 0
-		}
-		_ = uc.repo.SaveAgentMcpServer(context.WithoutCancel(ctx), stored)
-	}
-	return resp, nil
-}
-
 // ImportMcpServers 粘贴 {"mcpServers": {...}} 导入。重名的自动加序号。带共享范围时（Agent 管理页，要管理员）导入成共享的。
 func (uc *AgentUsecase) ImportMcpServers(ctx context.Context, req *v1.ImportAgentMcpServersRequest) ([]*v1.AgentMcpServer, error) {
 	owner, err := agentUserID(ctx)

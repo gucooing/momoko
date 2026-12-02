@@ -17,6 +17,10 @@ message Server {
     string network = 1;
     string addr = 2;
     google.protobuf.Duration timeout = 3;
+    // 可信反向代理（IP 或 CIDR）：只有直接连进来的地址在这里面时，才采信它带的 X-Forwarded-For / X-Real-IP。
+    // 不写时默认信任本机和内网地址（127.0.0.0/8、10.0.0.0/8、172.16.0.0/12、192.168.0.0/16、::1、fc00::/7）。
+    // 前面还有 CDN 时把 CDN 的地址段也加进来；不经代理直接对外时可以填 ["none"]，一律只认连接地址。
+    repeated string trusted_proxies = 4;
   }
   message GRPC {
     string network = 1;

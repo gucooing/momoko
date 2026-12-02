@@ -74,7 +74,7 @@ type Driver interface {
 	// Login 在终端里登录服务器上的账号用的命令：adapter 是这一系 ACP 适配器的可执行文件。
 	// 这一系登录不了（或者服务器上没有登录要用的命令）时 ok 为 false。
 	Login(adapter string) (launch Launch, ok bool)
-	// SandboxEnv 在沙箱里起时另外带上的环境：关掉用不着的联网（遥测、错误上报、自动更新）。
+	// SandboxEnv 在沙箱里起时另外带上的环境：关掉用不着的联网（错误上报、自动更新这些）。
 	SandboxEnv() map[string]string
 
 	// Command 从工具调用的原始输入里取要执行的命令；不是命令类工具为空。
