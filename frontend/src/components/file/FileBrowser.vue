@@ -27,6 +27,9 @@
             <UButton color="neutral" variant="outline" icon="i-lucide-folder-plus" @click="openCreateFolder">
               {{ t('fileManager.createFolder') }}
             </UButton>
+            <UButton color="neutral" variant="outline" icon="i-lucide-folder-up" @click="pickFolderUpload">
+              {{ t('fileManager.uploadFolder') }}
+            </UButton>
             <UButton color="primary" icon="i-lucide-upload" @click="pickUpload">
               {{ t('fileManager.upload') }}
             </UButton>
@@ -44,6 +47,9 @@
                 </button>
                 <button type="button" class="fb-menu__item" @click="() => { openCreateFile(); close() }">
                   <UIcon name="i-lucide-file-plus" class="fb-menu__ico" />{{ t('fileManager.createFile') }}
+                </button>
+                <button type="button" class="fb-menu__item" @click="() => { pickFolderUpload(); close() }">
+                  <UIcon name="i-lucide-folder-up" class="fb-menu__ico" />{{ t('fileManager.uploadFolder') }}
                 </button>
               </div>
             </template>
@@ -529,6 +535,8 @@
 
     <!-- 上传选择器（上传按钮 / 悬浮按钮共用；选好即加入队列开始上传） -->
     <input ref="uploadInputRef" type="file" multiple class="fb-upload-input" @change="onUploadPick" />
+    <!-- 选择整个文件夹（含子目录），按相对路径传到当前目录下 -->
+    <input ref="folderInputRef" type="file" webkitdirectory multiple class="fb-upload-input" @change="onUploadPick" />
 
     <!-- 手机：悬浮上传 -->
     <button v-if="isMobile && !hasSelection" type="button" class="fb-fab" @click="pickUpload">
@@ -640,7 +648,7 @@ import FileUploadQueue from './FileUploadQueue.vue'
 import FilePreviewPanel from './FilePreviewPanel.vue'
 import FileMoveDialog from './FileMoveDialog.vue'
 import FileEditor from './FileEditor.vue'
-import { useFileUpload } from './useFileUpload'
+import { useFileUpload, type UploadEntry } from './useFileUpload'
 import ShareFormDialog from '@/components/share/ShareFormDialog.vue'
 
 const props = defineProps<{
@@ -1588,19 +1596,31 @@ const onSheetSelect = (key: string) => {
   else onRowAction(key, row)
 }
 
-// ---- 上传：选择 / 拖放即加入队列开始上传（目标目录与来源在加入时冻结）；当前目录有文件传完即刷新列表 ----
+// ---- 上传：选择 / 拖放即加入队列开始上传（目标目录与来源在加入时冻结）；可以选择或拖入整个文件夹 ----
+// 当前目录（或它下面的子目录）有文件传完时，等整个队列传完再刷新一次列表：
+// 对象存储列目录也按请求次数计费，上传整个文件夹时不能每传完一个文件就刷新。
+let refreshAfterUpload = false
 const upload = useFileUpload(
   () => client,
   () => currentPath.value,
   {
     getSourceId: () => currentSourceId.value,
     onUploaded: (item) => {
-      if (item.targetPath === currentPath.value && item.sourceId === currentSourceId.value) loadList()
+      if (item.sourceId !== currentSourceId.value) return
+      const base = currentPath.value.replace(/[\\/]+$/, '')
+      if (item.targetPath === currentPath.value || item.targetPath.startsWith(`${base}/`)) refreshAfterUpload = true
     },
   },
 )
+watch(upload.uploading, (busy) => {
+  if (busy || !refreshAfterUpload) return
+  refreshAfterUpload = false
+  loadList()
+})
 const uploadInputRef = ref<HTMLInputElement | null>(null)
+const folderInputRef = ref<HTMLInputElement | null>(null)
 const pickUpload = () => uploadInputRef.value?.click()
+const pickFolderUpload = () => folderInputRef.value?.click()
 const onUploadPick = (event: Event) => {
   const input = event.target as HTMLInputElement
   if (input.files?.length) {
@@ -1623,13 +1643,49 @@ const onDragLeave = () => {
   dragDepth = Math.max(0, dragDepth - 1)
   if (!dragDepth) dropActive.value = false
 }
-const onDrop = (event: DragEvent) => {
+// 拖入的文件和文件夹：文件夹递归展开，记下每个文件相对拖入位置的子目录。
+// webkitGetAsEntry 只能在 drop 事件里同步调用，所以先取出全部 entry 再异步读。
+const readDropped = async (entries: FileSystemEntry[]): Promise<UploadEntry[]> => {
+  const out: UploadEntry[] = []
+  const walk = async (entry: FileSystemEntry, dir: string): Promise<void> => {
+    if (entry.isFile) {
+      const file = await new Promise<File>((resolve, reject) => (entry as FileSystemFileEntry).file(resolve, reject))
+      out.push({ file, dir })
+      return
+    }
+    if (!entry.isDirectory) return
+    const sub = dir ? `${dir}/${entry.name}` : entry.name
+    const reader = (entry as FileSystemDirectoryEntry).createReader()
+    // readEntries 每次最多返回一批（Chrome 100 个），读到空为止
+    for (;;) {
+      const batch = await new Promise<FileSystemEntry[]>((resolve, reject) => reader.readEntries(resolve, reject))
+      if (!batch.length) break
+      for (const child of batch) await walk(child, sub)
+    }
+  }
+  for (const entry of entries) await walk(entry, '')
+  return out
+}
+const onDrop = async (event: DragEvent) => {
   dragDepth = 0
   dropActive.value = false
-  const files = event.dataTransfer?.files
-  if (!files?.length) return
-  upload.addFiles(Array.from(files))
+  const dt = event.dataTransfer
+  if (!dt) return
+  const entries = Array.from(dt.items ?? [])
+    .map((it) => (it.kind === 'file' ? it.webkitGetAsEntry?.() : null))
+    .filter((e): e is FileSystemEntry => !!e)
+  const plain = Array.from(dt.files ?? [])
+  if (!entries.length && !plain.length) return
   if (!isMobile.value) treeOpen.value = true
+  if (!entries.some((e) => e.isDirectory)) {
+    upload.addFiles(plain)
+    return
+  }
+  try {
+    upload.addFiles(await readDropped(entries))
+  } catch (error) {
+    fb.error(t('fileManager.readFolderFailed', { error: (error as Error).message }))
+  }
 }
 
 onMounted(() => {

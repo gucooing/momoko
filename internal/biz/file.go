@@ -629,13 +629,18 @@ func (f *FileUsecase) FileSystemPreSignUpload(ctx context.Context, userID string
 	targetPath := req.Path
 	bufferLocal := false
 	if ls, ok := store.(*file.LocalStore); ok {
-		if targetPath, err = ls.RealPath(req.Path); err != nil {
+		// 上传文件夹时目标子目录可能还不存在：在来源范围内先建好
+		if targetPath, err = ls.EnsureRealPath(req.Path); err != nil {
 			return nil, ErrSystem(err)
 		}
 		bufferLocal = true
 	}
 	seed := file.NewChunkedUpload(req.Hash, targetPath, req.FileName, req.FileSize, bufferLocal)
 	seed.SourceID = req.SourceId
+	// 按次计费的对象存储：小文件一次 PUT、大文件大分片，减少请求次数
+	if ps, ok := store.(file.PartSizer); ok {
+		seed.SetPartSize(ps.UploadPartSize(req.FileSize))
+	}
 	row, err := f.repo.GetOrCreate(ctx, userID, seed)
 	if err != nil {
 		return nil, ErrSystem(err)
@@ -1436,6 +1441,7 @@ func toUploadInfo(row *gen.FileUpload, u *file.Upload) *v1.UploadInfo {
 		Cancel:        row.Cancel,
 		ExpiredAt:     timestamppb.New(row.CreateTime.Add(UploadPeriod)),
 		PartUrls:      u.PartURLs,
+		SkipVerify:    u.SkipVerify,
 	}
 	if info.UploadedParts == nil {
 		info.UploadedParts = make(map[uint64]string)

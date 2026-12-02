@@ -3,6 +3,7 @@ export default {
   'zh-CN': {
     errors: {
       UNKNOWN: '出了点问题，请稍后再试',
+      PASSPORT_SYSTEM_ERROR: '系统出错了，请稍后再试',
       NETWORK_ERROR: '连不上通行证服务，请检查网络',
       HTTP: '请求失败（{status}）',
       PASSPORT_UNAUTHORIZED: '登录已失效，请重新登录',
@@ -57,6 +58,7 @@ export default {
   'zh-HK': {
     errors: {
       UNKNOWN: '出現問題，請稍後再試',
+      PASSPORT_SYSTEM_ERROR: '系統出錯了，請稍後再試',
       NETWORK_ERROR: '連唔上通行證服務，請檢查網絡',
       HTTP: '請求失敗（{status}）',
       PASSPORT_UNAUTHORIZED: '登入已失效，請重新登入',
@@ -111,6 +113,7 @@ export default {
   'en-US': {
     errors: {
       UNKNOWN: 'Something went wrong. Please try again later.',
+      PASSPORT_SYSTEM_ERROR: 'A server error occurred. Please try again later.',
       NETWORK_ERROR: 'Cannot reach the Passport service. Check your network.',
       HTTP: 'Request failed ({status})',
       PASSPORT_UNAUTHORIZED: 'Your session has expired. Please sign in again.',

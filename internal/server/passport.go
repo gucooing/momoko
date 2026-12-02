@@ -79,6 +79,9 @@ func PassportEnabled(c *conf.Passport) bool {
 	return c == nil || c.Enabled == nil || *c.Enabled
 }
 
+// passportSystemErrorCode 通行证内部错误回给前端的代码（前端翻译成「系统出错了」），原始错误只记日志。
+const passportSystemErrorCode = "PASSPORT_SYSTEM_ERROR"
+
 // NewPassportServer 创建用户通行证 server（默认 0.0.0.0:22634）；没启用时为 nil，不加进应用。
 // 主题资源（背景图 / 字体）和管理后台同一份：通行证套用全站默认主题时从这里取。
 func NewPassportServer(c *conf.Passport, passportApi *service.PassportService, gakumasApi *service.GakumasPassportService,
@@ -100,6 +103,8 @@ func NewPassportServer(c *conf.Passport, passportApi *service.PassportService, g
 		),
 		http.Middleware(
 			recovery.Recovery(),
+			// 通行证面向玩家：内部错误只回通用代码，原始错误记日志
+			response.HideInternalMiddleware(passportSystemErrorCode),
 			Middleware(),
 		),
 		http.NotFoundHandler(nethttp.HandlerFunc(func(w nethttp.ResponseWriter, r *nethttp.Request) {

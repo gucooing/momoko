@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { translate as t } from '@/locales'
 import { resolveStaticResourceUrl } from '@/utils/assets'
 import { withNodeQuery } from '@/utils/nodeContext'
@@ -8,8 +8,9 @@ import { useFeedback } from '@/utils/feedback'
 import type { FileClient } from './types'
 
 // 分片并发上传队列：scope 无关。预签名走 client（系统/实例各自路由），分片 PUT 直传签名 URL
-// （/api/v1/upload/pre 对 PUT 免 JWT，sign 自校验），完成/取消/状态走系统级共享会话端点。
-// 加入队列即开始上传（逐个文件串行、文件内分片并发）；可暂停（中止在途分片，服务端会话保留）后断点续传。
+// （OSS=来源预签名直链；本地/FTP/WebDAV=/api/v1/upload/pre，PUT 免 JWT，sign 自校验），完成/取消/状态走系统级共享会话端点。
+// 加入队列即开始上传：同时传 FILE_CONCURRENCY 个文件、文件内分片按 threads 并发；可暂停（中止在途分片，服务端会话保留）后断点续传。
+// 一次可以加入整个文件夹（几万个文件）：取下一个文件用游标、状态计数和字节进度增量维护，不每次扫整个队列。
 
 export type UploadStatus =
   | 'waiting'
@@ -30,6 +31,8 @@ export interface UploadItem {
   file: File
   name: string
   size: number
+  // 上传文件夹时相对所选 / 拖入位置的子目录（如 "ui/icons"），普通文件为空
+  dir: string
   // 加入队列时冻结的目标目录 / 来源，排队期间切换目录或来源不影响它
   targetPath: string
   sourceId: string
@@ -47,6 +50,12 @@ export interface UploadItem {
   eta: number
 }
 
+/** 加入队列的一项：文件和它相对当前目录的子目录（上传文件夹时） */
+export interface UploadEntry {
+  file: File
+  dir?: string
+}
+
 export interface UploadOptions {
   // 系统级来源 id（加入队列时读取）
   getSourceId?: () => string
@@ -55,7 +64,10 @@ export interface UploadOptions {
 }
 
 const FAST_HASH_SAMPLE = 2 * 1024 * 1024 // 头尾各采样 2MB 做快速指纹
+// 同时上传的文件数（小文件多时提速；大文件内部另有分片并发）
+const FILE_CONCURRENCY = 4
 const ACTIVE: UploadStatus[] = ['hashing', 'uploading', 'verifying', 'finishing']
+const isActive = (status: UploadStatus) => ACTIVE.includes(status)
 
 const toHex = (buffer: ArrayBuffer): string => {
   const bytes = new Uint8Array(buffer)
@@ -110,6 +122,30 @@ const isAbort = (error: unknown): boolean =>
   error instanceof DOMException && error.name === 'AbortError'
 const abortError = () => new DOMException('aborted', 'AbortError')
 
+// 子目录只保留正常的路径段（去掉空段、. 和 ..），统一用 /
+const cleanDir = (dir: string) =>
+  dir
+    .split(/[\\/]+/)
+    .filter((seg) => seg && seg !== '.' && seg !== '..')
+    .join('/')
+
+// 选择文件夹时浏览器给的相对路径（含所选文件夹本身），取其中的目录部分
+const relativeDirOf = (file: File) => {
+  const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath || ''
+  const i = rel.lastIndexOf('/')
+  return i > 0 ? rel.slice(0, i) : ''
+}
+
+// 目标目录 + 子目录；目标是根（"/"）时保留开头的斜杠，空（来源根的相对写法）时直接用子目录
+const joinPath = (base: string, dir: string) => {
+  if (!dir) return base
+  const trimmed = base.replace(/[\\/]+$/, '')
+  if (trimmed) return `${trimmed}/${dir}`
+  return base ? `/${dir}` : dir
+}
+
+const dupKey = (targetPath: string, name: string, size: number) => `${targetPath}\u0000${name}\u0000${size}`
+
 let idSeed = 0
 const nextId = () => {
   idSeed += 1
@@ -130,58 +166,112 @@ export const useFileUpload = (
   // 主动暂停 / 取消的会话：中止信号到达时据此区分最终状态
   const pausing = new Set<string>()
 
-  const hasPending = computed(() => items.value.some((item) => item.status === 'waiting'))
-  const hasFailed = computed(() => items.value.some((item) => item.status === 'failed'))
-  const successCount = computed(() => items.value.filter((item) => item.status === 'done').length)
-  const failedCount = computed(() => items.value.filter((item) => item.status === 'failed').length)
+  // 各状态的条目数、字节进度：随状态变化增量维护（文件夹里几万个文件时不能每次扫整个队列）
+  const counts = reactive<Record<UploadStatus, number>>({
+    waiting: 0,
+    hashing: 0,
+    uploading: 0,
+    verifying: 0,
+    finishing: 0,
+    paused: 0,
+    done: 0,
+    failed: 0,
+    canceled: 0,
+  })
+  const bytes = reactive({ total: 0, done: 0 }) // total 不含已取消的；done 为已完成文件的大小之和
+  // 正在传的条目（最多 FILE_CONCURRENCY 个）
+  const activeItems = ref<UploadItem[]>([])
+
+  const hasPending = computed(() => counts.waiting > 0)
+  const hasFailed = computed(() => counts.failed > 0)
+  const successCount = computed(() => counts.done)
+  const failedCount = computed(() => counts.failed)
   // 当前展示的主条目：进行中 > 已暂停 > 排队中
   const current = computed<UploadItem | undefined>(
     () =>
-      items.value.find((item) => ACTIVE.includes(item.status)) ??
-      items.value.find((item) => item.status === 'paused') ??
-      items.value.find((item) => item.status === 'waiting'),
+      activeItems.value[0] ??
+      (counts.paused ? items.value.find((item) => item.status === 'paused') : undefined) ??
+      (counts.waiting ? items.value.find((item) => item.status === 'waiting') : undefined),
   )
   // 还没结束的条目（进行中 / 排队 / 暂停）
   const unfinishedCount = computed(
-    () => items.value.filter((item) => ACTIVE.includes(item.status) || item.status === 'waiting' || item.status === 'paused').length,
+    () => counts.hashing + counts.uploading + counts.verifying + counts.finishing + counts.waiting + counts.paused,
   )
-  // 整个队列的字节进度（0-100）
+  // 整个队列的字节进度（0-100）：已完成文件 + 正在传的文件已传字节
   const overallProgress = computed(() => {
-    const list = items.value.filter((item) => item.status !== 'canceled')
-    const total = list.reduce((sum, item) => sum + item.size, 0)
-    if (!total) return list.length && list.every((item) => item.status === 'done') ? 100 : 0
-    const done = list.reduce((sum, item) => sum + (item.status === 'done' ? item.size : item.uploadedBytes), 0)
-    return Math.min(100, Math.round((done / total) * 100))
+    if (!bytes.total) {
+      const live = items.value.length - counts.canceled
+      return live && counts.done === live ? 100 : 0
+    }
+    const active = activeItems.value.reduce((sum, item) => sum + item.uploadedBytes, 0)
+    return Math.min(100, Math.round(((bytes.done + active) / bytes.total) * 100))
   })
 
+  // 条目进入 / 离开队列时更新计数
+  const track = (item: UploadItem, sign: 1 | -1) => {
+    counts[item.status] += sign
+    if (item.status === 'done') bytes.done += sign * item.size
+    if (item.status !== 'canceled') bytes.total += sign * item.size
+  }
+
   const setStatus = (item: UploadItem, status: UploadStatus, text: string) => {
-    item.status = status
+    if (item.status !== status) {
+      track(item, -1)
+      item.status = status
+      track(item, 1)
+    }
     item.statusText = text
   }
 
-  const addFiles = (files: FileList | File[]) => {
-    const list = Array.from(files)
-    const targetPath = getTargetPath()
+  // 下一个排队的条目：从上次的位置往后找（新加入的在末尾），找不到再从头找一遍（重试 / 续传的在前面）
+  let scanFrom = 0
+  const takeNext = (): UploadItem | undefined => {
+    if (!counts.waiting) return undefined
+    const list = items.value
+    for (let i = scanFrom; i < list.length; i += 1) {
+      if (list[i]!.status === 'waiting') {
+        scanFrom = i + 1
+        return list[i]
+      }
+    }
+    for (let i = 0; i < Math.min(scanFrom, list.length); i += 1) {
+      if (list[i]!.status === 'waiting') {
+        scanFrom = i + 1
+        return list[i]
+      }
+    }
+    return undefined
+  }
+
+  /** 加入队列：普通文件、选择文件夹得到的文件（带相对路径）、或拖入时展开好的 {file, dir} */
+  const addFiles = (files: FileList | File[] | UploadEntry[]) => {
+    const list: UploadEntry[] = Array.from(files as ArrayLike<File | UploadEntry>).map((f) =>
+      f instanceof File ? { file: f, dir: relativeDirOf(f) } : f,
+    )
+    const base = getTargetPath()
     const sourceId = options.getSourceId?.() ?? ''
+    const queued = new Set(
+      items.value
+        .filter((item) => item.status !== 'failed' && item.status !== 'canceled')
+        .map((item) => dupKey(item.targetPath, item.name, item.size)),
+    )
     let added = 0
-    for (const file of list) {
-      const duplicate = items.value.some(
-        (item) =>
-          item.name === file.name &&
-          item.size === file.size &&
-          item.targetPath === targetPath &&
-          item.status !== 'failed' &&
-          item.status !== 'canceled',
-      )
-      if (duplicate) {
-        fb.warning(t('fileManager.duplicateFile'))
+    let duplicates = 0
+    for (const { file, dir = '' } of list) {
+      const sub = cleanDir(dir)
+      const targetPath = joinPath(base, sub)
+      const key = dupKey(targetPath, file.name, file.size)
+      if (queued.has(key)) {
+        duplicates += 1
         continue
       }
-      items.value.push({
+      queued.add(key)
+      const item: UploadItem = {
         id: nextId(),
         file,
         name: file.name,
         size: file.size,
+        dir: sub,
         targetPath,
         sourceId,
         status: 'waiting',
@@ -193,20 +283,33 @@ export const useFileUpload = (
         uploadedBytes: 0,
         speed: 0,
         eta: 0,
-      })
+      }
+      items.value.push(item)
+      track(item, 1)
       added += 1
     }
+    if (duplicates) fb.warning(duplicates === 1 ? t('fileManager.duplicateFile') : t('fileManager.duplicateFiles', { n: duplicates }))
     if (added) void startAll()
   }
 
   const removeItem = (id: string) => {
     controllers.get(id)?.abort()
     controllers.delete(id)
-    items.value = items.value.filter((item) => item.id !== id)
+    const item = items.value.find((i) => i.id === id)
+    if (!item) return
+    track(item, -1)
+    items.value = items.value.filter((i) => i.id !== id)
+    scanFrom = 0
   }
 
   const clearFinished = () => {
-    items.value = items.value.filter((item) => item.status !== 'done' && item.status !== 'canceled')
+    const keep: UploadItem[] = []
+    for (const item of items.value) {
+      if (item.status === 'done' || item.status === 'canceled') track(item, -1)
+      else keep.push(item)
+    }
+    items.value = keep
+    scanFrom = 0
   }
 
   const partBytes = (item: UploadItem, chunk: number) => {
@@ -250,6 +353,7 @@ export const useFileUpload = (
     const controller = new AbortController()
     controllers.set(item.id, controller)
     const { signal } = controller
+    activeItems.value.push(item)
 
     try {
       item.error = undefined
@@ -316,19 +420,21 @@ export const useFileUpload = (
       await runPool(pending, threads.value, sendPart)
       if (signal.aborted) throw abortError()
 
-      // 校验并补传缺失分片（一轮）
-      setStatus(item, 'verifying', t('fileManager.verifying'))
-      const missing = await findMissingParts(info.uploadId, item.totalParts)
-      if (missing.length) {
-        completed -= missing.length
-        for (const chunk of missing) {
-          item.parts[chunk - 1] = 0
-          item.uploadedBytes -= partBytes(item, chunk)
-        }
-        await runPool(missing, threads.value, sendPart)
-        const stillMissing = await findMissingParts(info.uploadId, item.totalParts)
-        if (stillMissing.length) {
-          throw new Error(t('fileManager.partVerifyFailed', { count: stillMissing.length }))
+      // 校验并补传缺失分片（一轮）。直传到来源（OSS）时跳过：查状态也要请求来源（按次计费），缺片由收尾报错、重试续传
+      if (!info.skipVerify) {
+        setStatus(item, 'verifying', t('fileManager.verifying'))
+        const missing = await findMissingParts(info.uploadId, item.totalParts)
+        if (missing.length) {
+          completed -= missing.length
+          for (const chunk of missing) {
+            item.parts[chunk - 1] = 0
+            item.uploadedBytes -= partBytes(item, chunk)
+          }
+          await runPool(missing, threads.value, sendPart)
+          const stillMissing = await findMissingParts(info.uploadId, item.totalParts)
+          if (stillMissing.length) {
+            throw new Error(t('fileManager.partVerifyFailed', { count: stillMissing.length }))
+          }
         }
       }
 
@@ -360,23 +466,48 @@ export const useFileUpload = (
     } finally {
       pausing.delete(item.id)
       controllers.delete(item.id)
+      activeItems.value = activeItems.value.filter((i) => i.id !== item.id)
     }
   }
 
-  // 逐个消费排队中的文件（每个文件内部分片并发）；队列里随时加入/续传的条目也会被接着处理。
-  const startAll = async (): Promise<boolean> => {
-    if (uploading.value) return false
-    uploading.value = true
+  // 同时最多 FILE_CONCURRENCY 个 worker 消费排队中的文件；队列里随时加入 / 续传的条目也会被接着处理。
+  let workers = 0
+  const idleWaiters: Array<(ok: boolean) => void> = []
+  const runWorker = async () => {
+    workers += 1
     try {
       for (;;) {
-        const next = items.value.find((item) => item.status === 'waiting')
-        if (!next) break
+        const next = takeNext()
+        if (!next) return
         await uploadOne(next)
       }
-      return successCount.value > 0
     } finally {
-      uploading.value = false
+      workers -= 1
+      if (!workers) {
+        if (counts.waiting) {
+          pump() // worker 退出的瞬间又有新条目加入
+        } else {
+          uploading.value = false
+          const ok = successCount.value > 0
+          idleWaiters.splice(0).forEach((resolve) => resolve(ok))
+        }
+      }
     }
+  }
+  // 每个 worker 启动时同步取走一个排队条目（状态立刻变成 hashing），所以按「还有排队的」补足 worker 即可
+  const pump = () => {
+    while (workers < FILE_CONCURRENCY && counts.waiting > 0) {
+      uploading.value = true
+      void runWorker()
+    }
+  }
+
+  // 开始（或继续）上传排队中的文件，整个队列传完后 resolve（是否有成功的）。
+  const startAll = (): Promise<boolean> => {
+    scanFrom = 0
+    pump()
+    if (!workers) return Promise.resolve(successCount.value > 0)
+    return new Promise<boolean>((resolve) => idleWaiters.push(resolve))
   }
 
   const retryFailed = async (): Promise<boolean> => {
@@ -401,7 +532,7 @@ export const useFileUpload = (
       setStatus(item, 'paused', t('fileManager.uploadPaused'))
       return
     }
-    if (!ACTIVE.includes(item.status) || item.status === 'finishing') return
+    if (!isActive(item.status) || item.status === 'finishing') return
     pausing.add(item.id)
     controllers.get(item.id)?.abort()
   }

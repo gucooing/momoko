@@ -369,19 +369,50 @@ func (s *ossStore) Caps() Caps {
 	return Caps{Presign: true, Copy: true, Move: true, Compress: false, ResumableUpload: true}
 }
 
-// ---- 分片上传：浏览器直传 OSS（S3 分片上传），momoko 不在数据路径。机制全部私有于本来源。----
+// ---- 上传：浏览器直传 OSS，momoko 只签名（本地计算，不请求 OSS），不在数据路径。机制全部私有于本来源。----
+// R2 等对象存储按请求次数计费。小文件整个一次 PUT（1 次请求）；大文件分片上传（多线程并行、可断点续传），
+// 请求数为「创建 + 各分片 + 收尾时查分片 + 合并」，新上传不查已传分片，传完也不单独查状态。
+
+// ossPartSize 一次 PUT 的上限，也是分片上传的最小分片（S3 单片最大 5GiB、最多 10000 片）。
+const ossPartSize = 64 << 20
+
+// UploadPartSize 不超过一片的文件整个作为一片（一次 PUT），更大的至少 64MiB 一片。
+func (s *ossStore) UploadPartSize(fileSize uint64) uint64 {
+	if fileSize == 0 {
+		return minChunkSize // 空文件没有分片，收尾时写空对象
+	}
+	if fileSize <= ossPartSize {
+		return fileSize
+	}
+	return max(ossPartSize, (fileSize+9999)/10000)
+}
+
+// directPut 这次上传是整个文件一次 PUT（一片、没有建立分片上传句柄）。
+func directPut(u *Upload) bool { return u.TotalParts == 1 && u.Ref == "" }
 
 func (s *ossStore) core() minio.Core { return minio.Core{Client: s.client} }
 
-// PrepareUpload 初始化（或复用）来源侧 multipart，按需建立续传句柄并逐片生成预签名直传 URL；
-// 已传分片以来源 ListObjectParts 为准（合并进 u.Uploaded）。
+// PrepareUpload 小文件给一个整对象 PUT 预签名地址（本地签名，不请求 OSS）；大文件初始化（或复用）来源侧
+// multipart，按需建立续传句柄并逐片生成预签名直传 URL，已传分片以来源 ListObjectParts 为准（合并进 u.Uploaded）。
 func (s *ossStore) PrepareUpload(ctx context.Context, u *Upload) error {
 	if u.TotalParts == 0 { // 空文件无分片：收尾时直接写空对象，无需 multipart
 		u.PartURLs = map[uint64]string{}
 		return nil
 	}
 	objectPath := path.Join(u.Path, u.FileName)
+	// 直传到来源：传完直接收尾（查状态也要请求来源），缺片由收尾报错，重试时续传
+	u.SkipVerify = true
+	if directPut(u) {
+		signed, err := s.client.Presign(ctx, http.MethodPut, s.bucket, s.key(objectPath), UploadPresignTTL, nil)
+		if err != nil {
+			return err
+		}
+		u.PartURLs = map[uint64]string{1: signed.String()}
+		return nil
+	}
 	// 幂等建立来源侧 multipart uploadID（并发竞态由 SaveRef 收敛，败者中止自己的残留）。
+	// 本次新建的句柄不可能有已传分片，不用查；续传（或并发竞态里用了别人的句柄）才查。
+	fresh := false
 	if u.Ref == "" {
 		candidate, err := s.initMultipart(ctx, objectPath)
 		if err != nil {
@@ -400,6 +431,7 @@ func (s *ossStore) PrepareUpload(ctx context.Context, u *Upload) error {
 			}
 		}
 		u.Ref = ref
+		fresh = ref == candidate
 	}
 	partURLs := make(map[uint64]string, u.TotalParts)
 	for i := uint64(1); i <= u.TotalParts; i++ {
@@ -410,6 +442,9 @@ func (s *ossStore) PrepareUpload(ctx context.Context, u *Upload) error {
 		partURLs[i] = url
 	}
 	u.PartURLs = partURLs
+	if fresh {
+		return nil
+	}
 	if uploaded, err := s.listParts(ctx, objectPath, u.Ref); err == nil {
 		if u.Uploaded == nil {
 			u.Uploaded = map[uint64]string{}
@@ -419,9 +454,12 @@ func (s *ossStore) PrepareUpload(ctx context.Context, u *Upload) error {
 	return nil
 }
 
-// CompleteUpload 合并分片完成上传（空文件直接写空对象）。
+// CompleteUpload 合并分片完成上传；一次 PUT 直传的已经写好（不再请求 OSS），空文件直接写空对象。
 func (s *ossStore) CompleteUpload(ctx context.Context, u *Upload) error {
 	objectPath := path.Join(u.Path, u.FileName)
+	if directPut(u) {
+		return nil
+	}
 	if u.Ref == "" { // 无 multipart 句柄（空文件）→ 写空对象
 		return s.Write(ctx, objectPath, bytes.NewReader(nil))
 	}

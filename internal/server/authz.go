@@ -232,14 +232,19 @@ var wsRoutePermissions = map[string]constant.Permissions{
 	biz.SystemUpdateUploadPath: constant.SystemUpdate,
 }
 
+// publicSystemErrorMessage 不用登录的后台接口（登录、注册、发验证码等）出内部错误时回的提示，原始错误只记日志。
+const publicSystemErrorMessage = "系统出错了，请稍后再试"
+
 // PermissionMiddleware 对已认证请求按操作所需权限做集中式鉴权（功能级越权防护）。
 // 公开/未认证路由没有 auth 上下文，直接放行，由各自 handler 自校验（如签名链接）。
 func (a *Authorization) PermissionMiddleware() middleware.Middleware {
 	return func(handler middleware.Handler) middleware.Handler {
 		return func(ctx context.Context, req any) (any, error) {
-			// 无认证上下文 = 公开路由（login/register/initialize/public/*），跳过权限校验。
+			// 无认证上下文 = 公开路由（login/register/initialize/public/*），跳过权限校验；
+			// 内部错误不把原始错误（SQL 报错等）回给没登录的人。
 			if _, ok := auth.FromContext(ctx); !ok {
-				return handler(ctx, req)
+				reply, err := handler(ctx, req)
+				return reply, response.HideInternal(err, publicSystemErrorMessage)
 			}
 			tr, ok := transport.FromServerContext(ctx)
 			if !ok {

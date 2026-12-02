@@ -117,6 +117,14 @@ func (s *LocalStore) RealPath(logical string) (string, error) {
 	return s.oper.ResolveRealPath(logical)
 }
 
+// EnsureRealPath 和 RealPath 一样解析真实路径；目录还不存在时（上传文件夹里的子目录）先在来源范围内建好。
+func (s *LocalStore) EnsureRealPath(logical string) (string, error) {
+	if s.oper.isSystemRoot(logical) {
+		return s.RealPath(logical)
+	}
+	return EnsureLocalDir(s.oper.basePath, logical)
+}
+
 // LocalDiskUsage 返回 base 所在磁盘的总容量与可用容量；base 为空时取服务工作目录所在磁盘。
 func LocalDiskUsage(base string) (total, free uint64) {
 	if base == "" {

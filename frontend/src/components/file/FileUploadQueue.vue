@@ -26,7 +26,7 @@
         <div class="fuq-cells fuq-cells--m" role="img" :aria-label="partsLabel">
           <span v-for="(c, i) in cells" :key="i" class="fuq-cell" :class="`is-${c}`" />
         </div>
-        <div v-if="others.length" class="fuq-m__more m-num">{{ t('fileManager.uploadMore', { n: others.length }) }}</div>
+        <div v-if="otherCount" class="fuq-m__more m-num">{{ t('fileManager.uploadMore', { n: otherCount }) }}</div>
       </div>
     </template>
 
@@ -92,7 +92,7 @@
         <ul v-if="others.length" class="fuq-list">
           <li v-for="item in others" :key="item.id" class="fuq-item">
             <UIcon :name="statusIcon(item)" class="fuq-item__ico" :class="`is-${item.status}`" />
-            <span class="fuq-item__name" :title="item.error || item.name">{{ item.name }}</span>
+            <span class="fuq-item__name" :title="item.error || (item.dir ? `${item.dir}/${item.name}` : item.name)">{{ item.name }}</span>
             <span class="fuq-item__status m-num" :class="`is-${item.status}`">{{ statusLabel(item) }}</span>
             <button
               v-if="item.status === 'failed' || item.status === 'canceled'"
@@ -124,6 +124,7 @@
               <UIcon name="i-lucide-x" />
             </button>
           </li>
+          <li v-if="hiddenCount" class="fuq-item fuq-item--more m-num">{{ t('fileManager.uploadNotListed', { n: hiddenCount }) }}</li>
         </ul>
       </template>
     </template>
@@ -142,7 +143,23 @@ const { t } = useI18n()
 const open = ref(true)
 
 const cur = computed(() => props.upload.current.value)
-const others = computed(() => props.upload.items.value.filter((item) => item !== cur.value))
+// 其余条目最多列 MAX_LIST 行（上传整个文件夹时可能有几万个）：先列失败 / 进行中 / 暂停的，再列排队的，最后是已完成和已取消的
+const MAX_LIST = 100
+const otherCount = computed(() => Math.max(0, props.upload.items.value.length - (cur.value ? 1 : 0)))
+const others = computed(() => {
+  const all = props.upload.items.value
+  if (all.length - (cur.value ? 1 : 0) <= MAX_LIST) return all.filter((item) => item !== cur.value)
+  const urgent: UploadItem[] = []
+  const waiting: UploadItem[] = []
+  const finishedList: UploadItem[] = []
+  for (const item of all) {
+    if (item === cur.value) continue
+    const bucket = item.status === 'waiting' ? waiting : item.status === 'done' || item.status === 'canceled' ? finishedList : urgent
+    if (bucket.length < MAX_LIST) bucket.push(item)
+  }
+  return [...urgent, ...waiting, ...finishedList].slice(0, MAX_LIST)
+})
+const hiddenCount = computed(() => otherCount.value - others.value.length)
 const doneParts = computed(() => cur.value?.parts.filter((p) => p === 2).length ?? 0)
 
 // 分片格子：分片过多时合并显示（一格代表若干片：全部完成=完成、有在传=传输中）。
@@ -172,7 +189,7 @@ const partsLabel = computed(() =>
     : t('fileManager.uploadQueue'),
 )
 
-const finished = computed(() => props.upload.items.value.filter((i) => i.status === 'done').length)
+const finished = computed(() => props.upload.successCount.value)
 const title = computed(() => {
   const total = props.upload.items.value.length
   if (props.upload.unfinishedCount.value) {
@@ -404,6 +421,11 @@ const onMenu = (key: string) => {
   gap: 8px;
   min-height: 32px;
   padding: 0 0 0 4px;
+}
+.fuq-item--more {
+  justify-content: center;
+  font-size: 0.75rem;
+  color: var(--el-text-color-secondary);
 }
 .fuq-item__ico {
   flex: none;

@@ -534,6 +534,15 @@ func NewChunkedUpload(hash, path, name string, fileSize uint64, bufferLocal bool
 	}
 }
 
+// SetPartSize 改用来源指定的分片大小（见 PartSizer），并重算分片数；0 表示不改。
+func (u *ChunkedUpload) SetPartSize(size uint64) {
+	if size == 0 {
+		return
+	}
+	u.ChunkSize = size
+	u.TotalChunks = (size + u.FileSize - 1) / size
+}
+
 func calcChunkSize(fileSize uint64) uint64 {
 	if fileSize == 0 {
 		return minChunkSize

@@ -30466,6 +30466,11 @@ components:
                     description: |-
                         各分片的上传 URL（partNumber→URL）。本地/FTP/WebDAV 指向 momoko 签名端点，OSS 指向来源预签名直链。
                          前端对每片 PUT part_urls[n]，来源透明、一套代码。
+                skipVerify:
+                    type: boolean
+                    description: |-
+                        分片直传到来源（OSS）：查一次状态也要请求来源（按次计费），PUT 全部成功后直接收尾，不查状态补传；
+                         缺片由收尾报错，重试时按已传分片续传
             description: 上传信息
         v1.UploadThemeAssetRequest:
             type: object

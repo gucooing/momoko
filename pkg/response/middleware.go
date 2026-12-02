@@ -7,6 +7,7 @@ import (
 	stdhttp "net/http"
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
+	"github.com/go-kratos/kratos/v2/log"
 	"github.com/go-kratos/kratos/v2/middleware"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -54,6 +55,8 @@ func Middleware() middleware.Middleware {
 type Error struct {
 	Code    int    `json:"code"`
 	Message string `json:"message"`
+	// internal 内部错误（数据库、文件、网络等）：Message 带原始错误，只给登录后的后台管理员看
+	internal bool
 }
 
 func (e Error) Error() string {
@@ -62,12 +65,50 @@ func (e Error) Error() string {
 
 // BadRequest 业务错误（HTTP 400）。
 func BadRequest(message string) error {
-	return Error{stdhttp.StatusBadRequest, message}
+	return Error{Code: stdhttp.StatusBadRequest, Message: message}
 }
 
 // Unauthorized 凭证失效（HTTP 401）：前端据此刷新登录或重新登录。
 func Unauthorized(message string) error {
-	return Error{stdhttp.StatusUnauthorized, message}
+	return Error{Code: stdhttp.StatusUnauthorized, Message: message}
+}
+
+// Internal 内部错误（HTTP 400，和以前的系统错误一样）：消息里带原始错误，方便后台管理员排查；
+// 不用登录就能调的接口经 HideInternal 换成通用提示，不把原始错误给匿名的人看。
+func Internal(message string) error {
+	return Error{Code: stdhttp.StatusBadRequest, Message: message, internal: true}
+}
+
+// HideInternal 把内部错误换成 public，原始错误记日志；没包装过、直接冒上来的错误（数据库、网络等）也一样处理。
+// 业务错误和 Kratos 错误（参数校验、找不到路由等）原样返回。
+func HideInternal(err error, public string) error {
+	if err == nil {
+		return nil
+	}
+	var e Error
+	if errors.As(err, &e) {
+		if !e.internal {
+			return err
+		}
+		log.Errorf("内部错误（没有返回给调用方）：%s", e.Message)
+		return Error{Code: e.Code, Message: public}
+	}
+	var ke *kerrors.Error
+	if errors.As(err, &ke) {
+		return err
+	}
+	log.Errorf("内部错误（没有返回给调用方）：%v", err)
+	return Error{Code: stdhttp.StatusInternalServerError, Message: public}
+}
+
+// HideInternalMiddleware 对经过它的全部请求做 HideInternal（面向匿名用户的服务用）。
+func HideInternalMiddleware(public string) middleware.Middleware {
+	return func(handler middleware.Handler) middleware.Handler {
+		return func(ctx context.Context, req any) (any, error) {
+			reply, err := handler(ctx, req)
+			return reply, HideInternal(err, public)
+		}
+	}
 }
 
 // ResponseEncoder encodes successful responses as unified JSON.

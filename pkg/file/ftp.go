@@ -180,7 +180,25 @@ func (s *ftpStore) Write(_ context.Context, p string, r io.Reader) error {
 		return err
 	}
 	defer c.Quit()
-	return c.Stor(s.p(p), r)
+	target := s.p(p)
+	ftpMkdirAll(c, path.Dir(target)) // 目标目录可能还不存在（上传文件夹）
+	return c.Stor(target, r)
+}
+
+// ftpMkdirAll 逐级创建目录；已存在的报错忽略（FTP 没有统一的「已存在」错误码），真正建不了时由后续写入报错。
+func ftpMkdirAll(c *ftp.ServerConn, dir string) {
+	dir = path.Clean(strings.ReplaceAll(dir, "\\", "/"))
+	if dir == "." || dir == "/" {
+		return
+	}
+	cur := ""
+	if strings.HasPrefix(dir, "/") {
+		cur = "/"
+	}
+	for _, part := range strings.Split(strings.Trim(dir, "/"), "/") {
+		cur = path.Join(cur, part)
+		_ = c.MakeDir(cur)
+	}
 }
 
 func (s *ftpStore) Create(_ context.Context, item *v1.FileCreateItem) error {

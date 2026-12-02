@@ -5208,7 +5208,10 @@ type UploadInfo struct {
 	ExpiredAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=expired_at,json=expiredAt,proto3" json:"expired_at,omitempty"`
 	// 各分片的上传 URL（partNumber→URL）。本地/FTP/WebDAV 指向 momoko 签名端点，OSS 指向来源预签名直链。
 	// 前端对每片 PUT part_urls[n]，来源透明、一套代码。
-	PartUrls      map[uint64]string `protobuf:"bytes,10,rep,name=part_urls,json=partUrls,proto3" json:"part_urls,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	PartUrls map[uint64]string `protobuf:"bytes,10,rep,name=part_urls,json=partUrls,proto3" json:"part_urls,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// 分片直传到来源（OSS）：查一次状态也要请求来源（按次计费），PUT 全部成功后直接收尾，不查状态补传；
+	// 缺片由收尾报错，重试时按已传分片续传
+	SkipVerify    bool `protobuf:"varint,11,opt,name=skip_verify,json=skipVerify,proto3" json:"skip_verify,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5304,6 +5307,13 @@ func (x *UploadInfo) GetPartUrls() map[uint64]string {
 		return x.PartUrls
 	}
 	return nil
+}
+
+func (x *UploadInfo) GetSkipVerify() bool {
+	if x != nil {
+		return x.SkipVerify
+	}
+	return false
 }
 
 var File_v1_file_proto protoreflect.FileDescriptor
@@ -5702,7 +5712,7 @@ const file_v1_file_proto_rawDesc = "" +
 	"\x04task\x18\x01 \x01(\v2\x10.v1.FileTaskInfoR\x04task\"6\n" +
 	"\x17CancelFileUploadRequest\x12\x1b\n" +
 	"\tupload_id\x18\x01 \x01(\tR\buploadId\"\x1a\n" +
-	"\x18CancelFileUploadResponse\"\xf9\x03\n" +
+	"\x18CancelFileUploadResponse\"\x9a\x04\n" +
 	"\n" +
 	"UploadInfo\x12\x1b\n" +
 	"\tupload_id\x18\x01 \x01(\tR\buploadId\x12\x1b\n" +
@@ -5716,7 +5726,9 @@ const file_v1_file_proto_rawDesc = "" +
 	"\n" +
 	"expired_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\texpiredAt\x129\n" +
 	"\tpart_urls\x18\n" +
-	" \x03(\v2\x1c.v1.UploadInfo.PartUrlsEntryR\bpartUrls\x1a@\n" +
+	" \x03(\v2\x1c.v1.UploadInfo.PartUrlsEntryR\bpartUrls\x12\x1f\n" +
+	"\vskip_verify\x18\v \x01(\bR\n" +
+	"skipVerify\x1a@\n" +
 	"\x12UploadedPartsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x04R\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a;\n" +

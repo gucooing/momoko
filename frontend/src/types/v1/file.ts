@@ -933,6 +933,11 @@ export interface UploadInfo {
    * 前端对每片 PUT part_urls[n]，来源透明、一套代码。
    */
   partUrls: { [key: number]: string };
+  /**
+   * 分片直传到来源（OSS）：查一次状态也要请求来源（按次计费），PUT 全部成功后直接收尾，不查状态补传；
+   * 缺片由收尾报错，重试时按已传分片续传
+   */
+  skipVerify: boolean;
 }
 
 export interface UploadInfo_UploadedPartsEntry {

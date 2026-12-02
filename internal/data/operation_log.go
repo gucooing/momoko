@@ -12,6 +12,7 @@ import (
 	"momoko/internal/biz"
 	"momoko/internal/data/ent/gen"
 	"momoko/internal/data/ent/gen/operationlog"
+	"momoko/pkg/utils"
 )
 
 type operationLogRepo struct {
@@ -32,9 +33,9 @@ func (r *operationLogRepo) CreateOperationLog(ctx context.Context, log *v1.Opera
 		SetOperationType(log.OperationType.String()).
 		SetSuccess(log.Success).
 		SetDetail(log.Detail).
-		SetIP(log.Ip).
-		SetUserAgent(log.UserAgent).
-		SetPath(log.Path).
+		SetIP(utils.TruncateRunes(log.Ip, utils.ColumnMax)).
+		SetUserAgent(utils.TruncateRunes(log.UserAgent, utils.ColumnMax)).
+		SetPath(utils.TruncateRunes(log.Path, utils.ColumnMax)).
 		SetDurationMs(log.DurationMs).
 		SetForwarded(operationLogForwarded(log.Detail)).
 		SetOperationTime(log.OperationTime.AsTime())

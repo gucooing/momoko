@@ -42,6 +42,12 @@ type Store interface {
 	Caps() Caps
 }
 
+// PartSizer 来源自定分片大小（可选）。按请求次数计费的对象存储（如 R2）用它让小文件一次 PUT、
+// 大文件用大分片，减少请求次数；没实现的来源按默认规则分片。
+type PartSizer interface {
+	UploadPartSize(fileSize uint64) uint64
+}
+
 // Upload 是一次分片上传会话的通用载体：biz 在 PrepareUpload/CompleteUpload/CancelUpload 间盲传它，
 // 各来源在接口内部自行处理机制（OSS=预签名直传多分片；本地/FTP/WebDAV=分片经 momoko 签名端点落本地缓冲后放置）。
 type Upload struct {
@@ -66,6 +72,9 @@ type Upload struct {
 	PartURLs map[uint64]string
 	// Uploaded 已完成分片号→标识(hash/etag)：biz 先以本地分片表预填，来源可在 PrepareUpload 内补充（OSS 以远端为准）。
 	Uploaded map[uint64]string
+	// SkipVerify 由来源在 PrepareUpload 内设置：分片直传到来源（OSS），查一次状态也要请求来源（按次计费），
+	// 前端 PUT 全部成功后直接收尾；缺片由收尾报错，重试时按已传分片续传。
+	SkipVerify bool
 }
 
 // Caps 描述一个来源支持的可选能力。

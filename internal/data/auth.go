@@ -9,6 +9,7 @@ import (
 	"momoko/internal/data/ent/gen"
 	entauth "momoko/internal/data/ent/gen/session"
 	"momoko/pkg/cache"
+	"momoko/pkg/utils"
 )
 
 type authRepo struct {
@@ -37,12 +38,12 @@ func (ar *authRepo) CreateAuth(ctx context.Context, authInfo *biz.Auth) (*gen.Se
 		Create().
 		SetID(authInfo.SessionID).
 		SetUserID(authInfo.UserID).
-		SetDeviceID(authInfo.DeviceID).
-		SetDevice(authInfo.Device).
+		SetDeviceID(utils.TruncateRunes(authInfo.DeviceID, utils.ColumnMax)).
+		SetDevice(utils.TruncateRunes(authInfo.Device, utils.ColumnMax)).
 		SetIP(authInfo.IP).
 		SetLastIP(authInfo.IP).
 		SetLastActiveAt(time.Now()).
-		SetUserAgent(authInfo.UserAgent).
+		SetUserAgent(utils.TruncateRunes(authInfo.UserAgent, utils.ColumnMax)).
 		SetLoginMethod(authInfo.LoginMethod).
 		SetAccessNoise(authInfo.AccessNoise).
 		SetRefreshNoise(authInfo.RefreshNoise).

@@ -9,8 +9,9 @@ import (
 )
 
 var (
+	// ErrSystem 内部错误：后台管理员能看到原始错误；不用登录的接口和通行证只回通用提示（见 response.HideInternal）
 	ErrSystem = func(err error) error {
-		return response.BadRequest(fmt.Sprintf("系统错误:%v", err))
+		return response.Internal(fmt.Sprintf("系统错误:%v", err))
 	}
 	ErrAdminNotFound             = response.BadRequest("用户不存在")
 	ErrInvalidPassword           = response.BadRequest("密码错误")

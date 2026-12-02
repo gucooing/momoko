@@ -22,6 +22,7 @@ import (
 	entsession "momoko/internal/data/ent/gen/passportsession"
 	entuser "momoko/internal/data/ent/gen/passportuser"
 	"momoko/internal/data/ent/gen/predicate"
+	"momoko/pkg/utils"
 )
 
 type passportRepo struct {
@@ -86,7 +87,7 @@ func (r *passportRepo) SaveUser(ctx context.Context, u *gen.PassportUser) (*gen.
 		SetTotpSecret(u.TotpSecret).
 		SetStatus(u.Status).
 		SetLastLoginIP(u.LastLoginIP).
-		SetLastLoginDevice(u.LastLoginDevice).
+		SetLastLoginDevice(utils.TruncateRunes(u.LastLoginDevice, utils.ColumnMax)).
 		SetDisabledByName(u.DisabledByName)
 	if len(u.RecoveryCodes) > 0 {
 		up.SetRecoveryCodes(u.RecoveryCodes)
@@ -294,9 +295,9 @@ func (r *passportRepo) CreateSession(ctx context.Context, s *gen.PassportSession
 		c := tx.PassportSession.Create().
 			SetID(s.ID).
 			SetUserID(s.UserID).
-			SetDeviceID(s.DeviceID).
-			SetDevice(s.Device).
-			SetUserAgent(s.UserAgent).
+			SetDeviceID(utils.TruncateRunes(s.DeviceID, utils.ColumnMax)).
+			SetDevice(utils.TruncateRunes(s.Device, utils.ColumnMax)).
+			SetUserAgent(utils.TruncateRunes(s.UserAgent, utils.ColumnMax)).
 			SetLoginMethod(s.LoginMethod).
 			SetIP(s.IP).
 			SetLastIP(s.LastIP).
@@ -390,9 +391,9 @@ func (r *passportRepo) AddLoginLog(ctx context.Context, l *gen.PassportLoginLog)
 		SetSuccess(l.Success).
 		SetErrorCode(l.ErrorCode).
 		SetIP(l.IP).
-		SetDeviceID(l.DeviceID).
-		SetDevice(l.Device).
-		SetUserAgent(l.UserAgent).
+		SetDeviceID(utils.TruncateRunes(l.DeviceID, utils.ColumnMax)).
+		SetDevice(utils.TruncateRunes(l.Device, utils.ColumnMax)).
+		SetUserAgent(utils.TruncateRunes(l.UserAgent, utils.ColumnMax)).
 		Exec(ctx)
 }
 
