@@ -103,12 +103,16 @@ var (
 	DefaultUpdateTime func() time.Time
 	// UpdateDefaultUpdateTime holds the default value on update for the "update_time" field.
 	UpdateDefaultUpdateTime func() time.Time
+	// HashValidator is a validator for the "hash" field. It is called by the builders before save.
+	HashValidator func(string) error
 	// DefaultCompleted holds the default value on creation for the "completed" field.
 	DefaultCompleted bool
 	// DefaultCancel holds the default value on creation for the "cancel" field.
 	DefaultCancel bool
 	// DefaultSourceID holds the default value on creation for the "source_id" field.
 	DefaultSourceID string
+	// SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
+	SourceIDValidator func(string) error
 	// DefaultProviderRef holds the default value on creation for the "provider_ref" field.
 	DefaultProviderRef string
 	// DefaultBufferLocal holds the default value on creation for the "buffer_local" field.

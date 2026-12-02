@@ -11,8 +11,12 @@ type FeedbackColor = 'success' | 'error' | 'warning' | 'info'
 export function useFeedback() {
   const toast = useToast()
 
-  const push = (color: FeedbackColor, message: string, extra?: Partial<Toast>) =>
-    toast.add({ title: message, color, ...extra })
+  // 同样的提示正在显示时不再叠一条（比如很多请求同时失败），避免刷屏
+  const push = (color: FeedbackColor, message: string, extra?: Partial<Toast>) => {
+    const shown = toast.toasts.value.find((item) => item.title === message && item.color === color)
+    if (shown) return shown
+    return toast.add({ title: message, color, ...extra })
+  }
 
   return {
     success: (message: string, extra?: Partial<Toast>) => push('success', message, extra),

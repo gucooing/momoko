@@ -226,7 +226,7 @@ export const gameServerFilePreSign = (id: string, path: string) =>
 export const gameServerFilePreSignUpload = (
   id: string,
   params: { path: string; fileName: string; fileSize: number; hash: string; partSize?: number },
-) => request.get<InstanceFilePreSignUploadResponse>(`${base(id)}/files/upload/pre-sign`, { params })
+) => request.get<InstanceFilePreSignUploadResponse>(`${base(id)}/files/upload/pre-sign`, { params, silent: true }) // 上传队列自己记错误
 
 // ---- 原始路由 ----
 

@@ -431,7 +431,7 @@ var (
 		{Name: "id", Type: field.TypeString, Unique: true},
 		{Name: "create_time", Type: field.TypeTime},
 		{Name: "update_time", Type: field.TypeTime},
-		{Name: "hash", Type: field.TypeString},
+		{Name: "hash", Type: field.TypeString, Size: 128},
 		{Name: "path", Type: field.TypeString},
 		{Name: "file_name", Type: field.TypeString},
 		{Name: "file_size", Type: field.TypeUint64},
@@ -439,7 +439,7 @@ var (
 		{Name: "total_chunks", Type: field.TypeUint64},
 		{Name: "completed", Type: field.TypeBool, Default: false},
 		{Name: "cancel", Type: field.TypeBool, Default: false},
-		{Name: "source_id", Type: field.TypeString, Default: ""},
+		{Name: "source_id", Type: field.TypeString, Size: 64, Default: ""},
 		{Name: "provider_ref", Type: field.TypeString, Default: ""},
 		{Name: "buffer_local", Type: field.TypeBool, Default: false},
 		{Name: "active", Type: field.TypeBool, Nullable: true},
@@ -460,9 +460,9 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "fileupload_source_id_path_hash_active",
+				Name:    "fileupload_source_id_path_file_name_hash_active",
 				Unique:  true,
-				Columns: []*schema.Column{FileUploadsColumns[11], FileUploadsColumns[4], FileUploadsColumns[3], FileUploadsColumns[14]},
+				Columns: []*schema.Column{FileUploadsColumns[11], FileUploadsColumns[4], FileUploadsColumns[5], FileUploadsColumns[3], FileUploadsColumns[14]},
 			},
 		},
 	}

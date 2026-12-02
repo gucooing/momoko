@@ -273,7 +273,7 @@ export const signAgentFiles = (scope: AgentFileScope, paths: string[], uploads =
   request.get<SignAgentFilesResponse>('/agent/files/sign', { params: { ...scope, paths, uploads: uploads || undefined } })
 /** 上传一个文件（消息附件、技能压缩包）：标准的分片上传，传完按 uploadId 用 */
 export const preSignAgentUpload = (data: { fileName: string; fileSize: number; hash: string }) =>
-  request.post<PreSignAgentUploadResponse>('/agent/uploads/pre-sign', data)
+  request.post<PreSignAgentUploadResponse>('/agent/uploads/pre-sign', data, { silent: true }) // 上传队列自己记错误
 /** HTML 预览的签名：iframe 按 /api/v1/public/agent/preview/{节点}/{签名}/{相对路径} 把目录当静态站点加载 */
 export const getAgentPreviewToken = (scope: AgentFileScope) =>
   request.get<GetAgentPreviewTokenResponse>('/agent/files/preview-token', { params: scope })

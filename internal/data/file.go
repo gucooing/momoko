@@ -31,22 +31,39 @@ func NewFileRepo(data *Data) biz.FileRepo {
 	}
 }
 
+// GetOrCreate 取同一个文件（来源 + 目录 + 文件名 + hash）进行中的上传会话（续传），没有就新建。
+// 同一个文件被并发预签名时，后插入的撞上唯一索引，回头取先建好的那条。
 func (f *fileRepo) GetOrCreate(ctx context.Context, userId string, info *file.ChunkedUpload) (*gen.FileUpload, error) {
+	uInfo, err := f.getOrCreate(ctx, userId, info)
+	if gen.IsConstraintError(err) {
+		return f.activeUpload(ctx, f.data.db.FileUpload, info)
+	}
+	return uInfo, err
+}
+
+func (f *fileRepo) activeUpload(ctx context.Context, c *gen.FileUploadClient, info *file.ChunkedUpload) (*gen.FileUpload, error) {
+	return c.Query().
+		Where(
+			fileupload.HashEQ(info.Hash),
+			fileupload.PathEQ(info.Path),
+			fileupload.FileNameEQ(info.FileName),
+			fileupload.SourceIDEQ(info.SourceID),
+			fileupload.ActiveEQ(true),
+		).
+		WithChunks().
+		Only(ctx)
+}
+
+func (f *fileRepo) getOrCreate(ctx context.Context, userId string, info *file.ChunkedUpload) (*gen.FileUpload, error) {
 	var uInfo *gen.FileUpload
 	err := utils.WithTx(ctx, f.data.db, func(tx *gen.Tx) error {
-		existing, err := tx.FileUpload.
-			Query().
-			Where(
-				fileupload.HashEQ(info.Hash),
-				fileupload.PathEQ(info.Path),
-				fileupload.SourceIDEQ(info.SourceID),
-				fileupload.ActiveEQ(true),
-			).
-			WithChunks().
-			Only(ctx)
+		existing, err := f.activeUpload(ctx, tx.FileUpload, info)
 		if err == nil {
 			uInfo = existing
 			return nil
+		}
+		if !gen.IsNotFound(err) {
+			return err
 		}
 		uInfo, err = tx.FileUpload.Create().
 			SetID(uuid.NewString()).

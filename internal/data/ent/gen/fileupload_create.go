@@ -281,6 +281,11 @@ func (_c *FileUploadCreate) check() error {
 	if _, ok := _c.mutation.Hash(); !ok {
 		return &ValidationError{Name: "hash", err: errors.New(`gen: missing required field "FileUpload.hash"`)}
 	}
+	if v, ok := _c.mutation.Hash(); ok {
+		if err := fileupload.HashValidator(v); err != nil {
+			return &ValidationError{Name: "hash", err: fmt.Errorf(`gen: validator failed for field "FileUpload.hash": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Path(); !ok {
 		return &ValidationError{Name: "path", err: errors.New(`gen: missing required field "FileUpload.path"`)}
 	}
@@ -307,6 +312,11 @@ func (_c *FileUploadCreate) check() error {
 	}
 	if _, ok := _c.mutation.SourceID(); !ok {
 		return &ValidationError{Name: "source_id", err: errors.New(`gen: missing required field "FileUpload.source_id"`)}
+	}
+	if v, ok := _c.mutation.SourceID(); ok {
+		if err := fileupload.SourceIDValidator(v); err != nil {
+			return &ValidationError{Name: "source_id", err: fmt.Errorf(`gen: validator failed for field "FileUpload.source_id": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.ProviderRef(); !ok {
 		return &ValidationError{Name: "provider_ref", err: errors.New(`gen: missing required field "FileUpload.provider_ref"`)}

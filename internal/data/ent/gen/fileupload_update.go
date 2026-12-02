@@ -335,6 +335,16 @@ func (_u *FileUploadUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FileUploadUpdate) check() error {
+	if v, ok := _u.mutation.Hash(); ok {
+		if err := fileupload.HashValidator(v); err != nil {
+			return &ValidationError{Name: "hash", err: fmt.Errorf(`gen: validator failed for field "FileUpload.hash": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.SourceID(); ok {
+		if err := fileupload.SourceIDValidator(v); err != nil {
+			return &ValidationError{Name: "source_id", err: fmt.Errorf(`gen: validator failed for field "FileUpload.source_id": %w`, err)}
+		}
+	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`gen: clearing a required unique edge "FileUpload.user"`)
 	}
@@ -816,6 +826,16 @@ func (_u *FileUploadUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FileUploadUpdateOne) check() error {
+	if v, ok := _u.mutation.Hash(); ok {
+		if err := fileupload.HashValidator(v); err != nil {
+			return &ValidationError{Name: "hash", err: fmt.Errorf(`gen: validator failed for field "FileUpload.hash": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.SourceID(); ok {
+		if err := fileupload.SourceIDValidator(v); err != nil {
+			return &ValidationError{Name: "source_id", err: fmt.Errorf(`gen: validator failed for field "FileUpload.source_id": %w`, err)}
+		}
+	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`gen: clearing a required unique edge "FileUpload.user"`)
 	}

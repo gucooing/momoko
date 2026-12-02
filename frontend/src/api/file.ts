@@ -79,16 +79,19 @@ export const fileSystemPreSignUpload = (params: {
   hash: string
   partSize?: number
   sourceId?: string
-}) => request.get<FileSystemPreSignUploadResponse>('/file/system/file/upload/pre-sign', { params })
+}) => request.get<FileSystemPreSignUploadResponse>('/file/system/file/upload/pre-sign', { params, silent: true })
+
+// 上传队列用的接口都不弹提示（silent）：出错记在队列的条目上，一批传完由队列汇总提示一次，
+// 上传整个文件夹时不会每个文件弹一条。
 
 // 上传状态
 export const getFileUploadStatus = (uploadId: string) =>
-  request.get<GetFileUploadStatusResponse>('/file/upload/status', { params: { uploadId } })
+  request.get<GetFileUploadStatusResponse>('/file/upload/status', { params: { uploadId }, silent: true })
 
 // 完成上传（合并分片）
 export const completeFileUpload = (uploadId: string) =>
-  request.post<CompleteFileUploadResponse>('/file/upload/complete', { uploadId })
+  request.post<CompleteFileUploadResponse>('/file/upload/complete', { uploadId }, { silent: true })
 
 // 取消上传
 export const cancelFileUpload = (uploadId: string) =>
-  request.post<CancelFileUploadResponse>('/file/upload/cancel', { uploadId })
+  request.post<CancelFileUploadResponse>('/file/upload/cancel', { uploadId }, { silent: true })

@@ -56,11 +56,20 @@ export interface UploadEntry {
   dir?: string
 }
 
+/** 一批上传（从队列空闲开始、到再次空闲）的结果 */
+export interface UploadSummary {
+  done: number
+  failed: number
+  canceled: number
+}
+
 export interface UploadOptions {
   // 系统级来源 id（加入队列时读取）
   getSourceId?: () => string
   // 单个文件上传完成（含秒传）
   onUploaded?: (item: UploadItem) => void
+  // 一批文件全部结束、队列空闲时调用一次（汇总提示用：上传整个文件夹时只提示一次，不按文件刷屏）
+  onIdle?: (summary: UploadSummary) => void
 }
 
 const FAST_HASH_SAMPLE = 2 * 1024 * 1024 // 头尾各采样 2MB 做快速指纹
@@ -354,6 +363,7 @@ export const useFileUpload = (
     controllers.set(item.id, controller)
     const { signal } = controller
     activeItems.value.push(item)
+    batchIds.add(item.id)
 
     try {
       item.error = undefined
@@ -473,6 +483,19 @@ export const useFileUpload = (
   // 同时最多 FILE_CONCURRENCY 个 worker 消费排队中的文件；队列里随时加入 / 续传的条目也会被接着处理。
   let workers = 0
   const idleWaiters: Array<(ok: boolean) => void> = []
+  // 这一批处理过的条目（队列从空闲开始算起）：空闲时据此汇总
+  const batchIds = new Set<string>()
+  const summarizeBatch = (): UploadSummary => {
+    const summary: UploadSummary = { done: 0, failed: 0, canceled: 0 }
+    if (!batchIds.size) return summary
+    for (const item of items.value) {
+      if (!batchIds.has(item.id)) continue
+      if (item.status === 'done') summary.done += 1
+      else if (item.status === 'failed') summary.failed += 1
+      else if (item.status === 'canceled') summary.canceled += 1
+    }
+    return summary
+  }
   const runWorker = async () => {
     workers += 1
     try {
@@ -489,6 +512,8 @@ export const useFileUpload = (
         } else {
           uploading.value = false
           const ok = successCount.value > 0
+          if (batchIds.size) options.onIdle?.(summarizeBatch())
+          batchIds.clear()
           idleWaiters.splice(0).forEach((resolve) => resolve(ok))
         }
       }
@@ -496,6 +521,7 @@ export const useFileUpload = (
   }
   // 每个 worker 启动时同步取走一个排队条目（状态立刻变成 hashing），所以按「还有排队的」补足 worker 即可
   const pump = () => {
+    if (!uploading.value) batchIds.clear() // 从空闲开始：新的一批
     while (workers < FILE_CONCURRENCY && counts.waiting > 0) {
       uploading.value = true
       void runWorker()

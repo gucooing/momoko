@@ -75,4 +75,5 @@ export const instanceFilePreSignUpload = (
 ) =>
   request.get<InstanceFilePreSignUploadResponse>(`/instance/file/upload/pre-sign/${id}`, {
     params: { id, ...params },
+    silent: true, // 上传队列自己记错误、汇总提示
   })

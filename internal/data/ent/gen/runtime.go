@@ -757,6 +757,10 @@ func init() {
 	fileupload.DefaultUpdateTime = fileuploadDescUpdateTime.Default.(func() time.Time)
 	// fileupload.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
 	fileupload.UpdateDefaultUpdateTime = fileuploadDescUpdateTime.UpdateDefault.(func() time.Time)
+	// fileuploadDescHash is the schema descriptor for hash field.
+	fileuploadDescHash := fileuploadFields[1].Descriptor()
+	// fileupload.HashValidator is a validator for the "hash" field. It is called by the builders before save.
+	fileupload.HashValidator = fileuploadDescHash.Validators[0].(func(string) error)
 	// fileuploadDescCompleted is the schema descriptor for completed field.
 	fileuploadDescCompleted := fileuploadFields[7].Descriptor()
 	// fileupload.DefaultCompleted holds the default value on creation for the completed field.
@@ -769,6 +773,8 @@ func init() {
 	fileuploadDescSourceID := fileuploadFields[10].Descriptor()
 	// fileupload.DefaultSourceID holds the default value on creation for the source_id field.
 	fileupload.DefaultSourceID = fileuploadDescSourceID.Default.(string)
+	// fileupload.SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
+	fileupload.SourceIDValidator = fileuploadDescSourceID.Validators[0].(func(string) error)
 	// fileuploadDescProviderRef is the schema descriptor for provider_ref field.
 	fileuploadDescProviderRef := fileuploadFields[11].Descriptor()
 	// fileupload.DefaultProviderRef holds the default value on creation for the provider_ref field.

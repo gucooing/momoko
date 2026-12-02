@@ -1599,6 +1599,7 @@ const onSheetSelect = (key: string) => {
 // ---- 上传：选择 / 拖放即加入队列开始上传（目标目录与来源在加入时冻结）；可以选择或拖入整个文件夹 ----
 // 当前目录（或它下面的子目录）有文件传完时，等整个队列传完再刷新一次列表：
 // 对象存储列目录也按请求次数计费，上传整个文件夹时不能每传完一个文件就刷新。
+// 结果也只在一批结束时汇总提示一次（单个文件的错误记在队列条目上）。
 let refreshAfterUpload = false
 const upload = useFileUpload(
   () => client,
@@ -1610,13 +1611,17 @@ const upload = useFileUpload(
       const base = currentPath.value.replace(/[\\/]+$/, '')
       if (item.targetPath === currentPath.value || item.targetPath.startsWith(`${base}/`)) refreshAfterUpload = true
     },
+    onIdle: ({ done, failed }) => {
+      if (refreshAfterUpload) {
+        refreshAfterUpload = false
+        loadList()
+      }
+      if (failed && done) fb.warning(t('fileManager.batchUploadPartial', { done, failed }))
+      else if (failed) fb.error(t('fileManager.batchUploadFailed', { n: failed }))
+      else if (done > 1) fb.success(t('fileManager.batchUploaded', { n: done }))
+    },
   },
 )
-watch(upload.uploading, (busy) => {
-  if (busy || !refreshAfterUpload) return
-  refreshAfterUpload = false
-  loadList()
-})
 const uploadInputRef = ref<HTMLInputElement | null>(null)
 const folderInputRef = ref<HTMLInputElement | null>(null)
 const pickUpload = () => uploadInputRef.value?.click()
