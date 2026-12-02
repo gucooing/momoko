@@ -150,9 +150,14 @@ func (c *ConfigRepo) EmailConfig(ctx context.Context) (*v1.EmailConfig, error) {
 	if err != nil {
 		return nil, err
 	}
-	password, err := c.getStringConfig(ctx, common.ConfigEmailPassword)
+	storedPassword, err := c.getStringConfig(ctx, common.ConfigEmailPassword)
 	if err != nil {
 		return nil, err
+	}
+	// 发信密码加密落库；解不开（不是加密保存的、或 auth.secret 换过）按没填处理，要在设置里重新填
+	password, err := secretbox.New(authpkg.AuthSecretKey).Decrypt(storedPassword)
+	if err != nil {
+		password = ""
 	}
 	from, err := c.getStringConfig(ctx, common.ConfigEmailFrom)
 	if err != nil {
@@ -203,12 +208,17 @@ func (c *ConfigRepo) EmailConfig(ctx context.Context) (*v1.EmailConfig, error) {
 }
 
 func (c *ConfigRepo) UpdateEmailConfig(ctx context.Context, req *v1.UpdateEmailConfigRequest) (*v1.EmailConfig, error) {
+	// 发信密码（SMTP 授权码）加密落库
+	password, err := secretbox.New(authpkg.AuthSecretKey).Encrypt(req.Password)
+	if err != nil {
+		return nil, err
+	}
 	configs := map[common.ConfigKey]string{
 		common.ConfigEmailEnabled:        strconv.FormatBool(req.Enabled),
 		common.ConfigEmailHost:           req.Host,
 		common.ConfigEmailPort:           strconv.FormatInt(int64(req.Port), 10),
 		common.ConfigEmailUsername:       req.Username,
-		common.ConfigEmailPassword:       req.Password,
+		common.ConfigEmailPassword:       password,
 		common.ConfigEmailFrom:           req.From,
 		common.ConfigEmailFromName:       req.FromName,
 		common.ConfigEmailEncryption:     req.Encryption.String(),
@@ -252,6 +262,14 @@ func (c *ConfigRepo) SaveEmailTestResult(ctx context.Context, result *v1.EmailTe
 // ListEmailTemplates 返回已保存（自定义过）的全部邮件模板。
 func (c *ConfigRepo) ListEmailTemplates(ctx context.Context) ([]*gen.EmailTemplate, error) {
 	return c.data.db.EmailTemplate.Query().All(ctx)
+}
+
+// DeleteEmailTemplate 删掉自定义模板（回到内置默认模板）。
+func (c *ConfigRepo) DeleteEmailTemplate(ctx context.Context, templateType v1.EmailTemplateType) error {
+	_, err := c.data.db.EmailTemplate.Delete().
+		Where(emailtemplate.TypeEQ(templateType.String())).
+		Exec(ctx)
+	return err
 }
 
 func (c *ConfigRepo) EmailTemplate(ctx context.Context, templateType v1.EmailTemplateType) (*gen.EmailTemplate, error) {

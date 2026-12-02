@@ -4,6 +4,7 @@ import (
 	"context"
 	"strings"
 
+	"github.com/go-kratos/kratos/v2/log"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"momoko/api/gen/v1"
@@ -115,6 +116,37 @@ func (s *AuthService) Register(ctx context.Context, req *v1.RegisterRequest) (*v
 	return &v1.RegisterResponse{UserId: userInfo.ID}, nil
 }
 
+// issueEmailCodeQuietly 给不用登录就能调的发验证码接口用：账号存不存在、有没有停用、邮件发没发出去，
+// 回给调用方的都一样（只有「发送太频繁」会报错，而且对所有邮箱一样），免得被拿来试探有哪些账号。
+// send 为 nil 表示这个邮箱不该收到验证码（没注册、已停用、注册时邮箱已被占用）：照样记一次发送，但不发信。
+// 发信失败只记日志。
+func (s *AuthService) issueEmailCodeQuietly(email string, codeType biz.EmailCodeType, send func(code string) error) error {
+	return s.uc.IssueEmailCode(email, codeType, func(code string) error {
+		if send == nil {
+			return nil
+		}
+		if err := send(code); err != nil {
+			log.Warnf("发送%s验证码失败：%v", codeType, err)
+		}
+		return nil
+	})
+}
+
+// activeUserByEmail 按邮箱找能用的账号；没注册、已停用都返回 nil。
+func (s *AuthService) activeUserByEmail(ctx context.Context, email string) (*gen.User, error) {
+	userInfo, err := s.user.FindByEmail(ctx, email)
+	if err != nil {
+		if gen.IsNotFound(err) {
+			return nil, nil
+		}
+		return nil, biz.ErrSystem(err)
+	}
+	if userInfo.Status != genuser.StatusActive {
+		return nil, nil
+	}
+	return userInfo, nil
+}
+
 func (s *AuthService) SendRegisterEmailCode(ctx context.Context, req *v1.SendRegisterEmailCodeRequest) (*v1.SendRegisterEmailCodeResponse, error) {
 	loginConfig, err := s.conf.LoginConfig(ctx)
 	if err != nil {
@@ -124,18 +156,18 @@ func (s *AuthService) SendRegisterEmailCode(ctx context.Context, req *v1.SendReg
 		return nil, biz.ErrRegisterDisabled
 	}
 
-	if _, err = s.user.FindByEmail(ctx, req.Email); err == nil {
-		return nil, biz.ErrEmailRegistered
-	} else if !gen.IsNotFound(err) {
+	var send func(code string) error
+	if _, err = s.user.FindByEmail(ctx, req.Email); gen.IsNotFound(err) {
+		send = func(code string) error {
+			return s.system.SendEmail(ctx, v1.EmailTemplateType_EmailTemplateType_Register, req.Email, map[string]string{
+				"code":  code,
+				"email": req.Email,
+			})
+		}
+	} else if err != nil {
 		return nil, biz.ErrSystem(err)
 	}
-
-	if err := s.uc.IssueEmailCode(req.Email, biz.EmailCodeTypeRegister, func(code string) error {
-		return s.system.SendEmail(ctx, v1.EmailTemplateType_EmailTemplateType_Register, req.Email, map[string]string{
-			"code":  code,
-			"email": req.Email,
-		})
-	}); err != nil {
+	if err := s.issueEmailCodeQuietly(req.Email, biz.EmailCodeTypeRegister, send); err != nil {
 		return nil, err
 	}
 	return &v1.SendRegisterEmailCodeResponse{ExpiresInSeconds: int64(biz.EmailCodeTTL.Seconds())}, nil
@@ -150,24 +182,21 @@ func (s *AuthService) SendLoginEmailCode(ctx context.Context, req *v1.SendLoginE
 		return nil, biz.ErrEmailLoginDisabled
 	}
 
-	userInfo, err := s.user.FindByEmail(ctx, req.Email)
+	userInfo, err := s.activeUserByEmail(ctx, req.Email)
 	if err != nil {
-		if gen.IsNotFound(err) {
-			return nil, biz.ErrAdminNotFound
+		return nil, err
+	}
+	var send func(code string) error
+	if userInfo != nil {
+		send = func(code string) error {
+			return s.system.SendEmail(ctx, v1.EmailTemplateType_EmailTemplateType_Login, req.Email, map[string]string{
+				"code":  code,
+				"email": req.Email,
+				"name":  userInfo.Name,
+			})
 		}
-		return nil, biz.ErrSystem(err)
 	}
-	if userInfo.Status != genuser.StatusActive {
-		return nil, biz.ErrUserInactive
-	}
-
-	if err := s.uc.IssueEmailCode(req.Email, biz.EmailCodeTypeLogin, func(code string) error {
-		return s.system.SendEmail(ctx, v1.EmailTemplateType_EmailTemplateType_Login, req.Email, map[string]string{
-			"code":  code,
-			"email": req.Email,
-			"name":  userInfo.Name,
-		})
-	}); err != nil {
+	if err := s.issueEmailCodeQuietly(req.Email, biz.EmailCodeTypeLogin, send); err != nil {
 		return nil, err
 	}
 	return &v1.SendLoginEmailCodeResponse{ExpiresInSeconds: int64(biz.EmailCodeTTL.Seconds())}, nil
@@ -178,24 +207,21 @@ func (s *AuthService) SendResetPasswordEmailCode(ctx context.Context, req *v1.Se
 	if email == "" {
 		return nil, biz.ErrEmailEmpty
 	}
-	userInfo, err := s.user.FindByEmail(ctx, email)
+	userInfo, err := s.activeUserByEmail(ctx, email)
 	if err != nil {
-		if gen.IsNotFound(err) {
-			return nil, biz.ErrAdminNotFound
+		return nil, err
+	}
+	var send func(code string) error
+	if userInfo != nil {
+		send = func(code string) error {
+			return s.system.SendEmail(ctx, v1.EmailTemplateType_EmailTemplateType_ResetPassword, email, map[string]string{
+				"code":  code,
+				"email": email,
+				"name":  userInfo.Name,
+			})
 		}
-		return nil, biz.ErrSystem(err)
 	}
-	if userInfo.Status != genuser.StatusActive {
-		return nil, biz.ErrUserInactive
-	}
-
-	if err := s.uc.IssueEmailCode(email, biz.EmailCodeTypeReset, func(code string) error {
-		return s.system.SendEmail(ctx, v1.EmailTemplateType_EmailTemplateType_ResetPassword, email, map[string]string{
-			"code":  code,
-			"email": email,
-			"name":  userInfo.Name,
-		})
-	}); err != nil {
+	if err := s.issueEmailCodeQuietly(email, biz.EmailCodeTypeReset, send); err != nil {
 		return nil, err
 	}
 	return &v1.SendResetPasswordEmailCodeResponse{ExpiresInSeconds: int64(biz.EmailCodeTTL.Seconds())}, nil

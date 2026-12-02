@@ -99,14 +99,22 @@ export enum EmailEncryption {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
-/** 邮件模板类型 */
+/** 邮件模板类型：Momoko 后台和用户通行证各用各的，分开设置 */
 export enum EmailTemplateType {
-  /** EmailTemplateType_Register - 注册 */
+  /** EmailTemplateType_Register - 后台：注册 */
   EmailTemplateType_Register = "EmailTemplateType_Register",
-  /** EmailTemplateType_Login - 登录 */
+  /** EmailTemplateType_Login - 后台：登录 */
   EmailTemplateType_Login = "EmailTemplateType_Login",
-  /** EmailTemplateType_ResetPassword - 重置密码 */
+  /** EmailTemplateType_ResetPassword - 后台：重置密码 */
   EmailTemplateType_ResetPassword = "EmailTemplateType_ResetPassword",
+  /** EmailTemplateType_PassportRegister - 通行证：注册 */
+  EmailTemplateType_PassportRegister = "EmailTemplateType_PassportRegister",
+  /** EmailTemplateType_PassportLogin - 通行证：登录 */
+  EmailTemplateType_PassportLogin = "EmailTemplateType_PassportLogin",
+  /** EmailTemplateType_PassportResetPassword - 通行证：找回密码 */
+  EmailTemplateType_PassportResetPassword = "EmailTemplateType_PassportResetPassword",
+  /** EmailTemplateType_PassportChangeEmail - 通行证：更换邮箱 */
+  EmailTemplateType_PassportChangeEmail = "EmailTemplateType_PassportChangeEmail",
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
@@ -998,7 +1006,7 @@ export interface EmailTemplate {
   template: string;
   /** 模板类型 */
   type: EmailTemplateType;
-  /** 是否已自定义（false 表示仍是内置默认模板） */
+  /** 是否已自定义（false 表示用的是内置默认模板，subject / template 是默认内容） */
   customized: boolean;
   /** 最后修改时间（未自定义时为空） */
   updateTime: Date | undefined;
@@ -1057,9 +1065,9 @@ export interface UpdateEmailConfigResponse {
 export interface UpdateEmailTemplateRequest {
   /** 模板类型 */
   type: EmailTemplateType;
-  /** 邮件主题 TEXT 模板 */
+  /** 邮件主题 TEXT 模板（和 template 都为空表示恢复内置默认模板） */
   subject: string;
-  /** 邮件内容 HTML 模板 */
+  /** 邮件内容 HTML 模板（和 subject 都为空表示恢复内置默认模板） */
   template: string;
 }
 

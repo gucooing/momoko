@@ -454,16 +454,24 @@ func (EmailEncryption) EnumDescriptor() ([]byte, []int) {
 	return file_v1_system_proto_rawDescGZIP(), []int{7}
 }
 
-// 邮件模板类型
+// 邮件模板类型：Momoko 后台和用户通行证各用各的，分开设置
 type EmailTemplateType int32
 
 const (
-	// 注册
+	// 后台：注册
 	EmailTemplateType_EmailTemplateType_Register EmailTemplateType = 0
-	// 登录
+	// 后台：登录
 	EmailTemplateType_EmailTemplateType_Login EmailTemplateType = 1
-	// 重置密码
+	// 后台：重置密码
 	EmailTemplateType_EmailTemplateType_ResetPassword EmailTemplateType = 2
+	// 通行证：注册
+	EmailTemplateType_EmailTemplateType_PassportRegister EmailTemplateType = 3
+	// 通行证：登录
+	EmailTemplateType_EmailTemplateType_PassportLogin EmailTemplateType = 4
+	// 通行证：找回密码
+	EmailTemplateType_EmailTemplateType_PassportResetPassword EmailTemplateType = 5
+	// 通行证：更换邮箱
+	EmailTemplateType_EmailTemplateType_PassportChangeEmail EmailTemplateType = 6
 )
 
 // Enum value maps for EmailTemplateType.
@@ -472,11 +480,19 @@ var (
 		0: "EmailTemplateType_Register",
 		1: "EmailTemplateType_Login",
 		2: "EmailTemplateType_ResetPassword",
+		3: "EmailTemplateType_PassportRegister",
+		4: "EmailTemplateType_PassportLogin",
+		5: "EmailTemplateType_PassportResetPassword",
+		6: "EmailTemplateType_PassportChangeEmail",
 	}
 	EmailTemplateType_value = map[string]int32{
-		"EmailTemplateType_Register":      0,
-		"EmailTemplateType_Login":         1,
-		"EmailTemplateType_ResetPassword": 2,
+		"EmailTemplateType_Register":              0,
+		"EmailTemplateType_Login":                 1,
+		"EmailTemplateType_ResetPassword":         2,
+		"EmailTemplateType_PassportRegister":      3,
+		"EmailTemplateType_PassportLogin":         4,
+		"EmailTemplateType_PassportResetPassword": 5,
+		"EmailTemplateType_PassportChangeEmail":   6,
 	}
 )
 
@@ -4951,7 +4967,7 @@ type EmailTemplate struct {
 	Subject       string                 `protobuf:"bytes,1,opt,name=subject,proto3" json:"subject,omitempty"`                         // 邮件主题 TEXT 模板
 	Template      string                 `protobuf:"bytes,2,opt,name=template,proto3" json:"template,omitempty"`                       // 邮件内容 HTML 模板
 	Type          EmailTemplateType      `protobuf:"varint,3,opt,name=type,proto3,enum=v1.EmailTemplateType" json:"type,omitempty"`    // 模板类型
-	Customized    bool                   `protobuf:"varint,4,opt,name=customized,proto3" json:"customized,omitempty"`                  // 是否已自定义（false 表示仍是内置默认模板）
+	Customized    bool                   `protobuf:"varint,4,opt,name=customized,proto3" json:"customized,omitempty"`                  // 是否已自定义（false 表示用的是内置默认模板，subject / template 是默认内容）
 	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"` // 最后修改时间（未自定义时为空）
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -5365,9 +5381,9 @@ type UpdateEmailTemplateRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 模板类型
 	Type EmailTemplateType `protobuf:"varint,1,opt,name=type,proto3,enum=v1.EmailTemplateType" json:"type,omitempty"`
-	// 邮件主题 TEXT 模板
+	// 邮件主题 TEXT 模板（和 template 都为空表示恢复内置默认模板）
 	Subject string `protobuf:"bytes,2,opt,name=subject,proto3" json:"subject,omitempty"`
-	// 邮件内容 HTML 模板
+	// 邮件内容 HTML 模板（和 subject 都为空表示恢复内置默认模板）
 	Template      string `protobuf:"bytes,3,opt,name=template,proto3" json:"template,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -9223,11 +9239,15 @@ const file_v1_system_proto_rawDesc = "" +
 	"\x0fEmailEncryption\x12\x17\n" +
 	"\x13EmailEncryption_SSL\x10\x00\x12\x1c\n" +
 	"\x18EmailEncryption_STARTTLS\x10\x01\x12\x18\n" +
-	"\x14EmailEncryption_NONE\x10\x02*u\n" +
+	"\x14EmailEncryption_NONE\x10\x02*\x9a\x02\n" +
 	"\x11EmailTemplateType\x12\x1e\n" +
 	"\x1aEmailTemplateType_Register\x10\x00\x12\x1b\n" +
 	"\x17EmailTemplateType_Login\x10\x01\x12#\n" +
-	"\x1fEmailTemplateType_ResetPassword\x10\x02*\xf9\x1f\n" +
+	"\x1fEmailTemplateType_ResetPassword\x10\x02\x12&\n" +
+	"\"EmailTemplateType_PassportRegister\x10\x03\x12#\n" +
+	"\x1fEmailTemplateType_PassportLogin\x10\x04\x12+\n" +
+	"'EmailTemplateType_PassportResetPassword\x10\x05\x12)\n" +
+	"%EmailTemplateType_PassportChangeEmail\x10\x06*\xf9\x1f\n" +
 	"\rOperationType\x12\x1e\n" +
 	"\x1aOperationTypeUncategorized\x10\x00\x12\x1a\n" +
 	"\x16OperationTypeAuthLogin\x10\x01\x12\x1b\n" +

@@ -55,8 +55,10 @@ func passportCodeKey(purpose, email string) string {
 	return purpose + ":" + strings.ToLower(strings.TrimSpace(email))
 }
 
-// sendCode 生成并发送验证码（同一邮箱同一用途 60 秒内只能发一次；发送失败不计入节流）。
-func (uc *PassportUsecase) sendCode(ctx context.Context, purpose, email string, tmpl v1.EmailTemplateType, data map[string]string) (*v1.SendPassportEmailCodeResponse, error) {
+// sendCode 生成验证码并记一次发送（同一邮箱同一用途 60 秒内只能发一次，对所有邮箱一样）。
+// deliver 为 false 时不发信（邮箱没注册、没验证、已停用，或注册时邮箱已被占用），但回复和真的发了一样；
+// 发信失败也只记日志。这几个接口不用登录就能调，不能让人从回复里推断出有哪些账号。
+func (uc *PassportUsecase) sendCode(ctx context.Context, purpose, email string, deliver bool, tmpl v1.EmailTemplateType, data map[string]string) (*v1.SendPassportEmailCodeResponse, error) {
 	if !uc.EmailEnabled(ctx) {
 		return nil, ErrPassportEmailUnavailable
 	}
@@ -72,13 +74,15 @@ func (uc *PassportUsecase) sendCode(ctx context.Context, purpose, email string, 
 	}
 	uc.emailCodes.Set(key, expiring[string]{V: code, Exp: time.Now().Add(EmailCodeTTL)})
 	uc.emailCodeSent.Set(key, time.Now())
-	data["code"] = code
-	data["email"] = email
-	if err := uc.system.SendEmail(ctx, tmpl, email, data); err != nil {
-		uc.emailCodes.Del(key)
-		uc.emailCodeSent.Del(key)
-		uc.log.Warnf("send passport %s code: %v", purpose, err)
-		return nil, ErrPassportEmailUnavailable
+	if deliver {
+		data["code"] = code
+		data["email"] = email
+		// 通行证邮件用通行证自己的显示名称，也不带后台地址（{{.url}} 默认是后台的对外地址）
+		data["site"] = uc.SiteName(ctx, uc.Settings(ctx))
+		data["url"] = ""
+		if err := uc.system.SendEmail(ctx, tmpl, email, data); err != nil {
+			uc.log.Warnf("send passport %s code: %v", purpose, err)
+		}
 	}
 	return &v1.SendPassportEmailCodeResponse{
 		ExpiresInSeconds:   int64(EmailCodeTTL.Seconds()),
@@ -119,15 +123,15 @@ func (uc *PassportUsecase) SendRegisterCode(ctx context.Context, email string) (
 	if err != nil {
 		return nil, err
 	}
-	if _, err := uc.repo.FindUserByEmail(ctx, email); err == nil {
-		return nil, ErrPassportEmailTaken
-	} else if !gen.IsNotFound(err) {
+	_, err = uc.repo.FindUserByEmail(ctx, email)
+	if err != nil && !gen.IsNotFound(err) {
 		return nil, ErrSystem(err)
 	}
-	return uc.sendCode(ctx, passportCodeRegister, email, v1.EmailTemplateType_EmailTemplateType_Register, map[string]string{})
+	// 邮箱已被占用时不发，但回复一样
+	return uc.sendCode(ctx, passportCodeRegister, email, gen.IsNotFound(err), v1.EmailTemplateType_EmailTemplateType_PassportRegister, map[string]string{})
 }
 
-// SendLoginCode 发送登录验证码。为了不暴露邮箱是否注册，找不到账号时也返回成功（但不发送）。
+// SendLoginCode 发送登录验证码。为了不暴露邮箱是否注册，找不到账号时也一样回复（但不发送）。
 func (uc *PassportUsecase) SendLoginCode(ctx context.Context, email string) (*v1.SendPassportEmailCodeResponse, error) {
 	if !uc.Settings(ctx).EmailLoginEnabled {
 		return nil, ErrPassportEmailLoginOff
@@ -137,13 +141,15 @@ func (uc *PassportUsecase) SendLoginCode(ctx context.Context, email string) (*v1
 		return nil, err
 	}
 	u, err := uc.repo.FindUserByEmail(ctx, email)
-	if err != nil || !u.EmailVerified || !u.EmailCodeLogin || u.Status != passportuser.StatusActive {
-		if err != nil && !gen.IsNotFound(err) {
-			return nil, ErrSystem(err)
-		}
-		return &v1.SendPassportEmailCodeResponse{ExpiresInSeconds: int64(EmailCodeTTL.Seconds()), ResendAfterSeconds: int64(EmailCodeResendInterval.Seconds())}, nil
+	if err != nil && !gen.IsNotFound(err) {
+		return nil, ErrSystem(err)
 	}
-	return uc.sendCode(ctx, passportCodeLogin, email, v1.EmailTemplateType_EmailTemplateType_Login, map[string]string{"name": displayName(u)})
+	deliver := err == nil && u.EmailVerified && u.EmailCodeLogin && u.Status == passportuser.StatusActive
+	data := map[string]string{}
+	if deliver {
+		data["name"] = displayName(u)
+	}
+	return uc.sendCode(ctx, passportCodeLogin, email, deliver, v1.EmailTemplateType_EmailTemplateType_PassportLogin, data)
 }
 
 // SendResetCode 发送找回密码验证码（同样不暴露邮箱是否注册）。
@@ -153,13 +159,15 @@ func (uc *PassportUsecase) SendResetCode(ctx context.Context, email string) (*v1
 		return nil, err
 	}
 	u, err := uc.repo.FindUserByEmail(ctx, email)
-	if err != nil || !u.EmailVerified || u.Status != passportuser.StatusActive {
-		if err != nil && !gen.IsNotFound(err) {
-			return nil, ErrSystem(err)
-		}
-		return &v1.SendPassportEmailCodeResponse{ExpiresInSeconds: int64(EmailCodeTTL.Seconds()), ResendAfterSeconds: int64(EmailCodeResendInterval.Seconds())}, nil
+	if err != nil && !gen.IsNotFound(err) {
+		return nil, ErrSystem(err)
 	}
-	return uc.sendCode(ctx, passportCodeReset, email, v1.EmailTemplateType_EmailTemplateType_ResetPassword, map[string]string{"name": displayName(u)})
+	deliver := err == nil && u.EmailVerified && u.Status == passportuser.StatusActive
+	data := map[string]string{}
+	if deliver {
+		data["name"] = displayName(u)
+	}
+	return uc.sendCode(ctx, passportCodeReset, email, deliver, v1.EmailTemplateType_EmailTemplateType_PassportResetPassword, data)
 }
 
 // ---------------- 注册 ----------------
@@ -226,16 +234,18 @@ func (uc *PassportUsecase) Register(ctx context.Context, req *v1.PassportRegiste
 	} else if !gen.IsNotFound(err) {
 		return nil, ErrSystem(err)
 	}
+	// 要验证邮箱时先校验验证码再查邮箱有没有被占用：被占用的邮箱收不到注册验证码，
+	// 不能拿随便填的验证码来试探某个邮箱有没有注册
+	if needCode {
+		if err := uc.verifyCode(passportCodeRegister, email, req.Code); err != nil {
+			return nil, err
+		}
+	}
 	if email != "" {
 		if _, err := uc.repo.FindUserByEmail(ctx, email); err == nil {
 			return nil, ErrPassportEmailTaken
 		} else if !gen.IsNotFound(err) {
 			return nil, ErrSystem(err)
-		}
-	}
-	if needCode {
-		if err := uc.verifyCode(passportCodeRegister, email, req.Code); err != nil {
-			return nil, err
 		}
 	}
 	if invite != nil {
@@ -628,18 +638,16 @@ func (uc *PassportUsecase) ResetPassword(ctx context.Context, req *v1.PassportRe
 	if err := validPassportPassword(req.Password); err != nil {
 		return err
 	}
+	// 先校验验证码：邮箱没注册、没验证、已停用时和验证码不对回一样的错（这样的邮箱收不到验证码）
 	u, err := uc.repo.FindUserByEmail(ctx, email)
-	if err != nil || !u.EmailVerified {
-		if err != nil && !gen.IsNotFound(err) {
-			return ErrSystem(err)
-		}
+	if err != nil && !gen.IsNotFound(err) {
+		return ErrSystem(err)
+	}
+	if err := uc.verifyCode(passportCodeReset, email, req.Code); err != nil || u == nil || !u.EmailVerified {
 		return ErrPassportCodeInvalid
 	}
 	if u.Status != passportuser.StatusActive {
 		return ErrPassportDisabled
-	}
-	if err := uc.verifyCode(passportCodeReset, email, req.Code); err != nil {
-		return err
 	}
 	hash, err := auth2.HashPassword(req.Password)
 	if err != nil {

@@ -191,21 +191,27 @@ func (a *AuthUsecase) KnownLoginDevice(ctx context.Context, req *v1.LoginRequest
 	return err == nil && sameDevice
 }
 
+// LoginByEmail 邮箱验证码登录。先校验验证码：邮箱没注册、账号停用时和验证码不对回一样的错，
+// 不能拿来试探有哪些账号（这样的邮箱本来就收不到验证码）。
 func (a *AuthUsecase) LoginByEmail(ctx context.Context, email, code string) (*gen.User, error) {
 	userInfo, err := a.user.FindByEmail(ctx, email)
-	if err != nil {
-		if gen.IsNotFound(err) {
-			return nil, ErrAdminNotFound
-		}
+	if err != nil && !gen.IsNotFound(err) {
 		return nil, ErrSystem(err)
 	}
-	MarkLoginTrace(ctx, userInfo.ID)
+	if err != nil {
+		userInfo = nil
+	}
+	if userInfo != nil {
+		MarkLoginTrace(ctx, userInfo.ID)
+	}
+	if err = a.VerifyEmailCode(email, code, EmailCodeTypeLogin); err != nil || userInfo == nil {
+		if userInfo != nil {
+			a.notifyLoginFailed(ctx, userInfo.ID, LoginMethodEmailCode)
+		}
+		return nil, ErrEmailCodeInvalid
+	}
 	if userInfo.Status != user.StatusActive {
 		return nil, ErrUserInactive
-	}
-	if err = a.VerifyEmailCode(email, code, EmailCodeTypeLogin); err != nil {
-		a.notifyLoginFailed(ctx, userInfo.ID, LoginMethodEmailCode)
-		return nil, err
 	}
 	return userInfo, nil
 }
@@ -234,15 +240,17 @@ func (a *AuthUsecase) Register(ctx context.Context, req *v1.RegisterRequest, reg
 	} else if !gen.IsNotFound(err) {
 		return nil, ErrSystem(err)
 	}
-	if _, err := a.user.FindByEmail(ctx, req.Email); err == nil {
-		return nil, ErrEmailRegistered
-	} else if !gen.IsNotFound(err) {
-		return nil, ErrSystem(err)
-	}
+	// 要验证邮箱时先校验验证码再查邮箱有没有注册过：已注册的邮箱收不到注册验证码，
+	// 不能拿随便填的验证码来试探某个邮箱有没有注册
 	if registerEmailVerificationRequired {
 		if err := a.VerifyEmailCode(req.Email, req.Code, EmailCodeTypeRegister); err != nil {
 			return nil, err
 		}
+	}
+	if _, err := a.user.FindByEmail(ctx, req.Email); err == nil {
+		return nil, ErrEmailRegistered
+	} else if !gen.IsNotFound(err) {
+		return nil, ErrSystem(err)
 	}
 
 	passwordHash, err := auth2.HashPassword(req.Password)
@@ -374,18 +382,16 @@ func (a *AuthUsecase) ResetPassword(ctx context.Context, email, code, newPasswor
 	if err := ValidateNewPassword(newPassword); err != nil {
 		return err
 	}
+	// 先校验验证码：邮箱没注册、账号停用时和验证码不对回一样的错（这样的邮箱收不到验证码）
 	userInfo, err := a.user.FindByEmail(ctx, email)
-	if err != nil {
-		if gen.IsNotFound(err) {
-			return ErrAdminNotFound
-		}
+	if err != nil && !gen.IsNotFound(err) {
 		return ErrSystem(err)
+	}
+	if err = a.VerifyEmailCode(email, code, EmailCodeTypeReset); err != nil || userInfo == nil {
+		return ErrEmailCodeInvalid
 	}
 	if userInfo.Status != user.StatusActive {
 		return ErrUserInactive
-	}
-	if err = a.VerifyEmailCode(email, code, EmailCodeTypeReset); err != nil {
-		return err
 	}
 	passwordHash, err := auth2.HashPassword(newPassword)
 	if err != nil {

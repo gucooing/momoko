@@ -29493,10 +29493,10 @@ components:
                     format: enum
                 subject:
                     type: string
-                    description: 邮件主题 TEXT 模板
+                    description: 邮件主题 TEXT 模板（和 template 都为空表示恢复内置默认模板）
                 template:
                     type: string
-                    description: 邮件内容 HTML 模板
+                    description: 邮件内容 HTML 模板（和 subject 都为空表示恢复内置默认模板）
             description: 更新邮件模板请求
         v1.UpdateEmailTemplateResponse:
             type: object

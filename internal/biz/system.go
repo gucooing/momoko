@@ -296,14 +296,19 @@ func (s *SystemUsecase) SendEmail(ctx context.Context, templateType v1.EmailTemp
 	if s.emailClient == nil {
 		return ErrEmailNot
 	}
-	template, err := s.config.EmailTemplate(ctx, templateType)
-	if err != nil {
+	subject, body := "", ""
+	if template, err := s.config.EmailTemplate(ctx, templateType); err == nil {
+		subject, body = template.Subject, template.Template
+	} else if def := defaultEmailTemplate(templateType); gen.IsNotFound(err) && def != nil {
+		// 没自定义过：用内置默认模板
+		subject, body = def.Subject, def.Template
+	} else {
 		return ErrEmailNotFound
 	}
 	return s.emailClient.Send(ctx, email.Message{
 		Recipient: recipient,
-		Template:  template.Template,
-		Subject:   template.Subject,
+		Template:  body,
+		Subject:   subject,
 		Data:      s.withSiteEmailData(ctx, data),
 	})
 }

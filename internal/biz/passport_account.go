@@ -212,12 +212,13 @@ func (uc *PassportUsecase) SendEmailChangeCode(ctx context.Context, userID, emai
 	if err != nil {
 		return nil, err
 	}
-	if other, err := uc.repo.FindUserByEmail(ctx, email); err == nil && other.ID != u.ID {
-		return nil, ErrPassportEmailTaken
-	} else if err != nil && !gen.IsNotFound(err) {
+	other, err := uc.repo.FindUserByEmail(ctx, email)
+	if err != nil && !gen.IsNotFound(err) {
 		return nil, ErrSystem(err)
 	}
-	return uc.sendCode(ctx, passportCodeChange+":"+u.ID, email, v1.EmailTemplateType_EmailTemplateType_Register, map[string]string{"name": displayName(u)})
+	// 新邮箱已被别人占用时不发信，但回复一样：任何人注册个号就能调这个接口，不能拿来试探邮箱
+	deliver := err != nil || other.ID == u.ID
+	return uc.sendCode(ctx, passportCodeChange+":"+u.ID, email, deliver, v1.EmailTemplateType_EmailTemplateType_PassportChangeEmail, map[string]string{"name": displayName(u)})
 }
 
 // ChangeEmail 用新邮箱收到的验证码与当前密码更换邮箱。
@@ -233,13 +234,14 @@ func (uc *PassportUsecase) ChangeEmail(ctx context.Context, userID string, req *
 	if err != nil {
 		return nil, err
 	}
+	// 先校验验证码：被别人占用的邮箱收不到验证码，不能拿随便填的验证码来试探
+	if err := uc.verifyCode(passportCodeChange+":"+u.ID, email, req.Code); err != nil {
+		return nil, err
+	}
 	if other, err := uc.repo.FindUserByEmail(ctx, email); err == nil && other.ID != u.ID {
 		return nil, ErrPassportEmailTaken
 	} else if err != nil && !gen.IsNotFound(err) {
 		return nil, ErrSystem(err)
-	}
-	if err := uc.verifyCode(passportCodeChange+":"+u.ID, email, req.Code); err != nil {
-		return nil, err
 	}
 	old := u.Email
 	u.Email, u.EmailVerified = email, true

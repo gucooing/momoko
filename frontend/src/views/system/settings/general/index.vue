@@ -349,7 +349,12 @@
             <h3>{{ t('system.settings.templates') }}</h3>
             <span>{{ t('system.settings.templatesHint') }}</span>
           </div>
-          <div v-for="(tp, idx) in templateRows" :key="tp.type" class="st-tpl">
+          <template v-for="group in templateGroups" :key="group.key">
+          <div class="st-tpl-group">
+            <span class="st-tpl-group__t">{{ group.title }}</span>
+            <span class="st-tpl-group__d">{{ group.hint }}</span>
+          </div>
+          <div v-for="(tp, idx) in group.rows" :key="tp.type" class="st-tpl">
             <span class="st-tpl__sticker m-sticker" :class="tp.sticker" :style="{ '--rot': ['-4deg', '3deg', '-2deg'][idx % 3] }">
               <UIcon :name="tp.icon" />
             </span>
@@ -357,9 +362,9 @@
               <span class="st-tpl__name">
                 {{ tp.name }}
                 <span v-if="tp.customized" class="st-flag st-flag--a2">{{ t('system.settings.tplCustomized') }}</span>
-                <span v-else-if="!tp.subject" class="st-flag st-flag--warn">{{ t('system.settings.tplNotSet') }}</span>
+                <span v-else class="st-flag">{{ t('system.settings.tplDefault') }}</span>
               </span>
-              <span class="st-tpl__subj">{{ tp.subject ? t('system.settings.tplSubject', { subject: tp.subject }) : t('system.settings.tplNotSetDesc') }}</span>
+              <span class="st-tpl__subj">{{ t('system.settings.tplSubject', { subject: tp.subject }) }}</span>
               <span v-if="tp.vars.length" class="st-tpl__mvars">
                 <span v-for="v in tp.vars.slice(0, 3)" :key="v" class="st-var m-mono">{{ tokenOf(v) }}</span>
               </span>
@@ -386,6 +391,7 @@
               </UButton>
             </span>
           </div>
+          </template>
         </section>
 
         <!-- 储存 -->
@@ -738,7 +744,18 @@
         </div>
       </div>
       <template #footer="{ close }">
-        <UButton class="st-foot-left" color="neutral" variant="ghost" icon="i-lucide-eye" @click="openPreview({ subject: templateForm.subject, template: templateForm.template })">
+        <UButton
+          v-if="editorCustomized"
+          class="st-foot-left"
+          color="neutral"
+          variant="ghost"
+          icon="i-lucide-rotate-ccw"
+          :loading="templateRestoring"
+          @click="handleTemplateRestore"
+        >
+          {{ t('system.settings.tplRestoreDefault') }}
+        </UButton>
+        <UButton :class="{ 'st-foot-left': !editorCustomized }" color="neutral" variant="ghost" icon="i-lucide-eye" @click="openPreview({ subject: templateForm.subject, template: templateForm.template })">
           {{ t('system.settings.preview') }}
         </UButton>
         <UButton color="neutral" variant="soft" icon="i-lucide-send" :disabled="!templateForm.subject && !templateForm.template" @click="openTemplateTestDialog">
@@ -1277,24 +1294,57 @@ const handleEmailTest = async () => {
 
 /* ───────── 模板 ───────── */
 const templates = ref<EmailTemplate[]>([])
-const TEMPLATE_META: Record<string, { name: string; icon: string; sticker: string; vars: string[] }> = {
+// 后台和通行证的邮件模板分开设置。通行证邮件里 {{.site}} 是通行证的显示名称，没有 {{.url}}（不带后台地址）。
+type TemplateGroup = 'admin' | 'passport'
+const TEMPLATE_META: Record<string, { group: TemplateGroup; name: string; icon: string; sticker: string; vars: string[] }> = {
   [EmailTemplateType.EmailTemplateType_Register]: {
+    group: 'admin',
     name: 'system.settings.tplName.register',
     icon: 'i-lucide-user-plus',
     sticker: 'm-sticker--p',
     vars: ['code', 'email', 'minutes', 'site', 'url'],
   },
   [EmailTemplateType.EmailTemplateType_Login]: {
+    group: 'admin',
     name: 'system.settings.tplName.login',
     icon: 'i-lucide-key-round',
     sticker: 'm-sticker--a2',
     vars: ['code', 'name', 'email', 'minutes', 'site', 'url'],
   },
   [EmailTemplateType.EmailTemplateType_ResetPassword]: {
+    group: 'admin',
     name: 'system.settings.tplName.reset',
     icon: 'i-lucide-shield-check',
     sticker: 'm-sticker--a',
     vars: ['code', 'name', 'email', 'minutes', 'site', 'url'],
+  },
+  [EmailTemplateType.EmailTemplateType_PassportRegister]: {
+    group: 'passport',
+    name: 'system.settings.tplName.passportRegister',
+    icon: 'i-lucide-user-plus',
+    sticker: 'm-sticker--p',
+    vars: ['code', 'email', 'minutes', 'site'],
+  },
+  [EmailTemplateType.EmailTemplateType_PassportLogin]: {
+    group: 'passport',
+    name: 'system.settings.tplName.passportLogin',
+    icon: 'i-lucide-key-round',
+    sticker: 'm-sticker--a2',
+    vars: ['code', 'name', 'email', 'minutes', 'site'],
+  },
+  [EmailTemplateType.EmailTemplateType_PassportResetPassword]: {
+    group: 'passport',
+    name: 'system.settings.tplName.passportReset',
+    icon: 'i-lucide-shield-check',
+    sticker: 'm-sticker--a',
+    vars: ['code', 'name', 'email', 'minutes', 'site'],
+  },
+  [EmailTemplateType.EmailTemplateType_PassportChangeEmail]: {
+    group: 'passport',
+    name: 'system.settings.tplName.passportChangeEmail',
+    icon: 'i-lucide-mail-check',
+    sticker: 'm-sticker--p',
+    vars: ['code', 'name', 'email', 'minutes', 'site'],
   },
 }
 const templateRows = computed(() => {
@@ -1303,6 +1353,7 @@ const templateRows = computed(() => {
     const tp = byType.get(type as EmailTemplateType)
     return {
       type: type as EmailTemplateType,
+      group: meta.group,
       name: t(meta.name),
       icon: meta.icon,
       sticker: meta.sticker,
@@ -1315,6 +1366,14 @@ const templateRows = computed(() => {
   })
 })
 type TemplateRow = (typeof templateRows.value)[number]
+const templateGroups = computed(() =>
+  (['admin', 'passport'] as const).map((key) => ({
+    key,
+    title: t(`system.settings.tplGroup.${key}`),
+    hint: t(`system.settings.tplGroupHint.${key}`),
+    rows: templateRows.value.filter((row) => row.group === key),
+  })),
+)
 
 const loadTemplates = async () => {
   try {
@@ -1331,6 +1390,8 @@ const editorName = computed(() => t(TEMPLATE_META[editorType.value]?.name || 'sy
 const editorVars = computed(() => TEMPLATE_META[editorType.value]?.vars || [])
 const templateForm = reactive({ subject: '', template: '' })
 const templateSaving = ref(false)
+const templateRestoring = ref(false)
+const editorCustomized = computed(() => templateRows.value.find((row) => row.type === editorType.value)?.customized ?? false)
 
 const openTemplateEditor = (tp: TemplateRow) => {
   editorType.value = tp.type
@@ -1338,6 +1399,21 @@ const openTemplateEditor = (tp: TemplateRow) => {
   templateForm.template = tp.template
   lastFocusedEl.value = null
   editorVisible.value = true
+}
+// 恢复默认：主题和正文都传空，后端删掉自定义，回到内置模板
+const handleTemplateRestore = async () => {
+  templateRestoring.value = true
+  try {
+    const { data } = await updateEmailTemplate({ type: editorType.value, subject: '', template: '' })
+    templateForm.subject = data?.template?.subject || ''
+    templateForm.template = data?.template?.template || ''
+    feedback.success(t('system.settings.tplRestored'))
+    await loadTemplates()
+  } catch (e) {
+    showRequestError(e)
+  } finally {
+    templateRestoring.value = false
+  }
 }
 const handleTemplateSave = async () => {
   templateSaving.value = true
@@ -2213,8 +2289,26 @@ onBeforeUnmount(() => {
   padding: 7px 0;
   border-top: 1px solid var(--el-border-color-lighter);
 }
-.st-sub + .st-tpl {
+.st-sub + .st-tpl,
+.st-tpl-group + .st-tpl {
   border-top: none;
+}
+/* 模板分组：Momoko 后台 / 用户通行证 */
+.st-tpl-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 10px 0 2px;
+}
+.st-tpl-group__t {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+.st-tpl-group__d {
+  font-size: 0.6875rem;
+  color: var(--el-text-color-secondary);
 }
 .st-tpl__sticker {
   width: 30px;

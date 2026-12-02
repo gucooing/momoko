@@ -22,6 +22,8 @@ type ConfigRepo interface {
 	EmailConfig(ctx context.Context) (*v1.EmailConfig, error)
 	UpdateEmailConfig(ctx context.Context, req *v1.UpdateEmailConfigRequest) (*v1.EmailConfig, error)
 	UpdateEmailTemplate(ctx context.Context, req *v1.UpdateEmailTemplateRequest) (*gen.EmailTemplate, error)
+	// DeleteEmailTemplate 删掉自定义模板，回到内置默认模板
+	DeleteEmailTemplate(ctx context.Context, templateType v1.EmailTemplateType) error
 	EmailTemplate(ctx context.Context, templateType v1.EmailTemplateType) (*gen.EmailTemplate, error)
 	ListEmailTemplates(ctx context.Context) ([]*gen.EmailTemplate, error)
 	SaveEmailTestResult(ctx context.Context, result *v1.EmailTestResult) error
@@ -167,9 +169,16 @@ func (c *ConfigUsecase) UpdateEmailConfig(ctx context.Context, req *v1.UpdateEma
 	return updated, nil
 }
 
+// UpdateEmailTemplate 保存自定义模板；主题和正文都为空时删掉自定义，恢复内置默认模板。
 func (c *ConfigUsecase) UpdateEmailTemplate(ctx context.Context, req *v1.UpdateEmailTemplateRequest) (*v1.EmailTemplate, error) {
 	if err := validateEmailTemplate(req); err != nil {
 		return nil, err
+	}
+	if req.Subject == "" && req.Template == "" {
+		if err := c.config.DeleteEmailTemplate(ctx, req.Type); err != nil {
+			return nil, ErrSystem(err)
+		}
+		return defaultEmailTemplate(req.Type), nil
 	}
 
 	updated, err := c.config.UpdateEmailTemplate(ctx, req)
@@ -187,7 +196,7 @@ func (c *ConfigUsecase) EmailTemplate(ctx context.Context, templateType v1.Email
 	template, err := c.config.EmailTemplate(ctx, templateType)
 	if err != nil {
 		if gen.IsNotFound(err) {
-			return new(v1.EmailTemplate), nil
+			return defaultEmailTemplate(templateType), nil
 		}
 		return nil, ErrSystem(err)
 	}
@@ -236,6 +245,9 @@ func validateEmailTemplate(req *v1.UpdateEmailTemplateRequest) error {
 	if !isEmailTemplateTypeValid(req.Type) {
 		return ErrEmailTemplateType
 	}
+	if req.Subject == "" && req.Template == "" {
+		return nil // 恢复默认模板
+	}
 	if req.Subject == "" {
 		return ErrEmailTemplateSubject
 	}
@@ -258,7 +270,7 @@ func toEmailTemplate(data *gen.EmailTemplate) *v1.EmailTemplate {
 	}
 }
 
-// ListEmailTemplates 按模板类型顺序返回全部模板；未自定义的类型返回空模板（customized=false）。
+// ListEmailTemplates 按模板类型顺序返回全部模板；没自定义的类型返回内置默认模板（customized=false）。
 func (c *ConfigUsecase) ListEmailTemplates(ctx context.Context) ([]*v1.EmailTemplate, error) {
 	saved, err := c.config.ListEmailTemplates(ctx)
 	if err != nil {
@@ -283,7 +295,7 @@ func (c *ConfigUsecase) ListEmailTemplates(ctx context.Context) ([]*v1.EmailTemp
 			out = append(out, toEmailTemplate(item))
 			continue
 		}
-		out = append(out, &v1.EmailTemplate{Type: typ})
+		out = append(out, defaultEmailTemplate(typ))
 	}
 	return out, nil
 }
@@ -293,17 +305,10 @@ func (c *ConfigUsecase) SaveEmailTestResult(ctx context.Context, result *v1.Emai
 	_ = c.config.SaveEmailTestResult(ctx, result)
 }
 
+// isEmailTemplateTypeValid 认识的模板类型（都有内置默认模板）。
 func isEmailTemplateTypeValid(data v1.EmailTemplateType) bool {
-	switch data {
-	case v1.EmailTemplateType_EmailTemplateType_Register:
-		return true
-	case v1.EmailTemplateType_EmailTemplateType_Login:
-		return true
-	case v1.EmailTemplateType_EmailTemplateType_ResetPassword:
-		return true
-	default:
-		return false
-	}
+	_, ok := defaultEmailTemplateTexts[data]
+	return ok
 }
 
 func emailTemplateTypeFromString(data string) v1.EmailTemplateType {
