@@ -2,7 +2,6 @@ package initialize
 
 import (
 	"fmt"
-	"momoko/pkg/utils"
 	"os"
 	"path/filepath"
 
@@ -11,9 +10,14 @@ import (
 	"momoko/internal/conf"
 )
 
-func ApplyDatabaseConfig(configPath string, database *conf.Data_Database) error {
+// ApplyDatabaseConfig 把数据库连接和主密钥 auth.secret 写进配置文件。
+// secret 由调用方生成并在创建管理员之前设好（密码哈希用它派生的 pepper），这里只负责写入。
+func ApplyDatabaseConfig(configPath string, database *conf.Data_Database, secret string) error {
 	if database == nil {
 		return fmt.Errorf("database config is required")
+	}
+	if secret == "" {
+		return fmt.Errorf("auth secret is required")
 	}
 
 	filePath, err := resolveConfigFile(configPath)
@@ -63,7 +67,7 @@ func ApplyDatabaseConfig(configPath string, database *conf.Data_Database) error 
 	if authNode == nil {
 		authNode = addMapping(rootMap, "auth")
 	}
-	setScalar(authNode, "secret", utils.GenerateRandomString(32))
+	setScalar(authNode, "secret", secret)
 
 	next, err := yaml.Marshal(&root)
 	if err != nil {

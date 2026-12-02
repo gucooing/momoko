@@ -30,6 +30,8 @@ const (
 	FieldPath = "path"
 	// FieldDurationMs holds the string denoting the duration_ms field in the database.
 	FieldDurationMs = "duration_ms"
+	// FieldForwarded holds the string denoting the forwarded field in the database.
+	FieldForwarded = "forwarded"
 	// FieldOperationTime holds the string denoting the operation_time field in the database.
 	FieldOperationTime = "operation_time"
 	// EdgeUser holds the string denoting the user edge name in mutations.
@@ -56,6 +58,7 @@ var Columns = []string{
 	FieldUserAgent,
 	FieldPath,
 	FieldDurationMs,
+	FieldForwarded,
 	FieldOperationTime,
 }
 
@@ -82,6 +85,8 @@ var (
 	DefaultPath string
 	// DefaultDurationMs holds the default value on creation for the "duration_ms" field.
 	DefaultDurationMs int64
+	// DefaultForwarded holds the default value on creation for the "forwarded" field.
+	DefaultForwarded bool
 	// DefaultOperationTime holds the default value on creation for the "operation_time" field.
 	DefaultOperationTime func() time.Time
 )
@@ -132,6 +137,11 @@ func ByPath(opts ...sql.OrderTermOption) OrderOption {
 // ByDurationMs orders the results by the duration_ms field.
 func ByDurationMs(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDurationMs, opts...).ToFunc()
+}
+
+// ByForwarded orders the results by the forwarded field.
+func ByForwarded(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldForwarded, opts...).ToFunc()
 }
 
 // ByOperationTime orders the results by the operation_time field.

@@ -83,7 +83,7 @@ export const getOperationLogStats = () => {
   return request.get<OperationLogStatsResponse>('/system/operation-logs/stats')
 }
 
-// 操作记录保留策略（保留天数，0=永久保留；保存后立即清理一次超期记录）
+// 操作记录保留策略（保留天数 7–365，不能永久保留；保存后立即清理一次超期记录）
 export const updateOperationLogRetention = (params: UpdateOperationLogRetentionRequest) => {
   return request.put<UpdateOperationLogRetentionResponse>('/system/operation-logs/retention', params)
 }

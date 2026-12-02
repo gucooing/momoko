@@ -2,8 +2,11 @@ package data
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
+
+	"entgo.io/ent/dialect/sql"
 
 	"momoko/api/gen/v1"
 	"momoko/internal/biz"
@@ -33,6 +36,7 @@ func (r *operationLogRepo) CreateOperationLog(ctx context.Context, log *v1.Opera
 		SetUserAgent(log.UserAgent).
 		SetPath(log.Path).
 		SetDurationMs(log.DurationMs).
+		SetForwarded(operationLogForwarded(log.Detail)).
 		SetOperationTime(log.OperationTime.AsTime())
 	if log.UserId != nil && *log.UserId != "" {
 		create.SetUserID(*log.UserId)
@@ -77,66 +81,92 @@ func (r *operationLogRepo) operationLogQuery(req *v1.ListOperationLogsRequest, w
 	return query
 }
 
-func (r *operationLogRepo) ListOperationLogs(ctx context.Context, req *v1.ListOperationLogsRequest) ([]*gen.OperationLog, int64, error) {
-	query := r.operationLogQuery(req, true)
+// operationLogForwarded 判断一条记录是否经主控转发到远程节点（详情带 node），或是节点上来自远程主控的操作（详情带 api_key）。
+func operationLogForwarded(detail string) bool {
+	return strings.Contains(detail, `"node":"`) || strings.Contains(detail, `"api_key":"`)
+}
 
-	total, err := query.Clone().Count(ctx)
-	if err != nil {
-		return nil, 0, err
+// ListOperationLogs 取一页记录，并返回符合条件的总数和成功 / 失败数（成功 / 失败数忽略「是否成功」条件）。
+// 三个数用一条 GROUP BY success 查询得出，按时间范围筛选时只扫覆盖索引，不回表。
+func (r *operationLogRepo) ListOperationLogs(ctx context.Context, req *v1.ListOperationLogsRequest) (*biz.OperationLogPage, error) {
+	var groups []struct {
+		Success bool  `json:"success"`
+		Count   int64 `json:"count"`
+	}
+	if err := r.operationLogQuery(req, false).
+		GroupBy(operationlog.FieldSuccess).
+		Aggregate(gen.Count()).
+		Scan(ctx, &groups); err != nil {
+		return nil, err
+	}
+	page := &biz.OperationLogPage{}
+	for _, g := range groups {
+		if g.Success {
+			page.SuccessCount += g.Count
+		} else {
+			page.FailedCount += g.Count
+		}
+	}
+	switch {
+	case req.Success == nil:
+		page.Total = page.SuccessCount + page.FailedCount
+	case *req.Success:
+		page.Total = page.SuccessCount
+	default:
+		page.Total = page.FailedCount
+	}
+	if page.Total == 0 {
+		return page, nil
 	}
 
-	logs, err := query.
+	logs, err := r.operationLogQuery(req, true).
 		Order(gen.Desc(operationlog.FieldOperationTime)).
 		Offset(int((req.Page - 1) * req.PageSize)).
 		Limit(int(req.PageSize)).
 		All(ctx)
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
-
-	return logs, int64(total), nil
-}
-
-// CountOperationLogsBySuccess 统计同一组条件（忽略是否成功）下的成功数与失败数。
-func (r *operationLogRepo) CountOperationLogsBySuccess(ctx context.Context, req *v1.ListOperationLogsRequest) (int64, int64, error) {
-	base := r.operationLogQuery(req, false)
-	failed, err := base.Clone().Where(operationlog.SuccessEQ(false)).Count(ctx)
-	if err != nil {
-		return 0, 0, err
-	}
-	all, err := base.Count(ctx)
-	if err != nil {
-		return 0, 0, err
-	}
-	return int64(all - failed), int64(failed), nil
+	page.Logs = logs
+	return page, nil
 }
 
 // OperationLogStats 统计 since 之后的操作数、失败数、活跃用户数与经主控转发数，以及全部记录数和最早记录时间。
+// 今日的四个数用一条聚合查询得出，只扫 (operation_time, success, forwarded, user_id) 覆盖索引。
 func (r *operationLogRepo) OperationLogStats(ctx context.Context, since time.Time) (*biz.OperationLogStats, error) {
-	today := r.data.db.OperationLog.Query().Where(operationlog.OperationTimeGTE(since))
+	var today []struct {
+		Total     int64 `json:"total"`
+		Failed    int64 `json:"failed"`
+		Forwarded int64 `json:"forwarded"`
+		Users     int64 `json:"users"`
+	}
+	sumWhen := func(cond func(*sql.Selector) string, as string) gen.AggregateFunc {
+		return func(s *sql.Selector) string {
+			return sql.As(fmt.Sprintf("COALESCE(SUM(CASE WHEN %s THEN 1 ELSE 0 END), 0)", cond(s)), as)
+		}
+	}
+	if err := r.data.db.OperationLog.Query().
+		Where(operationlog.OperationTimeGTE(since)).
+		Aggregate(
+			gen.As(gen.Count(), "total"),
+			sumWhen(func(s *sql.Selector) string { return "NOT " + s.C(operationlog.FieldSuccess) }, "failed"),
+			sumWhen(func(s *sql.Selector) string { return s.C(operationlog.FieldForwarded) }, "forwarded"),
+			func(s *sql.Selector) string {
+				return sql.As(sql.Count(sql.Distinct(s.C(operationlog.FieldUserID))), "users")
+			},
+		).
+		Scan(ctx, &today); err != nil {
+		return nil, err
+	}
 	out := &biz.OperationLogStats{}
-	n, err := today.Clone().Count(ctx)
+	if len(today) > 0 {
+		out.TodayTotal = today[0].Total
+		out.TodayFailed = today[0].Failed
+		out.TodayForwarded = today[0].Forwarded
+		out.TodayActiveUsers = today[0].Users
+	}
+	n, err := r.data.db.OperationLog.Query().Count(ctx)
 	if err != nil {
-		return nil, err
-	}
-	out.TodayTotal = int64(n)
-	if n, err = today.Clone().Where(operationlog.SuccessEQ(false)).Count(ctx); err != nil {
-		return nil, err
-	}
-	out.TodayFailed = int64(n)
-	users, err := today.Clone().Where(operationlog.UserIDNotNil()).Unique(true).Select(operationlog.FieldUserID).Strings(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out.TodayActiveUsers = int64(len(users))
-	if n, err = today.Clone().Where(operationlog.Or(
-		operationlog.DetailContains(`"node":"`),
-		operationlog.DetailContains(`"api_key":"`),
-	)).Count(ctx); err != nil {
-		return nil, err
-	}
-	out.TodayForwarded = int64(n)
-	if n, err = r.data.db.OperationLog.Query().Count(ctx); err != nil {
 		return nil, err
 	}
 	out.Total = int64(n)

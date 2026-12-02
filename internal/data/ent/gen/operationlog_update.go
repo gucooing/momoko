@@ -159,6 +159,20 @@ func (_u *OperationLogUpdate) AddDurationMs(v int64) *OperationLogUpdate {
 	return _u
 }
 
+// SetForwarded sets the "forwarded" field.
+func (_u *OperationLogUpdate) SetForwarded(v bool) *OperationLogUpdate {
+	_u.mutation.SetForwarded(v)
+	return _u
+}
+
+// SetNillableForwarded sets the "forwarded" field if the given value is not nil.
+func (_u *OperationLogUpdate) SetNillableForwarded(v *bool) *OperationLogUpdate {
+	if v != nil {
+		_u.SetForwarded(*v)
+	}
+	return _u
+}
+
 // SetUser sets the "user" edge to the User entity.
 func (_u *OperationLogUpdate) SetUser(v *User) *OperationLogUpdate {
 	return _u.SetUserID(v.ID)
@@ -250,6 +264,9 @@ func (_u *OperationLogUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.AddedDurationMs(); ok {
 		_spec.AddField(operationlog.FieldDurationMs, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.Forwarded(); ok {
+		_spec.SetField(operationlog.FieldForwarded, field.TypeBool, value)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -431,6 +448,20 @@ func (_u *OperationLogUpdateOne) AddDurationMs(v int64) *OperationLogUpdateOne {
 	return _u
 }
 
+// SetForwarded sets the "forwarded" field.
+func (_u *OperationLogUpdateOne) SetForwarded(v bool) *OperationLogUpdateOne {
+	_u.mutation.SetForwarded(v)
+	return _u
+}
+
+// SetNillableForwarded sets the "forwarded" field if the given value is not nil.
+func (_u *OperationLogUpdateOne) SetNillableForwarded(v *bool) *OperationLogUpdateOne {
+	if v != nil {
+		_u.SetForwarded(*v)
+	}
+	return _u
+}
+
 // SetUser sets the "user" edge to the User entity.
 func (_u *OperationLogUpdateOne) SetUser(v *User) *OperationLogUpdateOne {
 	return _u.SetUserID(v.ID)
@@ -552,6 +583,9 @@ func (_u *OperationLogUpdateOne) sqlSave(ctx context.Context) (_node *OperationL
 	}
 	if value, ok := _u.mutation.AddedDurationMs(); ok {
 		_spec.AddField(operationlog.FieldDurationMs, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.Forwarded(); ok {
+		_spec.SetField(operationlog.FieldForwarded, field.TypeBool, value)
 	}
 	if _u.mutation.UserCleared() {
 		edge := &sqlgraph.EdgeSpec{

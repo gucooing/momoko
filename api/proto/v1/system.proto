@@ -254,7 +254,7 @@ service System {
       get: "/api/v1/system/operation-logs/stats"
     };
   }
-  // 修改操作记录保留策略（保留天数，0=永久保留）；超期记录由「操作记录清理」定时任务删除
+  // 修改操作记录保留策略（保留天数 7–365，不能永久保留）；超期记录由「操作记录清理」定时任务删除
   rpc UpdateOperationLogRetention(UpdateOperationLogRetentionRequest) returns (UpdateOperationLogRetentionResponse) {
     option (google.api.http) = {
       put: "/api/v1/system/operation-logs/retention"
@@ -1726,13 +1726,13 @@ message OperationLogStatsResponse {
   int64 total = 5;
   // 最早一条记录的时间
   google.protobuf.Timestamp earliest_time = 6;
-  // 记录保留天数（0=永久保留）
+  // 记录保留天数（7–365）
   int32 retention_days = 7;
 }
 
 // 修改操作记录保留策略请求
 message UpdateOperationLogRetentionRequest {
-  // 保留天数：0=永久保留，否则 7–3650
+  // 保留天数：7–365（不能永久保留）
   int32 retention_days = 1;
 }
 

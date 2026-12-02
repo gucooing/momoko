@@ -23,6 +23,8 @@ func (OperationLog) Fields() []ent.Field {
 		field.String("user_agent").Default("").Comment("客户端User-Agent"),
 		field.String("path").Default("").Comment("请求路径"),
 		field.Int64("duration_ms").Default(0).Comment("操作耗时毫秒"),
+		// 写入时从详情里判断（详情带 node 或 api_key）；统计「今日转发」只看这一列，不再对详情做 LIKE 全表扫描。
+		field.Bool("forwarded").Default(false).Comment("经主控转发到远程节点，或节点上来自远程主控的操作"),
 		field.Time("operation_time").
 			Default(time.Now).
 			Immutable().
@@ -44,6 +46,9 @@ func (OperationLog) Indexes() []ent.Index {
 		index.Fields("user_id"),
 		index.Fields("operation_type"),
 		index.Fields("path"),
-		index.Fields("operation_time"),
+		// 列表和统计按时间范围计数（总数、成功 / 失败、转发、活跃用户），覆盖索引只扫索引不回表
+		index.Fields("operation_time", "success", "forwarded", "user_id"),
+		// 「我的登录记录」：按用户 + 类型筛选、按时间倒序、按成功 / 失败计数
+		index.Fields("user_id", "operation_type", "operation_time", "success"),
 	}
 }

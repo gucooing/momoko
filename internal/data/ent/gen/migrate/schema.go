@@ -1330,6 +1330,7 @@ var (
 		{Name: "user_agent", Type: field.TypeString, Default: ""},
 		{Name: "path", Type: field.TypeString, Default: ""},
 		{Name: "duration_ms", Type: field.TypeInt64, Default: 0},
+		{Name: "forwarded", Type: field.TypeBool, Default: false},
 		{Name: "operation_time", Type: field.TypeTime},
 		{Name: "user_id", Type: field.TypeString, Nullable: true},
 	}
@@ -1341,7 +1342,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "operation_logs_users_user",
-				Columns:    []*schema.Column{OperationLogsColumns[9]},
+				Columns:    []*schema.Column{OperationLogsColumns[10]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -1350,7 +1351,7 @@ var (
 			{
 				Name:    "operationlog_user_id",
 				Unique:  false,
-				Columns: []*schema.Column{OperationLogsColumns[9]},
+				Columns: []*schema.Column{OperationLogsColumns[10]},
 			},
 			{
 				Name:    "operationlog_operation_type",
@@ -1363,9 +1364,14 @@ var (
 				Columns: []*schema.Column{OperationLogsColumns[6]},
 			},
 			{
-				Name:    "operationlog_operation_time",
+				Name:    "operationlog_operation_time_success_forwarded_user_id",
 				Unique:  false,
-				Columns: []*schema.Column{OperationLogsColumns[8]},
+				Columns: []*schema.Column{OperationLogsColumns[9], OperationLogsColumns[2], OperationLogsColumns[8], OperationLogsColumns[10]},
+			},
+			{
+				Name:    "operationlog_user_id_operation_type_operation_time_success",
+				Unique:  false,
+				Columns: []*schema.Column{OperationLogsColumns[10], OperationLogsColumns[1], OperationLogsColumns[9], OperationLogsColumns[2]},
 			},
 		},
 	}

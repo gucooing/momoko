@@ -127,6 +127,20 @@ func (_c *OperationLogCreate) SetNillableDurationMs(v *int64) *OperationLogCreat
 	return _c
 }
 
+// SetForwarded sets the "forwarded" field.
+func (_c *OperationLogCreate) SetForwarded(v bool) *OperationLogCreate {
+	_c.mutation.SetForwarded(v)
+	return _c
+}
+
+// SetNillableForwarded sets the "forwarded" field if the given value is not nil.
+func (_c *OperationLogCreate) SetNillableForwarded(v *bool) *OperationLogCreate {
+	if v != nil {
+		_c.SetForwarded(*v)
+	}
+	return _c
+}
+
 // SetOperationTime sets the "operation_time" field.
 func (_c *OperationLogCreate) SetOperationTime(v time.Time) *OperationLogCreate {
 	_c.mutation.SetOperationTime(v)
@@ -201,6 +215,10 @@ func (_c *OperationLogCreate) defaults() {
 		v := operationlog.DefaultDurationMs
 		_c.mutation.SetDurationMs(v)
 	}
+	if _, ok := _c.mutation.Forwarded(); !ok {
+		v := operationlog.DefaultForwarded
+		_c.mutation.SetForwarded(v)
+	}
 	if _, ok := _c.mutation.OperationTime(); !ok {
 		v := operationlog.DefaultOperationTime()
 		_c.mutation.SetOperationTime(v)
@@ -231,6 +249,9 @@ func (_c *OperationLogCreate) check() error {
 	}
 	if _, ok := _c.mutation.DurationMs(); !ok {
 		return &ValidationError{Name: "duration_ms", err: errors.New(`gen: missing required field "OperationLog.duration_ms"`)}
+	}
+	if _, ok := _c.mutation.Forwarded(); !ok {
+		return &ValidationError{Name: "forwarded", err: errors.New(`gen: missing required field "OperationLog.forwarded"`)}
 	}
 	if _, ok := _c.mutation.OperationTime(); !ok {
 		return &ValidationError{Name: "operation_time", err: errors.New(`gen: missing required field "OperationLog.operation_time"`)}
@@ -289,6 +310,10 @@ func (_c *OperationLogCreate) createSpec() (*OperationLog, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.DurationMs(); ok {
 		_spec.SetField(operationlog.FieldDurationMs, field.TypeInt64, value)
 		_node.DurationMs = value
+	}
+	if value, ok := _c.mutation.Forwarded(); ok {
+		_spec.SetField(operationlog.FieldForwarded, field.TypeBool, value)
+		_node.Forwarded = value
 	}
 	if value, ok := _c.mutation.OperationTime(); ok {
 		_spec.SetField(operationlog.FieldOperationTime, field.TypeTime, value)
@@ -477,6 +502,18 @@ func (u *OperationLogUpsert) AddDurationMs(v int64) *OperationLogUpsert {
 	return u
 }
 
+// SetForwarded sets the "forwarded" field.
+func (u *OperationLogUpsert) SetForwarded(v bool) *OperationLogUpsert {
+	u.Set(operationlog.FieldForwarded, v)
+	return u
+}
+
+// UpdateForwarded sets the "forwarded" field to the value that was provided on create.
+func (u *OperationLogUpsert) UpdateForwarded() *OperationLogUpsert {
+	u.SetExcluded(operationlog.FieldForwarded)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -652,6 +689,20 @@ func (u *OperationLogUpsertOne) AddDurationMs(v int64) *OperationLogUpsertOne {
 func (u *OperationLogUpsertOne) UpdateDurationMs() *OperationLogUpsertOne {
 	return u.Update(func(s *OperationLogUpsert) {
 		s.UpdateDurationMs()
+	})
+}
+
+// SetForwarded sets the "forwarded" field.
+func (u *OperationLogUpsertOne) SetForwarded(v bool) *OperationLogUpsertOne {
+	return u.Update(func(s *OperationLogUpsert) {
+		s.SetForwarded(v)
+	})
+}
+
+// UpdateForwarded sets the "forwarded" field to the value that was provided on create.
+func (u *OperationLogUpsertOne) UpdateForwarded() *OperationLogUpsertOne {
+	return u.Update(func(s *OperationLogUpsert) {
+		s.UpdateForwarded()
 	})
 }
 
@@ -996,6 +1047,20 @@ func (u *OperationLogUpsertBulk) AddDurationMs(v int64) *OperationLogUpsertBulk 
 func (u *OperationLogUpsertBulk) UpdateDurationMs() *OperationLogUpsertBulk {
 	return u.Update(func(s *OperationLogUpsert) {
 		s.UpdateDurationMs()
+	})
+}
+
+// SetForwarded sets the "forwarded" field.
+func (u *OperationLogUpsertBulk) SetForwarded(v bool) *OperationLogUpsertBulk {
+	return u.Update(func(s *OperationLogUpsert) {
+		s.SetForwarded(v)
+	})
+}
+
+// UpdateForwarded sets the "forwarded" field to the value that was provided on create.
+func (u *OperationLogUpsertBulk) UpdateForwarded() *OperationLogUpsertBulk {
+	return u.Update(func(s *OperationLogUpsert) {
+		s.UpdateForwarded()
 	})
 }
 

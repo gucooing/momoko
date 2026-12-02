@@ -95,6 +95,11 @@ func DurationMs(v int64) predicate.OperationLog {
 	return predicate.OperationLog(sql.FieldEQ(FieldDurationMs, v))
 }
 
+// Forwarded applies equality check predicate on the "forwarded" field. It's identical to ForwardedEQ.
+func Forwarded(v bool) predicate.OperationLog {
+	return predicate.OperationLog(sql.FieldEQ(FieldForwarded, v))
+}
+
 // OperationTime applies equality check predicate on the "operation_time" field. It's identical to OperationTimeEQ.
 func OperationTime(v time.Time) predicate.OperationLog {
 	return predicate.OperationLog(sql.FieldEQ(FieldOperationTime, v))
@@ -558,6 +563,16 @@ func DurationMsLT(v int64) predicate.OperationLog {
 // DurationMsLTE applies the LTE predicate on the "duration_ms" field.
 func DurationMsLTE(v int64) predicate.OperationLog {
 	return predicate.OperationLog(sql.FieldLTE(FieldDurationMs, v))
+}
+
+// ForwardedEQ applies the EQ predicate on the "forwarded" field.
+func ForwardedEQ(v bool) predicate.OperationLog {
+	return predicate.OperationLog(sql.FieldEQ(FieldForwarded, v))
+}
+
+// ForwardedNEQ applies the NEQ predicate on the "forwarded" field.
+func ForwardedNEQ(v bool) predicate.OperationLog {
+	return predicate.OperationLog(sql.FieldNEQ(FieldForwarded, v))
 }
 
 // OperationTimeEQ applies the EQ predicate on the "operation_time" field.

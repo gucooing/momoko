@@ -23,7 +23,7 @@ const (
 	ConfigUpdateLastCheck ConfigKey = "update.last_check"
 	// ConfigUpdateAutoInstall 每日自动检查发现新版本时自动下载安装并重启。
 	ConfigUpdateAutoInstall ConfigKey = "update.auto_install"
-	// ConfigAuditRetentionDays 操作记录保留天数（0=永久保留）。
+	// ConfigAuditRetentionDays 操作记录保留天数（7–365，不能永久保留）。
 	ConfigAuditRetentionDays ConfigKey = "audit.retention_days"
 
 	// 持久性能监控（只对当前节点生效）

@@ -19,10 +19,17 @@ import (
 
 type OperationLogRepo interface {
 	CreateOperationLog(context.Context, *v1.OperationLogInfo) error
-	ListOperationLogs(context.Context, *v1.ListOperationLogsRequest) ([]*gen.OperationLog, int64, error)
-	CountOperationLogsBySuccess(context.Context, *v1.ListOperationLogsRequest) (int64, int64, error)
+	ListOperationLogs(context.Context, *v1.ListOperationLogsRequest) (*OperationLogPage, error)
 	OperationLogStats(ctx context.Context, since time.Time) (*OperationLogStats, error)
 	DeleteOperationLogsBefore(ctx context.Context, before time.Time) (int64, error)
+}
+
+// OperationLogPage 一页操作记录：Total 是符合全部条件的总数，SuccessCount / FailedCount 忽略「是否成功」条件。
+type OperationLogPage struct {
+	Logs         []*gen.OperationLog
+	Total        int64
+	SuccessCount int64
+	FailedCount  int64
 }
 
 // OperationLogStats 操作日志统计。
@@ -52,23 +59,33 @@ func NewOperationLogUsecase(repo OperationLogRepo, config ConfigRepo, tasks *tas
 	return uc
 }
 
-// RetentionDays 返回操作记录保留天数（0=永久保留）。
+// 操作记录保留天数的范围：不能永久保留，最多 OperationLogMaxRetentionDays 天。
+const (
+	OperationLogMinRetentionDays = 7
+	OperationLogMaxRetentionDays = 365
+)
+
+// RetentionDays 返回操作记录保留天数，总在 [OperationLogMinRetentionDays, OperationLogMaxRetentionDays] 内；
+// 读不出来或不合法的值按上限算。
 func (u *OperationLogUsecase) RetentionDays(ctx context.Context) int32 {
 	raw, err := u.config.Get(ctx, common.ConfigAuditRetentionDays)
 	if err != nil {
-		return 0
+		return OperationLogMaxRetentionDays
 	}
 	n, err := strconv.Atoi(raw)
-	if err != nil || n < 0 {
-		return 0
+	if err != nil || n <= 0 || n > OperationLogMaxRetentionDays {
+		return OperationLogMaxRetentionDays
+	}
+	if n < OperationLogMinRetentionDays {
+		return OperationLogMinRetentionDays
 	}
 	return int32(n)
 }
 
 // UpdateRetention 修改保留天数并立即清理一次超期记录。
 func (u *OperationLogUsecase) UpdateRetention(ctx context.Context, days int32) (*v1.UpdateOperationLogRetentionResponse, error) {
-	if days != 0 && (days < 7 || days > 3650) {
-		return nil, response.BadRequest("保留天数需为 0（永久保留）或 7 到 3650 天")
+	if days < OperationLogMinRetentionDays || days > OperationLogMaxRetentionDays {
+		return nil, response.BadRequest(fmt.Sprintf("保留天数需在 %d 到 %d 天之间", OperationLogMinRetentionDays, OperationLogMaxRetentionDays))
 	}
 	if err := u.config.BatchUpdate(ctx, map[common.ConfigKey]string{
 		common.ConfigAuditRetentionDays: strconv.Itoa(int(days)),
@@ -82,12 +99,9 @@ func (u *OperationLogUsecase) UpdateRetention(ctx context.Context, days int32) (
 	return &v1.UpdateOperationLogRetentionResponse{RetentionDays: days, Deleted: deleted}, nil
 }
 
-// purge 按保留天数删除超期记录；永久保留时不做任何事。
+// purge 按保留天数删除超期记录。
 func (u *OperationLogUsecase) purge(ctx context.Context) (int64, error) {
 	days := u.RetentionDays(ctx)
-	if days <= 0 {
-		return 0, nil
-	}
 	return u.repo.DeleteOperationLogsBefore(ctx, time.Now().AddDate(0, 0, -int(days)))
 }
 
@@ -115,9 +129,7 @@ func (t *operationLogCleanupTask) Run(ctx context.Context, r task.Reporter) erro
 	if err != nil {
 		return err
 	}
-	if days := t.uc.RetentionDays(ctx); days > 0 {
-		r.Log(task.LogInfo, fmt.Sprintf("已清理 %d 条超过 %d 天的操作记录", n, days))
-	}
+	r.Log(task.LogInfo, fmt.Sprintf("已清理 %d 条超过 %d 天的操作记录", n, t.uc.RetentionDays(ctx)))
 	return nil
 }
 
@@ -145,25 +157,21 @@ func (u *OperationLogUsecase) ListOperationLogs(ctx context.Context, req *v1.Lis
 		req.PageSize = 100
 	}
 
-	logs, total, err := u.repo.ListOperationLogs(ctx, req)
+	page, err := u.repo.ListOperationLogs(ctx, req)
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	items := make([]*v1.OperationLogInfo, 0, len(logs))
-	for _, item := range logs {
+	items := make([]*v1.OperationLogInfo, 0, len(page.Logs))
+	for _, item := range page.Logs {
 		items = append(items, toOperationLogInfo(item))
-	}
-	successCount, failedCount, err := u.repo.CountOperationLogsBySuccess(ctx, req)
-	if err != nil {
-		return nil, ErrSystem(err)
 	}
 	return &v1.ListOperationLogsResponse{
 		Logs:         items,
 		Page:         req.Page,
 		PageSize:     req.PageSize,
-		Total:        total,
-		SuccessCount: successCount,
-		FailedCount:  failedCount,
+		Total:        page.Total,
+		SuccessCount: page.SuccessCount,
+		FailedCount:  page.FailedCount,
 	}, nil
 }
 
@@ -209,25 +217,21 @@ func (u *OperationLogUsecase) MyLoginLogs(ctx context.Context, userID string, re
 	if listReq.PageSize > 100 {
 		listReq.PageSize = 100
 	}
-	rows, total, err := u.repo.ListOperationLogs(ctx, listReq)
+	page, err := u.repo.ListOperationLogs(ctx, listReq)
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	successCount, failedCount, err := u.repo.CountOperationLogsBySuccess(ctx, listReq)
-	if err != nil {
-		return nil, ErrSystem(err)
-	}
-	logs := make([]*v1.LoginLogInfo, 0, len(rows))
-	for _, row := range rows {
+	logs := make([]*v1.LoginLogInfo, 0, len(page.Logs))
+	for _, row := range page.Logs {
 		logs = append(logs, toLoginLogInfo(row))
 	}
 	return &v1.MyLoginLogsResponse{
 		Logs:         logs,
 		Page:         listReq.Page,
 		PageSize:     listReq.PageSize,
-		Total:        total,
-		SuccessCount: successCount,
-		FailedCount:  failedCount,
+		Total:        page.Total,
+		SuccessCount: page.SuccessCount,
+		FailedCount:  page.FailedCount,
 	}, nil
 }
 

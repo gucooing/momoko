@@ -15,6 +15,8 @@ import (
 	"momoko/internal/data/ent/gen/migrate"
 	entuser "momoko/internal/data/ent/gen/user"
 	"momoko/internal/initialize"
+	authpkg "momoko/pkg/auth"
+	"momoko/pkg/utils"
 )
 
 type initializeRepo struct {
@@ -37,11 +39,19 @@ func (r *initializeRepo) ConfirmInitialize(ctx context.Context, databaseType v1.
 		return nil
 	}
 
+	// 先生成主密钥并设好：管理员的密码哈希要用它派生的 pepper，写进配置的必须是同一个密钥，
+	// 否则初始化完重启后管理员登录不上。
+	secret := utils.GenerateRandomString(32)
+	if secret == "" {
+		return fmt.Errorf("generate auth secret failed")
+	}
+	authpkg.AuthSecretKey = secret
+
 	if err := MigrateAndSeedInitialData(ctx, database, admin); err != nil {
 		return err
 	}
 
-	if err := initialize.ApplyDatabaseConfig(r.configPath, database); err != nil {
+	if err := initialize.ApplyDatabaseConfig(r.configPath, database, secret); err != nil {
 		return err
 	}
 	return initialize.WriteMarker()

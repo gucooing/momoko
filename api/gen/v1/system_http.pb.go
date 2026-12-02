@@ -130,7 +130,7 @@ type SystemHTTPServer interface {
 	UpdateEmailTemplate(context.Context, *UpdateEmailTemplateRequest) (*UpdateEmailTemplateResponse, error)
 	// UpdateLoginConfig 更新登录配置
 	UpdateLoginConfig(context.Context, *UpdateLoginConfigRequest) (*UpdateLoginConfigResponse, error)
-	// UpdateOperationLogRetention 修改操作记录保留策略（保留天数，0=永久保留）；超期记录由「操作记录清理」定时任务删除
+	// UpdateOperationLogRetention 修改操作记录保留策略（保留天数 7–365，不能永久保留）；超期记录由「操作记录清理」定时任务删除
 	UpdateOperationLogRetention(context.Context, *UpdateOperationLogRetentionRequest) (*UpdateOperationLogRetentionResponse, error)
 	// UpdateSiteConfig 更新站点常规配置
 	UpdateSiteConfig(context.Context, *UpdateSiteConfigRequest) (*UpdateSiteConfigResponse, error)
@@ -1076,7 +1076,7 @@ type SystemHTTPClient interface {
 	UpdateEmailTemplate(ctx context.Context, req *UpdateEmailTemplateRequest, opts ...http.CallOption) (rsp *UpdateEmailTemplateResponse, err error)
 	// UpdateLoginConfig 更新登录配置
 	UpdateLoginConfig(ctx context.Context, req *UpdateLoginConfigRequest, opts ...http.CallOption) (rsp *UpdateLoginConfigResponse, err error)
-	// UpdateOperationLogRetention 修改操作记录保留策略（保留天数，0=永久保留）；超期记录由「操作记录清理」定时任务删除
+	// UpdateOperationLogRetention 修改操作记录保留策略（保留天数 7–365，不能永久保留）；超期记录由「操作记录清理」定时任务删除
 	UpdateOperationLogRetention(ctx context.Context, req *UpdateOperationLogRetentionRequest, opts ...http.CallOption) (rsp *UpdateOperationLogRetentionResponse, err error)
 	// UpdateSiteConfig 更新站点常规配置
 	UpdateSiteConfig(ctx context.Context, req *UpdateSiteConfigRequest, opts ...http.CallOption) (rsp *UpdateSiteConfigResponse, err error)
@@ -1584,7 +1584,7 @@ func (c *SystemHTTPClientImpl) UpdateLoginConfig(ctx context.Context, in *Update
 	return &out, nil
 }
 
-// UpdateOperationLogRetention 修改操作记录保留策略（保留天数，0=永久保留）；超期记录由「操作记录清理」定时任务删除
+// UpdateOperationLogRetention 修改操作记录保留策略（保留天数 7–365，不能永久保留）；超期记录由「操作记录清理」定时任务删除
 func (c *SystemHTTPClientImpl) UpdateOperationLogRetention(ctx context.Context, in *UpdateOperationLogRetentionRequest, opts ...http.CallOption) (*UpdateOperationLogRetentionResponse, error) {
 	var out UpdateOperationLogRetentionResponse
 	pattern := "/api/v1/system/operation-logs/retention"

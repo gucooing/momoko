@@ -13674,7 +13674,7 @@ paths:
         put:
             tags:
                 - System
-            description: 修改操作记录保留策略（保留天数，0=永久保留）；超期记录由「操作记录清理」定时任务删除
+            description: 修改操作记录保留策略（保留天数 7–365，不能永久保留）；超期记录由「操作记录清理」定时任务删除
             operationId: System_UpdateOperationLogRetention
             requestBody:
                 content:
@@ -25007,7 +25007,7 @@ components:
                     format: date-time
                 retentionDays:
                     type: integer
-                    description: 记录保留天数（0=永久保留）
+                    description: 记录保留天数（7–365）
                     format: int32
             description: 操作日志统计响应（统计范围：服务器本地时间今天 0 点起）
         v1.ParseDockerComposeRequest:
@@ -30039,7 +30039,7 @@ components:
             properties:
                 retentionDays:
                     type: integer
-                    description: 保留天数：0=永久保留，否则 7–3650
+                    description: 保留天数：7–365（不能永久保留）
                     format: int32
             description: 修改操作记录保留策略请求
         v1.UpdateOperationLogRetentionResponse:

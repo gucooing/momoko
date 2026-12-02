@@ -2047,8 +2047,12 @@ func init() {
 	operationlogDescDurationMs := operationlogFields[7].Descriptor()
 	// operationlog.DefaultDurationMs holds the default value on creation for the duration_ms field.
 	operationlog.DefaultDurationMs = operationlogDescDurationMs.Default.(int64)
+	// operationlogDescForwarded is the schema descriptor for forwarded field.
+	operationlogDescForwarded := operationlogFields[8].Descriptor()
+	// operationlog.DefaultForwarded holds the default value on creation for the forwarded field.
+	operationlog.DefaultForwarded = operationlogDescForwarded.Default.(bool)
 	// operationlogDescOperationTime is the schema descriptor for operation_time field.
-	operationlogDescOperationTime := operationlogFields[8].Descriptor()
+	operationlogDescOperationTime := operationlogFields[9].Descriptor()
 	// operationlog.DefaultOperationTime holds the default value on creation for the operation_time field.
 	operationlog.DefaultOperationTime = operationlogDescOperationTime.Default.(func() time.Time)
 	passportinviteMixin := schema.PassportInvite{}.Mixin()

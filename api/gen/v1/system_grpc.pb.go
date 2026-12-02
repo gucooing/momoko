@@ -142,7 +142,7 @@ type SystemClient interface {
 	ListOperationLogs(ctx context.Context, in *ListOperationLogsRequest, opts ...grpc.CallOption) (*ListOperationLogsResponse, error)
 	// 操作日志统计（今日操作、今日失败、今日活跃用户、今日经主控转发）
 	OperationLogStats(ctx context.Context, in *OperationLogStatsRequest, opts ...grpc.CallOption) (*OperationLogStatsResponse, error)
-	// 修改操作记录保留策略（保留天数，0=永久保留）；超期记录由「操作记录清理」定时任务删除
+	// 修改操作记录保留策略（保留天数 7–365，不能永久保留）；超期记录由「操作记录清理」定时任务删除
 	UpdateOperationLogRetention(ctx context.Context, in *UpdateOperationLogRetentionRequest, opts ...grpc.CallOption) (*UpdateOperationLogRetentionResponse, error)
 }
 
@@ -626,7 +626,7 @@ type SystemServer interface {
 	ListOperationLogs(context.Context, *ListOperationLogsRequest) (*ListOperationLogsResponse, error)
 	// 操作日志统计（今日操作、今日失败、今日活跃用户、今日经主控转发）
 	OperationLogStats(context.Context, *OperationLogStatsRequest) (*OperationLogStatsResponse, error)
-	// 修改操作记录保留策略（保留天数，0=永久保留）；超期记录由「操作记录清理」定时任务删除
+	// 修改操作记录保留策略（保留天数 7–365，不能永久保留）；超期记录由「操作记录清理」定时任务删除
 	UpdateOperationLogRetention(context.Context, *UpdateOperationLogRetentionRequest) (*UpdateOperationLogRetentionResponse, error)
 	mustEmbedUnimplementedSystemServer()
 }

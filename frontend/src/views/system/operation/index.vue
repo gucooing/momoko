@@ -406,7 +406,7 @@
         </div>
         <label v-if="retentionPick === 'custom'" class="app-field au-ret__custom">
           <span class="app-label">{{ t('systemV2.audit.retentionCustom') }}</span>
-          <input v-model.number="retentionCustom" type="number" min="7" max="3650" class="app-input m-num" :class="{ 'is-error': retentionError }" />
+          <input v-model.number="retentionCustom" :min="RETENTION_MIN" :max="RETENTION_MAX" type="number" class="app-input m-num" :class="{ 'is-error': retentionError }" />
           <span class="au-ret__hint" :class="{ 'is-bad': retentionError }">
             {{ retentionError ? t('systemV2.audit.retentionInvalid') : t('systemV2.audit.retentionCustomHint') }}
           </span>
@@ -446,7 +446,9 @@ const exporting = ref(false)
 const logs = ref<OperationLogInfo[]>([])
 const users = ref<UserInfo[]>([])
 const counts = ref({ success: 0, failed: 0 })
-const stats = ref({ todayTotal: 0, todayFailed: 0, todayActiveUsers: 0, todayForwarded: 0, total: 0, retentionDays: 0 })
+const RETENTION_MIN = 7
+const RETENTION_MAX = 365
+const stats = ref({ todayTotal: 0, todayFailed: 0, todayActiveUsers: 0, todayForwarded: 0, total: 0, retentionDays: RETENTION_MAX })
 const taskTotal = ref<number | null>(null)
 const canEdit = computed(() => menuStore.hasButtonPermission(PERM.SYSTEM_CONFIG_EDIT))
 
@@ -536,11 +538,7 @@ const summaryText = computed(() => {
       : t(RANGE_KEYS[q.range])
   return t('systemV2.audit.summaryRange', { range, total })
 })
-const retentionText = computed(() =>
-  stats.value.retentionDays > 0
-    ? t('systemV2.audit.retentionDays', { days: stats.value.retentionDays })
-    : t('systemV2.audit.retentionForever'),
-)
+const retentionText = computed(() => t('systemV2.audit.retentionDays', { days: stats.value.retentionDays }))
 
 // —— 行视图 ——
 interface DetailJson {
@@ -806,7 +804,7 @@ const loadStats = async () => {
       todayActiveUsers: Number(data?.todayActiveUsers) || 0,
       todayForwarded: Number(data?.todayForwarded) || 0,
       total: Number(data?.total) || 0,
-      retentionDays: Number(data?.retentionDays) || 0,
+      retentionDays: Number(data?.retentionDays) || RETENTION_MAX,
     }
   } catch {
     /* 统计失败不影响列表 */
@@ -846,7 +844,7 @@ const reset = () => {
   search()
 }
 
-// —— 保留策略 ——
+// —— 保留策略 ——（不能永久保留，最多 RETENTION_MAX 天，和后端一致）
 const RETENTION_PRESETS = [30, 90, 180, 365]
 const retentionOpen = ref(false)
 const retentionSaving = ref(false)
@@ -854,15 +852,14 @@ const retentionPick = ref<string>('180')
 const retentionCustom = ref<number>(180)
 const retentionChoices = computed(() => [
   ...RETENTION_PRESETS.map((n) => ({ value: String(n), label: t('systemV2.audit.retentionDaysOpt', { n }) })),
-  { value: '0', label: t('systemV2.audit.retentionForeverOpt') },
   { value: 'custom', label: t('systemV2.audit.retentionCustom') },
 ])
 const retentionError = computed(
-  () => retentionPick.value === 'custom' && !(Number.isInteger(retentionCustom.value) && retentionCustom.value >= 7 && retentionCustom.value <= 3650),
+  () => retentionPick.value === 'custom' && !(Number.isInteger(retentionCustom.value) && retentionCustom.value >= RETENTION_MIN && retentionCustom.value <= RETENTION_MAX),
 )
 const openRetention = () => {
   const days = stats.value.retentionDays
-  if (days === 0 || RETENTION_PRESETS.includes(days)) {
+  if (RETENTION_PRESETS.includes(days)) {
     retentionPick.value = String(days)
   } else {
     retentionPick.value = 'custom'

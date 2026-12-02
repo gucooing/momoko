@@ -8236,7 +8236,7 @@ type OperationLogStatsResponse struct {
 	Total int64 `protobuf:"varint,5,opt,name=total,proto3" json:"total,omitempty"`
 	// 最早一条记录的时间
 	EarliestTime *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=earliest_time,json=earliestTime,proto3" json:"earliest_time,omitempty"`
-	// 记录保留天数（0=永久保留）
+	// 记录保留天数（7–365）
 	RetentionDays int32 `protobuf:"varint,7,opt,name=retention_days,json=retentionDays,proto3" json:"retention_days,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -8324,7 +8324,7 @@ func (x *OperationLogStatsResponse) GetRetentionDays() int32 {
 // 修改操作记录保留策略请求
 type UpdateOperationLogRetentionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 保留天数：0=永久保留，否则 7–3650
+	// 保留天数：7–365（不能永久保留）
 	RetentionDays int32 `protobuf:"varint,1,opt,name=retention_days,json=retentionDays,proto3" json:"retention_days,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

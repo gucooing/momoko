@@ -1608,13 +1608,13 @@ export interface OperationLogStatsResponse {
   earliestTime:
     | Date
     | undefined;
-  /** 记录保留天数（0=永久保留） */
+  /** 记录保留天数（7–365） */
   retentionDays: number;
 }
 
 /** 修改操作记录保留策略请求 */
 export interface UpdateOperationLogRetentionRequest {
-  /** 保留天数：0=永久保留，否则 7–3650 */
+  /** 保留天数：7–365（不能永久保留） */
   retentionDays: number;
 }
 

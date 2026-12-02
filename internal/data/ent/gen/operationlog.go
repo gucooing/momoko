@@ -34,6 +34,8 @@ type OperationLog struct {
 	Path string `json:"path,omitempty"`
 	// 操作耗时毫秒
 	DurationMs int64 `json:"duration_ms,omitempty"`
+	// 经主控转发到远程节点，或节点上来自远程主控的操作
+	Forwarded bool `json:"forwarded,omitempty"`
 	// 操作时间
 	OperationTime time.Time `json:"operation_time,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -67,7 +69,7 @@ func (*OperationLog) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case operationlog.FieldSuccess:
+		case operationlog.FieldSuccess, operationlog.FieldForwarded:
 			values[i] = new(sql.NullBool)
 		case operationlog.FieldID, operationlog.FieldDurationMs:
 			values[i] = new(sql.NullInt64)
@@ -145,6 +147,12 @@ func (_m *OperationLog) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DurationMs = value.Int64
 			}
+		case operationlog.FieldForwarded:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field forwarded", values[i])
+			} else if value.Valid {
+				_m.Forwarded = value.Bool
+			}
 		case operationlog.FieldOperationTime:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field operation_time", values[i])
@@ -217,6 +225,9 @@ func (_m *OperationLog) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("duration_ms=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DurationMs))
+	builder.WriteString(", ")
+	builder.WriteString("forwarded=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Forwarded))
 	builder.WriteString(", ")
 	builder.WriteString("operation_time=")
 	builder.WriteString(_m.OperationTime.Format(time.ANSIC))

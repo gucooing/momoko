@@ -43011,6 +43011,7 @@ type OperationLogMutation struct {
 	_path          *string
 	duration_ms    *int64
 	addduration_ms *int64
+	forwarded      *bool
 	operation_time *time.Time
 	clearedFields  map[string]struct{}
 	user           *string
@@ -43452,6 +43453,42 @@ func (m *OperationLogMutation) ResetDurationMs() {
 	m.addduration_ms = nil
 }
 
+// SetForwarded sets the "forwarded" field.
+func (m *OperationLogMutation) SetForwarded(b bool) {
+	m.forwarded = &b
+}
+
+// Forwarded returns the value of the "forwarded" field in the mutation.
+func (m *OperationLogMutation) Forwarded() (r bool, exists bool) {
+	v := m.forwarded
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldForwarded returns the old "forwarded" field's value of the OperationLog entity.
+// If the OperationLog object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OperationLogMutation) OldForwarded(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldForwarded is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldForwarded requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldForwarded: %w", err)
+	}
+	return oldValue.Forwarded, nil
+}
+
+// ResetForwarded resets all changes to the "forwarded" field.
+func (m *OperationLogMutation) ResetForwarded() {
+	m.forwarded = nil
+}
+
 // SetOperationTime sets the "operation_time" field.
 func (m *OperationLogMutation) SetOperationTime(t time.Time) {
 	m.operation_time = &t
@@ -43549,7 +43586,7 @@ func (m *OperationLogMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OperationLogMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.user != nil {
 		fields = append(fields, operationlog.FieldUserID)
 	}
@@ -43573,6 +43610,9 @@ func (m *OperationLogMutation) Fields() []string {
 	}
 	if m.duration_ms != nil {
 		fields = append(fields, operationlog.FieldDurationMs)
+	}
+	if m.forwarded != nil {
+		fields = append(fields, operationlog.FieldForwarded)
 	}
 	if m.operation_time != nil {
 		fields = append(fields, operationlog.FieldOperationTime)
@@ -43601,6 +43641,8 @@ func (m *OperationLogMutation) Field(name string) (ent.Value, bool) {
 		return m.Path()
 	case operationlog.FieldDurationMs:
 		return m.DurationMs()
+	case operationlog.FieldForwarded:
+		return m.Forwarded()
 	case operationlog.FieldOperationTime:
 		return m.OperationTime()
 	}
@@ -43628,6 +43670,8 @@ func (m *OperationLogMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldPath(ctx)
 	case operationlog.FieldDurationMs:
 		return m.OldDurationMs(ctx)
+	case operationlog.FieldForwarded:
+		return m.OldForwarded(ctx)
 	case operationlog.FieldOperationTime:
 		return m.OldOperationTime(ctx)
 	}
@@ -43694,6 +43738,13 @@ func (m *OperationLogMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetDurationMs(v)
+		return nil
+	case operationlog.FieldForwarded:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetForwarded(v)
 		return nil
 	case operationlog.FieldOperationTime:
 		v, ok := value.(time.Time)
@@ -43804,6 +43855,9 @@ func (m *OperationLogMutation) ResetField(name string) error {
 		return nil
 	case operationlog.FieldDurationMs:
 		m.ResetDurationMs()
+		return nil
+	case operationlog.FieldForwarded:
+		m.ResetForwarded()
 		return nil
 	case operationlog.FieldOperationTime:
 		m.ResetOperationTime()
