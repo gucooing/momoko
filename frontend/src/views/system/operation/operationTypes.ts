@@ -116,6 +116,16 @@ export const operationTypeLabelKeys: Record<string, string> = {
   [OperationType.OperationTypeSystemUpdateStart]: 'systemV2.audit.types.systemUpdateStart',
   [OperationType.OperationTypeSystemUpdateApply]: 'systemV2.audit.types.systemUpdateApply',
   [OperationType.OperationTypeSystemUpdateCancel]: 'systemV2.audit.types.systemUpdateCancel',
+  [OperationType.OperationTypePayWalletAdjust]: 'systemV2.audit.types.payWalletAdjust',
+  [OperationType.OperationTypePayOrderRefund]: 'systemV2.audit.types.payOrderRefund',
+  [OperationType.OperationTypePayOrderClose]: 'systemV2.audit.types.payOrderClose',
+  [OperationType.OperationTypePayOrderNotify]: 'systemV2.audit.types.payOrderNotify',
+  [OperationType.OperationTypePayMerchantCreate]: 'systemV2.audit.types.payMerchantCreate',
+  [OperationType.OperationTypePayMerchantUpdate]: 'systemV2.audit.types.payMerchantUpdate',
+  [OperationType.OperationTypePayMerchantKeyReset]: 'systemV2.audit.types.payMerchantKeyReset',
+  [OperationType.OperationTypeGameServerPayConnect]: 'systemV2.audit.types.gameServerPayConnect',
+  [OperationType.OperationTypePayOrderNotifyUndelivered]: 'systemV2.audit.types.payOrderNotifyUndelivered',
+  [OperationType.OperationTypePayOrderMarkPaid]: 'systemV2.audit.types.payOrderMarkPaid',
   [OperationType.UNRECOGNIZED]: 'system.operation.types.unrecognized',
 }
 
@@ -139,6 +149,8 @@ export const OPERATION_MODULES: OperationModule[] = [
   { key: 'SSHHost', labelKey: 'system.audit.modules.ssh', icon: 'HOutline:CommandLineIcon', tone: 'ok' },
   { key: 'OIDC', labelKey: 'system.audit.modules.oidc', icon: 'HOutline:IdentificationIcon', tone: 'p' },
   { key: 'Task', labelKey: 'system.audit.modules.task', icon: 'HOutline:QueueListIcon', tone: 'warn' },
+  { key: 'Pay', labelKey: 'system.audit.modules.pay', icon: 'HOutline:WalletIcon', tone: 'ok' },
+  { key: 'GameServer', labelKey: 'system.audit.modules.gameServer', icon: 'HOutline:ServerStackIcon', tone: 'a' },
 ]
 
 const FALLBACK_MODULE: OperationModule = {

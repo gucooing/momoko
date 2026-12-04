@@ -84,13 +84,17 @@ func (a *azurpromiliaHosting) Describe(ctx context.Context, s *gen.GameServer, i
 	a.h.describe(ctx, s, info)
 }
 
-// configKeys 服务端配置没有通行证地址：启动票据只用 momoko.app_id / app_secret 离线校验。
 func (a *azurpromiliaHosting) configKeys() gameHostConfigKeys {
 	return gameHostConfigKeys{
 		MGPKeyID:        "mgp.key_id",
 		MGPSecret:       "mgp.secret",
+		MomokoURL:       "momoko.url",
 		MomokoAppID:     "momoko.app_id",
 		MomokoAppSecret: "momoko.app_secret",
+		Pay: &gameHostPayKeys{
+			MerchantPrivateKey: "pay.merchant_private_key",
+			PlatformPublicKey:  "pay.platform_public_key",
+		},
 	}
 }
 
@@ -360,8 +364,13 @@ func (a *azurpromiliaHosting) settingsSchema() []*v1.GameSettingsSection {
 			gsField("game.mailbox", "int", gsRange(1, 0)),
 		}},
 		{Key: "momoko", Fields: []*v1.GameSettingsField{
+			gsField("momoko.url", "url"),
 			gsField("momoko.app_id", "string"),
 			gsField("momoko.app_secret", "secret"),
+		}},
+		{Key: "pay", Fields: []*v1.GameSettingsField{
+			gsField("pay.merchant_private_key", "secret"),
+			gsField("pay.platform_public_key", "string"),
 		}},
 		{Key: "mgp", Fields: []*v1.GameSettingsField{
 			gsField("mgp.listen", "listen"),

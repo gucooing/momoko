@@ -17,7 +17,7 @@
 
 ## 2. 邀请
 
-- 一个邀请只对应一台服务器。每个邀请有邀请码（10 位，字母表 `BCDFGHJKLMNPQRSTVWXZ23456789`，不区分大小写）和邀请链接 `{passport.public_url}/invite/{code}`。
+- 一个邀请只对应一台服务器。每个邀请有邀请码（10 位，字母表 `BCDFGHJKLMNPQRSTVWXZ23456789`，不区分大小写）和邀请链接 `{系统设置 · 常规的用户端对外地址}/invite/{code}`。
 - 两种：
   - `open` 多人邀请：拿到就能用。可设次数上限（0 不限）、有效期、备注，可自定义邀请码。
   - `personal` 指定人邀请：管理员选多个人（已有的通行证，或直接填邮箱），每人生成一个只能用一次的邀请码；有邮箱的可以发邮件（邮件模板「通行证 · 游戏邀请」）。只有本人能用：指定账号的只有那个账号，指定邮箱的只有邮箱相同（不区分大小写）的通行证。
@@ -32,13 +32,13 @@
 
 ### 3.1 登录：启动票据（v2）
 
-客户端（启动器、APK、游戏内登录）先经浏览器授权拿到通行证会话，再向 Momoko 申请启动票据（`POST /api/v1/launch/apps/{appId}/ticket`），交给游戏服务端 SDK 的 `POST /passport/ticket-login` 换游戏会话。Momoko 只给能用这台服务器的通行证签发。
+客户端（启动器、APK、游戏内登录）先经浏览器授权拿到通行证会话，再向 Momoko 申请启动票据（`POST /api/v1/launch/servers/{serverId}/ticket`），交给游戏服务端 SDK 的 `POST /passport/ticket-login` 换游戏会话。Momoko 只给能用这台服务器的通行证签发。
 
 ```
 "lt2." + b64url(payload) + "." + b64url(HMAC-SHA256(应用密钥, "momoko-launch-ticket.v2." + b64url(payload)))
 ```
 
-- 应用密钥是 Momoko 生成的客户端应用密钥（字符串的 UTF-8 字节），配置在游戏服务端（学マス：`momoko.app_id`、`momoko.app_secret`）。MGP 密钥不参与。
+- 应用密钥是 Momoko 生成的客户端应用密钥（字符串的 UTF-8 字节），配置在游戏服务端（`momoko.app_id`、`momoko.app_secret`）。MGP 密钥不参与。
 - b64url 为无填充的 base64url。payload 为紧凑 JSON，字段依次为：
 
 | 字段 | 说明 |
@@ -69,15 +69,16 @@ Momoko 调用游戏服务端 MGP v1（签名、信封、错误码不变）。和
 
 都要通行证访问令牌（`Authorization: Bearer`），路径在通行证 server 上。
 
-- `GET /api/v1/launch/apps`：我现在能用、并且可以启动（游戏支持客户端启动、接入了 MGP、生成了客户端应用凭据、填好了这款游戏客户端必需的地址）的应用；玩过的在前（按最近启动倒序），其余按名称。
-- `GET /api/v1/launch/apps/{appId}`：一个应用（单服务器客户端用），不能用时照常返回。应用 ID 不存在或不能启动时 400 `PASSPORT_APP_NOT_FOUND`。
-- `POST /api/v1/launch/apps/{appId}/ticket`：签发启动票据 `{ticket, expiresIn: 120}`，并记一次启动。不能用 400 `PASSPORT_APP_NO_ACCESS`，应用 ID 不存在或不能启动 400 `PASSPORT_APP_NOT_FOUND`，应用密钥不可用 400 `PASSPORT_GAME_UNAVAILABLE`。
+- `GET /api/v1/launch/servers`：我现在能用、并且游戏支持客户端启动（接入了 MGP）的服务器；玩过的在前（按最近启动倒序），其余按名称。
+- `GET /api/v1/launch/servers/{serverId}`：一台服务器（单服务器客户端用），不能用时照常返回。服务器不存在或游戏不支持客户端启动时 400 `PASSPORT_SERVER_NOT_FOUND`。
+- `POST /api/v1/launch/servers/{serverId}/ticket`：签发启动票据 `{ticket, expiresIn: 120}`，并记一次启动。不能用 400 `PASSPORT_LAUNCH_NO_ACCESS`，服务器不存在或不能启动 400 `PASSPORT_SERVER_NOT_FOUND`，暂时启动不了（没生成应用凭据或没填必需地址）400 `PASSPORT_GAME_UNAVAILABLE`。
 
-应用（`PassportLaunchApp`）：
+启动目标（`PassportLaunchServer`）：
 
 ```
-{ appId, server, endpoints {sdk, game, resource}, icon, background,
+{ server, endpoints {sdk, game, resource},
   access: "ok" | "no_access",
+  ready,                                                                              // 现在能不能启动（没准备好时客户端只提示暂时无法启动）
   account: { playerId, displayId, account, nickname, level, avatarAsset } | null,   // 我在游戏里的号（没进过游戏、不能用或游戏连不上时为 null）
   lastLaunchAt }                                                                     // 最近一次启动（没启动过为 null）
 ```

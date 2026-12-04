@@ -64,16 +64,13 @@ func (uc *PassportUsecase) meOf(ctx context.Context, u *gen.PassportUser) *v1.Pa
 		Timezone:            u.Timezone,
 		EmailCodeLogin:      u.EmailCodeLogin,
 		TotpEnabled:         u.TotpSecret != "" && u.TotpEnabledAt != nil,
-		TotpEnabledAt:       tsOrNil(u.TotpEnabledAt),
 		RecoveryCodesLeft:   int32(len(u.RecoveryCodes)),
 		PasswordUpdatedAt:   tsOrNil(u.PasswordUpdatedAt),
 		CreateTime:          timestamppb.New(u.CreateTime),
-		LastLoginAt:         tsOrNil(u.LastLoginAt),
-		LastLoginIp:         u.LastLoginIP,
-		LastLoginDevice:     u.LastLoginDevice,
 		DeletionScheduledAt: tsOrNil(u.DeletionScheduledAt),
 		AvatarUploadEnabled: uc.configUc.AvatarUploadEnabled(ctx),
 		AvatarMaxSize:       AvatarMaxSize,
+		Balance:             u.Balance,
 	}
 	if n, err := uc.repo.CountSessions(ctx, u.ID); err == nil {
 		out.DeviceCount = int32(n)
@@ -83,9 +80,6 @@ func (uc *PassportUsecase) meOf(ctx context.Context, u *gen.PassportUser) *v1.Pa
 	}
 	if n, err := uc.repo.CountUnread(ctx, u.ID); err == nil {
 		out.UnreadMessages = int32(n)
-	}
-	if logs, err := uc.repo.ListLoginLogs(ctx, u.ID, 1); err == nil && len(logs) > 0 {
-		out.LastLoginMethod = logs[0].Method
 	}
 	return out
 }

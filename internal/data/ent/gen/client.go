@@ -55,6 +55,8 @@ import (
 	"momoko/internal/data/ent/gen/passportplay"
 	"momoko/internal/data/ent/gen/passportsession"
 	"momoko/internal/data/ent/gen/passportuser"
+	"momoko/internal/data/ent/gen/paymerchant"
+	"momoko/internal/data/ent/gen/payorder"
 	"momoko/internal/data/ent/gen/portforward"
 	"momoko/internal/data/ent/gen/portforwardstat"
 	"momoko/internal/data/ent/gen/role"
@@ -68,6 +70,7 @@ import (
 	"momoko/internal/data/ent/gen/userapikey"
 	"momoko/internal/data/ent/gen/usermessage"
 	"momoko/internal/data/ent/gen/usertheme"
+	"momoko/internal/data/ent/gen/wallettransaction"
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect"
@@ -170,6 +173,10 @@ type Client struct {
 	PassportSession *PassportSessionClient
 	// PassportUser is the client for interacting with the PassportUser builders.
 	PassportUser *PassportUserClient
+	// PayMerchant is the client for interacting with the PayMerchant builders.
+	PayMerchant *PayMerchantClient
+	// PayOrder is the client for interacting with the PayOrder builders.
+	PayOrder *PayOrderClient
 	// PortForward is the client for interacting with the PortForward builders.
 	PortForward *PortForwardClient
 	// PortForwardStat is the client for interacting with the PortForwardStat builders.
@@ -196,6 +203,8 @@ type Client struct {
 	UserMessage *UserMessageClient
 	// UserTheme is the client for interacting with the UserTheme builders.
 	UserTheme *UserThemeClient
+	// WalletTransaction is the client for interacting with the WalletTransaction builders.
+	WalletTransaction *WalletTransactionClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -251,6 +260,8 @@ func (c *Client) init() {
 	c.PassportPlay = NewPassportPlayClient(c.config)
 	c.PassportSession = NewPassportSessionClient(c.config)
 	c.PassportUser = NewPassportUserClient(c.config)
+	c.PayMerchant = NewPayMerchantClient(c.config)
+	c.PayOrder = NewPayOrderClient(c.config)
 	c.PortForward = NewPortForwardClient(c.config)
 	c.PortForwardStat = NewPortForwardStatClient(c.config)
 	c.Role = NewRoleClient(c.config)
@@ -264,6 +275,7 @@ func (c *Client) init() {
 	c.UserAPIKey = NewUserAPIKeyClient(c.config)
 	c.UserMessage = NewUserMessageClient(c.config)
 	c.UserTheme = NewUserThemeClient(c.config)
+	c.WalletTransaction = NewWalletTransactionClient(c.config)
 }
 
 type (
@@ -400,6 +412,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PassportPlay:       NewPassportPlayClient(cfg),
 		PassportSession:    NewPassportSessionClient(cfg),
 		PassportUser:       NewPassportUserClient(cfg),
+		PayMerchant:        NewPayMerchantClient(cfg),
+		PayOrder:           NewPayOrderClient(cfg),
 		PortForward:        NewPortForwardClient(cfg),
 		PortForwardStat:    NewPortForwardStatClient(cfg),
 		Role:               NewRoleClient(cfg),
@@ -413,6 +427,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UserAPIKey:         NewUserAPIKeyClient(cfg),
 		UserMessage:        NewUserMessageClient(cfg),
 		UserTheme:          NewUserThemeClient(cfg),
+		WalletTransaction:  NewWalletTransactionClient(cfg),
 	}, nil
 }
 
@@ -476,6 +491,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PassportPlay:       NewPassportPlayClient(cfg),
 		PassportSession:    NewPassportSessionClient(cfg),
 		PassportUser:       NewPassportUserClient(cfg),
+		PayMerchant:        NewPayMerchantClient(cfg),
+		PayOrder:           NewPayOrderClient(cfg),
 		PortForward:        NewPortForwardClient(cfg),
 		PortForwardStat:    NewPortForwardStatClient(cfg),
 		Role:               NewRoleClient(cfg),
@@ -489,6 +506,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UserAPIKey:         NewUserAPIKeyClient(cfg),
 		UserMessage:        NewUserMessageClient(cfg),
 		UserTheme:          NewUserThemeClient(cfg),
+		WalletTransaction:  NewWalletTransactionClient(cfg),
 	}, nil
 }
 
@@ -527,9 +545,10 @@ func (c *Client) Use(hooks ...Hook) {
 		c.IQCheckPrompt, c.IQCheckResult, c.IQCheckSite, c.Instance, c.InstanceType,
 		c.Menu, c.MonitorSample, c.Node, c.OIDCClient, c.OperationLog, c.PassportGrant,
 		c.PassportInvite, c.PassportLoginLog, c.PassportMessage, c.PassportPlay,
-		c.PassportSession, c.PassportUser, c.PortForward, c.PortForwardStat, c.Role,
-		c.SQLMigration, c.SSHHost, c.Session, c.SystemConfig, c.Task, c.ThemeAsset,
-		c.User, c.UserAPIKey, c.UserMessage, c.UserTheme,
+		c.PassportSession, c.PassportUser, c.PayMerchant, c.PayOrder, c.PortForward,
+		c.PortForwardStat, c.Role, c.SQLMigration, c.SSHHost, c.Session,
+		c.SystemConfig, c.Task, c.ThemeAsset, c.User, c.UserAPIKey, c.UserMessage,
+		c.UserTheme, c.WalletTransaction,
 	} {
 		n.Use(hooks...)
 	}
@@ -548,9 +567,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.IQCheckPrompt, c.IQCheckResult, c.IQCheckSite, c.Instance, c.InstanceType,
 		c.Menu, c.MonitorSample, c.Node, c.OIDCClient, c.OperationLog, c.PassportGrant,
 		c.PassportInvite, c.PassportLoginLog, c.PassportMessage, c.PassportPlay,
-		c.PassportSession, c.PassportUser, c.PortForward, c.PortForwardStat, c.Role,
-		c.SQLMigration, c.SSHHost, c.Session, c.SystemConfig, c.Task, c.ThemeAsset,
-		c.User, c.UserAPIKey, c.UserMessage, c.UserTheme,
+		c.PassportSession, c.PassportUser, c.PayMerchant, c.PayOrder, c.PortForward,
+		c.PortForwardStat, c.Role, c.SQLMigration, c.SSHHost, c.Session,
+		c.SystemConfig, c.Task, c.ThemeAsset, c.User, c.UserAPIKey, c.UserMessage,
+		c.UserTheme, c.WalletTransaction,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -647,6 +667,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PassportSession.mutate(ctx, m)
 	case *PassportUserMutation:
 		return c.PassportUser.mutate(ctx, m)
+	case *PayMerchantMutation:
+		return c.PayMerchant.mutate(ctx, m)
+	case *PayOrderMutation:
+		return c.PayOrder.mutate(ctx, m)
 	case *PortForwardMutation:
 		return c.PortForward.mutate(ctx, m)
 	case *PortForwardStatMutation:
@@ -673,6 +697,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserMessage.mutate(ctx, m)
 	case *UserThemeMutation:
 		return c.UserTheme.mutate(ctx, m)
+	case *WalletTransactionMutation:
+		return c.WalletTransaction.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("gen: unknown mutation type %T", m)
 	}
@@ -6738,6 +6764,272 @@ func (c *PassportUserClient) mutate(ctx context.Context, m *PassportUserMutation
 	}
 }
 
+// PayMerchantClient is a client for the PayMerchant schema.
+type PayMerchantClient struct {
+	config
+}
+
+// NewPayMerchantClient returns a client for the PayMerchant from the given config.
+func NewPayMerchantClient(c config) *PayMerchantClient {
+	return &PayMerchantClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `paymerchant.Hooks(f(g(h())))`.
+func (c *PayMerchantClient) Use(hooks ...Hook) {
+	c.hooks.PayMerchant = append(c.hooks.PayMerchant, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `paymerchant.Intercept(f(g(h())))`.
+func (c *PayMerchantClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PayMerchant = append(c.inters.PayMerchant, interceptors...)
+}
+
+// Create returns a builder for creating a PayMerchant entity.
+func (c *PayMerchantClient) Create() *PayMerchantCreate {
+	mutation := newPayMerchantMutation(c.config, OpCreate)
+	return &PayMerchantCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PayMerchant entities.
+func (c *PayMerchantClient) CreateBulk(builders ...*PayMerchantCreate) *PayMerchantCreateBulk {
+	return &PayMerchantCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PayMerchantClient) MapCreateBulk(slice any, setFunc func(*PayMerchantCreate, int)) *PayMerchantCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PayMerchantCreateBulk{err: fmt.Errorf("calling to PayMerchantClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PayMerchantCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PayMerchantCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PayMerchant.
+func (c *PayMerchantClient) Update() *PayMerchantUpdate {
+	mutation := newPayMerchantMutation(c.config, OpUpdate)
+	return &PayMerchantUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PayMerchantClient) UpdateOne(_m *PayMerchant) *PayMerchantUpdateOne {
+	mutation := newPayMerchantMutation(c.config, OpUpdateOne, withPayMerchant(_m))
+	return &PayMerchantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PayMerchantClient) UpdateOneID(id string) *PayMerchantUpdateOne {
+	mutation := newPayMerchantMutation(c.config, OpUpdateOne, withPayMerchantID(id))
+	return &PayMerchantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PayMerchant.
+func (c *PayMerchantClient) Delete() *PayMerchantDelete {
+	mutation := newPayMerchantMutation(c.config, OpDelete)
+	return &PayMerchantDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PayMerchantClient) DeleteOne(_m *PayMerchant) *PayMerchantDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PayMerchantClient) DeleteOneID(id string) *PayMerchantDeleteOne {
+	builder := c.Delete().Where(paymerchant.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PayMerchantDeleteOne{builder}
+}
+
+// Query returns a query builder for PayMerchant.
+func (c *PayMerchantClient) Query() *PayMerchantQuery {
+	return &PayMerchantQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePayMerchant},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PayMerchant entity by its id.
+func (c *PayMerchantClient) Get(ctx context.Context, id string) (*PayMerchant, error) {
+	return c.Query().Where(paymerchant.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PayMerchantClient) GetX(ctx context.Context, id string) *PayMerchant {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PayMerchantClient) Hooks() []Hook {
+	return c.hooks.PayMerchant
+}
+
+// Interceptors returns the client interceptors.
+func (c *PayMerchantClient) Interceptors() []Interceptor {
+	return c.inters.PayMerchant
+}
+
+func (c *PayMerchantClient) mutate(ctx context.Context, m *PayMerchantMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PayMerchantCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PayMerchantUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PayMerchantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PayMerchantDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("gen: unknown PayMerchant mutation op: %q", m.Op())
+	}
+}
+
+// PayOrderClient is a client for the PayOrder schema.
+type PayOrderClient struct {
+	config
+}
+
+// NewPayOrderClient returns a client for the PayOrder from the given config.
+func NewPayOrderClient(c config) *PayOrderClient {
+	return &PayOrderClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `payorder.Hooks(f(g(h())))`.
+func (c *PayOrderClient) Use(hooks ...Hook) {
+	c.hooks.PayOrder = append(c.hooks.PayOrder, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `payorder.Intercept(f(g(h())))`.
+func (c *PayOrderClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PayOrder = append(c.inters.PayOrder, interceptors...)
+}
+
+// Create returns a builder for creating a PayOrder entity.
+func (c *PayOrderClient) Create() *PayOrderCreate {
+	mutation := newPayOrderMutation(c.config, OpCreate)
+	return &PayOrderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PayOrder entities.
+func (c *PayOrderClient) CreateBulk(builders ...*PayOrderCreate) *PayOrderCreateBulk {
+	return &PayOrderCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PayOrderClient) MapCreateBulk(slice any, setFunc func(*PayOrderCreate, int)) *PayOrderCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PayOrderCreateBulk{err: fmt.Errorf("calling to PayOrderClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PayOrderCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PayOrderCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PayOrder.
+func (c *PayOrderClient) Update() *PayOrderUpdate {
+	mutation := newPayOrderMutation(c.config, OpUpdate)
+	return &PayOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PayOrderClient) UpdateOne(_m *PayOrder) *PayOrderUpdateOne {
+	mutation := newPayOrderMutation(c.config, OpUpdateOne, withPayOrder(_m))
+	return &PayOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PayOrderClient) UpdateOneID(id string) *PayOrderUpdateOne {
+	mutation := newPayOrderMutation(c.config, OpUpdateOne, withPayOrderID(id))
+	return &PayOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PayOrder.
+func (c *PayOrderClient) Delete() *PayOrderDelete {
+	mutation := newPayOrderMutation(c.config, OpDelete)
+	return &PayOrderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PayOrderClient) DeleteOne(_m *PayOrder) *PayOrderDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PayOrderClient) DeleteOneID(id string) *PayOrderDeleteOne {
+	builder := c.Delete().Where(payorder.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PayOrderDeleteOne{builder}
+}
+
+// Query returns a query builder for PayOrder.
+func (c *PayOrderClient) Query() *PayOrderQuery {
+	return &PayOrderQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePayOrder},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PayOrder entity by its id.
+func (c *PayOrderClient) Get(ctx context.Context, id string) (*PayOrder, error) {
+	return c.Query().Where(payorder.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PayOrderClient) GetX(ctx context.Context, id string) *PayOrder {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PayOrderClient) Hooks() []Hook {
+	return c.hooks.PayOrder
+}
+
+// Interceptors returns the client interceptors.
+func (c *PayOrderClient) Interceptors() []Interceptor {
+	return c.inters.PayOrder
+}
+
+func (c *PayOrderClient) mutate(ctx context.Context, m *PayOrderMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PayOrderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PayOrderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PayOrderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PayOrderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("gen: unknown PayOrder mutation op: %q", m.Op())
+	}
+}
+
 // PortForwardClient is a client for the PortForward schema.
 type PortForwardClient struct {
 	config
@@ -8627,6 +8919,139 @@ func (c *UserThemeClient) mutate(ctx context.Context, m *UserThemeMutation) (Val
 	}
 }
 
+// WalletTransactionClient is a client for the WalletTransaction schema.
+type WalletTransactionClient struct {
+	config
+}
+
+// NewWalletTransactionClient returns a client for the WalletTransaction from the given config.
+func NewWalletTransactionClient(c config) *WalletTransactionClient {
+	return &WalletTransactionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `wallettransaction.Hooks(f(g(h())))`.
+func (c *WalletTransactionClient) Use(hooks ...Hook) {
+	c.hooks.WalletTransaction = append(c.hooks.WalletTransaction, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `wallettransaction.Intercept(f(g(h())))`.
+func (c *WalletTransactionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WalletTransaction = append(c.inters.WalletTransaction, interceptors...)
+}
+
+// Create returns a builder for creating a WalletTransaction entity.
+func (c *WalletTransactionClient) Create() *WalletTransactionCreate {
+	mutation := newWalletTransactionMutation(c.config, OpCreate)
+	return &WalletTransactionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WalletTransaction entities.
+func (c *WalletTransactionClient) CreateBulk(builders ...*WalletTransactionCreate) *WalletTransactionCreateBulk {
+	return &WalletTransactionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WalletTransactionClient) MapCreateBulk(slice any, setFunc func(*WalletTransactionCreate, int)) *WalletTransactionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WalletTransactionCreateBulk{err: fmt.Errorf("calling to WalletTransactionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WalletTransactionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WalletTransactionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WalletTransaction.
+func (c *WalletTransactionClient) Update() *WalletTransactionUpdate {
+	mutation := newWalletTransactionMutation(c.config, OpUpdate)
+	return &WalletTransactionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WalletTransactionClient) UpdateOne(_m *WalletTransaction) *WalletTransactionUpdateOne {
+	mutation := newWalletTransactionMutation(c.config, OpUpdateOne, withWalletTransaction(_m))
+	return &WalletTransactionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WalletTransactionClient) UpdateOneID(id string) *WalletTransactionUpdateOne {
+	mutation := newWalletTransactionMutation(c.config, OpUpdateOne, withWalletTransactionID(id))
+	return &WalletTransactionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WalletTransaction.
+func (c *WalletTransactionClient) Delete() *WalletTransactionDelete {
+	mutation := newWalletTransactionMutation(c.config, OpDelete)
+	return &WalletTransactionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WalletTransactionClient) DeleteOne(_m *WalletTransaction) *WalletTransactionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WalletTransactionClient) DeleteOneID(id string) *WalletTransactionDeleteOne {
+	builder := c.Delete().Where(wallettransaction.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &WalletTransactionDeleteOne{builder}
+}
+
+// Query returns a query builder for WalletTransaction.
+func (c *WalletTransactionClient) Query() *WalletTransactionQuery {
+	return &WalletTransactionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWalletTransaction},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WalletTransaction entity by its id.
+func (c *WalletTransactionClient) Get(ctx context.Context, id string) (*WalletTransaction, error) {
+	return c.Query().Where(wallettransaction.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WalletTransactionClient) GetX(ctx context.Context, id string) *WalletTransaction {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *WalletTransactionClient) Hooks() []Hook {
+	return c.hooks.WalletTransaction
+}
+
+// Interceptors returns the client interceptors.
+func (c *WalletTransactionClient) Interceptors() []Interceptor {
+	return c.inters.WalletTransaction
+}
+
+func (c *WalletTransactionClient) mutate(ctx context.Context, m *WalletTransactionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WalletTransactionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WalletTransactionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WalletTransactionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WalletTransactionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("gen: unknown WalletTransaction mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
@@ -8638,9 +9063,10 @@ type (
 		GmExecution, GmSelfService, IQCheckPrompt, IQCheckResult, IQCheckSite,
 		Instance, InstanceType, Menu, MonitorSample, Node, OIDCClient, OperationLog,
 		PassportGrant, PassportInvite, PassportLoginLog, PassportMessage, PassportPlay,
-		PassportSession, PassportUser, PortForward, PortForwardStat, Role,
-		SQLMigration, SSHHost, Session, SystemConfig, Task, ThemeAsset, User,
-		UserAPIKey, UserMessage, UserTheme []ent.Hook
+		PassportSession, PassportUser, PayMerchant, PayOrder, PortForward,
+		PortForwardStat, Role, SQLMigration, SSHHost, Session, SystemConfig, Task,
+		ThemeAsset, User, UserAPIKey, UserMessage, UserTheme,
+		WalletTransaction []ent.Hook
 	}
 	inters struct {
 		AgentEvent, AgentMcpServer, AgentNotify, AgentProvider, AgentRuntime,
@@ -8651,9 +9077,10 @@ type (
 		GmExecution, GmSelfService, IQCheckPrompt, IQCheckResult, IQCheckSite,
 		Instance, InstanceType, Menu, MonitorSample, Node, OIDCClient, OperationLog,
 		PassportGrant, PassportInvite, PassportLoginLog, PassportMessage, PassportPlay,
-		PassportSession, PassportUser, PortForward, PortForwardStat, Role,
-		SQLMigration, SSHHost, Session, SystemConfig, Task, ThemeAsset, User,
-		UserAPIKey, UserMessage, UserTheme []ent.Interceptor
+		PassportSession, PassportUser, PayMerchant, PayOrder, PortForward,
+		PortForwardStat, Role, SQLMigration, SSHHost, Session, SystemConfig, Task,
+		ThemeAsset, User, UserAPIKey, UserMessage, UserTheme,
+		WalletTransaction []ent.Interceptor
 	}
 )
 

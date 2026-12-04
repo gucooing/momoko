@@ -7,7 +7,7 @@ import type { GmPlayerPassport } from '@/types/v1/game_gm'
 import { provideGmContext, type GmContext, type GmPlayerRow } from '../context'
 import type { GmServer } from '../server'
 import AzurParams from './AzurParams.vue'
-import { AZUR_PLAYER_PAGE_OPERATIONS, azurOperations } from './operations'
+import { AZUR_PLAYER_PAGE_OPERATIONS, AZUR_PRICE_OPERATIONS, azurOperations } from './operations'
 import { outcomeOf } from './shared'
 
 export const AZUR = 'azurpromilia'
@@ -35,7 +35,7 @@ export function provideAzurContext(gm: GmServer): GmContext {
   return provideGmContext(gm, {
     operations: azurOperations,
     paramsForm: AzurParams,
-    hiddenFromRun: AZUR_PLAYER_PAGE_OPERATIONS,
+    hiddenFromRun: [...AZUR_PLAYER_PAGE_OPERATIONS, ...AZUR_PRICE_OPERATIONS],
     playerFilters: ['all', 'online', 'banned'],
     listPlayers: async (q, filter, cursor, limit) => {
       const page = await api.listPlayers({ serverId: gm.serverId.value, q, filter, cursor, limit })

@@ -853,6 +853,29 @@ func (f *FileUsecase) decryptedConfig(rec *gen.FileSource) (file.Config, error) 
 	return cfg, nil
 }
 
+// publicBaseOf 测试未保存的来源时用的公开访问地址：规整失败时按没填。
+func publicBaseOf(raw string) string {
+	s, _ := httpBaseURL(raw)
+	return s
+}
+
+// checkPublicURL 规整并校验对象存储来源的公开访问地址（就地写回请求）；其他类型的来源不用这一项。
+func checkPublicURL(typ string, c *v1.FileSourceConfig) error {
+	if c == nil {
+		return nil
+	}
+	if typ != "oss" {
+		c.PublicUrl = ""
+		return nil
+	}
+	s, ok := httpBaseURL(c.PublicUrl)
+	if !ok {
+		return ErrFileSourcePublicURL
+	}
+	c.PublicUrl = s
+	return nil
+}
+
 // buildStoredConfig 由请求配置生成入库 JSON（密钥加密）；existing 提供「更新时密钥留空=保留原值」的回退。
 func (f *FileUsecase) buildStoredConfig(typ string, c *v1.FileSourceConfig, existing *file.Config) (string, error) {
 	if c == nil {
@@ -867,6 +890,7 @@ func (f *FileUsecase) buildStoredConfig(typ string, c *v1.FileSourceConfig, exis
 		Prefix:    c.GetPrefix(),
 		UseSSL:    c.GetUseSsl(),
 		PathStyle: c.GetPathStyle(),
+		PublicURL: c.GetPublicUrl(),
 		Host:      c.GetHost(),
 		Port:      int(c.GetPort()),
 		Username:  c.GetUsername(),
@@ -911,6 +935,7 @@ func requestToConfig(typ string, c *v1.FileSourceConfig) file.Config {
 		Prefix:    c.GetPrefix(),
 		UseSSL:    c.GetUseSsl(),
 		PathStyle: c.GetPathStyle(),
+		PublicURL: publicBaseOf(c.GetPublicUrl()),
 		Host:      c.GetHost(),
 		Port:      int(c.GetPort()),
 		Username:  c.GetUsername(),
@@ -946,6 +971,7 @@ func (f *FileUsecase) toFileSourceInfo(rec *gen.FileSource) *v1.FileSourceInfo {
 			Prefix:    cfg.Prefix,
 			UseSsl:    cfg.UseSSL,
 			PathStyle: cfg.PathStyle,
+			PublicUrl: cfg.PublicURL,
 			Host:      cfg.Host,
 			Port:      int32(cfg.Port),
 			Username:  cfg.Username,
@@ -1018,6 +1044,9 @@ func (f *FileUsecase) CreateFileSource(ctx context.Context, userID string, req *
 	if err := checkLocalSource(req.Type, req.Config); err != nil {
 		return nil, err
 	}
+	if err := checkPublicURL(req.Type, req.Config); err != nil {
+		return nil, err
+	}
 	cfgJSON, err := f.buildStoredConfig(req.Type, req.Config, nil)
 	if err != nil {
 		return nil, ErrSystem(err)
@@ -1040,6 +1069,9 @@ func (f *FileUsecase) UpdateFileSource(ctx context.Context, req *v1.UpdateFileSo
 		return nil, ErrFileSourceNotFound
 	}
 	if err := checkLocalSource(string(rec.Type), req.Config); err != nil {
+		return nil, err
+	}
+	if err := checkPublicURL(string(rec.Type), req.Config); err != nil {
 		return nil, err
 	}
 	existing, _ := f.parseStoredConfig(rec)

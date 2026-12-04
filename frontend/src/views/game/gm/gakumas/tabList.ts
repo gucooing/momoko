@@ -25,6 +25,7 @@ export const GM_TABS: GmTab[] = [
   { key: 'modes', labelKey: 'gm.tabs.modes', icon: 'HOutline:TrophyIcon', visible: (c) => enabledModes(c.modes.value).length > 0 },
   { key: 'mail', labelKey: 'gm.tabs.mail', icon: 'HOutline:EnvelopeIcon', visible: () => true },
   { key: 'codes', labelKey: 'gm.tabs.codes', icon: 'HOutline:TicketIcon', visible: () => true },
+  { key: 'prices', labelKey: 'gmPay.tab', icon: 'HOutline:BanknotesIcon', visible: () => true },
   { key: 'operations', labelKey: 'gm.tabs.operations', icon: 'HOutline:CommandLineIcon', visible: () => true },
 ]
 

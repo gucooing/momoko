@@ -1519,6 +1519,7 @@ var (
 		{Name: "totp_enabled_at", Type: field.TypeTime, Nullable: true},
 		{Name: "recovery_codes", Type: field.TypeJSON, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"active", "disabled"}, Default: "active"},
+		{Name: "balance", Type: field.TypeInt64, Default: 0},
 		{Name: "last_login_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_login_ip", Type: field.TypeString, Default: ""},
 		{Name: "last_login_device", Type: field.TypeString, Default: ""},
@@ -1553,7 +1554,91 @@ var (
 			{
 				Name:    "passportuser_deletion_scheduled_at",
 				Unique:  false,
-				Columns: []*schema.Column{PassportUsersColumns[23]},
+				Columns: []*schema.Column{PassportUsersColumns[24]},
+			},
+		},
+	}
+	// PayMerchantsColumns holds the columns for the "pay_merchants" table.
+	PayMerchantsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"general", "game_server"}},
+		{Name: "name", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "public_key", Type: field.TypeString, Size: 2147483647},
+		{Name: "platform_private_key", Type: field.TypeString, Size: 2147483647},
+		{Name: "notify_url", Type: field.TypeString, Size: 512},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+	}
+	// PayMerchantsTable holds the schema information for the "pay_merchants" table.
+	PayMerchantsTable = &schema.Table{
+		Name:       "pay_merchants",
+		Columns:    PayMerchantsColumns,
+		PrimaryKey: []*schema.Column{PayMerchantsColumns[0]},
+	}
+	// PayOrdersColumns holds the columns for the "pay_orders" table.
+	PayOrdersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "merchant_id", Type: field.TypeString},
+		{Name: "merchant_order_no", Type: field.TypeString, Size: 64},
+		{Name: "user_id", Type: field.TypeString},
+		{Name: "subject", Type: field.TypeString, Size: 128},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "attach", Type: field.TypeString, Size: 512, Default: ""},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"created", "paid", "closed", "expired", "refunded"}, Default: "created"},
+		{Name: "expire_time", Type: field.TypeTime},
+		{Name: "paid_time", Type: field.TypeTime, Nullable: true},
+		{Name: "paid_by", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "closed_time", Type: field.TypeTime, Nullable: true},
+		{Name: "refunded_time", Type: field.TypeTime, Nullable: true},
+		{Name: "refund_reason", Type: field.TypeString, Size: 200, Default: ""},
+		{Name: "notify_state", Type: field.TypeEnum, Enums: []string{"none", "pending", "done"}, Default: "none"},
+		{Name: "notify_attempts", Type: field.TypeInt, Default: 0},
+		{Name: "notify_error", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "notify_done_time", Type: field.TypeTime, Nullable: true},
+	}
+	// PayOrdersTable holds the schema information for the "pay_orders" table.
+	PayOrdersTable = &schema.Table{
+		Name:       "pay_orders",
+		Columns:    PayOrdersColumns,
+		PrimaryKey: []*schema.Column{PayOrdersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "payorder_merchant_id_merchant_order_no",
+				Unique:  true,
+				Columns: []*schema.Column{PayOrdersColumns[3], PayOrdersColumns[4]},
+			},
+			{
+				Name:    "payorder_merchant_id_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{PayOrdersColumns[3], PayOrdersColumns[1]},
+			},
+			{
+				Name:    "payorder_user_id_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{PayOrdersColumns[5], PayOrdersColumns[1]},
+			},
+			{
+				Name:    "payorder_status_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{PayOrdersColumns[9], PayOrdersColumns[1]},
+			},
+			{
+				Name:    "payorder_status_expire_time",
+				Unique:  false,
+				Columns: []*schema.Column{PayOrdersColumns[9], PayOrdersColumns[10]},
+			},
+			{
+				Name:    "payorder_notify_state",
+				Unique:  false,
+				Columns: []*schema.Column{PayOrdersColumns[16]},
+			},
+			{
+				Name:    "payorder_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{PayOrdersColumns[1]},
 			},
 		},
 	}
@@ -1978,6 +2063,47 @@ var (
 			},
 		},
 	}
+	// WalletTransactionsColumns holds the columns for the "wallet_transactions" table.
+	WalletTransactionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "user_id", Type: field.TypeString},
+		{Name: "type", Type: field.TypeEnum, Enums: []string{"adjust", "pay", "refund"}},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "balance_before", Type: field.TypeInt64},
+		{Name: "balance_after", Type: field.TypeInt64},
+		{Name: "order_no", Type: field.TypeString, Default: ""},
+		{Name: "note", Type: field.TypeString, Size: 200, Default: ""},
+		{Name: "operator", Type: field.TypeString, Default: ""},
+		{Name: "create_time", Type: field.TypeTime},
+	}
+	// WalletTransactionsTable holds the schema information for the "wallet_transactions" table.
+	WalletTransactionsTable = &schema.Table{
+		Name:       "wallet_transactions",
+		Columns:    WalletTransactionsColumns,
+		PrimaryKey: []*schema.Column{WalletTransactionsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "wallettransaction_user_id_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{WalletTransactionsColumns[1], WalletTransactionsColumns[9]},
+			},
+			{
+				Name:    "wallettransaction_order_no",
+				Unique:  false,
+				Columns: []*schema.Column{WalletTransactionsColumns[6]},
+			},
+			{
+				Name:    "wallettransaction_type_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{WalletTransactionsColumns[2], WalletTransactionsColumns[9]},
+			},
+			{
+				Name:    "wallettransaction_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{WalletTransactionsColumns[9]},
+			},
+		},
+	}
 	// RoleMenusColumns holds the columns for the "role_menus" table.
 	RoleMenusColumns = []*schema.Column{
 		{Name: "role_id", Type: field.TypeString},
@@ -2099,6 +2225,8 @@ var (
 		PassportPlaysTable,
 		PassportSessionsTable,
 		PassportUsersTable,
+		PayMerchantsTable,
+		PayOrdersTable,
 		PortForwardsTable,
 		PortForwardStatsTable,
 		RolesTable,
@@ -2112,6 +2240,7 @@ var (
 		UserAPIKeysTable,
 		UserMessagesTable,
 		UserThemesTable,
+		WalletTransactionsTable,
 		RoleMenusTable,
 		SSHHostSharesTable,
 		UserRolesTable,

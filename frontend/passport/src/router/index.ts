@@ -41,6 +41,8 @@ export const routes: RouteRecordRaw[] = [
       },
       { path: 'messages', name: 'messages', component: () => import('@passport/views/MessagesView.vue'), meta: { nav: 'messages' } },
       { path: 'games', name: 'games', component: () => import('@passport/views/GamesView.vue'), meta: { nav: 'games' } },
+      { path: 'wallet', name: 'wallet', component: () => import('@passport/views/wallet/WalletView.vue'), meta: { nav: 'wallet' } },
+      { path: 'pay/:orderNo', name: 'pay', component: () => import('@passport/views/PayView.vue'), meta: { nav: 'wallet' } },
       {
         path: 'games/:serverId',
         name: 'game',
@@ -62,11 +64,15 @@ const router = createRouter({
   },
 })
 
+// 导航进行中时由守卫自己处理登录失效（带上目标地址跳登录页），不让失效回调改写跳转目标
+let navigating = false
+
 router.beforeEach(async (to) => {
+  navigating = true
   const session = useSessionStore()
   const authed = !!tokenStore.access()
   if (to.meta.public) {
-    if (authed && (to.name === 'login' || to.name === 'register')) return { path: String(to.query.redirect || '/') }
+    if (authed && (to.name === 'login' || to.name === 'register')) return String(to.query.redirect || '/')
     return true
   }
   if (!authed) return { name: 'login', query: { redirect: to.fullPath } }
@@ -80,9 +86,17 @@ router.beforeEach(async (to) => {
   return true
 })
 
+router.afterEach(() => {
+  navigating = false
+})
+router.onError(() => {
+  navigating = false
+})
+
 setExpiredHandler(() => {
   const session = useSessionStore()
   session.clear()
+  if (navigating) return
   const current = router.currentRoute.value
   if (!current.meta.public) void router.replace({ name: 'login', query: { redirect: current.fullPath } })
 })

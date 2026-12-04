@@ -131,6 +131,15 @@ func (s *GameServerService) ResetGameServerClientAppSecret(ctx context.Context, 
 	return out, nil
 }
 
+func (s *GameServerService) ConnectGameServerPay(ctx context.Context, req *v1.ConnectGameServerPayRequest) (*v1.GameServerPayResponse, error) {
+	out, srv, err := s.hosting.ConnectPay(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+	out.Info = s.uc.Info(ctx, srv)
+	return out, nil
+}
+
 func (s *GameServerService) PresignGameServerAppMedia(ctx context.Context, req *v1.PresignGameServerAppMediaRequest) (*v1.PresignGameServerAppMediaResponse, error) {
 	return s.uc.PresignAppMedia(ctx, req)
 }

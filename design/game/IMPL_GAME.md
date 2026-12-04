@@ -40,7 +40,7 @@
 
 ### 2.1 用户通行证 server（新增）
 
-- 在 Momoko 进程里另起一个 Kratos HTTP server。配置：`passport.enabled`（默认 true）、`passport.addr`（默认 `0.0.0.0:22634`）、`passport.public_url`（玩家与游戏客户端访问通行证用的对外地址，在后台的通行证设置里展示）。
+- 在 Momoko 进程里另起一个 Kratos HTTP server。配置：`passport.enabled`（默认 true）、`passport.addr`（默认 `0.0.0.0:22634`）、系统设置 · 常规的用户端对外地址（玩家与游戏客户端访问通行证用的对外地址，在后台的通行证设置里展示）。
 - 只注册玩家能用的服务：`passport.v1`（注册、登录、找回密码、两步验证、登录设备、游戏的使用权限与邀请（见 `PASSPORT.md`）、游戏空间、自助服务规则、我的申请、操作记录、兑换码、消息、客户端浏览器授权与游戏客户端启动（见 2.1.1）、游戏客户端错误日志的上传（不用通行证令牌，凭游戏服务端签发的上传票据））和各游戏的通行证服务（学マス：`v1.gakumas.GakumasPassportService`，查看自己的游戏数据、目录、执行开放给玩家的操作）。注册到这个 server 的接口就是玩家能访问的全部接口：玩家不该用的接口不注册，不在处理函数里另加限制。
 - 会话：独立 Cookie 名和 JWT `aud=passport`；主 server 拒绝 `aud=passport` 的令牌，passport server 拒绝后台令牌。CORS 各自配置。
 - 账号就是 Momoko 用户表里带「玩家」角色的用户（默认角色「玩家」没有任何后台菜单）。后台的「用户通行证」页管理这些用户。
@@ -52,25 +52,25 @@
 所有游戏客户端（PC 启动器、Android APK）用同一套流程进入游戏，完整协议见启动器仓库的 `docs/login-protocol.md`。Momoko 不提供面向玩家的 OIDC 授权页，游戏服务端也不是 OIDC 客户端。
 
 - 客户端登录（浏览器授权，`internal/biz/passport_client_auth.go`）：客户端不接触通行证的账号、密码或任何登录方式；通行证网页自己的登录接口只供网页使用。
-  - `POST /api/v1/auth/client`（不用登录）：`{client, deviceId, device}`，client 为 `launcher`（Momoko 启动器）、`android`（学马仕 Android）或 `azurpromilia`（蓝色星原游戏内登录），其他值 400 `PASSPORT_INVALID_ARGUMENT`；`launcher`、`android` 是学マス 的客户端，授权页核对 user_code；`azurpromilia` 照游戏官方 SDK 跳到浏览器单点授权，授权页由客户端直接打开，不显示、不核对 user_code；返回 `{deviceCode（32 字节随机数的 base64url）, userCode（字母表 BCDFGHJKLMNPQRSTVWXZ 的 8 个字符，显示为 XXXX-XXXX）, verificationUrl（{passport.public_url}/authorize?code=…）, interval: 2, expiresIn: 600}`。同一 IP 10 分钟内最多发起 30 次，超过 400 `PASSPORT_TOO_MANY_REQUESTS`；没配置 `passport.public_url` 时 400 `PASSPORT_PUBLIC_URL_UNSET`。
-  - 授权页 `/authorize`（通行证网页，要登录，没登录时先登录再回来）：`GET /api/v1/auth/client/pending?userCode=` 读出客户端名称、设备名、代码与发起时间，`POST /api/v1/auth/client/approve` / `deny {userCode}` 授权或拒绝（网页会话的 Bearer）。代码不区分大小写、可不带横线；不存在、过期或已处理 400 `PASSPORT_AUTH_NOT_FOUND`；同一用户 15 分钟内输错 10 次后 400 `PASSPORT_TOO_MANY_REQUESTS`；停用的账号（`PASSPORT_ACCOUNT_DISABLED`）与登录失败锁定中的账号（`PASSPORT_LOCKED`）不能授权。
-  - `POST /api/v1/auth/client/token {deviceCode}`（不用登录）：授权后为授权的用户建立这台设备的会话，与登录相同（同一设备只保留一个会话、令牌有效期、新设备提醒、登录记录的方式记为 `client`），返回 `{accessToken, refreshToken, expiresIn}`，`deviceCode` 随即作废；还没授权 400 `PASSPORT_AUTH_PENDING`，距上次领取不到当前间隔 400 `PASSPORT_AUTH_SLOW_DOWN`（间隔加 2 秒），被拒绝 400 `PASSPORT_AUTH_DENIED`，过期、已领取或不存在 400 `PASSPORT_AUTH_EXPIRED`。
+  - `POST /api/v1/auth/client`（不用登录）：`{game, deviceId, device, serverId, verifyCode}`；`game` 为客户端所属的游戏（须支持客户端启动，Momoko 启动器本身为空），`serverId` 为客户端已选好的服务器（须是 `game` 的服务器，`game` 为空时必须为空），`verifyCode` 为授权页是否显示 user_code 请玩家核对（客户端自己打开授权页、不显示代码的浏览器单点授权为 false）；不合要求 400 `PASSPORT_INVALID_ARGUMENT` / `PASSPORT_SERVER_NOT_FOUND`；返回 `{deviceCode（32 字节随机数的 base64url）, userCode（字母表 BCDFGHJKLMNPQRSTVWXZ 的 8 个字符，显示为 XXXX-XXXX）, interval: 2, expiresIn: 600}`，授权页 `/authorize?code=…` 由客户端打开。同一 IP 10 分钟内最多发起 30 次，超过 400 `PASSPORT_TOO_MANY_REQUESTS`。
+  - 授权页 `/authorize`（通行证网页，要登录，没登录时先登录再回来）：`GET /api/v1/auth/client/pending?userCode=` 读出游戏、客户端选好的服务器、设备名、代码、是否核对与发起时间，要玩家选服务器时带上这款游戏里玩家能玩的服务器（`choices`），`POST /api/v1/auth/client/approve {userCode, serverId}` / `deny {userCode}` 授权或拒绝（网页会话的 Bearer；选的服务器须是这款游戏里玩家能用、能启动的，否则 `PASSPORT_SERVER_NOT_FOUND` / `PASSPORT_LAUNCH_NO_ACCESS` / `PASSPORT_GAME_UNAVAILABLE`）。代码不区分大小写、可不带横线；不存在、过期或已处理 400 `PASSPORT_AUTH_NOT_FOUND`；同一用户 15 分钟内输错 10 次后 400 `PASSPORT_TOO_MANY_REQUESTS`；停用的账号（`PASSPORT_ACCOUNT_DISABLED`）与登录失败锁定中的账号（`PASSPORT_LOCKED`）不能授权。
+  - `POST /api/v1/auth/client/token {deviceCode}`（不用登录）：授权后为授权的用户建立这台设备的会话，与登录相同（同一设备只保留一个会话、令牌有效期、新设备提醒、登录记录的方式记为 `client`），返回 `{accessToken, refreshToken, expiresIn, serverId}`，`deviceCode` 随即作废；还没授权 400 `PASSPORT_AUTH_PENDING`，距上次领取不到当前间隔 400 `PASSPORT_AUTH_SLOW_DOWN`（间隔加 2 秒），被拒绝 400 `PASSPORT_AUTH_DENIED`，过期、已领取或不存在 400 `PASSPORT_AUTH_EXPIRED`。
   - 授权请求与登录挑战、邮箱验证码一样只放在进程内存里，600 秒后失效（重启后失效），`deviceCode` 只存 SHA-256。
   - 会话续期与退出照常用 `/api/v1/auth/refresh`、`/auth/logout`；注册、找回密码与账号管理在通行证网页完成。
 - 客户端应用凭据：每台支持客户端启动的服务器有一组由 Momoko 生成的凭据。
   - 应用 ID：`game_server.client_app_id`，格式为 `app_` 加 10 字节随机数的小写 base32（16 个字符），全局唯一；公开标识，客户端用它指明服务器，也打包进单服务器客户端（APK 的 `Bootstrap.APP_ID`）。
   - 应用密钥：32 字节随机数的无填充 base64url（43 个字符），与 MGP 密钥一样 secretbox 加密保存在 `game_server.client_app_secret`，明文只在生成与重置时返回一次；只配置在游戏服务端，不进入任何客户端。
-  - 管理端在服务器详情「接入设置」里操作（`GameServerService`）：生成（`POST /api/v1/game/servers/{id}/client-app`，第一次生成或重新生成应用 ID，应用 ID 与应用密钥一起换）、重置密钥（`POST /api/v1/game/servers/{id}/client-app/secret`，应用 ID 不变）。两种重置在页面上都要先确认；旧凭据立即失效。凭据要在游戏服务端配置里（学マス：`momoko.app_id`、`momoko.app_secret`）：托管服务器与轮换 MGP 密钥相同，Momoko 先把凭据和通行证对外地址 `momoko.url`（取 `passport.public_url`，规范成不带路径的 http(s) origin；未配置或不合规则失败）写进服务端配置（写不了就失败，不保存）再同步保存，运行中可选立即重启，并写一条变更记录（密钥 · 生成客户端应用凭据 / 重置客户端应用密钥）；仅 GM 的服务器由管理员把返回的凭据写进服务端配置。
+  - 管理端在服务器详情「接入设置」里操作（`GameServerService`）：生成（`POST /api/v1/game/servers/{id}/client-app`，第一次生成或重新生成应用 ID，应用 ID 与应用密钥一起换）、重置密钥（`POST /api/v1/game/servers/{id}/client-app/secret`，应用 ID 不变）。两种重置在页面上都要先确认；旧凭据立即失效。凭据要在游戏服务端配置里（`momoko.app_id`、`momoko.app_secret`）：托管服务器与轮换 MGP 密钥相同，Momoko 先把凭据和 Momoko 地址 `momoko.url`（取 系统设置 · 常规的用户端对外地址，规范成不带路径的 http(s) origin；未配置或不合规则失败）写进服务端配置（写不了就失败，不保存）再同步保存，运行中可选立即重启，并写一条变更记录（密钥 · 生成客户端应用凭据 / 重置客户端应用密钥）；仅 GM 的服务器由管理员把返回的凭据写进服务端配置。
 - 客户端地址按游戏：适配器的 `ClientEndpoints`（`GameAdapter.client_endpoints`）只列这款游戏的客户端实际连接的地址，为空表示不支持客户端启动。学マス：SDK、游戏服务端（必填）与资源服务器（不填时用官方资源）；蓝色星原：只有 SDK（服务端 `sdk.listen`），网关地址与资源 CDN 由 SDK 的 patch / getcdn 按服务端配置（`sdk.server`、`sdk.cdn`）下发。管理端只显示与保存用到的地址，保存时清空用不到的。
 - 可启动：游戏适配器支持客户端启动、接入了 MGP、生成了客户端应用凭据、这款游戏的必填地址都已填写。不可启动的服务器对客户端来说不存在。
-- 启动目标 `PassportLaunchApp`：`{appId, server, endpoints {sdk, game, resource}（只带这款游戏用到的）, account（我在游戏里的号，游戏给出；没进过游戏为 null）, access（ok / no_access）, lastLaunchAt, icon, background}`。使用权限与游戏账号的规则见 `PASSPORT.md`。
-- 蓝色星原在游戏内登录：启动器启动时不取票据；游戏在登录界面照常点「开始游戏」走 SDK 登录，启动器用自己当前的通行证会话申请启动票据并调用 SDK 的 `POST /passport/ticket-login`，把会话交给游戏，不另开浏览器授权。
-  - `GET /api/v1/launch/apps`（PC 启动器）：可启动、并且用户现在能用的启动目标；玩过的在前，按最近使用倒序，其余按服务器名称。
-  - `GET /api/v1/launch/apps/{appId}`（单服务器客户端）：不能用时照常返回，`access` 为 `no_access`；应用 ID 不存在或服务器不可启动时 400 `PASSPORT_APP_NOT_FOUND`。
+- 启动目标 `PassportLaunchServer`：`{server, endpoints {sdk, game, resource}（只带这款游戏用到的）, account（我在游戏里的号，游戏给出；没进过游戏为 null）, access（ok / no_access）, ready, lastLaunchAt}`。使用权限与游戏账号的规则见 `PASSPORT.md`。
+- 蓝色星原在游戏内登录：启动器启动时不取票据；游戏请求登录时，启动器为这款游戏与选好的服务器发起浏览器单点授权（`verifyCode` 为 false），保存授权得到的会话，有效期内直接用它申请启动票据并调用 SDK 的 `POST /passport/ticket-login`，把会话交给游戏。
+  - `GET /api/v1/launch/servers`（PC 启动器）：可启动、并且用户现在能用的服务器；玩过的在前，按最近使用倒序，其余按服务器名称。
+  - `GET /api/v1/launch/servers/{serverId}`（单服务器客户端，如授权时选了服务器的 APK）：不能用时照常返回，`access` 为 `no_access`；服务器不存在或游戏不支持客户端启动时 400 `PASSPORT_SERVER_NOT_FOUND`。
 - 没有绑定或新建游戏账号的接口：游戏服务端在通行证用户第一次用启动票据登录时按通行证用户 id 建号。
-- `POST /api/v1/launch/apps/{appId}/ticket`：给能用这台服务器的通行证签发启动票据（v2）并记一次启动，返回 `{ticket, expiresIn: 120}`；应用 ID 不存在或服务器不可启动 400 `PASSPORT_APP_NOT_FOUND`，不能用 400 `PASSPORT_APP_NO_ACCESS`，应用密钥不可用 400 `PASSPORT_GAME_UNAVAILABLE`。票据格式与游戏服务端的校验见 `PASSPORT.md` 3.1；MGP 密钥只用于 MGP 与客户端日志上传票据。
+- `POST /api/v1/launch/servers/{serverId}/ticket`：给能用这台服务器的通行证签发启动票据（v2）并记一次启动，返回 `{ticket, expiresIn: 120}`；服务器不存在或不能启动 400 `PASSPORT_SERVER_NOT_FOUND`，不能用 400 `PASSPORT_LAUNCH_NO_ACCESS`，暂时启动不了 400 `PASSPORT_GAME_UNAVAILABLE`。票据格式与游戏服务端的校验见 `PASSPORT.md` 3.1；MGP 密钥只用于 MGP 与客户端日志上传票据。
 - 客户端地址在管理端服务器详情的「接入设置 → 客户端地址」里填写（`UpdateGameServer` 校验并归一化为 `scheme://host[:port]`）；弹窗只列这款游戏用到的地址，说明按游戏给出，托管时提示对应监听（蓝色星原 `sdk.listen`）的当前值。
-- 应用图标与应用背景（`internal/biz/game_server_media.go`）：管理端服务器详情「接入设置」里上传（不限接入方式；图标为图片，背景为图片或视频，不限格式与大小；对象沿用原文件扩展名）。文件由浏览器直传到对象存储（系统设置 · 储存，与头像共用）：`POST /api/v1/game/servers/{id}/app-media/presign` 签发直传地址与加密的上传凭证（对象名 `app/<uuid>.<扩展名>`），上传后 `POST …/app-media/complete` 校验凭证与对象大小，保存公开链接与对象 key（`game_server.app_icon(_key)`、`app_background(_key)`）并删除被替换的旧对象；`DELETE …/app-media/{kind}` 清除并删除对象；删除服务器时一并删除。对象存储没开启时 400。这两个链接只放在 `GameServerBrief.app_icon` / `app_background`，是服务器图标与背景唯一的来源：管理端、通行证都用 `frontend/src/components/game/ServerIcon.vue` 与 `ServerBackground.vue` 显示（没有上传时图标是空白方块、背景不显示，不用游戏图标、游戏素材或名字首字代替）；启动器读启动目标里的 `server.appIcon` / `appBackground`，按链接缓存（链接不变用缓存，变了重新下载并删除旧文件）。背景是视频时大图静音循环播放，列表卡片鼠标移上去才播放。
+- 应用图标与应用背景（`internal/biz/game_server_media.go`）：管理端服务器详情「接入设置」里上传（不限接入方式；图标为图片，背景为图片或视频，不限格式与大小；对象沿用原文件扩展名）。文件由浏览器直传到对象存储（系统设置 · 储存，与头像共用；来源须填了公开访问地址，保存的公开链接为公开访问地址加对象 key）：`POST /api/v1/game/servers/{id}/app-media/presign` 签发直传地址与加密的上传凭证（对象名 `app/<uuid>.<扩展名>`），上传后 `POST …/app-media/complete` 校验凭证与对象大小，保存公开链接与对象 key（`game_server.app_icon(_key)`、`app_background(_key)`）并删除被替换的旧对象；`DELETE …/app-media/{kind}` 清除并删除对象；删除服务器时一并删除。对象存储没开启时 400。这两个链接只放在 `GameServerBrief.app_icon` / `app_background`，是服务器图标与背景唯一的来源：管理端、通行证都用 `frontend/src/components/game/ServerIcon.vue` 与 `ServerBackground.vue` 显示（没有上传时图标是空白方块、背景不显示，不用游戏图标、游戏素材或名字首字代替）；启动器读启动目标里的 `server.appIcon` / `appBackground`，按链接缓存（链接不变用缓存，变了重新下载并删除旧文件）。背景是视频时大图静音循环播放，列表卡片鼠标移上去才播放。
 
 ### 2.2 玩家执行 GM 的规则（passport server 内强制）
 

@@ -24,6 +24,7 @@ const OperationGameServerServiceCheckGameServerBuild = "/v1.GameServerService/Ch
 const OperationGameServerServiceClearGameServerConsole = "/v1.GameServerService/ClearGameServerConsole"
 const OperationGameServerServiceCompleteGameServerAppMedia = "/v1.GameServerService/CompleteGameServerAppMedia"
 const OperationGameServerServiceCompressGameServerFiles = "/v1.GameServerService/CompressGameServerFiles"
+const OperationGameServerServiceConnectGameServerPay = "/v1.GameServerService/ConnectGameServerPay"
 const OperationGameServerServiceControlGameServer = "/v1.GameServerService/ControlGameServer"
 const OperationGameServerServiceCopyGameServerFile = "/v1.GameServerService/CopyGameServerFile"
 const OperationGameServerServiceCreateGameServer = "/v1.GameServerService/CreateGameServer"
@@ -79,6 +80,7 @@ type GameServerServiceHTTPServer interface {
 	ClearGameServerConsole(context.Context, *ClearGameServerConsoleRequest) (*ClearGameServerConsoleResponse, error)
 	CompleteGameServerAppMedia(context.Context, *CompleteGameServerAppMediaRequest) (*GameServerInfo, error)
 	CompressGameServerFiles(context.Context, *BatchCompressInstanceFileRequest) (*BatchCompressInstanceFileResponse, error)
+	ConnectGameServerPay(context.Context, *ConnectGameServerPayRequest) (*GameServerPayResponse, error)
 	// ControlGameServer 启动 / 停止 / 重启托管进程（role 为空表示全部进程）
 	ControlGameServer(context.Context, *ControlGameServerRequest) (*GameServerInfo, error)
 	CopyGameServerFile(context.Context, *CopyInstanceFileRequest) (*CopyInstanceFileResponse, error)
@@ -174,6 +176,7 @@ func RegisterGameServerServiceHTTPServer(s *http.Server, srv GameServerServiceHT
 	r.POST("/api/v1/game/servers/{id}/mode", _GameServerService_SwitchGameServerMode0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/servers/{id}/client-app", _GameServerService_GenerateGameServerClientApp0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/servers/{id}/client-app/secret", _GameServerService_ResetGameServerClientAppSecret0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/servers/{id}/pay", _GameServerService_ConnectGameServerPay0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/servers/{id}/app-media/presign", _GameServerService_PresignGameServerAppMedia0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/servers/{id}/app-media/complete", _GameServerService_CompleteGameServerAppMedia0_HTTP_Handler(srv))
 	r.DELETE("/api/v1/game/servers/{id}/app-media/{kind}", _GameServerService_DeleteGameServerAppMedia0_HTTP_Handler(srv))
@@ -483,6 +486,31 @@ func _GameServerService_ResetGameServerClientAppSecret0_HTTP_Handler(srv GameSer
 			return err
 		}
 		reply := out.(*GameServerClientAppResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GameServerService_ConnectGameServerPay0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ConnectGameServerPayRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameServerServiceConnectGameServerPay)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ConnectGameServerPay(ctx, req.(*ConnectGameServerPayRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GameServerPayResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1398,6 +1426,7 @@ type GameServerServiceHTTPClient interface {
 	ClearGameServerConsole(ctx context.Context, req *ClearGameServerConsoleRequest, opts ...http.CallOption) (rsp *ClearGameServerConsoleResponse, err error)
 	CompleteGameServerAppMedia(ctx context.Context, req *CompleteGameServerAppMediaRequest, opts ...http.CallOption) (rsp *GameServerInfo, err error)
 	CompressGameServerFiles(ctx context.Context, req *BatchCompressInstanceFileRequest, opts ...http.CallOption) (rsp *BatchCompressInstanceFileResponse, err error)
+	ConnectGameServerPay(ctx context.Context, req *ConnectGameServerPayRequest, opts ...http.CallOption) (rsp *GameServerPayResponse, err error)
 	// ControlGameServer 启动 / 停止 / 重启托管进程（role 为空表示全部进程）
 	ControlGameServer(ctx context.Context, req *ControlGameServerRequest, opts ...http.CallOption) (rsp *GameServerInfo, err error)
 	CopyGameServerFile(ctx context.Context, req *CopyInstanceFileRequest, opts ...http.CallOption) (rsp *CopyInstanceFileResponse, err error)
@@ -1547,6 +1576,19 @@ func (c *GameServerServiceHTTPClientImpl) CompressGameServerFiles(ctx context.Co
 	pattern := "/api/v1/game/servers/{id}/files/compress"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationGameServerServiceCompressGameServerFiles))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *GameServerServiceHTTPClientImpl) ConnectGameServerPay(ctx context.Context, in *ConnectGameServerPayRequest, opts ...http.CallOption) (*GameServerPayResponse, error) {
+	var out GameServerPayResponse
+	pattern := "/api/v1/game/servers/{id}/pay"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationGameServerServiceConnectGameServerPay))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

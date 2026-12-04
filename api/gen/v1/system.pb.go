@@ -758,7 +758,17 @@ const (
 	// 安装上传的程序更新系统
 	OperationType_OperationTypeSystemUpdateApply OperationType = 163
 	// 取消系统更新
-	OperationType_OperationTypeSystemUpdateCancel OperationType = 164
+	OperationType_OperationTypeSystemUpdateCancel        OperationType = 164
+	OperationType_OperationTypePayWalletAdjust           OperationType = 170
+	OperationType_OperationTypePayOrderRefund            OperationType = 171
+	OperationType_OperationTypePayOrderClose             OperationType = 172
+	OperationType_OperationTypePayOrderNotify            OperationType = 173
+	OperationType_OperationTypePayMerchantCreate         OperationType = 174
+	OperationType_OperationTypePayMerchantUpdate         OperationType = 175
+	OperationType_OperationTypePayMerchantKeyReset       OperationType = 176
+	OperationType_OperationTypeGameServerPayConnect      OperationType = 177
+	OperationType_OperationTypePayOrderNotifyUndelivered OperationType = 178
+	OperationType_OperationTypePayOrderMarkPaid          OperationType = 179
 )
 
 // Enum value maps for OperationType.
@@ -878,6 +888,16 @@ var (
 		162: "OperationTypeSystemUpdateStart",
 		163: "OperationTypeSystemUpdateApply",
 		164: "OperationTypeSystemUpdateCancel",
+		170: "OperationTypePayWalletAdjust",
+		171: "OperationTypePayOrderRefund",
+		172: "OperationTypePayOrderClose",
+		173: "OperationTypePayOrderNotify",
+		174: "OperationTypePayMerchantCreate",
+		175: "OperationTypePayMerchantUpdate",
+		176: "OperationTypePayMerchantKeyReset",
+		177: "OperationTypeGameServerPayConnect",
+		178: "OperationTypePayOrderNotifyUndelivered",
+		179: "OperationTypePayOrderMarkPaid",
 	}
 	OperationType_value = map[string]int32{
 		"OperationTypeUncategorized":                     0,
@@ -994,6 +1014,16 @@ var (
 		"OperationTypeSystemUpdateStart":                 162,
 		"OperationTypeSystemUpdateApply":                 163,
 		"OperationTypeSystemUpdateCancel":                164,
+		"OperationTypePayWalletAdjust":                   170,
+		"OperationTypePayOrderRefund":                    171,
+		"OperationTypePayOrderClose":                     172,
+		"OperationTypePayOrderNotify":                    173,
+		"OperationTypePayMerchantCreate":                 174,
+		"OperationTypePayMerchantUpdate":                 175,
+		"OperationTypePayMerchantKeyReset":               176,
+		"OperationTypeGameServerPayConnect":              177,
+		"OperationTypePayOrderNotifyUndelivered":         178,
+		"OperationTypePayOrderMarkPaid":                  179,
 	}
 )
 
@@ -4439,8 +4469,10 @@ type SiteConfig struct {
 	LastModified *SettingsAudit `protobuf:"bytes,7,opt,name=last_modified,json=lastModified,proto3" json:"last_modified,omitempty"`
 	// 每日自动检查发现新版本时，自动下载安装并重启（需同时开启 auto_check_update）
 	AutoInstallUpdate bool `protobuf:"varint,8,opt,name=auto_install_update,json=autoInstallUpdate,proto3" json:"auto_install_update,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// 用户端（用户通行证服务）对外地址（如 https://passport.example.com）：通行证授权页与邀请链接、支付的商户接口与付款页、托管游戏服务端的 momoko.url
+	PassportUrl   string `protobuf:"bytes,9,opt,name=passport_url,json=passportUrl,proto3" json:"passport_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SiteConfig) Reset() {
@@ -4527,6 +4559,13 @@ func (x *SiteConfig) GetAutoInstallUpdate() bool {
 		return x.AutoInstallUpdate
 	}
 	return false
+}
+
+func (x *SiteConfig) GetPassportUrl() string {
+	if x != nil {
+		return x.PassportUrl
+	}
+	return ""
 }
 
 // 获取站点常规配置请求
@@ -4626,8 +4665,10 @@ type UpdateSiteConfigRequest struct {
 	UpdateChannel UpdateChannel `protobuf:"varint,5,opt,name=update_channel,json=updateChannel,proto3,enum=v1.UpdateChannel" json:"update_channel,omitempty"`
 	// 发现新版本时自动更新
 	AutoInstallUpdate bool `protobuf:"varint,6,opt,name=auto_install_update,json=autoInstallUpdate,proto3" json:"auto_install_update,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// 用户端对外地址
+	PassportUrl   string `protobuf:"bytes,7,opt,name=passport_url,json=passportUrl,proto3" json:"passport_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateSiteConfigRequest) Reset() {
@@ -4700,6 +4741,13 @@ func (x *UpdateSiteConfigRequest) GetAutoInstallUpdate() bool {
 		return x.AutoInstallUpdate
 	}
 	return false
+}
+
+func (x *UpdateSiteConfigRequest) GetPassportUrl() string {
+	if x != nil {
+		return x.PassportUrl
+	}
+	return ""
 }
 
 // 更新站点常规配置响应
@@ -8836,7 +8884,7 @@ const file_v1_system_proto_rawDesc = "" +
 	"\x04auto\x18\x06 \x01(\bR\x04auto\"\\\n" +
 	"\rSettingsAudit\x12.\n" +
 	"\x04time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x1b\n" +
-	"\tuser_name\x18\x02 \x01(\tR\buserName\"\x88\x03\n" +
+	"\tuser_name\x18\x02 \x01(\tR\buserName\"\xab\x03\n" +
 	"\n" +
 	"SiteConfig\x12\x1b\n" +
 	"\tsite_name\x18\x01 \x01(\tR\bsiteName\x12!\n" +
@@ -8846,17 +8894,19 @@ const file_v1_system_proto_rawDesc = "" +
 	"\x0eupdate_channel\x18\x05 \x01(\x0e2\x11.v1.UpdateChannelR\rupdateChannel\x12A\n" +
 	"\x11last_update_check\x18\x06 \x01(\v2\x15.v1.UpdateCheckResultR\x0flastUpdateCheck\x126\n" +
 	"\rlast_modified\x18\a \x01(\v2\x11.v1.SettingsAuditR\flastModified\x12.\n" +
-	"\x13auto_install_update\x18\b \x01(\bR\x11autoInstallUpdate\"\x13\n" +
+	"\x13auto_install_update\x18\b \x01(\bR\x11autoInstallUpdate\x12!\n" +
+	"\fpassport_url\x18\t \x01(\tR\vpassportUrl\"\x13\n" +
 	"\x11SiteConfigRequest\"<\n" +
 	"\x12SiteConfigResponse\x12&\n" +
-	"\x06config\x18\x01 \x01(\v2\x0e.v1.SiteConfigR\x06config\"\x9a\x02\n" +
+	"\x06config\x18\x01 \x01(\v2\x0e.v1.SiteConfigR\x06config\"\xbd\x02\n" +
 	"\x17UpdateSiteConfigRequest\x12\x1b\n" +
 	"\tsite_name\x18\x01 \x01(\tR\bsiteName\x12!\n" +
 	"\fexternal_url\x18\x02 \x01(\tR\vexternalUrl\x12)\n" +
 	"\x10default_language\x18\x03 \x01(\tR\x0fdefaultLanguage\x12*\n" +
 	"\x11auto_check_update\x18\x04 \x01(\bR\x0fautoCheckUpdate\x128\n" +
 	"\x0eupdate_channel\x18\x05 \x01(\x0e2\x11.v1.UpdateChannelR\rupdateChannel\x12.\n" +
-	"\x13auto_install_update\x18\x06 \x01(\bR\x11autoInstallUpdate\"B\n" +
+	"\x13auto_install_update\x18\x06 \x01(\bR\x11autoInstallUpdate\x12!\n" +
+	"\fpassport_url\x18\a \x01(\tR\vpassportUrl\"B\n" +
 	"\x18UpdateSiteConfigResponse\x12&\n" +
 	"\x06config\x18\x01 \x01(\v2\x0e.v1.SiteConfigR\x06config\"\xdd\x02\n" +
 	"\vEmailConfig\x12\x18\n" +
@@ -9252,7 +9302,7 @@ const file_v1_system_proto_rawDesc = "" +
 	"\x1fEmailTemplateType_PassportLogin\x10\x04\x12+\n" +
 	"'EmailTemplateType_PassportResetPassword\x10\x05\x12)\n" +
 	"%EmailTemplateType_PassportChangeEmail\x10\x06\x12(\n" +
-	"$EmailTemplateType_PassportGameInvite\x10\a*\xf9\x1f\n" +
+	"$EmailTemplateType_PassportGameInvite\x10\a*\xeb\"\n" +
 	"\rOperationType\x12\x1e\n" +
 	"\x1aOperationTypeUncategorized\x10\x00\x12\x1a\n" +
 	"\x16OperationTypeAuthLogin\x10\x01\x12\x1b\n" +
@@ -9368,7 +9418,17 @@ const file_v1_system_proto_rawDesc = "" +
 	"&OperationTypeSystemStorageConfigUpdate\x10\xa1\x01\x12#\n" +
 	"\x1eOperationTypeSystemUpdateStart\x10\xa2\x01\x12#\n" +
 	"\x1eOperationTypeSystemUpdateApply\x10\xa3\x01\x12$\n" +
-	"\x1fOperationTypeSystemUpdateCancel\x10\xa4\x012\x97#\n" +
+	"\x1fOperationTypeSystemUpdateCancel\x10\xa4\x01\x12!\n" +
+	"\x1cOperationTypePayWalletAdjust\x10\xaa\x01\x12 \n" +
+	"\x1bOperationTypePayOrderRefund\x10\xab\x01\x12\x1f\n" +
+	"\x1aOperationTypePayOrderClose\x10\xac\x01\x12 \n" +
+	"\x1bOperationTypePayOrderNotify\x10\xad\x01\x12#\n" +
+	"\x1eOperationTypePayMerchantCreate\x10\xae\x01\x12#\n" +
+	"\x1eOperationTypePayMerchantUpdate\x10\xaf\x01\x12%\n" +
+	" OperationTypePayMerchantKeyReset\x10\xb0\x01\x12&\n" +
+	"!OperationTypeGameServerPayConnect\x10\xb1\x01\x12+\n" +
+	"&OperationTypePayOrderNotifyUndelivered\x10\xb2\x01\x12\"\n" +
+	"\x1dOperationTypePayOrderMarkPaid\x10\xb3\x012\x97#\n" +
 	"\x06System\x12d\n" +
 	"\rMePermissions\x12\x18.v1.MePermissionsRequest\x1a\x19.v1.MePermissionsResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/permissions/me\x12c\n" +
 	"\vCheckUpdate\x12\x16.v1.CheckUpdateRequest\x1a\x17.v1.CheckUpdateResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/system/update/check\x12g\n" +

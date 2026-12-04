@@ -57,6 +57,8 @@ type PassportUser struct {
 	RecoveryCodes []string `json:"-"`
 	// 状态
 	Status passportuser.Status `json:"status,omitempty"`
+	// 钱包余额（Momoko 货币）
+	Balance int64 `json:"balance,omitempty"`
 	// 最近一次登录时间
 	LastLoginAt *time.Time `json:"last_login_at,omitempty"`
 	// 最近一次登录 IP
@@ -87,6 +89,8 @@ func (*PassportUser) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case passportuser.FieldEmailVerified, passportuser.FieldEmailCodeLogin:
 			values[i] = new(sql.NullBool)
+		case passportuser.FieldBalance:
+			values[i] = new(sql.NullInt64)
 		case passportuser.FieldID, passportuser.FieldUsername, passportuser.FieldEmail, passportuser.FieldPassword, passportuser.FieldName, passportuser.FieldBio, passportuser.FieldAvatar, passportuser.FieldAvatarKey, passportuser.FieldAvatarAsset, passportuser.FieldLanguage, passportuser.FieldTimezone, passportuser.FieldTotpSecret, passportuser.FieldStatus, passportuser.FieldLastLoginIP, passportuser.FieldLastLoginDevice, passportuser.FieldInviteID, passportuser.FieldRegisterIP, passportuser.FieldDisabledByName:
 			values[i] = new(sql.NullString)
 		case passportuser.FieldCreateTime, passportuser.FieldUpdateTime, passportuser.FieldPasswordUpdatedAt, passportuser.FieldTotpEnabledAt, passportuser.FieldLastLoginAt, passportuser.FieldDeletionScheduledAt, passportuser.FieldDisabledAt, passportuser.FieldReviewsSyncedAt:
@@ -229,6 +233,12 @@ func (_m *PassportUser) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = passportuser.Status(value.String)
+			}
+		case passportuser.FieldBalance:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field balance", values[i])
+			} else if value.Valid {
+				_m.Balance = value.Int64
 			}
 		case passportuser.FieldLastLoginAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -381,6 +391,9 @@ func (_m *PassportUser) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString(", ")
+	builder.WriteString("balance=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Balance))
 	builder.WriteString(", ")
 	if v := _m.LastLoginAt; v != nil {
 		builder.WriteString("last_login_at=")

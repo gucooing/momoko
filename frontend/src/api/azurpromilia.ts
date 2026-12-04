@@ -23,6 +23,7 @@ import type {
   LoginPage,
   MailPage,
   Manifest,
+  PayPricePage,
   PetPage,
   RedemptionPage,
   Status,
@@ -73,6 +74,7 @@ export const getMail = (serverId: string, id: string) => get<GmMail>(`${base(ser
 // ---------------- 兑换码 ----------------
 
 export const listCodeBatches = (req: ListPageRequest) => get<CodeBatchPage>(`${base(req.serverId)}/codes`, query(req, 'serverId'))
+export const listPayPrices = (serverId: string) => get<PayPricePage>(`${base(serverId)}/pay-prices`)
 export const getCodeBatch = (serverId: string, id: string) => get<CodeBatch>(`${base(serverId)}/codes/${seg(id)}`)
 export const listBatchCodes = (req: IDPageRequest) => get<CodePage>(`${base(req.serverId)}/codes/${seg(req.id)}/codes`, query(req, 'serverId', 'id'))
 export const listBatchRedemptions = (req: IDPageRequest) =>

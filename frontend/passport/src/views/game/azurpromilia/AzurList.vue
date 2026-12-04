@@ -14,7 +14,7 @@
         :aria-label="t(`game.azur.search.${kind}`)"
       />
       <p v-if="error" class="pp-hint azl__error">{{ t('game.loadFailed', { msg: error }) }}</p>
-      <div class="pp-card azl__table">
+      <div class="pp-card pp-table">
         <table>
           <thead>
             <tr>
@@ -297,30 +297,6 @@ watch(keyword, () => {
 }
 .azl__error {
   color: var(--m-bad);
-}
-.azl__table {
-  overflow-x: auto;
-}
-.azl__table table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-}
-.azl__table th,
-.azl__table td {
-  padding: 10px 14px;
-  text-align: left;
-  white-space: nowrap;
-  border-top: 1px solid var(--m-line);
-}
-.azl__table th {
-  border-top: none;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--m-ink2);
-}
-.azl__table .is-num {
-  text-align: right;
 }
 .azl__empty {
   text-align: center;

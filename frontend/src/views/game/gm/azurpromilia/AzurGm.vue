@@ -17,6 +17,7 @@ const VIEWS = {
   players: defineAsyncComponent(() => import('./PlayersTab.vue')),
   mail: defineAsyncComponent(() => import('./MailTab.vue')),
   codes: defineAsyncComponent(() => import('./CodesTab.vue')),
+  prices: defineAsyncComponent(() => import('./PricesTab.vue')),
 }
 
 const { t } = useI18n()
@@ -27,6 +28,7 @@ const tabs = computed<GmTab[]>(() => [
   { key: 'players', label: t('gm.tabs.players'), icon: 'HOutline:UsersIcon', view: VIEWS.players },
   { key: 'mail', label: t('gm.tabs.mail'), icon: 'HOutline:EnvelopeIcon', view: VIEWS.mail },
   { key: 'codes', label: t('gm.tabs.codes'), icon: 'HOutline:TicketIcon', view: VIEWS.codes },
+  { key: 'prices', label: t('gmPay.tab'), icon: 'HOutline:BanknotesIcon', view: VIEWS.prices },
   { key: 'operations', label: t('gm.tabs.operations'), icon: 'HOutline:CommandLineIcon', view: OperationsTab, badge: ctx.pendingApprovals.value },
 ])
 </script>

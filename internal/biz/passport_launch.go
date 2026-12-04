@@ -16,11 +16,11 @@ import (
 	"momoko/internal/data/ent/gen"
 )
 
-// 启动器：游戏客户端（PC 启动器、Android APK、游戏内登录）用通行证进入游戏，用客户端应用 ID 指明目标服务器。
-// 每台可启动的服务器有一组 Momoko 生成的客户端应用凭据：应用 ID（game_servers.client_app_id，公开标识，
-// 也打包进单服务器客户端）与应用密钥（加密保存，只配置在游戏服务端；学マス：momoko.app_id、momoko.app_secret）。
-// 客户端先经浏览器授权拿到通行证会话，再查询启动目标（GET /api/v1/launch/apps 列出我能用的，GET /api/v1/launch/apps/{appId}
-// 查一个，不能用时照常返回），最后申请启动票据（POST /api/v1/launch/apps/{appId}/ticket），交给那台服务器的 SDK
+// 启动器：游戏客户端（PC 启动器、Android APK、游戏内登录）用通行证进入游戏，按服务器 id 指明目标服务器。
+// 启动票据用这台服务器的客户端应用凭据签名：应用 ID（game_servers.client_app_id）与应用密钥（加密保存，只配置在游戏服务端：
+// momoko.app_id、momoko.app_secret），游戏服务端用它们验票。
+// 客户端先经浏览器授权拿到通行证会话，再查询启动目标（GET /api/v1/launch/servers 列出我能玩的，GET /api/v1/launch/servers/{serverId}
+// 查一个，不能用时照常返回），最后申请启动票据（POST /api/v1/launch/servers/{serverId}/ticket），交给那台服务器的 SDK
 // （POST /passport/ticket-login）换取游戏会话。游戏服务端按票据里的通行证用户 id 找到或新建游戏账号（见 design/game/PASSPORT.md）。
 //
 // 启动票据（v2）用这台服务器的应用密钥签名（密钥字符串的 UTF-8 字节；MGP 密钥不参与）：
@@ -54,11 +54,10 @@ func clientLaunchSupported(s *gen.GameServer) bool {
 	return ok && a.ClientLaunch() && MGPConfigured(s)
 }
 
-// launchable 服务器可以用通行证启动：游戏支持客户端启动、接入了 MGP、生成了客户端应用凭据、
-// 填写了这款游戏的客户端必需的地址（学マス：SDK 与游戏服务端，资源服务器可以不填；蓝色星原：SDK）。
-// 不满足的服务器对客户端来说不存在。
-func launchable(s *gen.GameServer) bool {
-	if !clientLaunchSupported(s) || derefString(s.ClientAppID) == "" || s.ClientAppSecret == "" {
+// launchReady 服务器已准备好让客户端启动：生成了客户端应用凭据、填写了这款游戏客户端必需的地址
+// （学マス：SDK 与游戏服务端，资源服务器可以不填；蓝色星原：SDK）。没准备好时照样列出，只是不能启动。
+func launchReady(s *gen.GameServer) bool {
+	if derefString(s.ClientAppID) == "" || s.ClientAppSecret == "" {
 		return false
 	}
 	a, _ := GameAdapterByID(s.Game)
@@ -70,26 +69,25 @@ func launchable(s *gen.GameServer) bool {
 	return true
 }
 
-// launchServer 客户端应用 ID 对应的可启动服务器；ID 不存在或服务器不可启动时为 ErrPassportAppNotFound。
-func (uc *PassportUsecase) launchServer(ctx context.Context, appID string) (*gen.GameServer, error) {
-	s, err := uc.Servers().ByClientAppID(ctx, strings.TrimSpace(appID))
+// launchServer 客户端能启动的游戏的服务器；不存在或游戏不支持客户端启动时为 ErrPassportServerNotFound。
+func (uc *PassportUsecase) launchServer(ctx context.Context, serverID string) (*gen.GameServer, error) {
+	s, err := uc.Servers().Get(ctx, strings.TrimSpace(serverID))
 	if errors.Is(err, ErrGameServerNotFound) {
-		return nil, ErrPassportAppNotFound
+		return nil, ErrPassportServerNotFound
 	}
 	if err != nil {
 		return nil, err
 	}
-	if !launchable(s) {
-		return nil, ErrPassportAppNotFound
+	if !clientLaunchSupported(s) {
+		return nil, ErrPassportServerNotFound
 	}
 	return s, nil
 }
 
-// launchApp 一个启动目标：我能不能用、最近启动，以及我在游戏里的号（refresh 时向游戏查询，否则用游玩记录里的缓存；
+// launchView 一个启动目标：我能不能用、能不能启动、最近启动，以及我在游戏里的号（refresh 时向游戏查询，否则用游玩记录里的缓存；
 // 缓存里还没有 pid 时也去查一次）。
-func (uc *PassportUsecase) launchApp(ctx context.Context, userID string, s *gen.GameServer, g *gen.PassportGrant, p *gen.PassportPlay, refresh bool) *v1.PassportLaunchApp {
-	out := &v1.PassportLaunchApp{
-		AppId:  derefString(s.ClientAppID),
+func (uc *PassportUsecase) launchView(ctx context.Context, userID string, s *gen.GameServer, g *gen.PassportGrant, p *gen.PassportPlay, refresh bool) *v1.PassportLaunchServer {
+	out := &v1.PassportLaunchServer{
 		Server: uc.Servers().Brief(ctx, s),
 		Endpoints: &v1.PassportLaunchEndpoints{
 			Sdk:      clientURL(s, ClientEndpointSDK),
@@ -97,6 +95,7 @@ func (uc *PassportUsecase) launchApp(ctx context.Context, userID string, s *gen.
 			Resource: clientURL(s, ClientEndpointResource),
 		},
 		Access:       passportAccessOf(s, g),
+		Ready:        launchReady(s),
 		LastLaunchAt: launchTime(p),
 	}
 	if out.Access != passportAccessOK {
@@ -112,8 +111,8 @@ func (uc *PassportUsecase) launchApp(ctx context.Context, userID string, s *gen.
 	return out
 }
 
-// LaunchApps 可启动、并且我现在能用的启动目标（PC 启动器）：玩过的在前（按最近使用倒序），其余按服务器名称。
-func (uc *PassportUsecase) LaunchApps(ctx context.Context, userID string) (*v1.ListPassportLaunchAppsResponse, error) {
+// LaunchServers 我能玩的服务器（和「我的游戏」一样按权限，游戏要支持客户端启动）：玩过的在前（按最近使用倒序），其余按服务器名称。
+func (uc *PassportUsecase) LaunchServers(ctx context.Context, userID string) (*v1.ListPassportLaunchServersResponse, error) {
 	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
 	}
@@ -131,7 +130,7 @@ func (uc *PassportUsecase) LaunchApps(ctx context.Context, userID string) (*v1.L
 	}
 	var list []*gen.GameServer
 	for _, s := range all {
-		if launchable(s) && passportAccessOf(s, grants[s.ID]) == passportAccessOK {
+		if passportServerUsable(s) && clientLaunchSupported(s) && passportAccessOf(s, grants[s.ID]) == passportAccessOK {
 			list = append(list, s)
 		}
 	}
@@ -145,19 +144,19 @@ func (uc *PassportUsecase) LaunchApps(ctx context.Context, userID string) (*v1.L
 		}
 		return list[i].Name < list[j].Name
 	})
-	out := &v1.ListPassportLaunchAppsResponse{Apps: []*v1.PassportLaunchApp{}}
+	out := &v1.ListPassportLaunchServersResponse{Servers: []*v1.PassportLaunchServer{}}
 	for _, s := range list {
-		out.Apps = append(out.Apps, uc.launchApp(ctx, userID, s, grants[s.ID], plays[s.ID], false))
+		out.Servers = append(out.Servers, uc.launchView(ctx, userID, s, grants[s.ID], plays[s.ID], false))
 	}
 	return out, nil
 }
 
-// LaunchApp 一个启动目标（单服务器客户端）：不能用时照常返回，access 为 no_access。
-func (uc *PassportUsecase) LaunchApp(ctx context.Context, userID, appID string) (*v1.PassportLaunchApp, error) {
+// LaunchServer 一台服务器（单服务器客户端）：不能用时照常返回，access 为 no_access。
+func (uc *PassportUsecase) LaunchServer(ctx context.Context, userID, serverID string) (*v1.PassportLaunchServer, error) {
 	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
 	}
-	s, err := uc.launchServer(ctx, appID)
+	s, err := uc.launchServer(ctx, serverID)
 	if err != nil {
 		return nil, err
 	}
@@ -172,15 +171,15 @@ func (uc *PassportUsecase) LaunchApp(ctx context.Context, userID, appID string) 
 	if err != nil {
 		p = nil
 	}
-	return uc.launchApp(ctx, userID, s, g, p, true), nil
+	return uc.launchView(ctx, userID, s, g, p, true), nil
 }
 
 // IssueLaunchTicket 为能用这台服务器的用户签发启动票据（v2，不带游戏账号；游戏服务端按通行证用户 id 找到或新建），并记一次启动。
-func (uc *PassportUsecase) IssueLaunchTicket(ctx context.Context, userID, appID string) (*v1.PassportLaunchTicket, error) {
+func (uc *PassportUsecase) IssueLaunchTicket(ctx context.Context, userID, serverID string) (*v1.PassportLaunchTicket, error) {
 	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
 	}
-	s, err := uc.launchServer(ctx, appID)
+	s, err := uc.launchServer(ctx, serverID)
 	if err != nil {
 		return nil, err
 	}
@@ -189,7 +188,10 @@ func (uc *PassportUsecase) IssueLaunchTicket(ctx context.Context, userID, appID 
 		return nil, err
 	}
 	if passportAccessOf(s, g) != passportAccessOK {
-		return nil, ErrPassportAppNoAccess
+		return nil, ErrPassportLaunchNoAccess
+	}
+	if !launchReady(s) {
+		return nil, ErrPassportGameUnavailable
 	}
 	secret, err := gameBox().Decrypt(s.ClientAppSecret)
 	if err != nil {

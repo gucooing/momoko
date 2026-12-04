@@ -35,6 +35,8 @@ const (
 	OpCodeCreate     = "code.create"
 	OpCodeDisable    = "code.disable"
 	OpCodeEnable     = "code.enable"
+	OpPayPriceSet    = "pay.price.set"
+	OpPayPriceClear  = "pay.price.clear"
 )
 
 // operations 蓝色星原的全部 GM 操作（展示顺序）；SelfService 为可以开放给玩家自助的。
@@ -53,6 +55,8 @@ var operations = []mgp.Operation{
 	{ID: OpCodeCreate, Title: "新建兑换码", Group: "运营", Risk: mgp.RiskMedium, Target: mgp.TargetServer},
 	{ID: OpCodeDisable, Title: "停用兑换码", Group: "运营", Risk: mgp.RiskMedium, Target: mgp.TargetServer},
 	{ID: OpCodeEnable, Title: "恢复兑换码", Group: "运营", Risk: mgp.RiskMedium, Target: mgp.TargetServer},
+	{ID: OpPayPriceSet, Title: "设置付费商品价格", Group: "支付", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
+	{ID: OpPayPriceClear, Title: "清除付费商品价格", Group: "支付", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
 }
 
 func (Game) Operations() []mgp.Operation { return operations }
@@ -102,6 +106,11 @@ type SendMailParams struct {
 
 type IDParams struct {
 	ID string `json:"id"`
+}
+
+type PayPriceParams struct {
+	ID    int32 `json:"id"`
+	Price int64 `json:"price"`
 }
 
 type call = mgp.OperationCall
@@ -193,6 +202,18 @@ func (Game) Prepare(c *mgp.Client, op string, raw json.RawMessage) (mgp.Operatio
 		}, func(p CodesInput) call {
 			return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
 				return g.CreateCodes(ctx, p, opt)
+			}
+		})
+	case OpPayPriceSet:
+		return prepare(raw, func(p PayPriceParams) bool { return p.ID > 0 && p.Price > 0 }, func(p PayPriceParams) call {
+			return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
+				return g.SetPayPrice(ctx, p.ID, p.Price, opt)
+			}
+		})
+	case OpPayPriceClear:
+		return prepare(raw, func(p PayPriceParams) bool { return p.ID > 0 }, func(p PayPriceParams) call {
+			return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
+				return g.ClearPayPrice(ctx, p.ID, opt)
 			}
 		})
 	case OpCodeDisable, OpCodeEnable:

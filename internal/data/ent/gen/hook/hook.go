@@ -536,6 +536,30 @@ func (f PassportUserFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.PassportUserMutation", m)
 }
 
+// The PayMerchantFunc type is an adapter to allow the use of ordinary
+// function as PayMerchant mutator.
+type PayMerchantFunc func(context.Context, *gen.PayMerchantMutation) (gen.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PayMerchantFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.PayMerchantMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.PayMerchantMutation", m)
+}
+
+// The PayOrderFunc type is an adapter to allow the use of ordinary
+// function as PayOrder mutator.
+type PayOrderFunc func(context.Context, *gen.PayOrderMutation) (gen.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PayOrderFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.PayOrderMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.PayOrderMutation", m)
+}
+
 // The PortForwardFunc type is an adapter to allow the use of ordinary
 // function as PortForward mutator.
 type PortForwardFunc func(context.Context, *gen.PortForwardMutation) (gen.Value, error)
@@ -690,6 +714,18 @@ func (f UserThemeFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, e
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.UserThemeMutation", m)
+}
+
+// The WalletTransactionFunc type is an adapter to allow the use of ordinary
+// function as WalletTransaction mutator.
+type WalletTransactionFunc func(context.Context, *gen.WalletTransactionMutation) (gen.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WalletTransactionFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.WalletTransactionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.WalletTransactionMutation", m)
 }
 
 // Condition is a hook condition function.

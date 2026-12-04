@@ -42,6 +42,7 @@ import type {
   Dashboard,
   GashaDrawPage,
   GashaStatList,
+  PayPricePage,
   GiftPage,
   IdolCardPage,
   ItemPage,
@@ -115,6 +116,7 @@ export const listPlayerBackups = (serverId: string, pid: string) => get<BackupLi
 // ---------------- 全服 ----------------
 
 export const getGashaStats = (serverId: string) => get<GashaStatList>(`${base(serverId)}/gashas/stats`)
+export const listPayPrices = (serverId: string) => get<PayPricePage>(`${base(serverId)}/pay-prices`)
 export const listProduces = (req: ListProducesRequest) => get<ProducePage>(`${base(req.serverId)}/produces`, query(req, 'serverId'))
 export const getPvpRanking = (req: RankingRequest) => get<PvpRankingPage>(`${base(req.serverId)}/pvp/ranking`, query(req, 'serverId'))
 export const getSeminarStats = (serverId: string) => get<SeminarStatList>(`${base(serverId)}/seminar/stats`)

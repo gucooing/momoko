@@ -46,6 +46,8 @@ const (
 	OpMailRevoke       = "mail.revoke"
 	OpMailCancel       = "mail.cancel"
 	OpMaintenance      = "maintenance.set"
+	OpPayPriceSet      = "pay.price.set"
+	OpPayPriceClear    = "pay.price.clear"
 )
 
 // operations 学マス 的全部 GM 操作（展示顺序）；SelfService 为可以开放给玩家自助的。
@@ -76,6 +78,13 @@ var operations = []mgp.Operation{
 	{ID: OpMailRevoke, Title: "撤回邮件", Group: "运营", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
 	{ID: OpMailCancel, Title: "取消定时邮件", Group: "运营", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
 	{ID: OpMaintenance, Title: "维护模式 / 登录白名单", Group: "运营", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
+	{ID: OpPayPriceSet, Title: "设置付费商品价格", Group: "支付", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
+	{ID: OpPayPriceClear, Title: "清除付费商品价格", Group: "支付", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
+}
+
+type PayPriceParams struct {
+	ID    string `json:"id"`
+	Price int64  `json:"price"`
 }
 
 func (Game) Operations() []mgp.Operation { return operations }
@@ -300,6 +309,18 @@ func (Game) Prepare(c *mgp.Client, op string, raw json.RawMessage) (mgp.Operatio
 		return prepare(raw, func(p MailParams) bool { return p.MailID != "" }, func(p MailParams) call {
 			return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
 				return g.CancelMail(ctx, p.MailID, opt)
+			}
+		})
+	case OpPayPriceSet:
+		return prepare(raw, func(p PayPriceParams) bool { return p.ID != "" && p.Price > 0 }, func(p PayPriceParams) call {
+			return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
+				return g.SetPayPrice(ctx, p.ID, p.Price, opt)
+			}
+		})
+	case OpPayPriceClear:
+		return prepare(raw, func(p PayPriceParams) bool { return p.ID != "" }, func(p PayPriceParams) call {
+			return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
+				return g.ClearPayPrice(ctx, p.ID, opt)
 			}
 		})
 	case OpMaintenance:

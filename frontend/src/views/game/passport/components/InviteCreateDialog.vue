@@ -18,7 +18,7 @@
             <span class="m-mono pic__code">{{ inv.code }}</span>
             <span class="pic__hint">{{ resultTarget(inv) }}</span>
           </span>
-          <AppIconButton icon="HOutline:ClipboardDocumentIcon" :label="t('passportAdmin.invites.copyLink')" :box="30" :size="16" @click="copy(inv.url || inv.code)" />
+          <AppIconButton icon="HOutline:ClipboardDocumentIcon" :label="t('passportAdmin.invites.copyLink')" :box="30" :size="16" @click="copy(linkOf(inv) || inv.code)" />
         </div>
       </div>
       <div v-if="errorRows.length" class="pic__errors">
@@ -91,7 +91,7 @@
           <UInput v-model="form.note" :placeholder="t('passportAdmin.inviteCreate.notePlaceholder')" maxlength="200" />
         </label>
       </div>
-      <small v-if="settings && !settings.publicUrl" class="pic__warn">{{ t('passportAdmin.inviteCreate.noUrl') }}</small>
+      <small v-if="settings && !settings.passportUrl" class="pic__warn">{{ t('passportAdmin.inviteCreate.noUrl') }}</small>
     </div>
   </FormDialog>
 </template>
@@ -106,8 +106,11 @@ import type { CreatePassportInvitesResponse, GetPassportSettingsResponse, Passpo
 import { feedback } from '@/utils/feedback'
 import PassportUserPicker from './PassportUserPicker.vue'
 import { copyText, notifyError } from '../shared'
+import { passportInviteLink } from '../links'
 
 const props = defineProps<{ modelValue: boolean; server?: GameServerBrief; settings?: GetPassportSettingsResponse }>()
+
+const linkOf = (inv: PassportInvite) => passportInviteLink(props.settings?.passportUrl, inv.code)
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; created: [res: CreatePassportInvitesResponse] }>()
 
 const KINDS = ['open', 'personal'] as const
@@ -135,7 +138,7 @@ const emailList = computed(() =>
     .filter(Boolean),
 )
 const targetCount = computed(() => users.value.length + emailList.value.length)
-const canEmail = computed(() => !!props.settings?.emailConfigured && !!props.settings?.publicUrl)
+const canEmail = computed(() => !!props.settings?.emailConfigured && !!props.settings?.passportUrl)
 const emailBlocked = computed(() =>
   !props.settings?.emailConfigured ? t('passportAdmin.inviteCreate.emailMissing') : t('passportAdmin.inviteCreate.noUrl'),
 )
@@ -187,7 +190,7 @@ const create = async () => {
 }
 
 const resultTarget = (inv: PassportInvite) => {
-  if (inv.kind === 'open') return inv.url || t('passportAdmin.invites.noUrl')
+  if (inv.kind === 'open') return linkOf(inv) || t('passportAdmin.invites.noUrl')
   const who = inv.user ? inv.user.name || inv.user.username : inv.email
   return [who, inv.emailedAt ? t('passportAdmin.inviteCreate.emailSent') : ''].filter(Boolean).join(' · ')
 }
@@ -200,7 +203,7 @@ const copy = async (text: string) => {
 const copyAll = () => {
   const lines = (result.value?.items || []).map((inv) => {
     const who = inv.kind === 'personal' ? inv.user?.username || inv.email : ''
-    return [who, inv.url || inv.code].filter(Boolean).join('\t')
+    return [who, linkOf(inv) || inv.code].filter(Boolean).join('\t')
   })
   void copy(lines.join('\n'))
 }

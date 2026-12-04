@@ -55,6 +55,7 @@ export interface PassportAdminUser {
   sessionCount: number;
   createTime: Date | undefined;
   lastLoginAt: Date | undefined;
+  balance: number;
 }
 
 export interface ListPassportUsersResponse {
@@ -226,8 +227,6 @@ export interface PassportUserBrief {
 export interface PassportInvite {
   id: string;
   code: string;
-  /** 邀请链接（通行证对外地址没配置时为空） */
-  url: string;
   server:
     | GameServerBrief
     | undefined;
@@ -325,10 +324,11 @@ export interface GetPassportSettingsResponse {
   settings:
     | PassportSettings
     | undefined;
-  /** 配置文件里的通行证 server：是否启用、监听地址、对外地址 */
+  /** 配置文件里的通行证 server：是否启用、监听地址 */
   serverEnabled: boolean;
   listenAddr: string;
-  publicUrl: string;
+  /** 系统设置 · 常规里的用户端对外地址（空为未设置） */
+  passportUrl: string;
   /** 配置了邮件（验证码与邀请邮件需要） */
   emailConfigured: boolean;
   /** 系统设置里开启了头像储存（通行证头像上传需要） */

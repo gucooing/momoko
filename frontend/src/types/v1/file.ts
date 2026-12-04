@@ -359,6 +359,11 @@ export interface FileSourceConfig {
   /** 是否 path-style（MinIO 等需要） */
   pathStyle: boolean;
   /**
+   * 公开访问地址：桶对外公开读取的地址（如 R2 的 r2.dev 或自定义域名、CDN 域名），对象的公开链接为它 + "/" + 对象 key；
+   * 为空表示这个来源不提供公开链接（不能用作头像与应用图片的储存）
+   */
+  publicUrl: string;
+  /**
    * —— FTP / WebDAV ——
    * 主机
    */

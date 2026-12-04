@@ -910,3 +910,25 @@ export interface GashaEntryPage {
   nextCursor: string;
   total: number;
 }
+
+export interface PayPrice {
+  id: string;
+  dmmGamesProductId: string;
+  name: string;
+  defaultPrice: number;
+  originalPrice: number;
+  originalCurrency: string;
+  price: number;
+  operator: string;
+  updatedAt: number;
+}
+
+export interface PayPricePage {
+  items: PayPrice[];
+}
+
+export interface PayPriceChange {
+  id: string;
+  price: number;
+  changed: boolean;
+}

@@ -44,6 +44,7 @@ func NewHTTPServer(c *conf.Server,
 	gakumasGMApi *service.GakumasGMService,
 	azurGMApi *service.AzurPromiliaGMService,
 	passportAdminApi *service.PassportAdminService,
+	payApi *service.PayAdminService,
 	agentApi *service.AgentService,
 	mcpApi *service.McpService,
 ) *http.Server {
@@ -103,6 +104,7 @@ func NewHTTPServer(c *conf.Server,
 	gakumasv1.RegisterGakumasGMServiceHTTPServer(srv, gakumasGMApi)
 	azurpromiliav1.RegisterAzurPromiliaGMServiceHTTPServer(srv, azurGMApi)
 	v1.RegisterPassportAdminServiceHTTPServer(srv, passportAdminApi)
+	v1.RegisterPayAdminServiceHTTPServer(srv, payApi)
 	v1.RegisterAgentServiceHTTPServer(srv, agentApi)
 	v1.RegisterAgentPublicHTTPServer(srv, agentApi)
 	v1.RegisterMcpServiceHTTPServer(srv, mcpApi)

@@ -2200,6 +2200,11 @@ paths:
                   description: XXXX-XXXX（不区分大小写，可以不带横线）
                   schema:
                     type: string
+                - name: serverId
+                  in: query
+                  description: 授权时玩家选的服务器（只在请求要玩家选服务器时用）
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -2922,6 +2927,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.azurpromilia.Manifest'
+    /api/v1/azurpromilia/gm/{serverId}/pay-prices:
+        get:
+            tags:
+                - AzurPromiliaGMService
+            operationId: AzurPromiliaGMService_ListPayPrices
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.azurpromilia.PayPricePage'
     /api/v1/azurpromilia/gm/{serverId}/players:
         get:
             tags:
@@ -5818,6 +5841,24 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.gakumas.MemoryPhoto'
+    /api/v1/gakumas/gm/{serverId}/pay-prices:
+        get:
+            tags:
+                - GakumasGMService
+            operationId: GakumasGMService_ListPayPrices
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.gakumas.PayPricePage'
     /api/v1/gakumas/gm/{serverId}/players:
         get:
             tags:
@@ -8813,6 +8854,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.GameServerOverview'
+    /api/v1/game/servers/{id}/pay:
+        post:
+            tags:
+                - GameServerService
+            operationId: GameServerService_ConnectGameServerPay
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.ConnectGameServerPayRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.GameServerPayResponse'
     /api/v1/game/servers/{id}/refresh:
         post:
             tags:
@@ -10216,31 +10281,27 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.TriggerIQCheckResponse'
-    /api/v1/launch/apps:
+    /api/v1/launch/servers:
         get:
             tags:
                 - PassportService
-            description: |-
-                可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-                 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
-            operationId: PassportService_ListPassportLaunchApps
+            description: 我能玩的服务器（和「我的游戏」一样：我有权限、游戏支持客户端启动）；玩过的在前（按最近启动倒序），其余按服务器名称
+            operationId: PassportService_ListPassportLaunchServers
             responses:
                 "200":
                     description: OK
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.ListPassportLaunchAppsResponse'
-    /api/v1/launch/apps/{appId}:
+                                $ref: '#/components/schemas/v1.ListPassportLaunchServersResponse'
+    /api/v1/launch/servers/{serverId}:
         get:
             tags:
                 - PassportService
-            description: |-
-                一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
-                 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
-            operationId: PassportService_GetPassportLaunchApp
+            description: 一台服务器（单服务器客户端）：不能用时照常返回，access=no_access；服务器不存在或游戏不支持客户端启动时 400 PASSPORT_SERVER_NOT_FOUND
+            operationId: PassportService_GetPassportLaunchServer
             parameters:
-                - name: appId
+                - name: serverId
                   in: path
                   required: true
                   schema:
@@ -10251,17 +10312,17 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.PassportLaunchApp'
-    /api/v1/launch/apps/{appId}/ticket:
+                                $ref: '#/components/schemas/v1.PassportLaunchServer'
+    /api/v1/launch/servers/{serverId}/ticket:
         post:
             tags:
                 - PassportService
             description: |-
                 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-                 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
+                 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
             operationId: PassportService_IssuePassportLaunchTicket
             parameters:
-                - name: appId
+                - name: serverId
                   in: path
                   required: true
                   schema:
@@ -10270,7 +10331,7 @@ paths:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/v1.PassportLaunchAppRequest'
+                            $ref: '#/components/schemas/v1.PassportLaunchServerRequest'
                 required: true
             responses:
                 "200":
@@ -11665,6 +11726,511 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.ShareSSHHostResponse'
+    /api/v1/pay/merchant/orders:
+        post:
+            tags:
+                - PayMerchantService
+            operationId: PayMerchantService_CreateMerchantPayOrder
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.CreateMerchantPayOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.MerchantPayOrder'
+    /api/v1/pay/merchant/orders/{merchantOrderNo}:
+        get:
+            tags:
+                - PayMerchantService
+            operationId: PayMerchantService_GetMerchantPayOrder
+            parameters:
+                - name: merchantOrderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.MerchantPayOrder'
+    /api/v1/pay/merchant/orders/{merchantOrderNo}/close:
+        post:
+            tags:
+                - PayMerchantService
+            operationId: PayMerchantService_CloseMerchantPayOrder
+            parameters:
+                - name: merchantOrderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.MerchantPayOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.MerchantPayOrder'
+    /api/v1/pay/merchants:
+        get:
+            tags:
+                - PayAdminService
+            operationId: PayAdminService_ListPayMerchants
+            parameters:
+                - name: q
+                  in: query
+                  description: 名称或商户号
+                  schema:
+                    type: string
+                - name: type
+                  in: query
+                  description: general / game_server，空为全部
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListPayMerchantsResponse'
+        post:
+            tags:
+                - PayAdminService
+            operationId: PayAdminService_CreatePayMerchant
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.CreatePayMerchantRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PayMerchantKey'
+    /api/v1/pay/merchants/{id}:
+        get:
+            tags:
+                - PayAdminService
+            description: 一个商户（游戏服务器商户的 id 就是服务器 id）；不是商户时 merchant 为空
+            operationId: PayAdminService_GetPayMerchant
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.GetPayMerchantResponse'
+        put:
+            tags:
+                - PayAdminService
+            operationId: PayAdminService_UpdatePayMerchant
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.UpdatePayMerchantRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PayEmpty'
+    /api/v1/pay/merchants/{id}/key:
+        post:
+            tags:
+                - PayAdminService
+            description: 换新密钥对：旧的商户私钥立即失效
+            operationId: PayAdminService_ResetPayMerchantKey
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.PayMerchantIdRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PayMerchantKey'
+    /api/v1/pay/orders:
+        get:
+            tags:
+                - PayAdminService
+            operationId: PayAdminService_ListPayOrders
+            parameters:
+                - name: merchantId
+                  in: query
+                  schema:
+                    type: string
+                - name: status
+                  in: query
+                  schema:
+                    type: string
+                - name: q
+                  in: query
+                  description: 订单号或商户订单号
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: userId
+                  in: query
+                  description: 付款的通行证用户 id
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListPayOrdersResponse'
+    /api/v1/pay/orders/notify:
+        post:
+            tags:
+                - PayAdminService
+            description: 一键重新通知：通知还没送达的订单全部马上通知一次；merchant_id 不空时只通知这个商户的
+            operationId: PayAdminService_NotifyUndeliveredPayOrders
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.NotifyUndeliveredPayOrdersRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.NotifyUndeliveredPayOrdersResponse'
+    /api/v1/pay/orders/{orderNo}:
+        get:
+            tags:
+                - PayUserService
+            operationId: PayUserService_GetCashierOrder
+            parameters:
+                - name: orderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.CashierOrder'
+    /api/v1/pay/orders/{orderNo}/close:
+        post:
+            tags:
+                - PayAdminService
+            operationId: PayAdminService_ClosePayOrder
+            parameters:
+                - name: orderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.PayOrderNoRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PayEmpty'
+    /api/v1/pay/orders/{orderNo}/notify:
+        post:
+            tags:
+                - PayAdminService
+            description: 重新通知一笔已支付或已退款的订单
+            operationId: PayAdminService_NotifyPayOrder
+            parameters:
+                - name: orderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.PayOrderNoRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PayEmpty'
+    /api/v1/pay/orders/{orderNo}/paid:
+        post:
+            tags:
+                - PayAdminService
+            description: 把一笔待支付的订单直接标记为已支付（不从余额扣款，记操作人），并通知商户
+            operationId: PayAdminService_MarkPayOrderPaid
+            parameters:
+                - name: orderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.PayOrderNoRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PayEmpty'
+    /api/v1/pay/orders/{orderNo}/pay:
+        post:
+            tags:
+                - PayUserService
+            operationId: PayUserService_PayCashierOrder
+            parameters:
+                - name: orderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.PayOrderNoRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.CashierOrder'
+    /api/v1/pay/orders/{orderNo}/refund:
+        post:
+            tags:
+                - PayAdminService
+            operationId: PayAdminService_RefundPayOrder
+            parameters:
+                - name: orderNo
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.RefundPayOrderRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PayEmpty'
+    /api/v1/pay/servers:
+        get:
+            tags:
+                - PayAdminService
+            description: 新建游戏服务器商户时选服务器
+            operationId: PayAdminService_SearchPayServers
+            parameters:
+                - name: q
+                  in: query
+                  description: 关键字：名称、标签、游戏
+                  schema:
+                    type: string
+                - name: game
+                  in: query
+                  description: 按游戏筛选
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 条数，默认 20，最大 20
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.SearchGameServersResponse'
+    /api/v1/pay/transactions:
+        get:
+            tags:
+                - PayAdminService
+            description: 一个钱包的收支流水
+            operationId: PayAdminService_ListPayTransactions
+            parameters:
+                - name: userId
+                  in: query
+                  schema:
+                    type: string
+                - name: type
+                  in: query
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListPayTransactionsResponse'
+    /api/v1/pay/wallets:
+        get:
+            tags:
+                - PayAdminService
+            description: 钱包：通行证用户与余额
+            operationId: PayAdminService_ListPayWallets
+            parameters:
+                - name: q
+                  in: query
+                  description: 用户名、昵称或邮箱
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListPayWalletsResponse'
+    /api/v1/pay/wallets/adjust:
+        post:
+            tags:
+                - PayAdminService
+            description: 调整余额：勾选的用户（单个用户时只有一个），或符合筛选的全部用户；在一个事务里调整，扣减时任一用户余额不够就都不调整
+            operationId: PayAdminService_AdjustPayWallets
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.AdjustPayWalletsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.AdjustPayWalletsResponse'
+    /api/v1/pay/wallets/{userId}:
+        get:
+            tags:
+                - PayAdminService
+            operationId: PayAdminService_GetPayWallet
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PayWallet'
     /api/v1/permissions/admin:
         get:
             tags:
@@ -13528,6 +14094,53 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.ResetUserPasswordResponse'
+    /api/v1/wallet/orders:
+        get:
+            tags:
+                - PayUserService
+            description: 我的订单（全部状态），新的在前
+            operationId: PayUserService_ListMyPayOrders
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListMyPayOrdersResponse'
+    /api/v1/wallet/transactions:
+        get:
+            tags:
+                - PayUserService
+            operationId: PayUserService_ListWalletTransactions
+            parameters:
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListWalletTransactionsResponse'
 components:
     schemas:
         google.protobuf.Value:
@@ -13657,6 +14270,31 @@ components:
                         - $ref: '#/components/schemas/v1.UserInfo'
                     description: 用户信息
             description: 添加用户响应
+        v1.AdjustPayWalletsRequest:
+            type: object
+            properties:
+                userIds:
+                    type: array
+                    items:
+                        type: string
+                    description: 勾选的用户（一次最多 500 个）；all 为 true 时不用
+                all:
+                    type: boolean
+                    description: 调整符合 q（用户名、昵称或邮箱，同钱包列表）的全部用户，q 为空即全部用户
+                q:
+                    type: string
+                amount:
+                    type: string
+                    description: 最小单位，正数增加、负数扣减
+                note:
+                    type: string
+        v1.AdjustPayWalletsResponse:
+            type: object
+            properties:
+                count:
+                    type: integer
+                    description: 调整了的用户数
+                    format: int32
         v1.AdminAddPermissionsRequest:
             type: object
             properties:
@@ -15074,6 +15712,32 @@ components:
                 status:
                     $ref: '#/components/schemas/v1.UpdateStatus'
             description: 取消更新响应
+        v1.CashierOrder:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+                merchantName:
+                    type: string
+                subject:
+                    type: string
+                amount:
+                    type: string
+                status:
+                    type: string
+                    description: created 待支付 / paid 已支付 / closed 已关闭 / expired 已超时 / refunded 已退款
+                createTime:
+                    type: string
+                    format: date-time
+                expireTime:
+                    type: string
+                    format: date-time
+                paidTime:
+                    type: string
+                    format: date-time
+                markedPaid:
+                    type: boolean
+                    description: 管理员标记为已支付（没有从余额扣款，退款也不退回余额）
         v1.ChangePassportEmailRequest:
             type: object
             properties:
@@ -15317,6 +15981,16 @@ components:
             type: object
             properties: {}
             description: 连接容器到网络响应
+        v1.ConnectGameServerPayRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                restart:
+                    type: boolean
+                notifyUrl:
+                    type: string
+                    description: 商户的支付结果通知地址（这台游戏服务端接收通知的地址）
         v1.ControlGameServerRequest:
             type: object
             properties:
@@ -15896,6 +16570,23 @@ components:
                         - $ref: '#/components/schemas/v1.InstanceTypeInfo'
                     description: 实例信息
             description: 创建实例类型响应
+        v1.CreateMerchantPayOrderRequest:
+            type: object
+            properties:
+                merchantOrderNo:
+                    type: string
+                userId:
+                    type: string
+                amount:
+                    type: string
+                subject:
+                    type: string
+                attach:
+                    type: string
+                expireTime:
+                    type: string
+                    description: 支付截止时间（商户决定，须晚于现在）
+                    format: date-time
         v1.CreateNodeRequest:
             type: object
             properties:
@@ -16034,6 +16725,18 @@ components:
                     additionalProperties:
                         type: string
                     description: 邀请邮件没发出去的（邮箱 → 原因）
+        v1.CreatePayMerchantRequest:
+            type: object
+            properties:
+                type:
+                    type: string
+                    description: general 通用（填名称）/ game_server 游戏服务器（选服务器）
+                name:
+                    type: string
+                gameServerId:
+                    type: string
+                notifyUrl:
+                    type: string
         v1.CreatePortForwardRequest:
             type: object
             properties:
@@ -18566,6 +19269,11 @@ components:
                 pathStyle:
                     type: boolean
                     description: 是否 path-style（MinIO 等需要）
+                publicUrl:
+                    type: string
+                    description: |-
+                        公开访问地址：桶对外公开读取的地址（如 R2 的 r2.dev 或自定义域名、CDN 域名），对象的公开链接为它 + "/" + 对象 key；
+                         为空表示这个来源不提供公开链接（不能用作头像与应用图片的储存）
                 host:
                     type: string
                     description: |-
@@ -18858,6 +19566,9 @@ components:
                     description: |-
                         游戏客户端用通行证启动时连接的地址，只有这款游戏的客户端用到的（学マス：SDK、游戏服务端、资源服务器；
                          蓝色星原：SDK，网关与资源 CDN 由 SDK 下发）；为空表示不支持用通行证启动客户端
+                payNotifyPath:
+                    type: string
+                    description: 游戏服务端接收 Momoko 支付结果通知的路径：游戏服务器商户的通知发到它填的游戏服务端根地址加上这个路径；为空表示这款游戏不接入支付
             description: 游戏适配器（随 Momoko 版本内置）。
         v1.GameAdapterCapability:
             type: object
@@ -19366,6 +20077,20 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/google.protobuf.Value'
                     description: 资源服务器 /health 原样
+        v1.GameServerPayResponse:
+            type: object
+            properties:
+                info:
+                    $ref: '#/components/schemas/v1.GameServerInfo'
+                merchantPrivateKey:
+                    type: string
+                    description: 商户号即这台服务器的客户端应用 ID（服务端配置的 momoko.app_id），下单地址即服务端配置的 momoko.url
+                platformPublicKey:
+                    type: string
+                restarted:
+                    type: boolean
+                pendingRestart:
+                    type: boolean
         v1.GameServerProbe:
             type: object
             properties:
@@ -20271,17 +20996,23 @@ components:
                     $ref: '#/components/schemas/v1.PassportSettings'
                 serverEnabled:
                     type: boolean
-                    description: 配置文件里的通行证 server：是否启用、监听地址、对外地址
+                    description: 配置文件里的通行证 server：是否启用、监听地址
                 listenAddr:
                     type: string
-                publicUrl:
+                passportUrl:
                     type: string
+                    description: 系统设置 · 常规里的用户端对外地址（空为未设置）
                 emailConfigured:
                     type: boolean
                     description: 配置了邮件（验证码与邀请邮件需要）
                 avatarUploadEnabled:
                     type: boolean
                     description: 系统设置里开启了头像储存（通行证头像上传需要）
+        v1.GetPayMerchantResponse:
+            type: object
+            properties:
+                merchant:
+                    $ref: '#/components/schemas/v1.PayMerchant'
         v1.GetPortForwardResponse:
             type: object
             properties:
@@ -21922,6 +22653,16 @@ components:
                     type: string
                     description: actual page size
             description: 我的消息列表响应
+        v1.ListMyPayOrdersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.CashierOrder'
+                total:
+                    type: integer
+                    format: int32
         v1.ListNodesResponse:
             type: object
             properties:
@@ -22038,13 +22779,13 @@ components:
                 total:
                     type: integer
                     format: int32
-        v1.ListPassportLaunchAppsResponse:
+        v1.ListPassportLaunchServersResponse:
             type: object
             properties:
-                apps:
+                servers:
                     type: array
                     items:
-                        $ref: '#/components/schemas/v1.PassportLaunchApp'
+                        $ref: '#/components/schemas/v1.PassportLaunchServer'
         v1.ListPassportMessagesResponse:
             type: object
             properties:
@@ -22115,6 +22856,46 @@ components:
                         type: integer
                         format: int32
                     description: 各状态的数量（all / active / disabled / deleting；只受 q 影响）
+        v1.ListPayMerchantsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.PayMerchant'
+                total:
+                    type: integer
+                    format: int32
+        v1.ListPayOrdersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.PayOrder'
+                total:
+                    type: integer
+                    format: int32
+        v1.ListPayTransactionsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.PayTransaction'
+                total:
+                    type: integer
+                    format: int32
+        v1.ListPayWalletsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.PayWallet'
+                total:
+                    type: integer
+                    format: int32
         v1.ListPortForwardsResponse:
             type: object
             properties:
@@ -22265,6 +23046,16 @@ components:
                     type: string
                     description: 今天登录过的用户数量（按关键字、角色筛选）
             description: 获取用户列表响应
+        v1.ListWalletTransactionsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.WalletTransaction'
+                total:
+                    type: integer
+                    format: int32
         v1.LoginConfig:
             type: object
             properties:
@@ -22611,6 +23402,49 @@ components:
                     type: boolean
                     description: 在侧边栏隐藏：只影响导航显示，页面与权限仍然有效
             description: 权限菜单信息
+        v1.MerchantPayOrder:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+                merchantId:
+                    type: string
+                merchantOrderNo:
+                    type: string
+                userId:
+                    type: string
+                amount:
+                    type: string
+                subject:
+                    type: string
+                attach:
+                    type: string
+                status:
+                    type: string
+                    description: created 待支付 / paid 已支付 / closed 已关闭（商户或管理员关单） / expired 已超时（过了截止时间没有支付） / refunded 已退款
+                createTime:
+                    type: string
+                    format: date-time
+                expireTime:
+                    type: string
+                    format: date-time
+                paidTime:
+                    type: string
+                    format: date-time
+                closedTime:
+                    type: string
+                    format: date-time
+                refundedTime:
+                    type: string
+                    format: date-time
+                payUrl:
+                    type: string
+                    description: 付款页地址（商户接口回包里有，通知里没有）：商户交给玩家打开
+        v1.MerchantPayOrderRequest:
+            type: object
+            properties:
+                merchantOrderNo:
+                    type: string
         v1.MonitorAppUsage:
             type: object
             properties:
@@ -23053,6 +23887,17 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/v1.NodeRemoteInfo'
                     description: 最近一次在线时的节点自报信息（仅当前不在线时返回，用于离线后仍显示版本 / 系统）
+        v1.NotifyUndeliveredPayOrdersRequest:
+            type: object
+            properties:
+                merchantId:
+                    type: string
+        v1.NotifyUndeliveredPayOrdersResponse:
+            type: object
+            properties:
+                count:
+                    type: integer
+                    format: int32
         v1.OIDCAuthorizationInfo:
             type: object
             properties:
@@ -23437,16 +24282,15 @@ components:
                 lastLoginAt:
                     type: string
                     format: date-time
+                balance:
+                    type: string
             description: 列表里的一个账号。
         v1.PassportClientAuth:
             type: object
             properties:
-                client:
+                game:
                     type: string
-                    description: launcher / android
-                clientName:
-                    type: string
-                    description: 客户端显示名（Momoko 启动器 / 学马仕 Android / 蓝色星原）
+                    description: 客户端所属的游戏；为空是 Momoko 启动器本身
                 device:
                     type: string
                     description: 设备名
@@ -23460,6 +24304,18 @@ components:
                 expireTime:
                     type: string
                     format: date-time
+                server:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.GameServerBrief'
+                    description: 客户端已选好的服务器（玩家不用选）
+                verifyCode:
+                    type: boolean
+                    description: 是否请玩家核对 user_code
+                choices:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.PassportLaunchServer'
+                    description: 要玩家选服务器时：这款游戏里玩家能玩的服务器
             description: 待授权的客户端请求（授权页显示）。
         v1.PassportClientAuthCodeRequest:
             type: object
@@ -23467,6 +24323,9 @@ components:
                 userCode:
                     type: string
                     description: XXXX-XXXX（不区分大小写，可以不带横线）
+                serverId:
+                    type: string
+                    description: 授权时玩家选的服务器（只在请求要玩家选服务器时用）
         v1.PassportClientToken:
             type: object
             properties:
@@ -23476,6 +24335,9 @@ components:
                     type: string
                 expiresIn:
                     type: string
+                serverId:
+                    type: string
+                    description: 授权的服务器：客户端选好的或玩家在授权页选的；Momoko 启动器本身为空
             description: 客户端领取到的会话令牌（与登录相同：访问令牌有效 expires_in 秒，刷新令牌按通行证设置的会话天数）。
         v1.PassportDevice:
             type: object
@@ -23637,9 +24499,6 @@ components:
                     type: string
                 code:
                     type: string
-                url:
-                    type: string
-                    description: 邀请链接（通行证对外地址没配置时为空）
                 server:
                     $ref: '#/components/schemas/v1.GameServerBrief'
                 kind:
@@ -23719,33 +24578,6 @@ components:
                 time:
                     type: string
                     format: date-time
-        v1.PassportLaunchApp:
-            type: object
-            properties:
-                appId:
-                    type: string
-                    description: 客户端应用 ID（app_ + 16 个小写 base32 字符）
-                server:
-                    $ref: '#/components/schemas/v1.GameServerBrief'
-                endpoints:
-                    $ref: '#/components/schemas/v1.PassportLaunchEndpoints'
-                account:
-                    allOf:
-                        - $ref: '#/components/schemas/v1.PassportGameAccount'
-                    description: 我在游戏里的号（没进过游戏、不能用或游戏没回答时为空）；第一次登录时游戏自动建号
-                access:
-                    type: string
-                    description: 我能不能用：ok / no_access 不能用（引导去通行证网页 /invite 输入邀请码）
-                lastLaunchAt:
-                    type: string
-                    description: 最近一次启动（没启动过为空）
-                    format: date-time
-            description: 一个启动目标：客户端应用 ID 对应的服务器。
-        v1.PassportLaunchAppRequest:
-            type: object
-            properties:
-                appId:
-                    type: string
         v1.PassportLaunchEndpoints:
             type: object
             properties:
@@ -23761,6 +24593,33 @@ components:
             description: |-
                 游戏客户端连接这台服务器用的地址：都是不带路径的 HTTP(S) origin，由管理员在服务器连接设置里填写。
                  只带这款游戏的客户端用到的地址，其余为空（学マス：三项，资源服务器可为空；蓝色星原：只有 SDK）。
+        v1.PassportLaunchServer:
+            type: object
+            properties:
+                server:
+                    $ref: '#/components/schemas/v1.GameServerBrief'
+                endpoints:
+                    $ref: '#/components/schemas/v1.PassportLaunchEndpoints'
+                account:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.PassportGameAccount'
+                    description: 我在游戏里的号（没进过游戏、不能用或游戏没回答时为空）；第一次登录时游戏自动建号
+                access:
+                    type: string
+                    description: 我能不能用：ok / no_access 不能用（引导去通行证网页 /invite 输入邀请码）
+                ready:
+                    type: boolean
+                    description: 现在能不能启动：服务器还没准备好时为 false，客户端只提示暂时无法启动
+                lastLaunchAt:
+                    type: string
+                    description: 最近一次启动（没启动过为空）
+                    format: date-time
+            description: 一个启动目标：一台服务器。
+        v1.PassportLaunchServerRequest:
+            type: object
+            properties:
+                serverId:
+                    type: string
         v1.PassportLaunchTicket:
             type: object
             properties:
@@ -23849,9 +24708,6 @@ components:
                     description: 允许邮箱验证码登录
                 totpEnabled:
                     type: boolean
-                totpEnabledAt:
-                    type: string
-                    format: date-time
                 recoveryCodesLeft:
                     type: integer
                     description: 剩余恢复码
@@ -23862,13 +24718,6 @@ components:
                 createTime:
                     type: string
                     format: date-time
-                lastLoginAt:
-                    type: string
-                    format: date-time
-                lastLoginIp:
-                    type: string
-                lastLoginDevice:
-                    type: string
                 deletionScheduledAt:
                     type: string
                     description: 申请注销后计划删除的时间（空为没有申请）
@@ -23889,9 +24738,9 @@ components:
                 avatarMaxSize:
                     type: string
                     description: 头像上传大小上限（字节）
-                lastLoginMethod:
+                balance:
                     type: string
-                    description: 最近一次登录使用的方式
+                    description: 余额（Momoko 货币的最小单位）
         v1.PassportMessage:
             type: object
             properties:
@@ -24156,6 +25005,134 @@ components:
             type: object
             properties: {}
             description: 暂停容器响应
+        v1.PayEmpty:
+            type: object
+            properties: {}
+        v1.PayMerchant:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 记录 id：通用商户为它的商户号，游戏服务器商户为绑定的游戏服务器 id
+                type:
+                    type: string
+                    description: general 通用 / game_server 游戏服务器
+                merchantNo:
+                    type: string
+                    description: 商户号：通用商户为 id，游戏服务器商户为服务器的客户端应用 ID
+                name:
+                    type: string
+                    description: 通用商户的名称，或游戏服务器的名称
+                notifyUrl:
+                    type: string
+                enabled:
+                    type: boolean
+                createTime:
+                    type: string
+                    format: date-time
+                updateTime:
+                    type: string
+                    format: date-time
+        v1.PayMerchantIdRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+        v1.PayMerchantKey:
+            type: object
+            properties:
+                merchantNo:
+                    type: string
+                merchantPrivateKey:
+                    type: string
+                platformPublicKey:
+                    type: string
+            description: 发给商户的密钥（只在新建或换密钥时返回这一次）：商户私钥签请求，平台公钥验 Momoko 的通知；均为 base64 DER 单行
+        v1.PayOrder:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+                merchantId:
+                    type: string
+                merchantName:
+                    type: string
+                merchantOrderNo:
+                    type: string
+                user:
+                    $ref: '#/components/schemas/v1.PassportUserBrief'
+                subject:
+                    type: string
+                amount:
+                    type: string
+                status:
+                    type: string
+                    description: created 待支付 / paid 已支付 / closed 已关闭（商户或管理员关单） / expired 已超时（过了截止时间没有支付） / refunded 已退款
+                createTime:
+                    type: string
+                    format: date-time
+                expireTime:
+                    type: string
+                    format: date-time
+                paidTime:
+                    type: string
+                    format: date-time
+                closedTime:
+                    type: string
+                    format: date-time
+                refundedTime:
+                    type: string
+                    format: date-time
+                refundReason:
+                    type: string
+                notifyState:
+                    type: string
+                notifyAttempts:
+                    type: integer
+                    format: int32
+                notifyError:
+                    type: string
+                paidBy:
+                    type: string
+                    description: 管理员标记为已支付时的操作人（没有从余额扣款，退款也不退回余额）；用余额支付为空
+        v1.PayOrderNoRequest:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+        v1.PayTransaction:
+            type: object
+            properties:
+                id:
+                    type: string
+                user:
+                    $ref: '#/components/schemas/v1.PassportUserBrief'
+                type:
+                    type: string
+                amount:
+                    type: string
+                balanceBefore:
+                    type: string
+                balanceAfter:
+                    type: string
+                orderNo:
+                    type: string
+                subject:
+                    type: string
+                note:
+                    type: string
+                operator:
+                    type: string
+                createTime:
+                    type: string
+                    format: date-time
+        v1.PayWallet:
+            type: object
+            properties:
+                user:
+                    $ref: '#/components/schemas/v1.PassportUserBrief'
+                balance:
+                    type: string
         v1.PhysicalMemoryOverview:
             type: object
             properties:
@@ -24885,6 +25862,13 @@ components:
                     type: string
                     description: token 有效时间
             description: 刷新token响应
+        v1.RefundPayOrderRequest:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+                reason:
+                    type: string
         v1.RegisterRequest:
             type: object
             properties:
@@ -25976,6 +26960,9 @@ components:
                 autoInstallUpdate:
                     type: boolean
                     description: 每日自动检查发现新版本时，自动下载安装并重启（需同时开启 auto_check_update）
+                passportUrl:
+                    type: string
+                    description: 用户端（用户通行证服务）对外地址（如 https://passport.example.com）：通行证授权页与邀请链接、支付的商户接口与付款页、托管游戏服务端的 momoko.url
             description: 站点常规配置
         v1.SiteConfigResponse:
             type: object
@@ -26027,15 +27014,21 @@ components:
         v1.StartPassportClientAuthRequest:
             type: object
             properties:
-                client:
+                game:
                     type: string
-                    description: 客户端：launcher（Momoko 启动器）/ android（学马仕 Android）/ azurpromilia（蓝色星原游戏内登录，浏览器单点授权，授权页不核对 user_code）
+                    description: 客户端所属的游戏（支持客户端启动的游戏 ID）；为空是 Momoko 启动器本身
                 deviceId:
                     type: string
                     description: 客户端首次运行生成并持久保存的随机 ID（同一设备只保留一个会话）
                 device:
                     type: string
                     description: 设备名
+                serverId:
+                    type: string
+                    description: 客户端已选好的服务器（须是 game 的服务器）；game 不为空而它为空时，玩家在授权页从自己能玩的这款游戏的服务器里选一台
+                verifyCode:
+                    type: boolean
+                    description: 授权页显示 user_code 让玩家与客户端上显示的核对；客户端自己打开授权页、不显示代码时为 false
         v1.StartPassportClientAuthResponse:
             type: object
             properties:
@@ -26045,9 +27038,6 @@ components:
                 userCode:
                     type: string
                     description: 8 个字符（BCDFGHJKLMNPQRSTVWXZ），显示为 XXXX-XXXX，玩家在授权页核对
-                verificationUrl:
-                    type: string
-                    description: 授权页：{passport.public_url}/authorize?code=XXXX-XXXX
                 interval:
                     type: integer
                     description: 轮询间隔（秒）
@@ -28472,6 +29462,18 @@ components:
             type: object
             properties: {}
             description: 更新密码响应
+        v1.UpdatePayMerchantRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                    description: 只有通用商户能改名称
+                notifyUrl:
+                    type: string
+                enabled:
+                    type: boolean
         v1.UpdatePortForwardRequest:
             type: object
             properties:
@@ -28625,6 +29627,9 @@ components:
                 autoInstallUpdate:
                     type: boolean
                     description: 发现新版本时自动更新
+                passportUrl:
+                    type: string
+                    description: 用户端对外地址
             description: 更新站点常规配置请求
         v1.UpdateSiteConfigResponse:
             type: object
@@ -29056,6 +30061,26 @@ components:
                     type: string
                     description: 累计主缺页次数
             description: 虚拟内存实时状态
+        v1.WalletTransaction:
+            type: object
+            properties:
+                id:
+                    type: string
+                type:
+                    type: string
+                amount:
+                    type: string
+                balanceAfter:
+                    type: string
+                orderNo:
+                    type: string
+                subject:
+                    type: string
+                note:
+                    type: string
+                createTime:
+                    type: string
+                    format: date-time
         v1.azurpromilia.Code:
             type: object
             properties:
@@ -29479,6 +30504,36 @@ components:
                     type: number
                     format: double
             description: 角色概览：取自游戏服务端已保存的数据。
+        v1.azurpromilia.PayPrice:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                itemId:
+                    type: string
+                name:
+                    type: string
+                defaultPrice:
+                    type: string
+                originalPrice:
+                    type: number
+                    format: double
+                originalCurrency:
+                    type: string
+                price:
+                    type: string
+                operator:
+                    type: string
+                updatedAt:
+                    type: string
+        v1.azurpromilia.PayPricePage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.azurpromilia.PayPrice'
         v1.azurpromilia.Pet:
             type: object
             properties:
@@ -30940,6 +31995,35 @@ components:
                     type: string
                     description: 资料名片的图片（客户端保存名片时上传；默认名片或没有图片时为空，图片用 GetPlayerMeishiImage / GetMyMeishiImage 读取）
             description: 玩家概览。
+        v1.gakumas.PayPrice:
+            type: object
+            properties:
+                id:
+                    type: string
+                dmmGamesProductId:
+                    type: string
+                name:
+                    type: string
+                defaultPrice:
+                    type: string
+                originalPrice:
+                    type: number
+                    format: double
+                originalCurrency:
+                    type: string
+                price:
+                    type: string
+                operator:
+                    type: string
+                updatedAt:
+                    type: string
+        v1.gakumas.PayPricePage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.gakumas.PayPrice'
         v1.gakumas.Player:
             type: object
             properties:
@@ -31794,6 +32878,9 @@ tags:
       description: |-
         用户通行证（玩家端，只注册在独立的 passport server 上，独立端口，路由就是 /api/v1/...）。
          账号是独立的 passport_users，与 Momoko 管理后台的用户无关；错误的 message 是错误代码（如 PASSPORT_PASSWORD_INVALID），前端本地化。
+    - name: PayAdminService
+    - name: PayMerchantService
+    - name: PayUserService
     - name: System
       description: 系统管理
     - name: TaskManager

@@ -69,6 +69,9 @@ service AzurPromiliaGMService {
   rpc ListBatchRedemptions(IDPageRequest) returns (RedemptionPage) {
     option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/codes/{id}/redemptions"};
   }
+  rpc ListPayPrices(ServerRequest) returns (PayPricePage) {
+    option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/pay-prices"};
+  }
 }
 
 message ServerRequest {

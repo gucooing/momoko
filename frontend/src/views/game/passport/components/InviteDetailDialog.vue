@@ -24,7 +24,7 @@
           <li>{{ t('passportAdmin.invite.by', { name: invite.createdByName || '—' }) }} · {{ dateTime(invite.createTime) }}</li>
           <li v-if="invite.emailedAt">{{ t('passportAdmin.invite.emailed', { time: dateTime(invite.emailedAt) }) }}</li>
           <li v-if="invite.note">{{ invite.note }}</li>
-          <li v-if="invite.url" class="m-mono pid__url">{{ invite.url }}</li>
+          <li v-if="link" class="m-mono pid__url">{{ link }}</li>
         </ul>
         <span class="pid__label">{{ t('passportAdmin.inviteDetail.accepted', { n: uses.length }) }}</span>
         <p v-if="!uses.length" class="pid__hint">{{ t('passportAdmin.inviteDetail.none') }}</p>
@@ -43,19 +43,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getPassportInvite, listPassportInviteUses } from '@/api/passportAdmin'
 import type { PassportInvite, PassportInviteUse } from '@/types/v1/passport_admin'
 import PassportAvatar from './PassportAvatar.vue'
 import { inviteVariant, notifyError, usePassportTime } from '../shared'
+import { passportInviteLink } from '../links'
 
-const props = defineProps<{ modelValue: boolean; inviteId: string }>()
+const props = defineProps<{ modelValue: boolean; inviteId: string; passportUrl?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 
 const { t } = useI18n()
 const { dateTime } = usePassportTime()
 const invite = ref<PassportInvite>()
+const link = computed(() => (invite.value ? passportInviteLink(props.passportUrl, invite.value.code) : ''))
 const uses = ref<PassportInviteUse[]>([])
 const loading = ref(false)
 

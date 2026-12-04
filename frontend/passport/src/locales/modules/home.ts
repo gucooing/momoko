@@ -9,7 +9,7 @@ export default {
       noEmail: '没有绑定邮箱',
       on: '已开启',
       off: '未开启',
-      facts: { email: '邮箱', lastLogin: '最近登录', methods: '登录方式', totp: '两步验证' },
+      facts: { balance: '余额', toWallet: '查看钱包', email: '邮箱' },
       security: {
         title: '账号安全',
         good: '良好',
@@ -110,7 +110,7 @@ export default {
       noEmail: '未綁定電郵',
       on: '已開啟',
       off: '未開啟',
-      facts: { email: '電郵', lastLogin: '最近登入', methods: '登入方式', totp: '雙重驗證' },
+      facts: { balance: '餘額', toWallet: '查看錢包', email: '電郵' },
       security: {
         title: '帳戶安全',
         good: '良好',
@@ -211,7 +211,7 @@ export default {
       noEmail: 'No email',
       on: 'On',
       off: 'Off',
-      facts: { email: 'Email', lastLogin: 'Last sign-in', methods: 'Sign-in methods', totp: 'Two-step verification' },
+      facts: { balance: 'Balance', toWallet: 'Wallet', email: 'Email' },
       security: {
         title: 'Account security',
         good: 'Good',

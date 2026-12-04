@@ -30,6 +30,8 @@ var ProviderSet = wire.NewSet(
 	NewGakumasUsecase,
 	NewPassportUsecase,
 	NewPassportAdminUsecase,
+	NewPayUsecase,
+	NewPayAdminUsecase,
 	NewAgentUsecase,
 	NewMcpUsecase,
 )

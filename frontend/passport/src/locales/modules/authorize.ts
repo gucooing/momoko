@@ -1,4 +1,4 @@
-// 客户端的浏览器授权页：学マス 的启动器与 APK 核对代码；蓝色星原游戏内登录是单点授权（sso），不显示代码。
+// 客户端的浏览器授权页：请求要求核对时显示代码；不核对的是浏览器单点授权（sso）。客户端声明了游戏而没选服务器时，玩家在这里选服务器。
 export default {
   'zh-CN': {
     authorize: {
@@ -23,11 +23,11 @@ export default {
       enterCodeHint: '输入客户端上显示的 8 位代码（XXXX-XXXX）',
       continue: '继续',
       home: '回到通行证首页',
-      clients: {
-        launcher: 'Momoko 启动器',
-        android: '学马仕 Android',
-        azurpromilia: '蓝色星原',
-      },
+      launcher: 'Momoko 启动器',
+      server: '服务器',
+      pickServer: '选择要进入的服务器',
+      noServers: '你在这款游戏里还没有能玩的服务器，可以先在首页输入邀请码。',
+      notReady: '暂时无法启动',
       sso: {
         title: '登录{client}',
         desc: '{client}正在请求用你的通行证登录游戏。',
@@ -57,11 +57,11 @@ export default {
       enterCodeHint: '輸入客戶端上顯示的 8 位代碼（XXXX-XXXX）',
       continue: '繼續',
       home: '返回通行證首頁',
-      clients: {
-        launcher: 'Momoko 啟動器',
-        android: '學馬仕 Android',
-        azurpromilia: '藍色星原',
-      },
+      launcher: 'Momoko 啟動器',
+      server: '伺服器',
+      pickServer: '選擇要進入的伺服器',
+      noServers: '你在這款遊戲裏還沒有能玩的伺服器，可以先在首頁輸入邀請碼。',
+      notReady: '暫時無法啟動',
       sso: {
         title: '登入{client}',
         desc: '{client}正在要求以你的通行證登入遊戲。',
@@ -91,11 +91,11 @@ export default {
       enterCodeHint: 'Enter the 8-character code shown on the client (XXXX-XXXX)',
       continue: 'Continue',
       home: 'Back to passport home',
-      clients: {
-        launcher: 'Momoko Launcher',
-        android: 'Gakumas Android',
-        azurpromilia: 'Azur Promilia',
-      },
+      launcher: 'Momoko Launcher',
+      server: 'Server',
+      pickServer: 'Choose a server to enter',
+      noServers: 'You have no server to play in this game yet. Enter an invite code on the home page first.',
+      notReady: 'Unavailable right now',
       sso: {
         title: 'Sign in to {client}',
         desc: '{client} is asking to sign in to the game with your passport.',

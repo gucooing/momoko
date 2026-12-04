@@ -88,6 +88,10 @@ import {
   AdjustmentsVerticalIcon as OutlineAdjustmentsVerticalIcon,
   ChartBarSquareIcon as OutlineChartBarSquareIcon,
   BuildingLibraryIcon as OutlineBuildingLibraryIcon,
+  WalletIcon as OutlineWalletIcon,
+  BanknotesIcon as OutlineBanknotesIcon,
+  QueueListIcon as OutlineQueueListIcon,
+  BuildingStorefrontIcon as OutlineBuildingStorefrontIcon,
 } from '@heroicons/vue/24/outline'
 import {
   BanknotesIcon,
@@ -204,6 +208,10 @@ const iconRegistry = markRaw<Record<string, Component>>({
   'HOutline:HandRaisedIcon': HandRaisedIcon,
   'HOutline:HomeIcon': HomeIcon,
   'HOutline:IdentificationIcon': IdentificationIcon,
+  'HOutline:WalletIcon': OutlineWalletIcon,
+  'HOutline:BanknotesIcon': OutlineBanknotesIcon,
+  'HOutline:QueueListIcon': OutlineQueueListIcon,
+  'HOutline:BuildingStorefrontIcon': OutlineBuildingStorefrontIcon,
   'HOutline:PuzzlePieceIcon': OutlinePuzzlePieceIcon,
   'HOutline:GiftIcon': OutlineGiftIcon,
   'HOutline:EnvelopeIcon': OutlineEnvelopeIcon,

@@ -240,8 +240,10 @@ type GameAdapter struct {
 	// 游戏客户端用通行证启动时连接的地址，只有这款游戏的客户端用到的（学マス：SDK、游戏服务端、资源服务器；
 	// 蓝色星原：SDK，网关与资源 CDN 由 SDK 下发）；为空表示不支持用通行证启动客户端
 	ClientEndpoints []*GameAdapterClientEndpoint `protobuf:"bytes,11,rep,name=client_endpoints,json=clientEndpoints,proto3" json:"client_endpoints,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// 游戏服务端接收 Momoko 支付结果通知的路径：游戏服务器商户的通知发到它填的游戏服务端根地址加上这个路径；为空表示这款游戏不接入支付
+	PayNotifyPath string `protobuf:"bytes,12,opt,name=pay_notify_path,json=payNotifyPath,proto3" json:"pay_notify_path,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GameAdapter) Reset() {
@@ -342,6 +344,13 @@ func (x *GameAdapter) GetClientEndpoints() []*GameAdapterClientEndpoint {
 		return x.ClientEndpoints
 	}
 	return nil
+}
+
+func (x *GameAdapter) GetPayNotifyPath() string {
+	if x != nil {
+		return x.PayNotifyPath
+	}
+	return ""
 }
 
 type ListGameAdaptersRequest struct {
@@ -2748,6 +2757,144 @@ func (x *GameServerClientAppResponse) GetPendingRestart() bool {
 	return false
 }
 
+type ConnectGameServerPayRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Id      string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Restart bool                   `protobuf:"varint,2,opt,name=restart,proto3" json:"restart,omitempty"`
+	// 商户的支付结果通知地址（这台游戏服务端接收通知的地址）
+	NotifyUrl     string `protobuf:"bytes,3,opt,name=notify_url,json=notifyUrl,proto3" json:"notify_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConnectGameServerPayRequest) Reset() {
+	*x = ConnectGameServerPayRequest{}
+	mi := &file_v1_game_server_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectGameServerPayRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectGameServerPayRequest) ProtoMessage() {}
+
+func (x *ConnectGameServerPayRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_game_server_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectGameServerPayRequest.ProtoReflect.Descriptor instead.
+func (*ConnectGameServerPayRequest) Descriptor() ([]byte, []int) {
+	return file_v1_game_server_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *ConnectGameServerPayRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ConnectGameServerPayRequest) GetRestart() bool {
+	if x != nil {
+		return x.Restart
+	}
+	return false
+}
+
+func (x *ConnectGameServerPayRequest) GetNotifyUrl() string {
+	if x != nil {
+		return x.NotifyUrl
+	}
+	return ""
+}
+
+type GameServerPayResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Info  *GameServerInfo        `protobuf:"bytes,1,opt,name=info,proto3" json:"info,omitempty"`
+	// 商户号即这台服务器的客户端应用 ID（服务端配置的 momoko.app_id），下单地址即服务端配置的 momoko.url
+	MerchantPrivateKey string `protobuf:"bytes,3,opt,name=merchant_private_key,json=merchantPrivateKey,proto3" json:"merchant_private_key,omitempty"`
+	PlatformPublicKey  string `protobuf:"bytes,4,opt,name=platform_public_key,json=platformPublicKey,proto3" json:"platform_public_key,omitempty"`
+	Restarted          bool   `protobuf:"varint,5,opt,name=restarted,proto3" json:"restarted,omitempty"`
+	PendingRestart     bool   `protobuf:"varint,6,opt,name=pending_restart,json=pendingRestart,proto3" json:"pending_restart,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *GameServerPayResponse) Reset() {
+	*x = GameServerPayResponse{}
+	mi := &file_v1_game_server_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GameServerPayResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GameServerPayResponse) ProtoMessage() {}
+
+func (x *GameServerPayResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_game_server_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GameServerPayResponse.ProtoReflect.Descriptor instead.
+func (*GameServerPayResponse) Descriptor() ([]byte, []int) {
+	return file_v1_game_server_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *GameServerPayResponse) GetInfo() *GameServerInfo {
+	if x != nil {
+		return x.Info
+	}
+	return nil
+}
+
+func (x *GameServerPayResponse) GetMerchantPrivateKey() string {
+	if x != nil {
+		return x.MerchantPrivateKey
+	}
+	return ""
+}
+
+func (x *GameServerPayResponse) GetPlatformPublicKey() string {
+	if x != nil {
+		return x.PlatformPublicKey
+	}
+	return ""
+}
+
+func (x *GameServerPayResponse) GetRestarted() bool {
+	if x != nil {
+		return x.Restarted
+	}
+	return false
+}
+
+func (x *GameServerPayResponse) GetPendingRestart() bool {
+	if x != nil {
+		return x.PendingRestart
+	}
+	return false
+}
+
 type RotateGameServerKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -2762,7 +2909,7 @@ type RotateGameServerKeyRequest struct {
 
 func (x *RotateGameServerKeyRequest) Reset() {
 	*x = RotateGameServerKeyRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[33]
+	mi := &file_v1_game_server_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2774,7 +2921,7 @@ func (x *RotateGameServerKeyRequest) String() string {
 func (*RotateGameServerKeyRequest) ProtoMessage() {}
 
 func (x *RotateGameServerKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[33]
+	mi := &file_v1_game_server_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2787,7 +2934,7 @@ func (x *RotateGameServerKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateGameServerKeyRequest.ProtoReflect.Descriptor instead.
 func (*RotateGameServerKeyRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{33}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *RotateGameServerKeyRequest) GetId() string {
@@ -2832,7 +2979,7 @@ type RotateGameServerKeyResponse struct {
 
 func (x *RotateGameServerKeyResponse) Reset() {
 	*x = RotateGameServerKeyResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[34]
+	mi := &file_v1_game_server_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2844,7 +2991,7 @@ func (x *RotateGameServerKeyResponse) String() string {
 func (*RotateGameServerKeyResponse) ProtoMessage() {}
 
 func (x *RotateGameServerKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[34]
+	mi := &file_v1_game_server_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2857,7 +3004,7 @@ func (x *RotateGameServerKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateGameServerKeyResponse.ProtoReflect.Descriptor instead.
 func (*RotateGameServerKeyResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{34}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *RotateGameServerKeyResponse) GetInfo() *GameServerInfo {
@@ -2899,7 +3046,7 @@ type ClearGameServerConsoleRequest struct {
 
 func (x *ClearGameServerConsoleRequest) Reset() {
 	*x = ClearGameServerConsoleRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[35]
+	mi := &file_v1_game_server_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2911,7 +3058,7 @@ func (x *ClearGameServerConsoleRequest) String() string {
 func (*ClearGameServerConsoleRequest) ProtoMessage() {}
 
 func (x *ClearGameServerConsoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[35]
+	mi := &file_v1_game_server_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2924,7 +3071,7 @@ func (x *ClearGameServerConsoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearGameServerConsoleRequest.ProtoReflect.Descriptor instead.
 func (*ClearGameServerConsoleRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{35}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ClearGameServerConsoleRequest) GetId() string {
@@ -2949,7 +3096,7 @@ type ClearGameServerConsoleResponse struct {
 
 func (x *ClearGameServerConsoleResponse) Reset() {
 	*x = ClearGameServerConsoleResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[36]
+	mi := &file_v1_game_server_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2961,7 +3108,7 @@ func (x *ClearGameServerConsoleResponse) String() string {
 func (*ClearGameServerConsoleResponse) ProtoMessage() {}
 
 func (x *ClearGameServerConsoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[36]
+	mi := &file_v1_game_server_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2974,7 +3121,7 @@ func (x *ClearGameServerConsoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearGameServerConsoleResponse.ProtoReflect.Descriptor instead.
 func (*ClearGameServerConsoleResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{36}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{38}
 }
 
 type ControlGameServerRequest struct {
@@ -2991,7 +3138,7 @@ type ControlGameServerRequest struct {
 
 func (x *ControlGameServerRequest) Reset() {
 	*x = ControlGameServerRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[37]
+	mi := &file_v1_game_server_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3003,7 +3150,7 @@ func (x *ControlGameServerRequest) String() string {
 func (*ControlGameServerRequest) ProtoMessage() {}
 
 func (x *ControlGameServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[37]
+	mi := &file_v1_game_server_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3016,7 +3163,7 @@ func (x *ControlGameServerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ControlGameServerRequest.ProtoReflect.Descriptor instead.
 func (*ControlGameServerRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{37}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ControlGameServerRequest) GetId() string {
@@ -3062,7 +3209,7 @@ type UpdateGameServerHostingRequest struct {
 
 func (x *UpdateGameServerHostingRequest) Reset() {
 	*x = UpdateGameServerHostingRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[38]
+	mi := &file_v1_game_server_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3074,7 +3221,7 @@ func (x *UpdateGameServerHostingRequest) String() string {
 func (*UpdateGameServerHostingRequest) ProtoMessage() {}
 
 func (x *UpdateGameServerHostingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[38]
+	mi := &file_v1_game_server_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3087,7 +3234,7 @@ func (x *UpdateGameServerHostingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGameServerHostingRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGameServerHostingRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{38}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *UpdateGameServerHostingRequest) GetId() string {
@@ -3148,7 +3295,7 @@ type GetGameServerOverviewRequest struct {
 
 func (x *GetGameServerOverviewRequest) Reset() {
 	*x = GetGameServerOverviewRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[39]
+	mi := &file_v1_game_server_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3160,7 +3307,7 @@ func (x *GetGameServerOverviewRequest) String() string {
 func (*GetGameServerOverviewRequest) ProtoMessage() {}
 
 func (x *GetGameServerOverviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[39]
+	mi := &file_v1_game_server_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3173,7 +3320,7 @@ func (x *GetGameServerOverviewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGameServerOverviewRequest.ProtoReflect.Descriptor instead.
 func (*GetGameServerOverviewRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{39}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *GetGameServerOverviewRequest) GetId() string {
@@ -3199,7 +3346,7 @@ type GameServerProcessStats struct {
 
 func (x *GameServerProcessStats) Reset() {
 	*x = GameServerProcessStats{}
-	mi := &file_v1_game_server_proto_msgTypes[40]
+	mi := &file_v1_game_server_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3211,7 +3358,7 @@ func (x *GameServerProcessStats) String() string {
 func (*GameServerProcessStats) ProtoMessage() {}
 
 func (x *GameServerProcessStats) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[40]
+	mi := &file_v1_game_server_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3224,7 +3371,7 @@ func (x *GameServerProcessStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerProcessStats.ProtoReflect.Descriptor instead.
 func (*GameServerProcessStats) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{40}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *GameServerProcessStats) GetRole() string {
@@ -3292,7 +3439,7 @@ type GameServerProbe struct {
 
 func (x *GameServerProbe) Reset() {
 	*x = GameServerProbe{}
-	mi := &file_v1_game_server_proto_msgTypes[41]
+	mi := &file_v1_game_server_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3304,7 +3451,7 @@ func (x *GameServerProbe) String() string {
 func (*GameServerProbe) ProtoMessage() {}
 
 func (x *GameServerProbe) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[41]
+	mi := &file_v1_game_server_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3317,7 +3464,7 @@ func (x *GameServerProbe) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerProbe.ProtoReflect.Descriptor instead.
 func (*GameServerProbe) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{41}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *GameServerProbe) GetKey() string {
@@ -3372,7 +3519,7 @@ type GameServerOverview struct {
 
 func (x *GameServerOverview) Reset() {
 	*x = GameServerOverview{}
-	mi := &file_v1_game_server_proto_msgTypes[42]
+	mi := &file_v1_game_server_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3384,7 +3531,7 @@ func (x *GameServerOverview) String() string {
 func (*GameServerOverview) ProtoMessage() {}
 
 func (x *GameServerOverview) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[42]
+	mi := &file_v1_game_server_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3397,7 +3544,7 @@ func (x *GameServerOverview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerOverview.ProtoReflect.Descriptor instead.
 func (*GameServerOverview) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{42}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *GameServerOverview) GetProcesses() []*GameServerProcessStats {
@@ -3469,7 +3616,7 @@ type GameSettingsField struct {
 
 func (x *GameSettingsField) Reset() {
 	*x = GameSettingsField{}
-	mi := &file_v1_game_server_proto_msgTypes[43]
+	mi := &file_v1_game_server_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3481,7 +3628,7 @@ func (x *GameSettingsField) String() string {
 func (*GameSettingsField) ProtoMessage() {}
 
 func (x *GameSettingsField) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[43]
+	mi := &file_v1_game_server_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3494,7 +3641,7 @@ func (x *GameSettingsField) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameSettingsField.ProtoReflect.Descriptor instead.
 func (*GameSettingsField) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{43}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *GameSettingsField) GetKey() string {
@@ -3570,7 +3717,7 @@ type GameSettingsSection struct {
 
 func (x *GameSettingsSection) Reset() {
 	*x = GameSettingsSection{}
-	mi := &file_v1_game_server_proto_msgTypes[44]
+	mi := &file_v1_game_server_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3582,7 +3729,7 @@ func (x *GameSettingsSection) String() string {
 func (*GameSettingsSection) ProtoMessage() {}
 
 func (x *GameSettingsSection) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[44]
+	mi := &file_v1_game_server_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3595,7 +3742,7 @@ func (x *GameSettingsSection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameSettingsSection.ProtoReflect.Descriptor instead.
 func (*GameSettingsSection) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{44}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *GameSettingsSection) GetKey() string {
@@ -3621,7 +3768,7 @@ type GetGameServerSettingsRequest struct {
 
 func (x *GetGameServerSettingsRequest) Reset() {
 	*x = GetGameServerSettingsRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[45]
+	mi := &file_v1_game_server_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3633,7 +3780,7 @@ func (x *GetGameServerSettingsRequest) String() string {
 func (*GetGameServerSettingsRequest) ProtoMessage() {}
 
 func (x *GetGameServerSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[45]
+	mi := &file_v1_game_server_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3646,7 +3793,7 @@ func (x *GetGameServerSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGameServerSettingsRequest.ProtoReflect.Descriptor instead.
 func (*GetGameServerSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{45}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *GetGameServerSettingsRequest) GetId() string {
@@ -3675,7 +3822,7 @@ type GameServerSettings struct {
 
 func (x *GameServerSettings) Reset() {
 	*x = GameServerSettings{}
-	mi := &file_v1_game_server_proto_msgTypes[46]
+	mi := &file_v1_game_server_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3687,7 +3834,7 @@ func (x *GameServerSettings) String() string {
 func (*GameServerSettings) ProtoMessage() {}
 
 func (x *GameServerSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[46]
+	mi := &file_v1_game_server_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3700,7 +3847,7 @@ func (x *GameServerSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerSettings.ProtoReflect.Descriptor instead.
 func (*GameServerSettings) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{46}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *GameServerSettings) GetSections() []*GameSettingsSection {
@@ -3769,7 +3916,7 @@ type SaveGameServerSettingsRequest struct {
 
 func (x *SaveGameServerSettingsRequest) Reset() {
 	*x = SaveGameServerSettingsRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[47]
+	mi := &file_v1_game_server_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3781,7 +3928,7 @@ func (x *SaveGameServerSettingsRequest) String() string {
 func (*SaveGameServerSettingsRequest) ProtoMessage() {}
 
 func (x *SaveGameServerSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[47]
+	mi := &file_v1_game_server_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3794,7 +3941,7 @@ func (x *SaveGameServerSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveGameServerSettingsRequest.ProtoReflect.Descriptor instead.
 func (*SaveGameServerSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{47}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *SaveGameServerSettingsRequest) GetId() string {
@@ -3845,7 +3992,7 @@ type SaveGameServerSettingsResponse struct {
 
 func (x *SaveGameServerSettingsResponse) Reset() {
 	*x = SaveGameServerSettingsResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[48]
+	mi := &file_v1_game_server_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3857,7 +4004,7 @@ func (x *SaveGameServerSettingsResponse) String() string {
 func (*SaveGameServerSettingsResponse) ProtoMessage() {}
 
 func (x *SaveGameServerSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[48]
+	mi := &file_v1_game_server_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3870,7 +4017,7 @@ func (x *SaveGameServerSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveGameServerSettingsResponse.ProtoReflect.Descriptor instead.
 func (*SaveGameServerSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{48}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *SaveGameServerSettingsResponse) GetRevision() string {
@@ -3925,7 +4072,7 @@ type GameServerBuildInfo struct {
 
 func (x *GameServerBuildInfo) Reset() {
 	*x = GameServerBuildInfo{}
-	mi := &file_v1_game_server_proto_msgTypes[49]
+	mi := &file_v1_game_server_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3937,7 +4084,7 @@ func (x *GameServerBuildInfo) String() string {
 func (*GameServerBuildInfo) ProtoMessage() {}
 
 func (x *GameServerBuildInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[49]
+	mi := &file_v1_game_server_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3950,7 +4097,7 @@ func (x *GameServerBuildInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerBuildInfo.ProtoReflect.Descriptor instead.
 func (*GameServerBuildInfo) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{49}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *GameServerBuildInfo) GetPath() string {
@@ -4051,7 +4198,7 @@ type GameServerTaskStep struct {
 
 func (x *GameServerTaskStep) Reset() {
 	*x = GameServerTaskStep{}
-	mi := &file_v1_game_server_proto_msgTypes[50]
+	mi := &file_v1_game_server_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4063,7 +4210,7 @@ func (x *GameServerTaskStep) String() string {
 func (*GameServerTaskStep) ProtoMessage() {}
 
 func (x *GameServerTaskStep) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[50]
+	mi := &file_v1_game_server_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4076,7 +4223,7 @@ func (x *GameServerTaskStep) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerTaskStep.ProtoReflect.Descriptor instead.
 func (*GameServerTaskStep) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{50}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *GameServerTaskStep) GetKey() string {
@@ -4112,7 +4259,7 @@ type GameServerTaskLog struct {
 
 func (x *GameServerTaskLog) Reset() {
 	*x = GameServerTaskLog{}
-	mi := &file_v1_game_server_proto_msgTypes[51]
+	mi := &file_v1_game_server_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4124,7 +4271,7 @@ func (x *GameServerTaskLog) String() string {
 func (*GameServerTaskLog) ProtoMessage() {}
 
 func (x *GameServerTaskLog) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[51]
+	mi := &file_v1_game_server_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4137,7 +4284,7 @@ func (x *GameServerTaskLog) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerTaskLog.ProtoReflect.Descriptor instead.
 func (*GameServerTaskLog) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{51}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *GameServerTaskLog) GetTime() *timestamppb.Timestamp {
@@ -4185,7 +4332,7 @@ type GameServerTask struct {
 
 func (x *GameServerTask) Reset() {
 	*x = GameServerTask{}
-	mi := &file_v1_game_server_proto_msgTypes[52]
+	mi := &file_v1_game_server_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4197,7 +4344,7 @@ func (x *GameServerTask) String() string {
 func (*GameServerTask) ProtoMessage() {}
 
 func (x *GameServerTask) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[52]
+	mi := &file_v1_game_server_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4210,7 +4357,7 @@ func (x *GameServerTask) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerTask.ProtoReflect.Descriptor instead.
 func (*GameServerTask) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{52}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *GameServerTask) GetId() string {
@@ -4313,7 +4460,7 @@ type GameServerTaskResponse struct {
 
 func (x *GameServerTaskResponse) Reset() {
 	*x = GameServerTaskResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[53]
+	mi := &file_v1_game_server_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4325,7 +4472,7 @@ func (x *GameServerTaskResponse) String() string {
 func (*GameServerTaskResponse) ProtoMessage() {}
 
 func (x *GameServerTaskResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[53]
+	mi := &file_v1_game_server_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4338,7 +4485,7 @@ func (x *GameServerTaskResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerTaskResponse.ProtoReflect.Descriptor instead.
 func (*GameServerTaskResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{53}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *GameServerTaskResponse) GetTaskId() string {
@@ -4357,7 +4504,7 @@ type GetGameServerBuildRequest struct {
 
 func (x *GetGameServerBuildRequest) Reset() {
 	*x = GetGameServerBuildRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[54]
+	mi := &file_v1_game_server_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4369,7 +4516,7 @@ func (x *GetGameServerBuildRequest) String() string {
 func (*GetGameServerBuildRequest) ProtoMessage() {}
 
 func (x *GetGameServerBuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[54]
+	mi := &file_v1_game_server_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4382,7 +4529,7 @@ func (x *GetGameServerBuildRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGameServerBuildRequest.ProtoReflect.Descriptor instead.
 func (*GetGameServerBuildRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{54}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *GetGameServerBuildRequest) GetId() string {
@@ -4413,7 +4560,7 @@ type GameServerBuild struct {
 
 func (x *GameServerBuild) Reset() {
 	*x = GameServerBuild{}
-	mi := &file_v1_game_server_proto_msgTypes[55]
+	mi := &file_v1_game_server_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4425,7 +4572,7 @@ func (x *GameServerBuild) String() string {
 func (*GameServerBuild) ProtoMessage() {}
 
 func (x *GameServerBuild) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[55]
+	mi := &file_v1_game_server_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4438,7 +4585,7 @@ func (x *GameServerBuild) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerBuild.ProtoReflect.Descriptor instead.
 func (*GameServerBuild) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{55}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *GameServerBuild) GetCurrent() *GameServerBuildInfo {
@@ -4500,7 +4647,7 @@ type CheckGameServerBuildRequest struct {
 
 func (x *CheckGameServerBuildRequest) Reset() {
 	*x = CheckGameServerBuildRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[56]
+	mi := &file_v1_game_server_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4512,7 +4659,7 @@ func (x *CheckGameServerBuildRequest) String() string {
 func (*CheckGameServerBuildRequest) ProtoMessage() {}
 
 func (x *CheckGameServerBuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[56]
+	mi := &file_v1_game_server_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4525,7 +4672,7 @@ func (x *CheckGameServerBuildRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckGameServerBuildRequest.ProtoReflect.Descriptor instead.
 func (*CheckGameServerBuildRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{56}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *CheckGameServerBuildRequest) GetId() string {
@@ -4554,7 +4701,7 @@ type UpdateGameServerBuildRequest struct {
 
 func (x *UpdateGameServerBuildRequest) Reset() {
 	*x = UpdateGameServerBuildRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[57]
+	mi := &file_v1_game_server_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4566,7 +4713,7 @@ func (x *UpdateGameServerBuildRequest) String() string {
 func (*UpdateGameServerBuildRequest) ProtoMessage() {}
 
 func (x *UpdateGameServerBuildRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[57]
+	mi := &file_v1_game_server_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4579,7 +4726,7 @@ func (x *UpdateGameServerBuildRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateGameServerBuildRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGameServerBuildRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{57}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *UpdateGameServerBuildRequest) GetId() string {
@@ -4612,7 +4759,7 @@ type GetGameServerResourceRequest struct {
 
 func (x *GetGameServerResourceRequest) Reset() {
 	*x = GetGameServerResourceRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[58]
+	mi := &file_v1_game_server_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4624,7 +4771,7 @@ func (x *GetGameServerResourceRequest) String() string {
 func (*GetGameServerResourceRequest) ProtoMessage() {}
 
 func (x *GetGameServerResourceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[58]
+	mi := &file_v1_game_server_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4637,7 +4784,7 @@ func (x *GetGameServerResourceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGameServerResourceRequest.ProtoReflect.Descriptor instead.
 func (*GetGameServerResourceRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{58}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetGameServerResourceRequest) GetId() string {
@@ -4682,7 +4829,7 @@ type GameServerResource struct {
 
 func (x *GameServerResource) Reset() {
 	*x = GameServerResource{}
-	mi := &file_v1_game_server_proto_msgTypes[59]
+	mi := &file_v1_game_server_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4694,7 +4841,7 @@ func (x *GameServerResource) String() string {
 func (*GameServerResource) ProtoMessage() {}
 
 func (x *GameServerResource) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[59]
+	mi := &file_v1_game_server_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4707,7 +4854,7 @@ func (x *GameServerResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerResource.ProtoReflect.Descriptor instead.
 func (*GameServerResource) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{59}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *GameServerResource) GetHosted() bool {
@@ -4842,7 +4989,7 @@ type RunGameServerResourceTaskRequest struct {
 
 func (x *RunGameServerResourceTaskRequest) Reset() {
 	*x = RunGameServerResourceTaskRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[60]
+	mi := &file_v1_game_server_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4854,7 +5001,7 @@ func (x *RunGameServerResourceTaskRequest) String() string {
 func (*RunGameServerResourceTaskRequest) ProtoMessage() {}
 
 func (x *RunGameServerResourceTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[60]
+	mi := &file_v1_game_server_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4867,7 +5014,7 @@ func (x *RunGameServerResourceTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunGameServerResourceTaskRequest.ProtoReflect.Descriptor instead.
 func (*RunGameServerResourceTaskRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{60}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *RunGameServerResourceTaskRequest) GetId() string {
@@ -4901,7 +5048,7 @@ type GetGameServerTaskRequest struct {
 
 func (x *GetGameServerTaskRequest) Reset() {
 	*x = GetGameServerTaskRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[61]
+	mi := &file_v1_game_server_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4913,7 +5060,7 @@ func (x *GetGameServerTaskRequest) String() string {
 func (*GetGameServerTaskRequest) ProtoMessage() {}
 
 func (x *GetGameServerTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[61]
+	mi := &file_v1_game_server_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4926,7 +5073,7 @@ func (x *GetGameServerTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetGameServerTaskRequest.ProtoReflect.Descriptor instead.
 func (*GetGameServerTaskRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{61}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *GetGameServerTaskRequest) GetId() string {
@@ -4953,7 +5100,7 @@ type CancelGameServerTaskRequest struct {
 
 func (x *CancelGameServerTaskRequest) Reset() {
 	*x = CancelGameServerTaskRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[62]
+	mi := &file_v1_game_server_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4965,7 +5112,7 @@ func (x *CancelGameServerTaskRequest) String() string {
 func (*CancelGameServerTaskRequest) ProtoMessage() {}
 
 func (x *CancelGameServerTaskRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[62]
+	mi := &file_v1_game_server_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4978,7 +5125,7 @@ func (x *CancelGameServerTaskRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CancelGameServerTaskRequest.ProtoReflect.Descriptor instead.
 func (*CancelGameServerTaskRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{62}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *CancelGameServerTaskRequest) GetId() string {
@@ -5008,7 +5155,7 @@ type ListGameServerHistoryRequest struct {
 
 func (x *ListGameServerHistoryRequest) Reset() {
 	*x = ListGameServerHistoryRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[63]
+	mi := &file_v1_game_server_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5020,7 +5167,7 @@ func (x *ListGameServerHistoryRequest) String() string {
 func (*ListGameServerHistoryRequest) ProtoMessage() {}
 
 func (x *ListGameServerHistoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[63]
+	mi := &file_v1_game_server_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5033,7 +5180,7 @@ func (x *ListGameServerHistoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGameServerHistoryRequest.ProtoReflect.Descriptor instead.
 func (*ListGameServerHistoryRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{63}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *ListGameServerHistoryRequest) GetId() string {
@@ -5082,7 +5229,7 @@ type GameServerHistoryEntry struct {
 
 func (x *GameServerHistoryEntry) Reset() {
 	*x = GameServerHistoryEntry{}
-	mi := &file_v1_game_server_proto_msgTypes[64]
+	mi := &file_v1_game_server_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5094,7 +5241,7 @@ func (x *GameServerHistoryEntry) String() string {
 func (*GameServerHistoryEntry) ProtoMessage() {}
 
 func (x *GameServerHistoryEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[64]
+	mi := &file_v1_game_server_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5107,7 +5254,7 @@ func (x *GameServerHistoryEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerHistoryEntry.ProtoReflect.Descriptor instead.
 func (*GameServerHistoryEntry) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{64}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *GameServerHistoryEntry) GetId() string {
@@ -5176,7 +5323,7 @@ type ListGameServerHistoryResponse struct {
 
 func (x *ListGameServerHistoryResponse) Reset() {
 	*x = ListGameServerHistoryResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[65]
+	mi := &file_v1_game_server_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5188,7 +5335,7 @@ func (x *ListGameServerHistoryResponse) String() string {
 func (*ListGameServerHistoryResponse) ProtoMessage() {}
 
 func (x *ListGameServerHistoryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[65]
+	mi := &file_v1_game_server_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5201,7 +5348,7 @@ func (x *ListGameServerHistoryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGameServerHistoryResponse.ProtoReflect.Descriptor instead.
 func (*ListGameServerHistoryResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{65}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ListGameServerHistoryResponse) GetItems() []*GameServerHistoryEntry {
@@ -5241,7 +5388,7 @@ type GameServerBackupInfo struct {
 
 func (x *GameServerBackupInfo) Reset() {
 	*x = GameServerBackupInfo{}
-	mi := &file_v1_game_server_proto_msgTypes[66]
+	mi := &file_v1_game_server_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5253,7 +5400,7 @@ func (x *GameServerBackupInfo) String() string {
 func (*GameServerBackupInfo) ProtoMessage() {}
 
 func (x *GameServerBackupInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[66]
+	mi := &file_v1_game_server_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5266,7 +5413,7 @@ func (x *GameServerBackupInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerBackupInfo.ProtoReflect.Descriptor instead.
 func (*GameServerBackupInfo) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{66}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *GameServerBackupInfo) GetId() string {
@@ -5362,7 +5509,7 @@ type GameServerBackupPolicy struct {
 
 func (x *GameServerBackupPolicy) Reset() {
 	*x = GameServerBackupPolicy{}
-	mi := &file_v1_game_server_proto_msgTypes[67]
+	mi := &file_v1_game_server_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5374,7 +5521,7 @@ func (x *GameServerBackupPolicy) String() string {
 func (*GameServerBackupPolicy) ProtoMessage() {}
 
 func (x *GameServerBackupPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[67]
+	mi := &file_v1_game_server_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5387,7 +5534,7 @@ func (x *GameServerBackupPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerBackupPolicy.ProtoReflect.Descriptor instead.
 func (*GameServerBackupPolicy) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{67}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *GameServerBackupPolicy) GetEnabled() bool {
@@ -5436,7 +5583,7 @@ type ListGameServerBackupsRequest struct {
 
 func (x *ListGameServerBackupsRequest) Reset() {
 	*x = ListGameServerBackupsRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[68]
+	mi := &file_v1_game_server_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5448,7 +5595,7 @@ func (x *ListGameServerBackupsRequest) String() string {
 func (*ListGameServerBackupsRequest) ProtoMessage() {}
 
 func (x *ListGameServerBackupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[68]
+	mi := &file_v1_game_server_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5461,7 +5608,7 @@ func (x *ListGameServerBackupsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGameServerBackupsRequest.ProtoReflect.Descriptor instead.
 func (*ListGameServerBackupsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{68}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *ListGameServerBackupsRequest) GetId() string {
@@ -5502,7 +5649,7 @@ type ListGameServerBackupsResponse struct {
 
 func (x *ListGameServerBackupsResponse) Reset() {
 	*x = ListGameServerBackupsResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[69]
+	mi := &file_v1_game_server_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5514,7 +5661,7 @@ func (x *ListGameServerBackupsResponse) String() string {
 func (*ListGameServerBackupsResponse) ProtoMessage() {}
 
 func (x *ListGameServerBackupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[69]
+	mi := &file_v1_game_server_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5527,7 +5674,7 @@ func (x *ListGameServerBackupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGameServerBackupsResponse.ProtoReflect.Descriptor instead.
 func (*ListGameServerBackupsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{69}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *ListGameServerBackupsResponse) GetItems() []*GameServerBackupInfo {
@@ -5589,7 +5736,7 @@ type CreateGameServerBackupRequest struct {
 
 func (x *CreateGameServerBackupRequest) Reset() {
 	*x = CreateGameServerBackupRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[70]
+	mi := &file_v1_game_server_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5601,7 +5748,7 @@ func (x *CreateGameServerBackupRequest) String() string {
 func (*CreateGameServerBackupRequest) ProtoMessage() {}
 
 func (x *CreateGameServerBackupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[70]
+	mi := &file_v1_game_server_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5614,7 +5761,7 @@ func (x *CreateGameServerBackupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateGameServerBackupRequest.ProtoReflect.Descriptor instead.
 func (*CreateGameServerBackupRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{70}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *CreateGameServerBackupRequest) GetId() string {
@@ -5641,7 +5788,7 @@ type DeleteGameServerBackupRequest struct {
 
 func (x *DeleteGameServerBackupRequest) Reset() {
 	*x = DeleteGameServerBackupRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[71]
+	mi := &file_v1_game_server_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5653,7 +5800,7 @@ func (x *DeleteGameServerBackupRequest) String() string {
 func (*DeleteGameServerBackupRequest) ProtoMessage() {}
 
 func (x *DeleteGameServerBackupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[71]
+	mi := &file_v1_game_server_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5666,7 +5813,7 @@ func (x *DeleteGameServerBackupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGameServerBackupRequest.ProtoReflect.Descriptor instead.
 func (*DeleteGameServerBackupRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{71}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *DeleteGameServerBackupRequest) GetId() string {
@@ -5691,7 +5838,7 @@ type DeleteGameServerBackupResponse struct {
 
 func (x *DeleteGameServerBackupResponse) Reset() {
 	*x = DeleteGameServerBackupResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[72]
+	mi := &file_v1_game_server_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5703,7 +5850,7 @@ func (x *DeleteGameServerBackupResponse) String() string {
 func (*DeleteGameServerBackupResponse) ProtoMessage() {}
 
 func (x *DeleteGameServerBackupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[72]
+	mi := &file_v1_game_server_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5716,7 +5863,7 @@ func (x *DeleteGameServerBackupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGameServerBackupResponse.ProtoReflect.Descriptor instead.
 func (*DeleteGameServerBackupResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{72}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{74}
 }
 
 type RestoreGameServerBackupRequest struct {
@@ -5729,7 +5876,7 @@ type RestoreGameServerBackupRequest struct {
 
 func (x *RestoreGameServerBackupRequest) Reset() {
 	*x = RestoreGameServerBackupRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[73]
+	mi := &file_v1_game_server_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5741,7 +5888,7 @@ func (x *RestoreGameServerBackupRequest) String() string {
 func (*RestoreGameServerBackupRequest) ProtoMessage() {}
 
 func (x *RestoreGameServerBackupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[73]
+	mi := &file_v1_game_server_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5754,7 +5901,7 @@ func (x *RestoreGameServerBackupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreGameServerBackupRequest.ProtoReflect.Descriptor instead.
 func (*RestoreGameServerBackupRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{73}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *RestoreGameServerBackupRequest) GetId() string {
@@ -5781,7 +5928,7 @@ type DownloadGameServerBackupRequest struct {
 
 func (x *DownloadGameServerBackupRequest) Reset() {
 	*x = DownloadGameServerBackupRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[74]
+	mi := &file_v1_game_server_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5793,7 +5940,7 @@ func (x *DownloadGameServerBackupRequest) String() string {
 func (*DownloadGameServerBackupRequest) ProtoMessage() {}
 
 func (x *DownloadGameServerBackupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[74]
+	mi := &file_v1_game_server_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5806,7 +5953,7 @@ func (x *DownloadGameServerBackupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DownloadGameServerBackupRequest.ProtoReflect.Descriptor instead.
 func (*DownloadGameServerBackupRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{74}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *DownloadGameServerBackupRequest) GetId() string {
@@ -5832,7 +5979,7 @@ type DownloadGameServerBackupResponse struct {
 
 func (x *DownloadGameServerBackupResponse) Reset() {
 	*x = DownloadGameServerBackupResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[75]
+	mi := &file_v1_game_server_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5844,7 +5991,7 @@ func (x *DownloadGameServerBackupResponse) String() string {
 func (*DownloadGameServerBackupResponse) ProtoMessage() {}
 
 func (x *DownloadGameServerBackupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[75]
+	mi := &file_v1_game_server_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5857,7 +6004,7 @@ func (x *DownloadGameServerBackupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DownloadGameServerBackupResponse.ProtoReflect.Descriptor instead.
 func (*DownloadGameServerBackupResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{75}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *DownloadGameServerBackupResponse) GetDownloadUrlPath() string {
@@ -5879,7 +6026,7 @@ type UpdateGameServerBackupPolicyRequest struct {
 
 func (x *UpdateGameServerBackupPolicyRequest) Reset() {
 	*x = UpdateGameServerBackupPolicyRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[76]
+	mi := &file_v1_game_server_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5891,7 +6038,7 @@ func (x *UpdateGameServerBackupPolicyRequest) String() string {
 func (*UpdateGameServerBackupPolicyRequest) ProtoMessage() {}
 
 func (x *UpdateGameServerBackupPolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[76]
+	mi := &file_v1_game_server_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5904,7 +6051,7 @@ func (x *UpdateGameServerBackupPolicyRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use UpdateGameServerBackupPolicyRequest.ProtoReflect.Descriptor instead.
 func (*UpdateGameServerBackupPolicyRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{76}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *UpdateGameServerBackupPolicyRequest) GetId() string {
@@ -5949,7 +6096,7 @@ type GameServerLogModule struct {
 
 func (x *GameServerLogModule) Reset() {
 	*x = GameServerLogModule{}
-	mi := &file_v1_game_server_proto_msgTypes[77]
+	mi := &file_v1_game_server_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5961,7 +6108,7 @@ func (x *GameServerLogModule) String() string {
 func (*GameServerLogModule) ProtoMessage() {}
 
 func (x *GameServerLogModule) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[77]
+	mi := &file_v1_game_server_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5974,7 +6121,7 @@ func (x *GameServerLogModule) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerLogModule.ProtoReflect.Descriptor instead.
 func (*GameServerLogModule) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{77}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *GameServerLogModule) GetKey() string {
@@ -6021,7 +6168,7 @@ type ListGameServerLogsRequest struct {
 
 func (x *ListGameServerLogsRequest) Reset() {
 	*x = ListGameServerLogsRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[78]
+	mi := &file_v1_game_server_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6033,7 +6180,7 @@ func (x *ListGameServerLogsRequest) String() string {
 func (*ListGameServerLogsRequest) ProtoMessage() {}
 
 func (x *ListGameServerLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[78]
+	mi := &file_v1_game_server_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6046,7 +6193,7 @@ func (x *ListGameServerLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGameServerLogsRequest.ProtoReflect.Descriptor instead.
 func (*ListGameServerLogsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{78}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *ListGameServerLogsRequest) GetId() string {
@@ -6068,7 +6215,7 @@ type ListGameServerLogsResponse struct {
 
 func (x *ListGameServerLogsResponse) Reset() {
 	*x = ListGameServerLogsResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[79]
+	mi := &file_v1_game_server_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6080,7 +6227,7 @@ func (x *ListGameServerLogsResponse) String() string {
 func (*ListGameServerLogsResponse) ProtoMessage() {}
 
 func (x *ListGameServerLogsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[79]
+	mi := &file_v1_game_server_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6093,7 +6240,7 @@ func (x *ListGameServerLogsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGameServerLogsResponse.ProtoReflect.Descriptor instead.
 func (*ListGameServerLogsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{79}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *ListGameServerLogsResponse) GetModules() []*GameServerLogModule {
@@ -6135,7 +6282,7 @@ type TailGameServerLogRequest struct {
 
 func (x *TailGameServerLogRequest) Reset() {
 	*x = TailGameServerLogRequest{}
-	mi := &file_v1_game_server_proto_msgTypes[80]
+	mi := &file_v1_game_server_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6147,7 +6294,7 @@ func (x *TailGameServerLogRequest) String() string {
 func (*TailGameServerLogRequest) ProtoMessage() {}
 
 func (x *TailGameServerLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[80]
+	mi := &file_v1_game_server_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6160,7 +6307,7 @@ func (x *TailGameServerLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TailGameServerLogRequest.ProtoReflect.Descriptor instead.
 func (*TailGameServerLogRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{80}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *TailGameServerLogRequest) GetId() string {
@@ -6220,7 +6367,7 @@ type GameServerLogEntry struct {
 
 func (x *GameServerLogEntry) Reset() {
 	*x = GameServerLogEntry{}
-	mi := &file_v1_game_server_proto_msgTypes[81]
+	mi := &file_v1_game_server_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6232,7 +6379,7 @@ func (x *GameServerLogEntry) String() string {
 func (*GameServerLogEntry) ProtoMessage() {}
 
 func (x *GameServerLogEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[81]
+	mi := &file_v1_game_server_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6245,7 +6392,7 @@ func (x *GameServerLogEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GameServerLogEntry.ProtoReflect.Descriptor instead.
 func (*GameServerLogEntry) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{81}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *GameServerLogEntry) GetTime() *timestamppb.Timestamp {
@@ -6295,7 +6442,7 @@ type TailGameServerLogResponse struct {
 
 func (x *TailGameServerLogResponse) Reset() {
 	*x = TailGameServerLogResponse{}
-	mi := &file_v1_game_server_proto_msgTypes[82]
+	mi := &file_v1_game_server_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6307,7 +6454,7 @@ func (x *TailGameServerLogResponse) String() string {
 func (*TailGameServerLogResponse) ProtoMessage() {}
 
 func (x *TailGameServerLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_server_proto_msgTypes[82]
+	mi := &file_v1_game_server_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6320,7 +6467,7 @@ func (x *TailGameServerLogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TailGameServerLogResponse.ProtoReflect.Descriptor instead.
 func (*TailGameServerLogResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_server_proto_rawDescGZIP(), []int{82}
+	return file_v1_game_server_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *TailGameServerLogResponse) GetItems() []*GameServerLogEntry {
@@ -6362,7 +6509,7 @@ const file_v1_game_server_proto_rawDesc = "" +
 	"\x19GameAdapterClientEndpoint\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x1a\n" +
 	"\brequired\x18\x02 \x01(\bR\brequired\x12\x16\n" +
-	"\x06listen\x18\x03 \x01(\tR\x06listen\"\x87\x03\n" +
+	"\x06listen\x18\x03 \x01(\tR\x06listen\"\xaf\x03\n" +
 	"\vGameAdapter\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1c\n" +
 	"\tavailable\x18\x02 \x01(\bR\tavailable\x12\x14\n" +
@@ -6376,7 +6523,8 @@ const file_v1_game_server_proto_rawDesc = "" +
 	"logModules\x12!\n" +
 	"\fbackup_scope\x18\n" +
 	" \x03(\tR\vbackupScope\x12H\n" +
-	"\x10client_endpoints\x18\v \x03(\v2\x1d.v1.GameAdapterClientEndpointR\x0fclientEndpoints\"\x19\n" +
+	"\x10client_endpoints\x18\v \x03(\v2\x1d.v1.GameAdapterClientEndpointR\x0fclientEndpoints\x12&\n" +
+	"\x0fpay_notify_path\x18\f \x01(\tR\rpayNotifyPath\"\x19\n" +
 	"\x17ListGameAdaptersRequest\"A\n" +
 	"\x18ListGameAdaptersResponse\x12%\n" +
 	"\x05items\x18\x01 \x03(\v2\x0f.v1.GameAdapterR\x05items\"\xc0\x02\n" +
@@ -6608,7 +6756,18 @@ const file_v1_game_server_proto_rawDesc = "" +
 	"\n" +
 	"app_secret\x18\x03 \x01(\tR\tappSecret\x12\x1c\n" +
 	"\trestarted\x18\x04 \x01(\bR\trestarted\x12'\n" +
-	"\x0fpending_restart\x18\x05 \x01(\bR\x0ependingRestart\"u\n" +
+	"\x0fpending_restart\x18\x05 \x01(\bR\x0ependingRestart\"f\n" +
+	"\x1bConnectGameServerPayRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
+	"\arestart\x18\x02 \x01(\bR\arestart\x12\x1d\n" +
+	"\n" +
+	"notify_url\x18\x03 \x01(\tR\tnotifyUrl\"\xe8\x01\n" +
+	"\x15GameServerPayResponse\x12&\n" +
+	"\x04info\x18\x01 \x01(\v2\x12.v1.GameServerInfoR\x04info\x120\n" +
+	"\x14merchant_private_key\x18\x03 \x01(\tR\x12merchantPrivateKey\x12.\n" +
+	"\x13platform_public_key\x18\x04 \x01(\tR\x11platformPublicKey\x12\x1c\n" +
+	"\trestarted\x18\x05 \x01(\bR\trestarted\x12'\n" +
+	"\x0fpending_restart\x18\x06 \x01(\bR\x0ependingRestart\"u\n" +
 	"\x1aRotateGameServerKeyRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\arestart\x18\x02 \x01(\bR\arestart\x12\x15\n" +
@@ -6901,7 +7060,7 @@ const file_v1_game_server_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2\x16.v1.GameServerLogEntryR\x05items\x12\x1f\n" +
 	"\vnext_before\x18\x02 \x01(\x03R\n" +
 	"nextBefore\x12\x12\n" +
-	"\x04size\x18\x03 \x01(\x03R\x04size2\xd74\n" +
+	"\x04size\x18\x03 \x01(\x03R\x04size2\xd55\n" +
 	"\x11GameServerService\x12l\n" +
 	"\x10ListGameAdapters\x12\x1b.v1.ListGameAdaptersRequest\x1a\x1c.v1.ListGameAdaptersResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/game/adapters\x12h\n" +
 	"\x0fListGameServers\x12\x1a.v1.ListGameServersRequest\x1a\x1b.v1.ListGameServersResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/game/servers\x12`\n" +
@@ -6914,7 +7073,8 @@ const file_v1_game_server_proto_rawDesc = "" +
 	"\x13DetectGameServerDir\x12\x1e.v1.DetectGameServerDirRequest\x1a\x1f.v1.DetectGameServerDirResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/game/servers/detect\x12v\n" +
 	"\x14SwitchGameServerMode\x12\x1f.v1.SwitchGameServerModeRequest\x1a\x12.v1.GameServerInfo\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/game/servers/{id}/mode\x12\x97\x01\n" +
 	"\x1bGenerateGameServerClientApp\x12&.v1.GenerateGameServerClientAppRequest\x1a\x1f.v1.GameServerClientAppResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/game/servers/{id}/client-app\x12\xa4\x01\n" +
-	"\x1eResetGameServerClientAppSecret\x12).v1.ResetGameServerClientAppSecretRequest\x1a\x1f.v1.GameServerClientAppResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/api/v1/game/servers/{id}/client-app/secret\x12\xa0\x01\n" +
+	"\x1eResetGameServerClientAppSecret\x12).v1.ResetGameServerClientAppSecretRequest\x1a\x1f.v1.GameServerClientAppResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/api/v1/game/servers/{id}/client-app/secret\x12|\n" +
+	"\x14ConnectGameServerPay\x12\x1f.v1.ConnectGameServerPayRequest\x1a\x19.v1.GameServerPayResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/game/servers/{id}/pay\x12\xa0\x01\n" +
 	"\x19PresignGameServerAppMedia\x12$.v1.PresignGameServerAppMediaRequest\x1a%.v1.PresignGameServerAppMediaResponse\"6\x82\xd3\xe4\x93\x020:\x01*\"+/api/v1/game/servers/{id}/app-media/presign\x12\x90\x01\n" +
 	"\x1aCompleteGameServerAppMedia\x12%.v1.CompleteGameServerAppMediaRequest\x1a\x12.v1.GameServerInfo\"7\x82\xd3\xe4\x93\x021:\x01*\",/api/v1/game/servers/{id}/app-media/complete\x12\x87\x01\n" +
 	"\x18DeleteGameServerAppMedia\x12#.v1.DeleteGameServerAppMediaRequest\x1a\x12.v1.GameServerInfo\"2\x82\xd3\xe4\x93\x02,**/api/v1/game/servers/{id}/app-media/{kind}\x12\x87\x01\n" +
@@ -6966,7 +7126,7 @@ func file_v1_game_server_proto_rawDescGZIP() []byte {
 	return file_v1_game_server_proto_rawDescData
 }
 
-var file_v1_game_server_proto_msgTypes = make([]protoimpl.MessageInfo, 91)
+var file_v1_game_server_proto_msgTypes = make([]protoimpl.MessageInfo, 93)
 var file_v1_game_server_proto_goTypes = []any{
 	(*GameAdapterCapability)(nil),                 // 0: v1.GameAdapterCapability
 	(*GameAdapterRole)(nil),                       // 1: v1.GameAdapterRole
@@ -7001,272 +7161,277 @@ var file_v1_game_server_proto_goTypes = []any{
 	(*DeleteGameServerAppMediaRequest)(nil),       // 30: v1.DeleteGameServerAppMediaRequest
 	(*ResetGameServerClientAppSecretRequest)(nil), // 31: v1.ResetGameServerClientAppSecretRequest
 	(*GameServerClientAppResponse)(nil),           // 32: v1.GameServerClientAppResponse
-	(*RotateGameServerKeyRequest)(nil),            // 33: v1.RotateGameServerKeyRequest
-	(*RotateGameServerKeyResponse)(nil),           // 34: v1.RotateGameServerKeyResponse
-	(*ClearGameServerConsoleRequest)(nil),         // 35: v1.ClearGameServerConsoleRequest
-	(*ClearGameServerConsoleResponse)(nil),        // 36: v1.ClearGameServerConsoleResponse
-	(*ControlGameServerRequest)(nil),              // 37: v1.ControlGameServerRequest
-	(*UpdateGameServerHostingRequest)(nil),        // 38: v1.UpdateGameServerHostingRequest
-	(*GetGameServerOverviewRequest)(nil),          // 39: v1.GetGameServerOverviewRequest
-	(*GameServerProcessStats)(nil),                // 40: v1.GameServerProcessStats
-	(*GameServerProbe)(nil),                       // 41: v1.GameServerProbe
-	(*GameServerOverview)(nil),                    // 42: v1.GameServerOverview
-	(*GameSettingsField)(nil),                     // 43: v1.GameSettingsField
-	(*GameSettingsSection)(nil),                   // 44: v1.GameSettingsSection
-	(*GetGameServerSettingsRequest)(nil),          // 45: v1.GetGameServerSettingsRequest
-	(*GameServerSettings)(nil),                    // 46: v1.GameServerSettings
-	(*SaveGameServerSettingsRequest)(nil),         // 47: v1.SaveGameServerSettingsRequest
-	(*SaveGameServerSettingsResponse)(nil),        // 48: v1.SaveGameServerSettingsResponse
-	(*GameServerBuildInfo)(nil),                   // 49: v1.GameServerBuildInfo
-	(*GameServerTaskStep)(nil),                    // 50: v1.GameServerTaskStep
-	(*GameServerTaskLog)(nil),                     // 51: v1.GameServerTaskLog
-	(*GameServerTask)(nil),                        // 52: v1.GameServerTask
-	(*GameServerTaskResponse)(nil),                // 53: v1.GameServerTaskResponse
-	(*GetGameServerBuildRequest)(nil),             // 54: v1.GetGameServerBuildRequest
-	(*GameServerBuild)(nil),                       // 55: v1.GameServerBuild
-	(*CheckGameServerBuildRequest)(nil),           // 56: v1.CheckGameServerBuildRequest
-	(*UpdateGameServerBuildRequest)(nil),          // 57: v1.UpdateGameServerBuildRequest
-	(*GetGameServerResourceRequest)(nil),          // 58: v1.GetGameServerResourceRequest
-	(*GameServerResource)(nil),                    // 59: v1.GameServerResource
-	(*RunGameServerResourceTaskRequest)(nil),      // 60: v1.RunGameServerResourceTaskRequest
-	(*GetGameServerTaskRequest)(nil),              // 61: v1.GetGameServerTaskRequest
-	(*CancelGameServerTaskRequest)(nil),           // 62: v1.CancelGameServerTaskRequest
-	(*ListGameServerHistoryRequest)(nil),          // 63: v1.ListGameServerHistoryRequest
-	(*GameServerHistoryEntry)(nil),                // 64: v1.GameServerHistoryEntry
-	(*ListGameServerHistoryResponse)(nil),         // 65: v1.ListGameServerHistoryResponse
-	(*GameServerBackupInfo)(nil),                  // 66: v1.GameServerBackupInfo
-	(*GameServerBackupPolicy)(nil),                // 67: v1.GameServerBackupPolicy
-	(*ListGameServerBackupsRequest)(nil),          // 68: v1.ListGameServerBackupsRequest
-	(*ListGameServerBackupsResponse)(nil),         // 69: v1.ListGameServerBackupsResponse
-	(*CreateGameServerBackupRequest)(nil),         // 70: v1.CreateGameServerBackupRequest
-	(*DeleteGameServerBackupRequest)(nil),         // 71: v1.DeleteGameServerBackupRequest
-	(*DeleteGameServerBackupResponse)(nil),        // 72: v1.DeleteGameServerBackupResponse
-	(*RestoreGameServerBackupRequest)(nil),        // 73: v1.RestoreGameServerBackupRequest
-	(*DownloadGameServerBackupRequest)(nil),       // 74: v1.DownloadGameServerBackupRequest
-	(*DownloadGameServerBackupResponse)(nil),      // 75: v1.DownloadGameServerBackupResponse
-	(*UpdateGameServerBackupPolicyRequest)(nil),   // 76: v1.UpdateGameServerBackupPolicyRequest
-	(*GameServerLogModule)(nil),                   // 77: v1.GameServerLogModule
-	(*ListGameServerLogsRequest)(nil),             // 78: v1.ListGameServerLogsRequest
-	(*ListGameServerLogsResponse)(nil),            // 79: v1.ListGameServerLogsResponse
-	(*TailGameServerLogRequest)(nil),              // 80: v1.TailGameServerLogRequest
-	(*GameServerLogEntry)(nil),                    // 81: v1.GameServerLogEntry
-	(*TailGameServerLogResponse)(nil),             // 82: v1.TailGameServerLogResponse
-	nil,                                           // 83: v1.GameServerProcessInfo.ListensEntry
-	nil,                                           // 84: v1.ListGameServersResponse.CountsEntry
-	nil,                                           // 85: v1.GameServerHostedSpec.ListensEntry
-	nil,                                           // 86: v1.GameServerCheck.ParamsEntry
-	nil,                                           // 87: v1.DetectGameServerDirRequest.ListensEntry
-	nil,                                           // 88: v1.DetectGameServerDirResponse.ListensEntry
-	nil,                                           // 89: v1.GameServerProbe.ParamsEntry
-	nil,                                           // 90: v1.GameServerHistoryEntry.ParamsEntry
-	(*GameServerBrief)(nil),                       // 91: v1.GameServerBrief
-	(*timestamppb.Timestamp)(nil),                 // 92: google.protobuf.Timestamp
-	(*structpb.Value)(nil),                        // 93: google.protobuf.Value
-	(*structpb.Struct)(nil),                       // 94: google.protobuf.Struct
-	(*GetInstanceFileListRequest)(nil),            // 95: v1.GetInstanceFileListRequest
-	(*GetInstanceFileTreeRequest)(nil),            // 96: v1.GetInstanceFileTreeRequest
-	(*CreateInstanceFileRequest)(nil),             // 97: v1.CreateInstanceFileRequest
-	(*RenameInstanceFileRequest)(nil),             // 98: v1.RenameInstanceFileRequest
-	(*CopyInstanceFileRequest)(nil),               // 99: v1.CopyInstanceFileRequest
-	(*CutInstanceFileRequest)(nil),                // 100: v1.CutInstanceFileRequest
-	(*BatchDeleteInstanceFileRequest)(nil),        // 101: v1.BatchDeleteInstanceFileRequest
-	(*BatchCompressInstanceFileRequest)(nil),      // 102: v1.BatchCompressInstanceFileRequest
-	(*UnzipInstanceFileRequest)(nil),              // 103: v1.UnzipInstanceFileRequest
-	(*EditInstanceFileRequest)(nil),               // 104: v1.EditInstanceFileRequest
-	(*InstanceFilePreSignRequest)(nil),            // 105: v1.InstanceFilePreSignRequest
-	(*InstanceFilePreSignUploadRequest)(nil),      // 106: v1.InstanceFilePreSignUploadRequest
-	(*GetInstanceFileListResponse)(nil),           // 107: v1.GetInstanceFileListResponse
-	(*GetInstanceFileTreeResponse)(nil),           // 108: v1.GetInstanceFileTreeResponse
-	(*CreateInstanceFileResponse)(nil),            // 109: v1.CreateInstanceFileResponse
-	(*RenameInstanceFileResponse)(nil),            // 110: v1.RenameInstanceFileResponse
-	(*CopyInstanceFileResponse)(nil),              // 111: v1.CopyInstanceFileResponse
-	(*CutInstanceFileResponse)(nil),               // 112: v1.CutInstanceFileResponse
-	(*BatchDeleteInstanceFileResponse)(nil),       // 113: v1.BatchDeleteInstanceFileResponse
-	(*BatchCompressInstanceFileResponse)(nil),     // 114: v1.BatchCompressInstanceFileResponse
-	(*UnzipInstanceFileResponse)(nil),             // 115: v1.UnzipInstanceFileResponse
-	(*EditInstanceFileResponse)(nil),              // 116: v1.EditInstanceFileResponse
-	(*InstanceFilePreSignResponse)(nil),           // 117: v1.InstanceFilePreSignResponse
-	(*InstanceFilePreSignUploadResponse)(nil),     // 118: v1.InstanceFilePreSignUploadResponse
+	(*ConnectGameServerPayRequest)(nil),           // 33: v1.ConnectGameServerPayRequest
+	(*GameServerPayResponse)(nil),                 // 34: v1.GameServerPayResponse
+	(*RotateGameServerKeyRequest)(nil),            // 35: v1.RotateGameServerKeyRequest
+	(*RotateGameServerKeyResponse)(nil),           // 36: v1.RotateGameServerKeyResponse
+	(*ClearGameServerConsoleRequest)(nil),         // 37: v1.ClearGameServerConsoleRequest
+	(*ClearGameServerConsoleResponse)(nil),        // 38: v1.ClearGameServerConsoleResponse
+	(*ControlGameServerRequest)(nil),              // 39: v1.ControlGameServerRequest
+	(*UpdateGameServerHostingRequest)(nil),        // 40: v1.UpdateGameServerHostingRequest
+	(*GetGameServerOverviewRequest)(nil),          // 41: v1.GetGameServerOverviewRequest
+	(*GameServerProcessStats)(nil),                // 42: v1.GameServerProcessStats
+	(*GameServerProbe)(nil),                       // 43: v1.GameServerProbe
+	(*GameServerOverview)(nil),                    // 44: v1.GameServerOverview
+	(*GameSettingsField)(nil),                     // 45: v1.GameSettingsField
+	(*GameSettingsSection)(nil),                   // 46: v1.GameSettingsSection
+	(*GetGameServerSettingsRequest)(nil),          // 47: v1.GetGameServerSettingsRequest
+	(*GameServerSettings)(nil),                    // 48: v1.GameServerSettings
+	(*SaveGameServerSettingsRequest)(nil),         // 49: v1.SaveGameServerSettingsRequest
+	(*SaveGameServerSettingsResponse)(nil),        // 50: v1.SaveGameServerSettingsResponse
+	(*GameServerBuildInfo)(nil),                   // 51: v1.GameServerBuildInfo
+	(*GameServerTaskStep)(nil),                    // 52: v1.GameServerTaskStep
+	(*GameServerTaskLog)(nil),                     // 53: v1.GameServerTaskLog
+	(*GameServerTask)(nil),                        // 54: v1.GameServerTask
+	(*GameServerTaskResponse)(nil),                // 55: v1.GameServerTaskResponse
+	(*GetGameServerBuildRequest)(nil),             // 56: v1.GetGameServerBuildRequest
+	(*GameServerBuild)(nil),                       // 57: v1.GameServerBuild
+	(*CheckGameServerBuildRequest)(nil),           // 58: v1.CheckGameServerBuildRequest
+	(*UpdateGameServerBuildRequest)(nil),          // 59: v1.UpdateGameServerBuildRequest
+	(*GetGameServerResourceRequest)(nil),          // 60: v1.GetGameServerResourceRequest
+	(*GameServerResource)(nil),                    // 61: v1.GameServerResource
+	(*RunGameServerResourceTaskRequest)(nil),      // 62: v1.RunGameServerResourceTaskRequest
+	(*GetGameServerTaskRequest)(nil),              // 63: v1.GetGameServerTaskRequest
+	(*CancelGameServerTaskRequest)(nil),           // 64: v1.CancelGameServerTaskRequest
+	(*ListGameServerHistoryRequest)(nil),          // 65: v1.ListGameServerHistoryRequest
+	(*GameServerHistoryEntry)(nil),                // 66: v1.GameServerHistoryEntry
+	(*ListGameServerHistoryResponse)(nil),         // 67: v1.ListGameServerHistoryResponse
+	(*GameServerBackupInfo)(nil),                  // 68: v1.GameServerBackupInfo
+	(*GameServerBackupPolicy)(nil),                // 69: v1.GameServerBackupPolicy
+	(*ListGameServerBackupsRequest)(nil),          // 70: v1.ListGameServerBackupsRequest
+	(*ListGameServerBackupsResponse)(nil),         // 71: v1.ListGameServerBackupsResponse
+	(*CreateGameServerBackupRequest)(nil),         // 72: v1.CreateGameServerBackupRequest
+	(*DeleteGameServerBackupRequest)(nil),         // 73: v1.DeleteGameServerBackupRequest
+	(*DeleteGameServerBackupResponse)(nil),        // 74: v1.DeleteGameServerBackupResponse
+	(*RestoreGameServerBackupRequest)(nil),        // 75: v1.RestoreGameServerBackupRequest
+	(*DownloadGameServerBackupRequest)(nil),       // 76: v1.DownloadGameServerBackupRequest
+	(*DownloadGameServerBackupResponse)(nil),      // 77: v1.DownloadGameServerBackupResponse
+	(*UpdateGameServerBackupPolicyRequest)(nil),   // 78: v1.UpdateGameServerBackupPolicyRequest
+	(*GameServerLogModule)(nil),                   // 79: v1.GameServerLogModule
+	(*ListGameServerLogsRequest)(nil),             // 80: v1.ListGameServerLogsRequest
+	(*ListGameServerLogsResponse)(nil),            // 81: v1.ListGameServerLogsResponse
+	(*TailGameServerLogRequest)(nil),              // 82: v1.TailGameServerLogRequest
+	(*GameServerLogEntry)(nil),                    // 83: v1.GameServerLogEntry
+	(*TailGameServerLogResponse)(nil),             // 84: v1.TailGameServerLogResponse
+	nil,                                           // 85: v1.GameServerProcessInfo.ListensEntry
+	nil,                                           // 86: v1.ListGameServersResponse.CountsEntry
+	nil,                                           // 87: v1.GameServerHostedSpec.ListensEntry
+	nil,                                           // 88: v1.GameServerCheck.ParamsEntry
+	nil,                                           // 89: v1.DetectGameServerDirRequest.ListensEntry
+	nil,                                           // 90: v1.DetectGameServerDirResponse.ListensEntry
+	nil,                                           // 91: v1.GameServerProbe.ParamsEntry
+	nil,                                           // 92: v1.GameServerHistoryEntry.ParamsEntry
+	(*GameServerBrief)(nil),                       // 93: v1.GameServerBrief
+	(*timestamppb.Timestamp)(nil),                 // 94: google.protobuf.Timestamp
+	(*structpb.Value)(nil),                        // 95: google.protobuf.Value
+	(*structpb.Struct)(nil),                       // 96: google.protobuf.Struct
+	(*GetInstanceFileListRequest)(nil),            // 97: v1.GetInstanceFileListRequest
+	(*GetInstanceFileTreeRequest)(nil),            // 98: v1.GetInstanceFileTreeRequest
+	(*CreateInstanceFileRequest)(nil),             // 99: v1.CreateInstanceFileRequest
+	(*RenameInstanceFileRequest)(nil),             // 100: v1.RenameInstanceFileRequest
+	(*CopyInstanceFileRequest)(nil),               // 101: v1.CopyInstanceFileRequest
+	(*CutInstanceFileRequest)(nil),                // 102: v1.CutInstanceFileRequest
+	(*BatchDeleteInstanceFileRequest)(nil),        // 103: v1.BatchDeleteInstanceFileRequest
+	(*BatchCompressInstanceFileRequest)(nil),      // 104: v1.BatchCompressInstanceFileRequest
+	(*UnzipInstanceFileRequest)(nil),              // 105: v1.UnzipInstanceFileRequest
+	(*EditInstanceFileRequest)(nil),               // 106: v1.EditInstanceFileRequest
+	(*InstanceFilePreSignRequest)(nil),            // 107: v1.InstanceFilePreSignRequest
+	(*InstanceFilePreSignUploadRequest)(nil),      // 108: v1.InstanceFilePreSignUploadRequest
+	(*GetInstanceFileListResponse)(nil),           // 109: v1.GetInstanceFileListResponse
+	(*GetInstanceFileTreeResponse)(nil),           // 110: v1.GetInstanceFileTreeResponse
+	(*CreateInstanceFileResponse)(nil),            // 111: v1.CreateInstanceFileResponse
+	(*RenameInstanceFileResponse)(nil),            // 112: v1.RenameInstanceFileResponse
+	(*CopyInstanceFileResponse)(nil),              // 113: v1.CopyInstanceFileResponse
+	(*CutInstanceFileResponse)(nil),               // 114: v1.CutInstanceFileResponse
+	(*BatchDeleteInstanceFileResponse)(nil),       // 115: v1.BatchDeleteInstanceFileResponse
+	(*BatchCompressInstanceFileResponse)(nil),     // 116: v1.BatchCompressInstanceFileResponse
+	(*UnzipInstanceFileResponse)(nil),             // 117: v1.UnzipInstanceFileResponse
+	(*EditInstanceFileResponse)(nil),              // 118: v1.EditInstanceFileResponse
+	(*InstanceFilePreSignResponse)(nil),           // 119: v1.InstanceFilePreSignResponse
+	(*InstanceFilePreSignUploadResponse)(nil),     // 120: v1.InstanceFilePreSignUploadResponse
 }
 var file_v1_game_server_proto_depIdxs = []int32{
 	0,   // 0: v1.GameAdapter.capabilities:type_name -> v1.GameAdapterCapability
 	1,   // 1: v1.GameAdapter.roles:type_name -> v1.GameAdapterRole
 	2,   // 2: v1.GameAdapter.client_endpoints:type_name -> v1.GameAdapterClientEndpoint
 	3,   // 3: v1.ListGameAdaptersResponse.items:type_name -> v1.GameAdapter
-	91,  // 4: v1.GameServerInfo.brief:type_name -> v1.GameServerBrief
-	92,  // 5: v1.GameServerInfo.key_rotated_at:type_name -> google.protobuf.Timestamp
-	92,  // 6: v1.GameServerInfo.probe_at:type_name -> google.protobuf.Timestamp
-	92,  // 7: v1.GameServerInfo.last_online_at:type_name -> google.protobuf.Timestamp
-	93,  // 8: v1.GameServerInfo.status:type_name -> google.protobuf.Value
-	92,  // 9: v1.GameServerInfo.status_at:type_name -> google.protobuf.Timestamp
+	93,  // 4: v1.GameServerInfo.brief:type_name -> v1.GameServerBrief
+	94,  // 5: v1.GameServerInfo.key_rotated_at:type_name -> google.protobuf.Timestamp
+	94,  // 6: v1.GameServerInfo.probe_at:type_name -> google.protobuf.Timestamp
+	94,  // 7: v1.GameServerInfo.last_online_at:type_name -> google.protobuf.Timestamp
+	95,  // 8: v1.GameServerInfo.status:type_name -> google.protobuf.Value
+	94,  // 9: v1.GameServerInfo.status_at:type_name -> google.protobuf.Timestamp
 	8,   // 10: v1.GameServerInfo.processes:type_name -> v1.GameServerProcessInfo
-	92,  // 11: v1.GameServerInfo.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 12: v1.GameServerInfo.update_time:type_name -> google.protobuf.Timestamp
+	94,  // 11: v1.GameServerInfo.create_time:type_name -> google.protobuf.Timestamp
+	94,  // 12: v1.GameServerInfo.update_time:type_name -> google.protobuf.Timestamp
 	6,   // 13: v1.GameServerInfo.hosting:type_name -> v1.GameServerHostingOptions
-	52,  // 14: v1.GameServerInfo.running_tasks:type_name -> v1.GameServerTask
-	92,  // 15: v1.GameServerProcessInfo.start_time:type_name -> google.protobuf.Timestamp
-	83,  // 16: v1.GameServerProcessInfo.listens:type_name -> v1.GameServerProcessInfo.ListensEntry
-	92,  // 17: v1.GameServerProcessInfo.stop_time:type_name -> google.protobuf.Timestamp
+	54,  // 14: v1.GameServerInfo.running_tasks:type_name -> v1.GameServerTask
+	94,  // 15: v1.GameServerProcessInfo.start_time:type_name -> google.protobuf.Timestamp
+	85,  // 16: v1.GameServerProcessInfo.listens:type_name -> v1.GameServerProcessInfo.ListensEntry
+	94,  // 17: v1.GameServerProcessInfo.stop_time:type_name -> google.protobuf.Timestamp
 	7,   // 18: v1.ListGameServersResponse.items:type_name -> v1.GameServerInfo
-	84,  // 19: v1.ListGameServersResponse.counts:type_name -> v1.ListGameServersResponse.CountsEntry
+	86,  // 19: v1.ListGameServersResponse.counts:type_name -> v1.ListGameServersResponse.CountsEntry
 	11,  // 20: v1.ListGameServersResponse.tags:type_name -> v1.GameServerTagCount
 	10,  // 21: v1.ListGameServersResponse.summary:type_name -> v1.GameServersSummary
-	85,  // 22: v1.GameServerHostedSpec.listens:type_name -> v1.GameServerHostedSpec.ListensEntry
+	87,  // 22: v1.GameServerHostedSpec.listens:type_name -> v1.GameServerHostedSpec.ListensEntry
 	14,  // 23: v1.CreateGameServerRequest.hosted:type_name -> v1.GameServerHostedSpec
-	86,  // 24: v1.GameServerCheck.params:type_name -> v1.GameServerCheck.ParamsEntry
+	88,  // 24: v1.GameServerCheck.params:type_name -> v1.GameServerCheck.ParamsEntry
 	20,  // 25: v1.TestGameServerResponse.checks:type_name -> v1.GameServerCheck
-	87,  // 26: v1.DetectGameServerDirRequest.listens:type_name -> v1.DetectGameServerDirRequest.ListensEntry
+	89,  // 26: v1.DetectGameServerDirRequest.listens:type_name -> v1.DetectGameServerDirRequest.ListensEntry
 	20,  // 27: v1.DetectGameServerDirResponse.checks:type_name -> v1.GameServerCheck
-	88,  // 28: v1.DetectGameServerDirResponse.listens:type_name -> v1.DetectGameServerDirResponse.ListensEntry
-	49,  // 29: v1.DetectGameServerDirResponse.build:type_name -> v1.GameServerBuildInfo
+	90,  // 28: v1.DetectGameServerDirResponse.listens:type_name -> v1.DetectGameServerDirResponse.ListensEntry
+	51,  // 29: v1.DetectGameServerDirResponse.build:type_name -> v1.GameServerBuildInfo
 	14,  // 30: v1.SwitchGameServerModeRequest.hosted:type_name -> v1.GameServerHostedSpec
 	7,   // 31: v1.GameServerClientAppResponse.info:type_name -> v1.GameServerInfo
-	7,   // 32: v1.RotateGameServerKeyResponse.info:type_name -> v1.GameServerInfo
-	92,  // 33: v1.GameServerProcessStats.start_time:type_name -> google.protobuf.Timestamp
-	89,  // 34: v1.GameServerProbe.params:type_name -> v1.GameServerProbe.ParamsEntry
-	40,  // 35: v1.GameServerOverview.processes:type_name -> v1.GameServerProcessStats
-	93,  // 36: v1.GameServerOverview.status:type_name -> google.protobuf.Value
-	41,  // 37: v1.GameServerOverview.probes:type_name -> v1.GameServerProbe
-	93,  // 38: v1.GameServerOverview.resource_health:type_name -> google.protobuf.Value
-	43,  // 39: v1.GameSettingsSection.fields:type_name -> v1.GameSettingsField
-	44,  // 40: v1.GameServerSettings.sections:type_name -> v1.GameSettingsSection
-	93,  // 41: v1.GameServerSettings.values:type_name -> google.protobuf.Value
-	92,  // 42: v1.GameServerSettings.modified_at:type_name -> google.protobuf.Timestamp
-	94,  // 43: v1.SaveGameServerSettingsRequest.values:type_name -> google.protobuf.Struct
-	92,  // 44: v1.GameServerBuildInfo.modified_at:type_name -> google.protobuf.Timestamp
-	92,  // 45: v1.GameServerBuildInfo.vcs_time:type_name -> google.protobuf.Timestamp
-	92,  // 46: v1.GameServerTaskLog.time:type_name -> google.protobuf.Timestamp
-	50,  // 47: v1.GameServerTask.steps:type_name -> v1.GameServerTaskStep
-	51,  // 48: v1.GameServerTask.logs:type_name -> v1.GameServerTaskLog
-	92,  // 49: v1.GameServerTask.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 50: v1.GameServerTask.start_time:type_name -> google.protobuf.Timestamp
-	92,  // 51: v1.GameServerTask.end_time:type_name -> google.protobuf.Timestamp
-	49,  // 52: v1.GameServerBuild.current:type_name -> v1.GameServerBuildInfo
-	52,  // 53: v1.GameServerBuild.task:type_name -> v1.GameServerTask
-	92,  // 54: v1.GameServerBuild.last_update_time:type_name -> google.protobuf.Timestamp
-	49,  // 55: v1.GameServerBuild.uploads:type_name -> v1.GameServerBuildInfo
-	93,  // 56: v1.GameServerResource.progress:type_name -> google.protobuf.Value
-	93,  // 57: v1.GameServerResource.health:type_name -> google.protobuf.Value
-	93,  // 58: v1.GameServerResource.server_resource:type_name -> google.protobuf.Value
-	52,  // 59: v1.GameServerResource.task:type_name -> v1.GameServerTask
-	90,  // 60: v1.GameServerHistoryEntry.params:type_name -> v1.GameServerHistoryEntry.ParamsEntry
-	92,  // 61: v1.GameServerHistoryEntry.create_time:type_name -> google.protobuf.Timestamp
-	64,  // 62: v1.ListGameServerHistoryResponse.items:type_name -> v1.GameServerHistoryEntry
-	92,  // 63: v1.GameServerBackupInfo.create_time:type_name -> google.protobuf.Timestamp
-	92,  // 64: v1.GameServerBackupPolicy.last_run_time:type_name -> google.protobuf.Timestamp
-	92,  // 65: v1.GameServerBackupPolicy.next_run_time:type_name -> google.protobuf.Timestamp
-	66,  // 66: v1.ListGameServerBackupsResponse.items:type_name -> v1.GameServerBackupInfo
-	67,  // 67: v1.ListGameServerBackupsResponse.policy:type_name -> v1.GameServerBackupPolicy
-	92,  // 68: v1.GameServerLogModule.modified_at:type_name -> google.protobuf.Timestamp
-	77,  // 69: v1.ListGameServerLogsResponse.modules:type_name -> v1.GameServerLogModule
-	92,  // 70: v1.GameServerLogEntry.time:type_name -> google.protobuf.Timestamp
-	94,  // 71: v1.GameServerLogEntry.attrs:type_name -> google.protobuf.Struct
-	81,  // 72: v1.TailGameServerLogResponse.items:type_name -> v1.GameServerLogEntry
-	4,   // 73: v1.GameServerService.ListGameAdapters:input_type -> v1.ListGameAdaptersRequest
-	9,   // 74: v1.GameServerService.ListGameServers:input_type -> v1.ListGameServersRequest
-	13,  // 75: v1.GameServerService.GetGameServer:input_type -> v1.GetGameServerRequest
-	15,  // 76: v1.GameServerService.CreateGameServer:input_type -> v1.CreateGameServerRequest
-	16,  // 77: v1.GameServerService.UpdateGameServer:input_type -> v1.UpdateGameServerRequest
-	17,  // 78: v1.GameServerService.DeleteGameServer:input_type -> v1.DeleteGameServerRequest
-	19,  // 79: v1.GameServerService.TestGameServer:input_type -> v1.TestGameServerRequest
-	22,  // 80: v1.GameServerService.RefreshGameServer:input_type -> v1.RefreshGameServerRequest
-	23,  // 81: v1.GameServerService.DetectGameServerDir:input_type -> v1.DetectGameServerDirRequest
-	25,  // 82: v1.GameServerService.SwitchGameServerMode:input_type -> v1.SwitchGameServerModeRequest
-	26,  // 83: v1.GameServerService.GenerateGameServerClientApp:input_type -> v1.GenerateGameServerClientAppRequest
-	31,  // 84: v1.GameServerService.ResetGameServerClientAppSecret:input_type -> v1.ResetGameServerClientAppSecretRequest
-	27,  // 85: v1.GameServerService.PresignGameServerAppMedia:input_type -> v1.PresignGameServerAppMediaRequest
-	29,  // 86: v1.GameServerService.CompleteGameServerAppMedia:input_type -> v1.CompleteGameServerAppMediaRequest
-	30,  // 87: v1.GameServerService.DeleteGameServerAppMedia:input_type -> v1.DeleteGameServerAppMediaRequest
-	33,  // 88: v1.GameServerService.RotateGameServerKey:input_type -> v1.RotateGameServerKeyRequest
-	37,  // 89: v1.GameServerService.ControlGameServer:input_type -> v1.ControlGameServerRequest
-	35,  // 90: v1.GameServerService.ClearGameServerConsole:input_type -> v1.ClearGameServerConsoleRequest
-	38,  // 91: v1.GameServerService.UpdateGameServerHosting:input_type -> v1.UpdateGameServerHostingRequest
-	39,  // 92: v1.GameServerService.GetGameServerOverview:input_type -> v1.GetGameServerOverviewRequest
-	45,  // 93: v1.GameServerService.GetGameServerSettings:input_type -> v1.GetGameServerSettingsRequest
-	47,  // 94: v1.GameServerService.SaveGameServerSettings:input_type -> v1.SaveGameServerSettingsRequest
-	54,  // 95: v1.GameServerService.GetGameServerBuild:input_type -> v1.GetGameServerBuildRequest
-	56,  // 96: v1.GameServerService.CheckGameServerBuild:input_type -> v1.CheckGameServerBuildRequest
-	57,  // 97: v1.GameServerService.UpdateGameServerBuild:input_type -> v1.UpdateGameServerBuildRequest
-	58,  // 98: v1.GameServerService.GetGameServerResource:input_type -> v1.GetGameServerResourceRequest
-	60,  // 99: v1.GameServerService.RunGameServerResourceTask:input_type -> v1.RunGameServerResourceTaskRequest
-	61,  // 100: v1.GameServerService.GetGameServerTask:input_type -> v1.GetGameServerTaskRequest
-	62,  // 101: v1.GameServerService.CancelGameServerTask:input_type -> v1.CancelGameServerTaskRequest
-	63,  // 102: v1.GameServerService.ListGameServerHistory:input_type -> v1.ListGameServerHistoryRequest
-	68,  // 103: v1.GameServerService.ListGameServerBackups:input_type -> v1.ListGameServerBackupsRequest
-	70,  // 104: v1.GameServerService.CreateGameServerBackup:input_type -> v1.CreateGameServerBackupRequest
-	71,  // 105: v1.GameServerService.DeleteGameServerBackup:input_type -> v1.DeleteGameServerBackupRequest
-	73,  // 106: v1.GameServerService.RestoreGameServerBackup:input_type -> v1.RestoreGameServerBackupRequest
-	74,  // 107: v1.GameServerService.DownloadGameServerBackup:input_type -> v1.DownloadGameServerBackupRequest
-	76,  // 108: v1.GameServerService.UpdateGameServerBackupPolicy:input_type -> v1.UpdateGameServerBackupPolicyRequest
-	78,  // 109: v1.GameServerService.ListGameServerLogs:input_type -> v1.ListGameServerLogsRequest
-	80,  // 110: v1.GameServerService.TailGameServerLog:input_type -> v1.TailGameServerLogRequest
-	95,  // 111: v1.GameServerService.GetGameServerFileList:input_type -> v1.GetInstanceFileListRequest
-	96,  // 112: v1.GameServerService.GetGameServerFileTree:input_type -> v1.GetInstanceFileTreeRequest
-	97,  // 113: v1.GameServerService.CreateGameServerFile:input_type -> v1.CreateInstanceFileRequest
-	98,  // 114: v1.GameServerService.RenameGameServerFile:input_type -> v1.RenameInstanceFileRequest
-	99,  // 115: v1.GameServerService.CopyGameServerFile:input_type -> v1.CopyInstanceFileRequest
-	100, // 116: v1.GameServerService.CutGameServerFile:input_type -> v1.CutInstanceFileRequest
-	101, // 117: v1.GameServerService.DeleteGameServerFiles:input_type -> v1.BatchDeleteInstanceFileRequest
-	102, // 118: v1.GameServerService.CompressGameServerFiles:input_type -> v1.BatchCompressInstanceFileRequest
-	103, // 119: v1.GameServerService.UnzipGameServerFile:input_type -> v1.UnzipInstanceFileRequest
-	104, // 120: v1.GameServerService.EditGameServerFile:input_type -> v1.EditInstanceFileRequest
-	105, // 121: v1.GameServerService.GameServerFilePreSign:input_type -> v1.InstanceFilePreSignRequest
-	106, // 122: v1.GameServerService.GameServerFilePreSignUpload:input_type -> v1.InstanceFilePreSignUploadRequest
-	5,   // 123: v1.GameServerService.ListGameAdapters:output_type -> v1.ListGameAdaptersResponse
-	12,  // 124: v1.GameServerService.ListGameServers:output_type -> v1.ListGameServersResponse
-	7,   // 125: v1.GameServerService.GetGameServer:output_type -> v1.GameServerInfo
-	7,   // 126: v1.GameServerService.CreateGameServer:output_type -> v1.GameServerInfo
-	7,   // 127: v1.GameServerService.UpdateGameServer:output_type -> v1.GameServerInfo
-	18,  // 128: v1.GameServerService.DeleteGameServer:output_type -> v1.DeleteGameServerResponse
-	21,  // 129: v1.GameServerService.TestGameServer:output_type -> v1.TestGameServerResponse
-	7,   // 130: v1.GameServerService.RefreshGameServer:output_type -> v1.GameServerInfo
-	24,  // 131: v1.GameServerService.DetectGameServerDir:output_type -> v1.DetectGameServerDirResponse
-	7,   // 132: v1.GameServerService.SwitchGameServerMode:output_type -> v1.GameServerInfo
-	32,  // 133: v1.GameServerService.GenerateGameServerClientApp:output_type -> v1.GameServerClientAppResponse
-	32,  // 134: v1.GameServerService.ResetGameServerClientAppSecret:output_type -> v1.GameServerClientAppResponse
-	28,  // 135: v1.GameServerService.PresignGameServerAppMedia:output_type -> v1.PresignGameServerAppMediaResponse
-	7,   // 136: v1.GameServerService.CompleteGameServerAppMedia:output_type -> v1.GameServerInfo
-	7,   // 137: v1.GameServerService.DeleteGameServerAppMedia:output_type -> v1.GameServerInfo
-	34,  // 138: v1.GameServerService.RotateGameServerKey:output_type -> v1.RotateGameServerKeyResponse
-	7,   // 139: v1.GameServerService.ControlGameServer:output_type -> v1.GameServerInfo
-	36,  // 140: v1.GameServerService.ClearGameServerConsole:output_type -> v1.ClearGameServerConsoleResponse
-	7,   // 141: v1.GameServerService.UpdateGameServerHosting:output_type -> v1.GameServerInfo
-	42,  // 142: v1.GameServerService.GetGameServerOverview:output_type -> v1.GameServerOverview
-	46,  // 143: v1.GameServerService.GetGameServerSettings:output_type -> v1.GameServerSettings
-	48,  // 144: v1.GameServerService.SaveGameServerSettings:output_type -> v1.SaveGameServerSettingsResponse
-	55,  // 145: v1.GameServerService.GetGameServerBuild:output_type -> v1.GameServerBuild
-	49,  // 146: v1.GameServerService.CheckGameServerBuild:output_type -> v1.GameServerBuildInfo
-	53,  // 147: v1.GameServerService.UpdateGameServerBuild:output_type -> v1.GameServerTaskResponse
-	59,  // 148: v1.GameServerService.GetGameServerResource:output_type -> v1.GameServerResource
-	53,  // 149: v1.GameServerService.RunGameServerResourceTask:output_type -> v1.GameServerTaskResponse
-	52,  // 150: v1.GameServerService.GetGameServerTask:output_type -> v1.GameServerTask
-	52,  // 151: v1.GameServerService.CancelGameServerTask:output_type -> v1.GameServerTask
-	65,  // 152: v1.GameServerService.ListGameServerHistory:output_type -> v1.ListGameServerHistoryResponse
-	69,  // 153: v1.GameServerService.ListGameServerBackups:output_type -> v1.ListGameServerBackupsResponse
-	53,  // 154: v1.GameServerService.CreateGameServerBackup:output_type -> v1.GameServerTaskResponse
-	72,  // 155: v1.GameServerService.DeleteGameServerBackup:output_type -> v1.DeleteGameServerBackupResponse
-	53,  // 156: v1.GameServerService.RestoreGameServerBackup:output_type -> v1.GameServerTaskResponse
-	75,  // 157: v1.GameServerService.DownloadGameServerBackup:output_type -> v1.DownloadGameServerBackupResponse
-	67,  // 158: v1.GameServerService.UpdateGameServerBackupPolicy:output_type -> v1.GameServerBackupPolicy
-	79,  // 159: v1.GameServerService.ListGameServerLogs:output_type -> v1.ListGameServerLogsResponse
-	82,  // 160: v1.GameServerService.TailGameServerLog:output_type -> v1.TailGameServerLogResponse
-	107, // 161: v1.GameServerService.GetGameServerFileList:output_type -> v1.GetInstanceFileListResponse
-	108, // 162: v1.GameServerService.GetGameServerFileTree:output_type -> v1.GetInstanceFileTreeResponse
-	109, // 163: v1.GameServerService.CreateGameServerFile:output_type -> v1.CreateInstanceFileResponse
-	110, // 164: v1.GameServerService.RenameGameServerFile:output_type -> v1.RenameInstanceFileResponse
-	111, // 165: v1.GameServerService.CopyGameServerFile:output_type -> v1.CopyInstanceFileResponse
-	112, // 166: v1.GameServerService.CutGameServerFile:output_type -> v1.CutInstanceFileResponse
-	113, // 167: v1.GameServerService.DeleteGameServerFiles:output_type -> v1.BatchDeleteInstanceFileResponse
-	114, // 168: v1.GameServerService.CompressGameServerFiles:output_type -> v1.BatchCompressInstanceFileResponse
-	115, // 169: v1.GameServerService.UnzipGameServerFile:output_type -> v1.UnzipInstanceFileResponse
-	116, // 170: v1.GameServerService.EditGameServerFile:output_type -> v1.EditInstanceFileResponse
-	117, // 171: v1.GameServerService.GameServerFilePreSign:output_type -> v1.InstanceFilePreSignResponse
-	118, // 172: v1.GameServerService.GameServerFilePreSignUpload:output_type -> v1.InstanceFilePreSignUploadResponse
-	123, // [123:173] is the sub-list for method output_type
-	73,  // [73:123] is the sub-list for method input_type
-	73,  // [73:73] is the sub-list for extension type_name
-	73,  // [73:73] is the sub-list for extension extendee
-	0,   // [0:73] is the sub-list for field type_name
+	7,   // 32: v1.GameServerPayResponse.info:type_name -> v1.GameServerInfo
+	7,   // 33: v1.RotateGameServerKeyResponse.info:type_name -> v1.GameServerInfo
+	94,  // 34: v1.GameServerProcessStats.start_time:type_name -> google.protobuf.Timestamp
+	91,  // 35: v1.GameServerProbe.params:type_name -> v1.GameServerProbe.ParamsEntry
+	42,  // 36: v1.GameServerOverview.processes:type_name -> v1.GameServerProcessStats
+	95,  // 37: v1.GameServerOverview.status:type_name -> google.protobuf.Value
+	43,  // 38: v1.GameServerOverview.probes:type_name -> v1.GameServerProbe
+	95,  // 39: v1.GameServerOverview.resource_health:type_name -> google.protobuf.Value
+	45,  // 40: v1.GameSettingsSection.fields:type_name -> v1.GameSettingsField
+	46,  // 41: v1.GameServerSettings.sections:type_name -> v1.GameSettingsSection
+	95,  // 42: v1.GameServerSettings.values:type_name -> google.protobuf.Value
+	94,  // 43: v1.GameServerSettings.modified_at:type_name -> google.protobuf.Timestamp
+	96,  // 44: v1.SaveGameServerSettingsRequest.values:type_name -> google.protobuf.Struct
+	94,  // 45: v1.GameServerBuildInfo.modified_at:type_name -> google.protobuf.Timestamp
+	94,  // 46: v1.GameServerBuildInfo.vcs_time:type_name -> google.protobuf.Timestamp
+	94,  // 47: v1.GameServerTaskLog.time:type_name -> google.protobuf.Timestamp
+	52,  // 48: v1.GameServerTask.steps:type_name -> v1.GameServerTaskStep
+	53,  // 49: v1.GameServerTask.logs:type_name -> v1.GameServerTaskLog
+	94,  // 50: v1.GameServerTask.create_time:type_name -> google.protobuf.Timestamp
+	94,  // 51: v1.GameServerTask.start_time:type_name -> google.protobuf.Timestamp
+	94,  // 52: v1.GameServerTask.end_time:type_name -> google.protobuf.Timestamp
+	51,  // 53: v1.GameServerBuild.current:type_name -> v1.GameServerBuildInfo
+	54,  // 54: v1.GameServerBuild.task:type_name -> v1.GameServerTask
+	94,  // 55: v1.GameServerBuild.last_update_time:type_name -> google.protobuf.Timestamp
+	51,  // 56: v1.GameServerBuild.uploads:type_name -> v1.GameServerBuildInfo
+	95,  // 57: v1.GameServerResource.progress:type_name -> google.protobuf.Value
+	95,  // 58: v1.GameServerResource.health:type_name -> google.protobuf.Value
+	95,  // 59: v1.GameServerResource.server_resource:type_name -> google.protobuf.Value
+	54,  // 60: v1.GameServerResource.task:type_name -> v1.GameServerTask
+	92,  // 61: v1.GameServerHistoryEntry.params:type_name -> v1.GameServerHistoryEntry.ParamsEntry
+	94,  // 62: v1.GameServerHistoryEntry.create_time:type_name -> google.protobuf.Timestamp
+	66,  // 63: v1.ListGameServerHistoryResponse.items:type_name -> v1.GameServerHistoryEntry
+	94,  // 64: v1.GameServerBackupInfo.create_time:type_name -> google.protobuf.Timestamp
+	94,  // 65: v1.GameServerBackupPolicy.last_run_time:type_name -> google.protobuf.Timestamp
+	94,  // 66: v1.GameServerBackupPolicy.next_run_time:type_name -> google.protobuf.Timestamp
+	68,  // 67: v1.ListGameServerBackupsResponse.items:type_name -> v1.GameServerBackupInfo
+	69,  // 68: v1.ListGameServerBackupsResponse.policy:type_name -> v1.GameServerBackupPolicy
+	94,  // 69: v1.GameServerLogModule.modified_at:type_name -> google.protobuf.Timestamp
+	79,  // 70: v1.ListGameServerLogsResponse.modules:type_name -> v1.GameServerLogModule
+	94,  // 71: v1.GameServerLogEntry.time:type_name -> google.protobuf.Timestamp
+	96,  // 72: v1.GameServerLogEntry.attrs:type_name -> google.protobuf.Struct
+	83,  // 73: v1.TailGameServerLogResponse.items:type_name -> v1.GameServerLogEntry
+	4,   // 74: v1.GameServerService.ListGameAdapters:input_type -> v1.ListGameAdaptersRequest
+	9,   // 75: v1.GameServerService.ListGameServers:input_type -> v1.ListGameServersRequest
+	13,  // 76: v1.GameServerService.GetGameServer:input_type -> v1.GetGameServerRequest
+	15,  // 77: v1.GameServerService.CreateGameServer:input_type -> v1.CreateGameServerRequest
+	16,  // 78: v1.GameServerService.UpdateGameServer:input_type -> v1.UpdateGameServerRequest
+	17,  // 79: v1.GameServerService.DeleteGameServer:input_type -> v1.DeleteGameServerRequest
+	19,  // 80: v1.GameServerService.TestGameServer:input_type -> v1.TestGameServerRequest
+	22,  // 81: v1.GameServerService.RefreshGameServer:input_type -> v1.RefreshGameServerRequest
+	23,  // 82: v1.GameServerService.DetectGameServerDir:input_type -> v1.DetectGameServerDirRequest
+	25,  // 83: v1.GameServerService.SwitchGameServerMode:input_type -> v1.SwitchGameServerModeRequest
+	26,  // 84: v1.GameServerService.GenerateGameServerClientApp:input_type -> v1.GenerateGameServerClientAppRequest
+	31,  // 85: v1.GameServerService.ResetGameServerClientAppSecret:input_type -> v1.ResetGameServerClientAppSecretRequest
+	33,  // 86: v1.GameServerService.ConnectGameServerPay:input_type -> v1.ConnectGameServerPayRequest
+	27,  // 87: v1.GameServerService.PresignGameServerAppMedia:input_type -> v1.PresignGameServerAppMediaRequest
+	29,  // 88: v1.GameServerService.CompleteGameServerAppMedia:input_type -> v1.CompleteGameServerAppMediaRequest
+	30,  // 89: v1.GameServerService.DeleteGameServerAppMedia:input_type -> v1.DeleteGameServerAppMediaRequest
+	35,  // 90: v1.GameServerService.RotateGameServerKey:input_type -> v1.RotateGameServerKeyRequest
+	39,  // 91: v1.GameServerService.ControlGameServer:input_type -> v1.ControlGameServerRequest
+	37,  // 92: v1.GameServerService.ClearGameServerConsole:input_type -> v1.ClearGameServerConsoleRequest
+	40,  // 93: v1.GameServerService.UpdateGameServerHosting:input_type -> v1.UpdateGameServerHostingRequest
+	41,  // 94: v1.GameServerService.GetGameServerOverview:input_type -> v1.GetGameServerOverviewRequest
+	47,  // 95: v1.GameServerService.GetGameServerSettings:input_type -> v1.GetGameServerSettingsRequest
+	49,  // 96: v1.GameServerService.SaveGameServerSettings:input_type -> v1.SaveGameServerSettingsRequest
+	56,  // 97: v1.GameServerService.GetGameServerBuild:input_type -> v1.GetGameServerBuildRequest
+	58,  // 98: v1.GameServerService.CheckGameServerBuild:input_type -> v1.CheckGameServerBuildRequest
+	59,  // 99: v1.GameServerService.UpdateGameServerBuild:input_type -> v1.UpdateGameServerBuildRequest
+	60,  // 100: v1.GameServerService.GetGameServerResource:input_type -> v1.GetGameServerResourceRequest
+	62,  // 101: v1.GameServerService.RunGameServerResourceTask:input_type -> v1.RunGameServerResourceTaskRequest
+	63,  // 102: v1.GameServerService.GetGameServerTask:input_type -> v1.GetGameServerTaskRequest
+	64,  // 103: v1.GameServerService.CancelGameServerTask:input_type -> v1.CancelGameServerTaskRequest
+	65,  // 104: v1.GameServerService.ListGameServerHistory:input_type -> v1.ListGameServerHistoryRequest
+	70,  // 105: v1.GameServerService.ListGameServerBackups:input_type -> v1.ListGameServerBackupsRequest
+	72,  // 106: v1.GameServerService.CreateGameServerBackup:input_type -> v1.CreateGameServerBackupRequest
+	73,  // 107: v1.GameServerService.DeleteGameServerBackup:input_type -> v1.DeleteGameServerBackupRequest
+	75,  // 108: v1.GameServerService.RestoreGameServerBackup:input_type -> v1.RestoreGameServerBackupRequest
+	76,  // 109: v1.GameServerService.DownloadGameServerBackup:input_type -> v1.DownloadGameServerBackupRequest
+	78,  // 110: v1.GameServerService.UpdateGameServerBackupPolicy:input_type -> v1.UpdateGameServerBackupPolicyRequest
+	80,  // 111: v1.GameServerService.ListGameServerLogs:input_type -> v1.ListGameServerLogsRequest
+	82,  // 112: v1.GameServerService.TailGameServerLog:input_type -> v1.TailGameServerLogRequest
+	97,  // 113: v1.GameServerService.GetGameServerFileList:input_type -> v1.GetInstanceFileListRequest
+	98,  // 114: v1.GameServerService.GetGameServerFileTree:input_type -> v1.GetInstanceFileTreeRequest
+	99,  // 115: v1.GameServerService.CreateGameServerFile:input_type -> v1.CreateInstanceFileRequest
+	100, // 116: v1.GameServerService.RenameGameServerFile:input_type -> v1.RenameInstanceFileRequest
+	101, // 117: v1.GameServerService.CopyGameServerFile:input_type -> v1.CopyInstanceFileRequest
+	102, // 118: v1.GameServerService.CutGameServerFile:input_type -> v1.CutInstanceFileRequest
+	103, // 119: v1.GameServerService.DeleteGameServerFiles:input_type -> v1.BatchDeleteInstanceFileRequest
+	104, // 120: v1.GameServerService.CompressGameServerFiles:input_type -> v1.BatchCompressInstanceFileRequest
+	105, // 121: v1.GameServerService.UnzipGameServerFile:input_type -> v1.UnzipInstanceFileRequest
+	106, // 122: v1.GameServerService.EditGameServerFile:input_type -> v1.EditInstanceFileRequest
+	107, // 123: v1.GameServerService.GameServerFilePreSign:input_type -> v1.InstanceFilePreSignRequest
+	108, // 124: v1.GameServerService.GameServerFilePreSignUpload:input_type -> v1.InstanceFilePreSignUploadRequest
+	5,   // 125: v1.GameServerService.ListGameAdapters:output_type -> v1.ListGameAdaptersResponse
+	12,  // 126: v1.GameServerService.ListGameServers:output_type -> v1.ListGameServersResponse
+	7,   // 127: v1.GameServerService.GetGameServer:output_type -> v1.GameServerInfo
+	7,   // 128: v1.GameServerService.CreateGameServer:output_type -> v1.GameServerInfo
+	7,   // 129: v1.GameServerService.UpdateGameServer:output_type -> v1.GameServerInfo
+	18,  // 130: v1.GameServerService.DeleteGameServer:output_type -> v1.DeleteGameServerResponse
+	21,  // 131: v1.GameServerService.TestGameServer:output_type -> v1.TestGameServerResponse
+	7,   // 132: v1.GameServerService.RefreshGameServer:output_type -> v1.GameServerInfo
+	24,  // 133: v1.GameServerService.DetectGameServerDir:output_type -> v1.DetectGameServerDirResponse
+	7,   // 134: v1.GameServerService.SwitchGameServerMode:output_type -> v1.GameServerInfo
+	32,  // 135: v1.GameServerService.GenerateGameServerClientApp:output_type -> v1.GameServerClientAppResponse
+	32,  // 136: v1.GameServerService.ResetGameServerClientAppSecret:output_type -> v1.GameServerClientAppResponse
+	34,  // 137: v1.GameServerService.ConnectGameServerPay:output_type -> v1.GameServerPayResponse
+	28,  // 138: v1.GameServerService.PresignGameServerAppMedia:output_type -> v1.PresignGameServerAppMediaResponse
+	7,   // 139: v1.GameServerService.CompleteGameServerAppMedia:output_type -> v1.GameServerInfo
+	7,   // 140: v1.GameServerService.DeleteGameServerAppMedia:output_type -> v1.GameServerInfo
+	36,  // 141: v1.GameServerService.RotateGameServerKey:output_type -> v1.RotateGameServerKeyResponse
+	7,   // 142: v1.GameServerService.ControlGameServer:output_type -> v1.GameServerInfo
+	38,  // 143: v1.GameServerService.ClearGameServerConsole:output_type -> v1.ClearGameServerConsoleResponse
+	7,   // 144: v1.GameServerService.UpdateGameServerHosting:output_type -> v1.GameServerInfo
+	44,  // 145: v1.GameServerService.GetGameServerOverview:output_type -> v1.GameServerOverview
+	48,  // 146: v1.GameServerService.GetGameServerSettings:output_type -> v1.GameServerSettings
+	50,  // 147: v1.GameServerService.SaveGameServerSettings:output_type -> v1.SaveGameServerSettingsResponse
+	57,  // 148: v1.GameServerService.GetGameServerBuild:output_type -> v1.GameServerBuild
+	51,  // 149: v1.GameServerService.CheckGameServerBuild:output_type -> v1.GameServerBuildInfo
+	55,  // 150: v1.GameServerService.UpdateGameServerBuild:output_type -> v1.GameServerTaskResponse
+	61,  // 151: v1.GameServerService.GetGameServerResource:output_type -> v1.GameServerResource
+	55,  // 152: v1.GameServerService.RunGameServerResourceTask:output_type -> v1.GameServerTaskResponse
+	54,  // 153: v1.GameServerService.GetGameServerTask:output_type -> v1.GameServerTask
+	54,  // 154: v1.GameServerService.CancelGameServerTask:output_type -> v1.GameServerTask
+	67,  // 155: v1.GameServerService.ListGameServerHistory:output_type -> v1.ListGameServerHistoryResponse
+	71,  // 156: v1.GameServerService.ListGameServerBackups:output_type -> v1.ListGameServerBackupsResponse
+	55,  // 157: v1.GameServerService.CreateGameServerBackup:output_type -> v1.GameServerTaskResponse
+	74,  // 158: v1.GameServerService.DeleteGameServerBackup:output_type -> v1.DeleteGameServerBackupResponse
+	55,  // 159: v1.GameServerService.RestoreGameServerBackup:output_type -> v1.GameServerTaskResponse
+	77,  // 160: v1.GameServerService.DownloadGameServerBackup:output_type -> v1.DownloadGameServerBackupResponse
+	69,  // 161: v1.GameServerService.UpdateGameServerBackupPolicy:output_type -> v1.GameServerBackupPolicy
+	81,  // 162: v1.GameServerService.ListGameServerLogs:output_type -> v1.ListGameServerLogsResponse
+	84,  // 163: v1.GameServerService.TailGameServerLog:output_type -> v1.TailGameServerLogResponse
+	109, // 164: v1.GameServerService.GetGameServerFileList:output_type -> v1.GetInstanceFileListResponse
+	110, // 165: v1.GameServerService.GetGameServerFileTree:output_type -> v1.GetInstanceFileTreeResponse
+	111, // 166: v1.GameServerService.CreateGameServerFile:output_type -> v1.CreateInstanceFileResponse
+	112, // 167: v1.GameServerService.RenameGameServerFile:output_type -> v1.RenameInstanceFileResponse
+	113, // 168: v1.GameServerService.CopyGameServerFile:output_type -> v1.CopyInstanceFileResponse
+	114, // 169: v1.GameServerService.CutGameServerFile:output_type -> v1.CutInstanceFileResponse
+	115, // 170: v1.GameServerService.DeleteGameServerFiles:output_type -> v1.BatchDeleteInstanceFileResponse
+	116, // 171: v1.GameServerService.CompressGameServerFiles:output_type -> v1.BatchCompressInstanceFileResponse
+	117, // 172: v1.GameServerService.UnzipGameServerFile:output_type -> v1.UnzipInstanceFileResponse
+	118, // 173: v1.GameServerService.EditGameServerFile:output_type -> v1.EditInstanceFileResponse
+	119, // 174: v1.GameServerService.GameServerFilePreSign:output_type -> v1.InstanceFilePreSignResponse
+	120, // 175: v1.GameServerService.GameServerFilePreSignUpload:output_type -> v1.InstanceFilePreSignUploadResponse
+	125, // [125:176] is the sub-list for method output_type
+	74,  // [74:125] is the sub-list for method input_type
+	74,  // [74:74] is the sub-list for extension type_name
+	74,  // [74:74] is the sub-list for extension extendee
+	0,   // [0:74] is the sub-list for field type_name
 }
 
 func init() { file_v1_game_server_proto_init() }
@@ -7282,7 +7447,7 @@ func file_v1_game_server_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_game_server_proto_rawDesc), len(file_v1_game_server_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   91,
+			NumMessages:   93,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

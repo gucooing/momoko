@@ -65,7 +65,7 @@
       <Pagination v-if="total > pageSize" v-model:page="page" v-model:page-size="pageSize" :total="total" class="piv__pager" @change="load" />
     </section>
 
-    <InviteDetailDialog v-model="detailOpen" :invite-id="detailId" />
+    <InviteDetailDialog v-model="detailOpen" :invite-id="detailId" :passport-url="settings?.passportUrl" />
     <InviteCreateDialog
       :model-value="createOpen"
       :server="server"
@@ -89,6 +89,7 @@ import { Dialog } from '@/utils/dialog'
 import InviteDetailDialog from './InviteDetailDialog.vue'
 import InviteCreateDialog from './InviteCreateDialog.vue'
 import { copyText, inviteVariant, notifyError, usePassportTime } from '../shared'
+import { passportInviteLink } from '../links'
 
 const props = defineProps<{ serverId: string; createOpen: boolean; settings?: GetPassportSettingsResponse }>()
 const emit = defineEmits<{ 'update:createOpen': [value: boolean]; server: [id: string] }>()
@@ -178,11 +179,12 @@ const copy = async (text: string) => {
 }
 
 const copyLink = (inv: PassportInvite) => {
-  if (!inv.url) {
+  const link = passportInviteLink(props.settings?.passportUrl, inv.code)
+  if (!link) {
     feedback.warning(t('passportAdmin.invites.noUrl'))
     return
   }
-  void copy(inv.url)
+  void copy(link)
 }
 
 const actions = (inv: PassportInvite): ActionMenuItem[] => [

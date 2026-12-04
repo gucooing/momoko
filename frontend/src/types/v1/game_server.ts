@@ -66,6 +66,8 @@ export interface GameAdapter {
    * 蓝色星原：SDK，网关与资源 CDN 由 SDK 下发）；为空表示不支持用通行证启动客户端
    */
   clientEndpoints: GameAdapterClientEndpoint[];
+  /** 游戏服务端接收 Momoko 支付结果通知的路径：游戏服务器商户的通知发到它填的游戏服务端根地址加上这个路径；为空表示这款游戏不接入支付 */
+  payNotifyPath: string;
 }
 
 export interface ListGameAdaptersRequest {
@@ -450,6 +452,24 @@ export interface GameServerClientAppResponse {
   /** 托管：已重启 */
   restarted: boolean;
   /** 托管：服务端运行中且未重启，新凭据要等下次启动才生效 */
+  pendingRestart: boolean;
+}
+
+export interface ConnectGameServerPayRequest {
+  id: string;
+  restart: boolean;
+  /** 商户的支付结果通知地址（这台游戏服务端接收通知的地址） */
+  notifyUrl: string;
+}
+
+export interface GameServerPayResponse {
+  info:
+    | GameServerInfo
+    | undefined;
+  /** 商户号即这台服务器的客户端应用 ID（服务端配置的 momoko.app_id），下单地址即服务端配置的 momoko.url */
+  merchantPrivateKey: string;
+  platformPublicKey: string;
+  restarted: boolean;
   pendingRestart: boolean;
 }
 

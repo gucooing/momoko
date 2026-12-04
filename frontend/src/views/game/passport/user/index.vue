@@ -35,9 +35,17 @@
             {{ t('passportAdmin.detail.resetPassword') }}
           </UButton>
           <UButton color="neutral" variant="soft" icon="i-lucide-mail" @click="openEmail">{{ t('passportAdmin.detail.changeEmail') }}</UButton>
+          <UButton v-if="canAdjust" color="neutral" variant="soft" icon="i-lucide-wallet" @click="openAdjust">{{ t('passportAdmin.balance.adjust') }}</UButton>
           <ActionMenu :items="moreActions" :label="t('passportAdmin.common.more')" @select="onMore" />
         </div>
         <dl class="pup__facts">
+          <div>
+            <dt>{{ t('passportAdmin.balance.label') }}</dt>
+            <dd>
+              <span class="tnum">{{ money(user.balance) }}</span>
+              <RouterLink class="pup__link" :to="{ path: '/pay/wallets', query: { user: user.id } }">{{ t('passportAdmin.balance.transactions') }}</RouterLink>
+            </dd>
+          </div>
           <div>
             <dt>{{ t('passportAdmin.detail.email') }}</dt>
             <dd>
@@ -99,6 +107,15 @@
       </div>
     </FormDialog>
 
+    <AdjustDialog
+      v-model="adjustOpen"
+      :user-ids="[userId]"
+      :all="false"
+      q=""
+      :summary="t('payAdmin.adjust.one', { name: displayName, balance: money(user.balance) })"
+      @done="load"
+    />
+
     <FormDialog v-model="passwordOpen" :title="t('passportAdmin.detail.resetDone')" :width="440" :show-footer="false">
       <div class="pup__form">
         <p class="pup__muted">{{ t('passportAdmin.detail.resetDoneHint', { name: displayName }) }}</p>
@@ -125,6 +142,9 @@ import {
   resetPassportUserPassword,
   setPassportUserEmail,
 } from '@/api/passportAdmin'
+import { useMenuStore } from '@/stores/menu'
+import { useMoney } from '@/views/pay/money'
+import AdjustDialog from '@/views/pay/components/AdjustDialog.vue'
 import type { ActionMenuItem } from '@/components/ui/ActionMenu.vue'
 import type { PassportUserDetail } from '@/types/v1/passport_admin'
 import { Dialog } from '@/utils/dialog'
@@ -152,6 +172,10 @@ const emailOpen = ref(false)
 const emailForm = reactive({ email: '', verified: true })
 const passwordOpen = ref(false)
 const tempPassword = ref('')
+const money = useMoney()
+const menuStore = useMenuStore()
+const canAdjust = computed(() => menuStore.hasButtonPermission('pay:wallet'))
+const adjustOpen = ref(false)
 
 // 模板只在 detail 有值时用到 user
 const user = computed(() => detail.value!.user!)
@@ -254,6 +278,10 @@ const saveEmail = async () => {
   const email = emailForm.email.trim()
   await run('email', () => setPassportUserEmail(userId.value, email, !!email && emailForm.verified), t('passportAdmin.detail.emailSaved'))
   emailOpen.value = false
+}
+
+const openAdjust = () => {
+  adjustOpen.value = true
 }
 
 const onMore = (key: string) => {
@@ -418,6 +446,11 @@ const copy = async (text: string) => {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.pup__link {
+  margin-left: 8px;
+  font-size: 0.8125rem;
+  color: var(--m-p);
 }
 .pup__field {
   display: flex;

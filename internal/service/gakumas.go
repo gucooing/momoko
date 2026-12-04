@@ -245,6 +245,14 @@ func (s *GakumasGMService) ListPlayerBackups(ctx context.Context, req *gk.Player
 	return gameResult(g.Backups(ctx, req.Pid))
 }
 
+func (s *GakumasGMService) ListPayPrices(ctx context.Context, req *gk.ServerRequest) (*gk.PayPricePage, error) {
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.PayPrices(ctx))
+}
+
 func (s *GakumasGMService) GetGashaStats(ctx context.Context, req *gk.ServerRequest) (*gk.GashaStatList, error) {
 	g, err := s.client(ctx, req.ServerId)
 	if err != nil {

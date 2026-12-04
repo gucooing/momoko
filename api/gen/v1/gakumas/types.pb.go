@@ -7168,6 +7168,218 @@ func (x *GashaEntryPage) GetTotal() int32 {
 	return 0
 }
 
+type PayPrice struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Id                string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	DmmGamesProductId string                 `protobuf:"bytes,2,opt,name=dmm_games_product_id,json=dmmGamesProductId,proto3" json:"dmm_games_product_id,omitempty"`
+	Name              string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	DefaultPrice      int64                  `protobuf:"varint,4,opt,name=default_price,json=defaultPrice,proto3" json:"default_price,omitempty"`
+	OriginalPrice     float64                `protobuf:"fixed64,5,opt,name=original_price,json=originalPrice,proto3" json:"original_price,omitempty"`
+	OriginalCurrency  string                 `protobuf:"bytes,6,opt,name=original_currency,json=originalCurrency,proto3" json:"original_currency,omitempty"`
+	Price             int64                  `protobuf:"varint,7,opt,name=price,proto3" json:"price,omitempty"`
+	Operator          string                 `protobuf:"bytes,8,opt,name=operator,proto3" json:"operator,omitempty"`
+	UpdatedAt         int64                  `protobuf:"varint,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *PayPrice) Reset() {
+	*x = PayPrice{}
+	mi := &file_v1_gakumas_types_proto_msgTypes[86]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PayPrice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PayPrice) ProtoMessage() {}
+
+func (x *PayPrice) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_gakumas_types_proto_msgTypes[86]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PayPrice.ProtoReflect.Descriptor instead.
+func (*PayPrice) Descriptor() ([]byte, []int) {
+	return file_v1_gakumas_types_proto_rawDescGZIP(), []int{86}
+}
+
+func (x *PayPrice) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PayPrice) GetDmmGamesProductId() string {
+	if x != nil {
+		return x.DmmGamesProductId
+	}
+	return ""
+}
+
+func (x *PayPrice) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PayPrice) GetDefaultPrice() int64 {
+	if x != nil {
+		return x.DefaultPrice
+	}
+	return 0
+}
+
+func (x *PayPrice) GetOriginalPrice() float64 {
+	if x != nil {
+		return x.OriginalPrice
+	}
+	return 0
+}
+
+func (x *PayPrice) GetOriginalCurrency() string {
+	if x != nil {
+		return x.OriginalCurrency
+	}
+	return ""
+}
+
+func (x *PayPrice) GetPrice() int64 {
+	if x != nil {
+		return x.Price
+	}
+	return 0
+}
+
+func (x *PayPrice) GetOperator() string {
+	if x != nil {
+		return x.Operator
+	}
+	return ""
+}
+
+func (x *PayPrice) GetUpdatedAt() int64 {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return 0
+}
+
+type PayPricePage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*PayPrice            `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PayPricePage) Reset() {
+	*x = PayPricePage{}
+	mi := &file_v1_gakumas_types_proto_msgTypes[87]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PayPricePage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PayPricePage) ProtoMessage() {}
+
+func (x *PayPricePage) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_gakumas_types_proto_msgTypes[87]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PayPricePage.ProtoReflect.Descriptor instead.
+func (*PayPricePage) Descriptor() ([]byte, []int) {
+	return file_v1_gakumas_types_proto_rawDescGZIP(), []int{87}
+}
+
+func (x *PayPricePage) GetItems() []*PayPrice {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type PayPriceChange struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Price         int64                  `protobuf:"varint,2,opt,name=price,proto3" json:"price,omitempty"`
+	Changed       bool                   `protobuf:"varint,3,opt,name=changed,proto3" json:"changed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PayPriceChange) Reset() {
+	*x = PayPriceChange{}
+	mi := &file_v1_gakumas_types_proto_msgTypes[88]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PayPriceChange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PayPriceChange) ProtoMessage() {}
+
+func (x *PayPriceChange) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_gakumas_types_proto_msgTypes[88]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PayPriceChange.ProtoReflect.Descriptor instead.
+func (*PayPriceChange) Descriptor() ([]byte, []int) {
+	return file_v1_gakumas_types_proto_rawDescGZIP(), []int{88}
+}
+
+func (x *PayPriceChange) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PayPriceChange) GetPrice() int64 {
+	if x != nil {
+		return x.Price
+	}
+	return 0
+}
+
+func (x *PayPriceChange) GetChanged() bool {
+	if x != nil {
+		return x.Changed
+	}
+	return false
+}
+
 var File_v1_gakumas_types_proto protoreflect.FileDescriptor
 
 const file_v1_gakumas_types_proto_rawDesc = "" +
@@ -7894,7 +8106,24 @@ const file_v1_gakumas_types_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2\x16.v1.gakumas.GashaEntryR\x05items\x12\x1f\n" +
 	"\vnext_cursor\x18\x02 \x01(\tR\n" +
 	"nextCursor\x12\x14\n" +
-	"\x05total\x18\x03 \x01(\x05R\x05totalB%Z#momoko/api/gen/v1/gakumas;gakumasv1b\x06proto3"
+	"\x05total\x18\x03 \x01(\x05R\x05total\"\xa9\x02\n" +
+	"\bPayPrice\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12/\n" +
+	"\x14dmm_games_product_id\x18\x02 \x01(\tR\x11dmmGamesProductId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12#\n" +
+	"\rdefault_price\x18\x04 \x01(\x03R\fdefaultPrice\x12%\n" +
+	"\x0eoriginal_price\x18\x05 \x01(\x01R\roriginalPrice\x12+\n" +
+	"\x11original_currency\x18\x06 \x01(\tR\x10originalCurrency\x12\x14\n" +
+	"\x05price\x18\a \x01(\x03R\x05price\x12\x1a\n" +
+	"\boperator\x18\b \x01(\tR\boperator\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\t \x01(\x03R\tupdatedAt\":\n" +
+	"\fPayPricePage\x12*\n" +
+	"\x05items\x18\x01 \x03(\v2\x14.v1.gakumas.PayPriceR\x05items\"P\n" +
+	"\x0ePayPriceChange\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05price\x18\x02 \x01(\x03R\x05price\x12\x18\n" +
+	"\achanged\x18\x03 \x01(\bR\achangedB%Z#momoko/api/gen/v1/gakumas;gakumasv1b\x06proto3"
 
 var (
 	file_v1_gakumas_types_proto_rawDescOnce sync.Once
@@ -7908,7 +8137,7 @@ func file_v1_gakumas_types_proto_rawDescGZIP() []byte {
 	return file_v1_gakumas_types_proto_rawDescData
 }
 
-var file_v1_gakumas_types_proto_msgTypes = make([]protoimpl.MessageInfo, 92)
+var file_v1_gakumas_types_proto_msgTypes = make([]protoimpl.MessageInfo, 95)
 var file_v1_gakumas_types_proto_goTypes = []any{
 	(*ResourceVersion)(nil),    // 0: v1.gakumas.ResourceVersion
 	(*Modes)(nil),              // 1: v1.gakumas.Modes
@@ -7996,12 +8225,15 @@ var file_v1_gakumas_types_proto_goTypes = []any{
 	(*SeminarStatList)(nil),    // 83: v1.gakumas.SeminarStatList
 	(*TowerRankingPage)(nil),   // 84: v1.gakumas.TowerRankingPage
 	(*GashaEntryPage)(nil),     // 85: v1.gakumas.GashaEntryPage
-	nil,                        // 86: v1.gakumas.Overview.IdolCardRaritiesEntry
-	nil,                        // 87: v1.gakumas.Overview.SupportCardRaritiesEntry
-	nil,                        // 88: v1.gakumas.IdolCardCounts.RaritiesEntry
-	nil,                        // 89: v1.gakumas.IdolCardCounts.CharactersEntry
-	nil,                        // 90: v1.gakumas.MemoryCounts.RaritiesEntry
-	nil,                        // 91: v1.gakumas.MemoryCounts.GradesEntry
+	(*PayPrice)(nil),           // 86: v1.gakumas.PayPrice
+	(*PayPricePage)(nil),       // 87: v1.gakumas.PayPricePage
+	(*PayPriceChange)(nil),     // 88: v1.gakumas.PayPriceChange
+	nil,                        // 89: v1.gakumas.Overview.IdolCardRaritiesEntry
+	nil,                        // 90: v1.gakumas.Overview.SupportCardRaritiesEntry
+	nil,                        // 91: v1.gakumas.IdolCardCounts.RaritiesEntry
+	nil,                        // 92: v1.gakumas.IdolCardCounts.CharactersEntry
+	nil,                        // 93: v1.gakumas.MemoryCounts.RaritiesEntry
+	nil,                        // 94: v1.gakumas.MemoryCounts.GradesEntry
 }
 var file_v1_gakumas_types_proto_depIdxs = []int32{
 	0,  // 0: v1.gakumas.ManifestServer.resource:type_name -> v1.gakumas.ResourceVersion
@@ -8013,8 +8245,8 @@ var file_v1_gakumas_types_proto_depIdxs = []int32{
 	6,  // 6: v1.gakumas.Status.maintenance:type_name -> v1.gakumas.Maintenance
 	7,  // 7: v1.gakumas.Status.saves:type_name -> v1.gakumas.SaveQueue
 	5,  // 8: v1.gakumas.Status.health:type_name -> v1.gakumas.Health
-	86, // 9: v1.gakumas.Overview.idol_card_rarities:type_name -> v1.gakumas.Overview.IdolCardRaritiesEntry
-	87, // 10: v1.gakumas.Overview.support_card_rarities:type_name -> v1.gakumas.Overview.SupportCardRaritiesEntry
+	89, // 9: v1.gakumas.Overview.idol_card_rarities:type_name -> v1.gakumas.Overview.IdolCardRaritiesEntry
+	90, // 10: v1.gakumas.Overview.support_card_rarities:type_name -> v1.gakumas.Overview.SupportCardRaritiesEntry
 	12, // 11: v1.gakumas.Overview.best_produce:type_name -> v1.gakumas.Memory
 	15, // 12: v1.gakumas.Overview.produce:type_name -> v1.gakumas.ProduceRun
 	16, // 13: v1.gakumas.Overview.gifts:type_name -> v1.gakumas.GiftSummary
@@ -8056,8 +8288,8 @@ var file_v1_gakumas_types_proto_depIdxs = []int32{
 	20, // 49: v1.gakumas.SessionPage.items:type_name -> v1.gakumas.Session
 	21, // 50: v1.gakumas.IdolCardPage.items:type_name -> v1.gakumas.IdolCard
 	70, // 51: v1.gakumas.IdolCardPage.summary:type_name -> v1.gakumas.IdolCardCounts
-	88, // 52: v1.gakumas.IdolCardCounts.rarities:type_name -> v1.gakumas.IdolCardCounts.RaritiesEntry
-	89, // 53: v1.gakumas.IdolCardCounts.characters:type_name -> v1.gakumas.IdolCardCounts.CharactersEntry
+	91, // 52: v1.gakumas.IdolCardCounts.rarities:type_name -> v1.gakumas.IdolCardCounts.RaritiesEntry
+	92, // 53: v1.gakumas.IdolCardCounts.characters:type_name -> v1.gakumas.IdolCardCounts.CharactersEntry
 	22, // 54: v1.gakumas.SupportCardPage.items:type_name -> v1.gakumas.SupportCard
 	23, // 55: v1.gakumas.ItemPage.items:type_name -> v1.gakumas.Item
 	24, // 56: v1.gakumas.GiftPage.items:type_name -> v1.gakumas.Gift
@@ -8065,8 +8297,8 @@ var file_v1_gakumas_types_proto_depIdxs = []int32{
 	27, // 58: v1.gakumas.GashaDrawPage.summary:type_name -> v1.gakumas.DrawTotals
 	12, // 59: v1.gakumas.MemoryPage.items:type_name -> v1.gakumas.Memory
 	76, // 60: v1.gakumas.MemoryPage.summary:type_name -> v1.gakumas.MemoryCounts
-	90, // 61: v1.gakumas.MemoryCounts.rarities:type_name -> v1.gakumas.MemoryCounts.RaritiesEntry
-	91, // 62: v1.gakumas.MemoryCounts.grades:type_name -> v1.gakumas.MemoryCounts.GradesEntry
+	93, // 61: v1.gakumas.MemoryCounts.rarities:type_name -> v1.gakumas.MemoryCounts.RaritiesEntry
+	94, // 62: v1.gakumas.MemoryCounts.grades:type_name -> v1.gakumas.MemoryCounts.GradesEntry
 	17, // 63: v1.gakumas.PlayerSeminar.groups:type_name -> v1.gakumas.SeminarProgress
 	32, // 64: v1.gakumas.BackupList.backups:type_name -> v1.gakumas.Backup
 	36, // 65: v1.gakumas.GashaStatList.gashas:type_name -> v1.gakumas.GashaStat
@@ -8077,11 +8309,12 @@ var file_v1_gakumas_types_proto_depIdxs = []int32{
 	40, // 70: v1.gakumas.SeminarStatList.groups:type_name -> v1.gakumas.SeminarGroupStat
 	41, // 71: v1.gakumas.TowerRankingPage.items:type_name -> v1.gakumas.TowerRank
 	43, // 72: v1.gakumas.GashaEntryPage.items:type_name -> v1.gakumas.GashaEntry
-	73, // [73:73] is the sub-list for method output_type
-	73, // [73:73] is the sub-list for method input_type
-	73, // [73:73] is the sub-list for extension type_name
-	73, // [73:73] is the sub-list for extension extendee
-	0,  // [0:73] is the sub-list for field type_name
+	86, // 73: v1.gakumas.PayPricePage.items:type_name -> v1.gakumas.PayPrice
+	74, // [74:74] is the sub-list for method output_type
+	74, // [74:74] is the sub-list for method input_type
+	74, // [74:74] is the sub-list for extension type_name
+	74, // [74:74] is the sub-list for extension extendee
+	0,  // [0:74] is the sub-list for field type_name
 }
 
 func init() { file_v1_gakumas_types_proto_init() }
@@ -8095,7 +8328,7 @@ func file_v1_gakumas_types_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_gakumas_types_proto_rawDesc), len(file_v1_gakumas_types_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   92,
+			NumMessages:   95,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

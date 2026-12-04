@@ -36,7 +36,6 @@ type PassportAdminUsecase struct {
 	// 配置文件里的通行证 server
 	serverEnabled bool
 	listenAddr    string
-	publicURL     string
 	log           *log.Helper
 }
 
@@ -57,7 +56,6 @@ func NewPassportAdminUsecase(servers *GameServerUsecase, repo PassportRepo, user
 		if c.Addr != "" {
 			uc.listenAddr = c.Addr
 		}
-		uc.publicURL = strings.TrimRight(strings.TrimSpace(c.PublicUrl), "/")
 	}
 	servers.OnPassportAccessChanged(uc.accessChanged)
 	return uc
@@ -125,6 +123,7 @@ func adminUserProto(u *gen.PassportUser, sessions int) *v1.PassportAdminUser {
 		SessionCount:        int32(sessions),
 		CreateTime:          timestamppb.New(u.CreateTime),
 		LastLoginAt:         tsOrNil(u.LastLoginAt),
+		Balance:             u.Balance,
 	}
 }
 
@@ -626,19 +625,19 @@ func (uc *PassportAdminUsecase) RemoveUserGame(ctx context.Context, userID, serv
 
 // ---------------- 邀请 ----------------
 
-// inviteURL 邀请链接（通行证对外地址没配置时为空）。
-func (uc *PassportAdminUsecase) inviteURL(code string) string {
-	if uc.publicURL == "" {
-		return ""
+// inviteEmailURL 邀请邮件里的邀请链接（发邮件前已确认用户端对外地址设置过）。
+func (uc *PassportAdminUsecase) inviteEmailURL(ctx context.Context, code string) (string, error) {
+	site, err := PassportURL(ctx, uc.config)
+	if err != nil {
+		return "", err
 	}
-	return uc.publicURL + "/invite/" + code
+	return site + "/invite/" + code, nil
 }
 
 func (uc *PassportAdminUsecase) inviteProto(ctx context.Context, i *gen.PassportInvite, servers map[string]*gen.GameServer) *v1.PassportInvite {
 	out := &v1.PassportInvite{
 		Id:            i.ID,
 		Code:          i.Code,
-		Url:           uc.inviteURL(i.Code),
 		Kind:          string(i.Kind),
 		Email:         i.Email,
 		MaxUses:       int32(i.MaxUses),
@@ -905,13 +904,13 @@ func (uc *PassportAdminUsecase) freeInviteCode(ctx context.Context) (string, err
 	return "", ErrPassportInviteCodeTaken
 }
 
-// canSendInviteEmail 发邀请邮件要配置了邮件和通行证对外地址（邮件里放邀请链接）。
+// canSendInviteEmail 发邀请邮件要配置了邮件和用户端对外地址（邮件里放邀请链接）。
 func (uc *PassportAdminUsecase) canSendInviteEmail(ctx context.Context) error {
 	if !passportEmailEnabled(ctx, uc.config) {
 		return ErrPassportEmailUnavailable
 	}
-	if uc.publicURL == "" {
-		return ErrPassportPublicURLUnset
+	if site, err := PassportURL(ctx, uc.config); err != nil || site == "" {
+		return ErrPassportURLUnset
 	}
 	return nil
 }
@@ -928,6 +927,10 @@ func (uc *PassportAdminUsecase) sendInviteEmail(ctx context.Context, inv *gen.Pa
 	if u != nil {
 		name = displayName(u)
 	}
+	link, err := uc.inviteEmailURL(ctx, inv.Code)
+	if err != nil {
+		return err
+	}
 	data := map[string]string{
 		"site":    passportSiteName(ctx, uc.config, settings),
 		"email":   inv.Email,
@@ -935,7 +938,7 @@ func (uc *PassportAdminUsecase) sendInviteEmail(ctx context.Context, inv *gen.Pa
 		"server":  s.Name,
 		"game":    passportFirst(game, s.Game),
 		"code":    inv.Code,
-		"url":     uc.inviteURL(inv.Code),
+		"url":     link,
 		"expires": expires,
 	}
 	if err := uc.system.SendEmail(ctx, v1.EmailTemplateType_EmailTemplateType_PassportGameInvite, inv.Email, data); err != nil {
@@ -995,11 +998,12 @@ func (uc *PassportAdminUsecase) SearchServers(ctx context.Context, req *v1.Searc
 
 // GetSettings 通行证设置与配置文件里的通行证 server 信息。
 func (uc *PassportAdminUsecase) GetSettings(ctx context.Context) *v1.GetPassportSettingsResponse {
+	site, _ := PassportURL(ctx, uc.config)
 	return &v1.GetPassportSettingsResponse{
 		Settings:            passportSettings(ctx, uc.config, uc.log),
 		ServerEnabled:       uc.serverEnabled,
 		ListenAddr:          uc.listenAddr,
-		PublicUrl:           uc.publicURL,
+		PassportUrl:         site,
 		EmailConfigured:     passportEmailEnabled(ctx, uc.config),
 		AvatarUploadEnabled: uc.configUc.AvatarUploadEnabled(ctx),
 	}

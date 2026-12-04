@@ -864,6 +864,8 @@ message SiteConfig {
   SettingsAudit last_modified = 7;
   // 每日自动检查发现新版本时，自动下载安装并重启（需同时开启 auto_check_update）
   bool auto_install_update = 8;
+  // 用户端（用户通行证服务）对外地址（如 https://passport.example.com）：通行证授权页与邀请链接、支付的商户接口与付款页、托管游戏服务端的 momoko.url
+  string passport_url = 9;
 }
 
 // 获取站点常规配置请求
@@ -888,6 +890,8 @@ message UpdateSiteConfigRequest {
   UpdateChannel update_channel = 5;
   // 发现新版本时自动更新
   bool auto_install_update = 6;
+  // 用户端对外地址
+  string passport_url = 7;
 }
 
 // 更新站点常规配置响应
@@ -1678,6 +1682,16 @@ enum OperationType {
   OperationTypeSystemUpdateApply = 163;
   // 取消系统更新
   OperationTypeSystemUpdateCancel = 164;
+  OperationTypePayWalletAdjust = 170;
+  OperationTypePayOrderRefund = 171;
+  OperationTypePayOrderClose = 172;
+  OperationTypePayOrderNotify = 173;
+  OperationTypePayMerchantCreate = 174;
+  OperationTypePayMerchantUpdate = 175;
+  OperationTypePayMerchantKeyReset = 176;
+  OperationTypeGameServerPayConnect = 177;
+  OperationTypePayOrderNotifyUndelivered = 178;
+  OperationTypePayOrderMarkPaid = 179;
 }
 
 message ListOperationLogsRequest {

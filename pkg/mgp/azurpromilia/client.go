@@ -405,3 +405,21 @@ func (g *Client) BatchCodes(ctx context.Context, id, cursor string, limit int32)
 func (g *Client) BatchRedemptions(ctx context.Context, id, cursor string, limit int32) (*az.RedemptionPage, error) {
 	return get[az.RedemptionPage](ctx, g.c, "/codes/"+url.PathEscape(id)+"/redemptions", page(nil, cursor, limit))
 }
+
+func (g *Client) PayPrices(ctx context.Context) (*az.PayPricePage, error) {
+	return get[az.PayPricePage](ctx, g.c, "/pay/prices", nil)
+}
+
+func payPricePath(id int32) string {
+	return "/pay/prices/" + strconv.Itoa(int(id))
+}
+
+func (g *Client) SetPayPrice(ctx context.Context, id int32, price int64, opt mgp.OperationOptions) (*az.PayPriceChange, error) {
+	return operate[az.PayPriceChange](ctx, g.c, payPricePath(id), map[string]any{
+		"price": price,
+	}, opt)
+}
+
+func (g *Client) ClearPayPrice(ctx context.Context, id int32, opt mgp.OperationOptions) (*az.PayPriceChange, error) {
+	return operate[az.PayPriceChange](ctx, g.c, payPricePath(id)+"/clear", map[string]any{}, opt)
+}

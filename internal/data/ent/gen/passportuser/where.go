@@ -149,6 +149,11 @@ func TotpEnabledAt(v time.Time) predicate.PassportUser {
 	return predicate.PassportUser(sql.FieldEQ(FieldTotpEnabledAt, v))
 }
 
+// Balance applies equality check predicate on the "balance" field. It's identical to BalanceEQ.
+func Balance(v int64) predicate.PassportUser {
+	return predicate.PassportUser(sql.FieldEQ(FieldBalance, v))
+}
+
 // LastLoginAt applies equality check predicate on the "last_login_at" field. It's identical to LastLoginAtEQ.
 func LastLoginAt(v time.Time) predicate.PassportUser {
 	return predicate.PassportUser(sql.FieldEQ(FieldLastLoginAt, v))
@@ -1137,6 +1142,46 @@ func StatusIn(vs ...Status) predicate.PassportUser {
 // StatusNotIn applies the NotIn predicate on the "status" field.
 func StatusNotIn(vs ...Status) predicate.PassportUser {
 	return predicate.PassportUser(sql.FieldNotIn(FieldStatus, vs...))
+}
+
+// BalanceEQ applies the EQ predicate on the "balance" field.
+func BalanceEQ(v int64) predicate.PassportUser {
+	return predicate.PassportUser(sql.FieldEQ(FieldBalance, v))
+}
+
+// BalanceNEQ applies the NEQ predicate on the "balance" field.
+func BalanceNEQ(v int64) predicate.PassportUser {
+	return predicate.PassportUser(sql.FieldNEQ(FieldBalance, v))
+}
+
+// BalanceIn applies the In predicate on the "balance" field.
+func BalanceIn(vs ...int64) predicate.PassportUser {
+	return predicate.PassportUser(sql.FieldIn(FieldBalance, vs...))
+}
+
+// BalanceNotIn applies the NotIn predicate on the "balance" field.
+func BalanceNotIn(vs ...int64) predicate.PassportUser {
+	return predicate.PassportUser(sql.FieldNotIn(FieldBalance, vs...))
+}
+
+// BalanceGT applies the GT predicate on the "balance" field.
+func BalanceGT(v int64) predicate.PassportUser {
+	return predicate.PassportUser(sql.FieldGT(FieldBalance, v))
+}
+
+// BalanceGTE applies the GTE predicate on the "balance" field.
+func BalanceGTE(v int64) predicate.PassportUser {
+	return predicate.PassportUser(sql.FieldGTE(FieldBalance, v))
+}
+
+// BalanceLT applies the LT predicate on the "balance" field.
+func BalanceLT(v int64) predicate.PassportUser {
+	return predicate.PassportUser(sql.FieldLT(FieldBalance, v))
+}
+
+// BalanceLTE applies the LTE predicate on the "balance" field.
+func BalanceLTE(v int64) predicate.PassportUser {
+	return predicate.PassportUser(sql.FieldLTE(FieldBalance, v))
 }
 
 // LastLoginAtEQ applies the EQ predicate on the "last_login_at" field.

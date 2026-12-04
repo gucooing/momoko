@@ -31,6 +31,7 @@ const (
 	GameServerService_SwitchGameServerMode_FullMethodName           = "/v1.GameServerService/SwitchGameServerMode"
 	GameServerService_GenerateGameServerClientApp_FullMethodName    = "/v1.GameServerService/GenerateGameServerClientApp"
 	GameServerService_ResetGameServerClientAppSecret_FullMethodName = "/v1.GameServerService/ResetGameServerClientAppSecret"
+	GameServerService_ConnectGameServerPay_FullMethodName           = "/v1.GameServerService/ConnectGameServerPay"
 	GameServerService_PresignGameServerAppMedia_FullMethodName      = "/v1.GameServerService/PresignGameServerAppMedia"
 	GameServerService_CompleteGameServerAppMedia_FullMethodName     = "/v1.GameServerService/CompleteGameServerAppMedia"
 	GameServerService_DeleteGameServerAppMedia_FullMethodName       = "/v1.GameServerService/DeleteGameServerAppMedia"
@@ -105,6 +106,7 @@ type GameServerServiceClient interface {
 	// 重置客户端应用密钥（应用 ID 不变，旧密钥立即失效，游戏服务端配置要换成新密钥）。托管：写入服务端配置，运行中按需重启。
 	// 应用密钥只在这次返回
 	ResetGameServerClientAppSecret(ctx context.Context, in *ResetGameServerClientAppSecretRequest, opts ...grpc.CallOption) (*GameServerClientAppResponse, error)
+	ConnectGameServerPay(ctx context.Context, in *ConnectGameServerPayRequest, opts ...grpc.CallOption) (*GameServerPayResponse, error)
 	// 应用图标 / 应用背景（服务器页与启动器同步使用）：先签发对象存储直传地址（浏览器直接 PUT 上传，文件不经过 Momoko），
 	// 上传完成后确认，保存公开链接并删除旧文件；删除时同时删除对象存储里的文件
 	PresignGameServerAppMedia(ctx context.Context, in *PresignGameServerAppMediaRequest, opts ...grpc.CallOption) (*PresignGameServerAppMediaResponse, error)
@@ -290,6 +292,16 @@ func (c *gameServerServiceClient) ResetGameServerClientAppSecret(ctx context.Con
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GameServerClientAppResponse)
 	err := c.cc.Invoke(ctx, GameServerService_ResetGameServerClientAppSecret_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *gameServerServiceClient) ConnectGameServerPay(ctx context.Context, in *ConnectGameServerPayRequest, opts ...grpc.CallOption) (*GameServerPayResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GameServerPayResponse)
+	err := c.cc.Invoke(ctx, GameServerService_ConnectGameServerPay_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -710,6 +722,7 @@ type GameServerServiceServer interface {
 	// 重置客户端应用密钥（应用 ID 不变，旧密钥立即失效，游戏服务端配置要换成新密钥）。托管：写入服务端配置，运行中按需重启。
 	// 应用密钥只在这次返回
 	ResetGameServerClientAppSecret(context.Context, *ResetGameServerClientAppSecretRequest) (*GameServerClientAppResponse, error)
+	ConnectGameServerPay(context.Context, *ConnectGameServerPayRequest) (*GameServerPayResponse, error)
 	// 应用图标 / 应用背景（服务器页与启动器同步使用）：先签发对象存储直传地址（浏览器直接 PUT 上传，文件不经过 Momoko），
 	// 上传完成后确认，保存公开链接并删除旧文件；删除时同时删除对象存储里的文件
 	PresignGameServerAppMedia(context.Context, *PresignGameServerAppMediaRequest) (*PresignGameServerAppMediaResponse, error)
@@ -816,6 +829,9 @@ func (UnimplementedGameServerServiceServer) GenerateGameServerClientApp(context.
 }
 func (UnimplementedGameServerServiceServer) ResetGameServerClientAppSecret(context.Context, *ResetGameServerClientAppSecretRequest) (*GameServerClientAppResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ResetGameServerClientAppSecret not implemented")
+}
+func (UnimplementedGameServerServiceServer) ConnectGameServerPay(context.Context, *ConnectGameServerPayRequest) (*GameServerPayResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConnectGameServerPay not implemented")
 }
 func (UnimplementedGameServerServiceServer) PresignGameServerAppMedia(context.Context, *PresignGameServerAppMediaRequest) (*PresignGameServerAppMediaResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method PresignGameServerAppMedia not implemented")
@@ -1164,6 +1180,24 @@ func _GameServerService_ResetGameServerClientAppSecret_Handler(srv interface{}, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(GameServerServiceServer).ResetGameServerClientAppSecret(ctx, req.(*ResetGameServerClientAppSecretRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GameServerService_ConnectGameServerPay_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConnectGameServerPayRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GameServerServiceServer).ConnectGameServerPay(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GameServerService_ConnectGameServerPay_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GameServerServiceServer).ConnectGameServerPay(ctx, req.(*ConnectGameServerPayRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1906,6 +1940,10 @@ var GameServerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ResetGameServerClientAppSecret",
 			Handler:    _GameServerService_ResetGameServerClientAppSecret_Handler,
+		},
+		{
+			MethodName: "ConnectGameServerPay",
+			Handler:    _GameServerService_ConnectGameServerPay_Handler,
 		},
 		{
 			MethodName: "PresignGameServerAppMedia",

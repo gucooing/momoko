@@ -30,6 +30,9 @@ var ProviderSet = wire.NewSet(
 	NewAzurPromiliaGMService,
 	NewPassportService,
 	NewPassportAdminService,
+	NewPayUserService,
+	NewPayMerchantService,
+	NewPayAdminService,
 	NewAgentService,
 	NewMcpService,
 )

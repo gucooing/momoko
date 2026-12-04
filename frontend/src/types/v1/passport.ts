@@ -106,12 +106,16 @@ export interface PassportResetPasswordRequest {
 }
 
 export interface StartPassportClientAuthRequest {
-  /** 客户端：launcher（Momoko 启动器）/ android（学马仕 Android）/ azurpromilia（蓝色星原游戏内登录，浏览器单点授权，授权页不核对 user_code） */
-  client: string;
+  /** 客户端所属的游戏（支持客户端启动的游戏 ID）；为空是 Momoko 启动器本身 */
+  game: string;
   /** 客户端首次运行生成并持久保存的随机 ID（同一设备只保留一个会话） */
   deviceId: string;
   /** 设备名 */
   device: string;
+  /** 客户端已选好的服务器（须是 game 的服务器）；game 不为空而它为空时，玩家在授权页从自己能玩的这款游戏的服务器里选一台 */
+  serverId: string;
+  /** 授权页显示 user_code 让玩家与客户端上显示的核对；客户端自己打开授权页、不显示代码时为 false */
+  verifyCode: boolean;
 }
 
 export interface StartPassportClientAuthResponse {
@@ -119,8 +123,6 @@ export interface StartPassportClientAuthResponse {
   deviceCode: string;
   /** 8 个字符（BCDFGHJKLMNPQRSTVWXZ），显示为 XXXX-XXXX，玩家在授权页核对 */
   userCode: string;
-  /** 授权页：{passport.public_url}/authorize?code=XXXX-XXXX */
-  verificationUrl: string;
   /** 轮询间隔（秒） */
   interval: number;
   /** 有效秒数 */
@@ -136,26 +138,38 @@ export interface PassportClientToken {
   accessToken: string;
   refreshToken: string;
   expiresIn: number;
+  /** 授权的服务器：客户端选好的或玩家在授权页选的；Momoko 启动器本身为空 */
+  serverId: string;
 }
 
 export interface PassportClientAuthCodeRequest {
   /** XXXX-XXXX（不区分大小写，可以不带横线） */
   userCode: string;
+  /** 授权时玩家选的服务器（只在请求要玩家选服务器时用） */
+  serverId: string;
 }
 
 /** 待授权的客户端请求（授权页显示）。 */
 export interface PassportClientAuth {
-  /** launcher / android */
-  client: string;
-  /** 客户端显示名（Momoko 启动器 / 学马仕 Android / 蓝色星原） */
-  clientName: string;
+  /** 客户端所属的游戏；为空是 Momoko 启动器本身 */
+  game: string;
   /** 设备名 */
   device: string;
   /** XXXX-XXXX */
   userCode: string;
   /** 发起时间与过期时间 */
   createTime: Date | undefined;
-  expireTime: Date | undefined;
+  expireTime:
+    | Date
+    | undefined;
+  /** 客户端已选好的服务器（玩家不用选） */
+  server:
+    | GameServerBrief
+    | undefined;
+  /** 是否请玩家核对 user_code */
+  verifyCode: boolean;
+  /** 要玩家选服务器时：这款游戏里玩家能玩的服务器 */
+  choices: PassportLaunchServer[];
 }
 
 export interface PassportMe {
@@ -175,16 +189,12 @@ export interface PassportMe {
   /** 允许邮箱验证码登录 */
   emailCodeLogin: boolean;
   totpEnabled: boolean;
-  totpEnabledAt:
-    | Date
-    | undefined;
   /** 剩余恢复码 */
   recoveryCodesLeft: number;
   passwordUpdatedAt: Date | undefined;
-  createTime: Date | undefined;
-  lastLoginAt: Date | undefined;
-  lastLoginIp: string;
-  lastLoginDevice: string;
+  createTime:
+    | Date
+    | undefined;
   /** 申请注销后计划删除的时间（空为没有申请） */
   deletionScheduledAt: Date | undefined;
   deviceCount: number;
@@ -195,8 +205,8 @@ export interface PassportMe {
   avatarUploadEnabled: boolean;
   /** 头像上传大小上限（字节） */
   avatarMaxSize: number;
-  /** 最近一次登录使用的方式 */
-  lastLoginMethod: string;
+  /** 余额（Momoko 货币的最小单位） */
+  balance: number;
 }
 
 export interface UpdatePassportProfileRequest {
@@ -585,10 +595,8 @@ export interface PassportLaunchEndpoints {
   resource: string;
 }
 
-/** 一个启动目标：客户端应用 ID 对应的服务器。 */
-export interface PassportLaunchApp {
-  /** 客户端应用 ID（app_ + 16 个小写 base32 字符） */
-  appId: string;
+/** 一个启动目标：一台服务器。 */
+export interface PassportLaunchServer {
   server: GameServerBrief | undefined;
   endpoints:
     | PassportLaunchEndpoints
@@ -599,16 +607,18 @@ export interface PassportLaunchApp {
     | undefined;
   /** 我能不能用：ok / no_access 不能用（引导去通行证网页 /invite 输入邀请码） */
   access: string;
+  /** 现在能不能启动：服务器还没准备好时为 false，客户端只提示暂时无法启动 */
+  ready: boolean;
   /** 最近一次启动（没启动过为空） */
   lastLaunchAt: Date | undefined;
 }
 
-export interface ListPassportLaunchAppsResponse {
-  apps: PassportLaunchApp[];
+export interface ListPassportLaunchServersResponse {
+  servers: PassportLaunchServer[];
 }
 
-export interface PassportLaunchAppRequest {
-  appId: string;
+export interface PassportLaunchServerRequest {
+  serverId: string;
 }
 
 /**

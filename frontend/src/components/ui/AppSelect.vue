@@ -1,7 +1,7 @@
 <!-- 令牌化下拉选择（替代原生 <select>，规避 OS 直角浮层）：触发器复用输入控件外观，
      浮层 teleport 到 body、圆角+hairline+阴影，z-index 高于 FormDialog(2200)，可用于弹窗内。
      支持键盘（↑↓/Enter/Esc）、外部点击/滚动/缩放关闭、向上翻转。
-     searchable=面板内本地过滤（长列表/用户选择）；fit=按内容宽（分页每页用）。 -->
+     searchable=面板内搜索：默认按 label 本地过滤，remote 时把输入经 search 交给父组件取选项（数据多、要到后端查的列表）；fit=按内容宽（分页每页用）。 -->
 <template>
   <div ref="rootRef" class="app-sel" :class="{ 'is-fit': fit }">
     <button
@@ -85,12 +85,14 @@ const props = withDefaults(
     fit?: boolean
     /** 面板内显示搜索框，按 label 本地过滤（长列表）。 */
     searchable?: boolean
+    /** 搜索交给父组件：输入经 search 事件发出，不在本地过滤。 */
+    remote?: boolean
     searchPlaceholder?: string
     noMatchText?: string
   }>(),
   { placeholder: '', searchPlaceholder: '', noMatchText: '—' },
 )
-const emit = defineEmits<{ 'update:modelValue': [value: T] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: T]; search: [query: string] }>()
 
 const menuStore = useMenuStore()
 
@@ -106,7 +108,7 @@ const selected = computed(() => props.options.find((o) => o.value === props.mode
 // 可见项：searchable 且有输入时按 label 本地过滤，否则全量
 const visible = computed(() => {
   const q = query.value.trim().toLowerCase()
-  if (!props.searchable || !q) return props.options
+  if (!props.searchable || props.remote || !q) return props.options
   return props.options.filter((o) => o.label.toLowerCase().includes(q) || !!o.description?.toLowerCase().includes(q))
 })
 
@@ -201,7 +203,8 @@ const moveHighlight = (dir: 1 | -1) => {
 }
 
 // 输入变化时高亮重置到首个匹配项
-watch(query, () => {
+watch(query, (q) => {
+  if (props.remote) emit('search', q.trim())
   highlight.value = visible.value.length ? 0 : -1
 })
 

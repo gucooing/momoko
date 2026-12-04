@@ -97,6 +97,11 @@
           <span class="sf-field__label">{{ t('fileSource.prefix') }}</span>
           <span class="sf-fld"><input v-model="form.config.prefix" class="m-mono" placeholder="momoko/" autocomplete="off" /></span>
         </label>
+        <label class="sf-field">
+          <span class="sf-field__label">{{ t('fileSource.publicUrl') }}</span>
+          <span class="sf-fld"><input v-model="form.config.publicUrl" class="m-mono" placeholder="https://pub-xxxx.r2.dev" autocomplete="off" /></span>
+          <span class="sf-hint">{{ t('fileSource.publicUrlHint') }}</span>
+        </label>
         <div class="sf-opts">
           <label class="sf-opt"><AppSwitch v-model="form.config.useSsl" /> HTTPS</label>
           <label class="sf-opt"><AppSwitch v-model="form.config.pathStyle" /> Path-Style</label>
@@ -246,6 +251,7 @@ const emptyConfig = (): FileSourceConfig => ({
   prefix: '',
   useSsl: true,
   pathStyle: false,
+  publicUrl: '',
   host: '',
   port: 21,
   username: '',

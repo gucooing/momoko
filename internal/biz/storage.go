@@ -17,8 +17,9 @@ import (
 	"momoko/pkg/secretbox"
 )
 
-// 储存：头像、应用图标与应用背景放在一个对象存储文件来源里（连接配置在文件管理 · 文件源，系统设置 · 储存只选用哪个来源），
-// 各自放在来源下的固定目录。浏览器凭预签名地址直传，Momoko 只保存公开链接与文件路径（换文件或删除时删掉旧文件）。
+// 储存：头像、应用图标与应用背景放在一个填了公开访问地址的对象存储文件来源里（连接配置在文件管理 · 文件源，系统设置 · 储存
+// 只选用哪个来源），各自放在来源下的固定目录。浏览器凭预签名地址直传，Momoko 只保存公开链接（公开访问地址 + 对象 key）与
+// 文件路径（换文件或删除时删掉旧文件）。
 
 const (
 	// AvatarDir 头像所在目录。
@@ -53,7 +54,7 @@ var (
 
 // ---- 储存设置 ----
 
-// StorageConfig 返回储存设置与可选的来源（启用中的对象存储来源）。选中的来源不在其中（已删除 / 停用）时视为未设置。
+// StorageConfig 返回储存设置与可选的来源（启用中、填了公开访问地址的对象存储来源）。选中的来源不在其中（已删除 / 停用 / 没有公开访问地址）时视为未设置。
 func (c *ConfigUsecase) StorageConfig(ctx context.Context) (*v1.StorageConfig, error) {
 	id, err := c.config.Get(ctx, common.ConfigStorageSource)
 	if err != nil {
@@ -65,6 +66,9 @@ func (c *ConfigUsecase) StorageConfig(ctx context.Context) (*v1.StorageConfig, e
 	}
 	out := &v1.StorageConfig{Sources: make([]*v1.StorageSource, 0, len(rows)), GameAssetUrl: c.GameAssetURL(ctx)}
 	for _, r := range rows {
+		if cfg, err := c.files.parseStoredConfig(r); err != nil || cfg.PublicURL == "" {
+			continue
+		}
 		out.Sources = append(out.Sources, &v1.StorageSource{Id: r.ID, Name: r.Name})
 		if r.ID == id {
 			out.SourceId = id
@@ -108,21 +112,30 @@ func gameAssetURL(ctx context.Context, config ConfigRepo) string {
 }
 
 func normalizeGameAssetURL(raw string) (string, error) {
-	s := strings.TrimRight(strings.TrimSpace(raw), "/")
-	if s == "" {
-		return "", nil
-	}
-	if len(s) > 1024 {
-		return "", ErrGameAssetURLInvalid
-	}
-	u, err := url.Parse(s)
-	if err != nil || u.RawQuery != "" || u.Fragment != "" || strings.ContainsAny(s, "?#") {
-		return "", ErrGameAssetURLInvalid
-	}
-	if (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+	s, ok := httpBaseURL(raw)
+	if !ok {
 		return "", ErrGameAssetURLInvalid
 	}
 	return s, nil
+}
+
+// httpBaseURL 规整一个用来拼接文件链接的地址：去掉首尾空白与尾斜杠；空串合法；须是不带查询与片段的 http(s) 完整地址。
+func httpBaseURL(raw string) (string, bool) {
+	s := strings.TrimRight(strings.TrimSpace(raw), "/")
+	if s == "" {
+		return "", true
+	}
+	if len(s) > 1024 {
+		return "", false
+	}
+	u, err := url.Parse(s)
+	if err != nil || u.RawQuery != "" || u.Fragment != "" || strings.ContainsAny(s, "?#") {
+		return "", false
+	}
+	if (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return "", false
+	}
+	return s, true
 }
 
 // mediaStore 返回存放头像与应用图片的来源；没设置时返回 nil。

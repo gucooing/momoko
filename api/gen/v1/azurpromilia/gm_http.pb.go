@@ -29,6 +29,7 @@ const OperationAzurPromiliaGMServiceListBatchCodes = "/v1.azurpromilia.AzurPromi
 const OperationAzurPromiliaGMServiceListBatchRedemptions = "/v1.azurpromilia.AzurPromiliaGMService/ListBatchRedemptions"
 const OperationAzurPromiliaGMServiceListCodeBatches = "/v1.azurpromilia.AzurPromiliaGMService/ListCodeBatches"
 const OperationAzurPromiliaGMServiceListMails = "/v1.azurpromilia.AzurPromiliaGMService/ListMails"
+const OperationAzurPromiliaGMServiceListPayPrices = "/v1.azurpromilia.AzurPromiliaGMService/ListPayPrices"
 const OperationAzurPromiliaGMServiceListPlayerCurrencies = "/v1.azurpromilia.AzurPromiliaGMService/ListPlayerCurrencies"
 const OperationAzurPromiliaGMServiceListPlayerHeroes = "/v1.azurpromilia.AzurPromiliaGMService/ListPlayerHeroes"
 const OperationAzurPromiliaGMServiceListPlayerItems = "/v1.azurpromilia.AzurPromiliaGMService/ListPlayerItems"
@@ -51,6 +52,7 @@ type AzurPromiliaGMServiceHTTPServer interface {
 	ListCodeBatches(context.Context, *ListPageRequest) (*CodeBatchPage, error)
 	// ListMails ---------------- 邮件补偿 ----------------
 	ListMails(context.Context, *ListPageRequest) (*GmMailPage, error)
+	ListPayPrices(context.Context, *ServerRequest) (*PayPricePage, error)
 	ListPlayerCurrencies(context.Context, *PlayerRequest) (*ItemPage, error)
 	ListPlayerHeroes(context.Context, *ListByIDsRequest) (*HeroPage, error)
 	ListPlayerItems(context.Context, *ListByIDsRequest) (*ItemPage, error)
@@ -80,6 +82,7 @@ func RegisterAzurPromiliaGMServiceHTTPServer(s *http.Server, srv AzurPromiliaGMS
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/codes/{id}", _AzurPromiliaGMService_GetCodeBatch0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/codes/{id}/codes", _AzurPromiliaGMService_ListBatchCodes0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/codes/{id}/redemptions", _AzurPromiliaGMService_ListBatchRedemptions0_HTTP_Handler(srv))
+	r.GET("/api/v1/azurpromilia/gm/{server_id}/pay-prices", _AzurPromiliaGMService_ListPayPrices0_HTTP_Handler(srv))
 }
 
 func _AzurPromiliaGMService_GetManifest0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
@@ -456,6 +459,28 @@ func _AzurPromiliaGMService_ListBatchRedemptions0_HTTP_Handler(srv AzurPromiliaG
 	}
 }
 
+func _AzurPromiliaGMService_ListPayPrices0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ServerRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAzurPromiliaGMServiceListPayPrices)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListPayPrices(ctx, req.(*ServerRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PayPricePage)
+		return ctx.Result(200, reply)
+	}
+}
+
 type AzurPromiliaGMServiceHTTPClient interface {
 	GetCodeBatch(ctx context.Context, req *IDRequest, opts ...http.CallOption) (rsp *CodeBatch, err error)
 	// GetDailyStats 最近 days 天（含今天）的新增、活跃与在线峰值
@@ -470,6 +495,7 @@ type AzurPromiliaGMServiceHTTPClient interface {
 	ListCodeBatches(ctx context.Context, req *ListPageRequest, opts ...http.CallOption) (rsp *CodeBatchPage, err error)
 	// ListMails ---------------- 邮件补偿 ----------------
 	ListMails(ctx context.Context, req *ListPageRequest, opts ...http.CallOption) (rsp *GmMailPage, err error)
+	ListPayPrices(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *PayPricePage, err error)
 	ListPlayerCurrencies(ctx context.Context, req *PlayerRequest, opts ...http.CallOption) (rsp *ItemPage, err error)
 	ListPlayerHeroes(ctx context.Context, req *ListByIDsRequest, opts ...http.CallOption) (rsp *HeroPage, err error)
 	ListPlayerItems(ctx context.Context, req *ListByIDsRequest, opts ...http.CallOption) (rsp *ItemPage, err error)
@@ -613,6 +639,19 @@ func (c *AzurPromiliaGMServiceHTTPClientImpl) ListMails(ctx context.Context, in 
 	pattern := "/api/v1/azurpromilia/gm/{server_id}/mails"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceListMails))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *AzurPromiliaGMServiceHTTPClientImpl) ListPayPrices(ctx context.Context, in *ServerRequest, opts ...http.CallOption) (*PayPricePage, error) {
+	var out PayPricePage
+	pattern := "/api/v1/azurpromilia/gm/{server_id}/pay-prices"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceListPayPrices))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

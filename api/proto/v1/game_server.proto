@@ -99,6 +99,12 @@ service GameServerService {
       body: "*"
     };
   }
+  rpc ConnectGameServerPay(ConnectGameServerPayRequest) returns (GameServerPayResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/game/servers/{id}/pay"
+      body: "*"
+    };
+  }
   // 应用图标 / 应用背景（服务器页与启动器同步使用）：先签发对象存储直传地址（浏览器直接 PUT 上传，文件不经过 Momoko），
   // 上传完成后确认，保存公开链接并删除旧文件；删除时同时删除对象存储里的文件
   rpc PresignGameServerAppMedia(PresignGameServerAppMediaRequest) returns (PresignGameServerAppMediaResponse) {
@@ -404,6 +410,8 @@ message GameAdapter {
   // 游戏客户端用通行证启动时连接的地址，只有这款游戏的客户端用到的（学マス：SDK、游戏服务端、资源服务器；
   // 蓝色星原：SDK，网关与资源 CDN 由 SDK 下发）；为空表示不支持用通行证启动客户端
   repeated GameAdapterClientEndpoint client_endpoints = 11;
+  // 游戏服务端接收 Momoko 支付结果通知的路径：游戏服务器商户的通知发到它填的游戏服务端根地址加上这个路径；为空表示这款游戏不接入支付
+  string pay_notify_path = 12;
 }
 
 message ListGameAdaptersRequest {}
@@ -729,6 +737,22 @@ message GameServerClientAppResponse {
   bool restarted = 4;
   // 托管：服务端运行中且未重启，新凭据要等下次启动才生效
   bool pending_restart = 5;
+}
+
+message ConnectGameServerPayRequest {
+  string id = 1;
+  bool restart = 2;
+  // 商户的支付结果通知地址（这台游戏服务端接收通知的地址）
+  string notify_url = 3;
+}
+
+message GameServerPayResponse {
+  GameServerInfo info = 1;
+  // 商户号即这台服务器的客户端应用 ID（服务端配置的 momoko.app_id），下单地址即服务端配置的 momoko.url
+  string merchant_private_key = 3;
+  string platform_public_key = 4;
+  bool restarted = 5;
+  bool pending_restart = 6;
 }
 
 message RotateGameServerKeyRequest {

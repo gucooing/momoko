@@ -287,7 +287,30 @@ export const gakumasOperations: OperationDef[] = [
       ['enabled'],
     ),
   },
+  {
+    id: 'pay.price.set',
+    title: '设置付费商品价格',
+    group: '支付',
+    risk: 'high',
+    target: 'server',
+    selfService: false,
+    dryRun: true,
+    params: object({ id: { type: 'string', title: '商品' }, price: { type: 'integer', title: '价格（Momoko 货币最小单位）' } }, ['id', 'price']),
+  },
+  {
+    id: 'pay.price.clear',
+    title: '清除付费商品价格',
+    group: '支付',
+    risk: 'high',
+    target: 'server',
+    selfService: false,
+    dryRun: true,
+    params: object({ id: { type: 'string', title: '商品' } }, ['id']),
+  },
 ]
+
+/** 在「付费商品价格」标签里执行的操作：GM 操作页不列出。 */
+export const PRICE_OPERATIONS = ['pay.price.set', 'pay.price.clear']
 
 /** 只在玩家详情页「更多」里执行的操作（存档备份与回档）：GM 操作页不列出。 */
 export const PLAYER_PAGE_OPERATIONS = ['archive.backup', 'archive.restore']

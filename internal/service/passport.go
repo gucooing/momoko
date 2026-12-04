@@ -33,14 +33,6 @@ func NewPassportService(uc *biz.PassportUsecase, c *conf.Passport) *PassportServ
 	return &PassportService{uc: uc, conf: c}
 }
 
-// publicURL 通行证的对外地址（配置文件 passport.public_url，去掉末尾的 /；没填时为空）。
-func (s *PassportService) publicURL() string {
-	if s.conf == nil {
-		return ""
-	}
-	return strings.TrimRight(strings.TrimSpace(s.conf.PublicUrl), "/")
-}
-
 // Usecase 通行证用例（passport server 的鉴权过滤器用）。
 func (s *PassportService) Usecase() *biz.PassportUsecase { return s.uc }
 
@@ -97,7 +89,7 @@ func (s *PassportService) PassportResetPassword(ctx context.Context, req *v1.Pas
 // ---------------- 客户端浏览器授权 ----------------
 
 func (s *PassportService) StartPassportClientAuth(ctx context.Context, req *v1.StartPassportClientAuthRequest) (*v1.StartPassportClientAuthResponse, error) {
-	return s.uc.StartClientAuth(ctx, req, s.publicURL())
+	return s.uc.StartClientAuth(ctx, req)
 }
 
 func (s *PassportService) ClaimPassportClientAuth(ctx context.Context, req *v1.ClaimPassportClientAuthRequest) (*v1.PassportClientToken, error) {
@@ -117,7 +109,7 @@ func (s *PassportService) ApprovePassportClientAuth(ctx context.Context, req *v1
 	if err != nil {
 		return nil, err
 	}
-	if err := s.uc.ApproveClientAuth(ctx, c.UserID, req.UserCode); err != nil {
+	if err := s.uc.ApproveClientAuth(ctx, c.UserID, req.UserCode, req.ServerId); err != nil {
 		return nil, err
 	}
 	return &v1.PassportEmpty{}, nil
@@ -430,28 +422,28 @@ func (s *PassportService) RedeemPassportGiftCode(ctx context.Context, req *v1.Re
 
 // ---------------- 启动器 ----------------
 
-func (s *PassportService) ListPassportLaunchApps(ctx context.Context, _ *v1.PassportEmpty) (*v1.ListPassportLaunchAppsResponse, error) {
+func (s *PassportService) ListPassportLaunchServers(ctx context.Context, _ *v1.PassportEmpty) (*v1.ListPassportLaunchServersResponse, error) {
 	c, err := me(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return s.uc.LaunchApps(ctx, c.UserID)
+	return s.uc.LaunchServers(ctx, c.UserID)
 }
 
-func (s *PassportService) GetPassportLaunchApp(ctx context.Context, req *v1.PassportLaunchAppRequest) (*v1.PassportLaunchApp, error) {
+func (s *PassportService) GetPassportLaunchServer(ctx context.Context, req *v1.PassportLaunchServerRequest) (*v1.PassportLaunchServer, error) {
 	c, err := me(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return s.uc.LaunchApp(ctx, c.UserID, req.AppId)
+	return s.uc.LaunchServer(ctx, c.UserID, req.ServerId)
 }
 
-func (s *PassportService) IssuePassportLaunchTicket(ctx context.Context, req *v1.PassportLaunchAppRequest) (*v1.PassportLaunchTicket, error) {
+func (s *PassportService) IssuePassportLaunchTicket(ctx context.Context, req *v1.PassportLaunchServerRequest) (*v1.PassportLaunchTicket, error) {
 	c, err := me(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return s.uc.IssueLaunchTicket(ctx, c.UserID, req.AppId)
+	return s.uc.IssueLaunchTicket(ctx, c.UserID, req.ServerId)
 }
 
 // ---------------- 游戏客户端日志上传 ----------------

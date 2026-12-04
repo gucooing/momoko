@@ -380,3 +380,25 @@ export interface RedemptionPage {
   nextCursor: string;
   total: number;
 }
+
+export interface PayPrice {
+  id: number;
+  itemId: string;
+  name: string;
+  defaultPrice: number;
+  originalPrice: number;
+  originalCurrency: string;
+  price: number;
+  operator: string;
+  updatedAt: number;
+}
+
+export interface PayPricePage {
+  items: PayPrice[];
+}
+
+export interface PayPriceChange {
+  id: number;
+  price: number;
+  changed: boolean;
+}

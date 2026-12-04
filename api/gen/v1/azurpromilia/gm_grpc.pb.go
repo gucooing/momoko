@@ -36,6 +36,7 @@ const (
 	AzurPromiliaGMService_GetCodeBatch_FullMethodName         = "/v1.azurpromilia.AzurPromiliaGMService/GetCodeBatch"
 	AzurPromiliaGMService_ListBatchCodes_FullMethodName       = "/v1.azurpromilia.AzurPromiliaGMService/ListBatchCodes"
 	AzurPromiliaGMService_ListBatchRedemptions_FullMethodName = "/v1.azurpromilia.AzurPromiliaGMService/ListBatchRedemptions"
+	AzurPromiliaGMService_ListPayPrices_FullMethodName        = "/v1.azurpromilia.AzurPromiliaGMService/ListPayPrices"
 )
 
 // AzurPromiliaGMServiceClient is the client API for AzurPromiliaGMService service.
@@ -66,6 +67,7 @@ type AzurPromiliaGMServiceClient interface {
 	GetCodeBatch(ctx context.Context, in *IDRequest, opts ...grpc.CallOption) (*CodeBatch, error)
 	ListBatchCodes(ctx context.Context, in *IDPageRequest, opts ...grpc.CallOption) (*CodePage, error)
 	ListBatchRedemptions(ctx context.Context, in *IDPageRequest, opts ...grpc.CallOption) (*RedemptionPage, error)
+	ListPayPrices(ctx context.Context, in *ServerRequest, opts ...grpc.CallOption) (*PayPricePage, error)
 }
 
 type azurPromiliaGMServiceClient struct {
@@ -246,6 +248,16 @@ func (c *azurPromiliaGMServiceClient) ListBatchRedemptions(ctx context.Context, 
 	return out, nil
 }
 
+func (c *azurPromiliaGMServiceClient) ListPayPrices(ctx context.Context, in *ServerRequest, opts ...grpc.CallOption) (*PayPricePage, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PayPricePage)
+	err := c.cc.Invoke(ctx, AzurPromiliaGMService_ListPayPrices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AzurPromiliaGMServiceServer is the server API for AzurPromiliaGMService service.
 // All implementations must embed UnimplementedAzurPromiliaGMServiceServer
 // for forward compatibility.
@@ -274,6 +286,7 @@ type AzurPromiliaGMServiceServer interface {
 	GetCodeBatch(context.Context, *IDRequest) (*CodeBatch, error)
 	ListBatchCodes(context.Context, *IDPageRequest) (*CodePage, error)
 	ListBatchRedemptions(context.Context, *IDPageRequest) (*RedemptionPage, error)
+	ListPayPrices(context.Context, *ServerRequest) (*PayPricePage, error)
 	mustEmbedUnimplementedAzurPromiliaGMServiceServer()
 }
 
@@ -334,6 +347,9 @@ func (UnimplementedAzurPromiliaGMServiceServer) ListBatchCodes(context.Context, 
 }
 func (UnimplementedAzurPromiliaGMServiceServer) ListBatchRedemptions(context.Context, *IDPageRequest) (*RedemptionPage, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListBatchRedemptions not implemented")
+}
+func (UnimplementedAzurPromiliaGMServiceServer) ListPayPrices(context.Context, *ServerRequest) (*PayPricePage, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListPayPrices not implemented")
 }
 func (UnimplementedAzurPromiliaGMServiceServer) mustEmbedUnimplementedAzurPromiliaGMServiceServer() {}
 func (UnimplementedAzurPromiliaGMServiceServer) testEmbeddedByValue()                               {}
@@ -662,6 +678,24 @@ func _AzurPromiliaGMService_ListBatchRedemptions_Handler(srv interface{}, ctx co
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AzurPromiliaGMService_ListPayPrices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ServerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AzurPromiliaGMServiceServer).ListPayPrices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AzurPromiliaGMService_ListPayPrices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AzurPromiliaGMServiceServer).ListPayPrices(ctx, req.(*ServerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AzurPromiliaGMService_ServiceDesc is the grpc.ServiceDesc for AzurPromiliaGMService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -736,6 +770,10 @@ var AzurPromiliaGMService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListBatchRedemptions",
 			Handler:    _AzurPromiliaGMService_ListBatchRedemptions_Handler,
+		},
+		{
+			MethodName: "ListPayPrices",
+			Handler:    _AzurPromiliaGMService_ListPayPrices_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

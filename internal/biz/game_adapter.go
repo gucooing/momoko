@@ -44,6 +44,8 @@ type GameAdapter struct {
 	// ClientEndpoints 游戏客户端用通行证启动时连接的地址，只列这款游戏的客户端实际用到的；为空表示不支持用通行证启动客户端。
 	// 支持时服务器填写这些地址，通行证新建游戏账号并签发启动票据，游戏服务端的 SDK 凭票据开会话。
 	ClientEndpoints []GameClientEndpoint
+	// PayNotifyPath 游戏服务端接收 Momoko 支付结果通知的路径：游戏服务器商户的通知发到它填的游戏服务端根地址加上这个路径；空为不接入支付
+	PayNotifyPath string
 }
 
 // 游戏客户端连接的地址种类（game_server.client_<key>_url）。
@@ -127,10 +129,11 @@ func (a *GameAdapter) ServerCapabilities(s *gen.GameServer) []string {
 // ToProto 转为接口结构。
 func (a *GameAdapter) ToProto() *v1.GameAdapter {
 	out := &v1.GameAdapter{
-		Id:        a.ID,
-		Available: len(a.Modes()) > 0,
-		Modes:     a.Modes(),
-		GmDriver:  a.GMDriver,
+		Id:            a.ID,
+		Available:     len(a.Modes()) > 0,
+		Modes:         a.Modes(),
+		GmDriver:      a.GMDriver,
+		PayNotifyPath: a.PayNotifyPath,
 	}
 	for _, c := range a.Capabilities() {
 		out.Capabilities = append(out.Capabilities, &v1.GameAdapterCapability{Key: c, Enabled: true})
@@ -159,6 +162,7 @@ var gameAdapters = []*GameAdapter{
 			{Key: ClientEndpointGame, Required: true},
 			{Key: ClientEndpointResource},
 		},
+		PayNotifyPath: "/pay/notify",
 	},
 	{
 		ID:       "azurpromilia",
@@ -168,6 +172,7 @@ var gameAdapters = []*GameAdapter{
 		ClientEndpoints: []GameClientEndpoint{
 			{Key: ClientEndpointSDK, Required: true, Listen: "sdk"},
 		},
+		PayNotifyPath: "/pay/notify",
 	},
 }
 

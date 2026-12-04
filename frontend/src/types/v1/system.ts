@@ -350,6 +350,16 @@ export enum OperationType {
   OperationTypeSystemUpdateApply = "OperationTypeSystemUpdateApply",
   /** OperationTypeSystemUpdateCancel - 取消系统更新 */
   OperationTypeSystemUpdateCancel = "OperationTypeSystemUpdateCancel",
+  OperationTypePayWalletAdjust = "OperationTypePayWalletAdjust",
+  OperationTypePayOrderRefund = "OperationTypePayOrderRefund",
+  OperationTypePayOrderClose = "OperationTypePayOrderClose",
+  OperationTypePayOrderNotify = "OperationTypePayOrderNotify",
+  OperationTypePayMerchantCreate = "OperationTypePayMerchantCreate",
+  OperationTypePayMerchantUpdate = "OperationTypePayMerchantUpdate",
+  OperationTypePayMerchantKeyReset = "OperationTypePayMerchantKeyReset",
+  OperationTypeGameServerPayConnect = "OperationTypeGameServerPayConnect",
+  OperationTypePayOrderNotifyUndelivered = "OperationTypePayOrderNotifyUndelivered",
+  OperationTypePayOrderMarkPaid = "OperationTypePayOrderMarkPaid",
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
@@ -926,6 +936,8 @@ export interface SiteConfig {
     | undefined;
   /** 每日自动检查发现新版本时，自动下载安装并重启（需同时开启 auto_check_update） */
   autoInstallUpdate: boolean;
+  /** 用户端（用户通行证服务）对外地址（如 https://passport.example.com）：通行证授权页与邀请链接、支付的商户接口与付款页、托管游戏服务端的 momoko.url */
+  passportUrl: string;
 }
 
 /** 获取站点常规配置请求 */
@@ -951,6 +963,8 @@ export interface UpdateSiteConfigRequest {
   updateChannel: UpdateChannel;
   /** 发现新版本时自动更新 */
   autoInstallUpdate: boolean;
+  /** 用户端对外地址 */
+  passportUrl: string;
 }
 
 /** 更新站点常规配置响应 */

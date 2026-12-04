@@ -113,21 +113,40 @@ func (c *ConfigUsecase) SiteConfig(ctx context.Context) (*v1.SiteConfig, error) 
 	return cfg, nil
 }
 
+// siteAddress 站点地址：去掉首尾空白与末尾的 /，空为未设置；须是 http(s) 开头、带主机名、不带凭据、查询与片段的地址，
+// origin 为真时还不能带路径。
+func siteAddress(raw, label string, origin bool) (string, error) {
+	v := strings.TrimRight(strings.TrimSpace(raw), "/")
+	if v == "" {
+		return "", nil
+	}
+	u, err := url.Parse(v)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || origin && u.Path != "" {
+		if origin {
+			return "", response.BadRequest(label + "需是 http:// 或 https:// 开头、不带路径的地址")
+		}
+		return "", response.BadRequest(label + "需是 http:// 或 https:// 开头的完整地址")
+	}
+	return v, nil
+}
+
 func (c *ConfigUsecase) UpdateSiteConfig(ctx context.Context, req *v1.UpdateSiteConfigRequest) (*v1.SiteConfig, error) {
 	req.SiteName = strings.TrimSpace(req.SiteName)
-	req.ExternalUrl = strings.TrimRight(strings.TrimSpace(req.ExternalUrl), "/")
 	if req.SiteName == "" {
 		return nil, response.BadRequest("站点名称不能为空")
 	}
 	if len([]rune(req.SiteName)) > 40 {
 		return nil, response.BadRequest("站点名称不能超过 40 个字")
 	}
-	if req.ExternalUrl != "" {
-		u, err := url.Parse(req.ExternalUrl)
-		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-			return nil, response.BadRequest("对外地址需是 http:// 或 https:// 开头的完整地址")
-		}
+	external, err := siteAddress(req.ExternalUrl, "对外地址", false)
+	if err != nil {
+		return nil, err
 	}
+	passport, err := siteAddress(req.PassportUrl, "用户端对外地址", true)
+	if err != nil {
+		return nil, err
+	}
+	req.ExternalUrl, req.PassportUrl = external, passport
 	if _, ok := siteLanguages[req.DefaultLanguage]; !ok {
 		req.DefaultLanguage = "auto"
 	}
@@ -315,4 +334,11 @@ func emailTemplateTypeFromString(data string) v1.EmailTemplateType {
 		return v1.EmailTemplateType(value)
 	}
 	return v1.EmailTemplateType_EmailTemplateType_Register
+}
+
+var ErrPassportURLUnset = response.BadRequest("用户端对外地址未设置，请到「系统设置 · 常规」填写")
+
+// PassportURL 用户端（用户通行证服务）对外地址：系统设置 · 常规里唯一的一份（保存时已校验为不带路径的 http(s) 地址），没设置时为空。
+func PassportURL(ctx context.Context, config ConfigRepo) (string, error) {
+	return config.Get(ctx, common.ConfigSitePassportURL)
 }

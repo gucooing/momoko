@@ -1,11 +1,15 @@
 package server
 
 import (
+	"context"
+	"io"
 	nethttp "net/http"
 	"strings"
 
 	"github.com/go-kratos/kratos/v2/errors"
+	"github.com/go-kratos/kratos/v2/middleware"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
+	"github.com/go-kratos/kratos/v2/transport"
 	"github.com/go-kratos/kratos/v2/transport/http"
 
 	v1 "momoko/api/gen/v1"
@@ -23,56 +27,77 @@ import (
 // 所以路由就是普通的 /api/v1/...（管理后台的接口在这里根本不存在）。
 const PassportAPIPrefix = "/api/v1/"
 
-// passportPublicRoutes 通行证上不需要登录的接口；其余 /api/v1/ 接口都要通行证访问令牌。
-var passportPublicRoutes = map[publicRoute]struct{}{
-	{method: nethttp.MethodGet, path: "/api/v1/config"}:                          {},
-	{method: nethttp.MethodPost, path: "/api/v1/auth/register/email-code"}:       {},
-	{method: nethttp.MethodPost, path: "/api/v1/auth/register"}:                  {},
-	{method: nethttp.MethodPost, path: "/api/v1/auth/login/email-code"}:          {},
-	{method: nethttp.MethodPost, path: "/api/v1/auth/login"}:                     {},
-	{method: nethttp.MethodPost, path: "/api/v1/auth/login/mfa"}:                 {},
-	{method: nethttp.MethodPost, path: "/api/v1/auth/refresh"}:                   {},
-	{method: nethttp.MethodPost, path: "/api/v1/auth/password/reset/email-code"}: {},
-	{method: nethttp.MethodPost, path: "/api/v1/auth/password/reset"}:            {},
+// passportCredential 通行证端口上的接口认的凭证。
+type passportCredential int
+
+const (
+	// passportToken 通行证访问令牌（不在 passportCredentials 表里的接口都认它）
+	passportToken passportCredential = iota
+	passportPublic
+	// passportMerchant 支付商户的请求签名
+	passportMerchant
+)
+
+// passportCredentials 通行证端口上不认通行证访问令牌的接口。游戏客户端上传错误日志（service.PassportClientLogPath）
+// 不经 Kratos 路由，由处理函数自己校验游戏服务端签发的上传票据。
+var passportCredentials = map[string]passportCredential{
+	v1.OperationPassportServiceGetPassportConfig:        passportPublic,
+	v1.OperationPassportServiceSendPassportRegisterCode: passportPublic,
+	v1.OperationPassportServicePassportRegister:         passportPublic,
+	v1.OperationPassportServiceSendPassportLoginCode:    passportPublic,
+	v1.OperationPassportServicePassportLogin:            passportPublic,
+	v1.OperationPassportServicePassportLoginMfa:         passportPublic,
+	v1.OperationPassportServicePassportRefresh:          passportPublic,
+	v1.OperationPassportServiceSendPassportResetCode:    passportPublic,
+	v1.OperationPassportServicePassportResetPassword:    passportPublic,
 	// 客户端浏览器授权：发起与领取不用登录（授权与拒绝要网页会话）
-	{method: nethttp.MethodPost, path: "/api/v1/auth/client"}:       {},
-	{method: nethttp.MethodPost, path: "/api/v1/auth/client/token"}: {},
-	// 游戏客户端上传错误日志：处理函数自己校验游戏服务端签发的上传票据
-	{method: nethttp.MethodPost, path: service.PassportClientLogPath}: {},
+	v1.OperationPassportServiceStartPassportClientAuth: passportPublic,
+	v1.OperationPassportServiceClaimPassportClientAuth: passportPublic,
+	// 邀请页按邀请码查询邀请不用登录（接受邀请要登录）
+	v1.OperationPassportServiceGetPassportInvite: passportPublic,
+
+	v1.OperationPayMerchantServiceCreateMerchantPayOrder: passportMerchant,
+	v1.OperationPayMerchantServiceGetMerchantPayOrder:    passportMerchant,
+	v1.OperationPayMerchantServiceCloseMerchantPayOrder:  passportMerchant,
 }
 
-// passportInvitePrefix 邀请页按邀请码查询邀请（GET /api/v1/invites/{code}）不用登录；接受邀请（POST …/accept）要登录。
-const passportInvitePrefix = "/api/v1/invites/"
-
-func passportPublicInvite(r *nethttp.Request) bool {
-	code, ok := strings.CutPrefix(r.URL.Path, passportInvitePrefix)
-	return ok && r.Method == nethttp.MethodGet && code != "" && !strings.Contains(code, "/")
-}
-
-// passportAuthFilter 通行证的鉴权：只认通行证访问令牌（管理后台的令牌签名域不同，在这里一律无效）。
-func passportAuthFilter(uc *biz.PassportUsecase) http.FilterFunc {
-	return func(next nethttp.Handler) nethttp.Handler {
-		return nethttp.HandlerFunc(func(w nethttp.ResponseWriter, r *nethttp.Request) {
-			if !strings.HasPrefix(r.URL.Path, PassportAPIPrefix) || r.Method == nethttp.MethodOptions {
-				next.ServeHTTP(w, r)
-				return
+// passportAuth 通行证端口的鉴权：按接口在 passportCredentials 里认的凭证校验，认出的玩家或商户放进上下文。
+// 管理后台的令牌签名域不同，在这里一律无效。
+func passportAuth(passport *biz.PassportUsecase, pay *biz.PayUsecase) middleware.Middleware {
+	return func(next middleware.Handler) middleware.Handler {
+		return func(ctx context.Context, req any) (any, error) {
+			tr, ok := transport.FromServerContext(ctx)
+			if !ok {
+				return nil, biz.ErrPassportUnauthorized
 			}
-			if _, ok := passportPublicRoutes[publicRoute{method: r.Method, path: r.URL.Path}]; ok || passportPublicInvite(r) {
-				next.ServeHTTP(w, r)
-				return
+			switch passportCredentials[tr.Operation()] {
+			case passportPublic:
+				return next(ctx, req)
+			case passportMerchant:
+				r, ok := http.RequestFromServerContext(ctx)
+				if !ok {
+					return nil, biz.ErrPayMerchantUnauthorized
+				}
+				body, err := io.ReadAll(r.Body)
+				if err != nil {
+					return nil, biz.ErrPayMerchantInvalid
+				}
+				m, err := pay.AuthenticateMerchant(ctx, r.Header, r.Method, r.URL.RequestURI(), body)
+				if err != nil {
+					return nil, err
+				}
+				return next(biz.WithPayMerchant(ctx, m), req)
 			}
-			parts := strings.SplitN(r.Header.Get("Authorization"), " ", 2)
-			if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
-				response.WriteError(w, r, biz.ErrPassportUnauthorized)
-				return
+			token, ok := strings.CutPrefix(tr.RequestHeader().Get("Authorization"), "Bearer ")
+			if !ok {
+				return nil, biz.ErrPassportUnauthorized
 			}
-			claims, err := uc.Authenticate(r.Context(), strings.TrimSpace(parts[1]))
+			claims, err := passport.Authenticate(ctx, strings.TrimSpace(token))
 			if err != nil {
-				response.WriteError(w, r, err)
-				return
+				return nil, err
 			}
-			next.ServeHTTP(w, r.WithContext(passporttoken.NewContext(r.Context(), claims)))
-		})
+			return next(passporttoken.NewContext(ctx, claims), req)
+		}
 	}
 }
 
@@ -93,7 +118,8 @@ const passportSystemErrorCode = "PASSPORT_SYSTEM_ERROR"
 // NewPassportServer 创建用户通行证 server（默认 0.0.0.0:22634）；没启用时为 nil，不加进应用。
 // 主题资源（背景图 / 字体）和管理后台同一份：通行证套用全站默认主题时从这里取。
 func NewPassportServer(c *conf.Passport, passportApi *service.PassportService, gakumasApi *service.GakumasPassportService,
-	azurApi *service.AzurPromiliaPassportService, themeAssets *themeasset.Manager) *PassportServer {
+	azurApi *service.AzurPromiliaPassportService, payUserApi *service.PayUserService, payMerchantApi *service.PayMerchantService,
+	pay *biz.PayUsecase, themeAssets *themeasset.Manager) *PassportServer {
 	if !PassportEnabled(c) {
 		return nil
 	}
@@ -107,13 +133,13 @@ func NewPassportServer(c *conf.Passport, passportApi *service.PassportService, g
 			corsMiddleware(),
 			themeAssets.Filter(),     // 主题资源（公开）
 			passportDistMiddleware(), // 通行证前端
-			passportAuthFilter(passportApi.Usecase()),
 		),
 		http.Middleware(
 			recovery.Recovery(),
 			// 通行证面向玩家：内部错误只回通用代码，原始错误记日志
 			response.HideInternalMiddleware(passportSystemErrorCode),
 			Middleware(),
+			passportAuth(passportApi.Usecase(), pay),
 		),
 		http.NotFoundHandler(nethttp.HandlerFunc(func(w nethttp.ResponseWriter, r *nethttp.Request) {
 			response.WriteError(w, r, errors.NotFound("NOT_FOUND", "Not Found"))
@@ -131,6 +157,8 @@ func NewPassportServer(c *conf.Passport, passportApi *service.PassportService, g
 	v1.RegisterPassportServiceHTTPServer(srv, passportApi)
 	gakumasv1.RegisterGakumasPassportServiceHTTPServer(srv, gakumasApi)
 	azurpromiliav1.RegisterAzurPromiliaPassportServiceHTTPServer(srv, azurApi)
+	v1.RegisterPayUserServiceHTTPServer(srv, payUserApi)
+	v1.RegisterPayMerchantServiceHTTPServer(srv, payMerchantApi)
 	passportApi.RegisterClientLogServer(srv)
 	return &PassportServer{Server: srv}
 }

@@ -65,8 +65,8 @@ const (
 	PassportService_ListPassportGameRequests_FullMethodName        = "/v1.PassportService/ListPassportGameRequests"
 	PassportService_ListPassportGameRecords_FullMethodName         = "/v1.PassportService/ListPassportGameRecords"
 	PassportService_RedeemPassportGiftCode_FullMethodName          = "/v1.PassportService/RedeemPassportGiftCode"
-	PassportService_ListPassportLaunchApps_FullMethodName          = "/v1.PassportService/ListPassportLaunchApps"
-	PassportService_GetPassportLaunchApp_FullMethodName            = "/v1.PassportService/GetPassportLaunchApp"
+	PassportService_ListPassportLaunchServers_FullMethodName       = "/v1.PassportService/ListPassportLaunchServers"
+	PassportService_GetPassportLaunchServer_FullMethodName         = "/v1.PassportService/GetPassportLaunchServer"
 	PassportService_IssuePassportLaunchTicket_FullMethodName       = "/v1.PassportService/IssuePassportLaunchTicket"
 )
 
@@ -173,15 +173,13 @@ type PassportServiceClient interface {
 	ListPassportGameRecords(ctx context.Context, in *ListPassportGameRecordsRequest, opts ...grpc.CallOption) (*ListPassportGameRecordsResponse, error)
 	// 兑换码（奖励进礼物箱）
 	RedeemPassportGiftCode(ctx context.Context, in *RedeemPassportGiftCodeRequest, opts ...grpc.CallOption) (*RedeemPassportGiftCodeResponse, error)
-	// 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-	// 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
-	ListPassportLaunchApps(ctx context.Context, in *PassportEmpty, opts ...grpc.CallOption) (*ListPassportLaunchAppsResponse, error)
-	// 一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
-	// 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
-	GetPassportLaunchApp(ctx context.Context, in *PassportLaunchAppRequest, opts ...grpc.CallOption) (*PassportLaunchApp, error)
+	// 我能玩的服务器（和「我的游戏」一样：我有权限、游戏支持客户端启动）；玩过的在前（按最近启动倒序），其余按服务器名称
+	ListPassportLaunchServers(ctx context.Context, in *PassportEmpty, opts ...grpc.CallOption) (*ListPassportLaunchServersResponse, error)
+	// 一台服务器（单服务器客户端）：不能用时照常返回，access=no_access；服务器不存在或游戏不支持客户端启动时 400 PASSPORT_SERVER_NOT_FOUND
+	GetPassportLaunchServer(ctx context.Context, in *PassportLaunchServerRequest, opts ...grpc.CallOption) (*PassportLaunchServer, error)
 	// 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-	// 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
-	IssuePassportLaunchTicket(ctx context.Context, in *PassportLaunchAppRequest, opts ...grpc.CallOption) (*PassportLaunchTicket, error)
+	// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+	IssuePassportLaunchTicket(ctx context.Context, in *PassportLaunchServerRequest, opts ...grpc.CallOption) (*PassportLaunchTicket, error)
 }
 
 type passportServiceClient struct {
@@ -652,27 +650,27 @@ func (c *passportServiceClient) RedeemPassportGiftCode(ctx context.Context, in *
 	return out, nil
 }
 
-func (c *passportServiceClient) ListPassportLaunchApps(ctx context.Context, in *PassportEmpty, opts ...grpc.CallOption) (*ListPassportLaunchAppsResponse, error) {
+func (c *passportServiceClient) ListPassportLaunchServers(ctx context.Context, in *PassportEmpty, opts ...grpc.CallOption) (*ListPassportLaunchServersResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListPassportLaunchAppsResponse)
-	err := c.cc.Invoke(ctx, PassportService_ListPassportLaunchApps_FullMethodName, in, out, cOpts...)
+	out := new(ListPassportLaunchServersResponse)
+	err := c.cc.Invoke(ctx, PassportService_ListPassportLaunchServers_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *passportServiceClient) GetPassportLaunchApp(ctx context.Context, in *PassportLaunchAppRequest, opts ...grpc.CallOption) (*PassportLaunchApp, error) {
+func (c *passportServiceClient) GetPassportLaunchServer(ctx context.Context, in *PassportLaunchServerRequest, opts ...grpc.CallOption) (*PassportLaunchServer, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PassportLaunchApp)
-	err := c.cc.Invoke(ctx, PassportService_GetPassportLaunchApp_FullMethodName, in, out, cOpts...)
+	out := new(PassportLaunchServer)
+	err := c.cc.Invoke(ctx, PassportService_GetPassportLaunchServer_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *passportServiceClient) IssuePassportLaunchTicket(ctx context.Context, in *PassportLaunchAppRequest, opts ...grpc.CallOption) (*PassportLaunchTicket, error) {
+func (c *passportServiceClient) IssuePassportLaunchTicket(ctx context.Context, in *PassportLaunchServerRequest, opts ...grpc.CallOption) (*PassportLaunchTicket, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(PassportLaunchTicket)
 	err := c.cc.Invoke(ctx, PassportService_IssuePassportLaunchTicket_FullMethodName, in, out, cOpts...)
@@ -785,15 +783,13 @@ type PassportServiceServer interface {
 	ListPassportGameRecords(context.Context, *ListPassportGameRecordsRequest) (*ListPassportGameRecordsResponse, error)
 	// 兑换码（奖励进礼物箱）
 	RedeemPassportGiftCode(context.Context, *RedeemPassportGiftCodeRequest) (*RedeemPassportGiftCodeResponse, error)
-	// 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-	// 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
-	ListPassportLaunchApps(context.Context, *PassportEmpty) (*ListPassportLaunchAppsResponse, error)
-	// 一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
-	// 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
-	GetPassportLaunchApp(context.Context, *PassportLaunchAppRequest) (*PassportLaunchApp, error)
+	// 我能玩的服务器（和「我的游戏」一样：我有权限、游戏支持客户端启动）；玩过的在前（按最近启动倒序），其余按服务器名称
+	ListPassportLaunchServers(context.Context, *PassportEmpty) (*ListPassportLaunchServersResponse, error)
+	// 一台服务器（单服务器客户端）：不能用时照常返回，access=no_access；服务器不存在或游戏不支持客户端启动时 400 PASSPORT_SERVER_NOT_FOUND
+	GetPassportLaunchServer(context.Context, *PassportLaunchServerRequest) (*PassportLaunchServer, error)
 	// 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-	// 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
-	IssuePassportLaunchTicket(context.Context, *PassportLaunchAppRequest) (*PassportLaunchTicket, error)
+	// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+	IssuePassportLaunchTicket(context.Context, *PassportLaunchServerRequest) (*PassportLaunchTicket, error)
 	mustEmbedUnimplementedPassportServiceServer()
 }
 
@@ -942,13 +938,13 @@ func (UnimplementedPassportServiceServer) ListPassportGameRecords(context.Contex
 func (UnimplementedPassportServiceServer) RedeemPassportGiftCode(context.Context, *RedeemPassportGiftCodeRequest) (*RedeemPassportGiftCodeResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RedeemPassportGiftCode not implemented")
 }
-func (UnimplementedPassportServiceServer) ListPassportLaunchApps(context.Context, *PassportEmpty) (*ListPassportLaunchAppsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListPassportLaunchApps not implemented")
+func (UnimplementedPassportServiceServer) ListPassportLaunchServers(context.Context, *PassportEmpty) (*ListPassportLaunchServersResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListPassportLaunchServers not implemented")
 }
-func (UnimplementedPassportServiceServer) GetPassportLaunchApp(context.Context, *PassportLaunchAppRequest) (*PassportLaunchApp, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetPassportLaunchApp not implemented")
+func (UnimplementedPassportServiceServer) GetPassportLaunchServer(context.Context, *PassportLaunchServerRequest) (*PassportLaunchServer, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetPassportLaunchServer not implemented")
 }
-func (UnimplementedPassportServiceServer) IssuePassportLaunchTicket(context.Context, *PassportLaunchAppRequest) (*PassportLaunchTicket, error) {
+func (UnimplementedPassportServiceServer) IssuePassportLaunchTicket(context.Context, *PassportLaunchServerRequest) (*PassportLaunchTicket, error) {
 	return nil, status.Error(codes.Unimplemented, "method IssuePassportLaunchTicket not implemented")
 }
 func (UnimplementedPassportServiceServer) mustEmbedUnimplementedPassportServiceServer() {}
@@ -1800,44 +1796,44 @@ func _PassportService_RedeemPassportGiftCode_Handler(srv interface{}, ctx contex
 	return interceptor(ctx, in, info, handler)
 }
 
-func _PassportService_ListPassportLaunchApps_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+func _PassportService_ListPassportLaunchServers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(PassportEmpty)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PassportServiceServer).ListPassportLaunchApps(ctx, in)
+		return srv.(PassportServiceServer).ListPassportLaunchServers(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: PassportService_ListPassportLaunchApps_FullMethodName,
+		FullMethod: PassportService_ListPassportLaunchServers_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PassportServiceServer).ListPassportLaunchApps(ctx, req.(*PassportEmpty))
+		return srv.(PassportServiceServer).ListPassportLaunchServers(ctx, req.(*PassportEmpty))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _PassportService_GetPassportLaunchApp_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PassportLaunchAppRequest)
+func _PassportService_GetPassportLaunchServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PassportLaunchServerRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PassportServiceServer).GetPassportLaunchApp(ctx, in)
+		return srv.(PassportServiceServer).GetPassportLaunchServer(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: PassportService_GetPassportLaunchApp_FullMethodName,
+		FullMethod: PassportService_GetPassportLaunchServer_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PassportServiceServer).GetPassportLaunchApp(ctx, req.(*PassportLaunchAppRequest))
+		return srv.(PassportServiceServer).GetPassportLaunchServer(ctx, req.(*PassportLaunchServerRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
 func _PassportService_IssuePassportLaunchTicket_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PassportLaunchAppRequest)
+	in := new(PassportLaunchServerRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -1849,7 +1845,7 @@ func _PassportService_IssuePassportLaunchTicket_Handler(srv interface{}, ctx con
 		FullMethod: PassportService_IssuePassportLaunchTicket_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PassportServiceServer).IssuePassportLaunchTicket(ctx, req.(*PassportLaunchAppRequest))
+		return srv.(PassportServiceServer).IssuePassportLaunchTicket(ctx, req.(*PassportLaunchServerRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2046,12 +2042,12 @@ var PassportService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _PassportService_RedeemPassportGiftCode_Handler,
 		},
 		{
-			MethodName: "ListPassportLaunchApps",
-			Handler:    _PassportService_ListPassportLaunchApps_Handler,
+			MethodName: "ListPassportLaunchServers",
+			Handler:    _PassportService_ListPassportLaunchServers_Handler,
 		},
 		{
-			MethodName: "GetPassportLaunchApp",
-			Handler:    _PassportService_GetPassportLaunchApp_Handler,
+			MethodName: "GetPassportLaunchServer",
+			Handler:    _PassportService_GetPassportLaunchServer_Handler,
 		},
 		{
 			MethodName: "IssuePassportLaunchTicket",

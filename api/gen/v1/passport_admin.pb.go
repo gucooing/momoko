@@ -289,6 +289,7 @@ type PassportAdminUser struct {
 	SessionCount  int32                  `protobuf:"varint,11,opt,name=session_count,json=sessionCount,proto3" json:"session_count,omitempty"`
 	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	LastLoginAt   *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=last_login_at,json=lastLoginAt,proto3" json:"last_login_at,omitempty"`
+	Balance       int64                  `protobuf:"varint,14,opt,name=balance,proto3" json:"balance,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -412,6 +413,13 @@ func (x *PassportAdminUser) GetLastLoginAt() *timestamppb.Timestamp {
 		return x.LastLoginAt
 	}
 	return nil
+}
+
+func (x *PassportAdminUser) GetBalance() int64 {
+	if x != nil {
+		return x.Balance
+	}
+	return 0
 }
 
 type ListPassportUsersResponse struct {
@@ -1659,12 +1667,10 @@ func (x *PassportUserBrief) GetAvatarAsset() string {
 }
 
 type PassportInvite struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Code  string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
-	// 邀请链接（通行证对外地址没配置时为空）
-	Url    string           `protobuf:"bytes,3,opt,name=url,proto3" json:"url,omitempty"`
-	Server *GameServerBrief `protobuf:"bytes,4,opt,name=server,proto3" json:"server,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Code   string                 `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	Server *GameServerBrief       `protobuf:"bytes,4,opt,name=server,proto3" json:"server,omitempty"`
 	// open 多人邀请 / personal 指定人邀请
 	Kind string `protobuf:"bytes,5,opt,name=kind,proto3" json:"kind,omitempty"`
 	// 指定人邀请：邮箱（指定的已有账号没有邮箱时为空）与已有账号（指定的是邮箱时为空）
@@ -1725,13 +1731,6 @@ func (x *PassportInvite) GetId() string {
 func (x *PassportInvite) GetCode() string {
 	if x != nil {
 		return x.Code
-	}
-	return ""
-}
-
-func (x *PassportInvite) GetUrl() string {
-	if x != nil {
-		return x.Url
 	}
 	return ""
 }
@@ -2306,10 +2305,11 @@ func (x *PassportSettings) GetSessionDays() int32 {
 type GetPassportSettingsResponse struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Settings *PassportSettings      `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
-	// 配置文件里的通行证 server：是否启用、监听地址、对外地址
+	// 配置文件里的通行证 server：是否启用、监听地址
 	ServerEnabled bool   `protobuf:"varint,2,opt,name=server_enabled,json=serverEnabled,proto3" json:"server_enabled,omitempty"`
 	ListenAddr    string `protobuf:"bytes,3,opt,name=listen_addr,json=listenAddr,proto3" json:"listen_addr,omitempty"`
-	PublicUrl     string `protobuf:"bytes,4,opt,name=public_url,json=publicUrl,proto3" json:"public_url,omitempty"`
+	// 系统设置 · 常规里的用户端对外地址（空为未设置）
+	PassportUrl string `protobuf:"bytes,4,opt,name=passport_url,json=passportUrl,proto3" json:"passport_url,omitempty"`
 	// 配置了邮件（验证码与邀请邮件需要）
 	EmailConfigured bool `protobuf:"varint,5,opt,name=email_configured,json=emailConfigured,proto3" json:"email_configured,omitempty"`
 	// 系统设置里开启了头像储存（通行证头像上传需要）
@@ -2369,9 +2369,9 @@ func (x *GetPassportSettingsResponse) GetListenAddr() string {
 	return ""
 }
 
-func (x *GetPassportSettingsResponse) GetPublicUrl() string {
+func (x *GetPassportSettingsResponse) GetPassportUrl() string {
 	if x != nil {
-		return x.PublicUrl
+		return x.PassportUrl
 	}
 	return ""
 }
@@ -2408,7 +2408,7 @@ const file_v1_passport_admin_proto_rawDesc = "" +
 	"\x01q\x18\x01 \x01(\tR\x01q\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"\x85\x04\n" +
+	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"\x9f\x04\n" +
 	"\x11PassportAdminUser\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x12\n" +
@@ -2424,7 +2424,8 @@ const file_v1_passport_admin_proto_rawDesc = "" +
 	"\rsession_count\x18\v \x01(\x05R\fsessionCount\x12;\n" +
 	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12>\n" +
-	"\rlast_login_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\vlastLoginAt\"\xdc\x01\n" +
+	"\rlast_login_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\vlastLoginAt\x12\x18\n" +
+	"\abalance\x18\x0e \x01(\x03R\abalance\"\xdc\x01\n" +
 	"\x19ListPassportUsersResponse\x12+\n" +
 	"\x05items\x18\x01 \x03(\v2\x15.v1.PassportAdminUserR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\x12A\n" +
@@ -2529,11 +2530,10 @@ const file_v1_passport_admin_proto_rawDesc = "" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x12\n" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12\x16\n" +
 	"\x06avatar\x18\x04 \x01(\tR\x06avatar\x12!\n" +
-	"\favatar_asset\x18\x05 \x01(\tR\vavatarAsset\"\xfc\x03\n" +
+	"\favatar_asset\x18\x05 \x01(\tR\vavatarAsset\"\xea\x03\n" +
 	"\x0ePassportInvite\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04code\x18\x02 \x01(\tR\x04code\x12\x10\n" +
-	"\x03url\x18\x03 \x01(\tR\x03url\x12+\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\x12+\n" +
 	"\x06server\x18\x04 \x01(\v2\x13.v1.GameServerBriefR\x06server\x12\x12\n" +
 	"\x04kind\x18\x05 \x01(\tR\x04kind\x12\x14\n" +
 	"\x05email\x18\x06 \x01(\tR\x05email\x12)\n" +
@@ -2587,14 +2587,13 @@ const file_v1_passport_admin_proto_rawDesc = "" +
 	"\rregister_mode\x18\x02 \x01(\tR\fregisterMode\x12>\n" +
 	"\x1bregister_email_verification\x18\x03 \x01(\bR\x19registerEmailVerification\x12.\n" +
 	"\x13email_login_enabled\x18\x04 \x01(\bR\x11emailLoginEnabled\x12!\n" +
-	"\fsession_days\x18\x05 \x01(\x05R\vsessionDays\"\x95\x02\n" +
+	"\fsession_days\x18\x05 \x01(\x05R\vsessionDays\"\x99\x02\n" +
 	"\x1bGetPassportSettingsResponse\x120\n" +
 	"\bsettings\x18\x01 \x01(\v2\x14.v1.PassportSettingsR\bsettings\x12%\n" +
 	"\x0eserver_enabled\x18\x02 \x01(\bR\rserverEnabled\x12\x1f\n" +
 	"\vlisten_addr\x18\x03 \x01(\tR\n" +
-	"listenAddr\x12\x1d\n" +
-	"\n" +
-	"public_url\x18\x04 \x01(\tR\tpublicUrl\x12)\n" +
+	"listenAddr\x12!\n" +
+	"\fpassport_url\x18\x04 \x01(\tR\vpassportUrl\x12)\n" +
 	"\x10email_configured\x18\x05 \x01(\bR\x0femailConfigured\x122\n" +
 	"\x15avatar_upload_enabled\x18\x06 \x01(\bR\x13avatarUploadEnabled2\xb2\x1a\n" +
 	"\x14PassportAdminService\x12u\n" +

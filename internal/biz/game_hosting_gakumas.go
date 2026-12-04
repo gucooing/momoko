@@ -91,6 +91,10 @@ func (g *gakumasHosting) configKeys() gameHostConfigKeys {
 		MomokoURL:       "momoko.url",
 		MomokoAppID:     "momoko.app_id",
 		MomokoAppSecret: "momoko.app_secret",
+		Pay: &gameHostPayKeys{
+			MerchantPrivateKey: "pay.merchant_private_key",
+			PlatformPublicKey:  "pay.platform_public_key",
+		},
 	}
 }
 
@@ -592,6 +596,10 @@ func (g *gakumasHosting) settingsSchema() []*v1.GameSettingsSection {
 			gsField("log.packet_bodies", "bool"),
 			gsField("log.packet_hex", "bool"),
 			gsField("log.packet_blacklist", "list"),
+		}},
+		{Key: "pay", Fields: []*v1.GameSettingsField{
+			gsField("pay.merchant_private_key", "secret"),
+			gsField("pay.platform_public_key", "string"),
 		}},
 		{Key: "mgp", Fields: []*v1.GameSettingsField{
 			gsField("mgp.listen", "listen", gsRequired),

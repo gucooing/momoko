@@ -3258,6 +3258,218 @@ func (x *RedemptionPage) GetTotal() float64 {
 	return 0
 }
 
+type PayPrice struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	Id               int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	ItemId           string                 `protobuf:"bytes,2,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	Name             string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	DefaultPrice     int64                  `protobuf:"varint,4,opt,name=default_price,json=defaultPrice,proto3" json:"default_price,omitempty"`
+	OriginalPrice    float64                `protobuf:"fixed64,5,opt,name=original_price,json=originalPrice,proto3" json:"original_price,omitempty"`
+	OriginalCurrency string                 `protobuf:"bytes,6,opt,name=original_currency,json=originalCurrency,proto3" json:"original_currency,omitempty"`
+	Price            int64                  `protobuf:"varint,7,opt,name=price,proto3" json:"price,omitempty"`
+	Operator         string                 `protobuf:"bytes,8,opt,name=operator,proto3" json:"operator,omitempty"`
+	UpdatedAt        int64                  `protobuf:"varint,9,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *PayPrice) Reset() {
+	*x = PayPrice{}
+	mi := &file_v1_azurpromilia_types_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PayPrice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PayPrice) ProtoMessage() {}
+
+func (x *PayPrice) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_azurpromilia_types_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PayPrice.ProtoReflect.Descriptor instead.
+func (*PayPrice) Descriptor() ([]byte, []int) {
+	return file_v1_azurpromilia_types_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *PayPrice) GetId() int32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *PayPrice) GetItemId() string {
+	if x != nil {
+		return x.ItemId
+	}
+	return ""
+}
+
+func (x *PayPrice) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PayPrice) GetDefaultPrice() int64 {
+	if x != nil {
+		return x.DefaultPrice
+	}
+	return 0
+}
+
+func (x *PayPrice) GetOriginalPrice() float64 {
+	if x != nil {
+		return x.OriginalPrice
+	}
+	return 0
+}
+
+func (x *PayPrice) GetOriginalCurrency() string {
+	if x != nil {
+		return x.OriginalCurrency
+	}
+	return ""
+}
+
+func (x *PayPrice) GetPrice() int64 {
+	if x != nil {
+		return x.Price
+	}
+	return 0
+}
+
+func (x *PayPrice) GetOperator() string {
+	if x != nil {
+		return x.Operator
+	}
+	return ""
+}
+
+func (x *PayPrice) GetUpdatedAt() int64 {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return 0
+}
+
+type PayPricePage struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Items         []*PayPrice            `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PayPricePage) Reset() {
+	*x = PayPricePage{}
+	mi := &file_v1_azurpromilia_types_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PayPricePage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PayPricePage) ProtoMessage() {}
+
+func (x *PayPricePage) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_azurpromilia_types_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PayPricePage.ProtoReflect.Descriptor instead.
+func (*PayPricePage) Descriptor() ([]byte, []int) {
+	return file_v1_azurpromilia_types_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *PayPricePage) GetItems() []*PayPrice {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+type PayPriceChange struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	Price         int64                  `protobuf:"varint,2,opt,name=price,proto3" json:"price,omitempty"`
+	Changed       bool                   `protobuf:"varint,3,opt,name=changed,proto3" json:"changed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PayPriceChange) Reset() {
+	*x = PayPriceChange{}
+	mi := &file_v1_azurpromilia_types_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PayPriceChange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PayPriceChange) ProtoMessage() {}
+
+func (x *PayPriceChange) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_azurpromilia_types_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PayPriceChange.ProtoReflect.Descriptor instead.
+func (*PayPriceChange) Descriptor() ([]byte, []int) {
+	return file_v1_azurpromilia_types_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *PayPriceChange) GetId() int32 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *PayPriceChange) GetPrice() int64 {
+	if x != nil {
+		return x.Price
+	}
+	return 0
+}
+
+func (x *PayPriceChange) GetChanged() bool {
+	if x != nil {
+		return x.Changed
+	}
+	return false
+}
+
 var File_v1_azurpromilia_types_proto protoreflect.FileDescriptor
 
 const file_v1_azurpromilia_types_proto_rawDesc = "" +
@@ -3563,7 +3775,24 @@ const file_v1_azurpromilia_types_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2\x1b.v1.azurpromilia.RedemptionR\x05items\x12\x1f\n" +
 	"\vnext_cursor\x18\x02 \x01(\tR\n" +
 	"nextCursor\x12\x14\n" +
-	"\x05total\x18\x03 \x01(\x01R\x05totalB/Z-momoko/api/gen/v1/azurpromilia;azurpromiliav1b\x06proto3"
+	"\x05total\x18\x03 \x01(\x01R\x05total\"\x91\x02\n" +
+	"\bPayPrice\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x17\n" +
+	"\aitem_id\x18\x02 \x01(\tR\x06itemId\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12#\n" +
+	"\rdefault_price\x18\x04 \x01(\x03R\fdefaultPrice\x12%\n" +
+	"\x0eoriginal_price\x18\x05 \x01(\x01R\roriginalPrice\x12+\n" +
+	"\x11original_currency\x18\x06 \x01(\tR\x10originalCurrency\x12\x14\n" +
+	"\x05price\x18\a \x01(\x03R\x05price\x12\x1a\n" +
+	"\boperator\x18\b \x01(\tR\boperator\x12\x1d\n" +
+	"\n" +
+	"updated_at\x18\t \x01(\x03R\tupdatedAt\"?\n" +
+	"\fPayPricePage\x12/\n" +
+	"\x05items\x18\x01 \x03(\v2\x19.v1.azurpromilia.PayPriceR\x05items\"P\n" +
+	"\x0ePayPriceChange\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x14\n" +
+	"\x05price\x18\x02 \x01(\x03R\x05price\x12\x18\n" +
+	"\achanged\x18\x03 \x01(\bR\achangedB/Z-momoko/api/gen/v1/azurpromilia;azurpromiliav1b\x06proto3"
 
 var (
 	file_v1_azurpromilia_types_proto_rawDescOnce sync.Once
@@ -3577,7 +3806,7 @@ func file_v1_azurpromilia_types_proto_rawDescGZIP() []byte {
 	return file_v1_azurpromilia_types_proto_rawDescData
 }
 
-var file_v1_azurpromilia_types_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
+var file_v1_azurpromilia_types_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
 var file_v1_azurpromilia_types_proto_goTypes = []any{
 	(*ManifestGame)(nil),      // 0: v1.azurpromilia.ManifestGame
 	(*ResourceVersion)(nil),   // 1: v1.azurpromilia.ResourceVersion
@@ -3621,6 +3850,9 @@ var file_v1_azurpromilia_types_proto_goTypes = []any{
 	(*CodePage)(nil),          // 39: v1.azurpromilia.CodePage
 	(*Redemption)(nil),        // 40: v1.azurpromilia.Redemption
 	(*RedemptionPage)(nil),    // 41: v1.azurpromilia.RedemptionPage
+	(*PayPrice)(nil),          // 42: v1.azurpromilia.PayPrice
+	(*PayPricePage)(nil),      // 43: v1.azurpromilia.PayPricePage
+	(*PayPriceChange)(nil),    // 44: v1.azurpromilia.PayPriceChange
 }
 var file_v1_azurpromilia_types_proto_depIdxs = []int32{
 	1,  // 0: v1.azurpromilia.ManifestServer.resource:type_name -> v1.azurpromilia.ResourceVersion
@@ -3656,11 +3888,12 @@ var file_v1_azurpromilia_types_proto_depIdxs = []int32{
 	35, // 30: v1.azurpromilia.CreateCodesResult.batch:type_name -> v1.azurpromilia.CodeBatch
 	38, // 31: v1.azurpromilia.CodePage.items:type_name -> v1.azurpromilia.Code
 	40, // 32: v1.azurpromilia.RedemptionPage.items:type_name -> v1.azurpromilia.Redemption
-	33, // [33:33] is the sub-list for method output_type
-	33, // [33:33] is the sub-list for method input_type
-	33, // [33:33] is the sub-list for extension type_name
-	33, // [33:33] is the sub-list for extension extendee
-	0,  // [0:33] is the sub-list for field type_name
+	42, // 33: v1.azurpromilia.PayPricePage.items:type_name -> v1.azurpromilia.PayPrice
+	34, // [34:34] is the sub-list for method output_type
+	34, // [34:34] is the sub-list for method input_type
+	34, // [34:34] is the sub-list for extension type_name
+	34, // [34:34] is the sub-list for extension extendee
+	0,  // [0:34] is the sub-list for field type_name
 }
 
 func init() { file_v1_azurpromilia_types_proto_init() }
@@ -3674,7 +3907,7 @@ func file_v1_azurpromilia_types_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_azurpromilia_types_proto_rawDesc), len(file_v1_azurpromilia_types_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   42,
+			NumMessages:   45,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

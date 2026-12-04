@@ -33,6 +33,9 @@
       <template #cell-sessionCount="{ row }">
         <span class="tnum">{{ row.sessionCount }}</span>
       </template>
+      <template #cell-balance="{ row }">
+        <span class="tnum">{{ money(asUser(row).balance) }}</span>
+      </template>
       <template #cell-status="{ row }">
         <StatusPill :variant="statusOf(asUser(row)).variant" :label="statusOf(asUser(row)).label" />
       </template>
@@ -69,6 +72,10 @@
               <dt>{{ t('passportAdmin.users.cols.totp') }}</dt>
               <dd>{{ u.totpEnabled ? t('passportAdmin.users.totpOn') : t('passportAdmin.users.totpOff') }}</dd>
             </div>
+            <div>
+              <dt>{{ t('passportAdmin.balance.label') }}</dt>
+              <dd class="tnum">{{ money(u.balance) }}</dd>
+            </div>
           </dl>
         </button>
       </div>
@@ -90,11 +97,13 @@ import PassportAvatar from './PassportAvatar.vue'
 import { passportUserPath } from '../links'
 import { notifyError, usePassportTime, withCount } from '../shared'
 import { usePassportStatus } from '../status'
+import { useMoney } from '@/views/pay/money'
 
 const STATUSES = ['', 'active', 'disabled', 'deleting'] as const
 type StatusKey = (typeof STATUSES)[number]
 
 const { t } = useI18n()
+const money = useMoney()
 const menuStore = useMenuStore()
 const isMobile = computed(() => menuStore.isMobile)
 const { ago, date } = usePassportTime()
@@ -118,6 +127,7 @@ const columns = computed<DataTableColumn[]>(() => [
   { key: 'user', title: t('passportAdmin.users.cols.user'), minWidth: 280 },
   { key: 'totp', title: t('passportAdmin.users.cols.totp'), width: 110 },
   { key: 'sessionCount', title: t('passportAdmin.users.cols.sessions'), width: 110 },
+  { key: 'balance', title: t('passportAdmin.balance.label'), width: 120 },
   { key: 'status', title: t('passportAdmin.users.cols.status'), width: 110 },
   { key: 'lastLoginAt', title: t('passportAdmin.users.cols.lastLogin'), width: 140 },
   { key: 'createTime', title: t('passportAdmin.users.cols.created'), width: 120 },

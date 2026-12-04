@@ -161,6 +161,17 @@ var operationWritePermissions = map[string]constant.Permissions{
 	v1.OperationAgentServiceUpdateAgentRunSettings:     constant.AgentManage,
 	v1.OperationAgentServiceSetAgentRuntimeProxy:       constant.AgentManage,
 	v1.OperationAgentServiceUpdateAgentSandbox:         constant.AgentManage,
+
+	v1.OperationPayAdminServiceAdjustPayWallets:            constant.PayWalletEdit,
+	v1.OperationPayAdminServiceRefundPayOrder:             constant.PayOrderEdit,
+	v1.OperationPayAdminServiceClosePayOrder:              constant.PayOrderEdit,
+	v1.OperationPayAdminServiceMarkPayOrderPaid:           constant.PayOrderEdit,
+	v1.OperationPayAdminServiceNotifyPayOrder:             constant.PayOrderEdit,
+	v1.OperationPayAdminServiceNotifyUndeliveredPayOrders: constant.PayOrderEdit,
+	v1.OperationPayAdminServiceCreatePayMerchant:          constant.PayMerchantEdit,
+	v1.OperationPayAdminServiceUpdatePayMerchant:          constant.PayMerchantEdit,
+	v1.OperationPayAdminServiceResetPayMerchantKey:        constant.PayMerchantEdit,
+	v1.OperationGameServerServiceConnectGameServerPay:     constant.PayMerchantEdit,
 }
 
 // servicePrefixPermissions 为高危服务设定默认（最低）权限，按操作名前缀匹配。
@@ -182,6 +193,7 @@ var servicePrefixPermissions = []struct {
 	{"/v1.gakumas.GakumasGMService/", constant.GameGM},
 	{"/v1.azurpromilia.AzurPromiliaGMService/", constant.GameGM},
 	{"/v1.PassportAdminService/", constant.GamePassport},
+	{"/v1.PayAdminService/", constant.PayView},
 	{"/v1.AgentService/", constant.AgentUse},
 }
 

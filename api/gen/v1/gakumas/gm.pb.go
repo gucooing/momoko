@@ -4212,7 +4212,7 @@ const file_v1_gakumas_gm_proto_rawDesc = "" +
 	"\tpage_size\x18\x05 \x01(\x05R\bpageSize\"e\n" +
 	"\x1bListGiftCodeRedeemsResponse\x120\n" +
 	"\x05items\x18\x01 \x03(\v2\x1a.v1.gakumas.GiftCodeRedeemR\x05items\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total2\xa2(\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total2\x9b)\n" +
 	"\x10GakumasGMService\x12o\n" +
 	"\vGetManifest\x12\x19.v1.gakumas.ServerRequest\x1a\x14.v1.gakumas.Manifest\"/\x82\xd3\xe4\x93\x02)\x12'/api/v1/gakumas/gm/{server_id}/manifest\x12i\n" +
 	"\tGetStatus\x12\x19.v1.gakumas.ServerRequest\x1a\x12.v1.gakumas.Status\"-\x82\xd3\xe4\x93\x02'\x12%/api/v1/gakumas/gm/{server_id}/status\x12x\n" +
@@ -4232,7 +4232,8 @@ const file_v1_gakumas_gm_proto_rawDesc = "" +
 	"\fGetPlayerPvp\x12\x19.v1.gakumas.PlayerRequest\x1a\x15.v1.gakumas.PlayerPvp\"8\x82\xd3\xe4\x93\x022\x120/api/v1/gakumas/gm/{server_id}/players/{pid}/pvp\x12\x86\x01\n" +
 	"\x10GetPlayerSeminar\x12\x19.v1.gakumas.PlayerRequest\x1a\x19.v1.gakumas.PlayerSeminar\"<\x82\xd3\xe4\x93\x026\x124/api/v1/gakumas/gm/{server_id}/players/{pid}/seminar\x12\x84\x01\n" +
 	"\x11ListPlayerBackups\x12\x19.v1.gakumas.PlayerRequest\x1a\x16.v1.gakumas.BackupList\"<\x82\xd3\xe4\x93\x026\x124/api/v1/gakumas/gm/{server_id}/players/{pid}/backups\x12z\n" +
-	"\rGetGashaStats\x12\x19.v1.gakumas.ServerRequest\x1a\x19.v1.gakumas.GashaStatList\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/gashas/stats\x12y\n" +
+	"\rGetGashaStats\x12\x19.v1.gakumas.ServerRequest\x1a\x19.v1.gakumas.GashaStatList\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/gashas/stats\x12w\n" +
+	"\rListPayPrices\x12\x19.v1.gakumas.ServerRequest\x1a\x18.v1.gakumas.PayPricePage\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/gakumas/gm/{server_id}/pay-prices\x12y\n" +
 	"\fListProduces\x12\x1f.v1.gakumas.ListProducesRequest\x1a\x17.v1.gakumas.ProducePage\"/\x82\xd3\xe4\x93\x02)\x12'/api/v1/gakumas/gm/{server_id}/produces\x12{\n" +
 	"\rGetPvpRanking\x12\x1a.v1.gakumas.RankingRequest\x1a\x1a.v1.gakumas.PvpRankingPage\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/gakumas/gm/{server_id}/pvp/ranking\x12\x7f\n" +
 	"\x0fGetSeminarStats\x12\x19.v1.gakumas.ServerRequest\x1a\x1b.v1.gakumas.SeminarStatList\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/gakumas/gm/{server_id}/seminar/stats\x12\x92\x01\n" +
@@ -4345,10 +4346,11 @@ var file_v1_gakumas_gm_proto_goTypes = []any{
 	(*PlayerSeminar)(nil),               // 71: v1.gakumas.PlayerSeminar
 	(*BackupList)(nil),                  // 72: v1.gakumas.BackupList
 	(*GashaStatList)(nil),               // 73: v1.gakumas.GashaStatList
-	(*ProducePage)(nil),                 // 74: v1.gakumas.ProducePage
-	(*PvpRankingPage)(nil),              // 75: v1.gakumas.PvpRankingPage
-	(*SeminarStatList)(nil),             // 76: v1.gakumas.SeminarStatList
-	(*TowerRankingPage)(nil),            // 77: v1.gakumas.TowerRankingPage
+	(*PayPricePage)(nil),                // 74: v1.gakumas.PayPricePage
+	(*ProducePage)(nil),                 // 75: v1.gakumas.ProducePage
+	(*PvpRankingPage)(nil),              // 76: v1.gakumas.PvpRankingPage
+	(*SeminarStatList)(nil),             // 77: v1.gakumas.SeminarStatList
+	(*TowerRankingPage)(nil),            // 78: v1.gakumas.TowerRankingPage
 }
 var file_v1_gakumas_gm_proto_depIdxs = []int32{
 	49, // 0: v1.gakumas.ListPlayersResponse.items:type_name -> v1.gakumas.Player
@@ -4413,65 +4415,67 @@ var file_v1_gakumas_gm_proto_depIdxs = []int32{
 	1,  // 59: v1.gakumas.GakumasGMService.GetPlayerSeminar:input_type -> v1.gakumas.PlayerRequest
 	1,  // 60: v1.gakumas.GakumasGMService.ListPlayerBackups:input_type -> v1.gakumas.PlayerRequest
 	0,  // 61: v1.gakumas.GakumasGMService.GetGashaStats:input_type -> v1.gakumas.ServerRequest
-	11, // 62: v1.gakumas.GakumasGMService.ListProduces:input_type -> v1.gakumas.ListProducesRequest
-	12, // 63: v1.gakumas.GakumasGMService.GetPvpRanking:input_type -> v1.gakumas.RankingRequest
-	0,  // 64: v1.gakumas.GakumasGMService.GetSeminarStats:input_type -> v1.gakumas.ServerRequest
-	13, // 65: v1.gakumas.GakumasGMService.GetTowerRanking:input_type -> v1.gakumas.TowerRankingRequest
-	20, // 66: v1.gakumas.GakumasGMService.ListMails:input_type -> v1.gakumas.ListMailsRequest
-	22, // 67: v1.gakumas.GakumasGMService.GetMail:input_type -> v1.gakumas.GetMailRequest
-	23, // 68: v1.gakumas.GakumasGMService.SaveMail:input_type -> v1.gakumas.SaveMailRequest
-	24, // 69: v1.gakumas.GakumasGMService.DeleteMail:input_type -> v1.gakumas.DeleteMailRequest
-	26, // 70: v1.gakumas.GakumasGMService.DryRunMail:input_type -> v1.gakumas.DryRunMailRequest
-	28, // 71: v1.gakumas.GakumasGMService.SendMail:input_type -> v1.gakumas.SendMailRequest
-	29, // 72: v1.gakumas.GakumasGMService.CancelMail:input_type -> v1.gakumas.CancelMailRequest
-	30, // 73: v1.gakumas.GakumasGMService.RevokeMail:input_type -> v1.gakumas.RevokeMailRequest
-	32, // 74: v1.gakumas.GakumasGMService.ListGiftCodeBatches:input_type -> v1.gakumas.ListGiftCodeBatchesRequest
-	35, // 75: v1.gakumas.GakumasGMService.GetGiftCodeBatch:input_type -> v1.gakumas.GetGiftCodeBatchRequest
-	38, // 76: v1.gakumas.GakumasGMService.CreateGiftCodeBatch:input_type -> v1.gakumas.CreateGiftCodeBatchRequest
-	39, // 77: v1.gakumas.GakumasGMService.UpdateGiftCodeBatch:input_type -> v1.gakumas.UpdateGiftCodeBatchRequest
-	40, // 78: v1.gakumas.GakumasGMService.DisableGiftCodeBatch:input_type -> v1.gakumas.DisableGiftCodeBatchRequest
-	41, // 79: v1.gakumas.GakumasGMService.ListGiftCodes:input_type -> v1.gakumas.ListGiftCodesRequest
-	44, // 80: v1.gakumas.GakumasGMService.ListGiftCodeRedeems:input_type -> v1.gakumas.ListGiftCodeRedeemsRequest
-	57, // 81: v1.gakumas.GakumasGMService.GetManifest:output_type -> v1.gakumas.Manifest
-	58, // 82: v1.gakumas.GakumasGMService.GetStatus:output_type -> v1.gakumas.Status
-	59, // 83: v1.gakumas.GakumasGMService.GetDashboard:output_type -> v1.gakumas.Dashboard
-	16, // 84: v1.gakumas.GakumasGMService.ListPlayers:output_type -> v1.gakumas.ListPlayersResponse
-	17, // 85: v1.gakumas.GakumasGMService.GetPlayer:output_type -> v1.gakumas.GetPlayerResponse
-	60, // 86: v1.gakumas.GakumasGMService.ListPlayerSessions:output_type -> v1.gakumas.SessionPage
-	61, // 87: v1.gakumas.GakumasGMService.ListPlayerIdolCards:output_type -> v1.gakumas.IdolCardPage
-	62, // 88: v1.gakumas.GakumasGMService.ListPlayerSupportCards:output_type -> v1.gakumas.SupportCardPage
-	63, // 89: v1.gakumas.GakumasGMService.ListPlayerItems:output_type -> v1.gakumas.ItemPage
-	64, // 90: v1.gakumas.GakumasGMService.ListPlayerGifts:output_type -> v1.gakumas.GiftPage
-	65, // 91: v1.gakumas.GakumasGMService.ListPlayerGashaDraws:output_type -> v1.gakumas.GashaDrawPage
-	66, // 92: v1.gakumas.GakumasGMService.ListPlayerMemories:output_type -> v1.gakumas.MemoryPage
-	67, // 93: v1.gakumas.GakumasGMService.GetPlayerMemory:output_type -> v1.gakumas.MemoryDetail
-	68, // 94: v1.gakumas.GakumasGMService.GetMemoryPhoto:output_type -> v1.gakumas.MemoryPhoto
-	69, // 95: v1.gakumas.GakumasGMService.GetPlayerMeishiImage:output_type -> v1.gakumas.MeishiImage
-	70, // 96: v1.gakumas.GakumasGMService.GetPlayerPvp:output_type -> v1.gakumas.PlayerPvp
-	71, // 97: v1.gakumas.GakumasGMService.GetPlayerSeminar:output_type -> v1.gakumas.PlayerSeminar
-	72, // 98: v1.gakumas.GakumasGMService.ListPlayerBackups:output_type -> v1.gakumas.BackupList
-	73, // 99: v1.gakumas.GakumasGMService.GetGashaStats:output_type -> v1.gakumas.GashaStatList
-	74, // 100: v1.gakumas.GakumasGMService.ListProduces:output_type -> v1.gakumas.ProducePage
-	75, // 101: v1.gakumas.GakumasGMService.GetPvpRanking:output_type -> v1.gakumas.PvpRankingPage
-	76, // 102: v1.gakumas.GakumasGMService.GetSeminarStats:output_type -> v1.gakumas.SeminarStatList
-	77, // 103: v1.gakumas.GakumasGMService.GetTowerRanking:output_type -> v1.gakumas.TowerRankingPage
-	21, // 104: v1.gakumas.GakumasGMService.ListMails:output_type -> v1.gakumas.ListMailsResponse
-	19, // 105: v1.gakumas.GakumasGMService.GetMail:output_type -> v1.gakumas.Mail
-	19, // 106: v1.gakumas.GakumasGMService.SaveMail:output_type -> v1.gakumas.Mail
-	25, // 107: v1.gakumas.GakumasGMService.DeleteMail:output_type -> v1.gakumas.DeleteMailResponse
-	27, // 108: v1.gakumas.GakumasGMService.DryRunMail:output_type -> v1.gakumas.DryRunMailResponse
-	19, // 109: v1.gakumas.GakumasGMService.SendMail:output_type -> v1.gakumas.Mail
-	19, // 110: v1.gakumas.GakumasGMService.CancelMail:output_type -> v1.gakumas.Mail
-	19, // 111: v1.gakumas.GakumasGMService.RevokeMail:output_type -> v1.gakumas.Mail
-	34, // 112: v1.gakumas.GakumasGMService.ListGiftCodeBatches:output_type -> v1.gakumas.ListGiftCodeBatchesResponse
-	37, // 113: v1.gakumas.GakumasGMService.GetGiftCodeBatch:output_type -> v1.gakumas.GetGiftCodeBatchResponse
-	31, // 114: v1.gakumas.GakumasGMService.CreateGiftCodeBatch:output_type -> v1.gakumas.GiftCodeBatch
-	31, // 115: v1.gakumas.GakumasGMService.UpdateGiftCodeBatch:output_type -> v1.gakumas.GiftCodeBatch
-	31, // 116: v1.gakumas.GakumasGMService.DisableGiftCodeBatch:output_type -> v1.gakumas.GiftCodeBatch
-	43, // 117: v1.gakumas.GakumasGMService.ListGiftCodes:output_type -> v1.gakumas.ListGiftCodesResponse
-	45, // 118: v1.gakumas.GakumasGMService.ListGiftCodeRedeems:output_type -> v1.gakumas.ListGiftCodeRedeemsResponse
-	81, // [81:119] is the sub-list for method output_type
-	43, // [43:81] is the sub-list for method input_type
+	0,  // 62: v1.gakumas.GakumasGMService.ListPayPrices:input_type -> v1.gakumas.ServerRequest
+	11, // 63: v1.gakumas.GakumasGMService.ListProduces:input_type -> v1.gakumas.ListProducesRequest
+	12, // 64: v1.gakumas.GakumasGMService.GetPvpRanking:input_type -> v1.gakumas.RankingRequest
+	0,  // 65: v1.gakumas.GakumasGMService.GetSeminarStats:input_type -> v1.gakumas.ServerRequest
+	13, // 66: v1.gakumas.GakumasGMService.GetTowerRanking:input_type -> v1.gakumas.TowerRankingRequest
+	20, // 67: v1.gakumas.GakumasGMService.ListMails:input_type -> v1.gakumas.ListMailsRequest
+	22, // 68: v1.gakumas.GakumasGMService.GetMail:input_type -> v1.gakumas.GetMailRequest
+	23, // 69: v1.gakumas.GakumasGMService.SaveMail:input_type -> v1.gakumas.SaveMailRequest
+	24, // 70: v1.gakumas.GakumasGMService.DeleteMail:input_type -> v1.gakumas.DeleteMailRequest
+	26, // 71: v1.gakumas.GakumasGMService.DryRunMail:input_type -> v1.gakumas.DryRunMailRequest
+	28, // 72: v1.gakumas.GakumasGMService.SendMail:input_type -> v1.gakumas.SendMailRequest
+	29, // 73: v1.gakumas.GakumasGMService.CancelMail:input_type -> v1.gakumas.CancelMailRequest
+	30, // 74: v1.gakumas.GakumasGMService.RevokeMail:input_type -> v1.gakumas.RevokeMailRequest
+	32, // 75: v1.gakumas.GakumasGMService.ListGiftCodeBatches:input_type -> v1.gakumas.ListGiftCodeBatchesRequest
+	35, // 76: v1.gakumas.GakumasGMService.GetGiftCodeBatch:input_type -> v1.gakumas.GetGiftCodeBatchRequest
+	38, // 77: v1.gakumas.GakumasGMService.CreateGiftCodeBatch:input_type -> v1.gakumas.CreateGiftCodeBatchRequest
+	39, // 78: v1.gakumas.GakumasGMService.UpdateGiftCodeBatch:input_type -> v1.gakumas.UpdateGiftCodeBatchRequest
+	40, // 79: v1.gakumas.GakumasGMService.DisableGiftCodeBatch:input_type -> v1.gakumas.DisableGiftCodeBatchRequest
+	41, // 80: v1.gakumas.GakumasGMService.ListGiftCodes:input_type -> v1.gakumas.ListGiftCodesRequest
+	44, // 81: v1.gakumas.GakumasGMService.ListGiftCodeRedeems:input_type -> v1.gakumas.ListGiftCodeRedeemsRequest
+	57, // 82: v1.gakumas.GakumasGMService.GetManifest:output_type -> v1.gakumas.Manifest
+	58, // 83: v1.gakumas.GakumasGMService.GetStatus:output_type -> v1.gakumas.Status
+	59, // 84: v1.gakumas.GakumasGMService.GetDashboard:output_type -> v1.gakumas.Dashboard
+	16, // 85: v1.gakumas.GakumasGMService.ListPlayers:output_type -> v1.gakumas.ListPlayersResponse
+	17, // 86: v1.gakumas.GakumasGMService.GetPlayer:output_type -> v1.gakumas.GetPlayerResponse
+	60, // 87: v1.gakumas.GakumasGMService.ListPlayerSessions:output_type -> v1.gakumas.SessionPage
+	61, // 88: v1.gakumas.GakumasGMService.ListPlayerIdolCards:output_type -> v1.gakumas.IdolCardPage
+	62, // 89: v1.gakumas.GakumasGMService.ListPlayerSupportCards:output_type -> v1.gakumas.SupportCardPage
+	63, // 90: v1.gakumas.GakumasGMService.ListPlayerItems:output_type -> v1.gakumas.ItemPage
+	64, // 91: v1.gakumas.GakumasGMService.ListPlayerGifts:output_type -> v1.gakumas.GiftPage
+	65, // 92: v1.gakumas.GakumasGMService.ListPlayerGashaDraws:output_type -> v1.gakumas.GashaDrawPage
+	66, // 93: v1.gakumas.GakumasGMService.ListPlayerMemories:output_type -> v1.gakumas.MemoryPage
+	67, // 94: v1.gakumas.GakumasGMService.GetPlayerMemory:output_type -> v1.gakumas.MemoryDetail
+	68, // 95: v1.gakumas.GakumasGMService.GetMemoryPhoto:output_type -> v1.gakumas.MemoryPhoto
+	69, // 96: v1.gakumas.GakumasGMService.GetPlayerMeishiImage:output_type -> v1.gakumas.MeishiImage
+	70, // 97: v1.gakumas.GakumasGMService.GetPlayerPvp:output_type -> v1.gakumas.PlayerPvp
+	71, // 98: v1.gakumas.GakumasGMService.GetPlayerSeminar:output_type -> v1.gakumas.PlayerSeminar
+	72, // 99: v1.gakumas.GakumasGMService.ListPlayerBackups:output_type -> v1.gakumas.BackupList
+	73, // 100: v1.gakumas.GakumasGMService.GetGashaStats:output_type -> v1.gakumas.GashaStatList
+	74, // 101: v1.gakumas.GakumasGMService.ListPayPrices:output_type -> v1.gakumas.PayPricePage
+	75, // 102: v1.gakumas.GakumasGMService.ListProduces:output_type -> v1.gakumas.ProducePage
+	76, // 103: v1.gakumas.GakumasGMService.GetPvpRanking:output_type -> v1.gakumas.PvpRankingPage
+	77, // 104: v1.gakumas.GakumasGMService.GetSeminarStats:output_type -> v1.gakumas.SeminarStatList
+	78, // 105: v1.gakumas.GakumasGMService.GetTowerRanking:output_type -> v1.gakumas.TowerRankingPage
+	21, // 106: v1.gakumas.GakumasGMService.ListMails:output_type -> v1.gakumas.ListMailsResponse
+	19, // 107: v1.gakumas.GakumasGMService.GetMail:output_type -> v1.gakumas.Mail
+	19, // 108: v1.gakumas.GakumasGMService.SaveMail:output_type -> v1.gakumas.Mail
+	25, // 109: v1.gakumas.GakumasGMService.DeleteMail:output_type -> v1.gakumas.DeleteMailResponse
+	27, // 110: v1.gakumas.GakumasGMService.DryRunMail:output_type -> v1.gakumas.DryRunMailResponse
+	19, // 111: v1.gakumas.GakumasGMService.SendMail:output_type -> v1.gakumas.Mail
+	19, // 112: v1.gakumas.GakumasGMService.CancelMail:output_type -> v1.gakumas.Mail
+	19, // 113: v1.gakumas.GakumasGMService.RevokeMail:output_type -> v1.gakumas.Mail
+	34, // 114: v1.gakumas.GakumasGMService.ListGiftCodeBatches:output_type -> v1.gakumas.ListGiftCodeBatchesResponse
+	37, // 115: v1.gakumas.GakumasGMService.GetGiftCodeBatch:output_type -> v1.gakumas.GetGiftCodeBatchResponse
+	31, // 116: v1.gakumas.GakumasGMService.CreateGiftCodeBatch:output_type -> v1.gakumas.GiftCodeBatch
+	31, // 117: v1.gakumas.GakumasGMService.UpdateGiftCodeBatch:output_type -> v1.gakumas.GiftCodeBatch
+	31, // 118: v1.gakumas.GakumasGMService.DisableGiftCodeBatch:output_type -> v1.gakumas.GiftCodeBatch
+	43, // 119: v1.gakumas.GakumasGMService.ListGiftCodes:output_type -> v1.gakumas.ListGiftCodesResponse
+	45, // 120: v1.gakumas.GakumasGMService.ListGiftCodeRedeems:output_type -> v1.gakumas.ListGiftCodeRedeemsResponse
+	82, // [82:121] is the sub-list for method output_type
+	43, // [43:82] is the sub-list for method input_type
 	43, // [43:43] is the sub-list for extension type_name
 	43, // [43:43] is the sub-list for extension extendee
 	0,  // [0:43] is the sub-list for field type_name

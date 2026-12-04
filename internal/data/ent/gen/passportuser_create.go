@@ -273,6 +273,20 @@ func (_c *PassportUserCreate) SetNillableStatus(v *passportuser.Status) *Passpor
 	return _c
 }
 
+// SetBalance sets the "balance" field.
+func (_c *PassportUserCreate) SetBalance(v int64) *PassportUserCreate {
+	_c.mutation.SetBalance(v)
+	return _c
+}
+
+// SetNillableBalance sets the "balance" field if the given value is not nil.
+func (_c *PassportUserCreate) SetNillableBalance(v *int64) *PassportUserCreate {
+	if v != nil {
+		_c.SetBalance(*v)
+	}
+	return _c
+}
+
 // SetLastLoginAt sets the "last_login_at" field.
 func (_c *PassportUserCreate) SetLastLoginAt(v time.Time) *PassportUserCreate {
 	_c.mutation.SetLastLoginAt(v)
@@ -500,6 +514,10 @@ func (_c *PassportUserCreate) defaults() {
 		v := passportuser.DefaultStatus
 		_c.mutation.SetStatus(v)
 	}
+	if _, ok := _c.mutation.Balance(); !ok {
+		v := passportuser.DefaultBalance
+		_c.mutation.SetBalance(v)
+	}
 	if _, ok := _c.mutation.LastLoginIP(); !ok {
 		v := passportuser.DefaultLastLoginIP
 		_c.mutation.SetLastLoginIP(v)
@@ -581,6 +599,9 @@ func (_c *PassportUserCreate) check() error {
 		if err := passportuser.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`gen: validator failed for field "PassportUser.status": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Balance(); !ok {
+		return &ValidationError{Name: "balance", err: errors.New(`gen: missing required field "PassportUser.balance"`)}
 	}
 	if _, ok := _c.mutation.LastLoginIP(); !ok {
 		return &ValidationError{Name: "last_login_ip", err: errors.New(`gen: missing required field "PassportUser.last_login_ip"`)}
@@ -713,6 +734,10 @@ func (_c *PassportUserCreate) createSpec() (*PassportUser, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(passportuser.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
+	}
+	if value, ok := _c.mutation.Balance(); ok {
+		_spec.SetField(passportuser.FieldBalance, field.TypeInt64, value)
+		_node.Balance = value
 	}
 	if value, ok := _c.mutation.LastLoginAt(); ok {
 		_spec.SetField(passportuser.FieldLastLoginAt, field.TypeTime, value)
@@ -1033,6 +1058,24 @@ func (u *PassportUserUpsert) SetStatus(v passportuser.Status) *PassportUserUpser
 // UpdateStatus sets the "status" field to the value that was provided on create.
 func (u *PassportUserUpsert) UpdateStatus() *PassportUserUpsert {
 	u.SetExcluded(passportuser.FieldStatus)
+	return u
+}
+
+// SetBalance sets the "balance" field.
+func (u *PassportUserUpsert) SetBalance(v int64) *PassportUserUpsert {
+	u.Set(passportuser.FieldBalance, v)
+	return u
+}
+
+// UpdateBalance sets the "balance" field to the value that was provided on create.
+func (u *PassportUserUpsert) UpdateBalance() *PassportUserUpsert {
+	u.SetExcluded(passportuser.FieldBalance)
+	return u
+}
+
+// AddBalance adds v to the "balance" field.
+func (u *PassportUserUpsert) AddBalance(v int64) *PassportUserUpsert {
+	u.Add(passportuser.FieldBalance, v)
 	return u
 }
 
@@ -1489,6 +1532,27 @@ func (u *PassportUserUpsertOne) SetStatus(v passportuser.Status) *PassportUserUp
 func (u *PassportUserUpsertOne) UpdateStatus() *PassportUserUpsertOne {
 	return u.Update(func(s *PassportUserUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetBalance sets the "balance" field.
+func (u *PassportUserUpsertOne) SetBalance(v int64) *PassportUserUpsertOne {
+	return u.Update(func(s *PassportUserUpsert) {
+		s.SetBalance(v)
+	})
+}
+
+// AddBalance adds v to the "balance" field.
+func (u *PassportUserUpsertOne) AddBalance(v int64) *PassportUserUpsertOne {
+	return u.Update(func(s *PassportUserUpsert) {
+		s.AddBalance(v)
+	})
+}
+
+// UpdateBalance sets the "balance" field to the value that was provided on create.
+func (u *PassportUserUpsertOne) UpdateBalance() *PassportUserUpsertOne {
+	return u.Update(func(s *PassportUserUpsert) {
+		s.UpdateBalance()
 	})
 }
 
@@ -2134,6 +2198,27 @@ func (u *PassportUserUpsertBulk) SetStatus(v passportuser.Status) *PassportUserU
 func (u *PassportUserUpsertBulk) UpdateStatus() *PassportUserUpsertBulk {
 	return u.Update(func(s *PassportUserUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetBalance sets the "balance" field.
+func (u *PassportUserUpsertBulk) SetBalance(v int64) *PassportUserUpsertBulk {
+	return u.Update(func(s *PassportUserUpsert) {
+		s.SetBalance(v)
+	})
+}
+
+// AddBalance adds v to the "balance" field.
+func (u *PassportUserUpsertBulk) AddBalance(v int64) *PassportUserUpsertBulk {
+	return u.Update(func(s *PassportUserUpsert) {
+		s.AddBalance(v)
+	})
+}
+
+// UpdateBalance sets the "balance" field to the value that was provided on create.
+func (u *PassportUserUpsertBulk) UpdateBalance() *PassportUserUpsertBulk {
+	return u.Update(func(s *PassportUserUpsert) {
+		s.UpdateBalance()
 	})
 }
 

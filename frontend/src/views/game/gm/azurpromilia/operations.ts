@@ -19,7 +19,12 @@ export const azurOperations: OperationDef[] = [
   { id: 'code.create', title: '新建兑换码', group: '运营', risk: 'medium', target: 'server', selfService: false, dryRun: false, params: noParams },
   { id: 'code.disable', title: '停用兑换码', group: '运营', risk: 'medium', target: 'server', selfService: false, dryRun: false, params: noParams },
   { id: 'code.enable', title: '恢复兑换码', group: '运营', risk: 'medium', target: 'server', selfService: false, dryRun: false, params: noParams },
+  { id: 'pay.price.set', title: '设置付费商品价格', group: '支付', risk: 'high', target: 'server', selfService: false, dryRun: true, params: noParams },
+  { id: 'pay.price.clear', title: '清除付费商品价格', group: '支付', risk: 'high', target: 'server', selfService: false, dryRun: true, params: noParams },
 ]
 
 /** 在玩家详情里改角色、奇波的数值（点一行修改），「执行操作」里不列出。 */
 export const AZUR_PLAYER_PAGE_OPERATIONS = ['hero.set', 'pet.set']
+
+/** 在「付费商品价格」标签里执行的操作：GM 操作页不列出。 */
+export const AZUR_PRICE_OPERATIONS = ['pay.price.set', 'pay.price.clear']

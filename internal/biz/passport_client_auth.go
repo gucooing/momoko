@@ -15,12 +15,14 @@ import (
 	"momoko/internal/data/ent/gen/passportuser"
 )
 
-// 客户端浏览器授权：PC 启动器、Android APK 与蓝色星原的游戏内登录不接触通行证的账号、密码或任何登录方式，只经浏览器取得通行证会话。
+// 客户端浏览器授权：客户端不接触通行证的账号、密码或任何登录方式，只经浏览器取得通行证会话。
 //
-//  1. 客户端 POST /api/v1/auth/client 发起（不用登录），拿到 device_code（只给客户端）、user_code（XXXX-XXXX）与授权页地址；
-//  2. 玩家在系统浏览器里登录通行证网页，在授权页（{public_url}/authorize?code=）核对 user_code 后授权或拒绝；
+//  1. 客户端 POST /api/v1/auth/client 发起（不用登录），声明所属的游戏（Momoko 启动器本身为空）、已选好的服务器与是否请玩家核对
+//     user_code，拿到 device_code（只给客户端）与 user_code（XXXX-XXXX）；
+//  2. 玩家在浏览器里登录通行证网页，在授权页（/authorize?code=）授权或拒绝；声明了游戏而没选服务器时，玩家在这里从自己能玩的
+//     这款游戏的服务器里选一台；
 //  3. 客户端每 interval 秒用 device_code 领取（POST /api/v1/auth/client/token）：授权后为授权的用户建立这台设备的会话，
-//     与登录相同的会话、令牌与登录记录（登录方式 client），device_code 随即作废。
+//     与登录相同的会话、令牌与登录记录（登录方式 client），并回授权的服务器；device_code 随即作废。
 //
 // 待授权的请求与登录挑战、邮箱验证码一样只放在进程内存里，600 秒后失效；device_code 只存 SHA-256。
 
@@ -48,22 +50,17 @@ const (
 	clientAuthDenied   = "denied"
 )
 
-// clientAuthClients 内置的客户端与显示名。launcher、android 是学マス 的客户端（授权页核对 user_code）；
-// azurpromilia 是蓝色星原的游戏内登录：游戏照官方 SDK 的做法跳到浏览器单点授权，授权页由客户端直接打开，不核对 user_code。
-var clientAuthClients = map[string]string{
-	"launcher":     "Momoko 启动器",
-	"android":      "学马仕 Android",
-	"azurpromilia": "蓝色星原",
-}
-
 // clientAuth 一个待领取的客户端授权请求。
 type clientAuth struct {
-	Client    string
-	DeviceID  string
-	Device    string
-	UserCode  string
-	CreatedAt time.Time
-	ExpiresAt time.Time
+	// Game 客户端所属的游戏（Momoko 启动器为空）；ServerID 客户端选好或玩家授权时选的服务器
+	Game       string
+	ServerID   string
+	VerifyCode bool
+	DeviceID   string
+	Device     string
+	UserCode   string
+	CreatedAt  time.Time
+	ExpiresAt  time.Time
 	// Interval 当前要求的轮询间隔；LastPoll 上一次领取的时间
 	Interval time.Duration
 	LastPoll time.Time
@@ -118,19 +115,34 @@ func normalizeUserCode(input string) string {
 	return b.String()
 }
 
-// StartClientAuth 客户端发起浏览器授权。publicURL 为通行证的对外地址（授权页地址由它拼出）。
-func (uc *PassportUsecase) StartClientAuth(ctx context.Context, req *v1.StartPassportClientAuthRequest, publicURL string) (*v1.StartPassportClientAuthResponse, error) {
-	client := strings.TrimSpace(req.Client)
+// StartClientAuth 客户端发起浏览器授权：回给客户端领取用的 device_code 与玩家在授权页核对的 user_code。
+func (uc *PassportUsecase) StartClientAuth(ctx context.Context, req *v1.StartPassportClientAuthRequest) (*v1.StartPassportClientAuthResponse, error) {
+	game := strings.TrimSpace(req.Game)
+	serverID := strings.TrimSpace(req.ServerId)
 	deviceID := strings.TrimSpace(req.DeviceId)
 	device := strings.TrimSpace(req.Device)
-	if _, ok := clientAuthClients[client]; !ok || deviceID == "" || len(deviceID) > 128 {
+	if deviceID == "" || len(deviceID) > 128 {
 		return nil, ErrPassportInvalidArgument
+	}
+	if game == "" && serverID != "" {
+		return nil, ErrPassportInvalidArgument
+	}
+	if game != "" {
+		if a, ok := GameAdapterByID(game); !ok || !a.ClientLaunch() {
+			return nil, ErrPassportInvalidArgument
+		}
+	}
+	if serverID != "" {
+		s, err := uc.launchServer(ctx, serverID)
+		if err != nil {
+			return nil, err
+		}
+		if s.Game != game {
+			return nil, ErrPassportInvalidArgument
+		}
 	}
 	if len([]rune(device)) > 120 {
 		device = string([]rune(device)[:120])
-	}
-	if publicURL == "" {
-		return nil, ErrPassportPublicURLUnset
 	}
 	now := time.Now()
 	if !uc.clientAuthRate.allow(PassportClientOf(ctx).IP, now) {
@@ -158,22 +170,23 @@ func (uc *PassportUsecase) StartClientAuth(ctx context.Context, req *v1.StartPas
 		return nil, ErrPassportTooManyRequests
 	}
 	uc.clientAuths.Set(key, &clientAuth{
-		Client:    client,
-		DeviceID:  deviceID,
-		Device:    device,
-		UserCode:  code,
-		CreatedAt: now,
-		ExpiresAt: now.Add(clientAuthTTL),
-		Interval:  clientAuthInterval,
-		State:     clientAuthPending,
+		Game:       game,
+		ServerID:   serverID,
+		VerifyCode: req.VerifyCode,
+		DeviceID:   deviceID,
+		Device:     device,
+		UserCode:   code,
+		CreatedAt:  now,
+		ExpiresAt:  now.Add(clientAuthTTL),
+		Interval:   clientAuthInterval,
+		State:      clientAuthPending,
 	})
 	uc.clientAuthCodes.Set(code, key)
 	return &v1.StartPassportClientAuthResponse{
-		DeviceCode:      deviceCode,
-		UserCode:        formatUserCode(code),
-		VerificationUrl: publicURL + "/authorize?code=" + formatUserCode(code),
-		Interval:        int32(clientAuthInterval / time.Second),
-		ExpiresIn:       int32(clientAuthTTL / time.Second),
+		DeviceCode: deviceCode,
+		UserCode:   formatUserCode(code),
+		Interval:   int32(clientAuthInterval / time.Second),
+		ExpiresIn:  int32(clientAuthTTL / time.Second),
 	}, nil
 }
 
@@ -204,26 +217,73 @@ func (uc *PassportUsecase) findClientAuthLocked(userID, input string, now time.T
 	return nil, ErrPassportAuthNotFound
 }
 
-// GetClientAuth 授权页显示的请求信息。
+// GetClientAuth 授权页显示的请求信息：客户端选好的服务器，或要玩家选时这款游戏里玩家能玩的服务器。
 func (uc *PassportUsecase) GetClientAuth(ctx context.Context, userID, userCode string) (*v1.PassportClientAuth, error) {
 	uc.clientAuthMu.Lock()
-	defer uc.clientAuthMu.Unlock()
 	a, err := uc.findClientAuthLocked(userID, userCode, time.Now())
+	var view clientAuth
+	if err == nil {
+		view = *a
+	}
+	uc.clientAuthMu.Unlock()
 	if err != nil {
 		return nil, err
 	}
-	return &v1.PassportClientAuth{
-		Client:     a.Client,
-		ClientName: clientAuthClients[a.Client],
-		Device:     a.Device,
-		UserCode:   formatUserCode(a.UserCode),
-		CreateTime: timestamppb.New(a.CreatedAt),
-		ExpireTime: timestamppb.New(a.ExpiresAt),
-	}, nil
+	out := &v1.PassportClientAuth{
+		Game:       view.Game,
+		Device:     view.Device,
+		UserCode:   formatUserCode(view.UserCode),
+		CreateTime: timestamppb.New(view.CreatedAt),
+		ExpireTime: timestamppb.New(view.ExpiresAt),
+		VerifyCode: view.VerifyCode,
+	}
+	switch {
+	case view.ServerID != "":
+		s, err := uc.launchServer(ctx, view.ServerID)
+		if err != nil {
+			return nil, err
+		}
+		out.Server = uc.Servers().Brief(ctx, s)
+	case view.Game != "":
+		all, err := uc.LaunchServers(ctx, userID)
+		if err != nil {
+			return nil, err
+		}
+		for _, s := range all.Servers {
+			if s.Server.GetGame() == view.Game {
+				out.Choices = append(out.Choices, s)
+			}
+		}
+	}
+	return out, nil
 }
 
-// ApproveClientAuth 当前登录的用户授权这个客户端：停用的账号、登录失败锁定中的账号不能授权。
-func (uc *PassportUsecase) ApproveClientAuth(ctx context.Context, userID, userCode string) error {
+// clientAuthServer 授权时玩家选的服务器：这个请求要玩家选时，须是这款游戏里玩家能用、能启动的服务器；不用选时为空串。
+func (uc *PassportUsecase) clientAuthServer(ctx context.Context, userID string, a *clientAuth, serverID string) (string, error) {
+	if a.Game == "" || a.ServerID != "" {
+		return "", nil
+	}
+	s, err := uc.launchServer(ctx, serverID)
+	if err != nil {
+		return "", err
+	}
+	g, err := grantOf(ctx, uc.repo, userID, s.ID)
+	if err != nil {
+		return "", err
+	}
+	switch {
+	case s.Game != a.Game:
+		return "", ErrPassportServerNotFound
+	case passportAccessOf(s, g) != passportAccessOK:
+		return "", ErrPassportLaunchNoAccess
+	case !launchReady(s):
+		return "", ErrPassportGameUnavailable
+	}
+	return s.ID, nil
+}
+
+// ApproveClientAuth 当前登录的用户授权这个客户端：停用的账号、登录失败锁定中的账号不能授权；要玩家选服务器时 serverID 是选的服务器。
+func (uc *PassportUsecase) ApproveClientAuth(ctx context.Context, userID, userCode, serverID string) error {
 	u, err := uc.user(ctx, userID)
 	if err != nil {
 		return err
@@ -235,10 +295,27 @@ func (uc *PassportUsecase) ApproveClientAuth(ctx context.Context, userID, userCo
 		return ErrPassportLocked
 	}
 	uc.clientAuthMu.Lock()
-	defer uc.clientAuthMu.Unlock()
 	a, err := uc.findClientAuthLocked(userID, userCode, time.Now())
+	var pending clientAuth
+	if err == nil {
+		pending = *a
+	}
+	uc.clientAuthMu.Unlock()
 	if err != nil {
 		return err
+	}
+	chosen, err := uc.clientAuthServer(ctx, userID, &pending, strings.TrimSpace(serverID))
+	if err != nil {
+		return err
+	}
+	uc.clientAuthMu.Lock()
+	defer uc.clientAuthMu.Unlock()
+	a, err = uc.findClientAuthLocked(userID, userCode, time.Now())
+	if err != nil {
+		return err
+	}
+	if chosen != "" {
+		a.ServerID = chosen
 	}
 	a.State, a.UserID = clientAuthApproved, userID
 	return nil
@@ -318,5 +395,6 @@ func (uc *PassportUsecase) ClaimClientAuth(ctx context.Context, deviceCode strin
 		AccessToken:  tokens.AccessToken,
 		RefreshToken: tokens.RefreshToken,
 		ExpiresIn:    tokens.ExpiresIn,
+		ServerId:     claimed.ServerID,
 	}, nil
 }

@@ -50,6 +50,8 @@ import (
 	"momoko/internal/data/ent/gen/passportplay"
 	"momoko/internal/data/ent/gen/passportsession"
 	"momoko/internal/data/ent/gen/passportuser"
+	"momoko/internal/data/ent/gen/paymerchant"
+	"momoko/internal/data/ent/gen/payorder"
 	"momoko/internal/data/ent/gen/portforward"
 	"momoko/internal/data/ent/gen/portforwardstat"
 	"momoko/internal/data/ent/gen/role"
@@ -63,6 +65,7 @@ import (
 	"momoko/internal/data/ent/gen/userapikey"
 	"momoko/internal/data/ent/gen/usermessage"
 	"momoko/internal/data/ent/gen/usertheme"
+	"momoko/internal/data/ent/gen/wallettransaction"
 	"reflect"
 	"sync"
 
@@ -173,6 +176,8 @@ func checkColumn(t, c string) error {
 			passportplay.Table:       passportplay.ValidColumn,
 			passportsession.Table:    passportsession.ValidColumn,
 			passportuser.Table:       passportuser.ValidColumn,
+			paymerchant.Table:        paymerchant.ValidColumn,
+			payorder.Table:           payorder.ValidColumn,
 			portforward.Table:        portforward.ValidColumn,
 			portforwardstat.Table:    portforwardstat.ValidColumn,
 			role.Table:               role.ValidColumn,
@@ -186,6 +191,7 @@ func checkColumn(t, c string) error {
 			userapikey.Table:         userapikey.ValidColumn,
 			usermessage.Table:        usermessage.ValidColumn,
 			usertheme.Table:          usertheme.ValidColumn,
+			wallettransaction.Table:  wallettransaction.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

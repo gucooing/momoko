@@ -19,7 +19,10 @@
         <dl class="facts">
           <div v-for="f in facts" :key="f.k" class="facts__item">
             <dt class="pp-hint">{{ f.k }}</dt>
-            <dd>{{ f.v }}</dd>
+            <dd>
+              {{ f.v }}
+              <RouterLink v-if="f.to" :to="f.to" class="facts__link">{{ f.link }}</RouterLink>
+            </dd>
           </div>
         </dl>
       </div>
@@ -88,6 +91,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { fmtMoney } from '@passport/utils/money'
 import {
   CheckIcon,
   ClockIcon,
@@ -139,16 +143,10 @@ const facts = computed(() => {
   const m = me.value
   if (!m) return []
   const email = m.email ? `${m.email} · ${m.emailVerified ? t('home.verified') : t('home.unverified')}` : t('home.noEmail')
-  const last = m.lastLoginAt ? [fmtTime(m.lastLoginAt), m.lastLoginDevice].filter(Boolean).join(' · ') : '—'
-  const methods = [t('common.method.password')]
-  if (m.email && m.emailVerified && m.emailCodeLogin && session.config?.emailLoginEnabled) methods.push(t('common.method.email_code'))
-  const all = [
+  return [
+    { k: t('home.facts.balance'), v: fmtMoney(m.balance), to: '/wallet', link: t('home.facts.toWallet') },
     { k: t('home.facts.email'), v: ui.isMobile ? (m.emailVerified ? t('home.verified') : m.email ? t('home.unverified') : t('home.noEmail')) : email },
-    { k: t('home.facts.lastLogin'), v: ui.isMobile && m.lastLoginAt ? fmtTime(m.lastLoginAt) : last },
-    { k: t('home.facts.methods'), v: methods.join(' · ') },
-    { k: t('home.facts.totp'), v: m.totpEnabled ? t('home.on') : t('home.off') },
   ]
-  return ui.isMobile ? all.slice(0, 2) : all
 })
 
 const security = computed(() => {
@@ -309,6 +307,11 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.facts__link {
+  margin-left: 6px;
+  font-weight: 500;
+  color: var(--m-accent);
 }
 .facts dd {
   margin: 0;

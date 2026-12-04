@@ -748,12 +748,16 @@ func (x *PassportResetPasswordRequest) GetPassword() string {
 
 type StartPassportClientAuthRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 客户端：launcher（Momoko 启动器）/ android（学马仕 Android）/ azurpromilia（蓝色星原游戏内登录，浏览器单点授权，授权页不核对 user_code）
-	Client string `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
+	// 客户端所属的游戏（支持客户端启动的游戏 ID）；为空是 Momoko 启动器本身
+	Game string `protobuf:"bytes,1,opt,name=game,proto3" json:"game,omitempty"`
 	// 客户端首次运行生成并持久保存的随机 ID（同一设备只保留一个会话）
 	DeviceId string `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
 	// 设备名
-	Device        string `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
+	Device string `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
+	// 客户端已选好的服务器（须是 game 的服务器）；game 不为空而它为空时，玩家在授权页从自己能玩的这款游戏的服务器里选一台
+	ServerId string `protobuf:"bytes,4,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	// 授权页显示 user_code 让玩家与客户端上显示的核对；客户端自己打开授权页、不显示代码时为 false
+	VerifyCode    bool `protobuf:"varint,5,opt,name=verify_code,json=verifyCode,proto3" json:"verify_code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -788,9 +792,9 @@ func (*StartPassportClientAuthRequest) Descriptor() ([]byte, []int) {
 	return file_v1_passport_proto_rawDescGZIP(), []int{11}
 }
 
-func (x *StartPassportClientAuthRequest) GetClient() string {
+func (x *StartPassportClientAuthRequest) GetGame() string {
 	if x != nil {
-		return x.Client
+		return x.Game
 	}
 	return ""
 }
@@ -809,14 +813,26 @@ func (x *StartPassportClientAuthRequest) GetDevice() string {
 	return ""
 }
 
+func (x *StartPassportClientAuthRequest) GetServerId() string {
+	if x != nil {
+		return x.ServerId
+	}
+	return ""
+}
+
+func (x *StartPassportClientAuthRequest) GetVerifyCode() bool {
+	if x != nil {
+		return x.VerifyCode
+	}
+	return false
+}
+
 type StartPassportClientAuthResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 32 字节随机数的无填充 base64url：只给客户端，领取会话用
 	DeviceCode string `protobuf:"bytes,1,opt,name=device_code,json=deviceCode,proto3" json:"device_code,omitempty"`
 	// 8 个字符（BCDFGHJKLMNPQRSTVWXZ），显示为 XXXX-XXXX，玩家在授权页核对
 	UserCode string `protobuf:"bytes,2,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`
-	// 授权页：{passport.public_url}/authorize?code=XXXX-XXXX
-	VerificationUrl string `protobuf:"bytes,3,opt,name=verification_url,json=verificationUrl,proto3" json:"verification_url,omitempty"`
 	// 轮询间隔（秒）
 	Interval int32 `protobuf:"varint,4,opt,name=interval,proto3" json:"interval,omitempty"`
 	// 有效秒数
@@ -865,13 +881,6 @@ func (x *StartPassportClientAuthResponse) GetDeviceCode() string {
 func (x *StartPassportClientAuthResponse) GetUserCode() string {
 	if x != nil {
 		return x.UserCode
-	}
-	return ""
-}
-
-func (x *StartPassportClientAuthResponse) GetVerificationUrl() string {
-	if x != nil {
-		return x.VerificationUrl
 	}
 	return ""
 }
@@ -936,10 +945,12 @@ func (x *ClaimPassportClientAuthRequest) GetDeviceCode() string {
 
 // 客户端领取到的会话令牌（与登录相同：访问令牌有效 expires_in 秒，刷新令牌按通行证设置的会话天数）。
 type PassportClientToken struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	AccessToken   string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
-	RefreshToken  string                 `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
-	ExpiresIn     int64                  `protobuf:"varint,3,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	AccessToken  string                 `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
+	RefreshToken string                 `protobuf:"bytes,2,opt,name=refresh_token,json=refreshToken,proto3" json:"refresh_token,omitempty"`
+	ExpiresIn    int64                  `protobuf:"varint,3,opt,name=expires_in,json=expiresIn,proto3" json:"expires_in,omitempty"`
+	// 授权的服务器：客户端选好的或玩家在授权页选的；Momoko 启动器本身为空
+	ServerId      string `protobuf:"bytes,4,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -995,10 +1006,19 @@ func (x *PassportClientToken) GetExpiresIn() int64 {
 	return 0
 }
 
+func (x *PassportClientToken) GetServerId() string {
+	if x != nil {
+		return x.ServerId
+	}
+	return ""
+}
+
 type PassportClientAuthCodeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// XXXX-XXXX（不区分大小写，可以不带横线）
-	UserCode      string `protobuf:"bytes,1,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`
+	UserCode string `protobuf:"bytes,1,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`
+	// 授权时玩家选的服务器（只在请求要玩家选服务器时用）
+	ServerId      string `protobuf:"bytes,2,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1040,20 +1060,31 @@ func (x *PassportClientAuthCodeRequest) GetUserCode() string {
 	return ""
 }
 
+func (x *PassportClientAuthCodeRequest) GetServerId() string {
+	if x != nil {
+		return x.ServerId
+	}
+	return ""
+}
+
 // 待授权的客户端请求（授权页显示）。
 type PassportClientAuth struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// launcher / android
-	Client string `protobuf:"bytes,1,opt,name=client,proto3" json:"client,omitempty"`
-	// 客户端显示名（Momoko 启动器 / 学马仕 Android / 蓝色星原）
-	ClientName string `protobuf:"bytes,2,opt,name=client_name,json=clientName,proto3" json:"client_name,omitempty"`
+	// 客户端所属的游戏；为空是 Momoko 启动器本身
+	Game string `protobuf:"bytes,1,opt,name=game,proto3" json:"game,omitempty"`
 	// 设备名
 	Device string `protobuf:"bytes,3,opt,name=device,proto3" json:"device,omitempty"`
 	// XXXX-XXXX
 	UserCode string `protobuf:"bytes,4,opt,name=user_code,json=userCode,proto3" json:"user_code,omitempty"`
 	// 发起时间与过期时间
-	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	ExpireTime    *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	ExpireTime *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expire_time,json=expireTime,proto3" json:"expire_time,omitempty"`
+	// 客户端已选好的服务器（玩家不用选）
+	Server *GameServerBrief `protobuf:"bytes,7,opt,name=server,proto3" json:"server,omitempty"`
+	// 是否请玩家核对 user_code
+	VerifyCode bool `protobuf:"varint,8,opt,name=verify_code,json=verifyCode,proto3" json:"verify_code,omitempty"`
+	// 要玩家选服务器时：这款游戏里玩家能玩的服务器
+	Choices       []*PassportLaunchServer `protobuf:"bytes,9,rep,name=choices,proto3" json:"choices,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1088,16 +1119,9 @@ func (*PassportClientAuth) Descriptor() ([]byte, []int) {
 	return file_v1_passport_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *PassportClientAuth) GetClient() string {
+func (x *PassportClientAuth) GetGame() string {
 	if x != nil {
-		return x.Client
-	}
-	return ""
-}
-
-func (x *PassportClientAuth) GetClientName() string {
-	if x != nil {
-		return x.ClientName
+		return x.Game
 	}
 	return ""
 }
@@ -1130,6 +1154,27 @@ func (x *PassportClientAuth) GetExpireTime() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *PassportClientAuth) GetServer() *GameServerBrief {
+	if x != nil {
+		return x.Server
+	}
+	return nil
+}
+
+func (x *PassportClientAuth) GetVerifyCode() bool {
+	if x != nil {
+		return x.VerifyCode
+	}
+	return false
+}
+
+func (x *PassportClientAuth) GetChoices() []*PassportLaunchServer {
+	if x != nil {
+		return x.Choices
+	}
+	return nil
+}
+
 type PassportMe struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -1146,16 +1191,12 @@ type PassportMe struct {
 	Language string `protobuf:"bytes,9,opt,name=language,proto3" json:"language,omitempty"`
 	Timezone string `protobuf:"bytes,10,opt,name=timezone,proto3" json:"timezone,omitempty"`
 	// 允许邮箱验证码登录
-	EmailCodeLogin bool                   `protobuf:"varint,11,opt,name=email_code_login,json=emailCodeLogin,proto3" json:"email_code_login,omitempty"`
-	TotpEnabled    bool                   `protobuf:"varint,12,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
-	TotpEnabledAt  *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=totp_enabled_at,json=totpEnabledAt,proto3" json:"totp_enabled_at,omitempty"`
+	EmailCodeLogin bool `protobuf:"varint,11,opt,name=email_code_login,json=emailCodeLogin,proto3" json:"email_code_login,omitempty"`
+	TotpEnabled    bool `protobuf:"varint,12,opt,name=totp_enabled,json=totpEnabled,proto3" json:"totp_enabled,omitempty"`
 	// 剩余恢复码
 	RecoveryCodesLeft int32                  `protobuf:"varint,14,opt,name=recovery_codes_left,json=recoveryCodesLeft,proto3" json:"recovery_codes_left,omitempty"`
 	PasswordUpdatedAt *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=password_updated_at,json=passwordUpdatedAt,proto3" json:"password_updated_at,omitempty"`
 	CreateTime        *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	LastLoginAt       *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=last_login_at,json=lastLoginAt,proto3" json:"last_login_at,omitempty"`
-	LastLoginIp       string                 `protobuf:"bytes,18,opt,name=last_login_ip,json=lastLoginIp,proto3" json:"last_login_ip,omitempty"`
-	LastLoginDevice   string                 `protobuf:"bytes,19,opt,name=last_login_device,json=lastLoginDevice,proto3" json:"last_login_device,omitempty"`
 	// 申请注销后计划删除的时间（空为没有申请）
 	DeletionScheduledAt *timestamppb.Timestamp `protobuf:"bytes,20,opt,name=deletion_scheduled_at,json=deletionScheduledAt,proto3" json:"deletion_scheduled_at,omitempty"`
 	DeviceCount         int32                  `protobuf:"varint,21,opt,name=device_count,json=deviceCount,proto3" json:"device_count,omitempty"`
@@ -1166,10 +1207,10 @@ type PassportMe struct {
 	AvatarUploadEnabled bool `protobuf:"varint,26,opt,name=avatar_upload_enabled,json=avatarUploadEnabled,proto3" json:"avatar_upload_enabled,omitempty"`
 	// 头像上传大小上限（字节）
 	AvatarMaxSize int64 `protobuf:"varint,27,opt,name=avatar_max_size,json=avatarMaxSize,proto3" json:"avatar_max_size,omitempty"`
-	// 最近一次登录使用的方式
-	LastLoginMethod string `protobuf:"bytes,28,opt,name=last_login_method,json=lastLoginMethod,proto3" json:"last_login_method,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// 余额（Momoko 货币的最小单位）
+	Balance       int64 `protobuf:"varint,29,opt,name=balance,proto3" json:"balance,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PassportMe) Reset() {
@@ -1286,13 +1327,6 @@ func (x *PassportMe) GetTotpEnabled() bool {
 	return false
 }
 
-func (x *PassportMe) GetTotpEnabledAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.TotpEnabledAt
-	}
-	return nil
-}
-
 func (x *PassportMe) GetRecoveryCodesLeft() int32 {
 	if x != nil {
 		return x.RecoveryCodesLeft
@@ -1312,27 +1346,6 @@ func (x *PassportMe) GetCreateTime() *timestamppb.Timestamp {
 		return x.CreateTime
 	}
 	return nil
-}
-
-func (x *PassportMe) GetLastLoginAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.LastLoginAt
-	}
-	return nil
-}
-
-func (x *PassportMe) GetLastLoginIp() string {
-	if x != nil {
-		return x.LastLoginIp
-	}
-	return ""
-}
-
-func (x *PassportMe) GetLastLoginDevice() string {
-	if x != nil {
-		return x.LastLoginDevice
-	}
-	return ""
 }
 
 func (x *PassportMe) GetDeletionScheduledAt() *timestamppb.Timestamp {
@@ -1377,11 +1390,11 @@ func (x *PassportMe) GetAvatarMaxSize() int64 {
 	return 0
 }
 
-func (x *PassportMe) GetLastLoginMethod() string {
+func (x *PassportMe) GetBalance() int64 {
 	if x != nil {
-		return x.LastLoginMethod
+		return x.Balance
 	}
-	return ""
+	return 0
 }
 
 type UpdatePassportProfileRequest struct {
@@ -4206,37 +4219,37 @@ func (x *PassportLaunchEndpoints) GetResource() string {
 	return ""
 }
 
-// 一个启动目标：客户端应用 ID 对应的服务器。
-type PassportLaunchApp struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 客户端应用 ID（app_ + 16 个小写 base32 字符）
-	AppId     string                   `protobuf:"bytes,1,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
-	Server    *GameServerBrief         `protobuf:"bytes,2,opt,name=server,proto3" json:"server,omitempty"`
-	Endpoints *PassportLaunchEndpoints `protobuf:"bytes,3,opt,name=endpoints,proto3" json:"endpoints,omitempty"`
+// 一个启动目标：一台服务器。
+type PassportLaunchServer struct {
+	state     protoimpl.MessageState   `protogen:"open.v1"`
+	Server    *GameServerBrief         `protobuf:"bytes,1,opt,name=server,proto3" json:"server,omitempty"`
+	Endpoints *PassportLaunchEndpoints `protobuf:"bytes,2,opt,name=endpoints,proto3" json:"endpoints,omitempty"`
 	// 我在游戏里的号（没进过游戏、不能用或游戏没回答时为空）；第一次登录时游戏自动建号
-	Account *PassportGameAccount `protobuf:"bytes,4,opt,name=account,proto3" json:"account,omitempty"`
+	Account *PassportGameAccount `protobuf:"bytes,3,opt,name=account,proto3" json:"account,omitempty"`
 	// 我能不能用：ok / no_access 不能用（引导去通行证网页 /invite 输入邀请码）
-	Access string `protobuf:"bytes,5,opt,name=access,proto3" json:"access,omitempty"`
+	Access string `protobuf:"bytes,4,opt,name=access,proto3" json:"access,omitempty"`
+	// 现在能不能启动：服务器还没准备好时为 false，客户端只提示暂时无法启动
+	Ready bool `protobuf:"varint,5,opt,name=ready,proto3" json:"ready,omitempty"`
 	// 最近一次启动（没启动过为空）
 	LastLaunchAt  *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=last_launch_at,json=lastLaunchAt,proto3" json:"last_launch_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *PassportLaunchApp) Reset() {
-	*x = PassportLaunchApp{}
+func (x *PassportLaunchServer) Reset() {
+	*x = PassportLaunchServer{}
 	mi := &file_v1_passport_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *PassportLaunchApp) String() string {
+func (x *PassportLaunchServer) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*PassportLaunchApp) ProtoMessage() {}
+func (*PassportLaunchServer) ProtoMessage() {}
 
-func (x *PassportLaunchApp) ProtoReflect() protoreflect.Message {
+func (x *PassportLaunchServer) ProtoReflect() protoreflect.Message {
 	mi := &file_v1_passport_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4248,74 +4261,74 @@ func (x *PassportLaunchApp) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use PassportLaunchApp.ProtoReflect.Descriptor instead.
-func (*PassportLaunchApp) Descriptor() ([]byte, []int) {
+// Deprecated: Use PassportLaunchServer.ProtoReflect.Descriptor instead.
+func (*PassportLaunchServer) Descriptor() ([]byte, []int) {
 	return file_v1_passport_proto_rawDescGZIP(), []int{61}
 }
 
-func (x *PassportLaunchApp) GetAppId() string {
-	if x != nil {
-		return x.AppId
-	}
-	return ""
-}
-
-func (x *PassportLaunchApp) GetServer() *GameServerBrief {
+func (x *PassportLaunchServer) GetServer() *GameServerBrief {
 	if x != nil {
 		return x.Server
 	}
 	return nil
 }
 
-func (x *PassportLaunchApp) GetEndpoints() *PassportLaunchEndpoints {
+func (x *PassportLaunchServer) GetEndpoints() *PassportLaunchEndpoints {
 	if x != nil {
 		return x.Endpoints
 	}
 	return nil
 }
 
-func (x *PassportLaunchApp) GetAccount() *PassportGameAccount {
+func (x *PassportLaunchServer) GetAccount() *PassportGameAccount {
 	if x != nil {
 		return x.Account
 	}
 	return nil
 }
 
-func (x *PassportLaunchApp) GetAccess() string {
+func (x *PassportLaunchServer) GetAccess() string {
 	if x != nil {
 		return x.Access
 	}
 	return ""
 }
 
-func (x *PassportLaunchApp) GetLastLaunchAt() *timestamppb.Timestamp {
+func (x *PassportLaunchServer) GetReady() bool {
+	if x != nil {
+		return x.Ready
+	}
+	return false
+}
+
+func (x *PassportLaunchServer) GetLastLaunchAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.LastLaunchAt
 	}
 	return nil
 }
 
-type ListPassportLaunchAppsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Apps          []*PassportLaunchApp   `protobuf:"bytes,1,rep,name=apps,proto3" json:"apps,omitempty"`
+type ListPassportLaunchServersResponse struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Servers       []*PassportLaunchServer `protobuf:"bytes,1,rep,name=servers,proto3" json:"servers,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ListPassportLaunchAppsResponse) Reset() {
-	*x = ListPassportLaunchAppsResponse{}
+func (x *ListPassportLaunchServersResponse) Reset() {
+	*x = ListPassportLaunchServersResponse{}
 	mi := &file_v1_passport_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ListPassportLaunchAppsResponse) String() string {
+func (x *ListPassportLaunchServersResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ListPassportLaunchAppsResponse) ProtoMessage() {}
+func (*ListPassportLaunchServersResponse) ProtoMessage() {}
 
-func (x *ListPassportLaunchAppsResponse) ProtoReflect() protoreflect.Message {
+func (x *ListPassportLaunchServersResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_v1_passport_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4327,39 +4340,39 @@ func (x *ListPassportLaunchAppsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ListPassportLaunchAppsResponse.ProtoReflect.Descriptor instead.
-func (*ListPassportLaunchAppsResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use ListPassportLaunchServersResponse.ProtoReflect.Descriptor instead.
+func (*ListPassportLaunchServersResponse) Descriptor() ([]byte, []int) {
 	return file_v1_passport_proto_rawDescGZIP(), []int{62}
 }
 
-func (x *ListPassportLaunchAppsResponse) GetApps() []*PassportLaunchApp {
+func (x *ListPassportLaunchServersResponse) GetServers() []*PassportLaunchServer {
 	if x != nil {
-		return x.Apps
+		return x.Servers
 	}
 	return nil
 }
 
-type PassportLaunchAppRequest struct {
+type PassportLaunchServerRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	AppId         string                 `protobuf:"bytes,1,opt,name=app_id,json=appId,proto3" json:"app_id,omitempty"`
+	ServerId      string                 `protobuf:"bytes,1,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *PassportLaunchAppRequest) Reset() {
-	*x = PassportLaunchAppRequest{}
+func (x *PassportLaunchServerRequest) Reset() {
+	*x = PassportLaunchServerRequest{}
 	mi := &file_v1_passport_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *PassportLaunchAppRequest) String() string {
+func (x *PassportLaunchServerRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*PassportLaunchAppRequest) ProtoMessage() {}
+func (*PassportLaunchServerRequest) ProtoMessage() {}
 
-func (x *PassportLaunchAppRequest) ProtoReflect() protoreflect.Message {
+func (x *PassportLaunchServerRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_v1_passport_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4371,14 +4384,14 @@ func (x *PassportLaunchAppRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use PassportLaunchAppRequest.ProtoReflect.Descriptor instead.
-func (*PassportLaunchAppRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use PassportLaunchServerRequest.ProtoReflect.Descriptor instead.
+func (*PassportLaunchServerRequest) Descriptor() ([]byte, []int) {
 	return file_v1_passport_proto_rawDescGZIP(), []int{63}
 }
 
-func (x *PassportLaunchAppRequest) GetAppId() string {
+func (x *PassportLaunchServerRequest) GetServerId() string {
 	if x != nil {
-		return x.AppId
+		return x.ServerId
 	}
 	return ""
 }
@@ -4495,39 +4508,45 @@ const file_v1_passport_proto_rawDesc = "" +
 	"\x1cPassportResetPasswordRequest\x12\x14\n" +
 	"\x05email\x18\x01 \x01(\tR\x05email\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\x12\x1a\n" +
-	"\bpassword\x18\x03 \x01(\tR\bpassword\"m\n" +
-	"\x1eStartPassportClientAuthRequest\x12\x16\n" +
-	"\x06client\x18\x01 \x01(\tR\x06client\x12\x1b\n" +
+	"\bpassword\x18\x03 \x01(\tR\bpassword\"\xa7\x01\n" +
+	"\x1eStartPassportClientAuthRequest\x12\x12\n" +
+	"\x04game\x18\x01 \x01(\tR\x04game\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\x16\n" +
-	"\x06device\x18\x03 \x01(\tR\x06device\"\xc5\x01\n" +
+	"\x06device\x18\x03 \x01(\tR\x06device\x12\x1b\n" +
+	"\tserver_id\x18\x04 \x01(\tR\bserverId\x12\x1f\n" +
+	"\vverify_code\x18\x05 \x01(\bR\n" +
+	"verifyCode\"\x9a\x01\n" +
 	"\x1fStartPassportClientAuthResponse\x12\x1f\n" +
 	"\vdevice_code\x18\x01 \x01(\tR\n" +
 	"deviceCode\x12\x1b\n" +
-	"\tuser_code\x18\x02 \x01(\tR\buserCode\x12)\n" +
-	"\x10verification_url\x18\x03 \x01(\tR\x0fverificationUrl\x12\x1a\n" +
+	"\tuser_code\x18\x02 \x01(\tR\buserCode\x12\x1a\n" +
 	"\binterval\x18\x04 \x01(\x05R\binterval\x12\x1d\n" +
 	"\n" +
 	"expires_in\x18\x05 \x01(\x05R\texpiresIn\"A\n" +
 	"\x1eClaimPassportClientAuthRequest\x12\x1f\n" +
 	"\vdevice_code\x18\x01 \x01(\tR\n" +
-	"deviceCode\"|\n" +
+	"deviceCode\"\x99\x01\n" +
 	"\x13PassportClientToken\x12!\n" +
 	"\faccess_token\x18\x01 \x01(\tR\vaccessToken\x12#\n" +
 	"\rrefresh_token\x18\x02 \x01(\tR\frefreshToken\x12\x1d\n" +
 	"\n" +
-	"expires_in\x18\x03 \x01(\x03R\texpiresIn\"<\n" +
+	"expires_in\x18\x03 \x01(\x03R\texpiresIn\x12\x1b\n" +
+	"\tserver_id\x18\x04 \x01(\tR\bserverId\"Y\n" +
 	"\x1dPassportClientAuthCodeRequest\x12\x1b\n" +
-	"\tuser_code\x18\x01 \x01(\tR\buserCode\"\xfc\x01\n" +
-	"\x12PassportClientAuth\x12\x16\n" +
-	"\x06client\x18\x01 \x01(\tR\x06client\x12\x1f\n" +
-	"\vclient_name\x18\x02 \x01(\tR\n" +
-	"clientName\x12\x16\n" +
+	"\tuser_code\x18\x01 \x01(\tR\buserCode\x12\x1b\n" +
+	"\tserver_id\x18\x02 \x01(\tR\bserverId\"\xd9\x02\n" +
+	"\x12PassportClientAuth\x12\x12\n" +
+	"\x04game\x18\x01 \x01(\tR\x04game\x12\x16\n" +
 	"\x06device\x18\x03 \x01(\tR\x06device\x12\x1b\n" +
 	"\tuser_code\x18\x04 \x01(\tR\buserCode\x12;\n" +
 	"\vcreate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12;\n" +
 	"\vexpire_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"expireTime\"\xab\b\n" +
+	"expireTime\x12+\n" +
+	"\x06server\x18\a \x01(\v2\x13.v1.GameServerBriefR\x06server\x12\x1f\n" +
+	"\vverify_code\x18\b \x01(\bR\n" +
+	"verifyCode\x122\n" +
+	"\achoices\x18\t \x03(\v2\x18.v1.PassportLaunchServerR\achoices\"\xc5\x06\n" +
 	"\n" +
 	"PassportMe\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
@@ -4542,23 +4561,19 @@ const file_v1_passport_proto_rawDesc = "" +
 	"\btimezone\x18\n" +
 	" \x01(\tR\btimezone\x12(\n" +
 	"\x10email_code_login\x18\v \x01(\bR\x0eemailCodeLogin\x12!\n" +
-	"\ftotp_enabled\x18\f \x01(\bR\vtotpEnabled\x12B\n" +
-	"\x0ftotp_enabled_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\rtotpEnabledAt\x12.\n" +
+	"\ftotp_enabled\x18\f \x01(\bR\vtotpEnabled\x12.\n" +
 	"\x13recovery_codes_left\x18\x0e \x01(\x05R\x11recoveryCodesLeft\x12J\n" +
 	"\x13password_updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\x11passwordUpdatedAt\x12;\n" +
 	"\vcreate_time\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"createTime\x12>\n" +
-	"\rlast_login_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\vlastLoginAt\x12\"\n" +
-	"\rlast_login_ip\x18\x12 \x01(\tR\vlastLoginIp\x12*\n" +
-	"\x11last_login_device\x18\x13 \x01(\tR\x0flastLoginDevice\x12N\n" +
+	"createTime\x12N\n" +
 	"\x15deletion_scheduled_at\x18\x14 \x01(\v2\x1a.google.protobuf.TimestampR\x13deletionScheduledAt\x12!\n" +
 	"\fdevice_count\x18\x15 \x01(\x05R\vdeviceCount\x12\x1d\n" +
 	"\n" +
 	"game_count\x18\x18 \x01(\x05R\tgameCount\x12'\n" +
 	"\x0funread_messages\x18\x19 \x01(\x05R\x0eunreadMessages\x122\n" +
 	"\x15avatar_upload_enabled\x18\x1a \x01(\bR\x13avatarUploadEnabled\x12&\n" +
-	"\x0favatar_max_size\x18\x1b \x01(\x03R\ravatarMaxSize\x12*\n" +
-	"\x11last_login_method\x18\x1c \x01(\tR\x0flastLoginMethod\"\xc2\x01\n" +
+	"\x0favatar_max_size\x18\x1b \x01(\x03R\ravatarMaxSize\x12\x18\n" +
+	"\abalance\x18\x1d \x01(\x03R\abalance\"\xc2\x01\n" +
 	"\x1cUpdatePassportProfileRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x10\n" +
 	"\x03bio\x18\x02 \x01(\tR\x03bio\x12\x1a\n" +
@@ -4783,22 +4798,22 @@ const file_v1_passport_proto_rawDesc = "" +
 	"\x17PassportLaunchEndpoints\x12\x10\n" +
 	"\x03sdk\x18\x01 \x01(\tR\x03sdk\x12\x12\n" +
 	"\x04game\x18\x02 \x01(\tR\x04game\x12\x1a\n" +
-	"\bresource\x18\x03 \x01(\tR\bresource\"\x9f\x02\n" +
-	"\x11PassportLaunchApp\x12\x15\n" +
-	"\x06app_id\x18\x01 \x01(\tR\x05appId\x12+\n" +
-	"\x06server\x18\x02 \x01(\v2\x13.v1.GameServerBriefR\x06server\x129\n" +
-	"\tendpoints\x18\x03 \x01(\v2\x1b.v1.PassportLaunchEndpointsR\tendpoints\x121\n" +
-	"\aaccount\x18\x04 \x01(\v2\x17.v1.PassportGameAccountR\aaccount\x12\x16\n" +
-	"\x06access\x18\x05 \x01(\tR\x06access\x12@\n" +
-	"\x0elast_launch_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\flastLaunchAt\"K\n" +
-	"\x1eListPassportLaunchAppsResponse\x12)\n" +
-	"\x04apps\x18\x01 \x03(\v2\x15.v1.PassportLaunchAppR\x04apps\"1\n" +
-	"\x18PassportLaunchAppRequest\x12\x15\n" +
-	"\x06app_id\x18\x01 \x01(\tR\x05appId\"M\n" +
+	"\bresource\x18\x03 \x01(\tR\bresource\"\xa1\x02\n" +
+	"\x14PassportLaunchServer\x12+\n" +
+	"\x06server\x18\x01 \x01(\v2\x13.v1.GameServerBriefR\x06server\x129\n" +
+	"\tendpoints\x18\x02 \x01(\v2\x1b.v1.PassportLaunchEndpointsR\tendpoints\x121\n" +
+	"\aaccount\x18\x03 \x01(\v2\x17.v1.PassportGameAccountR\aaccount\x12\x16\n" +
+	"\x06access\x18\x04 \x01(\tR\x06access\x12\x14\n" +
+	"\x05ready\x18\x05 \x01(\bR\x05ready\x12@\n" +
+	"\x0elast_launch_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\flastLaunchAt\"W\n" +
+	"!ListPassportLaunchServersResponse\x122\n" +
+	"\aservers\x18\x01 \x03(\v2\x18.v1.PassportLaunchServerR\aservers\":\n" +
+	"\x1bPassportLaunchServerRequest\x12\x1b\n" +
+	"\tserver_id\x18\x01 \x01(\tR\bserverId\"M\n" +
 	"\x14PassportLaunchTicket\x12\x16\n" +
 	"\x06ticket\x18\x01 \x01(\tR\x06ticket\x12\x1d\n" +
 	"\n" +
-	"expires_in\x18\x02 \x01(\x03R\texpiresIn2\xab-\n" +
+	"expires_in\x18\x02 \x01(\x03R\texpiresIn2\xcd-\n" +
 	"\x0fPassportService\x12h\n" +
 	"\x11GetPassportConfig\x12\x1c.v1.GetPassportConfigRequest\x1a\x1d.v1.GetPassportConfigResponse\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/api/v1/config\x12\x8c\x01\n" +
 	"\x18SendPassportRegisterCode\x12 .v1.SendPassportEmailCodeRequest\x1a!.v1.SendPassportEmailCodeResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/auth/register/email-code\x12l\n" +
@@ -4846,10 +4861,10 @@ const file_v1_passport_proto_rawDesc = "" +
 	"\x16RunPassportSelfService\x12!.v1.RunPassportSelfServiceRequest\x1a\".v1.RunPassportSelfServiceResponse\";\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/games/{server_id}/self-service/{command}\x12\x8f\x01\n" +
 	"\x18ListPassportGameRequests\x12\".v1.ListPassportGameRecordsRequest\x1a#.v1.ListPassportGameRecordsResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/games/{server_id}/requests\x12\x8d\x01\n" +
 	"\x17ListPassportGameRecords\x12\".v1.ListPassportGameRecordsRequest\x1a#.v1.ListPassportGameRecordsResponse\")\x82\xd3\xe4\x93\x02#\x12!/api/v1/games/{server_id}/records\x12\x8c\x01\n" +
-	"\x16RedeemPassportGiftCode\x12!.v1.RedeemPassportGiftCodeRequest\x1a\".v1.RedeemPassportGiftCodeResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/games/{server_id}/redeem\x12l\n" +
-	"\x16ListPassportLaunchApps\x12\x11.v1.PassportEmpty\x1a\".v1.ListPassportLaunchAppsResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/launch/apps\x12q\n" +
-	"\x14GetPassportLaunchApp\x12\x1c.v1.PassportLaunchAppRequest\x1a\x15.v1.PassportLaunchApp\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/launch/apps/{app_id}\x12\x83\x01\n" +
-	"\x19IssuePassportLaunchTicket\x12\x1c.v1.PassportLaunchAppRequest\x1a\x18.v1.PassportLaunchTicket\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/launch/apps/{app_id}/ticketB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x16RedeemPassportGiftCode\x12!.v1.RedeemPassportGiftCodeRequest\x1a\".v1.RedeemPassportGiftCodeResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/games/{server_id}/redeem\x12u\n" +
+	"\x19ListPassportLaunchServers\x12\x11.v1.PassportEmpty\x1a%.v1.ListPassportLaunchServersResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/launch/servers\x12\x80\x01\n" +
+	"\x17GetPassportLaunchServer\x12\x1f.v1.PassportLaunchServerRequest\x1a\x18.v1.PassportLaunchServer\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/launch/servers/{server_id}\x12\x8c\x01\n" +
+	"\x19IssuePassportLaunchTicket\x12\x1f.v1.PassportLaunchServerRequest\x1a\x18.v1.PassportLaunchTicket\"4\x82\xd3\xe4\x93\x02.:\x01*\")/api/v1/launch/servers/{server_id}/ticketB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_passport_proto_rawDescOnce sync.Once
@@ -4865,87 +4880,87 @@ func file_v1_passport_proto_rawDescGZIP() []byte {
 
 var file_v1_passport_proto_msgTypes = make([]protoimpl.MessageInfo, 67)
 var file_v1_passport_proto_goTypes = []any{
-	(*PassportEmpty)(nil),                   // 0: v1.PassportEmpty
-	(*GetPassportConfigRequest)(nil),        // 1: v1.GetPassportConfigRequest
-	(*GetPassportConfigResponse)(nil),       // 2: v1.GetPassportConfigResponse
-	(*SendPassportEmailCodeRequest)(nil),    // 3: v1.SendPassportEmailCodeRequest
-	(*SendPassportEmailCodeResponse)(nil),   // 4: v1.SendPassportEmailCodeResponse
-	(*PassportRegisterRequest)(nil),         // 5: v1.PassportRegisterRequest
-	(*PassportLoginRequest)(nil),            // 6: v1.PassportLoginRequest
-	(*PassportLoginMfaRequest)(nil),         // 7: v1.PassportLoginMfaRequest
-	(*PassportRefreshRequest)(nil),          // 8: v1.PassportRefreshRequest
-	(*PassportLoginResponse)(nil),           // 9: v1.PassportLoginResponse
-	(*PassportResetPasswordRequest)(nil),    // 10: v1.PassportResetPasswordRequest
-	(*StartPassportClientAuthRequest)(nil),  // 11: v1.StartPassportClientAuthRequest
-	(*StartPassportClientAuthResponse)(nil), // 12: v1.StartPassportClientAuthResponse
-	(*ClaimPassportClientAuthRequest)(nil),  // 13: v1.ClaimPassportClientAuthRequest
-	(*PassportClientToken)(nil),             // 14: v1.PassportClientToken
-	(*PassportClientAuthCodeRequest)(nil),   // 15: v1.PassportClientAuthCodeRequest
-	(*PassportClientAuth)(nil),              // 16: v1.PassportClientAuth
-	(*PassportMe)(nil),                      // 17: v1.PassportMe
-	(*UpdatePassportProfileRequest)(nil),    // 18: v1.UpdatePassportProfileRequest
-	(*PresignPassportAvatarRequest)(nil),    // 19: v1.PresignPassportAvatarRequest
-	(*PresignPassportAvatarResponse)(nil),   // 20: v1.PresignPassportAvatarResponse
-	(*CompletePassportAvatarRequest)(nil),   // 21: v1.CompletePassportAvatarRequest
-	(*ChangePassportPasswordRequest)(nil),   // 22: v1.ChangePassportPasswordRequest
-	(*ChangePassportEmailRequest)(nil),      // 23: v1.ChangePassportEmailRequest
-	(*SetPassportEmailLoginRequest)(nil),    // 24: v1.SetPassportEmailLoginRequest
-	(*SetupPassportTotpResponse)(nil),       // 25: v1.SetupPassportTotpResponse
-	(*EnablePassportTotpRequest)(nil),       // 26: v1.EnablePassportTotpRequest
-	(*DisablePassportTotpRequest)(nil),      // 27: v1.DisablePassportTotpRequest
-	(*PassportTotpCodeRequest)(nil),         // 28: v1.PassportTotpCodeRequest
-	(*PassportRecoveryCodes)(nil),           // 29: v1.PassportRecoveryCodes
-	(*PassportDevice)(nil),                  // 30: v1.PassportDevice
-	(*ListPassportDevicesResponse)(nil),     // 31: v1.ListPassportDevicesResponse
-	(*RevokePassportDeviceRequest)(nil),     // 32: v1.RevokePassportDeviceRequest
-	(*RequestPassportDeletionRequest)(nil),  // 33: v1.RequestPassportDeletionRequest
-	(*PassportMessage)(nil),                 // 34: v1.PassportMessage
-	(*ListPassportMessagesRequest)(nil),     // 35: v1.ListPassportMessagesRequest
-	(*ListPassportMessagesResponse)(nil),    // 36: v1.ListPassportMessagesResponse
-	(*ReadPassportMessagesRequest)(nil),     // 37: v1.ReadPassportMessagesRequest
-	(*ReadPassportMessagesResponse)(nil),    // 38: v1.ReadPassportMessagesResponse
-	(*PassportActivity)(nil),                // 39: v1.PassportActivity
-	(*ListPassportActivityRequest)(nil),     // 40: v1.ListPassportActivityRequest
-	(*ListPassportActivityResponse)(nil),    // 41: v1.ListPassportActivityResponse
-	(*PassportGameAccount)(nil),             // 42: v1.PassportGameAccount
-	(*PassportGame)(nil),                    // 43: v1.PassportGame
-	(*PassportGameKind)(nil),                // 44: v1.PassportGameKind
-	(*ListPassportGamesRequest)(nil),        // 45: v1.ListPassportGamesRequest
-	(*ListPassportGamesResponse)(nil),       // 46: v1.ListPassportGamesResponse
-	(*PassportInviteCodeRequest)(nil),       // 47: v1.PassportInviteCodeRequest
-	(*PassportInviteInfo)(nil),              // 48: v1.PassportInviteInfo
-	(*PassportGameRequest)(nil),             // 49: v1.PassportGameRequest
-	(*PassportGameResponse)(nil),            // 50: v1.PassportGameResponse
-	(*PassportSelfService)(nil),             // 51: v1.PassportSelfService
-	(*ListPassportSelfServiceResponse)(nil), // 52: v1.ListPassportSelfServiceResponse
-	(*RunPassportSelfServiceRequest)(nil),   // 53: v1.RunPassportSelfServiceRequest
-	(*RunPassportSelfServiceResponse)(nil),  // 54: v1.RunPassportSelfServiceResponse
-	(*ListPassportGameRecordsRequest)(nil),  // 55: v1.ListPassportGameRecordsRequest
-	(*PassportGameRecord)(nil),              // 56: v1.PassportGameRecord
-	(*ListPassportGameRecordsResponse)(nil), // 57: v1.ListPassportGameRecordsResponse
-	(*RedeemPassportGiftCodeRequest)(nil),   // 58: v1.RedeemPassportGiftCodeRequest
-	(*RedeemPassportGiftCodeResponse)(nil),  // 59: v1.RedeemPassportGiftCodeResponse
-	(*PassportLaunchEndpoints)(nil),         // 60: v1.PassportLaunchEndpoints
-	(*PassportLaunchApp)(nil),               // 61: v1.PassportLaunchApp
-	(*ListPassportLaunchAppsResponse)(nil),  // 62: v1.ListPassportLaunchAppsResponse
-	(*PassportLaunchAppRequest)(nil),        // 63: v1.PassportLaunchAppRequest
-	(*PassportLaunchTicket)(nil),            // 64: v1.PassportLaunchTicket
-	nil,                                     // 65: v1.PassportMessage.ParamsEntry
-	nil,                                     // 66: v1.PassportActivity.ParamsEntry
-	(*SiteTheme)(nil),                       // 67: v1.SiteTheme
-	(*timestamppb.Timestamp)(nil),           // 68: google.protobuf.Timestamp
-	(*GameServerBrief)(nil),                 // 69: v1.GameServerBrief
-	(*structpb.Struct)(nil),                 // 70: google.protobuf.Struct
-	(*GameReward)(nil),                      // 71: v1.GameReward
+	(*PassportEmpty)(nil),                     // 0: v1.PassportEmpty
+	(*GetPassportConfigRequest)(nil),          // 1: v1.GetPassportConfigRequest
+	(*GetPassportConfigResponse)(nil),         // 2: v1.GetPassportConfigResponse
+	(*SendPassportEmailCodeRequest)(nil),      // 3: v1.SendPassportEmailCodeRequest
+	(*SendPassportEmailCodeResponse)(nil),     // 4: v1.SendPassportEmailCodeResponse
+	(*PassportRegisterRequest)(nil),           // 5: v1.PassportRegisterRequest
+	(*PassportLoginRequest)(nil),              // 6: v1.PassportLoginRequest
+	(*PassportLoginMfaRequest)(nil),           // 7: v1.PassportLoginMfaRequest
+	(*PassportRefreshRequest)(nil),            // 8: v1.PassportRefreshRequest
+	(*PassportLoginResponse)(nil),             // 9: v1.PassportLoginResponse
+	(*PassportResetPasswordRequest)(nil),      // 10: v1.PassportResetPasswordRequest
+	(*StartPassportClientAuthRequest)(nil),    // 11: v1.StartPassportClientAuthRequest
+	(*StartPassportClientAuthResponse)(nil),   // 12: v1.StartPassportClientAuthResponse
+	(*ClaimPassportClientAuthRequest)(nil),    // 13: v1.ClaimPassportClientAuthRequest
+	(*PassportClientToken)(nil),               // 14: v1.PassportClientToken
+	(*PassportClientAuthCodeRequest)(nil),     // 15: v1.PassportClientAuthCodeRequest
+	(*PassportClientAuth)(nil),                // 16: v1.PassportClientAuth
+	(*PassportMe)(nil),                        // 17: v1.PassportMe
+	(*UpdatePassportProfileRequest)(nil),      // 18: v1.UpdatePassportProfileRequest
+	(*PresignPassportAvatarRequest)(nil),      // 19: v1.PresignPassportAvatarRequest
+	(*PresignPassportAvatarResponse)(nil),     // 20: v1.PresignPassportAvatarResponse
+	(*CompletePassportAvatarRequest)(nil),     // 21: v1.CompletePassportAvatarRequest
+	(*ChangePassportPasswordRequest)(nil),     // 22: v1.ChangePassportPasswordRequest
+	(*ChangePassportEmailRequest)(nil),        // 23: v1.ChangePassportEmailRequest
+	(*SetPassportEmailLoginRequest)(nil),      // 24: v1.SetPassportEmailLoginRequest
+	(*SetupPassportTotpResponse)(nil),         // 25: v1.SetupPassportTotpResponse
+	(*EnablePassportTotpRequest)(nil),         // 26: v1.EnablePassportTotpRequest
+	(*DisablePassportTotpRequest)(nil),        // 27: v1.DisablePassportTotpRequest
+	(*PassportTotpCodeRequest)(nil),           // 28: v1.PassportTotpCodeRequest
+	(*PassportRecoveryCodes)(nil),             // 29: v1.PassportRecoveryCodes
+	(*PassportDevice)(nil),                    // 30: v1.PassportDevice
+	(*ListPassportDevicesResponse)(nil),       // 31: v1.ListPassportDevicesResponse
+	(*RevokePassportDeviceRequest)(nil),       // 32: v1.RevokePassportDeviceRequest
+	(*RequestPassportDeletionRequest)(nil),    // 33: v1.RequestPassportDeletionRequest
+	(*PassportMessage)(nil),                   // 34: v1.PassportMessage
+	(*ListPassportMessagesRequest)(nil),       // 35: v1.ListPassportMessagesRequest
+	(*ListPassportMessagesResponse)(nil),      // 36: v1.ListPassportMessagesResponse
+	(*ReadPassportMessagesRequest)(nil),       // 37: v1.ReadPassportMessagesRequest
+	(*ReadPassportMessagesResponse)(nil),      // 38: v1.ReadPassportMessagesResponse
+	(*PassportActivity)(nil),                  // 39: v1.PassportActivity
+	(*ListPassportActivityRequest)(nil),       // 40: v1.ListPassportActivityRequest
+	(*ListPassportActivityResponse)(nil),      // 41: v1.ListPassportActivityResponse
+	(*PassportGameAccount)(nil),               // 42: v1.PassportGameAccount
+	(*PassportGame)(nil),                      // 43: v1.PassportGame
+	(*PassportGameKind)(nil),                  // 44: v1.PassportGameKind
+	(*ListPassportGamesRequest)(nil),          // 45: v1.ListPassportGamesRequest
+	(*ListPassportGamesResponse)(nil),         // 46: v1.ListPassportGamesResponse
+	(*PassportInviteCodeRequest)(nil),         // 47: v1.PassportInviteCodeRequest
+	(*PassportInviteInfo)(nil),                // 48: v1.PassportInviteInfo
+	(*PassportGameRequest)(nil),               // 49: v1.PassportGameRequest
+	(*PassportGameResponse)(nil),              // 50: v1.PassportGameResponse
+	(*PassportSelfService)(nil),               // 51: v1.PassportSelfService
+	(*ListPassportSelfServiceResponse)(nil),   // 52: v1.ListPassportSelfServiceResponse
+	(*RunPassportSelfServiceRequest)(nil),     // 53: v1.RunPassportSelfServiceRequest
+	(*RunPassportSelfServiceResponse)(nil),    // 54: v1.RunPassportSelfServiceResponse
+	(*ListPassportGameRecordsRequest)(nil),    // 55: v1.ListPassportGameRecordsRequest
+	(*PassportGameRecord)(nil),                // 56: v1.PassportGameRecord
+	(*ListPassportGameRecordsResponse)(nil),   // 57: v1.ListPassportGameRecordsResponse
+	(*RedeemPassportGiftCodeRequest)(nil),     // 58: v1.RedeemPassportGiftCodeRequest
+	(*RedeemPassportGiftCodeResponse)(nil),    // 59: v1.RedeemPassportGiftCodeResponse
+	(*PassportLaunchEndpoints)(nil),           // 60: v1.PassportLaunchEndpoints
+	(*PassportLaunchServer)(nil),              // 61: v1.PassportLaunchServer
+	(*ListPassportLaunchServersResponse)(nil), // 62: v1.ListPassportLaunchServersResponse
+	(*PassportLaunchServerRequest)(nil),       // 63: v1.PassportLaunchServerRequest
+	(*PassportLaunchTicket)(nil),              // 64: v1.PassportLaunchTicket
+	nil,                                       // 65: v1.PassportMessage.ParamsEntry
+	nil,                                       // 66: v1.PassportActivity.ParamsEntry
+	(*SiteTheme)(nil),                         // 67: v1.SiteTheme
+	(*timestamppb.Timestamp)(nil),             // 68: google.protobuf.Timestamp
+	(*GameServerBrief)(nil),                   // 69: v1.GameServerBrief
+	(*structpb.Struct)(nil),                   // 70: google.protobuf.Struct
+	(*GameReward)(nil),                        // 71: v1.GameReward
 }
 var file_v1_passport_proto_depIdxs = []int32{
 	67, // 0: v1.GetPassportConfigResponse.site_theme:type_name -> v1.SiteTheme
 	68, // 1: v1.PassportClientAuth.create_time:type_name -> google.protobuf.Timestamp
 	68, // 2: v1.PassportClientAuth.expire_time:type_name -> google.protobuf.Timestamp
-	68, // 3: v1.PassportMe.totp_enabled_at:type_name -> google.protobuf.Timestamp
-	68, // 4: v1.PassportMe.password_updated_at:type_name -> google.protobuf.Timestamp
-	68, // 5: v1.PassportMe.create_time:type_name -> google.protobuf.Timestamp
-	68, // 6: v1.PassportMe.last_login_at:type_name -> google.protobuf.Timestamp
+	69, // 3: v1.PassportClientAuth.server:type_name -> v1.GameServerBrief
+	61, // 4: v1.PassportClientAuth.choices:type_name -> v1.PassportLaunchServer
+	68, // 5: v1.PassportMe.password_updated_at:type_name -> google.protobuf.Timestamp
+	68, // 6: v1.PassportMe.create_time:type_name -> google.protobuf.Timestamp
 	68, // 7: v1.PassportMe.deletion_scheduled_at:type_name -> google.protobuf.Timestamp
 	68, // 8: v1.PassportDevice.create_time:type_name -> google.protobuf.Timestamp
 	68, // 9: v1.PassportDevice.last_active_time:type_name -> google.protobuf.Timestamp
@@ -4979,11 +4994,11 @@ var file_v1_passport_proto_depIdxs = []int32{
 	71, // 37: v1.PassportGameRecord.rewards:type_name -> v1.GameReward
 	56, // 38: v1.ListPassportGameRecordsResponse.items:type_name -> v1.PassportGameRecord
 	71, // 39: v1.RedeemPassportGiftCodeResponse.rewards:type_name -> v1.GameReward
-	69, // 40: v1.PassportLaunchApp.server:type_name -> v1.GameServerBrief
-	60, // 41: v1.PassportLaunchApp.endpoints:type_name -> v1.PassportLaunchEndpoints
-	42, // 42: v1.PassportLaunchApp.account:type_name -> v1.PassportGameAccount
-	68, // 43: v1.PassportLaunchApp.last_launch_at:type_name -> google.protobuf.Timestamp
-	61, // 44: v1.ListPassportLaunchAppsResponse.apps:type_name -> v1.PassportLaunchApp
+	69, // 40: v1.PassportLaunchServer.server:type_name -> v1.GameServerBrief
+	60, // 41: v1.PassportLaunchServer.endpoints:type_name -> v1.PassportLaunchEndpoints
+	42, // 42: v1.PassportLaunchServer.account:type_name -> v1.PassportGameAccount
+	68, // 43: v1.PassportLaunchServer.last_launch_at:type_name -> google.protobuf.Timestamp
+	61, // 44: v1.ListPassportLaunchServersResponse.servers:type_name -> v1.PassportLaunchServer
 	1,  // 45: v1.PassportService.GetPassportConfig:input_type -> v1.GetPassportConfigRequest
 	3,  // 46: v1.PassportService.SendPassportRegisterCode:input_type -> v1.SendPassportEmailCodeRequest
 	5,  // 47: v1.PassportService.PassportRegister:input_type -> v1.PassportRegisterRequest
@@ -5030,9 +5045,9 @@ var file_v1_passport_proto_depIdxs = []int32{
 	55, // 88: v1.PassportService.ListPassportGameRequests:input_type -> v1.ListPassportGameRecordsRequest
 	55, // 89: v1.PassportService.ListPassportGameRecords:input_type -> v1.ListPassportGameRecordsRequest
 	58, // 90: v1.PassportService.RedeemPassportGiftCode:input_type -> v1.RedeemPassportGiftCodeRequest
-	0,  // 91: v1.PassportService.ListPassportLaunchApps:input_type -> v1.PassportEmpty
-	63, // 92: v1.PassportService.GetPassportLaunchApp:input_type -> v1.PassportLaunchAppRequest
-	63, // 93: v1.PassportService.IssuePassportLaunchTicket:input_type -> v1.PassportLaunchAppRequest
+	0,  // 91: v1.PassportService.ListPassportLaunchServers:input_type -> v1.PassportEmpty
+	63, // 92: v1.PassportService.GetPassportLaunchServer:input_type -> v1.PassportLaunchServerRequest
+	63, // 93: v1.PassportService.IssuePassportLaunchTicket:input_type -> v1.PassportLaunchServerRequest
 	2,  // 94: v1.PassportService.GetPassportConfig:output_type -> v1.GetPassportConfigResponse
 	4,  // 95: v1.PassportService.SendPassportRegisterCode:output_type -> v1.SendPassportEmailCodeResponse
 	9,  // 96: v1.PassportService.PassportRegister:output_type -> v1.PassportLoginResponse
@@ -5079,8 +5094,8 @@ var file_v1_passport_proto_depIdxs = []int32{
 	57, // 137: v1.PassportService.ListPassportGameRequests:output_type -> v1.ListPassportGameRecordsResponse
 	57, // 138: v1.PassportService.ListPassportGameRecords:output_type -> v1.ListPassportGameRecordsResponse
 	59, // 139: v1.PassportService.RedeemPassportGiftCode:output_type -> v1.RedeemPassportGiftCodeResponse
-	62, // 140: v1.PassportService.ListPassportLaunchApps:output_type -> v1.ListPassportLaunchAppsResponse
-	61, // 141: v1.PassportService.GetPassportLaunchApp:output_type -> v1.PassportLaunchApp
+	62, // 140: v1.PassportService.ListPassportLaunchServers:output_type -> v1.ListPassportLaunchServersResponse
+	61, // 141: v1.PassportService.GetPassportLaunchServer:output_type -> v1.PassportLaunchServer
 	64, // 142: v1.PassportService.IssuePassportLaunchTicket:output_type -> v1.PassportLaunchTicket
 	94, // [94:143] is the sub-list for method output_type
 	45, // [45:94] is the sub-list for method input_type

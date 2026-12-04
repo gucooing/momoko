@@ -102,6 +102,10 @@ type Tx struct {
 	PassportSession *PassportSessionClient
 	// PassportUser is the client for interacting with the PassportUser builders.
 	PassportUser *PassportUserClient
+	// PayMerchant is the client for interacting with the PayMerchant builders.
+	PayMerchant *PayMerchantClient
+	// PayOrder is the client for interacting with the PayOrder builders.
+	PayOrder *PayOrderClient
 	// PortForward is the client for interacting with the PortForward builders.
 	PortForward *PortForwardClient
 	// PortForwardStat is the client for interacting with the PortForwardStat builders.
@@ -128,6 +132,8 @@ type Tx struct {
 	UserMessage *UserMessageClient
 	// UserTheme is the client for interacting with the UserTheme builders.
 	UserTheme *UserThemeClient
+	// WalletTransaction is the client for interacting with the WalletTransaction builders.
+	WalletTransaction *WalletTransactionClient
 
 	// lazily loaded.
 	client     *Client
@@ -303,6 +309,8 @@ func (tx *Tx) init() {
 	tx.PassportPlay = NewPassportPlayClient(tx.config)
 	tx.PassportSession = NewPassportSessionClient(tx.config)
 	tx.PassportUser = NewPassportUserClient(tx.config)
+	tx.PayMerchant = NewPayMerchantClient(tx.config)
+	tx.PayOrder = NewPayOrderClient(tx.config)
 	tx.PortForward = NewPortForwardClient(tx.config)
 	tx.PortForwardStat = NewPortForwardStatClient(tx.config)
 	tx.Role = NewRoleClient(tx.config)
@@ -316,6 +324,7 @@ func (tx *Tx) init() {
 	tx.UserAPIKey = NewUserAPIKeyClient(tx.config)
 	tx.UserMessage = NewUserMessageClient(tx.config)
 	tx.UserTheme = NewUserThemeClient(tx.config)
+	tx.WalletTransaction = NewWalletTransactionClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

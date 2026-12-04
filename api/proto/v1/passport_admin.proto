@@ -241,6 +241,7 @@ message PassportAdminUser {
   int32 session_count = 11;
   google.protobuf.Timestamp create_time = 12;
   google.protobuf.Timestamp last_login_at = 13;
+  int64 balance = 14;
 }
 
 message ListPassportUsersResponse {
@@ -407,8 +408,6 @@ message PassportUserBrief {
 message PassportInvite {
   string id = 1;
   string code = 2;
-  // 邀请链接（通行证对外地址没配置时为空）
-  string url = 3;
   GameServerBrief server = 4;
   // open 多人邀请 / personal 指定人邀请
   string kind = 5;
@@ -495,10 +494,11 @@ message PassportSettings {
 
 message GetPassportSettingsResponse {
   PassportSettings settings = 1;
-  // 配置文件里的通行证 server：是否启用、监听地址、对外地址
+  // 配置文件里的通行证 server：是否启用、监听地址
   bool server_enabled = 2;
   string listen_addr = 3;
-  string public_url = 4;
+  // 系统设置 · 常规里的用户端对外地址（空为未设置）
+  string passport_url = 4;
   // 配置了邮件（验证码与邀请邮件需要）
   bool email_configured = 5;
   // 系统设置里开启了头像储存（通行证头像上传需要）

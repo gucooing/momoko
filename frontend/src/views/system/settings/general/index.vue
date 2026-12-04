@@ -78,6 +78,23 @@
           </div>
           <div class="st-row">
             <div class="st-row__l">
+              <label class="st-row__t" for="st-site-passport-url">{{ t('system.settings.passportUrl') }}</label>
+              <span class="st-row__d">{{ t('system.settings.passportUrlDesc') }}</span>
+            </div>
+            <div class="st-row__c st-row__c--col">
+              <input
+                id="st-site-passport-url"
+                v-model.trim="siteForm.passportUrl"
+                type="url"
+                class="app-input st-input m-mono"
+                placeholder="https://passport.example.com"
+                :disabled="!canEdit"
+              />
+              <span v-if="!siteForm.passportUrl" class="st-hint">{{ t('system.settings.passportUrlHint') }}</span>
+            </div>
+          </div>
+          <div class="st-row">
+            <div class="st-row__l">
               <span class="st-row__t">{{ t('system.settings.defaultLanguage') }}</span>
               <span class="st-row__d">{{ t('system.settings.defaultLanguageDesc') }}</span>
             </div>
@@ -874,10 +891,11 @@ const fmtDate = (v: unknown) => {
 }
 
 /* ───────── 表单 ───────── */
-type SiteForm = Pick<SiteConfig, 'siteName' | 'externalUrl' | 'defaultLanguage' | 'autoCheckUpdate' | 'updateChannel' | 'autoInstallUpdate'>
+type SiteForm = Pick<SiteConfig, 'siteName' | 'externalUrl' | 'passportUrl' | 'defaultLanguage' | 'autoCheckUpdate' | 'updateChannel' | 'autoInstallUpdate'>
 const siteForm = reactive<SiteForm>({
   siteName: '',
   externalUrl: '',
+  passportUrl: '',
   defaultLanguage: 'auto',
   autoCheckUpdate: true,
   updateChannel: UpdateChannel.UpdateChannel_Stable,
@@ -926,7 +944,7 @@ const storageOptions = computed(() => [{ id: '', name: t('system.settings.storag
 
 /* ───────── 分组修改记录 ───────── */
 type SecKey = 'general' | 'login' | 'mail' | 'storage' | 'update'
-const pickGeneral = () => ({ siteName: siteForm.siteName, externalUrl: siteForm.externalUrl, defaultLanguage: siteForm.defaultLanguage })
+const pickGeneral = () => ({ siteName: siteForm.siteName, externalUrl: siteForm.externalUrl, passportUrl: siteForm.passportUrl, defaultLanguage: siteForm.defaultLanguage })
 const pickUpdate = () => ({
   autoCheckUpdate: siteForm.autoCheckUpdate,
   updateChannel: siteForm.updateChannel,
@@ -1085,6 +1103,7 @@ const applySite = (cfg?: SiteConfig) => {
   siteMeta.value = cfg
   siteForm.siteName = cfg.siteName
   siteForm.externalUrl = cfg.externalUrl
+  siteForm.passportUrl = cfg.passportUrl
   siteForm.defaultLanguage = cfg.defaultLanguage || 'auto'
   siteForm.autoCheckUpdate = cfg.autoCheckUpdate
   siteForm.updateChannel = cfg.updateChannel || UpdateChannel.UpdateChannel_Stable

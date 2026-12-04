@@ -1,0 +1,47 @@
+export default {
+  'zh-CN': {
+    gmPay: {
+      tab: '付费商品价格',
+      hint: '玩家用 Momoko 钱包购买付费商品。运营设置的价格优先，没有设置时用游戏服务端的默认价格表；两者都没有的商品不能购买。',
+      empty: '没有付费商品',
+      unset: '未设置',
+      unpriced: '未定价',
+      set: '设置价格',
+      clear: '清除',
+      setTitle: '设置价格',
+      priceHint: 'M 币，最多两位小数，例如 4.99',
+      badPrice: '价格须大于 0，最多两位小数',
+      cols: { name: '商品', original: '原价', default: '默认价格', price: '运营价格', effective: '当前售价' },
+    },
+  },
+  'zh-HK': {
+    gmPay: {
+      tab: '付費商品價格',
+      hint: '玩家用 Momoko 錢包購買付費商品。營運設定的價格優先，沒有設定時用遊戲伺服器端的預設價格表；兩者都沒有的商品不能購買。',
+      empty: '沒有付費商品',
+      unset: '未設定',
+      unpriced: '未定價',
+      set: '設定價格',
+      clear: '清除',
+      setTitle: '設定價格',
+      priceHint: 'M 幣，最多兩位小數，例如 4.99',
+      badPrice: '價格須大於 0，最多兩位小數',
+      cols: { name: '商品', original: '原價', default: '預設價格', price: '營運價格', effective: '目前售價' },
+    },
+  },
+  'en-US': {
+    gmPay: {
+      tab: 'Paid item prices',
+      hint: 'Players buy paid items with their Momoko wallet. A price set here wins; otherwise the game server default price list applies. Items with neither cannot be bought.',
+      empty: 'No paid items',
+      unset: 'Not set',
+      unpriced: 'Unpriced',
+      set: 'Set price',
+      clear: 'Clear',
+      setTitle: 'Set price',
+      priceHint: 'M coins, up to two decimals, e.g. 4.99',
+      badPrice: 'Price must be above 0 with at most two decimals',
+      cols: { name: 'Item', original: 'Original', default: 'Default', price: 'Operator price', effective: 'Current price' },
+    },
+  },
+}

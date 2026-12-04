@@ -779,3 +779,17 @@ func (g *Client) PublishConfig(ctx context.Context, file ConfigFile, content jso
 	}
 	return out, nil
 }
+
+func (g *Client) PayPrices(ctx context.Context) (*gk.PayPricePage, error) {
+	return get[gk.PayPricePage](ctx, g.c, "/pay/prices", nil)
+}
+
+func (g *Client) SetPayPrice(ctx context.Context, id string, price int64, opt mgp.OperationOptions) (*gk.PayPriceChange, error) {
+	return operate[gk.PayPriceChange](ctx, g.c, http.MethodPut, "/pay/prices/"+url.PathEscape(id), map[string]any{
+		"price": price,
+	}, opt)
+}
+
+func (g *Client) ClearPayPrice(ctx context.Context, id string, opt mgp.OperationOptions) (*gk.PayPriceChange, error) {
+	return operate[gk.PayPriceChange](ctx, g.c, http.MethodDelete, "/pay/prices/"+url.PathEscape(id), map[string]any{}, opt)
+}

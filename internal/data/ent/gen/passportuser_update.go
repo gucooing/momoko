@@ -289,6 +289,27 @@ func (_u *PassportUserUpdate) SetNillableStatus(v *passportuser.Status) *Passpor
 	return _u
 }
 
+// SetBalance sets the "balance" field.
+func (_u *PassportUserUpdate) SetBalance(v int64) *PassportUserUpdate {
+	_u.mutation.ResetBalance()
+	_u.mutation.SetBalance(v)
+	return _u
+}
+
+// SetNillableBalance sets the "balance" field if the given value is not nil.
+func (_u *PassportUserUpdate) SetNillableBalance(v *int64) *PassportUserUpdate {
+	if v != nil {
+		_u.SetBalance(*v)
+	}
+	return _u
+}
+
+// AddBalance adds value to the "balance" field.
+func (_u *PassportUserUpdate) AddBalance(v int64) *PassportUserUpdate {
+	_u.mutation.AddBalance(v)
+	return _u
+}
+
 // SetLastLoginAt sets the "last_login_at" field.
 func (_u *PassportUserUpdate) SetLastLoginAt(v time.Time) *PassportUserUpdate {
 	_u.mutation.SetLastLoginAt(v)
@@ -574,6 +595,12 @@ func (_u *PassportUserUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(passportuser.FieldStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Balance(); ok {
+		_spec.SetField(passportuser.FieldBalance, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedBalance(); ok {
+		_spec.AddField(passportuser.FieldBalance, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.LastLoginAt(); ok {
 		_spec.SetField(passportuser.FieldLastLoginAt, field.TypeTime, value)
@@ -894,6 +921,27 @@ func (_u *PassportUserUpdateOne) SetNillableStatus(v *passportuser.Status) *Pass
 	return _u
 }
 
+// SetBalance sets the "balance" field.
+func (_u *PassportUserUpdateOne) SetBalance(v int64) *PassportUserUpdateOne {
+	_u.mutation.ResetBalance()
+	_u.mutation.SetBalance(v)
+	return _u
+}
+
+// SetNillableBalance sets the "balance" field if the given value is not nil.
+func (_u *PassportUserUpdateOne) SetNillableBalance(v *int64) *PassportUserUpdateOne {
+	if v != nil {
+		_u.SetBalance(*v)
+	}
+	return _u
+}
+
+// AddBalance adds value to the "balance" field.
+func (_u *PassportUserUpdateOne) AddBalance(v int64) *PassportUserUpdateOne {
+	_u.mutation.AddBalance(v)
+	return _u
+}
+
 // SetLastLoginAt sets the "last_login_at" field.
 func (_u *PassportUserUpdateOne) SetLastLoginAt(v time.Time) *PassportUserUpdateOne {
 	_u.mutation.SetLastLoginAt(v)
@@ -1209,6 +1257,12 @@ func (_u *PassportUserUpdateOne) sqlSave(ctx context.Context) (_node *PassportUs
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(passportuser.FieldStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Balance(); ok {
+		_spec.SetField(passportuser.FieldBalance, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedBalance(); ok {
+		_spec.AddField(passportuser.FieldBalance, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.LastLoginAt(); ok {
 		_spec.SetField(passportuser.FieldLastLoginAt, field.TypeTime, value)

@@ -84,6 +84,9 @@ service GakumasGMService {
   rpc GetGashaStats(ServerRequest) returns (GashaStatList) {
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/gashas/stats"};
   }
+  rpc ListPayPrices(ServerRequest) returns (PayPricePage) {
+    option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/pay-prices"};
+  }
   rpc ListProduces(ListProducesRequest) returns (ProducePage) {
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/produces"};
   }

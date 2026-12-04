@@ -35,7 +35,7 @@ const OperationPassportServiceGetPassportConfig = "/v1.PassportService/GetPasspo
 const OperationPassportServiceGetPassportGame = "/v1.PassportService/GetPassportGame"
 const OperationPassportServiceGetPassportGameBrief = "/v1.PassportService/GetPassportGameBrief"
 const OperationPassportServiceGetPassportInvite = "/v1.PassportService/GetPassportInvite"
-const OperationPassportServiceGetPassportLaunchApp = "/v1.PassportService/GetPassportLaunchApp"
+const OperationPassportServiceGetPassportLaunchServer = "/v1.PassportService/GetPassportLaunchServer"
 const OperationPassportServiceGetPassportMe = "/v1.PassportService/GetPassportMe"
 const OperationPassportServiceIssuePassportLaunchTicket = "/v1.PassportService/IssuePassportLaunchTicket"
 const OperationPassportServiceListPassportActivity = "/v1.PassportService/ListPassportActivity"
@@ -43,7 +43,7 @@ const OperationPassportServiceListPassportDevices = "/v1.PassportService/ListPas
 const OperationPassportServiceListPassportGameRecords = "/v1.PassportService/ListPassportGameRecords"
 const OperationPassportServiceListPassportGameRequests = "/v1.PassportService/ListPassportGameRequests"
 const OperationPassportServiceListPassportGames = "/v1.PassportService/ListPassportGames"
-const OperationPassportServiceListPassportLaunchApps = "/v1.PassportService/ListPassportLaunchApps"
+const OperationPassportServiceListPassportLaunchServers = "/v1.PassportService/ListPassportLaunchServers"
 const OperationPassportServiceListPassportMessages = "/v1.PassportService/ListPassportMessages"
 const OperationPassportServiceListPassportSelfService = "/v1.PassportService/ListPassportSelfService"
 const OperationPassportServiceLogoutPassportOthers = "/v1.PassportService/LogoutPassportOthers"
@@ -104,14 +104,13 @@ type PassportServiceHTTPServer interface {
 	GetPassportGameBrief(context.Context, *PassportGameRequest) (*PassportGameResponse, error)
 	// GetPassportInvite 邀请页：邀请的服务器与状态（不用登录）；邀请码不存在时 400 PASSPORT_INVITE_INVALID
 	GetPassportInvite(context.Context, *PassportInviteCodeRequest) (*PassportInviteInfo, error)
-	// GetPassportLaunchApp 一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
-	// 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
-	GetPassportLaunchApp(context.Context, *PassportLaunchAppRequest) (*PassportLaunchApp, error)
+	// GetPassportLaunchServer 一台服务器（单服务器客户端）：不能用时照常返回，access=no_access；服务器不存在或游戏不支持客户端启动时 400 PASSPORT_SERVER_NOT_FOUND
+	GetPassportLaunchServer(context.Context, *PassportLaunchServerRequest) (*PassportLaunchServer, error)
 	// GetPassportMe 当前账号：资料、安全状态与计数
 	GetPassportMe(context.Context, *PassportEmpty) (*PassportMe, error)
 	// IssuePassportLaunchTicket 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-	// 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
-	IssuePassportLaunchTicket(context.Context, *PassportLaunchAppRequest) (*PassportLaunchTicket, error)
+	// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+	IssuePassportLaunchTicket(context.Context, *PassportLaunchServerRequest) (*PassportLaunchTicket, error)
 	// ListPassportActivity 最近活动：登录、绑定与解绑、自助操作、兑换码（都来自真实记录）
 	ListPassportActivity(context.Context, *ListPassportActivityRequest) (*ListPassportActivityResponse, error)
 	// ListPassportDevices 登录设备
@@ -122,9 +121,8 @@ type PassportServiceHTTPServer interface {
 	ListPassportGameRequests(context.Context, *ListPassportGameRecordsRequest) (*ListPassportGameRecordsResponse, error)
 	// ListPassportGames 我现在能用的游戏（服务器）：公开的，和我接受过邀请的；玩过的在前（按最近启动倒序），其余按名称
 	ListPassportGames(context.Context, *ListPassportGamesRequest) (*ListPassportGamesResponse, error)
-	// ListPassportLaunchApps 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-	// 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
-	ListPassportLaunchApps(context.Context, *PassportEmpty) (*ListPassportLaunchAppsResponse, error)
+	// ListPassportLaunchServers 我能玩的服务器（和「我的游戏」一样：我有权限、游戏支持客户端启动）；玩过的在前（按最近启动倒序），其余按服务器名称
+	ListPassportLaunchServers(context.Context, *PassportEmpty) (*ListPassportLaunchServersResponse, error)
 	// ListPassportMessages 消息
 	ListPassportMessages(context.Context, *ListPassportMessagesRequest) (*ListPassportMessagesResponse, error)
 	// ListPassportSelfService 自助服务：已开放的操作与我的使用情况
@@ -225,9 +223,9 @@ func RegisterPassportServiceHTTPServer(s *http.Server, srv PassportServiceHTTPSe
 	r.GET("/api/v1/games/{server_id}/requests", _PassportService_ListPassportGameRequests0_HTTP_Handler(srv))
 	r.GET("/api/v1/games/{server_id}/records", _PassportService_ListPassportGameRecords0_HTTP_Handler(srv))
 	r.POST("/api/v1/games/{server_id}/redeem", _PassportService_RedeemPassportGiftCode0_HTTP_Handler(srv))
-	r.GET("/api/v1/launch/apps", _PassportService_ListPassportLaunchApps0_HTTP_Handler(srv))
-	r.GET("/api/v1/launch/apps/{app_id}", _PassportService_GetPassportLaunchApp0_HTTP_Handler(srv))
-	r.POST("/api/v1/launch/apps/{app_id}/ticket", _PassportService_IssuePassportLaunchTicket0_HTTP_Handler(srv))
+	r.GET("/api/v1/launch/servers", _PassportService_ListPassportLaunchServers0_HTTP_Handler(srv))
+	r.GET("/api/v1/launch/servers/{server_id}", _PassportService_GetPassportLaunchServer0_HTTP_Handler(srv))
+	r.POST("/api/v1/launch/servers/{server_id}/ticket", _PassportService_IssuePassportLaunchTicket0_HTTP_Handler(srv))
 }
 
 func _PassportService_GetPassportConfig0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
@@ -1227,50 +1225,50 @@ func _PassportService_RedeemPassportGiftCode0_HTTP_Handler(srv PassportServiceHT
 	}
 }
 
-func _PassportService_ListPassportLaunchApps0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
+func _PassportService_ListPassportLaunchServers0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in PassportEmpty
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportServiceListPassportLaunchApps)
+		http.SetOperation(ctx, OperationPassportServiceListPassportLaunchServers)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListPassportLaunchApps(ctx, req.(*PassportEmpty))
+			return srv.ListPassportLaunchServers(ctx, req.(*PassportEmpty))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ListPassportLaunchAppsResponse)
+		reply := out.(*ListPassportLaunchServersResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _PassportService_GetPassportLaunchApp0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
+func _PassportService_GetPassportLaunchServer0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in PassportLaunchAppRequest
+		var in PassportLaunchServerRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportServiceGetPassportLaunchApp)
+		http.SetOperation(ctx, OperationPassportServiceGetPassportLaunchServer)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetPassportLaunchApp(ctx, req.(*PassportLaunchAppRequest))
+			return srv.GetPassportLaunchServer(ctx, req.(*PassportLaunchServerRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*PassportLaunchApp)
+		reply := out.(*PassportLaunchServer)
 		return ctx.Result(200, reply)
 	}
 }
 
 func _PassportService_IssuePassportLaunchTicket0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in PassportLaunchAppRequest
+		var in PassportLaunchServerRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -1282,7 +1280,7 @@ func _PassportService_IssuePassportLaunchTicket0_HTTP_Handler(srv PassportServic
 		}
 		http.SetOperation(ctx, OperationPassportServiceIssuePassportLaunchTicket)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.IssuePassportLaunchTicket(ctx, req.(*PassportLaunchAppRequest))
+			return srv.IssuePassportLaunchTicket(ctx, req.(*PassportLaunchServerRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -1328,14 +1326,13 @@ type PassportServiceHTTPClient interface {
 	GetPassportGameBrief(ctx context.Context, req *PassportGameRequest, opts ...http.CallOption) (rsp *PassportGameResponse, err error)
 	// GetPassportInvite 邀请页：邀请的服务器与状态（不用登录）；邀请码不存在时 400 PASSPORT_INVITE_INVALID
 	GetPassportInvite(ctx context.Context, req *PassportInviteCodeRequest, opts ...http.CallOption) (rsp *PassportInviteInfo, err error)
-	// GetPassportLaunchApp 一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
-	// 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
-	GetPassportLaunchApp(ctx context.Context, req *PassportLaunchAppRequest, opts ...http.CallOption) (rsp *PassportLaunchApp, err error)
+	// GetPassportLaunchServer 一台服务器（单服务器客户端）：不能用时照常返回，access=no_access；服务器不存在或游戏不支持客户端启动时 400 PASSPORT_SERVER_NOT_FOUND
+	GetPassportLaunchServer(ctx context.Context, req *PassportLaunchServerRequest, opts ...http.CallOption) (rsp *PassportLaunchServer, err error)
 	// GetPassportMe 当前账号：资料、安全状态与计数
 	GetPassportMe(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *PassportMe, err error)
 	// IssuePassportLaunchTicket 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-	// 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
-	IssuePassportLaunchTicket(ctx context.Context, req *PassportLaunchAppRequest, opts ...http.CallOption) (rsp *PassportLaunchTicket, err error)
+	// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+	IssuePassportLaunchTicket(ctx context.Context, req *PassportLaunchServerRequest, opts ...http.CallOption) (rsp *PassportLaunchTicket, err error)
 	// ListPassportActivity 最近活动：登录、绑定与解绑、自助操作、兑换码（都来自真实记录）
 	ListPassportActivity(ctx context.Context, req *ListPassportActivityRequest, opts ...http.CallOption) (rsp *ListPassportActivityResponse, err error)
 	// ListPassportDevices 登录设备
@@ -1346,9 +1343,8 @@ type PassportServiceHTTPClient interface {
 	ListPassportGameRequests(ctx context.Context, req *ListPassportGameRecordsRequest, opts ...http.CallOption) (rsp *ListPassportGameRecordsResponse, err error)
 	// ListPassportGames 我现在能用的游戏（服务器）：公开的，和我接受过邀请的；玩过的在前（按最近启动倒序），其余按名称
 	ListPassportGames(ctx context.Context, req *ListPassportGamesRequest, opts ...http.CallOption) (rsp *ListPassportGamesResponse, err error)
-	// ListPassportLaunchApps 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-	// 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
-	ListPassportLaunchApps(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *ListPassportLaunchAppsResponse, err error)
+	// ListPassportLaunchServers 我能玩的服务器（和「我的游戏」一样：我有权限、游戏支持客户端启动）；玩过的在前（按最近启动倒序），其余按服务器名称
+	ListPassportLaunchServers(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *ListPassportLaunchServersResponse, err error)
 	// ListPassportMessages 消息
 	ListPassportMessages(ctx context.Context, req *ListPassportMessagesRequest, opts ...http.CallOption) (rsp *ListPassportMessagesResponse, err error)
 	// ListPassportSelfService 自助服务：已开放的操作与我的使用情况
@@ -1635,13 +1631,12 @@ func (c *PassportServiceHTTPClientImpl) GetPassportInvite(ctx context.Context, i
 	return &out, nil
 }
 
-// GetPassportLaunchApp 一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
-// 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
-func (c *PassportServiceHTTPClientImpl) GetPassportLaunchApp(ctx context.Context, in *PassportLaunchAppRequest, opts ...http.CallOption) (*PassportLaunchApp, error) {
-	var out PassportLaunchApp
-	pattern := "/api/v1/launch/apps/{app_id}"
+// GetPassportLaunchServer 一台服务器（单服务器客户端）：不能用时照常返回，access=no_access；服务器不存在或游戏不支持客户端启动时 400 PASSPORT_SERVER_NOT_FOUND
+func (c *PassportServiceHTTPClientImpl) GetPassportLaunchServer(ctx context.Context, in *PassportLaunchServerRequest, opts ...http.CallOption) (*PassportLaunchServer, error) {
+	var out PassportLaunchServer
+	pattern := "/api/v1/launch/servers/{server_id}"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationPassportServiceGetPassportLaunchApp))
+	opts = append(opts, http.Operation(OperationPassportServiceGetPassportLaunchServer))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -1665,10 +1660,10 @@ func (c *PassportServiceHTTPClientImpl) GetPassportMe(ctx context.Context, in *P
 }
 
 // IssuePassportLaunchTicket 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-// 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
-func (c *PassportServiceHTTPClientImpl) IssuePassportLaunchTicket(ctx context.Context, in *PassportLaunchAppRequest, opts ...http.CallOption) (*PassportLaunchTicket, error) {
+// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+func (c *PassportServiceHTTPClientImpl) IssuePassportLaunchTicket(ctx context.Context, in *PassportLaunchServerRequest, opts ...http.CallOption) (*PassportLaunchTicket, error) {
 	var out PassportLaunchTicket
-	pattern := "/api/v1/launch/apps/{app_id}/ticket"
+	pattern := "/api/v1/launch/servers/{server_id}/ticket"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationPassportServiceIssuePassportLaunchTicket))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -1749,13 +1744,12 @@ func (c *PassportServiceHTTPClientImpl) ListPassportGames(ctx context.Context, i
 	return &out, nil
 }
 
-// ListPassportLaunchApps 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-// 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
-func (c *PassportServiceHTTPClientImpl) ListPassportLaunchApps(ctx context.Context, in *PassportEmpty, opts ...http.CallOption) (*ListPassportLaunchAppsResponse, error) {
-	var out ListPassportLaunchAppsResponse
-	pattern := "/api/v1/launch/apps"
+// ListPassportLaunchServers 我能玩的服务器（和「我的游戏」一样：我有权限、游戏支持客户端启动）；玩过的在前（按最近启动倒序），其余按服务器名称
+func (c *PassportServiceHTTPClientImpl) ListPassportLaunchServers(ctx context.Context, in *PassportEmpty, opts ...http.CallOption) (*ListPassportLaunchServersResponse, error) {
+	var out ListPassportLaunchServersResponse
+	pattern := "/api/v1/launch/servers"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationPassportServiceListPassportLaunchApps))
+	opts = append(opts, http.Operation(OperationPassportServiceListPassportLaunchServers))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

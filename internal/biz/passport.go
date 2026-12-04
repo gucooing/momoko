@@ -99,8 +99,8 @@ var (
 	ErrPassportTotpRequired        = passportErr("PASSPORT_TOTP_REQUIRED")
 	ErrPassportUserNotFound        = passportErr("PASSPORT_USER_NOT_FOUND")
 	ErrPassportSessionNotFound     = passportErr("PASSPORT_SESSION_NOT_FOUND")
-	ErrPassportAppNotFound         = passportErr("PASSPORT_APP_NOT_FOUND")
-	ErrPassportAppNoAccess         = passportErr("PASSPORT_APP_NO_ACCESS")
+	ErrPassportServerNotFound      = passportErr("PASSPORT_SERVER_NOT_FOUND")
+	ErrPassportLaunchNoAccess      = passportErr("PASSPORT_LAUNCH_NO_ACCESS")
 	ErrPassportGameNotFound        = passportErr("PASSPORT_GAME_NOT_FOUND")
 	ErrPassportGameNoAccess        = passportErr("PASSPORT_GAME_NO_ACCESS")
 	ErrPassportGameAccountRequired = passportErr("PASSPORT_GAME_ACCOUNT_REQUIRED")
@@ -118,7 +118,6 @@ var (
 	ErrPassportInviteEmailFailed   = passportErr("PASSPORT_INVITE_EMAIL_FAILED")
 	ErrPassportSettingsInvalid     = passportErr("PASSPORT_SETTINGS_INVALID")
 	ErrPassportTooManyRequests     = passportErr("PASSPORT_TOO_MANY_REQUESTS")
-	ErrPassportPublicURLUnset      = passportErr("PASSPORT_PUBLIC_URL_UNSET")
 	// 管理员把人加进 / 移出一台服务器：服务器是公开的（所有人都能玩）、已经加入了、没有加入
 	ErrPassportServerPublic    = passportErr("PASSPORT_SERVER_PUBLIC")
 	ErrPassportServerJoined    = passportErr("PASSPORT_SERVER_JOINED")

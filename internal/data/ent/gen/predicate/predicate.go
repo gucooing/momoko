@@ -138,6 +138,12 @@ type PassportSession func(*sql.Selector)
 // PassportUser is the predicate function for passportuser builders.
 type PassportUser func(*sql.Selector)
 
+// PayMerchant is the predicate function for paymerchant builders.
+type PayMerchant func(*sql.Selector)
+
+// PayOrder is the predicate function for payorder builders.
+type PayOrder func(*sql.Selector)
+
 // PortForward is the predicate function for portforward builders.
 type PortForward func(*sql.Selector)
 
@@ -176,3 +182,6 @@ type UserMessage func(*sql.Selector)
 
 // UserTheme is the predicate function for usertheme builders.
 type UserTheme func(*sql.Selector)
+
+// WalletTransaction is the predicate function for wallettransaction builders.
+type WalletTransaction func(*sql.Selector)

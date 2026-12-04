@@ -162,8 +162,8 @@ const rowClickable = computed(
 const onRowClick = (event: MouseEvent, row: Record<string, unknown>) => {
   if (!rowClickable.value) return
   const target = event.target as HTMLElement | null
-  // 行内交互控件自己处理，不冒成整行点击
-  if (target?.closest('button, a, input, select, textarea, label, [role="button"]')) return
+  // 行内交互控件自己处理，不冒成整行点击；勾选列整格都算勾选，点偏了也不打开
+  if (target?.closest('button, a, input, select, textarea, label, [role="button"], .data-table__check')) return
   emit('row-click', row, event)
 }
 

@@ -336,27 +336,25 @@ service PassportService {
     };
   }
 
-  // ---------------- 启动器（客户端用通行证进入游戏，按客户端应用 ID 指明服务器） ----------------
+  // ---------------- 启动器（客户端用通行证进入游戏，按服务器） ----------------
 
-  // 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-  // 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
-  rpc ListPassportLaunchApps(PassportEmpty) returns (ListPassportLaunchAppsResponse) {
+  // 我能玩的服务器（和「我的游戏」一样：我有权限、游戏支持客户端启动）；玩过的在前（按最近启动倒序），其余按服务器名称
+  rpc ListPassportLaunchServers(PassportEmpty) returns (ListPassportLaunchServersResponse) {
     option (google.api.http) = {
-      get: "/api/v1/launch/apps"
+      get: "/api/v1/launch/servers"
     };
   }
-  // 一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
-  // 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
-  rpc GetPassportLaunchApp(PassportLaunchAppRequest) returns (PassportLaunchApp) {
+  // 一台服务器（单服务器客户端）：不能用时照常返回，access=no_access；服务器不存在或游戏不支持客户端启动时 400 PASSPORT_SERVER_NOT_FOUND
+  rpc GetPassportLaunchServer(PassportLaunchServerRequest) returns (PassportLaunchServer) {
     option (google.api.http) = {
-      get: "/api/v1/launch/apps/{app_id}"
+      get: "/api/v1/launch/servers/{server_id}"
     };
   }
   // 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-  // 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
-  rpc IssuePassportLaunchTicket(PassportLaunchAppRequest) returns (PassportLaunchTicket) {
+  // 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+  rpc IssuePassportLaunchTicket(PassportLaunchServerRequest) returns (PassportLaunchTicket) {
     option (google.api.http) = {
-      post: "/api/v1/launch/apps/{app_id}/ticket"
+      post: "/api/v1/launch/servers/{server_id}/ticket"
       body: "*"
     };
   }
@@ -458,12 +456,16 @@ message PassportResetPasswordRequest {
 // ---------------- 客户端浏览器授权 ----------------
 
 message StartPassportClientAuthRequest {
-  // 客户端：launcher（Momoko 启动器）/ android（学马仕 Android）/ azurpromilia（蓝色星原游戏内登录，浏览器单点授权，授权页不核对 user_code）
-  string client = 1;
+  // 客户端所属的游戏（支持客户端启动的游戏 ID）；为空是 Momoko 启动器本身
+  string game = 1;
   // 客户端首次运行生成并持久保存的随机 ID（同一设备只保留一个会话）
   string device_id = 2;
   // 设备名
   string device = 3;
+  // 客户端已选好的服务器（须是 game 的服务器）；game 不为空而它为空时，玩家在授权页从自己能玩的这款游戏的服务器里选一台
+  string server_id = 4;
+  // 授权页显示 user_code 让玩家与客户端上显示的核对；客户端自己打开授权页、不显示代码时为 false
+  bool verify_code = 5;
 }
 
 message StartPassportClientAuthResponse {
@@ -471,8 +473,6 @@ message StartPassportClientAuthResponse {
   string device_code = 1;
   // 8 个字符（BCDFGHJKLMNPQRSTVWXZ），显示为 XXXX-XXXX，玩家在授权页核对
   string user_code = 2;
-  // 授权页：{passport.public_url}/authorize?code=XXXX-XXXX
-  string verification_url = 3;
   // 轮询间隔（秒）
   int32 interval = 4;
   // 有效秒数
@@ -488,19 +488,21 @@ message PassportClientToken {
   string access_token = 1;
   string refresh_token = 2;
   int64 expires_in = 3;
+  // 授权的服务器：客户端选好的或玩家在授权页选的；Momoko 启动器本身为空
+  string server_id = 4;
 }
 
 message PassportClientAuthCodeRequest {
   // XXXX-XXXX（不区分大小写，可以不带横线）
   string user_code = 1;
+  // 授权时玩家选的服务器（只在请求要玩家选服务器时用）
+  string server_id = 2;
 }
 
 // 待授权的客户端请求（授权页显示）。
 message PassportClientAuth {
-  // launcher / android
-  string client = 1;
-  // 客户端显示名（Momoko 启动器 / 学马仕 Android / 蓝色星原）
-  string client_name = 2;
+  // 客户端所属的游戏；为空是 Momoko 启动器本身
+  string game = 1;
   // 设备名
   string device = 3;
   // XXXX-XXXX
@@ -508,6 +510,12 @@ message PassportClientAuth {
   // 发起时间与过期时间
   google.protobuf.Timestamp create_time = 5;
   google.protobuf.Timestamp expire_time = 6;
+  // 客户端已选好的服务器（玩家不用选）
+  GameServerBrief server = 7;
+  // 是否请玩家核对 user_code
+  bool verify_code = 8;
+  // 要玩家选服务器时：这款游戏里玩家能玩的服务器
+  repeated PassportLaunchServer choices = 9;
 }
 
 // ---------------- 账号 ----------------
@@ -529,14 +537,10 @@ message PassportMe {
   // 允许邮箱验证码登录
   bool email_code_login = 11;
   bool totp_enabled = 12;
-  google.protobuf.Timestamp totp_enabled_at = 13;
   // 剩余恢复码
   int32 recovery_codes_left = 14;
   google.protobuf.Timestamp password_updated_at = 15;
   google.protobuf.Timestamp create_time = 16;
-  google.protobuf.Timestamp last_login_at = 17;
-  string last_login_ip = 18;
-  string last_login_device = 19;
   // 申请注销后计划删除的时间（空为没有申请）
   google.protobuf.Timestamp deletion_scheduled_at = 20;
   int32 device_count = 21;
@@ -547,8 +551,8 @@ message PassportMe {
   bool avatar_upload_enabled = 26;
   // 头像上传大小上限（字节）
   int64 avatar_max_size = 27;
-  // 最近一次登录使用的方式
-  string last_login_method = 28;
+  // 余额（Momoko 货币的最小单位）
+  int64 balance = 29;
 }
 
 message UpdatePassportProfileRequest {
@@ -903,26 +907,26 @@ message PassportLaunchEndpoints {
   string resource = 3;
 }
 
-// 一个启动目标：客户端应用 ID 对应的服务器。
-message PassportLaunchApp {
-  // 客户端应用 ID（app_ + 16 个小写 base32 字符）
-  string app_id = 1;
-  GameServerBrief server = 2;
-  PassportLaunchEndpoints endpoints = 3;
+// 一个启动目标：一台服务器。
+message PassportLaunchServer {
+  GameServerBrief server = 1;
+  PassportLaunchEndpoints endpoints = 2;
   // 我在游戏里的号（没进过游戏、不能用或游戏没回答时为空）；第一次登录时游戏自动建号
-  PassportGameAccount account = 4;
+  PassportGameAccount account = 3;
   // 我能不能用：ok / no_access 不能用（引导去通行证网页 /invite 输入邀请码）
-  string access = 5;
+  string access = 4;
+  // 现在能不能启动：服务器还没准备好时为 false，客户端只提示暂时无法启动
+  bool ready = 5;
   // 最近一次启动（没启动过为空）
   google.protobuf.Timestamp last_launch_at = 6;
 }
 
-message ListPassportLaunchAppsResponse {
-  repeated PassportLaunchApp apps = 1;
+message ListPassportLaunchServersResponse {
+  repeated PassportLaunchServer servers = 1;
 }
 
-message PassportLaunchAppRequest {
-  string app_id = 1;
+message PassportLaunchServerRequest {
+  string server_id = 1;
 }
 
 // 启动票据（v2）：lt2.<b64url(payload)>.<b64url(HMAC-SHA256(应用密钥, "momoko-launch-ticket.v2." + b64url(payload)))>，

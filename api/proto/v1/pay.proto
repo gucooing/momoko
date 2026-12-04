@@ -1,0 +1,415 @@
+syntax = "proto3";
+
+package v1;
+
+option go_package = "momoko/api/gen/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "v1/game_common.proto";
+import "v1/passport_admin.proto";
+
+service PayUserService {
+  rpc ListWalletTransactions(ListWalletTransactionsRequest) returns (ListWalletTransactionsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/wallet/transactions"
+    };
+  }
+  // 我的订单（全部状态），新的在前
+  rpc ListMyPayOrders(ListMyPayOrdersRequest) returns (ListMyPayOrdersResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/wallet/orders"
+    };
+  }
+  rpc GetCashierOrder(PayOrderNoRequest) returns (CashierOrder) {
+    option (google.api.http) = {
+      get: "/api/v1/pay/orders/{order_no}"
+    };
+  }
+  rpc PayCashierOrder(PayOrderNoRequest) returns (CashierOrder) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/orders/{order_no}/pay"
+      body: "*"
+    };
+  }
+}
+
+service PayMerchantService {
+  rpc CreateMerchantPayOrder(CreateMerchantPayOrderRequest) returns (MerchantPayOrder) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/merchant/orders"
+      body: "*"
+    };
+  }
+  rpc GetMerchantPayOrder(MerchantPayOrderRequest) returns (MerchantPayOrder) {
+    option (google.api.http) = {
+      get: "/api/v1/pay/merchant/orders/{merchant_order_no}"
+    };
+  }
+  rpc CloseMerchantPayOrder(MerchantPayOrderRequest) returns (MerchantPayOrder) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/merchant/orders/{merchant_order_no}/close"
+      body: "*"
+    };
+  }
+}
+
+service PayAdminService {
+  // 调整余额：勾选的用户（单个用户时只有一个），或符合筛选的全部用户；在一个事务里调整，扣减时任一用户余额不够就都不调整
+  rpc AdjustPayWallets(AdjustPayWalletsRequest) returns (AdjustPayWalletsResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/wallets/adjust"
+      body: "*"
+    };
+  }
+  // 钱包：通行证用户与余额
+  rpc ListPayWallets(ListPayWalletsRequest) returns (ListPayWalletsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/pay/wallets"
+    };
+  }
+  rpc GetPayWallet(PayWalletRequest) returns (PayWallet) {
+    option (google.api.http) = {
+      get: "/api/v1/pay/wallets/{user_id}"
+    };
+  }
+  // 一个钱包的收支流水
+  rpc ListPayTransactions(ListPayTransactionsRequest) returns (ListPayTransactionsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/pay/transactions"
+    };
+  }
+  rpc ListPayOrders(ListPayOrdersRequest) returns (ListPayOrdersResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/pay/orders"
+    };
+  }
+  rpc RefundPayOrder(RefundPayOrderRequest) returns (PayEmpty) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/orders/{order_no}/refund"
+      body: "*"
+    };
+  }
+  rpc ClosePayOrder(PayOrderNoRequest) returns (PayEmpty) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/orders/{order_no}/close"
+      body: "*"
+    };
+  }
+  // 把一笔待支付的订单直接标记为已支付（不从余额扣款，记操作人），并通知商户
+  rpc MarkPayOrderPaid(PayOrderNoRequest) returns (PayEmpty) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/orders/{order_no}/paid"
+      body: "*"
+    };
+  }
+  // 重新通知一笔已支付或已退款的订单
+  rpc NotifyPayOrder(PayOrderNoRequest) returns (PayEmpty) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/orders/{order_no}/notify"
+      body: "*"
+    };
+  }
+  // 一键重新通知：通知还没送达的订单全部马上通知一次；merchant_id 不空时只通知这个商户的
+  rpc NotifyUndeliveredPayOrders(NotifyUndeliveredPayOrdersRequest) returns (NotifyUndeliveredPayOrdersResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/orders/notify"
+      body: "*"
+    };
+  }
+  // 新建游戏服务器商户时选服务器
+  rpc SearchPayServers(SearchGameServersRequest) returns (SearchGameServersResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/pay/servers"
+    };
+  }
+  // 一个商户（游戏服务器商户的 id 就是服务器 id）；不是商户时 merchant 为空
+  rpc GetPayMerchant(PayMerchantIdRequest) returns (GetPayMerchantResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/pay/merchants/{id}"
+    };
+  }
+  rpc ListPayMerchants(ListPayMerchantsRequest) returns (ListPayMerchantsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/pay/merchants"
+    };
+  }
+  rpc CreatePayMerchant(CreatePayMerchantRequest) returns (PayMerchantKey) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/merchants"
+      body: "*"
+    };
+  }
+  rpc UpdatePayMerchant(UpdatePayMerchantRequest) returns (PayEmpty) {
+    option (google.api.http) = {
+      put: "/api/v1/pay/merchants/{id}"
+      body: "*"
+    };
+  }
+  // 换新密钥对：旧的商户私钥立即失效
+  rpc ResetPayMerchantKey(PayMerchantIdRequest) returns (PayMerchantKey) {
+    option (google.api.http) = {
+      post: "/api/v1/pay/merchants/{id}/key"
+      body: "*"
+    };
+  }
+}
+
+message PayEmpty {}
+
+message PayOrderNoRequest {
+  string order_no = 1;
+}
+
+message WalletTransaction {
+  string id = 1;
+  string type = 2;
+  int64 amount = 3;
+  int64 balance_after = 4;
+  string order_no = 5;
+  string subject = 6;
+  string note = 7;
+  google.protobuf.Timestamp create_time = 8;
+}
+
+message ListWalletTransactionsRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message ListWalletTransactionsResponse {
+  repeated WalletTransaction items = 1;
+  int32 total = 2;
+}
+
+message CashierOrder {
+  string order_no = 1;
+  string merchant_name = 2;
+  string subject = 3;
+  int64 amount = 4;
+  // created 待支付 / paid 已支付 / closed 已关闭 / expired 已超时 / refunded 已退款
+  string status = 5;
+  google.protobuf.Timestamp create_time = 6;
+  google.protobuf.Timestamp expire_time = 7;
+  google.protobuf.Timestamp paid_time = 8;
+  // 管理员标记为已支付（没有从余额扣款，退款也不退回余额）
+  bool marked_paid = 9;
+}
+
+message ListMyPayOrdersRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+}
+
+message ListMyPayOrdersResponse {
+  repeated CashierOrder items = 1;
+  int32 total = 2;
+}
+
+message CreateMerchantPayOrderRequest {
+  string merchant_order_no = 1;
+  string user_id = 2;
+  int64 amount = 3;
+  string subject = 4;
+  string attach = 5;
+  // 支付截止时间（商户决定，须晚于现在）
+  google.protobuf.Timestamp expire_time = 6;
+}
+
+message MerchantPayOrderRequest {
+  string merchant_order_no = 1;
+}
+
+message MerchantPayOrder {
+  string order_no = 1;
+  string merchant_id = 2;
+  string merchant_order_no = 3;
+  string user_id = 4;
+  int64 amount = 5;
+  string subject = 6;
+  string attach = 7;
+  // created 待支付 / paid 已支付 / closed 已关闭（商户或管理员关单） / expired 已超时（过了截止时间没有支付） / refunded 已退款
+  string status = 8;
+  google.protobuf.Timestamp create_time = 9;
+  google.protobuf.Timestamp expire_time = 10;
+  google.protobuf.Timestamp paid_time = 11;
+  google.protobuf.Timestamp closed_time = 12;
+  google.protobuf.Timestamp refunded_time = 13;
+  // 付款页地址（商户接口回包里有，通知里没有）：商户交给玩家打开
+  string pay_url = 14;
+}
+
+message AdjustPayWalletsRequest {
+  // 勾选的用户（一次最多 500 个）；all 为 true 时不用
+  repeated string user_ids = 1;
+  // 调整符合 q（用户名、昵称或邮箱，同钱包列表）的全部用户，q 为空即全部用户
+  bool all = 2;
+  string q = 3;
+  // 最小单位，正数增加、负数扣减
+  int64 amount = 4;
+  string note = 5;
+}
+
+message AdjustPayWalletsResponse {
+  // 调整了的用户数
+  int32 count = 1;
+}
+
+message PayTransaction {
+  string id = 1;
+  PassportUserBrief user = 2;
+  string type = 3;
+  int64 amount = 4;
+  int64 balance_before = 5;
+  int64 balance_after = 6;
+  string order_no = 7;
+  string subject = 8;
+  string note = 9;
+  string operator = 10;
+  google.protobuf.Timestamp create_time = 11;
+}
+
+message ListPayWalletsRequest {
+  // 用户名、昵称或邮箱
+  string q = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message PayWalletRequest {
+  string user_id = 1;
+}
+
+message PayWallet {
+  PassportUserBrief user = 1;
+  int64 balance = 2;
+}
+
+message ListPayWalletsResponse {
+  repeated PayWallet items = 1;
+  int32 total = 2;
+}
+
+message ListPayTransactionsRequest {
+  string user_id = 1;
+  string type = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message ListPayTransactionsResponse {
+  repeated PayTransaction items = 1;
+  int32 total = 2;
+}
+
+message PayOrder {
+  string order_no = 1;
+  string merchant_id = 2;
+  string merchant_name = 3;
+  string merchant_order_no = 4;
+  PassportUserBrief user = 5;
+  string subject = 6;
+  int64 amount = 7;
+  // created 待支付 / paid 已支付 / closed 已关闭（商户或管理员关单） / expired 已超时（过了截止时间没有支付） / refunded 已退款
+  string status = 8;
+  google.protobuf.Timestamp create_time = 9;
+  google.protobuf.Timestamp expire_time = 10;
+  google.protobuf.Timestamp paid_time = 11;
+  google.protobuf.Timestamp closed_time = 12;
+  google.protobuf.Timestamp refunded_time = 13;
+  string refund_reason = 14;
+  string notify_state = 16;
+  int32 notify_attempts = 17;
+  string notify_error = 18;
+  // 管理员标记为已支付时的操作人（没有从余额扣款，退款也不退回余额）；用余额支付为空
+  string paid_by = 19;
+}
+
+message ListPayOrdersRequest {
+  string merchant_id = 1;
+  string status = 2;
+  // 订单号或商户订单号
+  string q = 3;
+  int32 page = 4;
+  int32 page_size = 5;
+  // 付款的通行证用户 id
+  string user_id = 6;
+}
+
+message ListPayOrdersResponse {
+  repeated PayOrder items = 1;
+  int32 total = 2;
+}
+
+message NotifyUndeliveredPayOrdersRequest {
+  string merchant_id = 1;
+}
+
+message NotifyUndeliveredPayOrdersResponse {
+  int32 count = 1;
+}
+
+message RefundPayOrderRequest {
+  string order_no = 1;
+  string reason = 2;
+}
+
+message PayMerchant {
+  // 记录 id：通用商户为它的商户号，游戏服务器商户为绑定的游戏服务器 id
+  string id = 1;
+  // general 通用 / game_server 游戏服务器
+  string type = 2;
+  // 商户号：通用商户为 id，游戏服务器商户为服务器的客户端应用 ID
+  string merchant_no = 3;
+  // 通用商户的名称，或游戏服务器的名称
+  string name = 4;
+  string notify_url = 5;
+  bool enabled = 6;
+  google.protobuf.Timestamp create_time = 7;
+  google.protobuf.Timestamp update_time = 8;
+}
+
+message GetPayMerchantResponse {
+  PayMerchant merchant = 1;
+}
+
+message ListPayMerchantsRequest {
+  // 名称或商户号
+  string q = 1;
+  // general / game_server，空为全部
+  string type = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message ListPayMerchantsResponse {
+  repeated PayMerchant items = 1;
+  int32 total = 2;
+}
+
+message CreatePayMerchantRequest {
+  // general 通用（填名称）/ game_server 游戏服务器（选服务器）
+  string type = 1;
+  string name = 2;
+  string game_server_id = 3;
+  string notify_url = 4;
+}
+
+message UpdatePayMerchantRequest {
+  string id = 1;
+  // 只有通用商户能改名称
+  string name = 2;
+  string notify_url = 3;
+  bool enabled = 4;
+}
+
+message PayMerchantIdRequest {
+  string id = 1;
+}
+
+// 发给商户的密钥（只在新建或换密钥时返回这一次）：商户私钥签请求，平台公钥验 Momoko 的通知；均为 base64 DER 单行
+message PayMerchantKey {
+  string merchant_no = 1;
+  string merchant_private_key = 2;
+  string platform_public_key = 3;
+}

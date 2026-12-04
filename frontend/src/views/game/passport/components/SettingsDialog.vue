@@ -51,7 +51,7 @@
         <p v-if="!info.serverEnabled" class="pset__warn">{{ t('passportAdmin.settings.serverOff') }}</p>
         <dl class="pset__dl">
           <div><dt>{{ t('passportAdmin.settings.listen') }}</dt><dd class="m-mono">{{ info.listenAddr }}</dd></div>
-          <div><dt>{{ t('passportAdmin.settings.publicUrl') }}</dt><dd class="m-mono">{{ info.publicUrl || t('passportAdmin.settings.publicUrlEmpty') }}</dd></div>
+          <div><dt>{{ t('passportAdmin.settings.passportUrl') }}</dt><dd class="m-mono">{{ info.passportUrl || t('passportAdmin.settings.passportUrlEmpty') }}</dd></div>
           <div><dt>{{ t('passportAdmin.settings.avatar') }}</dt><dd>{{ info.avatarUploadEnabled ? t('passportAdmin.settings.avatarOn') : t('passportAdmin.settings.avatarOff') }}</dd></div>
         </dl>
         <p class="pset__hint">{{ t('passportAdmin.settings.configHint') }}</p>

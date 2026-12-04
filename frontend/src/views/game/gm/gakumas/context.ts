@@ -13,7 +13,7 @@ import { provideGmContext, type GmContext } from '../context'
 import type { GmServer } from '../server'
 import GakumasParams from './components/GakumasParams.vue'
 import GmGiftSend from './components/GmGiftSend.vue'
-import { DETAIL_OPERATIONS, gakumasOperations, PLAYER_PAGE_OPERATIONS } from './operations'
+import { DETAIL_OPERATIONS, gakumasOperations, PLAYER_PAGE_OPERATIONS, PRICE_OPERATIONS } from './operations'
 import { idolCardAvatar } from './player/shared/game'
 
 export const GAKUMAS = 'gakumas'
@@ -116,7 +116,7 @@ export function provideGakumasContext(gm: GmServer): GakumasContext {
     operations: gakumasOperations,
     paramsForm: GakumasParams,
     operationViews: { 'gift.send': GmGiftSend },
-    hiddenFromRun: [...DETAIL_OPERATIONS, ...PLAYER_PAGE_OPERATIONS],
+    hiddenFromRun: [...DETAIL_OPERATIONS, ...PLAYER_PAGE_OPERATIONS, ...PRICE_OPERATIONS],
     playerFilters: ['all', 'online', 'activeToday', 'banned'],
     listPlayers: async (q, filter, cursor, limit) => {
       const page = await api.listPlayers({ serverId: gm.serverId.value, q, filter, cursor, limit })

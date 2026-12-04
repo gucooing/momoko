@@ -52,6 +52,8 @@ const (
 	FieldRecoveryCodes = "recovery_codes"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
+	// FieldBalance holds the string denoting the balance field in the database.
+	FieldBalance = "balance"
 	// FieldLastLoginAt holds the string denoting the last_login_at field in the database.
 	FieldLastLoginAt = "last_login_at"
 	// FieldLastLoginIP holds the string denoting the last_login_ip field in the database.
@@ -96,6 +98,7 @@ var Columns = []string{
 	FieldTotpEnabledAt,
 	FieldRecoveryCodes,
 	FieldStatus,
+	FieldBalance,
 	FieldLastLoginAt,
 	FieldLastLoginIP,
 	FieldLastLoginDevice,
@@ -150,6 +153,8 @@ var (
 	DefaultEmailCodeLogin bool
 	// DefaultTotpSecret holds the default value on creation for the "totp_secret" field.
 	DefaultTotpSecret string
+	// DefaultBalance holds the default value on creation for the "balance" field.
+	DefaultBalance int64
 	// DefaultLastLoginIP holds the default value on creation for the "last_login_ip" field.
 	DefaultLastLoginIP string
 	// DefaultLastLoginDevice holds the default value on creation for the "last_login_device" field.
@@ -286,6 +291,11 @@ func ByTotpEnabledAt(opts ...sql.OrderTermOption) OrderOption {
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+}
+
+// ByBalance orders the results by the balance field.
+func ByBalance(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBalance, opts...).ToFunc()
 }
 
 // ByLastLoginAt orders the results by the last_login_at field.

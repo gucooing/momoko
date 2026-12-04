@@ -64,6 +64,18 @@
         </UButton>
       </div>
 
+      <div class="cn__row">
+        <span class="cn__ico m-sticker m-sticker--ok"><UIcon name="i-lucide-wallet" /></span>
+        <span class="cn__main">
+          <b>{{ t('gameServers.connection.pay') }}</b>
+          <span v-if="merchant">{{ t('gameServers.connection.payConnected', { no: merchant.merchantNo, url: merchant.notifyUrl }) }}</span>
+          <span v-else>{{ t('gameServers.connection.payDesc') }}</span>
+        </span>
+        <UButton size="sm" color="neutral" variant="soft" icon="i-lucide-wallet" :loading="payBusy" @click="askPay">
+          {{ merchant ? t('gameServers.connection.payReconnect') : t('gameServers.connection.payConnect') }}
+        </UButton>
+      </div>
+
       <!-- 客户端地址（通行证启动） -->
       <div v-if="clientLaunch" class="cn__row">
         <span class="cn__ico m-sticker m-sticker--warn"><UIcon name="i-lucide-monitor-smartphone" /></span>
@@ -255,6 +267,41 @@
       </template>
     </FormDialog>
 
+    <FormDialog
+      v-model="payAsk"
+      :title="t('gameServers.connection.payConnectTitle')"
+      :width="520"
+      :loading="payBusy"
+      :confirm-text="t('gameServers.connection.payConnect')"
+      @confirm="connectPay"
+    >
+      <div class="cn__dialog">
+        <p>{{ hosted ? t('gameServers.connection.payConnectHostedDesc') : t('gameServers.connection.payConnectDesc') }}</p>
+        <UInput v-model="payNotifyUrl" :placeholder="t('gameServers.connection.payNotifyUrlPh')" :aria-label="t('gameServers.connection.payNotifyUrl')" />
+        <label v-if="hosted" class="cn__toggle">
+          <span>
+            <b>{{ t('gameServers.connection.clientAppRestart') }}</b>
+            <small>{{ t('gameServers.connection.clientAppRestartHint') }}</small>
+          </span>
+          <AppSwitch v-model="payRestart" :aria-label="t('gameServers.connection.clientAppRestart')" />
+        </label>
+      </div>
+    </FormDialog>
+
+    <FormDialog v-model="payOpen" :title="t('gameServers.connection.payCredsTitle')" :width="600" :close-on-overlay="false">
+      <div v-if="payCreds" class="cn__dialog">
+        <p>{{ hosted ? t('gameServers.connection.payCredsHostedDesc') : t('gameServers.connection.payCredsDesc') }}</p>
+        <div v-for="f in payFields" :key="f.key" class="cn__cred">
+          <span class="m-mono">{{ f.key }}</span>
+          <UInput :model-value="f.value" class="m-mono" readonly :ui="{ root: 'cn__cred-input' }" :aria-label="f.key" />
+          <AppIconButton icon="HOutline:ClipboardDocumentIcon" :label="t('gameServers.connection.payCopy')" :box="30" @click="copy(f.value)" />
+        </div>
+      </div>
+      <template #footer="{ close }">
+        <UButton color="primary" @click="close">{{ t('gameServers.connection.clientAppSaved') }}</UButton>
+      </template>
+    </FormDialog>
+
     <!-- 弹窗：托管选项 -->
     <FormDialog
       v-model="hostingOpen"
@@ -342,11 +389,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   deleteGameServerAppMedia,
   detectGameServerDir,
+  connectGameServerPay,
   generateGameServerClientApp,
   type AppMediaKind,
   uploadGameServerAppMedia,
@@ -356,6 +404,8 @@ import {
   updateGameServer,
   updateGameServerHosting,
 } from '@/api/gameServer'
+import { getPayMerchant } from '@/api/pay'
+import type { PayMerchant } from '@/types/v1/pay'
 import { passportGamePath } from '@/views/game/passport/links'
 import ServerBackground from '@/components/game/ServerBackground.vue'
 import ServerIcon from '@/components/game/ServerIcon.vue'
@@ -367,6 +417,7 @@ import type {
   GameAdapterClientEndpoint,
   GameServerCheck,
   GameServerClientAppResponse,
+  GameServerPayResponse,
   GameServerInfo,
   UpdateGameServerRequest,
 } from '@/types/v1/game_server'
@@ -386,6 +437,16 @@ const ACCESS = ['public', 'invite'] as const
 type Access = (typeof ACCESS)[number]
 
 const id = computed(() => props.server.brief?.id || '')
+const merchant = ref<PayMerchant>()
+const loadMerchant = async () => {
+  if (!id.value) return
+  try {
+    merchant.value = (await getPayMerchant(id.value)).data.merchant
+  } catch {
+    merchant.value = undefined
+  }
+}
+watch(id, loadMerchant, { immediate: true })
 const mode = computed(() => props.server.brief?.mode || 'remote')
 const hosted = computed(() => mode.value === 'hosted')
 const canHosted = computed(() => !!props.adapter?.modes.includes('hosted'))
@@ -693,6 +754,46 @@ const issueApp = async (action: AppAction) => {
     fb.error(getRequestErrorMessage(e, t('gameServers.common.failed')))
   } finally {
     appBusy.value = false
+  }
+}
+
+const payAsk = ref(false)
+const payBusy = ref(false)
+const payRestart = ref(true)
+const payCreds = ref<GameServerPayResponse | null>(null)
+const payOpen = ref(false)
+const payFields = computed(() =>
+  payCreds.value
+    ? [
+        { key: 'pay.merchant_private_key', value: payCreds.value.merchantPrivateKey },
+        { key: 'pay.platform_public_key', value: payCreds.value.platformPublicKey },
+      ]
+    : [],
+)
+
+const payNotifyUrl = ref('')
+
+const askPay = () => {
+  payRestart.value = true
+  // 填游戏服务端的根地址（Momoko 按游戏补上通知路径）；还没填写时用这台服务器的 SDK 地址预填
+  payNotifyUrl.value = merchant.value?.notifyUrl || clientUrl('sdk' as ClientKey) || ''
+  payAsk.value = true
+}
+
+const connectPay = async () => {
+  payBusy.value = true
+  try {
+    const { data } = await connectGameServerPay(id.value, payNotifyUrl.value.trim(), hosted.value && payRestart.value)
+    payCreds.value = data
+    payAsk.value = false
+    void loadMerchant()
+    payOpen.value = true
+    if (hosted.value) fb.success(t(data.restarted ? 'gameServers.connection.payDoneRestart' : 'gameServers.connection.payDone'))
+    emit('changed')
+  } catch (e) {
+    fb.error(getRequestErrorMessage(e, t('gameServers.common.failed')))
+  } finally {
+    payBusy.value = false
   }
 }
 

@@ -25,6 +25,8 @@ const (
 	ConfigUpdateAutoInstall ConfigKey = "update.auto_install"
 	// ConfigAuditRetentionDays 操作记录保留天数（7–365，不能永久保留）。
 	ConfigAuditRetentionDays ConfigKey = "audit.retention_days"
+	// ConfigSitePassportURL 用户端（用户通行证服务）对外地址。
+	ConfigSitePassportURL ConfigKey = "site.passport_url"
 
 	// 持久性能监控（只对当前节点生效）
 	ConfigMonitorRecordEnabled  ConfigKey = "monitor.record_enabled"
@@ -117,6 +119,7 @@ var configDefaults = map[ConfigKey]string{
 	ConfigUpdateLastCheck:     "",
 	ConfigUpdateAutoInstall:   "false",
 	ConfigAuditRetentionDays:  "180",
+	ConfigSitePassportURL:     "",
 
 	ConfigMonitorRecordEnabled:  "true",
 	ConfigMonitorInterval:       "10",

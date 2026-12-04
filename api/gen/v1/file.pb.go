@@ -1803,6 +1803,9 @@ type FileSourceConfig struct {
 	UseSsl bool `protobuf:"varint,7,opt,name=use_ssl,json=useSsl,proto3" json:"use_ssl,omitempty"`
 	// 是否 path-style（MinIO 等需要）
 	PathStyle bool `protobuf:"varint,8,opt,name=path_style,json=pathStyle,proto3" json:"path_style,omitempty"`
+	// 公开访问地址：桶对外公开读取的地址（如 R2 的 r2.dev 或自定义域名、CDN 域名），对象的公开链接为它 + "/" + 对象 key；
+	// 为空表示这个来源不提供公开链接（不能用作头像与应用图片的储存）
+	PublicUrl string `protobuf:"bytes,16,opt,name=public_url,json=publicUrl,proto3" json:"public_url,omitempty"`
 	// —— FTP / WebDAV ——
 	// 主机
 	Host string `protobuf:"bytes,9,opt,name=host,proto3" json:"host,omitempty"`
@@ -1907,6 +1910,13 @@ func (x *FileSourceConfig) GetPathStyle() bool {
 		return x.PathStyle
 	}
 	return false
+}
+
+func (x *FileSourceConfig) GetPublicUrl() string {
+	if x != nil {
+		return x.PublicUrl
+	}
+	return ""
 }
 
 func (x *FileSourceConfig) GetHost() string {
@@ -5460,7 +5470,7 @@ const file_v1_file_proto_rawDesc = "" +
 	"\x04copy\x18\x02 \x01(\bR\x04copy\x12\x12\n" +
 	"\x04move\x18\x03 \x01(\bR\x04move\x12\x1a\n" +
 	"\bcompress\x18\x04 \x01(\bR\bcompress\x12)\n" +
-	"\x10resumable_upload\x18\x05 \x01(\bR\x0fresumableUpload\"\x8d\x03\n" +
+	"\x10resumable_upload\x18\x05 \x01(\bR\x0fresumableUpload\"\xac\x03\n" +
 	"\x10FileSourceConfig\x12\x1a\n" +
 	"\bendpoint\x18\x01 \x01(\tR\bendpoint\x12\x16\n" +
 	"\x06region\x18\x02 \x01(\tR\x06region\x12\x16\n" +
@@ -5472,7 +5482,9 @@ const file_v1_file_proto_rawDesc = "" +
 	"\x06prefix\x18\x06 \x01(\tR\x06prefix\x12\x17\n" +
 	"\ause_ssl\x18\a \x01(\bR\x06useSsl\x12\x1d\n" +
 	"\n" +
-	"path_style\x18\b \x01(\bR\tpathStyle\x12\x12\n" +
+	"path_style\x18\b \x01(\bR\tpathStyle\x12\x1d\n" +
+	"\n" +
+	"public_url\x18\x10 \x01(\tR\tpublicUrl\x12\x12\n" +
 	"\x04host\x18\t \x01(\tR\x04host\x12\x12\n" +
 	"\x04port\x18\n" +
 	" \x01(\x05R\x04port\x12\x1a\n" +

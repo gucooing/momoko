@@ -134,6 +134,7 @@ const NODE_ROUTE_PERMISSIONS: Array<[string, string | null]> = [
   ['/game/servers', 'game:server'],
   ['/game/gm', 'game:gm'],
   ['/game/passport', 'game:passport'],
+  ['/pay', null],
   ['/file/index', 'terminal'],
   ['/file/source', 'file:source'],
   ['/file/share', 'file:share'],

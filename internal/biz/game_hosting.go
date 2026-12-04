@@ -18,7 +18,6 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	v1 "momoko/api/gen/v1"
-	"momoko/internal/conf"
 	"momoko/internal/data/ent/gen"
 	entgameserver "momoko/internal/data/ent/gen/gameserver"
 	entschema "momoko/internal/data/ent/schema"
@@ -105,10 +104,19 @@ type gameHostAdapter interface {
 type gameHostConfigKeys struct {
 	MGPKeyID  string
 	MGPSecret string
-	// MomokoURL 通行证对外地址；服务端配置没有这一项时为空（不写、也不要求配置 passport.public_url）
+	// MomokoURL 写入用户端对外地址的配置项；空为这个游戏不需要
 	MomokoURL       string
 	MomokoAppID     string
 	MomokoAppSecret string
+	// Pay 接入支付写入的配置项；nil 为这个游戏不支持接入支付
+	Pay *gameHostPayKeys
+}
+
+// gameHostPayKeys 接入支付写入服务端配置的配置项：商户私钥与平台公钥；
+// 商户号即服务端配置里的客户端应用 ID，下单地址即服务端配置里的 Momoko 地址。
+type gameHostPayKeys struct {
+	MerchantPrivateKey string
+	PlatformPublicKey  string
 }
 
 // gameHostLayout 托管服务器在磁盘上的布局（驱动从服务端配置读出）。
@@ -316,8 +324,8 @@ type GameHostingUsecase struct {
 	tasks     *task.Manager
 	users     UserRepo
 	log       *log.Helper
-	// passportURL 通行证对外地址（passport.public_url），写进托管服务端配置的 momoko.url。
-	passportURL string
+	config    ConfigRepo
+	pay       *PayAdminUsecase
 
 	mu      sync.Mutex
 	busy    map[string]string // 服务器 → 进行中的独占任务（更新 / 回档 / 备份）
@@ -334,18 +342,19 @@ const (
 	gameTaskRestore  = "game.server.restore"
 )
 
-func NewGameHostingUsecase(servers *GameServerUsecase, instances *InstanceUsecase, tasks *task.Manager, users UserRepo, passport *conf.Passport, logger log.Logger) *GameHostingUsecase {
+func NewGameHostingUsecase(servers *GameServerUsecase, instances *InstanceUsecase, tasks *task.Manager, users UserRepo, config ConfigRepo, pay *PayAdminUsecase, logger log.Logger) *GameHostingUsecase {
 	h := &GameHostingUsecase{
-		servers:     servers,
-		instances:   instances,
-		tasks:       tasks,
-		users:       users,
-		log:         log.NewHelper(log.With(logger, "module", "biz/game-hosting")),
-		passportURL: passport.GetPublicUrl(),
-		busy:        map[string]string{},
-		resBusy:     map[string]string{},
-		pending:     map[string]string{},
-		layouts:     map[string]*cachedLayout{},
+		servers:   servers,
+		instances: instances,
+		tasks:     tasks,
+		users:     users,
+		log:       log.NewHelper(log.With(logger, "module", "biz/game-hosting")),
+		config:    config,
+		pay:       pay,
+		busy:      map[string]string{},
+		resBusy:   map[string]string{},
+		pending:   map[string]string{},
+		layouts:   map[string]*cachedLayout{},
 	}
 	// 托管驱动注册到适配器上，适配器的接入方式与能力随之变为可托管。
 	for _, d := range []struct {
@@ -1021,7 +1030,7 @@ func (h *GameHostingUsecase) RotateKey(ctx context.Context, req *v1.RotateGameSe
 
 // IssueClientApp 生成客户端应用凭据：secretOnly 只换应用密钥，否则应用 ID 与应用密钥一起换（第一次生成也是这样）；
 // 旧凭据立即失效，应用密钥明文只在这次返回。与轮换 MGP 密钥相同：托管服务器先把凭据写进服务端配置（驱动给出的
-// 配置项，学マス 为 momoko.app_id、momoko.app_secret；服务端配置有通行证对外地址这一项时（学マス momoko.url）一并写入，
+// 配置项，momoko.app_id、momoko.app_secret；服务端配置有 Momoko 地址这一项时（momoko.url）一并写入，
 // 这时通行证对外地址未配置或不是 http(s) origin 即失败；配置写不了也失败，Momoko 不保存），Momoko 再同步保存，
 // 运行中按需重启使其生效，并写一条变更记录；仅 GM 的服务器只保存到 Momoko，由管理员写进服务端配置。
 func (h *GameHostingUsecase) IssueClientApp(ctx context.Context, id string, secretOnly, restart bool) (*v1.GameServerClientAppResponse, *gen.GameServer, error) {
@@ -1050,11 +1059,11 @@ func (h *GameHostingUsecase) IssueClientApp(ctx context.Context, id string, secr
 	keys := ha.configKeys()
 	momokoURL := ""
 	if keys.MomokoURL != "" {
-		if momokoURL, err = clientOrigin("通行证（passport.public_url）", h.passportURL); err != nil {
-			return nil, nil, err
+		if momokoURL, err = PassportURL(ctx, h.config); err != nil {
+			return nil, nil, ErrSystem(err)
 		}
 		if momokoURL == "" {
-			return nil, nil, response.BadRequest("通行证对外地址（passport.public_url）未配置，无法写入游戏服务端配置")
+			return nil, nil, ErrPassportURLUnset
 		}
 	}
 	appID, secret, err := h.servers.prepareClientApp(ctx, s, secretOnly)
@@ -1099,6 +1108,71 @@ func (h *GameHostingUsecase) IssueClientApp(ctx context.Context, id string, secr
 	}
 	h.history(ctx, s.ID, "key", action, map[string]string{"appId": appID, "restarted": boolStr(out.Restarted)}, "success", "")
 	return out, updated, nil
+}
+
+var ErrGamePayUnsupported = response.BadRequest("这个游戏不支持接入支付")
+
+// ConnectPay 接入支付：这台服务器成为游戏服务器商户（商户号为它的客户端应用 ID），按填写的通知地址生成新的商户私钥与平台公钥。
+// 托管服务器把两把密钥写进服务端配置后才保存商户，并按需重启；仅 GM 的服务器由管理员按回包填写。
+func (h *GameHostingUsecase) ConnectPay(ctx context.Context, req *v1.ConnectGameServerPayRequest) (*v1.GameServerPayResponse, *gen.GameServer, error) {
+	s, err := h.servers.Get(ctx, req.Id)
+	if err != nil {
+		return nil, nil, err
+	}
+	ha, ok := hostAdapterOf(s.Game)
+	if !ok || ha.configKeys().Pay == nil {
+		return nil, nil, ErrGamePayUnsupported
+	}
+	keys := ha.configKeys().Pay
+	d, err := h.pay.DraftGameServerMerchant(ctx, s, strings.TrimSpace(req.NotifyUrl))
+	if err != nil {
+		return nil, nil, err
+	}
+	out := &v1.GameServerPayResponse{
+		MerchantPrivateKey: d.MerchantPrivateKey,
+		PlatformPublicKey:  d.PlatformPublicKey,
+	}
+	if s.Mode != entgameserver.ModeHosted {
+		if err := h.pay.SaveMerchant(ctx, d); err != nil {
+			return nil, nil, err
+		}
+		return out, s, nil
+	}
+	if s.InstallDir == "" {
+		return nil, nil, ErrGameNotHosted
+	}
+	if h.isBusy(s.ID) {
+		return nil, nil, ErrGameHostingBusy
+	}
+	l, err := ha.loadLayout(s.InstallDir, hostingOptionsOf(s).ConfigFile)
+	if err != nil {
+		return nil, nil, response.BadRequest("读取服务端配置失败：" + err.Error())
+	}
+	for _, kv := range [][2]string{
+		{keys.MerchantPrivateKey, out.MerchantPrivateKey},
+		{keys.PlatformPublicKey, out.PlatformPublicKey},
+	} {
+		if err := l.Doc.Assign(kv[0], kv[1]); err != nil {
+			return nil, nil, ErrSystem(err)
+		}
+	}
+	if err := writeConfigDoc(s.InstallDir, l.ConfigPath, l.Doc); err != nil {
+		return nil, nil, ErrSystem(err)
+	}
+	h.forgetLayout(s.ID)
+	if err := h.pay.SaveMerchant(ctx, d); err != nil {
+		return nil, nil, err
+	}
+	if h.processState(s, "main") == GameStateRunning {
+		if req.Restart {
+			h.restartAsync(ctx, s, "main")
+			out.Restarted = true
+		} else {
+			out.PendingRestart = true
+		}
+	}
+	h.history(ctx, s.ID, "key", "pay", map[string]string{"merchantNo": d.No, "restarted": boolStr(out.Restarted)}, "success", "")
+	return out, s, nil
 }
 
 // startRoles 启动进程：资源服务器先于游戏服务端（服务端的状态里会探测资源服务器）。

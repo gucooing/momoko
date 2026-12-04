@@ -22,6 +22,10 @@ func (c *ConfigRepo) SiteConfig(ctx context.Context) (*v1.SiteConfig, error) {
 	if err != nil {
 		return nil, err
 	}
+	passportURL, err := c.getStringConfig(ctx, common.ConfigSitePassportURL)
+	if err != nil {
+		return nil, err
+	}
 	lang, err := c.getStringConfig(ctx, common.ConfigSiteDefaultLanguage)
 	if err != nil {
 		return nil, err
@@ -41,6 +45,7 @@ func (c *ConfigRepo) SiteConfig(ctx context.Context) (*v1.SiteConfig, error) {
 	cfg := &v1.SiteConfig{
 		SiteName:        name,
 		ExternalUrl:     externalURL,
+		PassportUrl:     passportURL,
 		DefaultLanguage: lang,
 		AutoCheckUpdate: autoCheck,
 		UpdateChannel:   v1.UpdateChannel(v1.UpdateChannel_value[channelRaw]),
@@ -66,6 +71,7 @@ func (c *ConfigRepo) UpdateSiteConfig(ctx context.Context, req *v1.UpdateSiteCon
 	configs := map[common.ConfigKey]string{
 		common.ConfigSiteName:            req.SiteName,
 		common.ConfigSiteExternalURL:     req.ExternalUrl,
+		common.ConfigSitePassportURL:     req.PassportUrl,
 		common.ConfigSiteDefaultLanguage: req.DefaultLanguage,
 		common.ConfigUpdateAutoCheck:     strconv.FormatBool(req.AutoCheckUpdate),
 		common.ConfigUpdateChannel:       req.UpdateChannel.String(),

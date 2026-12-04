@@ -38,6 +38,7 @@ const (
 	GakumasGMService_GetPlayerSeminar_FullMethodName       = "/v1.gakumas.GakumasGMService/GetPlayerSeminar"
 	GakumasGMService_ListPlayerBackups_FullMethodName      = "/v1.gakumas.GakumasGMService/ListPlayerBackups"
 	GakumasGMService_GetGashaStats_FullMethodName          = "/v1.gakumas.GakumasGMService/GetGashaStats"
+	GakumasGMService_ListPayPrices_FullMethodName          = "/v1.gakumas.GakumasGMService/ListPayPrices"
 	GakumasGMService_ListProduces_FullMethodName           = "/v1.gakumas.GakumasGMService/ListProduces"
 	GakumasGMService_GetPvpRanking_FullMethodName          = "/v1.gakumas.GakumasGMService/GetPvpRanking"
 	GakumasGMService_GetSeminarStats_FullMethodName        = "/v1.gakumas.GakumasGMService/GetSeminarStats"
@@ -93,6 +94,7 @@ type GakumasGMServiceClient interface {
 	GetPlayerSeminar(ctx context.Context, in *PlayerRequest, opts ...grpc.CallOption) (*PlayerSeminar, error)
 	ListPlayerBackups(ctx context.Context, in *PlayerRequest, opts ...grpc.CallOption) (*BackupList, error)
 	GetGashaStats(ctx context.Context, in *ServerRequest, opts ...grpc.CallOption) (*GashaStatList, error)
+	ListPayPrices(ctx context.Context, in *ServerRequest, opts ...grpc.CallOption) (*PayPricePage, error)
 	ListProduces(ctx context.Context, in *ListProducesRequest, opts ...grpc.CallOption) (*ProducePage, error)
 	GetPvpRanking(ctx context.Context, in *RankingRequest, opts ...grpc.CallOption) (*PvpRankingPage, error)
 	GetSeminarStats(ctx context.Context, in *ServerRequest, opts ...grpc.CallOption) (*SeminarStatList, error)
@@ -327,6 +329,16 @@ func (c *gakumasGMServiceClient) GetGashaStats(ctx context.Context, in *ServerRe
 	return out, nil
 }
 
+func (c *gakumasGMServiceClient) ListPayPrices(ctx context.Context, in *ServerRequest, opts ...grpc.CallOption) (*PayPricePage, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PayPricePage)
+	err := c.cc.Invoke(ctx, GakumasGMService_ListPayPrices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *gakumasGMServiceClient) ListProduces(ctx context.Context, in *ListProducesRequest, opts ...grpc.CallOption) (*ProducePage, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ProducePage)
@@ -551,6 +563,7 @@ type GakumasGMServiceServer interface {
 	GetPlayerSeminar(context.Context, *PlayerRequest) (*PlayerSeminar, error)
 	ListPlayerBackups(context.Context, *PlayerRequest) (*BackupList, error)
 	GetGashaStats(context.Context, *ServerRequest) (*GashaStatList, error)
+	ListPayPrices(context.Context, *ServerRequest) (*PayPricePage, error)
 	ListProduces(context.Context, *ListProducesRequest) (*ProducePage, error)
 	GetPvpRanking(context.Context, *RankingRequest) (*PvpRankingPage, error)
 	GetSeminarStats(context.Context, *ServerRequest) (*SeminarStatList, error)
@@ -651,6 +664,9 @@ func (UnimplementedGakumasGMServiceServer) ListPlayerBackups(context.Context, *P
 }
 func (UnimplementedGakumasGMServiceServer) GetGashaStats(context.Context, *ServerRequest) (*GashaStatList, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetGashaStats not implemented")
+}
+func (UnimplementedGakumasGMServiceServer) ListPayPrices(context.Context, *ServerRequest) (*PayPricePage, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListPayPrices not implemented")
 }
 func (UnimplementedGakumasGMServiceServer) ListProduces(context.Context, *ListProducesRequest) (*ProducePage, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListProduces not implemented")
@@ -1068,6 +1084,24 @@ func _GakumasGMService_GetGashaStats_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(GakumasGMServiceServer).GetGashaStats(ctx, req.(*ServerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _GakumasGMService_ListPayPrices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ServerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(GakumasGMServiceServer).ListPayPrices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: GakumasGMService_ListPayPrices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(GakumasGMServiceServer).ListPayPrices(ctx, req.(*ServerRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1496,6 +1530,10 @@ var GakumasGMService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetGashaStats",
 			Handler:    _GakumasGMService_GetGashaStats_Handler,
+		},
+		{
+			MethodName: "ListPayPrices",
+			Handler:    _GakumasGMService_ListPayPrices_Handler,
 		},
 		{
 			MethodName: "ListProduces",

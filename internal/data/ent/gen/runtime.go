@@ -47,6 +47,8 @@ import (
 	"momoko/internal/data/ent/gen/passportplay"
 	"momoko/internal/data/ent/gen/passportsession"
 	"momoko/internal/data/ent/gen/passportuser"
+	"momoko/internal/data/ent/gen/paymerchant"
+	"momoko/internal/data/ent/gen/payorder"
 	"momoko/internal/data/ent/gen/portforward"
 	"momoko/internal/data/ent/gen/portforwardstat"
 	"momoko/internal/data/ent/gen/role"
@@ -60,6 +62,7 @@ import (
 	"momoko/internal/data/ent/gen/userapikey"
 	"momoko/internal/data/ent/gen/usermessage"
 	"momoko/internal/data/ent/gen/usertheme"
+	"momoko/internal/data/ent/gen/wallettransaction"
 	"momoko/internal/data/ent/schema"
 	"time"
 )
@@ -2298,30 +2301,182 @@ func init() {
 	passportuserDescTotpSecret := passportuserFields[14].Descriptor()
 	// passportuser.DefaultTotpSecret holds the default value on creation for the totp_secret field.
 	passportuser.DefaultTotpSecret = passportuserDescTotpSecret.Default.(string)
+	// passportuserDescBalance is the schema descriptor for balance field.
+	passportuserDescBalance := passportuserFields[18].Descriptor()
+	// passportuser.DefaultBalance holds the default value on creation for the balance field.
+	passportuser.DefaultBalance = passportuserDescBalance.Default.(int64)
 	// passportuserDescLastLoginIP is the schema descriptor for last_login_ip field.
-	passportuserDescLastLoginIP := passportuserFields[19].Descriptor()
+	passportuserDescLastLoginIP := passportuserFields[20].Descriptor()
 	// passportuser.DefaultLastLoginIP holds the default value on creation for the last_login_ip field.
 	passportuser.DefaultLastLoginIP = passportuserDescLastLoginIP.Default.(string)
 	// passportuserDescLastLoginDevice is the schema descriptor for last_login_device field.
-	passportuserDescLastLoginDevice := passportuserFields[20].Descriptor()
+	passportuserDescLastLoginDevice := passportuserFields[21].Descriptor()
 	// passportuser.DefaultLastLoginDevice holds the default value on creation for the last_login_device field.
 	passportuser.DefaultLastLoginDevice = passportuserDescLastLoginDevice.Default.(string)
 	// passportuserDescInviteID is the schema descriptor for invite_id field.
-	passportuserDescInviteID := passportuserFields[22].Descriptor()
+	passportuserDescInviteID := passportuserFields[23].Descriptor()
 	// passportuser.DefaultInviteID holds the default value on creation for the invite_id field.
 	passportuser.DefaultInviteID = passportuserDescInviteID.Default.(string)
 	// passportuserDescRegisterIP is the schema descriptor for register_ip field.
-	passportuserDescRegisterIP := passportuserFields[23].Descriptor()
+	passportuserDescRegisterIP := passportuserFields[24].Descriptor()
 	// passportuser.DefaultRegisterIP holds the default value on creation for the register_ip field.
 	passportuser.DefaultRegisterIP = passportuserDescRegisterIP.Default.(string)
 	// passportuserDescDisabledByName is the schema descriptor for disabled_by_name field.
-	passportuserDescDisabledByName := passportuserFields[25].Descriptor()
+	passportuserDescDisabledByName := passportuserFields[26].Descriptor()
 	// passportuser.DefaultDisabledByName holds the default value on creation for the disabled_by_name field.
 	passportuser.DefaultDisabledByName = passportuserDescDisabledByName.Default.(string)
 	// passportuserDescID is the schema descriptor for id field.
 	passportuserDescID := passportuserFields[0].Descriptor()
 	// passportuser.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	passportuser.IDValidator = passportuserDescID.Validators[0].(func(string) error)
+	paymerchantMixin := schema.PayMerchant{}.Mixin()
+	paymerchantMixinFields0 := paymerchantMixin[0].Fields()
+	_ = paymerchantMixinFields0
+	paymerchantFields := schema.PayMerchant{}.Fields()
+	_ = paymerchantFields
+	// paymerchantDescCreateTime is the schema descriptor for create_time field.
+	paymerchantDescCreateTime := paymerchantMixinFields0[0].Descriptor()
+	// paymerchant.DefaultCreateTime holds the default value on creation for the create_time field.
+	paymerchant.DefaultCreateTime = paymerchantDescCreateTime.Default.(func() time.Time)
+	// paymerchantDescUpdateTime is the schema descriptor for update_time field.
+	paymerchantDescUpdateTime := paymerchantMixinFields0[1].Descriptor()
+	// paymerchant.DefaultUpdateTime holds the default value on creation for the update_time field.
+	paymerchant.DefaultUpdateTime = paymerchantDescUpdateTime.Default.(func() time.Time)
+	// paymerchant.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	paymerchant.UpdateDefaultUpdateTime = paymerchantDescUpdateTime.UpdateDefault.(func() time.Time)
+	// paymerchantDescName is the schema descriptor for name field.
+	paymerchantDescName := paymerchantFields[2].Descriptor()
+	// paymerchant.DefaultName holds the default value on creation for the name field.
+	paymerchant.DefaultName = paymerchantDescName.Default.(string)
+	// paymerchant.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	paymerchant.NameValidator = paymerchantDescName.Validators[0].(func(string) error)
+	// paymerchantDescPublicKey is the schema descriptor for public_key field.
+	paymerchantDescPublicKey := paymerchantFields[3].Descriptor()
+	// paymerchant.PublicKeyValidator is a validator for the "public_key" field. It is called by the builders before save.
+	paymerchant.PublicKeyValidator = paymerchantDescPublicKey.Validators[0].(func(string) error)
+	// paymerchantDescPlatformPrivateKey is the schema descriptor for platform_private_key field.
+	paymerchantDescPlatformPrivateKey := paymerchantFields[4].Descriptor()
+	// paymerchant.PlatformPrivateKeyValidator is a validator for the "platform_private_key" field. It is called by the builders before save.
+	paymerchant.PlatformPrivateKeyValidator = paymerchantDescPlatformPrivateKey.Validators[0].(func(string) error)
+	// paymerchantDescNotifyURL is the schema descriptor for notify_url field.
+	paymerchantDescNotifyURL := paymerchantFields[5].Descriptor()
+	// paymerchant.NotifyURLValidator is a validator for the "notify_url" field. It is called by the builders before save.
+	paymerchant.NotifyURLValidator = func() func(string) error {
+		validators := paymerchantDescNotifyURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(notify_url string) error {
+			for _, fn := range fns {
+				if err := fn(notify_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// paymerchantDescEnabled is the schema descriptor for enabled field.
+	paymerchantDescEnabled := paymerchantFields[6].Descriptor()
+	// paymerchant.DefaultEnabled holds the default value on creation for the enabled field.
+	paymerchant.DefaultEnabled = paymerchantDescEnabled.Default.(bool)
+	// paymerchantDescID is the schema descriptor for id field.
+	paymerchantDescID := paymerchantFields[0].Descriptor()
+	// paymerchant.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	paymerchant.IDValidator = paymerchantDescID.Validators[0].(func(string) error)
+	payorderMixin := schema.PayOrder{}.Mixin()
+	payorderMixinFields0 := payorderMixin[0].Fields()
+	_ = payorderMixinFields0
+	payorderFields := schema.PayOrder{}.Fields()
+	_ = payorderFields
+	// payorderDescCreateTime is the schema descriptor for create_time field.
+	payorderDescCreateTime := payorderMixinFields0[0].Descriptor()
+	// payorder.DefaultCreateTime holds the default value on creation for the create_time field.
+	payorder.DefaultCreateTime = payorderDescCreateTime.Default.(func() time.Time)
+	// payorderDescUpdateTime is the schema descriptor for update_time field.
+	payorderDescUpdateTime := payorderMixinFields0[1].Descriptor()
+	// payorder.DefaultUpdateTime holds the default value on creation for the update_time field.
+	payorder.DefaultUpdateTime = payorderDescUpdateTime.Default.(func() time.Time)
+	// payorder.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	payorder.UpdateDefaultUpdateTime = payorderDescUpdateTime.UpdateDefault.(func() time.Time)
+	// payorderDescMerchantID is the schema descriptor for merchant_id field.
+	payorderDescMerchantID := payorderFields[1].Descriptor()
+	// payorder.MerchantIDValidator is a validator for the "merchant_id" field. It is called by the builders before save.
+	payorder.MerchantIDValidator = payorderDescMerchantID.Validators[0].(func(string) error)
+	// payorderDescMerchantOrderNo is the schema descriptor for merchant_order_no field.
+	payorderDescMerchantOrderNo := payorderFields[2].Descriptor()
+	// payorder.MerchantOrderNoValidator is a validator for the "merchant_order_no" field. It is called by the builders before save.
+	payorder.MerchantOrderNoValidator = func() func(string) error {
+		validators := payorderDescMerchantOrderNo.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(merchant_order_no string) error {
+			for _, fn := range fns {
+				if err := fn(merchant_order_no); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// payorderDescUserID is the schema descriptor for user_id field.
+	payorderDescUserID := payorderFields[3].Descriptor()
+	// payorder.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	payorder.UserIDValidator = payorderDescUserID.Validators[0].(func(string) error)
+	// payorderDescSubject is the schema descriptor for subject field.
+	payorderDescSubject := payorderFields[4].Descriptor()
+	// payorder.SubjectValidator is a validator for the "subject" field. It is called by the builders before save.
+	payorder.SubjectValidator = func() func(string) error {
+		validators := payorderDescSubject.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(subject string) error {
+			for _, fn := range fns {
+				if err := fn(subject); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// payorderDescAmount is the schema descriptor for amount field.
+	payorderDescAmount := payorderFields[5].Descriptor()
+	// payorder.AmountValidator is a validator for the "amount" field. It is called by the builders before save.
+	payorder.AmountValidator = payorderDescAmount.Validators[0].(func(int64) error)
+	// payorderDescAttach is the schema descriptor for attach field.
+	payorderDescAttach := payorderFields[6].Descriptor()
+	// payorder.DefaultAttach holds the default value on creation for the attach field.
+	payorder.DefaultAttach = payorderDescAttach.Default.(string)
+	// payorder.AttachValidator is a validator for the "attach" field. It is called by the builders before save.
+	payorder.AttachValidator = payorderDescAttach.Validators[0].(func(string) error)
+	// payorderDescPaidBy is the schema descriptor for paid_by field.
+	payorderDescPaidBy := payorderFields[10].Descriptor()
+	// payorder.DefaultPaidBy holds the default value on creation for the paid_by field.
+	payorder.DefaultPaidBy = payorderDescPaidBy.Default.(string)
+	// payorder.PaidByValidator is a validator for the "paid_by" field. It is called by the builders before save.
+	payorder.PaidByValidator = payorderDescPaidBy.Validators[0].(func(string) error)
+	// payorderDescRefundReason is the schema descriptor for refund_reason field.
+	payorderDescRefundReason := payorderFields[13].Descriptor()
+	// payorder.DefaultRefundReason holds the default value on creation for the refund_reason field.
+	payorder.DefaultRefundReason = payorderDescRefundReason.Default.(string)
+	// payorder.RefundReasonValidator is a validator for the "refund_reason" field. It is called by the builders before save.
+	payorder.RefundReasonValidator = payorderDescRefundReason.Validators[0].(func(string) error)
+	// payorderDescNotifyAttempts is the schema descriptor for notify_attempts field.
+	payorderDescNotifyAttempts := payorderFields[15].Descriptor()
+	// payorder.DefaultNotifyAttempts holds the default value on creation for the notify_attempts field.
+	payorder.DefaultNotifyAttempts = payorderDescNotifyAttempts.Default.(int)
+	// payorderDescNotifyError is the schema descriptor for notify_error field.
+	payorderDescNotifyError := payorderFields[16].Descriptor()
+	// payorder.DefaultNotifyError holds the default value on creation for the notify_error field.
+	payorder.DefaultNotifyError = payorderDescNotifyError.Default.(string)
+	// payorderDescID is the schema descriptor for id field.
+	payorderDescID := payorderFields[0].Descriptor()
+	// payorder.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	payorder.IDValidator = payorderDescID.Validators[0].(func(string) error)
 	portforwardMixin := schema.PortForward{}.Mixin()
 	portforwardMixinFields0 := portforwardMixin[0].Fields()
 	_ = portforwardMixinFields0
@@ -2845,4 +3000,32 @@ func init() {
 	userthemeDescID := userthemeFields[0].Descriptor()
 	// usertheme.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	usertheme.IDValidator = userthemeDescID.Validators[0].(func(string) error)
+	wallettransactionFields := schema.WalletTransaction{}.Fields()
+	_ = wallettransactionFields
+	// wallettransactionDescUserID is the schema descriptor for user_id field.
+	wallettransactionDescUserID := wallettransactionFields[1].Descriptor()
+	// wallettransaction.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	wallettransaction.UserIDValidator = wallettransactionDescUserID.Validators[0].(func(string) error)
+	// wallettransactionDescOrderNo is the schema descriptor for order_no field.
+	wallettransactionDescOrderNo := wallettransactionFields[6].Descriptor()
+	// wallettransaction.DefaultOrderNo holds the default value on creation for the order_no field.
+	wallettransaction.DefaultOrderNo = wallettransactionDescOrderNo.Default.(string)
+	// wallettransactionDescNote is the schema descriptor for note field.
+	wallettransactionDescNote := wallettransactionFields[7].Descriptor()
+	// wallettransaction.DefaultNote holds the default value on creation for the note field.
+	wallettransaction.DefaultNote = wallettransactionDescNote.Default.(string)
+	// wallettransaction.NoteValidator is a validator for the "note" field. It is called by the builders before save.
+	wallettransaction.NoteValidator = wallettransactionDescNote.Validators[0].(func(string) error)
+	// wallettransactionDescOperator is the schema descriptor for operator field.
+	wallettransactionDescOperator := wallettransactionFields[8].Descriptor()
+	// wallettransaction.DefaultOperator holds the default value on creation for the operator field.
+	wallettransaction.DefaultOperator = wallettransactionDescOperator.Default.(string)
+	// wallettransactionDescCreateTime is the schema descriptor for create_time field.
+	wallettransactionDescCreateTime := wallettransactionFields[9].Descriptor()
+	// wallettransaction.DefaultCreateTime holds the default value on creation for the create_time field.
+	wallettransaction.DefaultCreateTime = wallettransactionDescCreateTime.Default.(func() time.Time)
+	// wallettransactionDescID is the schema descriptor for id field.
+	wallettransactionDescID := wallettransactionFields[0].Descriptor()
+	// wallettransaction.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	wallettransaction.IDValidator = wallettransactionDescID.Validators[0].(func(string) error)
 }

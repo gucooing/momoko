@@ -42,6 +42,14 @@ func (s *AzurPromiliaGMService) GetManifest(ctx context.Context, req *az.ServerR
 	return gameResult(g.Manifest(ctx))
 }
 
+func (s *AzurPromiliaGMService) ListPayPrices(ctx context.Context, req *az.ServerRequest) (*az.PayPricePage, error) {
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.PayPrices(ctx))
+}
+
 func (s *AzurPromiliaGMService) GetStatus(ctx context.Context, req *az.ServerRequest) (*az.Status, error) {
 	g, err := s.client(ctx, req.ServerId)
 	if err != nil {

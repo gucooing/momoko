@@ -152,6 +152,32 @@ html.is-glass .pp-card {
   border-top: 1px solid var(--m-line);
 }
 
+/* 表格：包一层 .pp-table，太宽时横向滚动；数字列加 .is-num 靠右 */
+.pp-table {
+  overflow-x: auto;
+}
+.pp-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.pp-table th,
+.pp-table td {
+  padding: 10px 14px;
+  text-align: left;
+  white-space: nowrap;
+  border-top: 1px solid var(--m-line);
+}
+.pp-table th {
+  border-top: none;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--m-ink2);
+}
+.pp-table .is-num {
+  text-align: right;
+}
+
 /* 下划线标签 */
 .pp-utabs {
   display: flex;

@@ -32,6 +32,7 @@ func (PassportUser) Fields() []ent.Field {
 		field.Time("totp_enabled_at").Optional().Nillable().Comment("开启两步验证的时间"),
 		field.Strings("recovery_codes").Optional().Sensitive().Comment("两步验证恢复码（bcrypt 哈希，用过即删）"),
 		field.Enum("status").Values("active", "disabled").Default("active").Comment("状态"),
+		field.Int64("balance").Default(0).Comment("钱包余额（Momoko 货币）"),
 		field.Time("last_login_at").Optional().Nillable().Comment("最近一次登录时间"),
 		field.String("last_login_ip").Default("").Comment("最近一次登录 IP"),
 		field.String("last_login_device").Default("").Comment("最近一次登录设备"),

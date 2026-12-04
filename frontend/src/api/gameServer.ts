@@ -7,6 +7,7 @@ import type {
   DownloadGameServerBackupResponse,
   GameServerBackupPolicy,
   GameServerClientAppResponse,
+  GameServerPayResponse,
   PresignGameServerAppMediaResponse,
   GameServerBuild,
   GameServerBuildInfo,
@@ -88,6 +89,9 @@ export const generateGameServerClientApp = (id: string, restart: boolean) =>
 
 export const resetGameServerClientAppSecret = (id: string, restart: boolean) =>
   request.post<GameServerClientAppResponse>(`${base(id)}/client-app/secret`, { id, restart })
+
+export const connectGameServerPay = (id: string, notifyUrl: string, restart: boolean) =>
+  request.post<GameServerPayResponse>(`${base(id)}/pay`, { id, notifyUrl, restart })
 
 // 应用图标 / 应用背景（服务器页与启动器同步使用）：签发对象存储直传地址 → 浏览器 PUT 上传 → 确认保存（删掉旧文件）
 export type AppMediaKind = 'icon' | 'background'

@@ -803,7 +803,7 @@ const file_v1_azurpromilia_gm_proto_rawDesc = "" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x16\n" +
 	"\x06cursor\x18\x03 \x01(\tR\x06cursor\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\x05R\x05limit2\xd5\x12\n" +
+	"\x05limit\x18\x04 \x01(\x05R\x05limit2\xde\x13\n" +
 	"\x15AzurPromiliaGMService\x12~\n" +
 	"\vGetManifest\x12\x1e.v1.azurpromilia.ServerRequest\x1a\x19.v1.azurpromilia.Manifest\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/azurpromilia/gm/{server_id}/manifest\x12x\n" +
 	"\tGetStatus\x12\x1e.v1.azurpromilia.ServerRequest\x1a\x17.v1.azurpromilia.Status\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/azurpromilia/gm/{server_id}/status\x12\x89\x01\n" +
@@ -821,7 +821,8 @@ const file_v1_azurpromilia_gm_proto_rawDesc = "" +
 	"\x0fListCodeBatches\x12 .v1.azurpromilia.ListPageRequest\x1a\x1e.v1.azurpromilia.CodeBatchPage\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/azurpromilia/gm/{server_id}/codes\x12~\n" +
 	"\fGetCodeBatch\x12\x1a.v1.azurpromilia.IDRequest\x1a\x1a.v1.azurpromilia.CodeBatch\"6\x82\xd3\xe4\x93\x020\x12./api/v1/azurpromilia/gm/{server_id}/codes/{id}\x12\x89\x01\n" +
 	"\x0eListBatchCodes\x12\x1e.v1.azurpromilia.IDPageRequest\x1a\x19.v1.azurpromilia.CodePage\"<\x82\xd3\xe4\x93\x026\x124/api/v1/azurpromilia/gm/{server_id}/codes/{id}/codes\x12\x9b\x01\n" +
-	"\x14ListBatchRedemptions\x12\x1e.v1.azurpromilia.IDPageRequest\x1a\x1f.v1.azurpromilia.RedemptionPage\"B\x82\xd3\xe4\x93\x02<\x12:/api/v1/azurpromilia/gm/{server_id}/codes/{id}/redemptionsB/Z-momoko/api/gen/v1/azurpromilia;azurpromiliav1b\x06proto3"
+	"\x14ListBatchRedemptions\x12\x1e.v1.azurpromilia.IDPageRequest\x1a\x1f.v1.azurpromilia.RedemptionPage\"B\x82\xd3\xe4\x93\x02<\x12:/api/v1/azurpromilia/gm/{server_id}/codes/{id}/redemptions\x12\x86\x01\n" +
+	"\rListPayPrices\x12\x1e.v1.azurpromilia.ServerRequest\x1a\x1d.v1.azurpromilia.PayPricePage\"6\x82\xd3\xe4\x93\x020\x12./api/v1/azurpromilia/gm/{server_id}/pay-pricesB/Z-momoko/api/gen/v1/azurpromilia;azurpromiliav1b\x06proto3"
 
 var (
 	file_v1_azurpromilia_gm_proto_rawDescOnce sync.Once
@@ -866,6 +867,7 @@ var file_v1_azurpromilia_gm_proto_goTypes = []any{
 	(*CodeBatch)(nil),           // 26: v1.azurpromilia.CodeBatch
 	(*CodePage)(nil),            // 27: v1.azurpromilia.CodePage
 	(*RedemptionPage)(nil),      // 28: v1.azurpromilia.RedemptionPage
+	(*PayPricePage)(nil),        // 29: v1.azurpromilia.PayPricePage
 }
 var file_v1_azurpromilia_gm_proto_depIdxs = []int32{
 	11, // 0: v1.azurpromilia.ListPlayersResponse.items:type_name -> v1.azurpromilia.Player
@@ -891,25 +893,27 @@ var file_v1_azurpromilia_gm_proto_depIdxs = []int32{
 	9,  // 20: v1.azurpromilia.AzurPromiliaGMService.GetCodeBatch:input_type -> v1.azurpromilia.IDRequest
 	10, // 21: v1.azurpromilia.AzurPromiliaGMService.ListBatchCodes:input_type -> v1.azurpromilia.IDPageRequest
 	10, // 22: v1.azurpromilia.AzurPromiliaGMService.ListBatchRedemptions:input_type -> v1.azurpromilia.IDPageRequest
-	15, // 23: v1.azurpromilia.AzurPromiliaGMService.GetManifest:output_type -> v1.azurpromilia.Manifest
-	16, // 24: v1.azurpromilia.AzurPromiliaGMService.GetStatus:output_type -> v1.azurpromilia.Status
-	17, // 25: v1.azurpromilia.AzurPromiliaGMService.GetDailyStats:output_type -> v1.azurpromilia.DailyStats
-	5,  // 26: v1.azurpromilia.AzurPromiliaGMService.ListPlayers:output_type -> v1.azurpromilia.ListPlayersResponse
-	6,  // 27: v1.azurpromilia.AzurPromiliaGMService.GetPlayer:output_type -> v1.azurpromilia.GetPlayerResponse
-	18, // 28: v1.azurpromilia.AzurPromiliaGMService.ListPlayerLogins:output_type -> v1.azurpromilia.LoginPage
-	19, // 29: v1.azurpromilia.AzurPromiliaGMService.ListPlayerItems:output_type -> v1.azurpromilia.ItemPage
-	19, // 30: v1.azurpromilia.AzurPromiliaGMService.ListPlayerCurrencies:output_type -> v1.azurpromilia.ItemPage
-	20, // 31: v1.azurpromilia.AzurPromiliaGMService.ListPlayerHeroes:output_type -> v1.azurpromilia.HeroPage
-	21, // 32: v1.azurpromilia.AzurPromiliaGMService.ListPlayerPets:output_type -> v1.azurpromilia.PetPage
-	22, // 33: v1.azurpromilia.AzurPromiliaGMService.ListPlayerMails:output_type -> v1.azurpromilia.MailPage
-	23, // 34: v1.azurpromilia.AzurPromiliaGMService.ListMails:output_type -> v1.azurpromilia.GmMailPage
-	24, // 35: v1.azurpromilia.AzurPromiliaGMService.GetMail:output_type -> v1.azurpromilia.GmMail
-	25, // 36: v1.azurpromilia.AzurPromiliaGMService.ListCodeBatches:output_type -> v1.azurpromilia.CodeBatchPage
-	26, // 37: v1.azurpromilia.AzurPromiliaGMService.GetCodeBatch:output_type -> v1.azurpromilia.CodeBatch
-	27, // 38: v1.azurpromilia.AzurPromiliaGMService.ListBatchCodes:output_type -> v1.azurpromilia.CodePage
-	28, // 39: v1.azurpromilia.AzurPromiliaGMService.ListBatchRedemptions:output_type -> v1.azurpromilia.RedemptionPage
-	23, // [23:40] is the sub-list for method output_type
-	6,  // [6:23] is the sub-list for method input_type
+	0,  // 23: v1.azurpromilia.AzurPromiliaGMService.ListPayPrices:input_type -> v1.azurpromilia.ServerRequest
+	15, // 24: v1.azurpromilia.AzurPromiliaGMService.GetManifest:output_type -> v1.azurpromilia.Manifest
+	16, // 25: v1.azurpromilia.AzurPromiliaGMService.GetStatus:output_type -> v1.azurpromilia.Status
+	17, // 26: v1.azurpromilia.AzurPromiliaGMService.GetDailyStats:output_type -> v1.azurpromilia.DailyStats
+	5,  // 27: v1.azurpromilia.AzurPromiliaGMService.ListPlayers:output_type -> v1.azurpromilia.ListPlayersResponse
+	6,  // 28: v1.azurpromilia.AzurPromiliaGMService.GetPlayer:output_type -> v1.azurpromilia.GetPlayerResponse
+	18, // 29: v1.azurpromilia.AzurPromiliaGMService.ListPlayerLogins:output_type -> v1.azurpromilia.LoginPage
+	19, // 30: v1.azurpromilia.AzurPromiliaGMService.ListPlayerItems:output_type -> v1.azurpromilia.ItemPage
+	19, // 31: v1.azurpromilia.AzurPromiliaGMService.ListPlayerCurrencies:output_type -> v1.azurpromilia.ItemPage
+	20, // 32: v1.azurpromilia.AzurPromiliaGMService.ListPlayerHeroes:output_type -> v1.azurpromilia.HeroPage
+	21, // 33: v1.azurpromilia.AzurPromiliaGMService.ListPlayerPets:output_type -> v1.azurpromilia.PetPage
+	22, // 34: v1.azurpromilia.AzurPromiliaGMService.ListPlayerMails:output_type -> v1.azurpromilia.MailPage
+	23, // 35: v1.azurpromilia.AzurPromiliaGMService.ListMails:output_type -> v1.azurpromilia.GmMailPage
+	24, // 36: v1.azurpromilia.AzurPromiliaGMService.GetMail:output_type -> v1.azurpromilia.GmMail
+	25, // 37: v1.azurpromilia.AzurPromiliaGMService.ListCodeBatches:output_type -> v1.azurpromilia.CodeBatchPage
+	26, // 38: v1.azurpromilia.AzurPromiliaGMService.GetCodeBatch:output_type -> v1.azurpromilia.CodeBatch
+	27, // 39: v1.azurpromilia.AzurPromiliaGMService.ListBatchCodes:output_type -> v1.azurpromilia.CodePage
+	28, // 40: v1.azurpromilia.AzurPromiliaGMService.ListBatchRedemptions:output_type -> v1.azurpromilia.RedemptionPage
+	29, // 41: v1.azurpromilia.AzurPromiliaGMService.ListPayPrices:output_type -> v1.azurpromilia.PayPricePage
+	24, // [24:42] is the sub-list for method output_type
+	6,  // [6:24] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
 	6,  // [6:6] is the sub-list for extension extendee
 	0,  // [0:6] is the sub-list for field type_name

@@ -79,6 +79,7 @@ import {
   MoonIcon,
   PuzzlePieceIcon,
   ShieldCheckIcon,
+  WalletIcon,
   SunIcon,
   TicketIcon,
   UserIcon,
@@ -143,6 +144,7 @@ const signOut = async () => {
 const topNav = computed(() => [
   { key: 'home', to: '/', label: t('nav.home'), short: t('nav.home'), icon: HomeIcon },
   { key: 'games', to: '/games', label: t('nav.games'), short: t('nav.gamesShort'), icon: PuzzlePieceIcon },
+  { key: 'wallet', to: '/wallet', label: t('nav.wallet'), short: t('nav.wallet'), icon: WalletIcon },
   { key: 'account', to: '/account', label: t('nav.account'), short: t('nav.me'), icon: ShieldCheckIcon },
 ])
 </script>

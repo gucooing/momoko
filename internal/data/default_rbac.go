@@ -89,16 +89,24 @@ var (
 		newDefaultMenu("menu_13_1", entmenu.TypeMenu, "/game/servers", "游戏服务器", "HOutline:ServerStackIcon", new("menu_13"), 0, constant.GameServer, entmenu.StatusActive),
 		newDefaultMenu("menu_13_2", entmenu.TypeMenu, "/game/gm", "GM 运营", "HOutline:SparklesIcon", new("menu_13"), 1, constant.GameGM, entmenu.StatusActive),
 		newDefaultMenu("menu_13_3", entmenu.TypeMenu, "/game/passport", "用户通行证", "HOutline:IdentificationIcon", new("menu_13"), 2, constant.GamePassport, entmenu.StatusActive),
+		newDefaultMenu("menu_13_3_button_0", entmenu.TypeButton, "", "调整余额", "", new("menu_13_3"), 0, constant.PayWalletEdit, entmenu.StatusActive),
+
+		newDefaultMenu("menu_15", entmenu.TypeDirectory, "", "支付", "HOutline:WalletIcon", nil, 4, "", entmenu.StatusActive),
+		newDefaultMenu("menu_15_1", entmenu.TypeMenu, "/pay/wallets", "钱包", "HOutline:WalletIcon", new("menu_15"), 2, constant.PayView, entmenu.StatusActive),
+		newDefaultMenu("menu_15_2", entmenu.TypeMenu, "/pay/orders", "订单", "HOutline:BanknotesIcon", new("menu_15"), 1, constant.PayView, entmenu.StatusActive),
+		newDefaultMenu("menu_15_2_button_0", entmenu.TypeButton, "", "处理订单", "", new("menu_15_2"), 0, constant.PayOrderEdit, entmenu.StatusActive),
+		newDefaultMenu("menu_15_3", entmenu.TypeMenu, "/pay/merchants", "商户", "HOutline:BuildingStorefrontIcon", new("menu_15"), 0, constant.PayView, entmenu.StatusActive),
+		newDefaultMenu("menu_15_3_button_0", entmenu.TypeButton, "", "管理商户", "", new("menu_15_3"), 0, constant.PayMerchantEdit, entmenu.StatusActive),
 
 		// 文件：一个页面，标签 文件管理 / 分享 / 文件源（PC 侧边栏把标签展开成三个入口）
-		newDefaultMenu("menu_3", entmenu.TypeDirectory, "", "文件", "HOutline:InboxStackIcon", nil, 4, "", entmenu.StatusActive),
+		newDefaultMenu("menu_3", entmenu.TypeDirectory, "", "文件", "HOutline:InboxStackIcon", nil, 5, "", entmenu.StatusActive),
 		newDefaultMenu("menu_3_1", entmenu.TypeMenu, "/file", "文件", "HOutline:FolderIcon", new("menu_3"), 0, "", entmenu.StatusActive),
 		newDefaultMenu("menu_3_1_button_0", entmenu.TypeButton, "", "文件管理", "", new("menu_3_1"), 0, constant.Terminal, entmenu.StatusActive),
 		newDefaultMenu("menu_3_2", entmenu.TypeButton, "", "分享", "", new("menu_3_1"), 1, constant.FileShare, entmenu.StatusActive),
 		newDefaultMenu("menu_3_3", entmenu.TypeButton, "", "文件源", "", new("menu_3_1"), 2, constant.FileSource, entmenu.StatusActive),
 
 		// Docker：一个页面，标签 容器 / 镜像 / 网络 / 连接配置
-		newDefaultMenu("menu_5", entmenu.TypeDirectory, "", "Docker", "HOutline:CubeIcon", nil, 5, constant.DockerView, entmenu.StatusActive),
+		newDefaultMenu("menu_5", entmenu.TypeDirectory, "", "Docker", "HOutline:CubeIcon", nil, 6, constant.DockerView, entmenu.StatusActive),
 		newDefaultMenu("menu_5_1", entmenu.TypeMenu, "/docker", "容器 · 镜像 · 网络", "HOutline:CubeIcon", new("menu_5"), 0, constant.DockerView, entmenu.StatusActive),
 		newDefaultMenu("menu_5_1_button_0", entmenu.TypeButton, "", "管理容器", "", new("menu_5_1"), 0, constant.DockerContainerManage, entmenu.StatusActive),
 		newDefaultMenu("menu_5_2_button_0", entmenu.TypeButton, "", "管理镜像", "", new("menu_5_1"), 1, constant.DockerImageManage, entmenu.StatusActive),
@@ -106,7 +114,7 @@ var (
 		newDefaultMenu("menu_5_5_button_0", entmenu.TypeButton, "", "编辑Docker配置", "", new("menu_5_1"), 3, constant.DockerConfigEdit, entmenu.StatusActive),
 
 		// 工具
-		newDefaultMenu("menu_6", entmenu.TypeDirectory, "", "工具", "HOutline:WrenchScrewdriverIcon", nil, 6, "", entmenu.StatusActive),
+		newDefaultMenu("menu_6", entmenu.TypeDirectory, "", "工具", "HOutline:WrenchScrewdriverIcon", nil, 7, "", entmenu.StatusActive),
 		newDefaultMenu("menu_6_1", entmenu.TypeMenu, "/tools/port-forward", "端口转发", "HOutline:PaperAirplaneIcon", new("menu_6"), 0, constant.Network, entmenu.StatusActive),
 		newDefaultMenu("menu_6_2", entmenu.TypeMenu, "/tools/tunnel", "内网穿透", "HOutline:GlobeAltIcon", new("menu_6"), 1, constant.Tunnel, entmenu.StatusActive),
 		newDefaultMenu("menu_6_3", entmenu.TypeMenu, "/openssh/management", "SSH 终端", "HOutline:CommandLineIcon", new("menu_6"), 2, "", entmenu.StatusActive),
@@ -118,7 +126,7 @@ var (
 		newDefaultMenu("menu_8_1_button_0", entmenu.TypeButton, "", "编辑提示词", "", new("menu_8_1"), 1, constant.IQCheckEdit, entmenu.StatusActive),
 
 		// 管理
-		newDefaultMenu("menu_12", entmenu.TypeDirectory, "", "管理", "HOutline:Cog6ToothIcon", nil, 7, "", entmenu.StatusActive),
+		newDefaultMenu("menu_12", entmenu.TypeDirectory, "", "管理", "HOutline:Cog6ToothIcon", nil, 8, "", entmenu.StatusActive),
 		// 节点与 API Key：标签 节点 / API Key
 		newDefaultMenu("menu_4_2", entmenu.TypeMenu, "/node", "节点与 API Key", "HOutline:ServerIcon", new("menu_12"), 0, "", entmenu.StatusActive),
 		newDefaultMenu("menu_4_2_button_1", entmenu.TypeButton, "", "查看节点", "", new("menu_4_2"), 0, constant.NodeView, entmenu.StatusActive),
