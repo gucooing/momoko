@@ -48,6 +48,34 @@ func (_u *PassportInviteUpdate) SetNillableCode(v *string) *PassportInviteUpdate
 	return _u
 }
 
+// SetServerID sets the "server_id" field.
+func (_u *PassportInviteUpdate) SetServerID(v string) *PassportInviteUpdate {
+	_u.mutation.SetServerID(v)
+	return _u
+}
+
+// SetNillableServerID sets the "server_id" field if the given value is not nil.
+func (_u *PassportInviteUpdate) SetNillableServerID(v *string) *PassportInviteUpdate {
+	if v != nil {
+		_u.SetServerID(*v)
+	}
+	return _u
+}
+
+// SetKind sets the "kind" field.
+func (_u *PassportInviteUpdate) SetKind(v passportinvite.Kind) *PassportInviteUpdate {
+	_u.mutation.SetKind(v)
+	return _u
+}
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (_u *PassportInviteUpdate) SetNillableKind(v *passportinvite.Kind) *PassportInviteUpdate {
+	if v != nil {
+		_u.SetKind(*v)
+	}
+	return _u
+}
+
 // SetEmail sets the "email" field.
 func (_u *PassportInviteUpdate) SetEmail(v string) *PassportInviteUpdate {
 	_u.mutation.SetEmail(v)
@@ -62,16 +90,16 @@ func (_u *PassportInviteUpdate) SetNillableEmail(v *string) *PassportInviteUpdat
 	return _u
 }
 
-// SetServerID sets the "server_id" field.
-func (_u *PassportInviteUpdate) SetServerID(v string) *PassportInviteUpdate {
-	_u.mutation.SetServerID(v)
+// SetUserID sets the "user_id" field.
+func (_u *PassportInviteUpdate) SetUserID(v string) *PassportInviteUpdate {
+	_u.mutation.SetUserID(v)
 	return _u
 }
 
-// SetNillableServerID sets the "server_id" field if the given value is not nil.
-func (_u *PassportInviteUpdate) SetNillableServerID(v *string) *PassportInviteUpdate {
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (_u *PassportInviteUpdate) SetNillableUserID(v *string) *PassportInviteUpdate {
 	if v != nil {
-		_u.SetServerID(*v)
+		_u.SetUserID(*v)
 	}
 	return _u
 }
@@ -138,6 +166,34 @@ func (_u *PassportInviteUpdate) ClearExpiresAt() *PassportInviteUpdate {
 	return _u
 }
 
+// SetNote sets the "note" field.
+func (_u *PassportInviteUpdate) SetNote(v string) *PassportInviteUpdate {
+	_u.mutation.SetNote(v)
+	return _u
+}
+
+// SetNillableNote sets the "note" field if the given value is not nil.
+func (_u *PassportInviteUpdate) SetNillableNote(v *string) *PassportInviteUpdate {
+	if v != nil {
+		_u.SetNote(*v)
+	}
+	return _u
+}
+
+// SetRevoked sets the "revoked" field.
+func (_u *PassportInviteUpdate) SetRevoked(v bool) *PassportInviteUpdate {
+	_u.mutation.SetRevoked(v)
+	return _u
+}
+
+// SetNillableRevoked sets the "revoked" field if the given value is not nil.
+func (_u *PassportInviteUpdate) SetNillableRevoked(v *bool) *PassportInviteUpdate {
+	if v != nil {
+		_u.SetRevoked(*v)
+	}
+	return _u
+}
+
 // SetCreatedBy sets the "created_by" field.
 func (_u *PassportInviteUpdate) SetCreatedBy(v string) *PassportInviteUpdate {
 	_u.mutation.SetCreatedBy(v)
@@ -166,31 +222,23 @@ func (_u *PassportInviteUpdate) SetNillableCreatedByName(v *string) *PassportInv
 	return _u
 }
 
-// SetNote sets the "note" field.
-func (_u *PassportInviteUpdate) SetNote(v string) *PassportInviteUpdate {
-	_u.mutation.SetNote(v)
+// SetEmailedAt sets the "emailed_at" field.
+func (_u *PassportInviteUpdate) SetEmailedAt(v time.Time) *PassportInviteUpdate {
+	_u.mutation.SetEmailedAt(v)
 	return _u
 }
 
-// SetNillableNote sets the "note" field if the given value is not nil.
-func (_u *PassportInviteUpdate) SetNillableNote(v *string) *PassportInviteUpdate {
+// SetNillableEmailedAt sets the "emailed_at" field if the given value is not nil.
+func (_u *PassportInviteUpdate) SetNillableEmailedAt(v *time.Time) *PassportInviteUpdate {
 	if v != nil {
-		_u.SetNote(*v)
+		_u.SetEmailedAt(*v)
 	}
 	return _u
 }
 
-// SetRevoked sets the "revoked" field.
-func (_u *PassportInviteUpdate) SetRevoked(v bool) *PassportInviteUpdate {
-	_u.mutation.SetRevoked(v)
-	return _u
-}
-
-// SetNillableRevoked sets the "revoked" field if the given value is not nil.
-func (_u *PassportInviteUpdate) SetNillableRevoked(v *bool) *PassportInviteUpdate {
-	if v != nil {
-		_u.SetRevoked(*v)
-	}
+// ClearEmailedAt clears the value of the "emailed_at" field.
+func (_u *PassportInviteUpdate) ClearEmailedAt() *PassportInviteUpdate {
+	_u.mutation.ClearEmailedAt()
 	return _u
 }
 
@@ -242,6 +290,16 @@ func (_u *PassportInviteUpdate) check() error {
 			return &ValidationError{Name: "code", err: fmt.Errorf(`gen: validator failed for field "PassportInvite.code": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ServerID(); ok {
+		if err := passportinvite.ServerIDValidator(v); err != nil {
+			return &ValidationError{Name: "server_id", err: fmt.Errorf(`gen: validator failed for field "PassportInvite.server_id": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Kind(); ok {
+		if err := passportinvite.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`gen: validator failed for field "PassportInvite.kind": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -263,11 +321,17 @@ func (_u *PassportInviteUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if value, ok := _u.mutation.Code(); ok {
 		_spec.SetField(passportinvite.FieldCode, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.ServerID(); ok {
+		_spec.SetField(passportinvite.FieldServerID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Kind(); ok {
+		_spec.SetField(passportinvite.FieldKind, field.TypeEnum, value)
+	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(passportinvite.FieldEmail, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.ServerID(); ok {
-		_spec.SetField(passportinvite.FieldServerID, field.TypeString, value)
+	if value, ok := _u.mutation.UserID(); ok {
+		_spec.SetField(passportinvite.FieldUserID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.MaxUses(); ok {
 		_spec.SetField(passportinvite.FieldMaxUses, field.TypeInt, value)
@@ -287,17 +351,23 @@ func (_u *PassportInviteUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if _u.mutation.ExpiresAtCleared() {
 		_spec.ClearField(passportinvite.FieldExpiresAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.Note(); ok {
+		_spec.SetField(passportinvite.FieldNote, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Revoked(); ok {
+		_spec.SetField(passportinvite.FieldRevoked, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.CreatedBy(); ok {
 		_spec.SetField(passportinvite.FieldCreatedBy, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.CreatedByName(); ok {
 		_spec.SetField(passportinvite.FieldCreatedByName, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Note(); ok {
-		_spec.SetField(passportinvite.FieldNote, field.TypeString, value)
+	if value, ok := _u.mutation.EmailedAt(); ok {
+		_spec.SetField(passportinvite.FieldEmailedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Revoked(); ok {
-		_spec.SetField(passportinvite.FieldRevoked, field.TypeBool, value)
+	if _u.mutation.EmailedAtCleared() {
+		_spec.ClearField(passportinvite.FieldEmailedAt, field.TypeTime)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -339,6 +409,34 @@ func (_u *PassportInviteUpdateOne) SetNillableCode(v *string) *PassportInviteUpd
 	return _u
 }
 
+// SetServerID sets the "server_id" field.
+func (_u *PassportInviteUpdateOne) SetServerID(v string) *PassportInviteUpdateOne {
+	_u.mutation.SetServerID(v)
+	return _u
+}
+
+// SetNillableServerID sets the "server_id" field if the given value is not nil.
+func (_u *PassportInviteUpdateOne) SetNillableServerID(v *string) *PassportInviteUpdateOne {
+	if v != nil {
+		_u.SetServerID(*v)
+	}
+	return _u
+}
+
+// SetKind sets the "kind" field.
+func (_u *PassportInviteUpdateOne) SetKind(v passportinvite.Kind) *PassportInviteUpdateOne {
+	_u.mutation.SetKind(v)
+	return _u
+}
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (_u *PassportInviteUpdateOne) SetNillableKind(v *passportinvite.Kind) *PassportInviteUpdateOne {
+	if v != nil {
+		_u.SetKind(*v)
+	}
+	return _u
+}
+
 // SetEmail sets the "email" field.
 func (_u *PassportInviteUpdateOne) SetEmail(v string) *PassportInviteUpdateOne {
 	_u.mutation.SetEmail(v)
@@ -353,16 +451,16 @@ func (_u *PassportInviteUpdateOne) SetNillableEmail(v *string) *PassportInviteUp
 	return _u
 }
 
-// SetServerID sets the "server_id" field.
-func (_u *PassportInviteUpdateOne) SetServerID(v string) *PassportInviteUpdateOne {
-	_u.mutation.SetServerID(v)
+// SetUserID sets the "user_id" field.
+func (_u *PassportInviteUpdateOne) SetUserID(v string) *PassportInviteUpdateOne {
+	_u.mutation.SetUserID(v)
 	return _u
 }
 
-// SetNillableServerID sets the "server_id" field if the given value is not nil.
-func (_u *PassportInviteUpdateOne) SetNillableServerID(v *string) *PassportInviteUpdateOne {
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (_u *PassportInviteUpdateOne) SetNillableUserID(v *string) *PassportInviteUpdateOne {
 	if v != nil {
-		_u.SetServerID(*v)
+		_u.SetUserID(*v)
 	}
 	return _u
 }
@@ -429,6 +527,34 @@ func (_u *PassportInviteUpdateOne) ClearExpiresAt() *PassportInviteUpdateOne {
 	return _u
 }
 
+// SetNote sets the "note" field.
+func (_u *PassportInviteUpdateOne) SetNote(v string) *PassportInviteUpdateOne {
+	_u.mutation.SetNote(v)
+	return _u
+}
+
+// SetNillableNote sets the "note" field if the given value is not nil.
+func (_u *PassportInviteUpdateOne) SetNillableNote(v *string) *PassportInviteUpdateOne {
+	if v != nil {
+		_u.SetNote(*v)
+	}
+	return _u
+}
+
+// SetRevoked sets the "revoked" field.
+func (_u *PassportInviteUpdateOne) SetRevoked(v bool) *PassportInviteUpdateOne {
+	_u.mutation.SetRevoked(v)
+	return _u
+}
+
+// SetNillableRevoked sets the "revoked" field if the given value is not nil.
+func (_u *PassportInviteUpdateOne) SetNillableRevoked(v *bool) *PassportInviteUpdateOne {
+	if v != nil {
+		_u.SetRevoked(*v)
+	}
+	return _u
+}
+
 // SetCreatedBy sets the "created_by" field.
 func (_u *PassportInviteUpdateOne) SetCreatedBy(v string) *PassportInviteUpdateOne {
 	_u.mutation.SetCreatedBy(v)
@@ -457,31 +583,23 @@ func (_u *PassportInviteUpdateOne) SetNillableCreatedByName(v *string) *Passport
 	return _u
 }
 
-// SetNote sets the "note" field.
-func (_u *PassportInviteUpdateOne) SetNote(v string) *PassportInviteUpdateOne {
-	_u.mutation.SetNote(v)
+// SetEmailedAt sets the "emailed_at" field.
+func (_u *PassportInviteUpdateOne) SetEmailedAt(v time.Time) *PassportInviteUpdateOne {
+	_u.mutation.SetEmailedAt(v)
 	return _u
 }
 
-// SetNillableNote sets the "note" field if the given value is not nil.
-func (_u *PassportInviteUpdateOne) SetNillableNote(v *string) *PassportInviteUpdateOne {
+// SetNillableEmailedAt sets the "emailed_at" field if the given value is not nil.
+func (_u *PassportInviteUpdateOne) SetNillableEmailedAt(v *time.Time) *PassportInviteUpdateOne {
 	if v != nil {
-		_u.SetNote(*v)
+		_u.SetEmailedAt(*v)
 	}
 	return _u
 }
 
-// SetRevoked sets the "revoked" field.
-func (_u *PassportInviteUpdateOne) SetRevoked(v bool) *PassportInviteUpdateOne {
-	_u.mutation.SetRevoked(v)
-	return _u
-}
-
-// SetNillableRevoked sets the "revoked" field if the given value is not nil.
-func (_u *PassportInviteUpdateOne) SetNillableRevoked(v *bool) *PassportInviteUpdateOne {
-	if v != nil {
-		_u.SetRevoked(*v)
-	}
+// ClearEmailedAt clears the value of the "emailed_at" field.
+func (_u *PassportInviteUpdateOne) ClearEmailedAt() *PassportInviteUpdateOne {
+	_u.mutation.ClearEmailedAt()
 	return _u
 }
 
@@ -546,6 +664,16 @@ func (_u *PassportInviteUpdateOne) check() error {
 			return &ValidationError{Name: "code", err: fmt.Errorf(`gen: validator failed for field "PassportInvite.code": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ServerID(); ok {
+		if err := passportinvite.ServerIDValidator(v); err != nil {
+			return &ValidationError{Name: "server_id", err: fmt.Errorf(`gen: validator failed for field "PassportInvite.server_id": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Kind(); ok {
+		if err := passportinvite.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`gen: validator failed for field "PassportInvite.kind": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -584,11 +712,17 @@ func (_u *PassportInviteUpdateOne) sqlSave(ctx context.Context) (_node *Passport
 	if value, ok := _u.mutation.Code(); ok {
 		_spec.SetField(passportinvite.FieldCode, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.ServerID(); ok {
+		_spec.SetField(passportinvite.FieldServerID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Kind(); ok {
+		_spec.SetField(passportinvite.FieldKind, field.TypeEnum, value)
+	}
 	if value, ok := _u.mutation.Email(); ok {
 		_spec.SetField(passportinvite.FieldEmail, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.ServerID(); ok {
-		_spec.SetField(passportinvite.FieldServerID, field.TypeString, value)
+	if value, ok := _u.mutation.UserID(); ok {
+		_spec.SetField(passportinvite.FieldUserID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.MaxUses(); ok {
 		_spec.SetField(passportinvite.FieldMaxUses, field.TypeInt, value)
@@ -608,17 +742,23 @@ func (_u *PassportInviteUpdateOne) sqlSave(ctx context.Context) (_node *Passport
 	if _u.mutation.ExpiresAtCleared() {
 		_spec.ClearField(passportinvite.FieldExpiresAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.Note(); ok {
+		_spec.SetField(passportinvite.FieldNote, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Revoked(); ok {
+		_spec.SetField(passportinvite.FieldRevoked, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.CreatedBy(); ok {
 		_spec.SetField(passportinvite.FieldCreatedBy, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.CreatedByName(); ok {
 		_spec.SetField(passportinvite.FieldCreatedByName, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Note(); ok {
-		_spec.SetField(passportinvite.FieldNote, field.TypeString, value)
+	if value, ok := _u.mutation.EmailedAt(); ok {
+		_spec.SetField(passportinvite.FieldEmailedAt, field.TypeTime, value)
 	}
-	if value, ok := _u.mutation.Revoked(); ok {
-		_spec.SetField(passportinvite.FieldRevoked, field.TypeBool, value)
+	if _u.mutation.EmailedAtCleared() {
+		_spec.ClearField(passportinvite.FieldEmailedAt, field.TypeTime)
 	}
 	_node = &PassportInvite{config: _u.config}
 	_spec.Assign = _node.assignValues

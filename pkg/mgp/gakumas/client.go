@@ -192,33 +192,11 @@ func (g *Client) Player(ctx context.Context, pid string) (*gk.PlayerDetail, erro
 	return out, nil
 }
 
-// VerifyAccount 校验游戏账号密码，返回该账号的玩家条目；密码错误时错误码为 CredentialsInvalid。
-func (g *Client) VerifyAccount(ctx context.Context, account, password string) (*gk.Player, error) {
-	r, err := g.c.Do(ctx, mgp.Call{
-		Method: http.MethodPost,
-		Path:   "/accounts/verify",
-		Body: map[string]string{
-			"account":  account,
-			"password": password,
-		},
-	})
-	if err != nil {
-		return nil, err
-	}
-	out := &gk.Player{}
-	if err := decode(r.Data, out); err != nil {
-		return nil, err
-	}
-	return out, nil
+// PlayerByPassport 通行证用户（uid）在这台服务器上的游戏账号：玩家用启动票据登录时游戏按 uid 找到或新建；
+// 还没进过游戏时错误码为 PlayerNotFound。
+func (g *Client) PlayerByPassport(ctx context.Context, uid string) (*gk.Player, error) {
+	return get[gk.Player](ctx, g.c, "/passport/users/"+url.PathEscape(uid), nil)
 }
-
-// CreateAccount 新建一个游戏账号（服务端生成用户名、没有密码，并像注册一样建好初始玩家），返回它的玩家条目。
-func (g *Client) CreateAccount(ctx context.Context, opt mgp.OperationOptions) (*gk.Player, error) {
-	return operate[gk.Player](ctx, g.c, http.MethodPost, "/accounts", map[string]any{}, opt)
-}
-
-// CredentialsInvalid 账号或密码错误的错误码。
-const CredentialsInvalid = "CREDENTIALS_INVALID"
 
 // PlayerNotFound 玩家不存在的错误码。
 const PlayerNotFound = "PLAYER_NOT_FOUND"

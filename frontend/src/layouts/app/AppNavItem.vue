@@ -56,6 +56,13 @@
   </template>
 </template>
 
+<script lang="ts">
+import type { ComputedRef, InjectionKey } from 'vue'
+
+/** 当前所在的菜单路径（AppNav 按当前页面算好后提供）。 */
+export const NAV_ACTIVE_PATH: InjectionKey<ComputedRef<string>> = Symbol('nav-active-path')
+</script>
+
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -85,10 +92,10 @@ const isGroup = computed(
   () => props.item.type === MenuType.MenuType_Directory && visibleChildren.value.length > 0,
 )
 const label = computed(() => translateKnownText(props.item.title))
-const isActive = computed(() => !!props.item.path && route.path === props.item.path)
-
+const activePath = inject(NAV_ACTIVE_PATH, computed(() => route.path))
+const isActive = computed(() => !!props.item.path && activePath.value === props.item.path)
 const pathHasActive = (node: MenuInfo): boolean =>
-  (!!node.path && route.path === node.path) || (node.children ?? []).some(pathHasActive)
+  (!!node.path && activePath.value === node.path) || (node.children ?? []).some(pathHasActive)
 const hasActiveChild = computed(() => visibleChildren.value.some(pathHasActive))
 
 const navigate = () => {
@@ -119,7 +126,7 @@ const tabLinks = computed(() => {
 })
 // 当前标签：地址上的 ?tab=，无效时回落到第一个可见标签（与 PageGroupHost 一致）
 const activeTabKey = computed(() => {
-  if (!tabLinks.value.length || route.path !== props.item.path) return ''
+  if (!tabLinks.value.length || activePath.value !== props.item.path) return ''
   return tabLinks.value.find((link) => link.key === route.query.tab)?.key || tabLinks.value[0]?.key || ''
 })
 const navigateTo = (to: RouteLocationRaw) => {

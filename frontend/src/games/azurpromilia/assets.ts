@@ -1,10 +1,9 @@
 // 蓝色星原素材 key 换算：把游戏表 ID 换成素材包的 key（图片由 scripts/games/azurpromilia/extract-assets.py 从客户端导出）。
 // 分组：heroes/<英雄 ID>、pets/<奇波 ID>、items/<种类表名>/<ID>（表名同 reward-types.json 的 kind，例如 items/common_item/9000）、
-// heads/<名片头像部件 ID>、heads/default-<性别>、covers/loading-<ID>（横幅大图）、app/icon（游戏的应用图标）。
+// heads/<名片头像部件 ID>、heads/default-<性别>。
 // 每个 *Key 函数只做字符串换算，同名的 *Image 函数返回图片 URL（没有图片或索引还在加载时是占位图）。
 // 只依赖 vue、core.ts 与 reward-types.json：管理端和用户通行证共用。
-import { shallowRef } from 'vue'
-import { gameAsset, hasGameAsset, loadGameAssetGroup } from '../core'
+import { gameAsset, hasGameAsset } from '../core'
 import rewardTypes from './reward-types.json'
 
 const GAME = 'azurpromilia'
@@ -76,42 +75,3 @@ export function headImage(head: Id, sex: number): string {
   return gameAsset(GAME, headKey(head, sex))
 }
 
-// ---------- 应用图标 ----------
-
-/** 游戏的应用图标（游戏客户端 exe 的图标，256 px 方图）。 */
-export function appIconImage(): string {
-  return gameAsset(GAME, 'app/icon')
-}
-
-// ---------- 封面大图 ----------
-
-// covers 分组的名称（已排序）；undefined = 还没加载
-const coverNames = shallowRef<string[] | undefined>()
-let coverLoading = false
-
-/** covers 分组的全部 key（covers/loading-1 …）；索引加载前为空数组并开始加载，加载完成后用到它的组件自动重新渲染。 */
-export function coverKeys(): string[] {
-  const names = coverNames.value
-  if (!names && !coverLoading) {
-    coverLoading = true
-    void loadGameAssetGroup(GAME, 'covers').then((index) => {
-      coverLoading = false
-      if (index) coverNames.value = Object.keys(index).sort()
-    })
-  }
-  return (names ?? []).map((name) => `covers/${name}`)
-}
-
-/** 封面 key：按 seed（例如服务器 ID）稳定地挑一张，同一个 seed 每次都是同一张；索引加载前为空串。 */
-export function coverKey(seed = ''): string {
-  const keys = coverKeys()
-  if (!keys.length) return ''
-  let h = 0
-  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return keys[h % keys.length] ?? ''
-}
-
-/** 封面 URL（横图，宽 1280 以内）；索引加载前或没有封面时是占位图。 */
-export function coverImage(seed = ''): string {
-  return gameAsset(GAME, coverKey(seed))
-}

@@ -100,7 +100,7 @@ export default {
         birthday: '{m} 月 {d} 日',
         banUntil: '封禁至 {time}',
         banForever: '永久封禁',
-        noPassport: '未绑定',
+        noPassport: '无',
         actions: { kick: '强制下线', ban: '封禁', unban: '解封', mail: '发邮件', items: '调整道具', rename: '改昵称', password: '重置密码', more: '更多操作' },
         cols: {
           item: '道具',
@@ -339,7 +339,7 @@ export default {
         birthday: '{m} 月 {d} 日',
         banUntil: '封禁至 {time}',
         banForever: '永久封禁',
-        noPassport: '未綁定',
+        noPassport: '無',
         actions: { kick: '強制下線', ban: '封禁', unban: '解封', mail: '發郵件', items: '調整道具', rename: '改暱稱', password: '重設密碼', more: '更多操作' },
         cols: {
           item: '道具',
@@ -578,7 +578,7 @@ export default {
         birthday: '{m}/{d}',
         banUntil: 'Banned until {time}',
         banForever: 'Banned permanently',
-        noPassport: 'Not linked',
+        noPassport: 'None',
         actions: { kick: 'Kick', ban: 'Ban', unban: 'Unban', mail: 'Send mail', items: 'Adjust items', rename: 'Rename', password: 'Reset password', more: 'More' },
         cols: {
           item: 'Item',

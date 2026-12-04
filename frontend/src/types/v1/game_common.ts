@@ -34,24 +34,18 @@ export interface GameServerBrief {
   mgpLatencyMs: number;
   /** 是否接入了 MGP（有地址与密钥） */
   mgpConfigured: boolean;
-  /** 游戏图标资源 ID（manifest game.icon，前端素材包解析） */
-  icon: string;
   /** 游戏主题色（manifest game.theme） */
   theme: string;
-  /** 封面素材 key */
-  cover: string;
   /** 托管所在节点 id（空为本机） */
   nodeId: string;
-  /** 最近查看时间（「最近查看」列表里有值） */
-  viewedAt:
-    | Date
-    | undefined;
   /**
    * 应用图标与应用背景（背景可以是图片或视频）：服务器「接入设置」里上传到对象存储的公开链接，空为没有上传。
-   * 管理端、通行证与启动器同步使用；没有时各处退回游戏名首字与封面
+   * 管理端、通行证与启动器显示服务器的图标与背景都只用这两个链接，没有上传时显示空白占位
    */
   appIcon: string;
   appBackground: string;
+  /** 对通行证用户：public 公开（所有人都能玩）/ invite 仅邀请（加入了的人能玩） */
+  passportAccess: string;
 }
 
 /** 一项奖励（与 MGP gift.send 的 rewards 相同）。 */
@@ -74,7 +68,7 @@ export interface GameTarget {
   displayId: string;
 }
 
-/** 搜索游戏服务器（搜索 + 最近查看；结果最多 20 条）。 */
+/** 搜索游戏服务器（结果最多 20 条）。 */
 export interface SearchGameServersRequest {
   /** 关键字：名称、标签、游戏 */
   q: string;
@@ -87,8 +81,6 @@ export interface SearchGameServersRequest {
 export interface SearchGameServersResponse {
   /** 搜索结果（按名称） */
   items: GameServerBrief[];
-  /** 最近查看（最多 5 个，q 为空时返回） */
-  recent: GameServerBrief[];
   /** 服务器总数 */
   total: number;
 }

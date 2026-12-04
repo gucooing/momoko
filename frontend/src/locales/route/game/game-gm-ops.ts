@@ -1,5 +1,5 @@
 // GM 运营：邮件补偿、兑换码、玩家自助、GM 记录四个标签的文案（键 gmOps.*）。
-// 操作标题来自操作定义（views/game/gm/operations.ts），目录条目名称来自名称表与服务端目录，不在这里翻译。
+// 操作标题来自操作定义（views/game/gm/gakumas/operations.ts），目录条目名称来自名称表与服务端目录，不在这里翻译。
 export default {
   'zh-CN': {
     gmOps: {
@@ -192,7 +192,7 @@ export default {
         disableDesc: '停用「{name}」？停用后这个批次的码都不能再兑换。',
         disabled: '已停用',
         channel: {
-          passport: '通行证 · 自助服务（需绑定游戏账号）',
+          passport: '通行证 · 自助服务（玩家自己的号）',
           game: '游戏内「兑换码」',
           passportShort: '通行证自助服务',
           gameShort: '游戏内',
@@ -302,7 +302,7 @@ export default {
         dailyHint: '每天 0 点刷新（服务器时区）',
         daysHint: '每 {d} 天在 0 点刷新一次（服务器时区）',
         foreverHint: '用完就没有了，不会刷新',
-        info: '只列出允许玩家自助的操作。玩家执行时目标固定是自己绑定的游戏账号；需要审批的申请在 {logs} 里处理。',
+        info: '只列出允许玩家自助的操作。玩家执行时目标固定是他自己在这台服务器上的号；需要审批的申请在 {logs} 里处理。',
       },
       run: {
         title: '操作与日志',
@@ -622,7 +622,7 @@ export default {
         disableDesc: '停用「{name}」？停用後這個批次的碼都不能再兌換。',
         disabled: '已停用',
         channel: {
-          passport: '通行證 · 自助服務（需綁定遊戲帳號）',
+          passport: '通行證 · 自助服務（玩家自己的號）',
           game: '遊戲內「兌換碼」',
           passportShort: '通行證自助服務',
           gameShort: '遊戲內',
@@ -732,7 +732,7 @@ export default {
         dailyHint: '每日 0 時重置（伺服器時區）',
         daysHint: '每 {d} 日在 0 時重置一次（伺服器時區）',
         foreverHint: '用完就沒有了，不會重置',
-        info: '只列出允許玩家自助的操作。玩家執行時目標固定是自己綁定的遊戲帳號；需要審批的申請在 {logs} 裡處理。',
+        info: '只列出允許玩家自助的操作。玩家執行時目標固定是他自己在這台伺服器上的號；需要審批的申請在 {logs} 裡處理。',
       },
       run: {
         title: '操作與日誌',
@@ -1052,7 +1052,7 @@ export default {
         disableDesc: 'Disable "{name}"? No code of this batch can be redeemed afterwards.',
         disabled: 'Disabled',
         channel: {
-          passport: 'Passport self-service (needs a linked game account)',
+          passport: "Passport self-service (the player's own account)",
           game: 'In-game gift code screen',
           passportShort: 'Passport self-service',
           gameShort: 'In game',
@@ -1162,7 +1162,7 @@ export default {
         dailyHint: 'Resets daily at 00:00 (server time zone)',
         daysHint: 'Resets every {d} days at 00:00 (server time zone)',
         foreverHint: 'Once used up, it never resets',
-        info: 'Only operations that allow self-service are listed. Players always target their own linked game account; requests that need approval are handled in {logs}.',
+        info: 'Only operations that allow self-service are listed. Players always target their own account on this server; requests that need approval are handled in {logs}.',
       },
       run: {
         title: 'Ops & logs',

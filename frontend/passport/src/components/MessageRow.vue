@@ -1,7 +1,7 @@
 <!-- 一条消息：游戏相关的用游戏标记，通行证自己的用盾牌图标。 -->
 <template>
   <div class="mr" :class="{ 'is-unread': !message.read }">
-    <GameMark v-if="message.server" :game="message.server.game" :name="message.server.gameName || message.server.name" :src="message.server.appIcon" :size="28" />
+    <ServerIcon v-if="message.server" :src="message.server.appIcon" :size="28" />
     <span v-else class="mr__ico pp-sticker"><ShieldCheckIcon aria-hidden="true" /></span>
     <span class="mr__body">
       <span class="mr__text">{{ messageText(message) }}</span>
@@ -16,7 +16,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ShieldCheckIcon } from '@heroicons/vue/24/outline'
-import GameMark from '@passport/components/GameMark.vue'
+import ServerIcon from '@/components/game/ServerIcon.vue'
 import { fmtAgo } from '@passport/utils/format'
 import { messageSource, messageText } from '@passport/utils/messages'
 import type { PassportMessage } from '@/types/v1/passport'

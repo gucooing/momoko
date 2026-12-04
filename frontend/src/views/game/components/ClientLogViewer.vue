@@ -104,7 +104,7 @@ import { useDebounceFn, useResizeObserver } from '@vueuse/core'
 import type { GmClientLog } from '@/types/v1/game_gm'
 import { formatFileSize } from '@/utils/file'
 import { getRequestErrorMessage } from '@/utils/request'
-import { useGmFormat } from '@/views/game/gm/player/shared/format'
+import { useGmFormat } from '@/views/game/gm/format'
 import {
   clientLogPassport,
   clientLogReasonLabel,

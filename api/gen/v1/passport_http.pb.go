@@ -19,15 +19,14 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
+const OperationPassportServiceAcceptPassportInvite = "/v1.PassportService/AcceptPassportInvite"
 const OperationPassportServiceApprovePassportClientAuth = "/v1.PassportService/ApprovePassportClientAuth"
-const OperationPassportServiceBindPassportAccount = "/v1.PassportService/BindPassportAccount"
-const OperationPassportServiceBindPassportLaunchApp = "/v1.PassportService/BindPassportLaunchApp"
 const OperationPassportServiceCancelPassportDeletion = "/v1.PassportService/CancelPassportDeletion"
 const OperationPassportServiceChangePassportEmail = "/v1.PassportService/ChangePassportEmail"
 const OperationPassportServiceChangePassportPassword = "/v1.PassportService/ChangePassportPassword"
+const OperationPassportServiceCheckPassportInvite = "/v1.PassportService/CheckPassportInvite"
 const OperationPassportServiceClaimPassportClientAuth = "/v1.PassportService/ClaimPassportClientAuth"
 const OperationPassportServiceCompletePassportAvatar = "/v1.PassportService/CompletePassportAvatar"
-const OperationPassportServiceCreatePassportLaunchAccount = "/v1.PassportService/CreatePassportLaunchAccount"
 const OperationPassportServiceDenyPassportClientAuth = "/v1.PassportService/DenyPassportClientAuth"
 const OperationPassportServiceDisablePassportTotp = "/v1.PassportService/DisablePassportTotp"
 const OperationPassportServiceEnablePassportTotp = "/v1.PassportService/EnablePassportTotp"
@@ -35,6 +34,7 @@ const OperationPassportServiceGetPassportClientAuth = "/v1.PassportService/GetPa
 const OperationPassportServiceGetPassportConfig = "/v1.PassportService/GetPassportConfig"
 const OperationPassportServiceGetPassportGame = "/v1.PassportService/GetPassportGame"
 const OperationPassportServiceGetPassportGameBrief = "/v1.PassportService/GetPassportGameBrief"
+const OperationPassportServiceGetPassportInvite = "/v1.PassportService/GetPassportInvite"
 const OperationPassportServiceGetPassportLaunchApp = "/v1.PassportService/GetPassportLaunchApp"
 const OperationPassportServiceGetPassportMe = "/v1.PassportService/GetPassportMe"
 const OperationPassportServiceIssuePassportLaunchTicket = "/v1.PassportService/IssuePassportLaunchTicket"
@@ -42,8 +42,8 @@ const OperationPassportServiceListPassportActivity = "/v1.PassportService/ListPa
 const OperationPassportServiceListPassportDevices = "/v1.PassportService/ListPassportDevices"
 const OperationPassportServiceListPassportGameRecords = "/v1.PassportService/ListPassportGameRecords"
 const OperationPassportServiceListPassportGameRequests = "/v1.PassportService/ListPassportGameRequests"
+const OperationPassportServiceListPassportGames = "/v1.PassportService/ListPassportGames"
 const OperationPassportServiceListPassportLaunchApps = "/v1.PassportService/ListPassportLaunchApps"
-const OperationPassportServiceListPassportLinks = "/v1.PassportService/ListPassportLinks"
 const OperationPassportServiceListPassportMessages = "/v1.PassportService/ListPassportMessages"
 const OperationPassportServiceListPassportSelfService = "/v1.PassportService/ListPassportSelfService"
 const OperationPassportServiceLogoutPassportOthers = "/v1.PassportService/LogoutPassportOthers"
@@ -59,38 +59,34 @@ const OperationPassportServiceRedeemPassportGiftCode = "/v1.PassportService/Rede
 const OperationPassportServiceRegeneratePassportRecoveryCodes = "/v1.PassportService/RegeneratePassportRecoveryCodes"
 const OperationPassportServiceRequestPassportDeletion = "/v1.PassportService/RequestPassportDeletion"
 const OperationPassportServiceRevokePassportDevice = "/v1.PassportService/RevokePassportDevice"
-const OperationPassportServiceSearchPassportBindServers = "/v1.PassportService/SearchPassportBindServers"
+const OperationPassportServiceRunPassportSelfService = "/v1.PassportService/RunPassportSelfService"
 const OperationPassportServiceSendPassportEmailChangeCode = "/v1.PassportService/SendPassportEmailChangeCode"
 const OperationPassportServiceSendPassportLoginCode = "/v1.PassportService/SendPassportLoginCode"
 const OperationPassportServiceSendPassportRegisterCode = "/v1.PassportService/SendPassportRegisterCode"
 const OperationPassportServiceSendPassportResetCode = "/v1.PassportService/SendPassportResetCode"
 const OperationPassportServiceSetPassportEmailLogin = "/v1.PassportService/SetPassportEmailLogin"
-const OperationPassportServiceSetPassportPrimaryLink = "/v1.PassportService/SetPassportPrimaryLink"
 const OperationPassportServiceSetupPassportTotp = "/v1.PassportService/SetupPassportTotp"
 const OperationPassportServiceStartPassportClientAuth = "/v1.PassportService/StartPassportClientAuth"
-const OperationPassportServiceUnbindPassportLink = "/v1.PassportService/UnbindPassportLink"
 const OperationPassportServiceUpdatePassportProfile = "/v1.PassportService/UpdatePassportProfile"
 
 type PassportServiceHTTPServer interface {
+	// AcceptPassportInvite 接受邀请，拿到这台服务器的使用权限（已经能用时直接成功、不占次数）
+	AcceptPassportInvite(context.Context, *PassportInviteCodeRequest) (*PassportInviteInfo, error)
 	// ApprovePassportClientAuth 授权页：把当前登录的通行证授权给这个客户端
 	ApprovePassportClientAuth(context.Context, *PassportClientAuthCodeRequest) (*PassportEmpty, error)
-	// BindPassportAccount 用游戏账号 + 密码绑定（游戏服务端 MGP /accounts/verify 校验，密码不保存）
-	BindPassportAccount(context.Context, *BindPassportAccountRequest) (*PassportLink, error)
-	// BindPassportLaunchApp 用游戏账号 + 密码把这台服务器上已有的游戏账号绑定到当前通行证（规则同 BindPassportAccount，MGP 校验，密码不保存）
-	BindPassportLaunchApp(context.Context, *BindPassportLaunchAppRequest) (*PassportLink, error)
 	// CancelPassportDeletion 撤销注销申请
 	CancelPassportDeletion(context.Context, *PassportEmpty) (*PassportMe, error)
 	// ChangePassportEmail 更换 / 绑定邮箱
 	ChangePassportEmail(context.Context, *ChangePassportEmailRequest) (*PassportMe, error)
 	// ChangePassportPassword 修改密码（需要当前密码；其他设备随之下线）
 	ChangePassportPassword(context.Context, *ChangePassportPasswordRequest) (*PassportEmpty, error)
+	// CheckPassportInvite 邀请页（已登录）：同上，并带上我能不能接受
+	CheckPassportInvite(context.Context, *PassportInviteCodeRequest) (*PassportInviteInfo, error)
 	// ClaimPassportClientAuth 客户端每 interval 秒领取一次会话：授权后为授权的通行证用户建立这台设备的会话（device_code 随即作废）；
 	// 还没授权 / 轮询过快 / 被拒绝 / 已过期或已领取分别为 400 PASSPORT_AUTH_PENDING / SLOW_DOWN / DENIED / EXPIRED
 	ClaimPassportClientAuth(context.Context, *ClaimPassportClientAuthRequest) (*PassportClientToken, error)
 	// CompletePassportAvatar 直传完成后确认头像
 	CompletePassportAvatar(context.Context, *CompletePassportAvatarRequest) (*PassportMe, error)
-	// CreatePassportLaunchAccount 经 MGP account.create 新建游戏账号并以 create 方式绑定；限制与绑定相同，同一用户与服务器串行处理
-	CreatePassportLaunchAccount(context.Context, *PassportLaunchAppRequest) (*PassportLink, error)
 	// DenyPassportClientAuth 授权页：拒绝这个客户端
 	DenyPassportClientAuth(context.Context, *PassportClientAuthCodeRequest) (*PassportEmpty, error)
 	// DisablePassportTotp 关闭两步验证（需要密码与验证码）
@@ -101,16 +97,20 @@ type PassportServiceHTTPServer interface {
 	GetPassportClientAuth(context.Context, *PassportClientAuthCodeRequest) (*PassportClientAuth, error)
 	// GetPassportConfig 公开配置：注册方式、登录方式、站点名称
 	GetPassportConfig(context.Context, *GetPassportConfigRequest) (*GetPassportConfigResponse, error)
-	// GetPassportGame 游戏空间：服务器、绑定与时区；同时记录 last_seen_at。游戏数据由游戏模块的通行证服务提供（学マス：GakumasPassportService）
+	// GetPassportGame 游戏空间：服务器、我在游戏里的号（向游戏查询，按通行证用户 id）、时区与我玩过的其他服务器。
+	// 游戏数据由游戏模块的通行证服务提供（学マス：GakumasPassportService）
 	GetPassportGame(context.Context, *PassportGameRequest) (*PassportGameResponse, error)
-	// GetPassportGameBrief 首页卡片用的摘要（刷新绑定快照；不记录 last_seen_at）
+	// GetPassportGameBrief 首页卡片用的摘要（向游戏刷新账号摘要；不带 others）
 	GetPassportGameBrief(context.Context, *PassportGameRequest) (*PassportGameResponse, error)
-	// GetPassportLaunchApp 一个应用（单服务器客户端，如 Android APK）：服务器对我不可见且没有绑定时照常返回，bindable=false、block_reason=not_visible；
-	// 应用 ID 不存在或服务器不可启动时 404 PASSPORT_APP_NOT_FOUND
+	// GetPassportInvite 邀请页：邀请的服务器与状态（不用登录）；邀请码不存在时 400 PASSPORT_INVITE_INVALID
+	GetPassportInvite(context.Context, *PassportInviteCodeRequest) (*PassportInviteInfo, error)
+	// GetPassportLaunchApp 一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
+	// 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
 	GetPassportLaunchApp(context.Context, *PassportLaunchAppRequest) (*PassportLaunchApp, error)
 	// GetPassportMe 当前账号：资料、安全状态与计数
 	GetPassportMe(context.Context, *PassportEmpty) (*PassportMe, error)
-	// IssuePassportLaunchTicket 签发启动票据（游戏服务端 SDK 用它开会话，有效 120 秒，只能用一次），并记录绑定的最近使用时间
+	// IssuePassportLaunchTicket 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
+	// 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
 	IssuePassportLaunchTicket(context.Context, *PassportLaunchAppRequest) (*PassportLaunchTicket, error)
 	// ListPassportActivity 最近活动：登录、绑定与解绑、自助操作、兑换码（都来自真实记录）
 	ListPassportActivity(context.Context, *ListPassportActivityRequest) (*ListPassportActivityResponse, error)
@@ -120,14 +120,14 @@ type PassportServiceHTTPServer interface {
 	ListPassportGameRecords(context.Context, *ListPassportGameRecordsRequest) (*ListPassportGameRecordsResponse, error)
 	// ListPassportGameRequests 我的申请（需要审批的自助操作）
 	ListPassportGameRequests(context.Context, *ListPassportGameRecordsRequest) (*ListPassportGameRecordsResponse, error)
+	// ListPassportGames 我现在能用的游戏（服务器）：公开的，和我接受过邀请的；玩过的在前（按最近启动倒序），其余按名称
+	ListPassportGames(context.Context, *ListPassportGamesRequest) (*ListPassportGamesResponse, error)
 	// ListPassportLaunchApps 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-	// 并且我在上面有绑定或服务器对我可见；有绑定的在前（按最近使用倒序），其余按服务器名称
+	// 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
 	ListPassportLaunchApps(context.Context, *PassportEmpty) (*ListPassportLaunchAppsResponse, error)
-	// ListPassportLinks 我绑定的游戏账号（按游戏分组展示）
-	ListPassportLinks(context.Context, *PassportEmpty) (*ListPassportLinksResponse, error)
 	// ListPassportMessages 消息
 	ListPassportMessages(context.Context, *ListPassportMessagesRequest) (*ListPassportMessagesResponse, error)
-	// ListPassportSelfService 自助服务：已开放的操作与我的使用情况；执行由游戏模块的通行证服务提供
+	// ListPassportSelfService 自助服务：已开放的操作与我的使用情况
 	ListPassportSelfService(context.Context, *PassportGameRequest) (*ListPassportSelfServiceResponse, error)
 	// LogoutPassportOthers 退出其他所有设备
 	LogoutPassportOthers(context.Context, *PassportEmpty) (*PassportEmpty, error)
@@ -155,8 +155,9 @@ type PassportServiceHTTPServer interface {
 	RequestPassportDeletion(context.Context, *RequestPassportDeletionRequest) (*PassportMe, error)
 	// RevokePassportDevice 让某台设备下线
 	RevokePassportDevice(context.Context, *RevokePassportDeviceRequest) (*PassportEmpty, error)
-	// SearchPassportBindServers 绑定时选服务器：搜索（名称或邀请码，最多 20 条）+ 推荐（最多 5 个公开服务器）+ 指定的服务器（链接带 ?server= 时预选）
-	SearchPassportBindServers(context.Context, *SearchPassportBindServersRequest) (*SearchPassportBindServersResponse, error)
+	// RunPassportSelfService 执行一个开放给我的自助操作（目标为我在这台服务器上的号；参数与管理端的 GM 操作相同）：需要审批时只提交申请；
+	// 高风险操作在开启两步验证时要 totp_code
+	RunPassportSelfService(context.Context, *RunPassportSelfServiceRequest) (*RunPassportSelfServiceResponse, error)
 	// SendPassportEmailChangeCode 发送更换邮箱的验证码（发到新邮箱）
 	SendPassportEmailChangeCode(context.Context, *SendPassportEmailCodeRequest) (*SendPassportEmailCodeResponse, error)
 	// SendPassportLoginCode 发送登录验证码
@@ -167,15 +168,11 @@ type PassportServiceHTTPServer interface {
 	SendPassportResetCode(context.Context, *SendPassportEmailCodeRequest) (*SendPassportEmailCodeResponse, error)
 	// SetPassportEmailLogin 开关邮箱验证码登录
 	SetPassportEmailLogin(context.Context, *SetPassportEmailLoginRequest) (*PassportMe, error)
-	// SetPassportPrimaryLink 设为这款游戏的常用账号
-	SetPassportPrimaryLink(context.Context, *PassportLinkRequest) (*PassportEmpty, error)
 	// SetupPassportTotp 开始设置两步验证：生成密钥与二维码（确认前不生效）
 	SetupPassportTotp(context.Context, *PassportEmpty) (*SetupPassportTotpResponse, error)
 	// StartPassportClientAuth 客户端（PC 启动器、Android APK）发起浏览器授权：返回领取会话用的 device_code、玩家在网页上核对的 user_code 与授权页地址。
 	// 客户端不接触通行证的账号、密码或任何登录方式；同一 IP 发起过于频繁时 429 PASSPORT_TOO_MANY_REQUESTS
 	StartPassportClientAuth(context.Context, *StartPassportClientAuthRequest) (*StartPassportClientAuthResponse, error)
-	// UnbindPassportLink 解绑（解绑后 7 天内不能在同一服务器绑定别的账号）
-	UnbindPassportLink(context.Context, *PassportLinkRequest) (*PassportEmpty, error)
 	// UpdatePassportProfile 修改资料（昵称、简介、语言、时区、游戏素材头像）
 	UpdatePassportProfile(context.Context, *UpdatePassportProfileRequest) (*PassportMe, error)
 }
@@ -217,21 +214,19 @@ func RegisterPassportServiceHTTPServer(s *http.Server, srv PassportServiceHTTPSe
 	r.GET("/api/v1/me/messages", _PassportService_ListPassportMessages0_HTTP_Handler(srv))
 	r.POST("/api/v1/me/messages/read", _PassportService_ReadPassportMessages0_HTTP_Handler(srv))
 	r.GET("/api/v1/me/activity", _PassportService_ListPassportActivity0_HTTP_Handler(srv))
-	r.GET("/api/v1/links", _PassportService_ListPassportLinks0_HTTP_Handler(srv))
-	r.POST("/api/v1/links/{id}/primary", _PassportService_SetPassportPrimaryLink0_HTTP_Handler(srv))
-	r.POST("/api/v1/links/{id}/unbind", _PassportService_UnbindPassportLink0_HTTP_Handler(srv))
-	r.GET("/api/v1/bind/servers", _PassportService_SearchPassportBindServers0_HTTP_Handler(srv))
-	r.POST("/api/v1/bind", _PassportService_BindPassportAccount0_HTTP_Handler(srv))
+	r.GET("/api/v1/games", _PassportService_ListPassportGames0_HTTP_Handler(srv))
+	r.GET("/api/v1/invites/{code}", _PassportService_GetPassportInvite0_HTTP_Handler(srv))
+	r.GET("/api/v1/me/invites/{code}", _PassportService_CheckPassportInvite0_HTTP_Handler(srv))
+	r.POST("/api/v1/invites/{code}/accept", _PassportService_AcceptPassportInvite0_HTTP_Handler(srv))
 	r.GET("/api/v1/games/{server_id}", _PassportService_GetPassportGame0_HTTP_Handler(srv))
 	r.GET("/api/v1/games/{server_id}/brief", _PassportService_GetPassportGameBrief0_HTTP_Handler(srv))
 	r.GET("/api/v1/games/{server_id}/self-service", _PassportService_ListPassportSelfService0_HTTP_Handler(srv))
+	r.POST("/api/v1/games/{server_id}/self-service/{command}", _PassportService_RunPassportSelfService0_HTTP_Handler(srv))
 	r.GET("/api/v1/games/{server_id}/requests", _PassportService_ListPassportGameRequests0_HTTP_Handler(srv))
 	r.GET("/api/v1/games/{server_id}/records", _PassportService_ListPassportGameRecords0_HTTP_Handler(srv))
 	r.POST("/api/v1/games/{server_id}/redeem", _PassportService_RedeemPassportGiftCode0_HTTP_Handler(srv))
 	r.GET("/api/v1/launch/apps", _PassportService_ListPassportLaunchApps0_HTTP_Handler(srv))
 	r.GET("/api/v1/launch/apps/{app_id}", _PassportService_GetPassportLaunchApp0_HTTP_Handler(srv))
-	r.POST("/api/v1/launch/apps/{app_id}/bind", _PassportService_BindPassportLaunchApp0_HTTP_Handler(srv))
-	r.POST("/api/v1/launch/apps/{app_id}/account", _PassportService_CreatePassportLaunchAccount0_HTTP_Handler(srv))
 	r.POST("/api/v1/launch/apps/{app_id}/ticket", _PassportService_IssuePassportLaunchTicket0_HTTP_Handler(srv))
 }
 
@@ -984,28 +979,72 @@ func _PassportService_ListPassportActivity0_HTTP_Handler(srv PassportServiceHTTP
 	}
 }
 
-func _PassportService_ListPassportLinks0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
+func _PassportService_ListPassportGames0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in PassportEmpty
+		var in ListPassportGamesRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportServiceListPassportLinks)
+		http.SetOperation(ctx, OperationPassportServiceListPassportGames)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListPassportLinks(ctx, req.(*PassportEmpty))
+			return srv.ListPassportGames(ctx, req.(*ListPassportGamesRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ListPassportLinksResponse)
+		reply := out.(*ListPassportGamesResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _PassportService_SetPassportPrimaryLink0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
+func _PassportService_GetPassportInvite0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in PassportLinkRequest
+		var in PassportInviteCodeRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportServiceGetPassportInvite)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetPassportInvite(ctx, req.(*PassportInviteCodeRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportInviteInfo)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportService_CheckPassportInvite0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportInviteCodeRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportServiceCheckPassportInvite)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CheckPassportInvite(ctx, req.(*PassportInviteCodeRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportInviteInfo)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportService_AcceptPassportInvite0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportInviteCodeRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -1015,81 +1054,15 @@ func _PassportService_SetPassportPrimaryLink0_HTTP_Handler(srv PassportServiceHT
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportServiceSetPassportPrimaryLink)
+		http.SetOperation(ctx, OperationPassportServiceAcceptPassportInvite)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetPassportPrimaryLink(ctx, req.(*PassportLinkRequest))
+			return srv.AcceptPassportInvite(ctx, req.(*PassportInviteCodeRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*PassportEmpty)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _PassportService_UnbindPassportLink0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PassportLinkRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationPassportServiceUnbindPassportLink)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UnbindPassportLink(ctx, req.(*PassportLinkRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PassportEmpty)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _PassportService_SearchPassportBindServers0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SearchPassportBindServersRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationPassportServiceSearchPassportBindServers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SearchPassportBindServers(ctx, req.(*SearchPassportBindServersRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SearchPassportBindServersResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _PassportService_BindPassportAccount0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in BindPassportAccountRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationPassportServiceBindPassportAccount)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.BindPassportAccount(ctx, req.(*BindPassportAccountRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PassportLink)
+		reply := out.(*PassportInviteInfo)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1156,6 +1129,31 @@ func _PassportService_ListPassportSelfService0_HTTP_Handler(srv PassportServiceH
 			return err
 		}
 		reply := out.(*ListPassportSelfServiceResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportService_RunPassportSelfService0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in RunPassportSelfServiceRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportServiceRunPassportSelfService)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.RunPassportSelfService(ctx, req.(*RunPassportSelfServiceRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*RunPassportSelfServiceResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1270,56 +1268,6 @@ func _PassportService_GetPassportLaunchApp0_HTTP_Handler(srv PassportServiceHTTP
 	}
 }
 
-func _PassportService_BindPassportLaunchApp0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in BindPassportLaunchAppRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationPassportServiceBindPassportLaunchApp)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.BindPassportLaunchApp(ctx, req.(*BindPassportLaunchAppRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PassportLink)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _PassportService_CreatePassportLaunchAccount0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PassportLaunchAppRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationPassportServiceCreatePassportLaunchAccount)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreatePassportLaunchAccount(ctx, req.(*PassportLaunchAppRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PassportLink)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _PassportService_IssuePassportLaunchTicket0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in PassportLaunchAppRequest
@@ -1346,25 +1294,23 @@ func _PassportService_IssuePassportLaunchTicket0_HTTP_Handler(srv PassportServic
 }
 
 type PassportServiceHTTPClient interface {
+	// AcceptPassportInvite 接受邀请，拿到这台服务器的使用权限（已经能用时直接成功、不占次数）
+	AcceptPassportInvite(ctx context.Context, req *PassportInviteCodeRequest, opts ...http.CallOption) (rsp *PassportInviteInfo, err error)
 	// ApprovePassportClientAuth 授权页：把当前登录的通行证授权给这个客户端
 	ApprovePassportClientAuth(ctx context.Context, req *PassportClientAuthCodeRequest, opts ...http.CallOption) (rsp *PassportEmpty, err error)
-	// BindPassportAccount 用游戏账号 + 密码绑定（游戏服务端 MGP /accounts/verify 校验，密码不保存）
-	BindPassportAccount(ctx context.Context, req *BindPassportAccountRequest, opts ...http.CallOption) (rsp *PassportLink, err error)
-	// BindPassportLaunchApp 用游戏账号 + 密码把这台服务器上已有的游戏账号绑定到当前通行证（规则同 BindPassportAccount，MGP 校验，密码不保存）
-	BindPassportLaunchApp(ctx context.Context, req *BindPassportLaunchAppRequest, opts ...http.CallOption) (rsp *PassportLink, err error)
 	// CancelPassportDeletion 撤销注销申请
 	CancelPassportDeletion(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *PassportMe, err error)
 	// ChangePassportEmail 更换 / 绑定邮箱
 	ChangePassportEmail(ctx context.Context, req *ChangePassportEmailRequest, opts ...http.CallOption) (rsp *PassportMe, err error)
 	// ChangePassportPassword 修改密码（需要当前密码；其他设备随之下线）
 	ChangePassportPassword(ctx context.Context, req *ChangePassportPasswordRequest, opts ...http.CallOption) (rsp *PassportEmpty, err error)
+	// CheckPassportInvite 邀请页（已登录）：同上，并带上我能不能接受
+	CheckPassportInvite(ctx context.Context, req *PassportInviteCodeRequest, opts ...http.CallOption) (rsp *PassportInviteInfo, err error)
 	// ClaimPassportClientAuth 客户端每 interval 秒领取一次会话：授权后为授权的通行证用户建立这台设备的会话（device_code 随即作废）；
 	// 还没授权 / 轮询过快 / 被拒绝 / 已过期或已领取分别为 400 PASSPORT_AUTH_PENDING / SLOW_DOWN / DENIED / EXPIRED
 	ClaimPassportClientAuth(ctx context.Context, req *ClaimPassportClientAuthRequest, opts ...http.CallOption) (rsp *PassportClientToken, err error)
 	// CompletePassportAvatar 直传完成后确认头像
 	CompletePassportAvatar(ctx context.Context, req *CompletePassportAvatarRequest, opts ...http.CallOption) (rsp *PassportMe, err error)
-	// CreatePassportLaunchAccount 经 MGP account.create 新建游戏账号并以 create 方式绑定；限制与绑定相同，同一用户与服务器串行处理
-	CreatePassportLaunchAccount(ctx context.Context, req *PassportLaunchAppRequest, opts ...http.CallOption) (rsp *PassportLink, err error)
 	// DenyPassportClientAuth 授权页：拒绝这个客户端
 	DenyPassportClientAuth(ctx context.Context, req *PassportClientAuthCodeRequest, opts ...http.CallOption) (rsp *PassportEmpty, err error)
 	// DisablePassportTotp 关闭两步验证（需要密码与验证码）
@@ -1375,16 +1321,20 @@ type PassportServiceHTTPClient interface {
 	GetPassportClientAuth(ctx context.Context, req *PassportClientAuthCodeRequest, opts ...http.CallOption) (rsp *PassportClientAuth, err error)
 	// GetPassportConfig 公开配置：注册方式、登录方式、站点名称
 	GetPassportConfig(ctx context.Context, req *GetPassportConfigRequest, opts ...http.CallOption) (rsp *GetPassportConfigResponse, err error)
-	// GetPassportGame 游戏空间：服务器、绑定与时区；同时记录 last_seen_at。游戏数据由游戏模块的通行证服务提供（学マス：GakumasPassportService）
+	// GetPassportGame 游戏空间：服务器、我在游戏里的号（向游戏查询，按通行证用户 id）、时区与我玩过的其他服务器。
+	// 游戏数据由游戏模块的通行证服务提供（学マス：GakumasPassportService）
 	GetPassportGame(ctx context.Context, req *PassportGameRequest, opts ...http.CallOption) (rsp *PassportGameResponse, err error)
-	// GetPassportGameBrief 首页卡片用的摘要（刷新绑定快照；不记录 last_seen_at）
+	// GetPassportGameBrief 首页卡片用的摘要（向游戏刷新账号摘要；不带 others）
 	GetPassportGameBrief(ctx context.Context, req *PassportGameRequest, opts ...http.CallOption) (rsp *PassportGameResponse, err error)
-	// GetPassportLaunchApp 一个应用（单服务器客户端，如 Android APK）：服务器对我不可见且没有绑定时照常返回，bindable=false、block_reason=not_visible；
-	// 应用 ID 不存在或服务器不可启动时 404 PASSPORT_APP_NOT_FOUND
+	// GetPassportInvite 邀请页：邀请的服务器与状态（不用登录）；邀请码不存在时 400 PASSPORT_INVITE_INVALID
+	GetPassportInvite(ctx context.Context, req *PassportInviteCodeRequest, opts ...http.CallOption) (rsp *PassportInviteInfo, err error)
+	// GetPassportLaunchApp 一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
+	// 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
 	GetPassportLaunchApp(ctx context.Context, req *PassportLaunchAppRequest, opts ...http.CallOption) (rsp *PassportLaunchApp, err error)
 	// GetPassportMe 当前账号：资料、安全状态与计数
 	GetPassportMe(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *PassportMe, err error)
-	// IssuePassportLaunchTicket 签发启动票据（游戏服务端 SDK 用它开会话，有效 120 秒，只能用一次），并记录绑定的最近使用时间
+	// IssuePassportLaunchTicket 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
+	// 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
 	IssuePassportLaunchTicket(ctx context.Context, req *PassportLaunchAppRequest, opts ...http.CallOption) (rsp *PassportLaunchTicket, err error)
 	// ListPassportActivity 最近活动：登录、绑定与解绑、自助操作、兑换码（都来自真实记录）
 	ListPassportActivity(ctx context.Context, req *ListPassportActivityRequest, opts ...http.CallOption) (rsp *ListPassportActivityResponse, err error)
@@ -1394,14 +1344,14 @@ type PassportServiceHTTPClient interface {
 	ListPassportGameRecords(ctx context.Context, req *ListPassportGameRecordsRequest, opts ...http.CallOption) (rsp *ListPassportGameRecordsResponse, err error)
 	// ListPassportGameRequests 我的申请（需要审批的自助操作）
 	ListPassportGameRequests(ctx context.Context, req *ListPassportGameRecordsRequest, opts ...http.CallOption) (rsp *ListPassportGameRecordsResponse, err error)
+	// ListPassportGames 我现在能用的游戏（服务器）：公开的，和我接受过邀请的；玩过的在前（按最近启动倒序），其余按名称
+	ListPassportGames(ctx context.Context, req *ListPassportGamesRequest, opts ...http.CallOption) (rsp *ListPassportGamesResponse, err error)
 	// ListPassportLaunchApps 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-	// 并且我在上面有绑定或服务器对我可见；有绑定的在前（按最近使用倒序），其余按服务器名称
+	// 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
 	ListPassportLaunchApps(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *ListPassportLaunchAppsResponse, err error)
-	// ListPassportLinks 我绑定的游戏账号（按游戏分组展示）
-	ListPassportLinks(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *ListPassportLinksResponse, err error)
 	// ListPassportMessages 消息
 	ListPassportMessages(ctx context.Context, req *ListPassportMessagesRequest, opts ...http.CallOption) (rsp *ListPassportMessagesResponse, err error)
-	// ListPassportSelfService 自助服务：已开放的操作与我的使用情况；执行由游戏模块的通行证服务提供
+	// ListPassportSelfService 自助服务：已开放的操作与我的使用情况
 	ListPassportSelfService(ctx context.Context, req *PassportGameRequest, opts ...http.CallOption) (rsp *ListPassportSelfServiceResponse, err error)
 	// LogoutPassportOthers 退出其他所有设备
 	LogoutPassportOthers(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *PassportEmpty, err error)
@@ -1429,8 +1379,9 @@ type PassportServiceHTTPClient interface {
 	RequestPassportDeletion(ctx context.Context, req *RequestPassportDeletionRequest, opts ...http.CallOption) (rsp *PassportMe, err error)
 	// RevokePassportDevice 让某台设备下线
 	RevokePassportDevice(ctx context.Context, req *RevokePassportDeviceRequest, opts ...http.CallOption) (rsp *PassportEmpty, err error)
-	// SearchPassportBindServers 绑定时选服务器：搜索（名称或邀请码，最多 20 条）+ 推荐（最多 5 个公开服务器）+ 指定的服务器（链接带 ?server= 时预选）
-	SearchPassportBindServers(ctx context.Context, req *SearchPassportBindServersRequest, opts ...http.CallOption) (rsp *SearchPassportBindServersResponse, err error)
+	// RunPassportSelfService 执行一个开放给我的自助操作（目标为我在这台服务器上的号；参数与管理端的 GM 操作相同）：需要审批时只提交申请；
+	// 高风险操作在开启两步验证时要 totp_code
+	RunPassportSelfService(ctx context.Context, req *RunPassportSelfServiceRequest, opts ...http.CallOption) (rsp *RunPassportSelfServiceResponse, err error)
 	// SendPassportEmailChangeCode 发送更换邮箱的验证码（发到新邮箱）
 	SendPassportEmailChangeCode(ctx context.Context, req *SendPassportEmailCodeRequest, opts ...http.CallOption) (rsp *SendPassportEmailCodeResponse, err error)
 	// SendPassportLoginCode 发送登录验证码
@@ -1441,15 +1392,11 @@ type PassportServiceHTTPClient interface {
 	SendPassportResetCode(ctx context.Context, req *SendPassportEmailCodeRequest, opts ...http.CallOption) (rsp *SendPassportEmailCodeResponse, err error)
 	// SetPassportEmailLogin 开关邮箱验证码登录
 	SetPassportEmailLogin(ctx context.Context, req *SetPassportEmailLoginRequest, opts ...http.CallOption) (rsp *PassportMe, err error)
-	// SetPassportPrimaryLink 设为这款游戏的常用账号
-	SetPassportPrimaryLink(ctx context.Context, req *PassportLinkRequest, opts ...http.CallOption) (rsp *PassportEmpty, err error)
 	// SetupPassportTotp 开始设置两步验证：生成密钥与二维码（确认前不生效）
 	SetupPassportTotp(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *SetupPassportTotpResponse, err error)
 	// StartPassportClientAuth 客户端（PC 启动器、Android APK）发起浏览器授权：返回领取会话用的 device_code、玩家在网页上核对的 user_code 与授权页地址。
 	// 客户端不接触通行证的账号、密码或任何登录方式；同一 IP 发起过于频繁时 429 PASSPORT_TOO_MANY_REQUESTS
 	StartPassportClientAuth(ctx context.Context, req *StartPassportClientAuthRequest, opts ...http.CallOption) (rsp *StartPassportClientAuthResponse, err error)
-	// UnbindPassportLink 解绑（解绑后 7 天内不能在同一服务器绑定别的账号）
-	UnbindPassportLink(ctx context.Context, req *PassportLinkRequest, opts ...http.CallOption) (rsp *PassportEmpty, err error)
 	// UpdatePassportProfile 修改资料（昵称、简介、语言、时区、游戏素材头像）
 	UpdatePassportProfile(ctx context.Context, req *UpdatePassportProfileRequest, opts ...http.CallOption) (rsp *PassportMe, err error)
 }
@@ -1462,40 +1409,26 @@ func NewPassportServiceHTTPClient(client *http.Client) PassportServiceHTTPClient
 	return &PassportServiceHTTPClientImpl{client}
 }
 
+// AcceptPassportInvite 接受邀请，拿到这台服务器的使用权限（已经能用时直接成功、不占次数）
+func (c *PassportServiceHTTPClientImpl) AcceptPassportInvite(ctx context.Context, in *PassportInviteCodeRequest, opts ...http.CallOption) (*PassportInviteInfo, error) {
+	var out PassportInviteInfo
+	pattern := "/api/v1/invites/{code}/accept"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPassportServiceAcceptPassportInvite))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ApprovePassportClientAuth 授权页：把当前登录的通行证授权给这个客户端
 func (c *PassportServiceHTTPClientImpl) ApprovePassportClientAuth(ctx context.Context, in *PassportClientAuthCodeRequest, opts ...http.CallOption) (*PassportEmpty, error) {
 	var out PassportEmpty
 	pattern := "/api/v1/auth/client/approve"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationPassportServiceApprovePassportClientAuth))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// BindPassportAccount 用游戏账号 + 密码绑定（游戏服务端 MGP /accounts/verify 校验，密码不保存）
-func (c *PassportServiceHTTPClientImpl) BindPassportAccount(ctx context.Context, in *BindPassportAccountRequest, opts ...http.CallOption) (*PassportLink, error) {
-	var out PassportLink
-	pattern := "/api/v1/bind"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationPassportServiceBindPassportAccount))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// BindPassportLaunchApp 用游戏账号 + 密码把这台服务器上已有的游戏账号绑定到当前通行证（规则同 BindPassportAccount，MGP 校验，密码不保存）
-func (c *PassportServiceHTTPClientImpl) BindPassportLaunchApp(ctx context.Context, in *BindPassportLaunchAppRequest, opts ...http.CallOption) (*PassportLink, error) {
-	var out PassportLink
-	pattern := "/api/v1/launch/apps/{app_id}/bind"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationPassportServiceBindPassportLaunchApp))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -1546,6 +1479,20 @@ func (c *PassportServiceHTTPClientImpl) ChangePassportPassword(ctx context.Conte
 	return &out, nil
 }
 
+// CheckPassportInvite 邀请页（已登录）：同上，并带上我能不能接受
+func (c *PassportServiceHTTPClientImpl) CheckPassportInvite(ctx context.Context, in *PassportInviteCodeRequest, opts ...http.CallOption) (*PassportInviteInfo, error) {
+	var out PassportInviteInfo
+	pattern := "/api/v1/me/invites/{code}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportServiceCheckPassportInvite))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ClaimPassportClientAuth 客户端每 interval 秒领取一次会话：授权后为授权的通行证用户建立这台设备的会话（device_code 随即作废）；
 // 还没授权 / 轮询过快 / 被拒绝 / 已过期或已领取分别为 400 PASSPORT_AUTH_PENDING / SLOW_DOWN / DENIED / EXPIRED
 func (c *PassportServiceHTTPClientImpl) ClaimPassportClientAuth(ctx context.Context, in *ClaimPassportClientAuthRequest, opts ...http.CallOption) (*PassportClientToken, error) {
@@ -1567,20 +1514,6 @@ func (c *PassportServiceHTTPClientImpl) CompletePassportAvatar(ctx context.Conte
 	pattern := "/api/v1/me/avatar/complete"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationPassportServiceCompletePassportAvatar))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CreatePassportLaunchAccount 经 MGP account.create 新建游戏账号并以 create 方式绑定；限制与绑定相同，同一用户与服务器串行处理
-func (c *PassportServiceHTTPClientImpl) CreatePassportLaunchAccount(ctx context.Context, in *PassportLaunchAppRequest, opts ...http.CallOption) (*PassportLink, error) {
-	var out PassportLink
-	pattern := "/api/v1/launch/apps/{app_id}/account"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationPassportServiceCreatePassportLaunchAccount))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -1659,7 +1592,8 @@ func (c *PassportServiceHTTPClientImpl) GetPassportConfig(ctx context.Context, i
 	return &out, nil
 }
 
-// GetPassportGame 游戏空间：服务器、绑定与时区；同时记录 last_seen_at。游戏数据由游戏模块的通行证服务提供（学マス：GakumasPassportService）
+// GetPassportGame 游戏空间：服务器、我在游戏里的号（向游戏查询，按通行证用户 id）、时区与我玩过的其他服务器。
+// 游戏数据由游戏模块的通行证服务提供（学マス：GakumasPassportService）
 func (c *PassportServiceHTTPClientImpl) GetPassportGame(ctx context.Context, in *PassportGameRequest, opts ...http.CallOption) (*PassportGameResponse, error) {
 	var out PassportGameResponse
 	pattern := "/api/v1/games/{server_id}"
@@ -1673,7 +1607,7 @@ func (c *PassportServiceHTTPClientImpl) GetPassportGame(ctx context.Context, in 
 	return &out, nil
 }
 
-// GetPassportGameBrief 首页卡片用的摘要（刷新绑定快照；不记录 last_seen_at）
+// GetPassportGameBrief 首页卡片用的摘要（向游戏刷新账号摘要；不带 others）
 func (c *PassportServiceHTTPClientImpl) GetPassportGameBrief(ctx context.Context, in *PassportGameRequest, opts ...http.CallOption) (*PassportGameResponse, error) {
 	var out PassportGameResponse
 	pattern := "/api/v1/games/{server_id}/brief"
@@ -1687,8 +1621,22 @@ func (c *PassportServiceHTTPClientImpl) GetPassportGameBrief(ctx context.Context
 	return &out, nil
 }
 
-// GetPassportLaunchApp 一个应用（单服务器客户端，如 Android APK）：服务器对我不可见且没有绑定时照常返回，bindable=false、block_reason=not_visible；
-// 应用 ID 不存在或服务器不可启动时 404 PASSPORT_APP_NOT_FOUND
+// GetPassportInvite 邀请页：邀请的服务器与状态（不用登录）；邀请码不存在时 400 PASSPORT_INVITE_INVALID
+func (c *PassportServiceHTTPClientImpl) GetPassportInvite(ctx context.Context, in *PassportInviteCodeRequest, opts ...http.CallOption) (*PassportInviteInfo, error) {
+	var out PassportInviteInfo
+	pattern := "/api/v1/invites/{code}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportServiceGetPassportInvite))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetPassportLaunchApp 一个应用（单服务器客户端，如 Android APK）：不能用时照常返回，access=no_access；
+// 应用 ID 不存在或服务器不可启动时 400 PASSPORT_APP_NOT_FOUND
 func (c *PassportServiceHTTPClientImpl) GetPassportLaunchApp(ctx context.Context, in *PassportLaunchAppRequest, opts ...http.CallOption) (*PassportLaunchApp, error) {
 	var out PassportLaunchApp
 	pattern := "/api/v1/launch/apps/{app_id}"
@@ -1716,7 +1664,8 @@ func (c *PassportServiceHTTPClientImpl) GetPassportMe(ctx context.Context, in *P
 	return &out, nil
 }
 
-// IssuePassportLaunchTicket 签发启动票据（游戏服务端 SDK 用它开会话，有效 120 秒，只能用一次），并记录绑定的最近使用时间
+// IssuePassportLaunchTicket 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
+// 不能用 400 PASSPORT_APP_NO_ACCESS（游戏里被封禁由游戏在登录时拒绝）
 func (c *PassportServiceHTTPClientImpl) IssuePassportLaunchTicket(ctx context.Context, in *PassportLaunchAppRequest, opts ...http.CallOption) (*PassportLaunchTicket, error) {
 	var out PassportLaunchTicket
 	pattern := "/api/v1/launch/apps/{app_id}/ticket"
@@ -1786,13 +1735,12 @@ func (c *PassportServiceHTTPClientImpl) ListPassportGameRequests(ctx context.Con
 	return &out, nil
 }
 
-// ListPassportLaunchApps 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
-// 并且我在上面有绑定或服务器对我可见；有绑定的在前（按最近使用倒序），其余按服务器名称
-func (c *PassportServiceHTTPClientImpl) ListPassportLaunchApps(ctx context.Context, in *PassportEmpty, opts ...http.CallOption) (*ListPassportLaunchAppsResponse, error) {
-	var out ListPassportLaunchAppsResponse
-	pattern := "/api/v1/launch/apps"
+// ListPassportGames 我现在能用的游戏（服务器）：公开的，和我接受过邀请的；玩过的在前（按最近启动倒序），其余按名称
+func (c *PassportServiceHTTPClientImpl) ListPassportGames(ctx context.Context, in *ListPassportGamesRequest, opts ...http.CallOption) (*ListPassportGamesResponse, error) {
+	var out ListPassportGamesResponse
+	pattern := "/api/v1/games"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationPassportServiceListPassportLaunchApps))
+	opts = append(opts, http.Operation(OperationPassportServiceListPassportGames))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -1801,12 +1749,13 @@ func (c *PassportServiceHTTPClientImpl) ListPassportLaunchApps(ctx context.Conte
 	return &out, nil
 }
 
-// ListPassportLinks 我绑定的游戏账号（按游戏分组展示）
-func (c *PassportServiceHTTPClientImpl) ListPassportLinks(ctx context.Context, in *PassportEmpty, opts ...http.CallOption) (*ListPassportLinksResponse, error) {
-	var out ListPassportLinksResponse
-	pattern := "/api/v1/links"
+// ListPassportLaunchApps 可启动的应用（PC 启动器）：游戏支持客户端启动、接入了 MGP、生成了应用 ID、这款游戏客户端必需的地址都已填写，
+// 并且我现在能用；玩过的在前（按最近启动倒序），其余按服务器名称
+func (c *PassportServiceHTTPClientImpl) ListPassportLaunchApps(ctx context.Context, in *PassportEmpty, opts ...http.CallOption) (*ListPassportLaunchAppsResponse, error) {
+	var out ListPassportLaunchAppsResponse
+	pattern := "/api/v1/launch/apps"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationPassportServiceListPassportLinks))
+	opts = append(opts, http.Operation(OperationPassportServiceListPassportLaunchApps))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -1829,7 +1778,7 @@ func (c *PassportServiceHTTPClientImpl) ListPassportMessages(ctx context.Context
 	return &out, nil
 }
 
-// ListPassportSelfService 自助服务：已开放的操作与我的使用情况；执行由游戏模块的通行证服务提供
+// ListPassportSelfService 自助服务：已开放的操作与我的使用情况
 func (c *PassportServiceHTTPClientImpl) ListPassportSelfService(ctx context.Context, in *PassportGameRequest, opts ...http.CallOption) (*ListPassportSelfServiceResponse, error) {
 	var out ListPassportSelfServiceResponse
 	pattern := "/api/v1/games/{server_id}/self-service"
@@ -2025,14 +1974,15 @@ func (c *PassportServiceHTTPClientImpl) RevokePassportDevice(ctx context.Context
 	return &out, nil
 }
 
-// SearchPassportBindServers 绑定时选服务器：搜索（名称或邀请码，最多 20 条）+ 推荐（最多 5 个公开服务器）+ 指定的服务器（链接带 ?server= 时预选）
-func (c *PassportServiceHTTPClientImpl) SearchPassportBindServers(ctx context.Context, in *SearchPassportBindServersRequest, opts ...http.CallOption) (*SearchPassportBindServersResponse, error) {
-	var out SearchPassportBindServersResponse
-	pattern := "/api/v1/bind/servers"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationPassportServiceSearchPassportBindServers))
+// RunPassportSelfService 执行一个开放给我的自助操作（目标为我在这台服务器上的号；参数与管理端的 GM 操作相同）：需要审批时只提交申请；
+// 高风险操作在开启两步验证时要 totp_code
+func (c *PassportServiceHTTPClientImpl) RunPassportSelfService(ctx context.Context, in *RunPassportSelfServiceRequest, opts ...http.CallOption) (*RunPassportSelfServiceResponse, error) {
+	var out RunPassportSelfServiceResponse
+	pattern := "/api/v1/games/{server_id}/self-service/{command}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPassportServiceRunPassportSelfService))
 	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -2109,20 +2059,6 @@ func (c *PassportServiceHTTPClientImpl) SetPassportEmailLogin(ctx context.Contex
 	return &out, nil
 }
 
-// SetPassportPrimaryLink 设为这款游戏的常用账号
-func (c *PassportServiceHTTPClientImpl) SetPassportPrimaryLink(ctx context.Context, in *PassportLinkRequest, opts ...http.CallOption) (*PassportEmpty, error) {
-	var out PassportEmpty
-	pattern := "/api/v1/links/{id}/primary"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationPassportServiceSetPassportPrimaryLink))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // SetupPassportTotp 开始设置两步验证：生成密钥与二维码（确认前不生效）
 func (c *PassportServiceHTTPClientImpl) SetupPassportTotp(ctx context.Context, in *PassportEmpty, opts ...http.CallOption) (*SetupPassportTotpResponse, error) {
 	var out SetupPassportTotpResponse
@@ -2144,20 +2080,6 @@ func (c *PassportServiceHTTPClientImpl) StartPassportClientAuth(ctx context.Cont
 	pattern := "/api/v1/auth/client"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationPassportServiceStartPassportClientAuth))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UnbindPassportLink 解绑（解绑后 7 天内不能在同一服务器绑定别的账号）
-func (c *PassportServiceHTTPClientImpl) UnbindPassportLink(ctx context.Context, in *PassportLinkRequest, opts ...http.CallOption) (*PassportEmpty, error) {
-	var out PassportEmpty
-	pattern := "/api/v1/links/{id}/unbind"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationPassportServiceUnbindPassportLink))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

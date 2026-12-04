@@ -1,18 +1,15 @@
-<!-- GM 运营：一个菜单 = 一个页面。地址 /game/gm/:serverId?tab=…；页头左侧是服务器切换（搜索 + 最近查看），
-     下面是页内标签（按服务端 manifest 出现）。没有带服务器时进入最近查看的那台。 -->
+<!-- GM 运营的外壳：/game/gm/:serverId。页头是服务器切换与刷新；下面先看服务器状态（GmServerGate），
+     能用时才渲染这台服务器所属游戏的 GM 模块，连不上时不加载游戏模块、不发游戏请求。没有带服务器时进入第一台。 -->
 <template>
-  <div class="gm" :data-game="ctx.game.value || undefined">
+  <div class="gm" :data-game="gm.server.value?.game || undefined">
     <template v-if="serverId">
       <div class="gm__head">
-        <GameServerPicker :model-value="serverId" :selected="ctx.server.value" :search="searchServers" @select="switchServer">
+        <GameServerPicker :model-value="serverId" :selected="gm.server.value" :search="searchServers" @select="switchServer">
           <template #trigger="{ open }">
             <button type="button" class="gm__switch" :aria-expanded="open" :aria-label="t('gm.shell.switchServer')">
-              <span class="gm__switch-avatar" :class="{ 'has-img': icon }" aria-hidden="true">
-                <img v-if="icon" :src="icon" alt="" class="gm__switch-img" />
-                <template v-else>{{ initial }}</template>
-              </span>
+              <ServerIcon :src="gm.server.value?.appIcon" :size="32" aria-hidden="true" />
               <span class="gm__switch-text">
-                <span class="gm__switch-name">{{ ctx.server.value?.name || '…' }}</span>
+                <span class="gm__switch-name">{{ gm.server.value?.name || '…' }}</span>
                 <span class="gm__switch-sub">{{ subline }}</span>
               </span>
               <component :is="menuStore.iconComponents['HOutline:ChevronUpDownIcon']" class="gm__switch-icon" />
@@ -20,66 +17,12 @@
           </template>
         </GameServerPicker>
         <span class="gm__spacer" />
-        <AppIconButton icon="HOutline:ArrowPathIcon" :label="t('gm.shell.refresh')" :box="32" @click="ctx.refresh()" />
+        <AppIconButton icon="HOutline:ArrowPathIcon" :label="t('gm.shell.refresh')" :box="32" @click="gm.refresh()" />
       </div>
-
-      <template v-if="isAzur">
-        <EmptyState
-          v-if="ctx.error.value"
-          icon="HOutline:ExclamationTriangleIcon"
-          :title="t('gm.shell.loadFailed')"
-          :description="ctx.error.value"
-        />
-        <EmptyState
-          v-else-if="!ctx.server.value?.mgpConfigured"
-          icon="HOutline:SignalIcon"
-          :title="t('gm.shell.noMgpTitle')"
-          :description="t('gm.shell.noMgpDesc')"
-        />
-        <AzurGm v-else :key="serverId" />
-      </template>
-      <template v-else>
-      <!-- 子导航一行，放不下时横向滑动：不显示滚动条，滚轮在上面就是横滑；切换标签时当前标签滚到看得见的地方 -->
-      <nav v-if="tabs.length" ref="tabsEl" class="gm__tabs" :aria-label="t('gm.shell.tabsLabel')" @wheel="onTabsWheel">
-        <RouterLink
-          v-for="tab in tabs"
-          :key="tab.key"
-          :to="{ path: route.path, query: { tab: tab.key } }"
-          replace
-          class="gm__tab"
-          :class="{ 'is-on': current?.key === tab.key }"
-          :aria-current="current?.key === tab.key ? 'page' : undefined"
-        >
-          <component :is="menuStore.iconComponents[tab.icon]" class="gm__tab-icon" />
-          {{ t(tab.labelKey) }}
-          <span v-if="tab.key === 'operations' && ctx.pendingApprovals.value" class="gm__tab-badge m-num">{{ ctx.pendingApprovals.value }}</span>
-        </RouterLink>
-      </nav>
-
-      <EmptyState
-        v-if="ctx.error.value && !ctx.manifest.value"
-        icon="HOutline:ExclamationTriangleIcon"
-        :title="t('gm.shell.loadFailed')"
-        :description="ctx.error.value"
-      />
-      <EmptyState
-        v-else-if="ctx.server.value && !ctx.server.value.mgpConfigured"
-        icon="HOutline:SignalIcon"
-        :title="t('gm.shell.noMgpTitle')"
-        :description="t('gm.shell.noMgpDesc')"
-      />
-      <EmptyState
-        v-else-if="ctx.server.value && !ctx.manifest.value && !ctx.loading.value"
-        icon="HOutline:SignalIcon"
-        :title="t('gm.shell.noManifestTitle')"
-        :description="ctx.statusError.value || t('gm.shell.noManifestDesc')"
-      />
-      <KeepAlive v-else-if="current">
-        <component :is="currentView" :key="`${serverId}:${current.key}`" />
-      </KeepAlive>
-      </template>
+      <GmServerGate>
+        <component :is="gameModule" :key="serverId" />
+      </GmServerGate>
     </template>
-
     <EmptyState
       v-else-if="resolved"
       icon="HOutline:PuzzlePieceIcon"
@@ -90,15 +33,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
-import { gameIcon } from '@/games'
 import { searchGmServers } from '@/api/gameGm'
+import ServerIcon from '@/components/game/ServerIcon.vue'
+import GameServerPicker from '@/views/game/components/GameServerPicker.vue'
 import type { GameServerBrief } from '@/types/v1/game_common'
-import GameServerPicker from '../components/GameServerPicker.vue'
-import { provideGmContext } from './context'
-import { GM_TABS, gmTabView } from './tabs'
+import GmServerGate from './GmServerGate.vue'
+import { provideGmServer } from './server'
+import GakumasGm from './gakumas/GakumasGm.vue'
 import AzurGm from './azurpromilia/AzurGm.vue'
 
 defineOptions({ name: 'GameGmView' })
@@ -114,21 +57,21 @@ watch(serverId, (id) => {
   if (id) serverRef.value = id
 }, { immediate: true })
 
-const ctx = provideGmContext(serverRef)
-watch(serverRef, () => void ctx.refresh(), { immediate: true })
+const gm = provideGmServer(serverRef)
+watch(serverRef, () => void gm.refresh(), { immediate: true })
+
+// 每款游戏一个 GM 模块
+const gameModule = computed(() => (gm.server.value?.game === 'azurpromilia' ? AzurGm : GakumasGm))
 
 const searchServers = async (q: string) => (await searchGmServers({ q, limit: 20 })).data
 
-// 没有带服务器：进入最近查看的那台，没有最近查看时进入第一台。
+// 没有带服务器：进入第一台
 const resolved = ref(false)
 const resolveDefault = async () => {
   if (serverId.value) return
   try {
-    const res = await searchServers('')
-    const first = res.recent?.[0] || res.items?.[0]
-    if (first && !serverId.value) {
-      await router.replace({ path: `/game/gm/${encodeURIComponent(first.id)}`, query: route.query })
-    }
+    const first = (await searchServers('')).items?.[0]
+    if (first && !serverId.value) await router.replace({ path: `/game/gm/${encodeURIComponent(first.id)}`, query: route.query })
   } finally {
     resolved.value = true
   }
@@ -143,44 +86,16 @@ watch(
 
 const switchServer = (s: GameServerBrief | undefined) => {
   if (!s || s.id === serverId.value) return
-  void router.push({ path: `/game/gm/${encodeURIComponent(s.id)}`, query: { tab: current.value?.key } })
+  void router.push({ path: `/game/gm/${encodeURIComponent(s.id)}`, query: { tab: route.query.tab } })
 }
 
-// 蓝色星原的 GM 页面自成一套（./azurpromilia），学マス 用下面的标签。
-const isAzur = computed(() => ctx.server.value?.game === 'azurpromilia')
-const tabs = computed(() => (isAzur.value ? [] : GM_TABS.filter((tab) => gmTabView(tab.key) && tab.visible(ctx))))
-const current = computed(() => {
-  const wanted = typeof route.query.tab === 'string' ? route.query.tab : ''
-  return tabs.value.find((tab) => tab.key === wanted) || tabs.value[0]
-})
-const currentView = computed(() => (current.value ? gmTabView(current.value.key) : undefined))
-
-// 子导航：竖向滚轮换成横向滑动；当前标签自动滚进可见区域
-const tabsEl = ref<HTMLElement | null>(null)
-const onTabsWheel = (e: WheelEvent) => {
-  const el = tabsEl.value
-  if (!el || el.scrollWidth <= el.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return
-  el.scrollLeft += e.deltaY
-  e.preventDefault()
-}
-watch(
-  () => [current.value?.key, tabs.value.length],
-  async () => {
-    await nextTick()
-    tabsEl.value?.querySelector<HTMLElement>('.is-on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  },
-  { immediate: true },
-)
-
-const initial = computed(() => (ctx.server.value?.name || '?').slice(0, 1).toUpperCase())
-const icon = computed(() => ctx.server.value?.appIcon || gameIcon(ctx.server.value?.game || ''))
+// 模式 · 在线人数 · MGP 状态（都来自后端定时探测的结果）
 const subline = computed(() => {
-  const s = ctx.server.value
+  const s = gm.server.value
   if (!s) return ''
   const parts = [t(`game.server.mode.${s.mode}`)]
-  const live = ctx.status.value || ctx.azurStatus.value
-  if (live) parts.push(t('game.server.online', { n: live.online }))
-  parts.push(live ? t('gm.shell.mgpOk') : ctx.statusError.value ? t('gm.shell.mgpDown') : t('gm.shell.mgpUnknown'))
+  if (s.mgpOk && s.online >= 0) parts.push(t('game.server.online', { n: s.online }))
+  parts.push(s.mgpOk ? t('gm.shell.mgpOk') : s.state === 'unknown' ? t('gm.shell.mgpUnknown') : t('gm.shell.mgpDown'))
   return parts.join(' · ')
 })
 </script>
@@ -215,29 +130,6 @@ const subline = computed(() => {
   cursor: pointer;
   max-width: 100%;
 }
-.gm__switch-avatar {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--m-g, var(--m-p));
-  color: var(--m-gOn, var(--m-pOn));
-  font-family: var(--app-font-display);
-  font-weight: 600;
-  font-size: 15px;
-}
-.gm__switch-avatar.has-img {
-  overflow: hidden;
-  background: var(--el-bg-color);
-}
-.gm__switch-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .gm__switch-text {
   display: flex;
   flex-direction: column;
@@ -261,52 +153,5 @@ const subline = computed(() => {
   width: 16px;
   height: 16px;
   color: var(--m-gInk, var(--el-text-color-secondary));
-}
-.gm__tabs {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 6px;
-  border-radius: 999px;
-  background: var(--el-bg-color);
-  border: 1px solid var(--el-border-color-light);
-  align-self: flex-start;
-  max-width: 100%;
-  scrollbar-width: none;
-}
-.gm__tabs::-webkit-scrollbar {
-  display: none;
-}
-.gm__tab {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 14px;
-  border-radius: 999px;
-  color: var(--el-text-color-secondary);
-  font-weight: 500;
-  font-size: 13px;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.gm__tab:hover {
-  color: var(--el-text-color-primary);
-}
-.gm__tab.is-on {
-  background: var(--m-g, var(--m-p));
-  color: var(--m-gOn, var(--m-pOn));
-}
-.gm__tab-icon {
-  width: 16px;
-  height: 16px;
-}
-.gm__tab-badge {
-  padding: 0 7px;
-  border-radius: 999px;
-  background: var(--m-bad);
-  color: var(--m-s);
-  font-size: 11px;
 }
 </style>

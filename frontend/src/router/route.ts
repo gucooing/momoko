@@ -109,10 +109,17 @@ export const staticRoutes = [
         meta: { title: '玩家详情', titleKey: 'theme.routes.gameGmPlayer', icon: 'HOutline:UserIcon', keepAlive: true },
       },
       {
-        // 玩家详情：/game/gm/:serverId/players/:pid?tab=…
-        path: '/game/gm/:serverId/players/:pid',
-        name: 'GameGmPlayerView',
-        component: gameView('gm/player'),
+        // 通行证账号详情：账号信息与操作、能玩的服务器、登录设备、最近登录
+        path: '/game/passport/users/:id',
+        name: 'GamePassportUserView',
+        component: gameView('passport/user'),
+        meta: { title: '通行证账号', titleKey: 'theme.routes.gamePassportUser', icon: 'HOutline:IdentificationIcon', keepAlive: true },
+      },
+      {
+        // 学マス 玩家详情：/game/gm/:serverId/gakumas/players/:pid?tab=…
+        path: '/game/gm/:serverId/gakumas/players/:pid',
+        name: 'GameGmGakumasPlayerView',
+        component: gameView('gm/gakumas/player'),
         meta: { title: '玩家详情', titleKey: 'theme.routes.gameGmPlayer', icon: 'HOutline:UserIcon', keepAlive: true },
       },
       {

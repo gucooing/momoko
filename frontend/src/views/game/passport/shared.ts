@@ -1,4 +1,4 @@
-// 用户通行证后台共用的小工具：时间格式、头像、绑定方式与游戏名称。
+// 用户通行证后台共用的小工具：时间格式、头像、游戏名称与状态颜色。
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 import 'dayjs/locale/zh-cn'
@@ -61,6 +61,9 @@ export const useGameName = () => {
 export const serverLabel = (server?: GameServerBrief) => server?.name || i18n.global.t('game.unnamed')
 
 /** 失败提示：全局拦截器已经提示过的不重复提示。 */
+/** 筛选下拉的选项文字：带上数量（没有数量时只有名字）。 */
+export const withCount = (label: string, count?: number | null) => (count == null ? label : `${label} · ${count}`)
+
 export const notifyError = (error: unknown) => {
   if (isRequestErrorHandled(error)) return
   feedback.error(getRequestErrorMessage(error))
@@ -75,3 +78,13 @@ export const copyText = async (text: string) => {
     return false
   }
 }
+
+export type PillVariant = 'success' | 'warning' | 'error' | 'info' | 'neutral' | 'primary'
+
+/** 能不能用（ok / no_access）的颜色。 */
+export const accessVariant = (access: string): PillVariant =>
+  access === 'ok' ? 'success' : 'neutral'
+
+/** 邀请状态（active / used_up / expired / revoked）的颜色。 */
+export const inviteVariant = (state: string): PillVariant =>
+  state === 'active' ? 'success' : state === 'revoked' ? 'error' : state === 'expired' ? 'warning' : 'neutral'

@@ -2,13 +2,30 @@ package service
 
 import (
 	"context"
+	"time"
 
-	v1 "momoko/api/gen/v1"
+	"github.com/google/uuid"
+
 	gk "momoko/api/gen/v1/gakumas"
 	"momoko/internal/biz"
+	"momoko/pkg/mgp"
+	"momoko/pkg/mgp/gakumas"
 )
 
-// GakumasGMService 学マス GM 运营（管理端，主 server，权限 game:gm）：解析请求，调用 GakumasUsecase。
+// 学マス 的全部接口：管理端的数据查询、邮件补偿与兑换码（GakumasGMService，主 server，权限 game:gm）与玩家的游戏空间
+// （GakumasPassportService，只注册在通行证 server 上）。每个查询直接调用 pkg/mgp/gakumas；
+// 改动数据的 GM 操作与玩家自助走 GameGMService.RunGmOperation / PassportService.RunPassportSelfService。
+
+// gameResult 游戏服务端接口的回复；游戏服务端的错误转为接口错误。
+func gameResult[T any](v *T, err error) (*T, error) {
+	if err != nil {
+		return nil, biz.GameMGPError(err)
+	}
+	return v, nil
+}
+
+// ---------------- 管理端 ----------------
+
 type GakumasGMService struct {
 	gk.UnimplementedGakumasGMServiceServer
 
@@ -17,329 +34,528 @@ type GakumasGMService struct {
 }
 
 func NewGakumasGMService(gm *biz.GmUsecase, gakumas *biz.GakumasUsecase) *GakumasGMService {
-	return &GakumasGMService{
-		gm:      gm,
-		gakumas: gakumas,
+	return &GakumasGMService{gm: gm, gakumas: gakumas}
+}
+
+// client 一台学マス 服务器的客户端。
+func (s *GakumasGMService) client(ctx context.Context, serverID string) (*gakumas.Client, error) {
+	_, c, err := s.gm.ServerClient(ctx, serverID, gakumas.ID)
+	if err != nil {
+		return nil, err
 	}
+	return gakumas.New(c), nil
 }
 
 func (s *GakumasGMService) GetManifest(ctx context.Context, req *gk.ServerRequest) (*gk.Manifest, error) {
-	return s.gakumas.Manifest(ctx, req.ServerId)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Manifest(ctx))
 }
 
 func (s *GakumasGMService) GetStatus(ctx context.Context, req *gk.ServerRequest) (*gk.Status, error) {
-	return s.gakumas.Status(ctx, req.ServerId)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Status(ctx))
 }
 
 func (s *GakumasGMService) GetDashboard(ctx context.Context, req *gk.GetDashboardRequest) (*gk.Dashboard, error) {
-	return s.gakumas.Dashboard(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Dashboard(ctx, req.Days))
 }
 
+// ListPlayers 玩家列表与玩家属于的通行证（游戏在玩家条目里给出 passportUid）；
+// 第一页的关键字搜索补上通行证用户名或昵称匹配的玩家（游玩记录里缓存的 pid）。
 func (s *GakumasGMService) ListPlayers(ctx context.Context, req *gk.ListPlayersRequest) (*gk.ListPlayersResponse, error) {
-	return s.gakumas.ListPlayers(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	limit := req.Limit
+	if limit <= 0 || limit > 200 {
+		limit = 20
+	}
+	page, err := g.Players(ctx, gakumas.PlayerFilter{Q: req.Q, Filter: req.Filter}, req.Cursor, limit)
+	if err != nil {
+		return nil, biz.GameMGPError(err)
+	}
+	out := &gk.ListPlayersResponse{Items: page.Items, NextCursor: page.NextCursor, Total: page.Total, Summary: page.Summary}
+	if req.Q != "" && req.Cursor == "" && (req.Filter == "" || req.Filter == "all") {
+		missing, err := s.gm.MissingPassportPIDs(ctx, req.ServerId, req.Q, pidsOf(out.Items, func(p *gk.Player) string { return p.Pid }))
+		if err != nil {
+			return nil, err
+		}
+		if len(missing) > 0 {
+			extra, err := g.Players(ctx, gakumas.PlayerFilter{PIDs: missing}, "", int32(len(missing)))
+			if err != nil {
+				return nil, biz.GameMGPError(err)
+			}
+			out.Items = append(extra.Items, out.Items...)
+			out.Total += int32(len(extra.Items))
+		}
+	}
+	refs := make([]biz.GmPlayerRef, 0, len(out.Items))
+	for _, p := range out.Items {
+		refs = append(refs, biz.GmPlayerRef{PID: p.Pid, PassportUID: p.PassportUid})
+	}
+	if out.Passports, err = s.gm.Passports(ctx, refs); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
+// GetPlayer 玩家条目、概览、登录次数，以及属于的通行证与 GM 记录数。
 func (s *GakumasGMService) GetPlayer(ctx context.Context, req *gk.PlayerRequest) (*gk.GetPlayerResponse, error) {
-	return s.gakumas.GetPlayer(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	p, err := g.Player(ctx, req.Pid)
+	if err != nil {
+		return nil, biz.GameMGPError(err)
+	}
+	out := &gk.GetPlayerResponse{Player: p.Player, Overview: p.Overview, Logins: p.Logins}
+	passports, err := s.gm.Passports(ctx, []biz.GmPlayerRef{{PID: req.Pid, PassportUID: p.GetPlayer().GetPassportUid()}})
+	if err != nil {
+		return nil, err
+	}
+	if len(passports) > 0 {
+		out.Passport = passports[0]
+	}
+	if out.GmExecutions, err = s.gm.CountExecutions(ctx, req.ServerId, req.Pid); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (s *GakumasGMService) ListPlayerSessions(ctx context.Context, req *gk.PageRequest) (*gk.SessionPage, error) {
-	return s.gakumas.ListPlayerSessions(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Sessions(ctx, req.Pid, req.Cursor, req.Limit))
 }
 
 func (s *GakumasGMService) ListPlayerIdolCards(ctx context.Context, req *gk.ListIdolCardsRequest) (*gk.IdolCardPage, error) {
-	return s.gakumas.ListPlayerIdolCards(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.IdolCards(ctx, req.Pid, gakumas.IdolCardFilter{Q: req.Q, CharacterID: req.CharacterId, Rarity: req.Rarity, IDs: req.IdolCardIds}, req.Cursor, req.Limit))
 }
 
 func (s *GakumasGMService) ListPlayerSupportCards(ctx context.Context, req *gk.ListSupportCardsRequest) (*gk.SupportCardPage, error) {
-	return s.gakumas.ListPlayerSupportCards(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.SupportCards(ctx, req.Pid, gakumas.SupportCardFilter{Q: req.Q, Rarity: req.Rarity, IDs: req.SupportCardIds}, req.Cursor, req.Limit))
 }
 
 func (s *GakumasGMService) ListPlayerItems(ctx context.Context, req *gk.ListItemsRequest) (*gk.ItemPage, error) {
-	return s.gakumas.ListPlayerItems(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Items(ctx, req.Pid, req.Type, req.ItemIds, req.Cursor, req.Limit))
 }
 
 func (s *GakumasGMService) ListPlayerGifts(ctx context.Context, req *gk.ListGiftsRequest) (*gk.GiftPage, error) {
-	return s.gakumas.ListPlayerGifts(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Gifts(ctx, req.Pid, gakumas.GiftFilter{State: req.State, ResourceIDs: req.ResourceIds, Source: req.Source, Expiring: req.Expiring}, req.Cursor, req.Limit))
 }
 
 func (s *GakumasGMService) ListPlayerGashaDraws(ctx context.Context, req *gk.ListGashaDrawsRequest) (*gk.GashaDrawPage, error) {
-	return s.gakumas.ListPlayerGashaDraws(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.GashaDraws(ctx, req.Pid, req.GashaIds, req.CardIds, req.Cursor, req.Limit))
 }
 
 func (s *GakumasGMService) ListPlayerMemories(ctx context.Context, req *gk.ListMemoriesRequest) (*gk.MemoryPage, error) {
-	return s.gakumas.ListPlayerMemories(ctx, req)
-}
-
-func (s *GakumasGMService) GetMemoryPhoto(ctx context.Context, req *gk.MemoryPhotoRequest) (*gk.MemoryPhoto, error) {
-	return s.gakumas.MemoryPhoto(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Memories(ctx, req.Pid, gakumas.MemoryFilter{
+		Produced:    req.Produced,
+		Q:           req.Q,
+		CharacterID: req.CharacterId,
+		Rarity:      req.Rarity,
+		Grades:      req.Grades,
+		IdolCardIDs: req.IdolCardIds,
+	}, req.Cursor, req.Limit))
 }
 
 func (s *GakumasGMService) GetPlayerMemory(ctx context.Context, req *gk.PlayerMemoryRequest) (*gk.MemoryDetail, error) {
-	return s.gakumas.GetPlayerMemory(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Memory(ctx, req.Pid, req.MemoryId))
+}
+
+func (s *GakumasGMService) GetMemoryPhoto(ctx context.Context, req *gk.MemoryPhotoRequest) (*gk.MemoryPhoto, error) {
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.MemoryPhoto(ctx, req.Path))
 }
 
 func (s *GakumasGMService) GetPlayerMeishiImage(ctx context.Context, req *gk.PlayerRequest) (*gk.MeishiImage, error) {
-	return s.gakumas.GetPlayerMeishiImage(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.MeishiImage(ctx, req.Pid))
 }
 
 func (s *GakumasGMService) GetPlayerPvp(ctx context.Context, req *gk.PlayerRequest) (*gk.PlayerPvp, error) {
-	return s.gakumas.GetPlayerPvp(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.PlayerPvp(ctx, req.Pid))
 }
 
 func (s *GakumasGMService) GetPlayerSeminar(ctx context.Context, req *gk.PlayerRequest) (*gk.PlayerSeminar, error) {
-	return s.gakumas.GetPlayerSeminar(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.PlayerSeminar(ctx, req.Pid))
 }
 
 func (s *GakumasGMService) ListPlayerBackups(ctx context.Context, req *gk.PlayerRequest) (*gk.BackupList, error) {
-	return s.gakumas.ListPlayerBackups(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Backups(ctx, req.Pid))
 }
 
 func (s *GakumasGMService) GetGashaStats(ctx context.Context, req *gk.ServerRequest) (*gk.GashaStatList, error) {
-	return s.gakumas.GashaStats(ctx, req.ServerId)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.GashaStats(ctx))
 }
 
 func (s *GakumasGMService) ListProduces(ctx context.Context, req *gk.ListProducesRequest) (*gk.ProducePage, error) {
-	return s.gakumas.ListProduces(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.Produces(ctx, gakumas.ProduceFilter{
+		ProduceGroupID: req.ProduceGroupId,
+		ProduceID:      req.ProduceId,
+		CharacterID:    req.CharacterId,
+		Since:          int64(req.Since),
+		Until:          int64(req.Until),
+		Q:              req.Q,
+	}, req.Cursor, req.Limit))
 }
 
 func (s *GakumasGMService) GetPvpRanking(ctx context.Context, req *gk.RankingRequest) (*gk.PvpRankingPage, error) {
-	return s.gakumas.PvpRanking(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.PvpRanking(ctx, req.Q, req.Cursor, req.Limit))
 }
 
 func (s *GakumasGMService) GetSeminarStats(ctx context.Context, req *gk.ServerRequest) (*gk.SeminarStatList, error) {
-	return s.gakumas.SeminarStats(ctx, req.ServerId)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.SeminarStats(ctx))
 }
 
 func (s *GakumasGMService) GetTowerRanking(ctx context.Context, req *gk.TowerRankingRequest) (*gk.TowerRankingPage, error) {
-	return s.gakumas.TowerRanking(ctx, req)
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.TowerRanking(ctx, req.TowerId, req.Q, req.Cursor, req.Limit))
 }
 
-func (s *GakumasGMService) SendGift(ctx context.Context, req *gk.SendGiftRequest) (*gk.GiftSendResponse, error) {
+// ---------------- 邮件补偿 ----------------
+
+func (s *GakumasGMService) ListMails(ctx context.Context, req *gk.ListMailsRequest) (*gk.ListMailsResponse, error) {
+	return s.gakumas.ListMails(ctx, req)
+}
+
+func (s *GakumasGMService) GetMail(ctx context.Context, req *gk.GetMailRequest) (*gk.Mail, error) {
+	return s.gakumas.GetMail(ctx, req.ServerId, req.Id)
+}
+
+func (s *GakumasGMService) SaveMail(ctx context.Context, req *gk.SaveMailRequest) (*gk.Mail, error) {
 	actor, err := gmAdmin(ctx, s.gm)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.SendGift(ctx, actor, req)
+	return s.gakumas.SaveMail(ctx, actor, req)
 }
 
-func (s *GakumasGMService) RevokeGifts(ctx context.Context, req *gk.RevokeGiftsRequest) (*gk.GiftRevokeResponse, error) {
+func (s *GakumasGMService) DeleteMail(ctx context.Context, req *gk.DeleteMailRequest) (*gk.DeleteMailResponse, error) {
 	actor, err := gmAdmin(ctx, s.gm)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.RevokeGifts(ctx, actor, req)
+	if err := s.gakumas.DeleteMail(ctx, actor, req.ServerId, req.Id); err != nil {
+		return nil, err
+	}
+	return &gk.DeleteMailResponse{}, nil
 }
 
-func (s *GakumasGMService) GrantAllIdolCards(ctx context.Context, req *gk.GrantAllRequest) (*gk.IdolCardGrantResponse, error) {
+func (s *GakumasGMService) DryRunMail(ctx context.Context, req *gk.DryRunMailRequest) (*gk.DryRunMailResponse, error) {
 	actor, err := gmAdmin(ctx, s.gm)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.GrantAllIdolCards(ctx, actor, req)
+	return s.gakumas.DryRunMail(ctx, actor, req.ServerId, req.Id)
 }
 
-func (s *GakumasGMService) GrantAllSupportCards(ctx context.Context, req *gk.GrantAllRequest) (*gk.SupportCardGrantResponse, error) {
+func (s *GakumasGMService) SendMail(ctx context.Context, req *gk.SendMailRequest) (*gk.Mail, error) {
 	actor, err := gmAdmin(ctx, s.gm)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.GrantAllSupportCards(ctx, actor, req)
+	return s.gakumas.SendMail(ctx, actor, req)
 }
 
-func (s *GakumasGMService) AdjustItem(ctx context.Context, req *gk.AdjustItemRequest) (*gk.ChangesResponse, error) {
+func (s *GakumasGMService) CancelMail(ctx context.Context, req *gk.CancelMailRequest) (*gk.Mail, error) {
 	actor, err := gmAdmin(ctx, s.gm)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.AdjustItem(ctx, actor, req)
+	return s.gakumas.CancelMail(ctx, actor, req.ServerId, req.Id)
 }
 
-func (s *GakumasGMService) AdjustJewel(ctx context.Context, req *gk.AdjustJewelRequest) (*gk.ChangesResponse, error) {
+func (s *GakumasGMService) RevokeMail(ctx context.Context, req *gk.RevokeMailRequest) (*gk.Mail, error) {
 	actor, err := gmAdmin(ctx, s.gm)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.AdjustJewel(ctx, actor, req)
+	return s.gakumas.RevokeMail(ctx, actor, req)
 }
 
-func (s *GakumasGMService) RefillActionPoint(ctx context.Context, req *gk.PlayersOperationRequest) (*gk.ChangesResponse, error) {
+// ---------------- 兑换码 ----------------
+
+func (s *GakumasGMService) ListGiftCodeBatches(ctx context.Context, req *gk.ListGiftCodeBatchesRequest) (*gk.ListGiftCodeBatchesResponse, error) {
+	return s.gakumas.ListBatches(ctx, req)
+}
+
+func (s *GakumasGMService) GetGiftCodeBatch(ctx context.Context, req *gk.GetGiftCodeBatchRequest) (*gk.GetGiftCodeBatchResponse, error) {
+	return s.gakumas.GetBatch(ctx, req.ServerId, req.Id)
+}
+
+func (s *GakumasGMService) CreateGiftCodeBatch(ctx context.Context, req *gk.CreateGiftCodeBatchRequest) (*gk.GiftCodeBatch, error) {
 	actor, err := gmAdmin(ctx, s.gm)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.RefillActionPoint(ctx, actor, req)
+	return s.gakumas.CreateBatch(ctx, actor, req)
 }
 
-func (s *GakumasGMService) AddExp(ctx context.Context, req *gk.AddExpRequest) (*gk.ChangesResponse, error) {
+func (s *GakumasGMService) UpdateGiftCodeBatch(ctx context.Context, req *gk.UpdateGiftCodeBatchRequest) (*gk.GiftCodeBatch, error) {
+	return s.gakumas.UpdateBatch(ctx, req)
+}
+
+func (s *GakumasGMService) DisableGiftCodeBatch(ctx context.Context, req *gk.DisableGiftCodeBatchRequest) (*gk.GiftCodeBatch, error) {
 	actor, err := gmAdmin(ctx, s.gm)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.AddExp(ctx, actor, req)
+	return s.gakumas.DisableBatch(ctx, actor, req.ServerId, req.Id)
 }
 
-func (s *GakumasGMService) KickPlayers(ctx context.Context, req *gk.PlayersOperationRequest) (*gk.KickResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasGMService) ListGiftCodes(ctx context.Context, req *gk.ListGiftCodesRequest) (*gk.ListGiftCodesResponse, error) {
+	return s.gakumas.ListCodes(ctx, req)
+}
+
+func (s *GakumasGMService) ListGiftCodeRedeems(ctx context.Context, req *gk.ListGiftCodeRedeemsRequest) (*gk.ListGiftCodeRedeemsResponse, error) {
+	return s.gakumas.ListRedeems(ctx, req)
+}
+
+// ---------------- 玩家的游戏空间 ----------------
+
+type GakumasPassportService struct {
+	gk.UnimplementedGakumasPassportServiceServer
+
+	passport *biz.PassportUsecase
+}
+
+func NewGakumasPassportService(passport *biz.PassportUsecase) *GakumasPassportService {
+	return &GakumasPassportService{passport: passport}
+}
+
+// mine 当前用户在这台学マス 服务器上的号。
+func (s *GakumasPassportService) mine(ctx context.Context, serverID string) (*gakumas.Client, *biz.MyAccount, error) {
+	c, err := me(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	a, err := s.passport.MyAccount(ctx, c.UserID, serverID, gakumas.ID)
+	if err != nil {
+		return nil, nil, err
+	}
+	return gakumas.New(a.Client), a, nil
+}
+
+// GetGame 游戏与已配置的玩法（玩家看不到服务端与资源版本）。
+func (s *GakumasPassportService) GetGame(ctx context.Context, req *gk.MyRequest) (*gk.PlayerGame, error) {
+	g, _, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.KickPlayers(ctx, actor, req)
+	m, err := g.Manifest(ctx)
+	if err != nil {
+		return nil, biz.GameMGPError(err)
+	}
+	return &gk.PlayerGame{Game: m.Game, Modes: m.Modes}, nil
 }
 
-func (s *GakumasGMService) BanPlayers(ctx context.Context, req *gk.BanPlayersRequest) (*gk.BanResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) GetMyPlayer(ctx context.Context, req *gk.MyRequest) (*gk.PlayerDetail, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.BanPlayers(ctx, actor, req)
+	return gameResult(g.Player(ctx, a.PID))
 }
 
-func (s *GakumasGMService) UnbanPlayers(ctx context.Context, req *gk.PlayersOperationRequest) (*gk.BanResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) ListMyIdolCards(ctx context.Context, req *gk.MyIdolCardsRequest) (*gk.IdolCardPage, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.UnbanPlayers(ctx, actor, req)
+	return gameResult(g.IdolCards(ctx, a.PID, gakumas.IdolCardFilter{Q: req.Q, CharacterID: req.CharacterId, Rarity: req.Rarity, IDs: req.IdolCardIds}, req.Cursor, req.Limit))
 }
 
-func (s *GakumasGMService) ResetPassword(ctx context.Context, req *gk.ResetPasswordRequest) (*gk.PasswordResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) ListMySupportCards(ctx context.Context, req *gk.MySupportCardsRequest) (*gk.SupportCardPage, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.ResetPassword(ctx, actor, req)
+	return gameResult(g.SupportCards(ctx, a.PID, gakumas.SupportCardFilter{Q: req.Q, Rarity: req.Rarity, IDs: req.SupportCardIds}, req.Cursor, req.Limit))
 }
 
-func (s *GakumasGMService) RenamePlayer(ctx context.Context, req *gk.RenamePlayerRequest) (*gk.RenameResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) ListMyGifts(ctx context.Context, req *gk.MyGiftsRequest) (*gk.GiftPage, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.RenamePlayer(ctx, actor, req)
+	return gameResult(g.Gifts(ctx, a.PID, gakumas.GiftFilter{State: req.State, Source: req.Source, Expiring: req.Expiring}, req.Cursor, req.Limit))
 }
 
-func (s *GakumasGMService) SetRentalSupportCard(ctx context.Context, req *gk.SetRentalSupportCardRequest) (*gk.RentalResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) ListMyGashaDraws(ctx context.Context, req *gk.MyGashaDrawsRequest) (*gk.GashaDrawPage, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.SetRentalSupportCard(ctx, actor, req)
+	return gameResult(g.GashaDraws(ctx, a.PID, req.GashaIds, req.CardIds, req.Cursor, req.Limit))
 }
 
-func (s *GakumasGMService) SetRentalMemory(ctx context.Context, req *gk.SetRentalMemoryRequest) (*gk.RentalResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) ListMyMemories(ctx context.Context, req *gk.MyMemoriesRequest) (*gk.MemoryPage, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.SetRentalMemory(ctx, actor, req)
+	return gameResult(g.Memories(ctx, a.PID, gakumas.MemoryFilter{
+		Produced:    req.Produced,
+		Q:           req.Q,
+		Rarity:      req.Rarity,
+		Grades:      req.Grades,
+		IdolCardIDs: req.IdolCardIds,
+	}, req.Cursor, req.Limit))
 }
 
-func (s *GakumasGMService) SetPvpRate(ctx context.Context, req *gk.SetPvpRateRequest) (*gk.ChangesResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) GetMyMemory(ctx context.Context, req *gk.MyMemoryRequest) (*gk.MemoryDetail, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.SetPvpRate(ctx, actor, req)
+	return gameResult(g.Memory(ctx, a.PID, req.MemoryId))
 }
 
-func (s *GakumasGMService) ResetPvpDaily(ctx context.Context, req *gk.PlayersOperationRequest) (*gk.ChangesResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+// GetMemoryPhoto 记忆照片（与游戏里一样，能用这台服务器的玩家都能看）。
+func (s *GakumasPassportService) GetMemoryPhoto(ctx context.Context, req *gk.MyMemoryPhotoRequest) (*gk.MemoryPhoto, error) {
+	g, _, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.ResetPvpDaily(ctx, actor, req)
+	return gameResult(g.MemoryPhoto(ctx, req.Path))
 }
 
-func (s *GakumasGMService) ClearSeminar(ctx context.Context, req *gk.PlayersOperationRequest) (*gk.SeminarClearResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+// settingOptions 玩家对自己数据的设置（援助，与游戏内相同）：执行者为当前用户的通行证显示名，每次请求一个新的幂等键。
+func settingOptions(a *biz.MyAccount) mgp.OperationOptions {
+	return mgp.OperationOptions{Operator: a.Operator, IdempotencyKey: "passport-" + uuid.NewString()}
+}
+
+// SetMyRentalMemory 设为援助（资料展示并出借）的记忆，与游戏内 Profile/UpdateMemory 相同。
+func (s *GakumasPassportService) SetMyRentalMemory(ctx context.Context, req *gk.MyRentalMemoryRequest) (*gk.RentalChange, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.ClearSeminar(ctx, actor, req)
+	return gameResult(g.SetRentalMemory(ctx, a.PID, req.MemoryId, settingOptions(a)))
 }
 
-func (s *GakumasGMService) ResetSeminar(ctx context.Context, req *gk.PlayersOperationRequest) (*gk.SeminarResetResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+// SetMyRentalSupportCard 设为援助（资料展示并出借）的支援卡，与游戏内 Profile/UpdateSupportCard 相同。
+func (s *GakumasPassportService) SetMyRentalSupportCard(ctx context.Context, req *gk.MyRentalSupportCardRequest) (*gk.RentalChange, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.ResetSeminar(ctx, actor, req)
+	return gameResult(g.SetRentalSupportCard(ctx, a.PID, req.SupportCardId, settingOptions(a)))
 }
 
-func (s *GakumasGMService) ExportArchive(ctx context.Context, req *gk.PlayersOperationRequest) (*gk.ArchiveExportResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) GetMyMeishiImage(ctx context.Context, req *gk.MyRequest) (*gk.MeishiImage, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.ExportArchive(ctx, actor, req)
+	return gameResult(g.MeishiImage(ctx, a.PID))
 }
 
-func (s *GakumasGMService) BackupArchive(ctx context.Context, req *gk.BackupArchiveRequest) (*gk.BackupResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) GetMyPvp(ctx context.Context, req *gk.MyRequest) (*gk.PlayerPvp, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.BackupArchive(ctx, actor, req)
+	return gameResult(g.PlayerPvp(ctx, a.PID))
 }
 
-func (s *GakumasGMService) RestoreArchive(ctx context.Context, req *gk.RestoreArchiveRequest) (*gk.RestoreResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+func (s *GakumasPassportService) GetMySeminar(ctx context.Context, req *gk.MyRequest) (*gk.PlayerSeminar, error) {
+	g, a, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.RestoreArchive(ctx, actor, req)
+	return gameResult(g.PlayerSeminar(ctx, a.PID))
 }
 
-func (s *GakumasGMService) SetMaintenance(ctx context.Context, req *gk.SetMaintenanceRequest) (*gk.MaintenanceResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+// ListOngoingGashas 现在开放的卡池。
+func (s *GakumasPassportService) ListOngoingGashas(ctx context.Context, req *gk.MyRequest) (*gk.GashaEntryPage, error) {
+	g, _, err := s.mine(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
-	return s.gakumas.SetMaintenance(ctx, actor, req)
-}
-
-// 配置文档。
-
-func (s *GakumasGMService) GetConfig(ctx context.Context, req *gk.ConfigRequest) (*v1.GetGmConfigResponse, error) {
-	return s.gakumas.Config(ctx, req.ServerId, req.Domain)
-}
-
-func (s *GakumasGMService) SaveConfigDraft(ctx context.Context, req *gk.SaveConfigDraftRequest) (*v1.GmConfigDraft, error) {
-	actor, err := gmAdmin(ctx, s.gm)
+	items, err := g.OpenGashas(ctx, time.Now())
 	if err != nil {
-		return nil, err
+		return nil, biz.GameMGPError(err)
 	}
-	return s.gakumas.SaveConfigDraft(ctx, actor, req.ServerId, req.Domain, req.Content, req.BaseRevision, req.Comment)
-}
-
-func (s *GakumasGMService) DiscardConfigDraft(ctx context.Context, req *gk.ConfigRequest) (*v1.DiscardGmConfigDraftResponse, error) {
-	if err := s.gakumas.DiscardConfigDraft(ctx, req.ServerId, req.Domain); err != nil {
-		return nil, err
-	}
-	return &v1.DiscardGmConfigDraftResponse{}, nil
-}
-
-func (s *GakumasGMService) ValidateConfig(ctx context.Context, req *gk.ValidateConfigRequest) (*v1.ValidateGmConfigResponse, error) {
-	return s.gakumas.ValidateConfig(ctx, req.ServerId, req.Domain, req.Content)
-}
-
-func (s *GakumasGMService) PublishConfig(ctx context.Context, req *gk.PublishConfigRequest) (*v1.PublishGmConfigResponse, error) {
-	actor, err := gmAdmin(ctx, s.gm)
-	if err != nil {
-		return nil, err
-	}
-	return s.gakumas.PublishConfig(ctx, actor, req.ServerId, req.Domain, req.Content, req.BaseRevision, req.Comment)
-}
-
-func (s *GakumasGMService) ListConfigRevisions(ctx context.Context, req *gk.ConfigRevisionsRequest) (*v1.ListGmConfigRevisionsResponse, error) {
-	return s.gakumas.ConfigRevisions(ctx, req.ServerId, req.Domain, req.Page, req.PageSize)
-}
-
-func (s *GakumasGMService) ListConfigDrafts(ctx context.Context, req *gk.ServerRequest) (*gk.ListConfigDraftsResponse, error) {
-	return s.gakumas.ConfigDrafts(ctx, req.ServerId)
-}
-
-func (s *GakumasGMService) GetConfigRevision(ctx context.Context, req *gk.ConfigRevisionRequest) (*v1.GmConfigRevision, error) {
-	return s.gakumas.ConfigRevision(ctx, req.ServerId, req.Domain, req.Id)
+	return &gk.GashaEntryPage{Items: items, Total: int32(len(items))}, nil
 }

@@ -91,7 +91,7 @@ import { useSessionStore } from '@passport/stores/session'
 import { useUiStore } from '@passport/stores/ui'
 import { errorText } from '@passport/utils/format'
 import { gameLinkAvatarAsset } from '@/games'
-import type { PassportLink } from '@/types/v1/passport'
+import type { PassportGame } from '@/types/v1/passport'
 
 const { t } = useI18n()
 const session = useSessionStore()
@@ -102,7 +102,7 @@ const form = reactive({ name: '', bio: '', language: '', timezone: '', avatarAss
 const saving = ref(false)
 const uploading = ref(false)
 const assetOpen = ref(false)
-const links = ref<PassportLink[]>([])
+const played = ref<PassportGame[]>([])
 const fileInput = ref<HTMLInputElement | null>(null)
 
 const maxMb = computed(() => Math.round((me.value?.avatarMaxSize || 0) / 1024 / 1024))
@@ -129,20 +129,22 @@ const dirty = computed(() => {
 const assetChoices = computed(() => {
   const out: { asset: string; label: string }[] = []
   const seen = new Set<string>()
-  for (const l of links.value) {
-    const asset = gameLinkAvatarAsset(l.game, l.avatarAsset)
+  for (const x of played.value) {
+    const a = x.account
+    if (!a || !x.server) continue
+    const asset = gameLinkAvatarAsset(x.server.game, a.avatarAsset)
     if (!asset || seen.has(asset)) continue
     seen.add(asset)
-    out.push({ asset, label: `${l.server?.name || ''} · ${l.nickname}` })
+    out.push({ asset, label: `${x.server.name} · ${a.nickname}` })
   }
   return out
 })
 
 onMounted(async () => {
   try {
-    links.value = (await api.listLinks()).items || []
+    played.value = (await api.listGames({ played: true, page: 1, pageSize: 100 })).items || []
   } catch {
-    links.value = []
+    played.value = []
   }
 })
 

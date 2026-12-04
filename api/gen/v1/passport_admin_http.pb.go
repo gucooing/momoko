@@ -19,80 +19,111 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
-const OperationPassportAdminServiceAdminBindPassportLink = "/v1.PassportAdminService/AdminBindPassportLink"
-const OperationPassportAdminServiceAdminUnbindPassportLink = "/v1.PassportAdminService/AdminUnbindPassportLink"
-const OperationPassportAdminServiceCreatePassportInvite = "/v1.PassportAdminService/CreatePassportInvite"
+const OperationPassportAdminServiceAddPassportUserGame = "/v1.PassportAdminService/AddPassportUserGame"
+const OperationPassportAdminServiceCancelPassportUserDeletion = "/v1.PassportAdminService/CancelPassportUserDeletion"
+const OperationPassportAdminServiceCreatePassportInvites = "/v1.PassportAdminService/CreatePassportInvites"
+const OperationPassportAdminServiceDeletePassportUser = "/v1.PassportAdminService/DeletePassportUser"
+const OperationPassportAdminServiceDisablePassportUser = "/v1.PassportAdminService/DisablePassportUser"
+const OperationPassportAdminServiceDisablePassportUserTotp = "/v1.PassportAdminService/DisablePassportUserTotp"
+const OperationPassportAdminServiceEnablePassportUser = "/v1.PassportAdminService/EnablePassportUser"
+const OperationPassportAdminServiceGetPassportInvite = "/v1.PassportAdminService/GetPassportInvite"
 const OperationPassportAdminServiceGetPassportSettings = "/v1.PassportAdminService/GetPassportSettings"
-const OperationPassportAdminServiceGetPassportStats = "/v1.PassportAdminService/GetPassportStats"
 const OperationPassportAdminServiceGetPassportUser = "/v1.PassportAdminService/GetPassportUser"
+const OperationPassportAdminServiceListPassportInviteUses = "/v1.PassportAdminService/ListPassportInviteUses"
 const OperationPassportAdminServiceListPassportInvites = "/v1.PassportAdminService/ListPassportInvites"
+const OperationPassportAdminServiceListPassportServerMembers = "/v1.PassportAdminService/ListPassportServerMembers"
+const OperationPassportAdminServiceListPassportUserGames = "/v1.PassportAdminService/ListPassportUserGames"
+const OperationPassportAdminServiceListPassportUserLoginLogs = "/v1.PassportAdminService/ListPassportUserLoginLogs"
+const OperationPassportAdminServiceListPassportUserSessions = "/v1.PassportAdminService/ListPassportUserSessions"
 const OperationPassportAdminServiceListPassportUsers = "/v1.PassportAdminService/ListPassportUsers"
+const OperationPassportAdminServiceRemovePassportUserGame = "/v1.PassportAdminService/RemovePassportUserGame"
+const OperationPassportAdminServiceResetPassportUserPassword = "/v1.PassportAdminService/ResetPassportUserPassword"
 const OperationPassportAdminServiceRevokePassportInvite = "/v1.PassportAdminService/RevokePassportInvite"
-const OperationPassportAdminServiceSearchPassportGamePlayers = "/v1.PassportAdminService/SearchPassportGamePlayers"
+const OperationPassportAdminServiceRevokePassportUserSession = "/v1.PassportAdminService/RevokePassportUserSession"
+const OperationPassportAdminServiceRevokePassportUserSessions = "/v1.PassportAdminService/RevokePassportUserSessions"
 const OperationPassportAdminServiceSearchPassportServers = "/v1.PassportAdminService/SearchPassportServers"
-const OperationPassportAdminServiceSetPassportUserStatus = "/v1.PassportAdminService/SetPassportUserStatus"
+const OperationPassportAdminServiceSendPassportInvite = "/v1.PassportAdminService/SendPassportInvite"
+const OperationPassportAdminServiceSetPassportUserEmail = "/v1.PassportAdminService/SetPassportUserEmail"
 const OperationPassportAdminServiceUpdatePassportSettings = "/v1.PassportAdminService/UpdatePassportSettings"
 
 type PassportAdminServiceHTTPServer interface {
-	// AdminBindPassportLink 替玩家绑定（绑定方式记为 admin）
-	AdminBindPassportLink(context.Context, *AdminBindPassportLinkRequest) (*GetPassportUserResponse, error)
-	// AdminUnbindPassportLink 替玩家解绑
-	AdminUnbindPassportLink(context.Context, *AdminUnbindPassportLinkRequest) (*GetPassportUserResponse, error)
-	CreatePassportInvite(context.Context, *CreatePassportInviteRequest) (*PassportInvite, error)
-	// GetPassportSettings 通行证设置（存在系统配置里）
-	GetPassportSettings(context.Context, *GetPassportSettingsRequest) (*GetPassportSettingsResponse, error)
-	// GetPassportStats 统计：通行证数、绑定的游戏账号（分布在几台服务器、几款游戏）、本周新增与其中已绑定的、近 7 天登录、已停用、待注销
-	GetPassportStats(context.Context, *GetPassportStatsRequest) (*GetPassportStatsResponse, error)
-	// GetPassportUser 通行证详情：资料与全部绑定（按最近使用排序）
-	GetPassportUser(context.Context, *GetPassportUserRequest) (*GetPassportUserResponse, error)
-	// ListPassportInvites 邀请码
+	// AddPassportUserGame 把他加进一台仅邀请的服务器（不用邀请码）
+	AddPassportUserGame(context.Context, *PassportUserGameRequest) (*PassportAdminEmpty, error)
+	// CancelPassportUserDeletion 撤销玩家申请的注销
+	CancelPassportUserDeletion(context.Context, *PassportUserId) (*PassportAdminEmpty, error)
+	// CreatePassportInvites 新建：多人邀请一个；指定人邀请每人一个（send_email 时给有邮箱的人发邮件）
+	CreatePassportInvites(context.Context, *CreatePassportInvitesRequest) (*CreatePassportInvitesResponse, error)
+	// DeletePassportUser 立即删除账号（游戏里的数据不动）
+	DeletePassportUser(context.Context, *PassportUserId) (*PassportAdminEmpty, error)
+	// DisablePassportUser 停用：不能再登录，全部设备下线
+	DisablePassportUser(context.Context, *PassportUserId) (*PassportAdminEmpty, error)
+	// DisablePassportUserTotp 关闭两步验证（恢复码一起作废）
+	DisablePassportUserTotp(context.Context, *PassportUserId) (*PassportAdminEmpty, error)
+	// EnablePassportUser 启用
+	EnablePassportUser(context.Context, *PassportUserId) (*PassportAdminEmpty, error)
+	GetPassportInvite(context.Context, *PassportInviteId) (*PassportInvite, error)
+	GetPassportSettings(context.Context, *PassportAdminEmpty) (*GetPassportSettingsResponse, error)
+	// GetPassportUser 账号详情：资料、邮箱、安全设置、注册与最近登录、停用信息
+	GetPassportUser(context.Context, *PassportUserId) (*PassportUserDetail, error)
+	// ListPassportInviteUses 接受了这个邀请的人
+	ListPassportInviteUses(context.Context, *PassportInviteId) (*ListPassportInviteUsesResponse, error)
 	ListPassportInvites(context.Context, *ListPassportInvitesRequest) (*ListPassportInvitesResponse, error)
-	// ListPassportUsers 通行证列表：状态 chips（带数量）、搜索（用户名、昵称、邮箱、游戏 ID / 昵称）、按服务器筛选
+	// ListPassportServerMembers 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
+	ListPassportServerMembers(context.Context, *ListPassportServerMembersRequest) (*ListPassportServerMembersResponse, error)
+	// ListPassportUserGames 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
+	ListPassportUserGames(context.Context, *PassportUserId) (*ListPassportUserGamesResponse, error)
+	// ListPassportUserLoginLogs 登录记录（含失败），从新到旧
+	ListPassportUserLoginLogs(context.Context, *ListPassportUserLoginLogsRequest) (*ListPassportUserLoginLogsResponse, error)
+	// ListPassportUserSessions 登录中的设备
+	ListPassportUserSessions(context.Context, *PassportUserId) (*ListPassportUserSessionsResponse, error)
+	// ListPassportUsers 账号列表：搜索（用户名、昵称、邮箱、id）、按状态筛选
 	ListPassportUsers(context.Context, *ListPassportUsersRequest) (*ListPassportUsersResponse, error)
-	RevokePassportInvite(context.Context, *RevokePassportInviteRequest) (*PassportInvite, error)
-	// SearchPassportGamePlayers 替他绑定时搜索游戏玩家（MGP /players，最多 20 条，标出已绑定的）
-	SearchPassportGamePlayers(context.Context, *SearchPassportGamePlayersRequest) (*SearchPassportGamePlayersResponse, error)
-	// SearchPassportServers 搜索服务器（筛选与替他绑定用，搜索 + 最近查看，最多 20 条）
+	// RemovePassportUserGame 把他移出一台仅邀请的服务器：之后打不开这台服务器，正在玩的被踢下线；游戏里的号和数据保留
+	RemovePassportUserGame(context.Context, *PassportUserGameRequest) (*PassportAdminEmpty, error)
+	// ResetPassportUserPassword 重置密码：生成临时密码（只返回这一次），全部设备下线
+	ResetPassportUserPassword(context.Context, *PassportUserId) (*ResetPassportUserPasswordResponse, error)
+	// RevokePassportInvite 作废（已经接受了的人照样能用）
+	RevokePassportInvite(context.Context, *PassportInviteId) (*PassportAdminEmpty, error)
+	// RevokePassportUserSession 一台设备下线
+	RevokePassportUserSession(context.Context, *PassportUserSessionId) (*PassportAdminEmpty, error)
+	// RevokePassportUserSessions 全部下线
+	RevokePassportUserSessions(context.Context, *PassportUserId) (*PassportAdminEmpty, error)
 	SearchPassportServers(context.Context, *SearchGameServersRequest) (*SearchGameServersResponse, error)
-	// SetPassportUserStatus 停用 / 启用（停用时全部设备下线）
-	SetPassportUserStatus(context.Context, *SetPassportUserStatusRequest) (*GetPassportUserResponse, error)
-	UpdatePassportSettings(context.Context, *PassportSettings) (*GetPassportSettingsResponse, error)
+	// SendPassportInvite 发邀请邮件（指定人邀请、有邮箱、还可用）
+	SendPassportInvite(context.Context, *PassportInviteId) (*PassportAdminEmpty, error)
+	// SetPassportUserEmail 修改邮箱（空为清除）
+	SetPassportUserEmail(context.Context, *SetPassportUserEmailRequest) (*PassportAdminEmpty, error)
+	UpdatePassportSettings(context.Context, *PassportSettings) (*PassportAdminEmpty, error)
 }
 
 func RegisterPassportAdminServiceHTTPServer(s *http.Server, srv PassportAdminServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/v1/game/passport/stats", _PassportAdminService_GetPassportStats0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/passport/users", _PassportAdminService_ListPassportUsers0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/passport/users/{id}", _PassportAdminService_GetPassportUser0_HTTP_Handler(srv))
-	r.POST("/api/v1/game/passport/users/{id}/status", _PassportAdminService_SetPassportUserStatus0_HTTP_Handler(srv))
-	r.POST("/api/v1/game/passport/users/{user_id}/links/{link_id}/unbind", _PassportAdminService_AdminUnbindPassportLink0_HTTP_Handler(srv))
-	r.POST("/api/v1/game/passport/users/{user_id}/links", _PassportAdminService_AdminBindPassportLink0_HTTP_Handler(srv))
-	r.GET("/api/v1/game/passport/servers", _PassportAdminService_SearchPassportServers0_HTTP_Handler(srv))
-	r.GET("/api/v1/game/passport/servers/{server_id}/players", _PassportAdminService_SearchPassportGamePlayers0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/passport/users/{id}/disable", _PassportAdminService_DisablePassportUser0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/passport/users/{id}/enable", _PassportAdminService_EnablePassportUser0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/passport/users/{id}/password/reset", _PassportAdminService_ResetPassportUserPassword0_HTTP_Handler(srv))
+	r.PUT("/api/v1/game/passport/users/{id}/email", _PassportAdminService_SetPassportUserEmail0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/game/passport/users/{id}/totp", _PassportAdminService_DisablePassportUserTotp0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/game/passport/users/{id}/deletion", _PassportAdminService_CancelPassportUserDeletion0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/game/passport/users/{id}", _PassportAdminService_DeletePassportUser0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/passport/users/{id}/sessions", _PassportAdminService_ListPassportUserSessions0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/game/passport/users/{id}/sessions", _PassportAdminService_RevokePassportUserSessions0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/game/passport/users/{id}/sessions/{session_id}", _PassportAdminService_RevokePassportUserSession0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/passport/users/{id}/login-logs", _PassportAdminService_ListPassportUserLoginLogs0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/passport/users/{id}/games", _PassportAdminService_ListPassportUserGames0_HTTP_Handler(srv))
+	r.PUT("/api/v1/game/passport/users/{user_id}/games/{server_id}", _PassportAdminService_AddPassportUserGame0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/game/passport/users/{user_id}/games/{server_id}", _PassportAdminService_RemovePassportUserGame0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/passport/invites", _PassportAdminService_ListPassportInvites0_HTTP_Handler(srv))
-	r.POST("/api/v1/game/passport/invites", _PassportAdminService_CreatePassportInvite0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/passport/invites/{id}", _PassportAdminService_GetPassportInvite1_HTTP_Handler(srv))
+	r.GET("/api/v1/game/passport/invites/{id}/uses", _PassportAdminService_ListPassportInviteUses0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/passport/invites", _PassportAdminService_CreatePassportInvites0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/passport/invites/{id}/revoke", _PassportAdminService_RevokePassportInvite0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/passport/invites/{id}/send", _PassportAdminService_SendPassportInvite0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/passport/servers/{server_id}/members", _PassportAdminService_ListPassportServerMembers0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/passport/servers", _PassportAdminService_SearchPassportServers0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/passport/settings", _PassportAdminService_GetPassportSettings0_HTTP_Handler(srv))
 	r.PUT("/api/v1/game/passport/settings", _PassportAdminService_UpdatePassportSettings0_HTTP_Handler(srv))
-}
-
-func _PassportAdminService_GetPassportStats0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetPassportStatsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationPassportAdminServiceGetPassportStats)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetPassportStats(ctx, req.(*GetPassportStatsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetPassportStatsResponse)
-		return ctx.Result(200, reply)
-	}
 }
 
 func _PassportAdminService_ListPassportUsers0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
@@ -116,7 +147,7 @@ func _PassportAdminService_ListPassportUsers0_HTTP_Handler(srv PassportAdminServ
 
 func _PassportAdminService_GetPassportUser0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GetPassportUserRequest
+		var in PassportUserId
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
@@ -125,20 +156,20 @@ func _PassportAdminService_GetPassportUser0_HTTP_Handler(srv PassportAdminServic
 		}
 		http.SetOperation(ctx, OperationPassportAdminServiceGetPassportUser)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetPassportUser(ctx, req.(*GetPassportUserRequest))
+			return srv.GetPassportUser(ctx, req.(*PassportUserId))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetPassportUserResponse)
+		reply := out.(*PassportUserDetail)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _PassportAdminService_SetPassportUserStatus0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+func _PassportAdminService_DisablePassportUser0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in SetPassportUserStatusRequest
+		var in PassportUserId
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -148,22 +179,22 @@ func _PassportAdminService_SetPassportUserStatus0_HTTP_Handler(srv PassportAdmin
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportAdminServiceSetPassportUserStatus)
+		http.SetOperation(ctx, OperationPassportAdminServiceDisablePassportUser)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetPassportUserStatus(ctx, req.(*SetPassportUserStatusRequest))
+			return srv.DisablePassportUser(ctx, req.(*PassportUserId))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetPassportUserResponse)
+		reply := out.(*PassportAdminEmpty)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _PassportAdminService_AdminUnbindPassportLink0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+func _PassportAdminService_EnablePassportUser0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in AdminUnbindPassportLinkRequest
+		var in PassportUserId
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -173,22 +204,22 @@ func _PassportAdminService_AdminUnbindPassportLink0_HTTP_Handler(srv PassportAdm
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportAdminServiceAdminUnbindPassportLink)
+		http.SetOperation(ctx, OperationPassportAdminServiceEnablePassportUser)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AdminUnbindPassportLink(ctx, req.(*AdminUnbindPassportLinkRequest))
+			return srv.EnablePassportUser(ctx, req.(*PassportUserId))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetPassportUserResponse)
+		reply := out.(*PassportAdminEmpty)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _PassportAdminService_AdminBindPassportLink0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+func _PassportAdminService_ResetPassportUserPassword0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in AdminBindPassportLinkRequest
+		var in PassportUserId
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -198,56 +229,263 @@ func _PassportAdminService_AdminBindPassportLink0_HTTP_Handler(srv PassportAdmin
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportAdminServiceAdminBindPassportLink)
+		http.SetOperation(ctx, OperationPassportAdminServiceResetPassportUserPassword)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AdminBindPassportLink(ctx, req.(*AdminBindPassportLinkRequest))
+			return srv.ResetPassportUserPassword(ctx, req.(*PassportUserId))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetPassportUserResponse)
+		reply := out.(*ResetPassportUserPasswordResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _PassportAdminService_SearchPassportServers0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+func _PassportAdminService_SetPassportUserEmail0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in SearchGameServersRequest
-		if err := ctx.BindQuery(&in); err != nil {
+		var in SetPassportUserEmailRequest
+		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportAdminServiceSearchPassportServers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SearchPassportServers(ctx, req.(*SearchGameServersRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SearchGameServersResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _PassportAdminService_SearchPassportGamePlayers0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SearchPassportGamePlayersRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportAdminServiceSearchPassportGamePlayers)
+		http.SetOperation(ctx, OperationPassportAdminServiceSetPassportUserEmail)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SearchPassportGamePlayers(ctx, req.(*SearchPassportGamePlayersRequest))
+			return srv.SetPassportUserEmail(ctx, req.(*SetPassportUserEmailRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*SearchPassportGamePlayersResponse)
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_DisablePassportUserTotp0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserId
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceDisablePassportUserTotp)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DisablePassportUserTotp(ctx, req.(*PassportUserId))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_CancelPassportUserDeletion0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserId
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceCancelPassportUserDeletion)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CancelPassportUserDeletion(ctx, req.(*PassportUserId))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_DeletePassportUser0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserId
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceDeletePassportUser)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeletePassportUser(ctx, req.(*PassportUserId))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_ListPassportUserSessions0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserId
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceListPassportUserSessions)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListPassportUserSessions(ctx, req.(*PassportUserId))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListPassportUserSessionsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_RevokePassportUserSessions0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserId
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceRevokePassportUserSessions)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.RevokePassportUserSessions(ctx, req.(*PassportUserId))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_RevokePassportUserSession0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserSessionId
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceRevokePassportUserSession)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.RevokePassportUserSession(ctx, req.(*PassportUserSessionId))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_ListPassportUserLoginLogs0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListPassportUserLoginLogsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceListPassportUserLoginLogs)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListPassportUserLoginLogs(ctx, req.(*ListPassportUserLoginLogsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListPassportUserLoginLogsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_ListPassportUserGames0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserId
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceListPassportUserGames)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListPassportUserGames(ctx, req.(*PassportUserId))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListPassportUserGamesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_AddPassportUserGame0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserGameRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceAddPassportUserGame)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.AddPassportUserGame(ctx, req.(*PassportUserGameRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_RemovePassportUserGame0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserGameRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceRemovePassportUserGame)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.RemovePassportUserGame(ctx, req.(*PassportUserGameRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
 		return ctx.Result(200, reply)
 	}
 }
@@ -271,18 +509,18 @@ func _PassportAdminService_ListPassportInvites0_HTTP_Handler(srv PassportAdminSe
 	}
 }
 
-func _PassportAdminService_CreatePassportInvite0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+func _PassportAdminService_GetPassportInvite1_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in CreatePassportInviteRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
+		var in PassportInviteId
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportAdminServiceCreatePassportInvite)
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceGetPassportInvite)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreatePassportInvite(ctx, req.(*CreatePassportInviteRequest))
+			return srv.GetPassportInvite(ctx, req.(*PassportInviteId))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -293,9 +531,53 @@ func _PassportAdminService_CreatePassportInvite0_HTTP_Handler(srv PassportAdminS
 	}
 }
 
+func _PassportAdminService_ListPassportInviteUses0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportInviteId
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceListPassportInviteUses)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListPassportInviteUses(ctx, req.(*PassportInviteId))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListPassportInviteUsesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_CreatePassportInvites0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreatePassportInvitesRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceCreatePassportInvites)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreatePassportInvites(ctx, req.(*CreatePassportInvitesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*CreatePassportInvitesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _PassportAdminService_RevokePassportInvite0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in RevokePassportInviteRequest
+		var in PassportInviteId
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -307,26 +589,92 @@ func _PassportAdminService_RevokePassportInvite0_HTTP_Handler(srv PassportAdminS
 		}
 		http.SetOperation(ctx, OperationPassportAdminServiceRevokePassportInvite)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RevokePassportInvite(ctx, req.(*RevokePassportInviteRequest))
+			return srv.RevokePassportInvite(ctx, req.(*PassportInviteId))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*PassportInvite)
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_SendPassportInvite0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportInviteId
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceSendPassportInvite)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.SendPassportInvite(ctx, req.(*PassportInviteId))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_ListPassportServerMembers0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListPassportServerMembersRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceListPassportServerMembers)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListPassportServerMembers(ctx, req.(*ListPassportServerMembersRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListPassportServerMembersResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_SearchPassportServers0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in SearchGameServersRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceSearchPassportServers)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.SearchPassportServers(ctx, req.(*SearchGameServersRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*SearchGameServersResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
 func _PassportAdminService_GetPassportSettings0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GetPassportSettingsRequest
+		var in PassportAdminEmpty
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		http.SetOperation(ctx, OperationPassportAdminServiceGetPassportSettings)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetPassportSettings(ctx, req.(*GetPassportSettingsRequest))
+			return srv.GetPassportSettings(ctx, req.(*PassportAdminEmpty))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -354,35 +702,59 @@ func _PassportAdminService_UpdatePassportSettings0_HTTP_Handler(srv PassportAdmi
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetPassportSettingsResponse)
+		reply := out.(*PassportAdminEmpty)
 		return ctx.Result(200, reply)
 	}
 }
 
 type PassportAdminServiceHTTPClient interface {
-	// AdminBindPassportLink 替玩家绑定（绑定方式记为 admin）
-	AdminBindPassportLink(ctx context.Context, req *AdminBindPassportLinkRequest, opts ...http.CallOption) (rsp *GetPassportUserResponse, err error)
-	// AdminUnbindPassportLink 替玩家解绑
-	AdminUnbindPassportLink(ctx context.Context, req *AdminUnbindPassportLinkRequest, opts ...http.CallOption) (rsp *GetPassportUserResponse, err error)
-	CreatePassportInvite(ctx context.Context, req *CreatePassportInviteRequest, opts ...http.CallOption) (rsp *PassportInvite, err error)
-	// GetPassportSettings 通行证设置（存在系统配置里）
-	GetPassportSettings(ctx context.Context, req *GetPassportSettingsRequest, opts ...http.CallOption) (rsp *GetPassportSettingsResponse, err error)
-	// GetPassportStats 统计：通行证数、绑定的游戏账号（分布在几台服务器、几款游戏）、本周新增与其中已绑定的、近 7 天登录、已停用、待注销
-	GetPassportStats(ctx context.Context, req *GetPassportStatsRequest, opts ...http.CallOption) (rsp *GetPassportStatsResponse, err error)
-	// GetPassportUser 通行证详情：资料与全部绑定（按最近使用排序）
-	GetPassportUser(ctx context.Context, req *GetPassportUserRequest, opts ...http.CallOption) (rsp *GetPassportUserResponse, err error)
-	// ListPassportInvites 邀请码
+	// AddPassportUserGame 把他加进一台仅邀请的服务器（不用邀请码）
+	AddPassportUserGame(ctx context.Context, req *PassportUserGameRequest, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// CancelPassportUserDeletion 撤销玩家申请的注销
+	CancelPassportUserDeletion(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// CreatePassportInvites 新建：多人邀请一个；指定人邀请每人一个（send_email 时给有邮箱的人发邮件）
+	CreatePassportInvites(ctx context.Context, req *CreatePassportInvitesRequest, opts ...http.CallOption) (rsp *CreatePassportInvitesResponse, err error)
+	// DeletePassportUser 立即删除账号（游戏里的数据不动）
+	DeletePassportUser(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// DisablePassportUser 停用：不能再登录，全部设备下线
+	DisablePassportUser(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// DisablePassportUserTotp 关闭两步验证（恢复码一起作废）
+	DisablePassportUserTotp(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// EnablePassportUser 启用
+	EnablePassportUser(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	GetPassportInvite(ctx context.Context, req *PassportInviteId, opts ...http.CallOption) (rsp *PassportInvite, err error)
+	GetPassportSettings(ctx context.Context, req *PassportAdminEmpty, opts ...http.CallOption) (rsp *GetPassportSettingsResponse, err error)
+	// GetPassportUser 账号详情：资料、邮箱、安全设置、注册与最近登录、停用信息
+	GetPassportUser(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *PassportUserDetail, err error)
+	// ListPassportInviteUses 接受了这个邀请的人
+	ListPassportInviteUses(ctx context.Context, req *PassportInviteId, opts ...http.CallOption) (rsp *ListPassportInviteUsesResponse, err error)
 	ListPassportInvites(ctx context.Context, req *ListPassportInvitesRequest, opts ...http.CallOption) (rsp *ListPassportInvitesResponse, err error)
-	// ListPassportUsers 通行证列表：状态 chips（带数量）、搜索（用户名、昵称、邮箱、游戏 ID / 昵称）、按服务器筛选
+	// ListPassportServerMembers 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
+	ListPassportServerMembers(ctx context.Context, req *ListPassportServerMembersRequest, opts ...http.CallOption) (rsp *ListPassportServerMembersResponse, err error)
+	// ListPassportUserGames 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
+	ListPassportUserGames(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *ListPassportUserGamesResponse, err error)
+	// ListPassportUserLoginLogs 登录记录（含失败），从新到旧
+	ListPassportUserLoginLogs(ctx context.Context, req *ListPassportUserLoginLogsRequest, opts ...http.CallOption) (rsp *ListPassportUserLoginLogsResponse, err error)
+	// ListPassportUserSessions 登录中的设备
+	ListPassportUserSessions(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *ListPassportUserSessionsResponse, err error)
+	// ListPassportUsers 账号列表：搜索（用户名、昵称、邮箱、id）、按状态筛选
 	ListPassportUsers(ctx context.Context, req *ListPassportUsersRequest, opts ...http.CallOption) (rsp *ListPassportUsersResponse, err error)
-	RevokePassportInvite(ctx context.Context, req *RevokePassportInviteRequest, opts ...http.CallOption) (rsp *PassportInvite, err error)
-	// SearchPassportGamePlayers 替他绑定时搜索游戏玩家（MGP /players，最多 20 条，标出已绑定的）
-	SearchPassportGamePlayers(ctx context.Context, req *SearchPassportGamePlayersRequest, opts ...http.CallOption) (rsp *SearchPassportGamePlayersResponse, err error)
-	// SearchPassportServers 搜索服务器（筛选与替他绑定用，搜索 + 最近查看，最多 20 条）
+	// RemovePassportUserGame 把他移出一台仅邀请的服务器：之后打不开这台服务器，正在玩的被踢下线；游戏里的号和数据保留
+	RemovePassportUserGame(ctx context.Context, req *PassportUserGameRequest, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// ResetPassportUserPassword 重置密码：生成临时密码（只返回这一次），全部设备下线
+	ResetPassportUserPassword(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *ResetPassportUserPasswordResponse, err error)
+	// RevokePassportInvite 作废（已经接受了的人照样能用）
+	RevokePassportInvite(ctx context.Context, req *PassportInviteId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// RevokePassportUserSession 一台设备下线
+	RevokePassportUserSession(ctx context.Context, req *PassportUserSessionId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// RevokePassportUserSessions 全部下线
+	RevokePassportUserSessions(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
 	SearchPassportServers(ctx context.Context, req *SearchGameServersRequest, opts ...http.CallOption) (rsp *SearchGameServersResponse, err error)
-	// SetPassportUserStatus 停用 / 启用（停用时全部设备下线）
-	SetPassportUserStatus(ctx context.Context, req *SetPassportUserStatusRequest, opts ...http.CallOption) (rsp *GetPassportUserResponse, err error)
-	UpdatePassportSettings(ctx context.Context, req *PassportSettings, opts ...http.CallOption) (rsp *GetPassportSettingsResponse, err error)
+	// SendPassportInvite 发邀请邮件（指定人邀请、有邮箱、还可用）
+	SendPassportInvite(ctx context.Context, req *PassportInviteId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// SetPassportUserEmail 修改邮箱（空为清除）
+	SetPassportUserEmail(ctx context.Context, req *SetPassportUserEmailRequest, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	UpdatePassportSettings(ctx context.Context, req *PassportSettings, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
 }
 
 type PassportAdminServiceHTTPClientImpl struct {
@@ -393,39 +765,40 @@ func NewPassportAdminServiceHTTPClient(client *http.Client) PassportAdminService
 	return &PassportAdminServiceHTTPClientImpl{client}
 }
 
-// AdminBindPassportLink 替玩家绑定（绑定方式记为 admin）
-func (c *PassportAdminServiceHTTPClientImpl) AdminBindPassportLink(ctx context.Context, in *AdminBindPassportLinkRequest, opts ...http.CallOption) (*GetPassportUserResponse, error) {
-	var out GetPassportUserResponse
-	pattern := "/api/v1/game/passport/users/{user_id}/links"
+// AddPassportUserGame 把他加进一台仅邀请的服务器（不用邀请码）
+func (c *PassportAdminServiceHTTPClientImpl) AddPassportUserGame(ctx context.Context, in *PassportUserGameRequest, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{user_id}/games/{server_id}"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationPassportAdminServiceAdminBindPassportLink))
+	opts = append(opts, http.Operation(OperationPassportAdminServiceAddPassportUserGame))
 	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// AdminUnbindPassportLink 替玩家解绑
-func (c *PassportAdminServiceHTTPClientImpl) AdminUnbindPassportLink(ctx context.Context, in *AdminUnbindPassportLinkRequest, opts ...http.CallOption) (*GetPassportUserResponse, error) {
-	var out GetPassportUserResponse
-	pattern := "/api/v1/game/passport/users/{user_id}/links/{link_id}/unbind"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationPassportAdminServiceAdminUnbindPassportLink))
+// CancelPassportUserDeletion 撤销玩家申请的注销
+func (c *PassportAdminServiceHTTPClientImpl) CancelPassportUserDeletion(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{id}/deletion"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceCancelPassportUserDeletion))
 	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-func (c *PassportAdminServiceHTTPClientImpl) CreatePassportInvite(ctx context.Context, in *CreatePassportInviteRequest, opts ...http.CallOption) (*PassportInvite, error) {
-	var out PassportInvite
+// CreatePassportInvites 新建：多人邀请一个；指定人邀请每人一个（send_email 时给有邮箱的人发邮件）
+func (c *PassportAdminServiceHTTPClientImpl) CreatePassportInvites(ctx context.Context, in *CreatePassportInvitesRequest, opts ...http.CallOption) (*CreatePassportInvitesResponse, error) {
+	var out CreatePassportInvitesResponse
 	pattern := "/api/v1/game/passport/invites"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationPassportAdminServiceCreatePassportInvite))
+	opts = append(opts, http.Operation(OperationPassportAdminServiceCreatePassportInvites))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -434,8 +807,76 @@ func (c *PassportAdminServiceHTTPClientImpl) CreatePassportInvite(ctx context.Co
 	return &out, nil
 }
 
-// GetPassportSettings 通行证设置（存在系统配置里）
-func (c *PassportAdminServiceHTTPClientImpl) GetPassportSettings(ctx context.Context, in *GetPassportSettingsRequest, opts ...http.CallOption) (*GetPassportSettingsResponse, error) {
+// DeletePassportUser 立即删除账号（游戏里的数据不动）
+func (c *PassportAdminServiceHTTPClientImpl) DeletePassportUser(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceDeletePassportUser))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DisablePassportUser 停用：不能再登录，全部设备下线
+func (c *PassportAdminServiceHTTPClientImpl) DisablePassportUser(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{id}/disable"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceDisablePassportUser))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DisablePassportUserTotp 关闭两步验证（恢复码一起作废）
+func (c *PassportAdminServiceHTTPClientImpl) DisablePassportUserTotp(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{id}/totp"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceDisablePassportUserTotp))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// EnablePassportUser 启用
+func (c *PassportAdminServiceHTTPClientImpl) EnablePassportUser(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{id}/enable"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceEnablePassportUser))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PassportAdminServiceHTTPClientImpl) GetPassportInvite(ctx context.Context, in *PassportInviteId, opts ...http.CallOption) (*PassportInvite, error) {
+	var out PassportInvite
+	pattern := "/api/v1/game/passport/invites/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceGetPassportInvite))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PassportAdminServiceHTTPClientImpl) GetPassportSettings(ctx context.Context, in *PassportAdminEmpty, opts ...http.CallOption) (*GetPassportSettingsResponse, error) {
 	var out GetPassportSettingsResponse
 	pattern := "/api/v1/game/passport/settings"
 	path := binding.EncodeURL(pattern, in, true)
@@ -448,23 +889,9 @@ func (c *PassportAdminServiceHTTPClientImpl) GetPassportSettings(ctx context.Con
 	return &out, nil
 }
 
-// GetPassportStats 统计：通行证数、绑定的游戏账号（分布在几台服务器、几款游戏）、本周新增与其中已绑定的、近 7 天登录、已停用、待注销
-func (c *PassportAdminServiceHTTPClientImpl) GetPassportStats(ctx context.Context, in *GetPassportStatsRequest, opts ...http.CallOption) (*GetPassportStatsResponse, error) {
-	var out GetPassportStatsResponse
-	pattern := "/api/v1/game/passport/stats"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationPassportAdminServiceGetPassportStats))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetPassportUser 通行证详情：资料与全部绑定（按最近使用排序）
-func (c *PassportAdminServiceHTTPClientImpl) GetPassportUser(ctx context.Context, in *GetPassportUserRequest, opts ...http.CallOption) (*GetPassportUserResponse, error) {
-	var out GetPassportUserResponse
+// GetPassportUser 账号详情：资料、邮箱、安全设置、注册与最近登录、停用信息
+func (c *PassportAdminServiceHTTPClientImpl) GetPassportUser(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*PassportUserDetail, error) {
+	var out PassportUserDetail
 	pattern := "/api/v1/game/passport/users/{id}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationPassportAdminServiceGetPassportUser))
@@ -476,7 +903,20 @@ func (c *PassportAdminServiceHTTPClientImpl) GetPassportUser(ctx context.Context
 	return &out, nil
 }
 
-// ListPassportInvites 邀请码
+// ListPassportInviteUses 接受了这个邀请的人
+func (c *PassportAdminServiceHTTPClientImpl) ListPassportInviteUses(ctx context.Context, in *PassportInviteId, opts ...http.CallOption) (*ListPassportInviteUsesResponse, error) {
+	var out ListPassportInviteUsesResponse
+	pattern := "/api/v1/game/passport/invites/{id}/uses"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceListPassportInviteUses))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *PassportAdminServiceHTTPClientImpl) ListPassportInvites(ctx context.Context, in *ListPassportInvitesRequest, opts ...http.CallOption) (*ListPassportInvitesResponse, error) {
 	var out ListPassportInvitesResponse
 	pattern := "/api/v1/game/passport/invites"
@@ -490,7 +930,63 @@ func (c *PassportAdminServiceHTTPClientImpl) ListPassportInvites(ctx context.Con
 	return &out, nil
 }
 
-// ListPassportUsers 通行证列表：状态 chips（带数量）、搜索（用户名、昵称、邮箱、游戏 ID / 昵称）、按服务器筛选
+// ListPassportServerMembers 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
+func (c *PassportAdminServiceHTTPClientImpl) ListPassportServerMembers(ctx context.Context, in *ListPassportServerMembersRequest, opts ...http.CallOption) (*ListPassportServerMembersResponse, error) {
+	var out ListPassportServerMembersResponse
+	pattern := "/api/v1/game/passport/servers/{server_id}/members"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceListPassportServerMembers))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPassportUserGames 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
+func (c *PassportAdminServiceHTTPClientImpl) ListPassportUserGames(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*ListPassportUserGamesResponse, error) {
+	var out ListPassportUserGamesResponse
+	pattern := "/api/v1/game/passport/users/{id}/games"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceListPassportUserGames))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPassportUserLoginLogs 登录记录（含失败），从新到旧
+func (c *PassportAdminServiceHTTPClientImpl) ListPassportUserLoginLogs(ctx context.Context, in *ListPassportUserLoginLogsRequest, opts ...http.CallOption) (*ListPassportUserLoginLogsResponse, error) {
+	var out ListPassportUserLoginLogsResponse
+	pattern := "/api/v1/game/passport/users/{id}/login-logs"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceListPassportUserLoginLogs))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPassportUserSessions 登录中的设备
+func (c *PassportAdminServiceHTTPClientImpl) ListPassportUserSessions(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*ListPassportUserSessionsResponse, error) {
+	var out ListPassportUserSessionsResponse
+	pattern := "/api/v1/game/passport/users/{id}/sessions"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceListPassportUserSessions))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPassportUsers 账号列表：搜索（用户名、昵称、邮箱、id）、按状态筛选
 func (c *PassportAdminServiceHTTPClientImpl) ListPassportUsers(ctx context.Context, in *ListPassportUsersRequest, opts ...http.CallOption) (*ListPassportUsersResponse, error) {
 	var out ListPassportUsersResponse
 	pattern := "/api/v1/game/passport/users"
@@ -504,8 +1000,37 @@ func (c *PassportAdminServiceHTTPClientImpl) ListPassportUsers(ctx context.Conte
 	return &out, nil
 }
 
-func (c *PassportAdminServiceHTTPClientImpl) RevokePassportInvite(ctx context.Context, in *RevokePassportInviteRequest, opts ...http.CallOption) (*PassportInvite, error) {
-	var out PassportInvite
+// RemovePassportUserGame 把他移出一台仅邀请的服务器：之后打不开这台服务器，正在玩的被踢下线；游戏里的号和数据保留
+func (c *PassportAdminServiceHTTPClientImpl) RemovePassportUserGame(ctx context.Context, in *PassportUserGameRequest, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{user_id}/games/{server_id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceRemovePassportUserGame))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ResetPassportUserPassword 重置密码：生成临时密码（只返回这一次），全部设备下线
+func (c *PassportAdminServiceHTTPClientImpl) ResetPassportUserPassword(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*ResetPassportUserPasswordResponse, error) {
+	var out ResetPassportUserPasswordResponse
+	pattern := "/api/v1/game/passport/users/{id}/password/reset"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceResetPassportUserPassword))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RevokePassportInvite 作废（已经接受了的人照样能用）
+func (c *PassportAdminServiceHTTPClientImpl) RevokePassportInvite(ctx context.Context, in *PassportInviteId, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
 	pattern := "/api/v1/game/passport/invites/{id}/revoke"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationPassportAdminServiceRevokePassportInvite))
@@ -517,21 +1042,34 @@ func (c *PassportAdminServiceHTTPClientImpl) RevokePassportInvite(ctx context.Co
 	return &out, nil
 }
 
-// SearchPassportGamePlayers 替他绑定时搜索游戏玩家（MGP /players，最多 20 条，标出已绑定的）
-func (c *PassportAdminServiceHTTPClientImpl) SearchPassportGamePlayers(ctx context.Context, in *SearchPassportGamePlayersRequest, opts ...http.CallOption) (*SearchPassportGamePlayersResponse, error) {
-	var out SearchPassportGamePlayersResponse
-	pattern := "/api/v1/game/passport/servers/{server_id}/players"
+// RevokePassportUserSession 一台设备下线
+func (c *PassportAdminServiceHTTPClientImpl) RevokePassportUserSession(ctx context.Context, in *PassportUserSessionId, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{id}/sessions/{session_id}"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationPassportAdminServiceSearchPassportGamePlayers))
+	opts = append(opts, http.Operation(OperationPassportAdminServiceRevokePassportUserSession))
 	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// SearchPassportServers 搜索服务器（筛选与替他绑定用，搜索 + 最近查看，最多 20 条）
+// RevokePassportUserSessions 全部下线
+func (c *PassportAdminServiceHTTPClientImpl) RevokePassportUserSessions(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{id}/sessions"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceRevokePassportUserSessions))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *PassportAdminServiceHTTPClientImpl) SearchPassportServers(ctx context.Context, in *SearchGameServersRequest, opts ...http.CallOption) (*SearchGameServersResponse, error) {
 	var out SearchGameServersResponse
 	pattern := "/api/v1/game/passport/servers"
@@ -545,12 +1083,12 @@ func (c *PassportAdminServiceHTTPClientImpl) SearchPassportServers(ctx context.C
 	return &out, nil
 }
 
-// SetPassportUserStatus 停用 / 启用（停用时全部设备下线）
-func (c *PassportAdminServiceHTTPClientImpl) SetPassportUserStatus(ctx context.Context, in *SetPassportUserStatusRequest, opts ...http.CallOption) (*GetPassportUserResponse, error) {
-	var out GetPassportUserResponse
-	pattern := "/api/v1/game/passport/users/{id}/status"
+// SendPassportInvite 发邀请邮件（指定人邀请、有邮箱、还可用）
+func (c *PassportAdminServiceHTTPClientImpl) SendPassportInvite(ctx context.Context, in *PassportInviteId, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/invites/{id}/send"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationPassportAdminServiceSetPassportUserStatus))
+	opts = append(opts, http.Operation(OperationPassportAdminServiceSendPassportInvite))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -559,8 +1097,22 @@ func (c *PassportAdminServiceHTTPClientImpl) SetPassportUserStatus(ctx context.C
 	return &out, nil
 }
 
-func (c *PassportAdminServiceHTTPClientImpl) UpdatePassportSettings(ctx context.Context, in *PassportSettings, opts ...http.CallOption) (*GetPassportSettingsResponse, error) {
-	var out GetPassportSettingsResponse
+// SetPassportUserEmail 修改邮箱（空为清除）
+func (c *PassportAdminServiceHTTPClientImpl) SetPassportUserEmail(ctx context.Context, in *SetPassportUserEmailRequest, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{id}/email"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceSetPassportUserEmail))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *PassportAdminServiceHTTPClientImpl) UpdatePassportSettings(ctx context.Context, in *PassportSettings, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
 	pattern := "/api/v1/game/passport/settings"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationPassportAdminServiceUpdatePassportSettings))

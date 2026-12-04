@@ -53,7 +53,13 @@ const session = useSessionStore()
 const ui = useUiStore()
 const { left, start } = useCountdown()
 
-const form = reactive({ username: '', email: '', code: '', password: '', inviteCode: String(route.query.invite || '') })
+const form = reactive({
+  username: '',
+  email: String(route.query.email || ''),
+  code: '',
+  password: '',
+  inviteCode: String(route.query.invite || ''),
+})
 const confirm = ref('')
 const busy = ref(false)
 const sending = ref(false)
@@ -91,7 +97,7 @@ const submit = async () => {
     const res = await api.register({ ...form, deviceId: deviceId(), device: deviceName(), language: locale.value })
     session.acceptTokens(res)
     await session.loadMe()
-    await router.replace(String(route.query.redirect || '/bind'))
+    await router.replace(String(route.query.redirect || '/'))
   } catch (e) {
     error.value = errorText(e)
   } finally {

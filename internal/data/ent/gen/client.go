@@ -28,11 +28,8 @@ import (
 	"momoko/internal/data/ent/gen/fileuploadchunk"
 	"momoko/internal/data/ent/gen/frptunnel"
 	"momoko/internal/data/ent/gen/frptunnelstat"
-	"momoko/internal/data/ent/gen/gameaccountlink"
-	"momoko/internal/data/ent/gen/gameaccountunlink"
 	"momoko/internal/data/ent/gen/gameclientlog"
 	"momoko/internal/data/ent/gen/gameconfigrevision"
-	"momoko/internal/data/ent/gen/gamerecentserver"
 	"momoko/internal/data/ent/gen/gameserver"
 	"momoko/internal/data/ent/gen/gameserverbackup"
 	"momoko/internal/data/ent/gen/gameserverhistory"
@@ -51,9 +48,11 @@ import (
 	"momoko/internal/data/ent/gen/node"
 	"momoko/internal/data/ent/gen/oidcclient"
 	"momoko/internal/data/ent/gen/operationlog"
+	"momoko/internal/data/ent/gen/passportgrant"
 	"momoko/internal/data/ent/gen/passportinvite"
 	"momoko/internal/data/ent/gen/passportloginlog"
 	"momoko/internal/data/ent/gen/passportmessage"
+	"momoko/internal/data/ent/gen/passportplay"
 	"momoko/internal/data/ent/gen/passportsession"
 	"momoko/internal/data/ent/gen/passportuser"
 	"momoko/internal/data/ent/gen/portforward"
@@ -117,16 +116,10 @@ type Client struct {
 	FrpTunnel *FrpTunnelClient
 	// FrpTunnelStat is the client for interacting with the FrpTunnelStat builders.
 	FrpTunnelStat *FrpTunnelStatClient
-	// GameAccountLink is the client for interacting with the GameAccountLink builders.
-	GameAccountLink *GameAccountLinkClient
-	// GameAccountUnlink is the client for interacting with the GameAccountUnlink builders.
-	GameAccountUnlink *GameAccountUnlinkClient
 	// GameClientLog is the client for interacting with the GameClientLog builders.
 	GameClientLog *GameClientLogClient
 	// GameConfigRevision is the client for interacting with the GameConfigRevision builders.
 	GameConfigRevision *GameConfigRevisionClient
-	// GameRecentServer is the client for interacting with the GameRecentServer builders.
-	GameRecentServer *GameRecentServerClient
 	// GameServer is the client for interacting with the GameServer builders.
 	GameServer *GameServerClient
 	// GameServerBackup is the client for interacting with the GameServerBackup builders.
@@ -163,12 +156,16 @@ type Client struct {
 	OIDCClient *OIDCClientClient
 	// OperationLog is the client for interacting with the OperationLog builders.
 	OperationLog *OperationLogClient
+	// PassportGrant is the client for interacting with the PassportGrant builders.
+	PassportGrant *PassportGrantClient
 	// PassportInvite is the client for interacting with the PassportInvite builders.
 	PassportInvite *PassportInviteClient
 	// PassportLoginLog is the client for interacting with the PassportLoginLog builders.
 	PassportLoginLog *PassportLoginLogClient
 	// PassportMessage is the client for interacting with the PassportMessage builders.
 	PassportMessage *PassportMessageClient
+	// PassportPlay is the client for interacting with the PassportPlay builders.
+	PassportPlay *PassportPlayClient
 	// PassportSession is the client for interacting with the PassportSession builders.
 	PassportSession *PassportSessionClient
 	// PassportUser is the client for interacting with the PassportUser builders.
@@ -227,11 +224,8 @@ func (c *Client) init() {
 	c.FileUploadChunk = NewFileUploadChunkClient(c.config)
 	c.FrpTunnel = NewFrpTunnelClient(c.config)
 	c.FrpTunnelStat = NewFrpTunnelStatClient(c.config)
-	c.GameAccountLink = NewGameAccountLinkClient(c.config)
-	c.GameAccountUnlink = NewGameAccountUnlinkClient(c.config)
 	c.GameClientLog = NewGameClientLogClient(c.config)
 	c.GameConfigRevision = NewGameConfigRevisionClient(c.config)
-	c.GameRecentServer = NewGameRecentServerClient(c.config)
 	c.GameServer = NewGameServerClient(c.config)
 	c.GameServerBackup = NewGameServerBackupClient(c.config)
 	c.GameServerHistory = NewGameServerHistoryClient(c.config)
@@ -250,9 +244,11 @@ func (c *Client) init() {
 	c.Node = NewNodeClient(c.config)
 	c.OIDCClient = NewOIDCClientClient(c.config)
 	c.OperationLog = NewOperationLogClient(c.config)
+	c.PassportGrant = NewPassportGrantClient(c.config)
 	c.PassportInvite = NewPassportInviteClient(c.config)
 	c.PassportLoginLog = NewPassportLoginLogClient(c.config)
 	c.PassportMessage = NewPassportMessageClient(c.config)
+	c.PassportPlay = NewPassportPlayClient(c.config)
 	c.PassportSession = NewPassportSessionClient(c.config)
 	c.PassportUser = NewPassportUserClient(c.config)
 	c.PortForward = NewPortForwardClient(c.config)
@@ -377,11 +373,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		FileUploadChunk:    NewFileUploadChunkClient(cfg),
 		FrpTunnel:          NewFrpTunnelClient(cfg),
 		FrpTunnelStat:      NewFrpTunnelStatClient(cfg),
-		GameAccountLink:    NewGameAccountLinkClient(cfg),
-		GameAccountUnlink:  NewGameAccountUnlinkClient(cfg),
 		GameClientLog:      NewGameClientLogClient(cfg),
 		GameConfigRevision: NewGameConfigRevisionClient(cfg),
-		GameRecentServer:   NewGameRecentServerClient(cfg),
 		GameServer:         NewGameServerClient(cfg),
 		GameServerBackup:   NewGameServerBackupClient(cfg),
 		GameServerHistory:  NewGameServerHistoryClient(cfg),
@@ -400,9 +393,11 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Node:               NewNodeClient(cfg),
 		OIDCClient:         NewOIDCClientClient(cfg),
 		OperationLog:       NewOperationLogClient(cfg),
+		PassportGrant:      NewPassportGrantClient(cfg),
 		PassportInvite:     NewPassportInviteClient(cfg),
 		PassportLoginLog:   NewPassportLoginLogClient(cfg),
 		PassportMessage:    NewPassportMessageClient(cfg),
+		PassportPlay:       NewPassportPlayClient(cfg),
 		PassportSession:    NewPassportSessionClient(cfg),
 		PassportUser:       NewPassportUserClient(cfg),
 		PortForward:        NewPortForwardClient(cfg),
@@ -454,11 +449,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		FileUploadChunk:    NewFileUploadChunkClient(cfg),
 		FrpTunnel:          NewFrpTunnelClient(cfg),
 		FrpTunnelStat:      NewFrpTunnelStatClient(cfg),
-		GameAccountLink:    NewGameAccountLinkClient(cfg),
-		GameAccountUnlink:  NewGameAccountUnlinkClient(cfg),
 		GameClientLog:      NewGameClientLogClient(cfg),
 		GameConfigRevision: NewGameConfigRevisionClient(cfg),
-		GameRecentServer:   NewGameRecentServerClient(cfg),
 		GameServer:         NewGameServerClient(cfg),
 		GameServerBackup:   NewGameServerBackupClient(cfg),
 		GameServerHistory:  NewGameServerHistoryClient(cfg),
@@ -477,9 +469,11 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Node:               NewNodeClient(cfg),
 		OIDCClient:         NewOIDCClientClient(cfg),
 		OperationLog:       NewOperationLogClient(cfg),
+		PassportGrant:      NewPassportGrantClient(cfg),
 		PassportInvite:     NewPassportInviteClient(cfg),
 		PassportLoginLog:   NewPassportLoginLogClient(cfg),
 		PassportMessage:    NewPassportMessageClient(cfg),
+		PassportPlay:       NewPassportPlayClient(cfg),
 		PassportSession:    NewPassportSessionClient(cfg),
 		PassportUser:       NewPassportUserClient(cfg),
 		PortForward:        NewPortForwardClient(cfg),
@@ -527,16 +521,15 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AgentEvent, c.AgentMcpServer, c.AgentNotify, c.AgentProvider, c.AgentRuntime,
 		c.AgentRuntimeModel, c.AgentSession, c.AgentSkill, c.AgentWorkspace,
 		c.EmailTemplate, c.FileShare, c.FileShareDownload, c.FileSource, c.FileUpload,
-		c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat, c.GameAccountLink,
-		c.GameAccountUnlink, c.GameClientLog, c.GameConfigRevision, c.GameRecentServer,
-		c.GameServer, c.GameServerBackup, c.GameServerHistory, c.GiftCode,
-		c.GiftCodeBatch, c.GiftCodeRedeem, c.GmExecution, c.GmSelfService,
+		c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat, c.GameClientLog,
+		c.GameConfigRevision, c.GameServer, c.GameServerBackup, c.GameServerHistory,
+		c.GiftCode, c.GiftCodeBatch, c.GiftCodeRedeem, c.GmExecution, c.GmSelfService,
 		c.IQCheckPrompt, c.IQCheckResult, c.IQCheckSite, c.Instance, c.InstanceType,
-		c.Menu, c.MonitorSample, c.Node, c.OIDCClient, c.OperationLog,
-		c.PassportInvite, c.PassportLoginLog, c.PassportMessage, c.PassportSession,
-		c.PassportUser, c.PortForward, c.PortForwardStat, c.Role, c.SQLMigration,
-		c.SSHHost, c.Session, c.SystemConfig, c.Task, c.ThemeAsset, c.User,
-		c.UserAPIKey, c.UserMessage, c.UserTheme,
+		c.Menu, c.MonitorSample, c.Node, c.OIDCClient, c.OperationLog, c.PassportGrant,
+		c.PassportInvite, c.PassportLoginLog, c.PassportMessage, c.PassportPlay,
+		c.PassportSession, c.PassportUser, c.PortForward, c.PortForwardStat, c.Role,
+		c.SQLMigration, c.SSHHost, c.Session, c.SystemConfig, c.Task, c.ThemeAsset,
+		c.User, c.UserAPIKey, c.UserMessage, c.UserTheme,
 	} {
 		n.Use(hooks...)
 	}
@@ -549,16 +542,15 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AgentEvent, c.AgentMcpServer, c.AgentNotify, c.AgentProvider, c.AgentRuntime,
 		c.AgentRuntimeModel, c.AgentSession, c.AgentSkill, c.AgentWorkspace,
 		c.EmailTemplate, c.FileShare, c.FileShareDownload, c.FileSource, c.FileUpload,
-		c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat, c.GameAccountLink,
-		c.GameAccountUnlink, c.GameClientLog, c.GameConfigRevision, c.GameRecentServer,
-		c.GameServer, c.GameServerBackup, c.GameServerHistory, c.GiftCode,
-		c.GiftCodeBatch, c.GiftCodeRedeem, c.GmExecution, c.GmSelfService,
+		c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat, c.GameClientLog,
+		c.GameConfigRevision, c.GameServer, c.GameServerBackup, c.GameServerHistory,
+		c.GiftCode, c.GiftCodeBatch, c.GiftCodeRedeem, c.GmExecution, c.GmSelfService,
 		c.IQCheckPrompt, c.IQCheckResult, c.IQCheckSite, c.Instance, c.InstanceType,
-		c.Menu, c.MonitorSample, c.Node, c.OIDCClient, c.OperationLog,
-		c.PassportInvite, c.PassportLoginLog, c.PassportMessage, c.PassportSession,
-		c.PassportUser, c.PortForward, c.PortForwardStat, c.Role, c.SQLMigration,
-		c.SSHHost, c.Session, c.SystemConfig, c.Task, c.ThemeAsset, c.User,
-		c.UserAPIKey, c.UserMessage, c.UserTheme,
+		c.Menu, c.MonitorSample, c.Node, c.OIDCClient, c.OperationLog, c.PassportGrant,
+		c.PassportInvite, c.PassportLoginLog, c.PassportMessage, c.PassportPlay,
+		c.PassportSession, c.PassportUser, c.PortForward, c.PortForwardStat, c.Role,
+		c.SQLMigration, c.SSHHost, c.Session, c.SystemConfig, c.Task, c.ThemeAsset,
+		c.User, c.UserAPIKey, c.UserMessage, c.UserTheme,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -601,16 +593,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.FrpTunnel.mutate(ctx, m)
 	case *FrpTunnelStatMutation:
 		return c.FrpTunnelStat.mutate(ctx, m)
-	case *GameAccountLinkMutation:
-		return c.GameAccountLink.mutate(ctx, m)
-	case *GameAccountUnlinkMutation:
-		return c.GameAccountUnlink.mutate(ctx, m)
 	case *GameClientLogMutation:
 		return c.GameClientLog.mutate(ctx, m)
 	case *GameConfigRevisionMutation:
 		return c.GameConfigRevision.mutate(ctx, m)
-	case *GameRecentServerMutation:
-		return c.GameRecentServer.mutate(ctx, m)
 	case *GameServerMutation:
 		return c.GameServer.mutate(ctx, m)
 	case *GameServerBackupMutation:
@@ -647,12 +633,16 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OIDCClient.mutate(ctx, m)
 	case *OperationLogMutation:
 		return c.OperationLog.mutate(ctx, m)
+	case *PassportGrantMutation:
+		return c.PassportGrant.mutate(ctx, m)
 	case *PassportInviteMutation:
 		return c.PassportInvite.mutate(ctx, m)
 	case *PassportLoginLogMutation:
 		return c.PassportLoginLog.mutate(ctx, m)
 	case *PassportMessageMutation:
 		return c.PassportMessage.mutate(ctx, m)
+	case *PassportPlayMutation:
+		return c.PassportPlay.mutate(ctx, m)
 	case *PassportSessionMutation:
 		return c.PassportSession.mutate(ctx, m)
 	case *PassportUserMutation:
@@ -3045,272 +3035,6 @@ func (c *FrpTunnelStatClient) mutate(ctx context.Context, m *FrpTunnelStatMutati
 	}
 }
 
-// GameAccountLinkClient is a client for the GameAccountLink schema.
-type GameAccountLinkClient struct {
-	config
-}
-
-// NewGameAccountLinkClient returns a client for the GameAccountLink from the given config.
-func NewGameAccountLinkClient(c config) *GameAccountLinkClient {
-	return &GameAccountLinkClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `gameaccountlink.Hooks(f(g(h())))`.
-func (c *GameAccountLinkClient) Use(hooks ...Hook) {
-	c.hooks.GameAccountLink = append(c.hooks.GameAccountLink, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `gameaccountlink.Intercept(f(g(h())))`.
-func (c *GameAccountLinkClient) Intercept(interceptors ...Interceptor) {
-	c.inters.GameAccountLink = append(c.inters.GameAccountLink, interceptors...)
-}
-
-// Create returns a builder for creating a GameAccountLink entity.
-func (c *GameAccountLinkClient) Create() *GameAccountLinkCreate {
-	mutation := newGameAccountLinkMutation(c.config, OpCreate)
-	return &GameAccountLinkCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of GameAccountLink entities.
-func (c *GameAccountLinkClient) CreateBulk(builders ...*GameAccountLinkCreate) *GameAccountLinkCreateBulk {
-	return &GameAccountLinkCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *GameAccountLinkClient) MapCreateBulk(slice any, setFunc func(*GameAccountLinkCreate, int)) *GameAccountLinkCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &GameAccountLinkCreateBulk{err: fmt.Errorf("calling to GameAccountLinkClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*GameAccountLinkCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &GameAccountLinkCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for GameAccountLink.
-func (c *GameAccountLinkClient) Update() *GameAccountLinkUpdate {
-	mutation := newGameAccountLinkMutation(c.config, OpUpdate)
-	return &GameAccountLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *GameAccountLinkClient) UpdateOne(_m *GameAccountLink) *GameAccountLinkUpdateOne {
-	mutation := newGameAccountLinkMutation(c.config, OpUpdateOne, withGameAccountLink(_m))
-	return &GameAccountLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *GameAccountLinkClient) UpdateOneID(id string) *GameAccountLinkUpdateOne {
-	mutation := newGameAccountLinkMutation(c.config, OpUpdateOne, withGameAccountLinkID(id))
-	return &GameAccountLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for GameAccountLink.
-func (c *GameAccountLinkClient) Delete() *GameAccountLinkDelete {
-	mutation := newGameAccountLinkMutation(c.config, OpDelete)
-	return &GameAccountLinkDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *GameAccountLinkClient) DeleteOne(_m *GameAccountLink) *GameAccountLinkDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *GameAccountLinkClient) DeleteOneID(id string) *GameAccountLinkDeleteOne {
-	builder := c.Delete().Where(gameaccountlink.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &GameAccountLinkDeleteOne{builder}
-}
-
-// Query returns a query builder for GameAccountLink.
-func (c *GameAccountLinkClient) Query() *GameAccountLinkQuery {
-	return &GameAccountLinkQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeGameAccountLink},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a GameAccountLink entity by its id.
-func (c *GameAccountLinkClient) Get(ctx context.Context, id string) (*GameAccountLink, error) {
-	return c.Query().Where(gameaccountlink.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *GameAccountLinkClient) GetX(ctx context.Context, id string) *GameAccountLink {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *GameAccountLinkClient) Hooks() []Hook {
-	return c.hooks.GameAccountLink
-}
-
-// Interceptors returns the client interceptors.
-func (c *GameAccountLinkClient) Interceptors() []Interceptor {
-	return c.inters.GameAccountLink
-}
-
-func (c *GameAccountLinkClient) mutate(ctx context.Context, m *GameAccountLinkMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&GameAccountLinkCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&GameAccountLinkUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&GameAccountLinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&GameAccountLinkDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("gen: unknown GameAccountLink mutation op: %q", m.Op())
-	}
-}
-
-// GameAccountUnlinkClient is a client for the GameAccountUnlink schema.
-type GameAccountUnlinkClient struct {
-	config
-}
-
-// NewGameAccountUnlinkClient returns a client for the GameAccountUnlink from the given config.
-func NewGameAccountUnlinkClient(c config) *GameAccountUnlinkClient {
-	return &GameAccountUnlinkClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `gameaccountunlink.Hooks(f(g(h())))`.
-func (c *GameAccountUnlinkClient) Use(hooks ...Hook) {
-	c.hooks.GameAccountUnlink = append(c.hooks.GameAccountUnlink, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `gameaccountunlink.Intercept(f(g(h())))`.
-func (c *GameAccountUnlinkClient) Intercept(interceptors ...Interceptor) {
-	c.inters.GameAccountUnlink = append(c.inters.GameAccountUnlink, interceptors...)
-}
-
-// Create returns a builder for creating a GameAccountUnlink entity.
-func (c *GameAccountUnlinkClient) Create() *GameAccountUnlinkCreate {
-	mutation := newGameAccountUnlinkMutation(c.config, OpCreate)
-	return &GameAccountUnlinkCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of GameAccountUnlink entities.
-func (c *GameAccountUnlinkClient) CreateBulk(builders ...*GameAccountUnlinkCreate) *GameAccountUnlinkCreateBulk {
-	return &GameAccountUnlinkCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *GameAccountUnlinkClient) MapCreateBulk(slice any, setFunc func(*GameAccountUnlinkCreate, int)) *GameAccountUnlinkCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &GameAccountUnlinkCreateBulk{err: fmt.Errorf("calling to GameAccountUnlinkClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*GameAccountUnlinkCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &GameAccountUnlinkCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for GameAccountUnlink.
-func (c *GameAccountUnlinkClient) Update() *GameAccountUnlinkUpdate {
-	mutation := newGameAccountUnlinkMutation(c.config, OpUpdate)
-	return &GameAccountUnlinkUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *GameAccountUnlinkClient) UpdateOne(_m *GameAccountUnlink) *GameAccountUnlinkUpdateOne {
-	mutation := newGameAccountUnlinkMutation(c.config, OpUpdateOne, withGameAccountUnlink(_m))
-	return &GameAccountUnlinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *GameAccountUnlinkClient) UpdateOneID(id string) *GameAccountUnlinkUpdateOne {
-	mutation := newGameAccountUnlinkMutation(c.config, OpUpdateOne, withGameAccountUnlinkID(id))
-	return &GameAccountUnlinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for GameAccountUnlink.
-func (c *GameAccountUnlinkClient) Delete() *GameAccountUnlinkDelete {
-	mutation := newGameAccountUnlinkMutation(c.config, OpDelete)
-	return &GameAccountUnlinkDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *GameAccountUnlinkClient) DeleteOne(_m *GameAccountUnlink) *GameAccountUnlinkDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *GameAccountUnlinkClient) DeleteOneID(id string) *GameAccountUnlinkDeleteOne {
-	builder := c.Delete().Where(gameaccountunlink.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &GameAccountUnlinkDeleteOne{builder}
-}
-
-// Query returns a query builder for GameAccountUnlink.
-func (c *GameAccountUnlinkClient) Query() *GameAccountUnlinkQuery {
-	return &GameAccountUnlinkQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeGameAccountUnlink},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a GameAccountUnlink entity by its id.
-func (c *GameAccountUnlinkClient) Get(ctx context.Context, id string) (*GameAccountUnlink, error) {
-	return c.Query().Where(gameaccountunlink.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *GameAccountUnlinkClient) GetX(ctx context.Context, id string) *GameAccountUnlink {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *GameAccountUnlinkClient) Hooks() []Hook {
-	return c.hooks.GameAccountUnlink
-}
-
-// Interceptors returns the client interceptors.
-func (c *GameAccountUnlinkClient) Interceptors() []Interceptor {
-	return c.inters.GameAccountUnlink
-}
-
-func (c *GameAccountUnlinkClient) mutate(ctx context.Context, m *GameAccountUnlinkMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&GameAccountUnlinkCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&GameAccountUnlinkUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&GameAccountUnlinkUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&GameAccountUnlinkDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("gen: unknown GameAccountUnlink mutation op: %q", m.Op())
-	}
-}
-
 // GameClientLogClient is a client for the GameClientLog schema.
 type GameClientLogClient struct {
 	config
@@ -3574,139 +3298,6 @@ func (c *GameConfigRevisionClient) mutate(ctx context.Context, m *GameConfigRevi
 		return (&GameConfigRevisionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("gen: unknown GameConfigRevision mutation op: %q", m.Op())
-	}
-}
-
-// GameRecentServerClient is a client for the GameRecentServer schema.
-type GameRecentServerClient struct {
-	config
-}
-
-// NewGameRecentServerClient returns a client for the GameRecentServer from the given config.
-func NewGameRecentServerClient(c config) *GameRecentServerClient {
-	return &GameRecentServerClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `gamerecentserver.Hooks(f(g(h())))`.
-func (c *GameRecentServerClient) Use(hooks ...Hook) {
-	c.hooks.GameRecentServer = append(c.hooks.GameRecentServer, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `gamerecentserver.Intercept(f(g(h())))`.
-func (c *GameRecentServerClient) Intercept(interceptors ...Interceptor) {
-	c.inters.GameRecentServer = append(c.inters.GameRecentServer, interceptors...)
-}
-
-// Create returns a builder for creating a GameRecentServer entity.
-func (c *GameRecentServerClient) Create() *GameRecentServerCreate {
-	mutation := newGameRecentServerMutation(c.config, OpCreate)
-	return &GameRecentServerCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of GameRecentServer entities.
-func (c *GameRecentServerClient) CreateBulk(builders ...*GameRecentServerCreate) *GameRecentServerCreateBulk {
-	return &GameRecentServerCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *GameRecentServerClient) MapCreateBulk(slice any, setFunc func(*GameRecentServerCreate, int)) *GameRecentServerCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &GameRecentServerCreateBulk{err: fmt.Errorf("calling to GameRecentServerClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*GameRecentServerCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &GameRecentServerCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for GameRecentServer.
-func (c *GameRecentServerClient) Update() *GameRecentServerUpdate {
-	mutation := newGameRecentServerMutation(c.config, OpUpdate)
-	return &GameRecentServerUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *GameRecentServerClient) UpdateOne(_m *GameRecentServer) *GameRecentServerUpdateOne {
-	mutation := newGameRecentServerMutation(c.config, OpUpdateOne, withGameRecentServer(_m))
-	return &GameRecentServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *GameRecentServerClient) UpdateOneID(id int) *GameRecentServerUpdateOne {
-	mutation := newGameRecentServerMutation(c.config, OpUpdateOne, withGameRecentServerID(id))
-	return &GameRecentServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for GameRecentServer.
-func (c *GameRecentServerClient) Delete() *GameRecentServerDelete {
-	mutation := newGameRecentServerMutation(c.config, OpDelete)
-	return &GameRecentServerDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *GameRecentServerClient) DeleteOne(_m *GameRecentServer) *GameRecentServerDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *GameRecentServerClient) DeleteOneID(id int) *GameRecentServerDeleteOne {
-	builder := c.Delete().Where(gamerecentserver.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &GameRecentServerDeleteOne{builder}
-}
-
-// Query returns a query builder for GameRecentServer.
-func (c *GameRecentServerClient) Query() *GameRecentServerQuery {
-	return &GameRecentServerQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeGameRecentServer},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a GameRecentServer entity by its id.
-func (c *GameRecentServerClient) Get(ctx context.Context, id int) (*GameRecentServer, error) {
-	return c.Query().Where(gamerecentserver.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *GameRecentServerClient) GetX(ctx context.Context, id int) *GameRecentServer {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *GameRecentServerClient) Hooks() []Hook {
-	return c.hooks.GameRecentServer
-}
-
-// Interceptors returns the client interceptors.
-func (c *GameRecentServerClient) Interceptors() []Interceptor {
-	return c.inters.GameRecentServer
-}
-
-func (c *GameRecentServerClient) mutate(ctx context.Context, m *GameRecentServerMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&GameRecentServerCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&GameRecentServerUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&GameRecentServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&GameRecentServerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("gen: unknown GameRecentServer mutation op: %q", m.Op())
 	}
 }
 
@@ -6216,6 +5807,139 @@ func (c *OperationLogClient) mutate(ctx context.Context, m *OperationLogMutation
 	}
 }
 
+// PassportGrantClient is a client for the PassportGrant schema.
+type PassportGrantClient struct {
+	config
+}
+
+// NewPassportGrantClient returns a client for the PassportGrant from the given config.
+func NewPassportGrantClient(c config) *PassportGrantClient {
+	return &PassportGrantClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `passportgrant.Hooks(f(g(h())))`.
+func (c *PassportGrantClient) Use(hooks ...Hook) {
+	c.hooks.PassportGrant = append(c.hooks.PassportGrant, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `passportgrant.Intercept(f(g(h())))`.
+func (c *PassportGrantClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PassportGrant = append(c.inters.PassportGrant, interceptors...)
+}
+
+// Create returns a builder for creating a PassportGrant entity.
+func (c *PassportGrantClient) Create() *PassportGrantCreate {
+	mutation := newPassportGrantMutation(c.config, OpCreate)
+	return &PassportGrantCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PassportGrant entities.
+func (c *PassportGrantClient) CreateBulk(builders ...*PassportGrantCreate) *PassportGrantCreateBulk {
+	return &PassportGrantCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PassportGrantClient) MapCreateBulk(slice any, setFunc func(*PassportGrantCreate, int)) *PassportGrantCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PassportGrantCreateBulk{err: fmt.Errorf("calling to PassportGrantClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PassportGrantCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PassportGrantCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PassportGrant.
+func (c *PassportGrantClient) Update() *PassportGrantUpdate {
+	mutation := newPassportGrantMutation(c.config, OpUpdate)
+	return &PassportGrantUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PassportGrantClient) UpdateOne(_m *PassportGrant) *PassportGrantUpdateOne {
+	mutation := newPassportGrantMutation(c.config, OpUpdateOne, withPassportGrant(_m))
+	return &PassportGrantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PassportGrantClient) UpdateOneID(id string) *PassportGrantUpdateOne {
+	mutation := newPassportGrantMutation(c.config, OpUpdateOne, withPassportGrantID(id))
+	return &PassportGrantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PassportGrant.
+func (c *PassportGrantClient) Delete() *PassportGrantDelete {
+	mutation := newPassportGrantMutation(c.config, OpDelete)
+	return &PassportGrantDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PassportGrantClient) DeleteOne(_m *PassportGrant) *PassportGrantDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PassportGrantClient) DeleteOneID(id string) *PassportGrantDeleteOne {
+	builder := c.Delete().Where(passportgrant.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PassportGrantDeleteOne{builder}
+}
+
+// Query returns a query builder for PassportGrant.
+func (c *PassportGrantClient) Query() *PassportGrantQuery {
+	return &PassportGrantQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePassportGrant},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PassportGrant entity by its id.
+func (c *PassportGrantClient) Get(ctx context.Context, id string) (*PassportGrant, error) {
+	return c.Query().Where(passportgrant.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PassportGrantClient) GetX(ctx context.Context, id string) *PassportGrant {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PassportGrantClient) Hooks() []Hook {
+	return c.hooks.PassportGrant
+}
+
+// Interceptors returns the client interceptors.
+func (c *PassportGrantClient) Interceptors() []Interceptor {
+	return c.inters.PassportGrant
+}
+
+func (c *PassportGrantClient) mutate(ctx context.Context, m *PassportGrantMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PassportGrantCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PassportGrantUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PassportGrantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PassportGrantDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("gen: unknown PassportGrant mutation op: %q", m.Op())
+	}
+}
+
 // PassportInviteClient is a client for the PassportInvite schema.
 type PassportInviteClient struct {
 	config
@@ -6612,6 +6336,139 @@ func (c *PassportMessageClient) mutate(ctx context.Context, m *PassportMessageMu
 		return (&PassportMessageDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("gen: unknown PassportMessage mutation op: %q", m.Op())
+	}
+}
+
+// PassportPlayClient is a client for the PassportPlay schema.
+type PassportPlayClient struct {
+	config
+}
+
+// NewPassportPlayClient returns a client for the PassportPlay from the given config.
+func NewPassportPlayClient(c config) *PassportPlayClient {
+	return &PassportPlayClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `passportplay.Hooks(f(g(h())))`.
+func (c *PassportPlayClient) Use(hooks ...Hook) {
+	c.hooks.PassportPlay = append(c.hooks.PassportPlay, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `passportplay.Intercept(f(g(h())))`.
+func (c *PassportPlayClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PassportPlay = append(c.inters.PassportPlay, interceptors...)
+}
+
+// Create returns a builder for creating a PassportPlay entity.
+func (c *PassportPlayClient) Create() *PassportPlayCreate {
+	mutation := newPassportPlayMutation(c.config, OpCreate)
+	return &PassportPlayCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PassportPlay entities.
+func (c *PassportPlayClient) CreateBulk(builders ...*PassportPlayCreate) *PassportPlayCreateBulk {
+	return &PassportPlayCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PassportPlayClient) MapCreateBulk(slice any, setFunc func(*PassportPlayCreate, int)) *PassportPlayCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PassportPlayCreateBulk{err: fmt.Errorf("calling to PassportPlayClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PassportPlayCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PassportPlayCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PassportPlay.
+func (c *PassportPlayClient) Update() *PassportPlayUpdate {
+	mutation := newPassportPlayMutation(c.config, OpUpdate)
+	return &PassportPlayUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PassportPlayClient) UpdateOne(_m *PassportPlay) *PassportPlayUpdateOne {
+	mutation := newPassportPlayMutation(c.config, OpUpdateOne, withPassportPlay(_m))
+	return &PassportPlayUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PassportPlayClient) UpdateOneID(id string) *PassportPlayUpdateOne {
+	mutation := newPassportPlayMutation(c.config, OpUpdateOne, withPassportPlayID(id))
+	return &PassportPlayUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PassportPlay.
+func (c *PassportPlayClient) Delete() *PassportPlayDelete {
+	mutation := newPassportPlayMutation(c.config, OpDelete)
+	return &PassportPlayDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PassportPlayClient) DeleteOne(_m *PassportPlay) *PassportPlayDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PassportPlayClient) DeleteOneID(id string) *PassportPlayDeleteOne {
+	builder := c.Delete().Where(passportplay.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PassportPlayDeleteOne{builder}
+}
+
+// Query returns a query builder for PassportPlay.
+func (c *PassportPlayClient) Query() *PassportPlayQuery {
+	return &PassportPlayQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePassportPlay},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PassportPlay entity by its id.
+func (c *PassportPlayClient) Get(ctx context.Context, id string) (*PassportPlay, error) {
+	return c.Query().Where(passportplay.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PassportPlayClient) GetX(ctx context.Context, id string) *PassportPlay {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *PassportPlayClient) Hooks() []Hook {
+	return c.hooks.PassportPlay
+}
+
+// Interceptors returns the client interceptors.
+func (c *PassportPlayClient) Interceptors() []Interceptor {
+	return c.inters.PassportPlay
+}
+
+func (c *PassportPlayClient) mutate(ctx context.Context, m *PassportPlayMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PassportPlayCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PassportPlayUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PassportPlayUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PassportPlayDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("gen: unknown PassportPlay mutation op: %q", m.Op())
 	}
 }
 
@@ -8776,29 +8633,27 @@ type (
 		AgentEvent, AgentMcpServer, AgentNotify, AgentProvider, AgentRuntime,
 		AgentRuntimeModel, AgentSession, AgentSkill, AgentWorkspace, EmailTemplate,
 		FileShare, FileShareDownload, FileSource, FileUpload, FileUploadChunk,
-		FrpTunnel, FrpTunnelStat, GameAccountLink, GameAccountUnlink, GameClientLog,
-		GameConfigRevision, GameRecentServer, GameServer, GameServerBackup,
-		GameServerHistory, GiftCode, GiftCodeBatch, GiftCodeRedeem, GmExecution,
-		GmSelfService, IQCheckPrompt, IQCheckResult, IQCheckSite, Instance,
-		InstanceType, Menu, MonitorSample, Node, OIDCClient, OperationLog,
-		PassportInvite, PassportLoginLog, PassportMessage, PassportSession,
-		PassportUser, PortForward, PortForwardStat, Role, SQLMigration, SSHHost,
-		Session, SystemConfig, Task, ThemeAsset, User, UserAPIKey, UserMessage,
-		UserTheme []ent.Hook
+		FrpTunnel, FrpTunnelStat, GameClientLog, GameConfigRevision, GameServer,
+		GameServerBackup, GameServerHistory, GiftCode, GiftCodeBatch, GiftCodeRedeem,
+		GmExecution, GmSelfService, IQCheckPrompt, IQCheckResult, IQCheckSite,
+		Instance, InstanceType, Menu, MonitorSample, Node, OIDCClient, OperationLog,
+		PassportGrant, PassportInvite, PassportLoginLog, PassportMessage, PassportPlay,
+		PassportSession, PassportUser, PortForward, PortForwardStat, Role,
+		SQLMigration, SSHHost, Session, SystemConfig, Task, ThemeAsset, User,
+		UserAPIKey, UserMessage, UserTheme []ent.Hook
 	}
 	inters struct {
 		AgentEvent, AgentMcpServer, AgentNotify, AgentProvider, AgentRuntime,
 		AgentRuntimeModel, AgentSession, AgentSkill, AgentWorkspace, EmailTemplate,
 		FileShare, FileShareDownload, FileSource, FileUpload, FileUploadChunk,
-		FrpTunnel, FrpTunnelStat, GameAccountLink, GameAccountUnlink, GameClientLog,
-		GameConfigRevision, GameRecentServer, GameServer, GameServerBackup,
-		GameServerHistory, GiftCode, GiftCodeBatch, GiftCodeRedeem, GmExecution,
-		GmSelfService, IQCheckPrompt, IQCheckResult, IQCheckSite, Instance,
-		InstanceType, Menu, MonitorSample, Node, OIDCClient, OperationLog,
-		PassportInvite, PassportLoginLog, PassportMessage, PassportSession,
-		PassportUser, PortForward, PortForwardStat, Role, SQLMigration, SSHHost,
-		Session, SystemConfig, Task, ThemeAsset, User, UserAPIKey, UserMessage,
-		UserTheme []ent.Interceptor
+		FrpTunnel, FrpTunnelStat, GameClientLog, GameConfigRevision, GameServer,
+		GameServerBackup, GameServerHistory, GiftCode, GiftCodeBatch, GiftCodeRedeem,
+		GmExecution, GmSelfService, IQCheckPrompt, IQCheckResult, IQCheckSite,
+		Instance, InstanceType, Menu, MonitorSample, Node, OIDCClient, OperationLog,
+		PassportGrant, PassportInvite, PassportLoginLog, PassportMessage, PassportPlay,
+		PassportSession, PassportUser, PortForward, PortForwardStat, Role,
+		SQLMigration, SSHHost, Session, SystemConfig, Task, ThemeAsset, User,
+		UserAPIKey, UserMessage, UserTheme []ent.Interceptor
 	}
 )
 

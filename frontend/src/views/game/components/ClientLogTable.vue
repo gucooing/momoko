@@ -1,5 +1,5 @@
 <!-- 客户端日志列表（「操作与日志」的「客户端日志」与 GM 玩家详情共用，都只列一台服务器的日志）：一份日志一行（手机端一张卡片），
-     点一行或「查看」打开查看器读全文；行内可一键复制摘要、下载 .log、删除（先确认）。show-player 时多出玩家与绑定的通行证，
+     点一行或「查看」打开查看器读全文；行内可一键复制摘要、下载 .log、删除（先确认）。show-player 时多出玩家与属于的通行证，
      并可打开那个玩家的 GM 详情。 -->
 <template>
   <div class="clt">
@@ -121,8 +121,8 @@ import { Dialog } from '@/utils/dialog'
 import { feedback } from '@/utils/feedback'
 import { formatFileSize } from '@/utils/file'
 import { showRequestError } from '@/utils/request'
-import { useGmFormat } from '@/views/game/gm/player/shared/format'
-import { CLIENT_LOG_TAB } from '@/views/game/gm/player/context'
+import { useGmFormat } from '@/views/game/gm/format'
+import { gmPlayerPath } from '@/views/game/gm/links'
 import {
   clientLogPassport,
   clientLogReasonLabel,
@@ -171,8 +171,8 @@ const open = (log: GmClientLog) => {
 const openPlayer = (log: GmClientLog) => {
   if (!log.server?.id) return
   void router.push({
-    path: `/game/gm/${encodeURIComponent(log.server.id)}/players/${encodeURIComponent(log.playerId)}`,
-    query: { tab: CLIENT_LOG_TAB },
+    path: gmPlayerPath(log.server.game, log.server.id, log.playerId),
+    query: { tab: 'clientlogs' },
   })
 }
 

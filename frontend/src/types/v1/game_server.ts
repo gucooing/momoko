@@ -121,9 +121,8 @@ export interface GameServerInfo {
   /** 托管：服务端目录与进程（应用实例） */
   installDir: string;
   processes: GameServerProcessInfo[];
-  /** 通行证绑定可见性：public / invite / hidden，以及邀请码 */
-  passportVisibility: string;
-  passportInviteCode: string;
+  /** 通行证使用权限：public 公开（所有通行证用户都能用）/ invite 仅邀请（拿到这台服务器的邀请才能用） */
+  passportAccess: string;
   timezone: string;
   remark: string;
   createTime: Date | undefined;
@@ -152,12 +151,6 @@ export interface GameServerInfo {
    * 应用密钥加密保存，只在生成与重置时返回一次
    */
   clientAppId: string;
-  /**
-   * 应用图标与应用背景（背景可以是图片或视频）：上传到对象存储（系统设置 · 储存）后的公开链接，空为没有上传。
-   * 服务器详情页头与启动器（PassportLaunchApp.icon / background）同步使用
-   */
-  appIcon: string;
-  appBackground: string;
 }
 
 /** 托管服务器的一个进程。 */
@@ -274,7 +267,6 @@ export interface CreateGameServerRequest {
   mgpEndpoint: string;
   keyId: string;
   secret: string;
-  cover: string;
   remark: string;
   /** 托管 */
   hosted: GameServerHostedSpec | undefined;
@@ -284,14 +276,13 @@ export interface UpdateGameServerRequest {
   id: string;
   name: string;
   tags: string[];
-  cover: string;
   remark: string;
   /** MGP 地址与 Key ID；secret 为空时保留原密钥（托管服务器的 MGP 由配置决定，忽略这三项） */
   mgpEndpoint: string;
   keyId: string;
   secret: string;
-  passportVisibility: string;
-  passportInviteCode: string;
+  /** 通行证使用权限：public / invite；公开改成仅邀请时，没有接受过邀请的玩家不能再用，在线的被踢下线（游戏数据保留） */
+  passportAccess: string;
   timezone: string;
   /**
    * 游戏客户端连接用的地址：HTTP(S) origin（不带路径、查询与片段），空为不填写；只保存这款游戏的客户端用到的（适配器的 client_endpoints），

@@ -32,7 +32,7 @@ import { useI18n } from 'vue-i18n'
 import dayjs from 'dayjs'
 import type { OperationOutcome } from '@/games/mgp'
 import { useGmContext } from '../context'
-import GenericData from '../player/shared/GenericData.vue'
+import GenericData from './GenericData.vue'
 
 const props = defineProps<{ outcome: OperationOutcome }>()
 const { t } = useI18n()

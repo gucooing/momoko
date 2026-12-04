@@ -5,12 +5,13 @@ package v1.gakumas;
 option go_package = "momoko/api/gen/v1/gakumas;gakumasv1";
 
 import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
 import "v1/game_common.proto";
 import "v1/game_gm.proto";
 import "v1/gakumas/types.proto";
 
-// 学マス GM 运营（权限 game:gm）。每个查询与操作对应游戏服务端 MGP 的一个接口，筛选与分页由服务端完成。
-// 操作写 GM 记录（执行者为当前管理员）：dry_run 为试运行；对玩家的操作都可以同时作用于多名玩家（pids）。
+// 学マス GM 运营的数据查询（权限 game:gm）：每个查询对应游戏服务端 MGP 的一个接口，筛选与分页由服务端完成。
+// 改动数据的 GM 操作统一经 GameGMService.RunGmOperation 执行（操作见 pkg/mgp/gakumas），配置文档经 GameGMService 的配置接口。
 service GakumasGMService {
   // manifest：游戏、服务端版本与已配置的玩法
   rpc GetManifest(ServerRequest) returns (Manifest) {
@@ -27,7 +28,7 @@ service GakumasGMService {
 
   // ---------------- 玩家 ----------------
 
-  // 玩家列表（含通行证绑定；filter=unlinked 为未绑定通行证）
+  // 玩家列表（含玩家属于的通行证）
   rpc ListPlayers(ListPlayersRequest) returns (ListPlayersResponse) {
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players"};
   }
@@ -96,129 +97,108 @@ service GakumasGMService {
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/towers/{tower_id}/ranking"};
   }
 
-  // ---------------- 操作 ----------------
+  // ---------------- 邮件补偿（邮件与草稿保存在游戏服务端；发送、取消定时与撤回写进 GM 记录） ----------------
 
-  // 发送到礼物箱（1–200 名玩家，逐个执行）
-  rpc SendGift(SendGiftRequest) returns (GiftSendResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/gifts", body: "*"};
+  // 邮件列表（含各组数量与本月投递完的邮件数）
+  rpc ListMails(ListMailsRequest) returns (ListMailsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/gakumas/gm/{server_id}/mails"
+    };
   }
-  // 撤回未领取的礼物
-  rpc RevokeGifts(RevokeGiftsRequest) returns (GiftRevokeResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/gifts/revoke", body: "*"};
+  // 邮件详情
+  rpc GetMail(GetMailRequest) returns (Mail) {
+    option (google.api.http) = {
+      get: "/api/v1/gakumas/gm/{server_id}/mails/{id}"
+    };
   }
-  // 全部偶像卡（含满潜能碎片）
-  rpc GrantAllIdolCards(GrantAllRequest) returns (IdolCardGrantResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/idol-cards/grant-all", body: "*"};
+  // 保存草稿（id 由前端生成，没有这封邮件时新建），或修改还没开始投递的定时邮件
+  rpc SaveMail(SaveMailRequest) returns (Mail) {
+    option (google.api.http) = {
+      put: "/api/v1/gakumas/gm/{server_id}/mails/{id}"
+      body: "*"
+    };
   }
-  // 全部支援卡（满突破）
-  rpc GrantAllSupportCards(GrantAllRequest) returns (SupportCardGrantResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/support-cards/grant-all", body: "*"};
+  // 删除草稿
+  rpc DeleteMail(DeleteMailRequest) returns (DeleteMailResponse) {
+    option (google.api.http) = {
+      delete: "/api/v1/gakumas/gm/{server_id}/mails/{id}"
+    };
   }
-  // 调整金币与道具
-  rpc AdjustItem(AdjustItemRequest) returns (ChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/items/adjust", body: "*"};
+  // 试运行发送：返回现在匹配的人数（不投递，写进 GM 记录）
+  rpc DryRunMail(DryRunMailRequest) returns (DryRunMailResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/gakumas/gm/{server_id}/mails/{id}/dry-run"
+      body: "*"
+    };
   }
-  // 调整钻石（免费 / 付费）
-  rpc AdjustJewel(AdjustJewelRequest) returns (ChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/jewels/adjust", body: "*"};
+  // 发送草稿：立即，或从 start_time 起定时投递
+  rpc SendMail(SendMailRequest) returns (Mail) {
+    option (google.api.http) = {
+      post: "/api/v1/gakumas/gm/{server_id}/mails/{id}/send"
+      body: "*"
+    };
   }
-  // 回满体力
-  rpc RefillActionPoint(PlayersOperationRequest) returns (ChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/action-point/refill", body: "*"};
+  // 取消定时，回到草稿
+  rpc CancelMail(CancelMailRequest) returns (Mail) {
+    option (google.api.http) = {
+      post: "/api/v1/gakumas/gm/{server_id}/mails/{id}/cancel"
+      body: "*"
+    };
   }
-  // 增加制作人经验
-  rpc AddExp(AddExpRequest) returns (ChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/exp/add", body: "*"};
-  }
-  // 强制下线（1–200 名玩家）
-  rpc KickPlayers(PlayersOperationRequest) returns (KickResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/kick", body: "*"};
-  }
-  // 封禁（1–200 名玩家）
-  rpc BanPlayers(BanPlayersRequest) returns (BanResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/ban", body: "*"};
-  }
-  // 解封（1–200 名玩家）
-  rpc UnbanPlayers(PlayersOperationRequest) returns (BanResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/unban", body: "*"};
-  }
-  // 重置登录密码
-  rpc ResetPassword(ResetPasswordRequest) returns (PasswordResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/password", body: "*"};
-  }
-  // 改昵称
-  rpc RenamePlayer(RenamePlayerRequest) returns (RenameResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/name", body: "*"};
-  }
-  // 设为援助（资料展示并出借）的记忆
-  rpc SetRentalMemory(SetRentalMemoryRequest) returns (RentalResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/{pid}/rental-memory", body: "*"};
-  }
-  // 设为援助（资料展示并出借）的支援卡
-  rpc SetRentalSupportCard(SetRentalSupportCardRequest) returns (RentalResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/{pid}/rental-support-card", body: "*"};
-  }
-  // 竞赛：调整 Rate
-  rpc SetPvpRate(SetPvpRateRequest) returns (ChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/pvp/rate", body: "*"};
-  }
-  // 竞赛：重置今日次数
-  rpc ResetPvpDaily(PlayersOperationRequest) returns (ChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/pvp/reset-daily", body: "*"};
-  }
-  // 研修：通关全部并发放奖励
-  rpc ClearSeminar(PlayersOperationRequest) returns (SeminarClearResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/seminar/clear", body: "*"};
-  }
-  // 研修：重置进度
-  rpc ResetSeminar(PlayersOperationRequest) returns (SeminarResetResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/seminar/reset", body: "*"};
-  }
-  // 备份当前存档
-  rpc BackupArchive(BackupArchiveRequest) returns (BackupResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/{pid}/backups", body: "*"};
-  }
-  // 导出完整存档 JSON（不含礼物箱）
-  rpc ExportArchive(PlayersOperationRequest) returns (ArchiveExportResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/archive/export", body: "*"};
-  }
-  // 回档到备份
-  rpc RestoreArchive(RestoreArchiveRequest) returns (RestoreResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/players/{pid}/backups/{backup_id}/restore", body: "*"};
-  }
-  // 维护模式与登录白名单
-  rpc SetMaintenance(SetMaintenanceRequest) returns (MaintenanceResponse) {
-    option (google.api.http) = {put: "/api/v1/gakumas/gm/{server_id}/maintenance", body: "*"};
+  // 撤回：之后不再投递，并撤回尚未领取的礼物（在后台执行）
+  rpc RevokeMail(RevokeMailRequest) returns (Mail) {
+    option (google.api.http) = {
+      post: "/api/v1/gakumas/gm/{server_id}/mails/{id}/revoke"
+      body: "*"
+    };
   }
 
-  // ---------------- 配置文档 ----------------
+  // ---------------- 兑换码（保存在 Momoko，兑换成功用 gift.send 发放；玩家在通行证里兑换） ----------------
 
-  // 数据文件（domain）：gasha 卡池、notice 公告、pvpRate 竞赛、home 主页活动、research 研究活动、
-  // storyEvent 剧情活动、loginBonus 登录奖励。草稿与版本由 Momoko 保存，发布写回服务端并热重载。
-  rpc GetConfig(ConfigRequest) returns (v1.GetGmConfigResponse) {
-    option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/config/{domain}"};
+  // 兑换码批次列表（含统计卡片的数据）
+  rpc ListGiftCodeBatches(ListGiftCodeBatchesRequest) returns (ListGiftCodeBatchesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/gakumas/gm/{server_id}/code-batches"
+    };
   }
-  rpc SaveConfigDraft(SaveConfigDraftRequest) returns (v1.GmConfigDraft) {
-    option (google.api.http) = {put: "/api/v1/gakumas/gm/{server_id}/config/{domain}/draft", body: "*"};
+  // 批次详情与最近兑换
+  rpc GetGiftCodeBatch(GetGiftCodeBatchRequest) returns (GetGiftCodeBatchResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/gakumas/gm/{server_id}/code-batches/{id}"
+    };
   }
-  rpc DiscardConfigDraft(ConfigRequest) returns (v1.DiscardGmConfigDraftResponse) {
-    option (google.api.http) = {delete: "/api/v1/gakumas/gm/{server_id}/config/{domain}/draft"};
+  // 新建批次（中风险，需填原因）
+  rpc CreateGiftCodeBatch(CreateGiftCodeBatchRequest) returns (GiftCodeBatch) {
+    option (google.api.http) = {
+      post: "/api/v1/gakumas/gm/{server_id}/code-batches"
+      body: "*"
+    };
   }
-  rpc ValidateConfig(ValidateConfigRequest) returns (v1.ValidateGmConfigResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/config/{domain}/validate", body: "*"};
+  // 编辑批次（名称、结束时间、次数、兑换入口；码、类型与奖励不能改）
+  rpc UpdateGiftCodeBatch(UpdateGiftCodeBatchRequest) returns (GiftCodeBatch) {
+    option (google.api.http) = {
+      put: "/api/v1/gakumas/gm/{server_id}/code-batches/{id}"
+      body: "*"
+    };
   }
-  rpc PublishConfig(PublishConfigRequest) returns (v1.PublishGmConfigResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/gm/{server_id}/config/{domain}/publish", body: "*"};
+  // 停用批次
+  rpc DisableGiftCodeBatch(DisableGiftCodeBatchRequest) returns (GiftCodeBatch) {
+    option (google.api.http) = {
+      post: "/api/v1/gakumas/gm/{server_id}/code-batches/{id}/disable"
+      body: "*"
+    };
   }
-  rpc ListConfigRevisions(ConfigRevisionsRequest) returns (v1.ListGmConfigRevisionsResponse) {
-    option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/config/{domain}/revisions"};
+  // 一次性码列表（导出用）
+  rpc ListGiftCodes(ListGiftCodesRequest) returns (ListGiftCodesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/gakumas/gm/{server_id}/code-batches/{batch_id}/codes"
+    };
   }
-  rpc GetConfigRevision(ConfigRevisionRequest) returns (v1.GmConfigRevision) {
-    option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/config/{domain}/revisions/{id}"};
-  }
-  // 未发布的草稿：只读 Momoko 保存的草稿（不读服务端，不含内容）
-  rpc ListConfigDrafts(ServerRequest) returns (ListConfigDraftsResponse) {
-    option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/config-drafts"};
+  // 兑换记录（可按批次与结果筛选，导出用）
+  rpc ListGiftCodeRedeems(ListGiftCodeRedeemsRequest) returns (ListGiftCodeRedeemsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/gakumas/gm/{server_id}/code-redeems"
+    };
   }
 }
 
@@ -251,9 +231,9 @@ message GetDashboardRequest {
 
 message ListPlayersRequest {
   string server_id = 1;
-  // 账号名、User ID、昵称（服务端）或通行证用户名 / 昵称（Momoko）
+  // 账号名、User ID、昵称（服务端）或通行证用户名 / 昵称（Momoko 找到通行证后向游戏查他的号）
   string q = 2;
-  // all / online / activeToday / banned / unlinked（未绑定通行证）
+  // all / online / activeToday / banned
   string filter = 3;
   string cursor = 4;
   // 默认 20，最大 200
@@ -367,94 +347,6 @@ message TowerRankingRequest {
 }
 
 
-// 1–200 名玩家、没有参数的操作。
-message PlayersOperationRequest {
-  string server_id = 1;
-  repeated string pids = 2;
-  bool dry_run = 3;
-}
-
-message SendGiftRequest {
-  string server_id = 1;
-  repeated string pids = 2;
-  // 1–20 项
-  repeated v1.GameReward rewards = 3;
-  // 礼物箱文案（最多 64 字，空为「GMプレゼント」）
-  string message = 4;
-  // 领取期限（天，0–365，0 不过期）
-  int32 expire_days = 5;
-  bool dry_run = 6;
-  // GM 记录里展示的摘要
-  map<string, string> summary = 7;
-}
-
-message RevokeGiftsRequest {
-  string server_id = 1;
-  // 1–200 名玩家
-  repeated string pids = 2;
-  // gm / mail / code
-  string source_kind = 3;
-  string source_id = 4;
-  repeated string gift_ids = 5;
-  bool dry_run = 6;
-}
-
-message GrantAllRequest {
-  string server_id = 1;
-  // 1–200 名玩家
-  repeated string pids = 2;
-  // 礼物箱文案
-  string message = 3;
-  bool dry_run = 4;
-}
-
-message AdjustItemRequest {
-  string server_id = 1;
-  // 1–200 名玩家
-  repeated string pids = 2;
-  string item_id = 3;
-  // 增减量
-  int64 quantity = 4;
-  bool dry_run = 5;
-}
-
-message AdjustJewelRequest {
-  string server_id = 1;
-  // 1–200 名玩家
-  repeated string pids = 2;
-  // 免费钻石增减
-  int64 free = 3;
-  // 付费钻石增减
-  int64 paid = 4;
-  bool dry_run = 5;
-}
-
-message AddExpRequest {
-  string server_id = 1;
-  // 1–200 名玩家
-  repeated string pids = 2;
-  int64 exp = 3;
-  bool dry_run = 4;
-}
-
-message BanPlayersRequest {
-  string server_id = 1;
-  repeated string pids = 2;
-  // 封禁到（Unix 毫秒）
-  double until = 3;
-  bool permanent = 4;
-  // 游戏内显示的封禁原因
-  string reason = 5;
-  bool dry_run = 6;
-}
-
-message ResetPasswordRequest {
-  string server_id = 1;
-  // 1–200 名玩家
-  repeated string pids = 2;
-  string password = 3;
-}
-
 message PlayerMemoryRequest {
   string server_id = 1;
   string pid = 2;
@@ -467,294 +359,329 @@ message MemoryPhotoRequest {
   string path = 2;
 }
 
-message SetRentalMemoryRequest {
-  string server_id = 1;
-  string pid = 2;
-  string memory_id = 3;
-  bool dry_run = 4;
-}
-
-message SetRentalSupportCardRequest {
-  string server_id = 1;
-  string pid = 2;
-  string support_card_id = 3;
-  bool dry_run = 4;
-}
-
-message RenamePlayerRequest {
-  string server_id = 1;
-  // 1–200 名玩家
-  repeated string pids = 2;
-  string name = 3;
-  bool dry_run = 4;
-}
-
-message SetPvpRateRequest {
-  string server_id = 1;
-  // 1–200 名玩家
-  repeated string pids = 2;
-  int32 rate = 3;
-  bool dry_run = 4;
-}
-
-message BackupArchiveRequest {
-  string server_id = 1;
-  string pid = 2;
-  string note = 3;
-}
-
-message RestoreArchiveRequest {
-  string server_id = 1;
-  string pid = 2;
-  double backup_id = 3;
-  bool dry_run = 4;
-}
-
-message SetMaintenanceRequest {
-  string server_id = 1;
-  bool enabled = 2;
-  // 维护期间可登录的玩家 pid
-  repeated string whitelist = 3;
-  bool dry_run = 4;
-}
-
-message ConfigRequest {
-  string server_id = 1;
-  // 数据文件（见 GetConfig）
-  string domain = 2;
-}
-
-message SaveConfigDraftRequest {
-  string server_id = 1;
-  string domain = 2;
-  // 文档内容（JSON）
-  string content = 3;
-  // 编辑所基于的服务端 revision
-  string base_revision = 4;
-  string comment = 5;
-}
-
-message ValidateConfigRequest {
-  string server_id = 1;
-  string domain = 2;
-  string content = 3;
-}
-
-message PublishConfigRequest {
-  string server_id = 1;
-  string domain = 2;
-  // 为空时发布草稿
-  string content = 3;
-  string base_revision = 4;
-  string comment = 5;
-}
-
-message ConfigRevisionsRequest {
-  string server_id = 1;
-  string domain = 2;
-  int32 page = 3;
-  int32 page_size = 4;
-}
-
-message ConfigRevisionRequest {
-  string server_id = 1;
-  string domain = 2;
-  string id = 3;
-}
-
 // ---------------- 响应 ----------------
-
-message ListConfigDraftsResponse {
-  // 有草稿的配置文档：id、title 与草稿（草稿不含内容），最近修改的在前
-  repeated v1.GmConfigDomain items = 1;
-}
-
-// 操作对一个目标的状态。
-message OperationTarget {
-  string pid = 1;
-  string name = 2;
-  // success / failed
-  string status = 3;
-  string code = 4;
-  string message = 5;
-}
 
 message ListPlayersResponse {
   repeated Player items = 1;
   string next_cursor = 2;
   int32 total = 3;
-  // 各筛选的人数（unlinked 由 Momoko 计算）
+  // 各筛选的人数
   PlayerCounts summary = 4;
-  int32 unlinked = 5;
-  // 本页玩家绑定的通行证
-  repeated v1.GmPlayerLink links = 6;
-  // 已绑定通行证的游戏账号数
-  int32 linked_count = 7;
+  // 本页玩家属于的通行证
+  repeated v1.GmPlayerPassport passports = 5;
 }
 
 message GetPlayerResponse {
   Player player = 1;
   Overview overview = 2;
   LoginCounts logins = 3;
-  // 绑定的通行证（没有为空）
-  v1.GmPlayerLink link = 4;
+  // 属于的通行证（没有为空）
+  v1.GmPlayerPassport passport = 4;
   // 涉及该玩家的 GM 记录数
   int32 gm_executions = 5;
 }
 
-// 操作的响应：GM 记录与逐个目标的结果（目标失败时没有 data）。
-message ChangesTarget {
-  OperationTarget target = 1;
-  ChangeList data = 2;
+// 按条件发送的收件人条件（Unix 毫秒，0 不限）。
+message MailCondition {
+  int64 created_since = 1;
+  int64 created_before = 2;
+  int64 last_login_since = 3;
+  int64 last_login_before = 4;
 }
 
-message ChangesResponse {
-  v1.GmExecution execution = 1;
-  repeated ChangesTarget results = 2;
+// 一封邮件（游戏服务端 GET /mails/{mailId} 的内容）。
+message Mail {
+  // 邮件 id（MGP mailId）
+  string id = 1;
+  // draft 草稿 / scheduled 定时 / sending 投递中 / sent 已投递 / revoking 撤回中 / revoked 已撤回
+  string status = 2;
+  // 收件人：players 指定玩家 / condition 按条件 / all 全服
+  string target = 3;
+  repeated GameTarget players = 4;
+  MailCondition condition = 5;
+  // 跳过封禁玩家
+  bool exclude_banned = 6;
+  // 礼物箱文案（玩家可见）
+  string message = 7;
+  // 备注（只给管理员看）
+  string note = 8;
+  repeated v1.GameReward rewards = 9;
+  // 领取期限（天，0 不过期），从开始投递时算起
+  int32 expire_days = 10;
+  // 开始投递的时间；草稿里为计划的定时时间
+  google.protobuf.Timestamp start_time = 11;
+  // 礼物领取截止时间
+  google.protobuf.Timestamp limit_time = 12;
+  // 开始时匹配的玩家投递完的时间，之后 matched / done / failed 为匹配、送达与失败的人数
+  google.protobuf.Timestamp delivered_at = 13;
+  int32 matched = 14;
+  int32 done = 15;
+  int32 failed = 16;
+  // 撤回时间、撤回完成时间与被撤回未领取礼物的玩家数
+  google.protobuf.Timestamp revoked_at = 17;
+  google.protobuf.Timestamp revoke_done_at = 18;
+  int32 revoked = 19;
+  // 持有与已领取这封邮件礼物的玩家数
+  int32 recipients = 20;
+  int32 received = 21;
+  string created_by = 22;
+  string updated_by = 23;
+  string sent_by = 24;
+  string revoked_by = 25;
+  google.protobuf.Timestamp create_time = 26;
+  google.protobuf.Timestamp update_time = 27;
 }
 
-message GiftSendTarget {
-  OperationTarget target = 1;
-  GiftSendResult data = 2;
+message ListMailsRequest {
+  string server_id = 1;
+  // draft / scheduled / sent（sending、sent、revoking、revoked）；空为全部
+  string status = 2;
+  // 关键字：文案、备注、道具 ID 或邮件 ID
+  string q = 3;
+  int32 page = 4;
+  int32 page_size = 5;
 }
 
-message GiftSendResponse {
-  v1.GmExecution execution = 1;
-  repeated GiftSendTarget results = 2;
+message ListMailsResponse {
+  repeated Mail items = 1;
+  int32 total = 2;
+  // all / draft / scheduled / sent（不受筛选影响）
+  map<string, int32> counts = 3;
+  // 本月（服务器时区）投递完的邮件数
+  int32 sent_this_month = 4;
 }
 
-message GiftRevokeTarget {
-  OperationTarget target = 1;
-  GiftRevokeResult data = 2;
+message GetMailRequest {
+  string server_id = 1;
+  string id = 2;
 }
 
-message GiftRevokeResponse {
-  v1.GmExecution execution = 1;
-  repeated GiftRevokeTarget results = 2;
+message SaveMailRequest {
+  string server_id = 1;
+  // 邮件 id（新邮件由前端生成 UUID）
+  string id = 2;
+  string target = 3;
+  // 指定玩家的 pid
+  repeated string players = 4;
+  MailCondition condition = 5;
+  bool exclude_banned = 6;
+  string message = 7;
+  string note = 8;
+  repeated v1.GameReward rewards = 9;
+  int32 expire_days = 10;
+  // 定时时间（草稿里为计划；定时邮件必须晚于现在）；为空表示不定时
+  google.protobuf.Timestamp start_time = 11;
 }
 
-message IdolCardGrantTarget {
-  OperationTarget target = 1;
-  IdolCardGrant data = 2;
+message DeleteMailRequest {
+  string server_id = 1;
+  string id = 2;
 }
 
-message IdolCardGrantResponse {
-  v1.GmExecution execution = 1;
-  repeated IdolCardGrantTarget results = 2;
+message DeleteMailResponse {}
+
+message DryRunMailRequest {
+  string server_id = 1;
+  string id = 2;
 }
 
-message SupportCardGrantTarget {
-  OperationTarget target = 1;
-  SupportCardGrant data = 2;
+message DryRunMailResponse {
+  // 现在匹配的人数
+  int32 matched = 1;
+  // 服务端注册总数
+  int32 registered = 2;
+  // 这次试运行的 GM 记录 id
+  string execution_id = 3;
 }
 
-message SupportCardGrantResponse {
-  v1.GmExecution execution = 1;
-  repeated SupportCardGrantTarget results = 2;
+message SendMailRequest {
+  string server_id = 1;
+  string id = 2;
+  // 定时投递的时间；为空立即投递
+  google.protobuf.Timestamp start_time = 3;
 }
 
-message KickTarget {
-  OperationTarget target = 1;
-  KickResult data = 2;
+message CancelMailRequest {
+  string server_id = 1;
+  string id = 2;
 }
 
-message KickResponse {
-  v1.GmExecution execution = 1;
-  repeated KickTarget results = 2;
+message RevokeMailRequest {
+  string server_id = 1;
+  string id = 2;
 }
 
-message BanTarget {
-  OperationTarget target = 1;
-  BanResult data = 2;
+// 兑换码批次。
+message GiftCodeBatch {
+  string id = 1;
+  string server_id = 2;
+  string name = 3;
+  // universal 通用码 / unique 一次性码
+  string kind = 4;
+  // 通用码
+  string code = 5;
+  // 一次性码前缀与数量
+  string prefix = 6;
+  int32 quantity = 7;
+  repeated v1.GameReward rewards = 8;
+  // 礼物箱文案
+  string message = 9;
+  // 总次数上限（0 不限）
+  int32 total_limit = 10;
+  int32 per_player_limit = 11;
+  google.protobuf.Timestamp start_at = 12;
+  google.protobuf.Timestamp end_at = 13;
+  // all 所有玩家 / condition 注册 N 天内
+  string eligibility = 14;
+  int32 registered_within_days = 15;
+  // 兑换入口：passport / game
+  repeated string channels = 16;
+  int32 used_count = 18;
+  // not_started / active / expired / exhausted / disabled
+  string status = 19;
+  google.protobuf.Timestamp disabled_at = 20;
+  string disabled_by_name = 21;
+  string created_by_name = 22;
+  google.protobuf.Timestamp create_time = 23;
+  // 今日兑换次数
+  int32 today_count = 24;
 }
 
-message BanResponse {
-  v1.GmExecution execution = 1;
-  repeated BanTarget results = 2;
+message ListGiftCodeBatchesRequest {
+  string server_id = 1;
+  // active 进行中（含未开始）/ ended 已结束（过期、用完、停用）；空为全部
+  string status = 2;
+  // 关键字：码或批次名
+  string q = 3;
+  int32 page = 4;
+  int32 page_size = 5;
 }
 
-message PasswordTarget {
-  OperationTarget target = 1;
-  PasswordResult data = 2;
+message GiftCodeStats {
+  // 进行中与已结束的批次数
+  int32 active_batches = 1;
+  int32 ended_batches = 2;
+  // 今日成功兑换次数，以及占比最高的批次
+  int32 today_redeems = 3;
+  string today_top_batch = 4;
+  int32 today_top_count = 5;
+  // 累计成功兑换与首次兑换时间
+  int32 total_redeems = 6;
+  google.protobuf.Timestamp first_redeem_at = 7;
+  // 今日失败次数与按原因的分布
+  int32 today_failures = 8;
+  map<string, int32> today_failure_reasons = 9;
 }
 
-message PasswordResponse {
-  v1.GmExecution execution = 1;
-  repeated PasswordTarget results = 2;
+message ListGiftCodeBatchesResponse {
+  repeated GiftCodeBatch items = 1;
+  int32 total = 2;
+  // all / active / ended
+  map<string, int32> counts = 3;
+  GiftCodeStats stats = 4;
 }
 
-message RenameTarget {
-  OperationTarget target = 1;
-  RenameResult data = 2;
+message GetGiftCodeBatchRequest {
+  string server_id = 1;
+  string id = 2;
 }
 
-message RenameResponse {
-  v1.GmExecution execution = 1;
-  repeated RenameTarget results = 2;
+// 一条兑换记录。
+message GiftCodeRedeem {
+  string id = 1;
+  string batch_id = 2;
+  string batch_name = 3;
+  string code = 4;
+  string player_id = 5;
+  string nickname = 6;
+  // 通行证用户 id（passport_users）
+  string passport_user_id = 7;
+  // passport / game / admin
+  string channel = 8;
+  string platform = 9;
+  // success / already_redeemed / expired / not_started / exhausted / disabled / not_eligible / banned / rate_limited / not_found / code_used / channel_closed / failed
+  string result = 10;
+  string error_message = 11;
+  string execution_id = 12;
+  google.protobuf.Timestamp create_time = 13;
 }
 
-message RentalTarget {
-  OperationTarget target = 1;
-  RentalChange data = 2;
+message GetGiftCodeBatchResponse {
+  GiftCodeBatch batch = 1;
+  // 最近兑换（最多 20 条）
+  repeated GiftCodeRedeem recent = 2;
+  int32 success_count = 3;
+  int32 failure_count = 4;
 }
 
-message RentalResponse {
-  v1.GmExecution execution = 1;
-  repeated RentalTarget results = 2;
+message CreateGiftCodeBatchRequest {
+  string server_id = 1;
+  string name = 2;
+  string kind = 3;
+  // 通用码：4–16 位字母数字；为空时自动生成
+  string code = 4;
+  // 一次性码：前缀与数量（1–10000）
+  string prefix = 5;
+  int32 quantity = 6;
+  repeated v1.GameReward rewards = 7;
+  string message = 8;
+  int32 total_limit = 9;
+  int32 per_player_limit = 10;
+  google.protobuf.Timestamp start_at = 11;
+  google.protobuf.Timestamp end_at = 12;
+  string eligibility = 13;
+  int32 registered_within_days = 14;
+  repeated string channels = 15;
 }
 
-message SeminarClearTarget {
-  OperationTarget target = 1;
-  SeminarClearResult data = 2;
+message UpdateGiftCodeBatchRequest {
+  string server_id = 1;
+  string id = 2;
+  string name = 3;
+  google.protobuf.Timestamp end_at = 4;
+  int32 total_limit = 5;
+  int32 per_player_limit = 6;
+  repeated string channels = 7;
+  string message = 8;
 }
 
-message SeminarClearResponse {
-  v1.GmExecution execution = 1;
-  repeated SeminarClearTarget results = 2;
+message DisableGiftCodeBatchRequest {
+  string server_id = 1;
+  string id = 2;
 }
 
-message SeminarResetTarget {
-  OperationTarget target = 1;
-  SeminarResetResult data = 2;
+message ListGiftCodesRequest {
+  string server_id = 1;
+  string batch_id = 2;
+  // used / unused；空为全部
+  string state = 3;
+  int32 page = 4;
+  int32 page_size = 5;
 }
 
-message SeminarResetResponse {
-  v1.GmExecution execution = 1;
-  repeated SeminarResetTarget results = 2;
+message GiftCodeItem {
+  string code = 1;
+  string used_by_player = 2;
+  google.protobuf.Timestamp used_at = 3;
+  // 使用者昵称快照
+  string used_by_name = 4;
 }
 
-message BackupTarget {
-  OperationTarget target = 1;
-  Backup data = 2;
+message ListGiftCodesResponse {
+  repeated GiftCodeItem items = 1;
+  int32 total = 2;
 }
 
-message BackupResponse {
-  v1.GmExecution execution = 1;
-  repeated BackupTarget results = 2;
+message ListGiftCodeRedeemsRequest {
+  string server_id = 1;
+  string batch_id = 2;
+  // success / failed（除 success 外的全部）；空为全部
+  string result = 3;
+  int32 page = 4;
+  int32 page_size = 5;
 }
 
-message RestoreTarget {
-  OperationTarget target = 1;
-  RestoreResult data = 2;
-}
-
-message RestoreResponse {
-  v1.GmExecution execution = 1;
-  repeated RestoreTarget results = 2;
-}
-
-message ArchiveExportTarget {
-  OperationTarget target = 1;
-  ArchiveExport data = 2;
-}
-
-message ArchiveExportResponse {
-  v1.GmExecution execution = 1;
-  repeated ArchiveExportTarget results = 2;
-}
-
-message MaintenanceResponse {
-  v1.GmExecution execution = 1;
-  // 生效后（试运行为将生效）的维护设置；执行失败时为空
-  Maintenance data = 2;
+message ListGiftCodeRedeemsResponse {
+  repeated GiftCodeRedeem items = 1;
+  int32 total = 2;
 }

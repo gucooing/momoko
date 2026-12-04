@@ -93,12 +93,11 @@ import GameImage from '@/components/game/GameImage.vue'
 import PButton from '@passport/components/PButton.vue'
 import PDialog from '@passport/components/PDialog.vue'
 import PField from '@passport/components/PField.vue'
-import * as gk from '@passport/api/gakumas'
+import { runSelfService } from '@passport/api/passport'
 import { errorText, fmtTime } from '@passport/utils/format'
 import type { Change } from '@/games/gakumas/types'
 import type { GameReward } from '@/types/v1/game_common'
-import type { SelfServiceResult } from '@/types/v1/gakumas/passport'
-import type { PassportSelfService } from '@/types/v1/passport'
+import type { PassportSelfService, RunPassportSelfServiceResponse } from '@/types/v1/passport'
 import { useGameContext, valueText } from './context'
 import SelfCatalogSearch from './SelfCatalogSearch.vue'
 import SelfGiftPicker, { type GiftPick } from './SelfGiftPicker.vue'
@@ -134,18 +133,6 @@ interface FieldDef {
   showIf?: (m: Record<string, unknown>) => boolean
 }
 
-/** 自助操作的响应：处理情况与我的游戏账号上的结果（失败与待审批时没有 data）。 */
-interface SelfServiceResponse {
-  result: SelfServiceResult | undefined
-  data?: object
-}
-
-interface SelfServiceBase {
-  serverId: string
-  reason: string
-  totpCode: string
-}
-
 type Params = Record<string, unknown>
 
 const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
@@ -155,76 +142,74 @@ const int = (v: unknown) => {
 }
 const messageField: FieldDef = { key: 'message', type: 'text', labelKey: 'game.self.giftMessage', maxLength: 64 }
 
-/** 学マス 的自助操作：表单字段与对应的接口（passport/src/api/gakumas.ts）。 */
-const OPERATIONS: Record<string, { fields: FieldDef[]; run: (base: SelfServiceBase, p: Params) => Promise<SelfServiceResponse> }> = {
+/** 学マス 的自助操作：表单字段与提交的参数（与服务端 pkg/mgp/gakumas 的操作参数相同；没给 params 时不带参数）。 */
+const OPERATIONS: Record<string, { fields: FieldDef[]; params?: (p: Params) => Params }> = {
   'gift.send': {
     fields: [
       { key: 'rewards', type: 'rewards', labelKey: 'game.self.rewards', required: true },
       messageField,
       { key: 'expireDays', type: 'integer', labelKey: 'game.self.expireDays', hintKey: 'game.self.expireDaysHint', min: 0, max: 365 },
     ],
-    run: (b, p) => gk.sendMyGift({ ...b, rewards: p.rewards as GameReward[], message: str(p.message), expireDays: int(p.expireDays) }),
+    params: (p) => ({ rewards: p.rewards as GameReward[], message: str(p.message), expireDays: int(p.expireDays) }),
   },
   'gift.revoke': {
     fields: [{ key: 'gifts', type: 'gifts', labelKey: 'game.self.revokeGifts', required: true }],
-    run: (b, p) => {
+    params: (p) => {
       const pick = p.gifts as GiftPick
-      return gk.revokeMyGifts({ ...b, sourceKind: GIFT_SOURCE[pick.kind] || '', sourceId: '', giftIds: pick.ids })
+      return { sourceKind: GIFT_SOURCE[pick.kind] || '', giftIds: pick.ids }
     },
   },
-  'idolCard.grantAll': { fields: [messageField], run: (b, p) => gk.grantMyIdolCards({ ...b, message: str(p.message) }) },
-  'supportCard.grantAll': { fields: [messageField], run: (b, p) => gk.grantMySupportCards({ ...b, message: str(p.message) }) },
+  'idolCard.grantAll': { fields: [messageField], params: (p) => ({ message: str(p.message) }) },
+  'supportCard.grantAll': { fields: [messageField], params: (p) => ({ message: str(p.message) }) },
   'jewel.adjust': {
     fields: [
       { key: 'free', type: 'integer', labelKey: 'game.self.jewelFree', hintKey: 'game.self.deltaHint' },
       { key: 'paid', type: 'integer', labelKey: 'game.self.jewelPaid', hintKey: 'game.self.deltaHint' },
     ],
-    run: (b, p) => gk.adjustMyJewel({ ...b, free: int(p.free), paid: int(p.paid) }),
+    params: (p) => ({ free: int(p.free), paid: int(p.paid) }),
   },
   'item.adjust': {
     fields: [
       { key: 'itemId', type: 'item', labelKey: 'game.self.item', required: true },
       { key: 'quantity', type: 'integer', labelKey: 'game.self.quantityDelta', hintKey: 'game.self.deltaHint', required: true },
     ],
-    run: (b, p) => gk.adjustMyItem({ ...b, itemId: str(p.itemId), quantity: int(p.quantity) }),
+    params: (p) => ({ itemId: str(p.itemId), quantity: int(p.quantity) }),
   },
-  'actionPoint.refill': { fields: [], run: (b) => gk.refillMyActionPoint(b) },
+  'actionPoint.refill': { fields: [] },
   'exp.add': {
     fields: [{ key: 'exp', type: 'integer', labelKey: 'game.self.exp', required: true, min: 1 }],
-    run: (b, p) => gk.addMyExp({ ...b, exp: int(p.exp) }),
+    params: (p) => ({ exp: int(p.exp) }),
   },
-  'player.kick': { fields: [], run: (b) => gk.kickMe(b) },
+  'player.kick': { fields: [] },
   'player.ban': {
     fields: [
       { key: 'permanent', type: 'checkbox', labelKey: 'game.self.banPermanent' },
       { key: 'until', type: 'datetime', labelKey: 'game.self.banUntil', required: true, showIf: (m) => !m.permanent },
       { key: 'banReason', type: 'text', labelKey: 'game.self.banReason', maxLength: 256 },
     ],
-    run: (b, p) =>
-      gk.banMe({
-        ...b,
-        permanent: !!p.permanent,
-        until: p.permanent ? 0 : new Date(str(p.until)).getTime() || 0,
-        banReason: str(p.banReason),
-      }),
+    params: (p) => ({
+      permanent: !!p.permanent,
+      until: p.permanent ? 0 : new Date(str(p.until)).getTime() || 0,
+      reason: str(p.banReason),
+    }),
   },
-  'player.unban': { fields: [], run: (b) => gk.unbanMe(b) },
+  'player.unban': { fields: [] },
   'player.password': {
     fields: [{ key: 'password', type: 'password', labelKey: 'game.self.password', required: true }],
-    run: (b, p) => gk.setMyPassword({ ...b, password: String(p.password ?? '') }),
+    params: (p) => ({ password: String(p.password ?? '') }),
   },
   'player.rename': {
     fields: [{ key: 'name', type: 'text', labelKey: 'game.self.newName', required: true }],
-    run: (b, p) => gk.renameMe({ ...b, name: str(p.name) }),
+    params: (p) => ({ name: str(p.name) }),
   },
   'pvp.setRate': {
     fields: [{ key: 'rate', type: 'integer', labelKey: 'game.self.rate', required: true, min: 0 }],
-    run: (b, p) => gk.setMyPvpRate({ ...b, rate: int(p.rate) }),
+    params: (p) => ({ rate: int(p.rate) }),
   },
-  'pvp.resetDaily': { fields: [], run: (b) => gk.resetMyPvpDaily(b) },
-  'seminar.clear': { fields: [], run: (b) => gk.clearMySeminar(b) },
-  'seminar.reset': { fields: [], run: (b) => gk.resetMySeminar(b) },
-  'archive.export': { fields: [], run: (b) => gk.exportMyArchive(b) },
+  'pvp.resetDaily': { fields: [] },
+  'seminar.clear': { fields: [] },
+  'seminar.reset': { fields: [] },
+  'archive.export': { fields: [] },
 }
 
 /** 提交后显示的结果。 */
@@ -374,11 +359,11 @@ const summarize = (command: string, data: Record<string, unknown> | undefined): 
   }
 }
 
-const toResult = (command: string, r: SelfServiceResponse): Result => {
-  const data = r.data as (Record<string, unknown> & { changes?: Change[]; archive?: string }) | undefined
+const toResult = (command: string, r: RunPassportSelfServiceResponse): Result => {
+  const data = r.data ? (JSON.parse(r.data) as Record<string, unknown> & { changes?: Change[]; archive?: string }) : undefined
   return {
-    status: r.result?.status || '',
-    errorMessage: r.result?.errorMessage || '',
+    status: r.status,
+    errorMessage: r.errorMessage || r.errorCode,
     changes: data?.changes ?? [],
     summary: summarize(command, data),
     export: data?.archive !== undefined ? parseExport(data.archive) : undefined,
@@ -394,7 +379,7 @@ const submit = async () => {
   submitting.value = true
   submitError.value = ''
   try {
-    const r = await op.run({ serverId: ctx.serverId.value, reason: reason.value.trim(), totpCode: totpCode.value.trim() }, params)
+    const r = await runSelfService(ctx.serverId.value, item.command, op.params ? op.params(params) : {}, reason.value.trim(), totpCode.value.trim())
     result.value = toResult(item.command, r)
     emit('done', result.value.status)
   } catch (e) {

@@ -28,12 +28,8 @@ var ProviderSet = wire.NewSet(
 	NewGameHostingUsecase,
 	NewGmUsecase,
 	NewGakumasUsecase,
-	NewGameOpsUsecase,
 	NewPassportUsecase,
 	NewPassportAdminUsecase,
-	NewGakumasPassportUsecase,
-	NewAzurPromiliaPassportUsecase,
-	NewAzurPromiliaUsecase,
 	NewAgentUsecase,
 	NewMcpUsecase,
 )

@@ -99,11 +99,6 @@ func Options(v string) predicate.GameServer {
 	return predicate.GameServer(sql.FieldEQ(FieldOptions, v))
 }
 
-// Cover applies equality check predicate on the "cover" field. It's identical to CoverEQ.
-func Cover(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldEQ(FieldCover, v))
-}
-
 // AppIcon applies equality check predicate on the "app_icon" field. It's identical to AppIconEQ.
 func AppIcon(v string) predicate.GameServer {
 	return predicate.GameServer(sql.FieldEQ(FieldAppIcon, v))
@@ -192,11 +187,6 @@ func LastOnlineAt(v time.Time) predicate.GameServer {
 // Timezone applies equality check predicate on the "timezone" field. It's identical to TimezoneEQ.
 func Timezone(v string) predicate.GameServer {
 	return predicate.GameServer(sql.FieldEQ(FieldTimezone, v))
-}
-
-// PassportInviteCode applies equality check predicate on the "passport_invite_code" field. It's identical to PassportInviteCodeEQ.
-func PassportInviteCode(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldEQ(FieldPassportInviteCode, v))
 }
 
 // ClientSdkURL applies equality check predicate on the "client_sdk_url" field. It's identical to ClientSdkURLEQ.
@@ -672,71 +662,6 @@ func OptionsEqualFold(v string) predicate.GameServer {
 // OptionsContainsFold applies the ContainsFold predicate on the "options" field.
 func OptionsContainsFold(v string) predicate.GameServer {
 	return predicate.GameServer(sql.FieldContainsFold(FieldOptions, v))
-}
-
-// CoverEQ applies the EQ predicate on the "cover" field.
-func CoverEQ(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldEQ(FieldCover, v))
-}
-
-// CoverNEQ applies the NEQ predicate on the "cover" field.
-func CoverNEQ(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldNEQ(FieldCover, v))
-}
-
-// CoverIn applies the In predicate on the "cover" field.
-func CoverIn(vs ...string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldIn(FieldCover, vs...))
-}
-
-// CoverNotIn applies the NotIn predicate on the "cover" field.
-func CoverNotIn(vs ...string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldNotIn(FieldCover, vs...))
-}
-
-// CoverGT applies the GT predicate on the "cover" field.
-func CoverGT(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldGT(FieldCover, v))
-}
-
-// CoverGTE applies the GTE predicate on the "cover" field.
-func CoverGTE(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldGTE(FieldCover, v))
-}
-
-// CoverLT applies the LT predicate on the "cover" field.
-func CoverLT(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldLT(FieldCover, v))
-}
-
-// CoverLTE applies the LTE predicate on the "cover" field.
-func CoverLTE(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldLTE(FieldCover, v))
-}
-
-// CoverContains applies the Contains predicate on the "cover" field.
-func CoverContains(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldContains(FieldCover, v))
-}
-
-// CoverHasPrefix applies the HasPrefix predicate on the "cover" field.
-func CoverHasPrefix(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldHasPrefix(FieldCover, v))
-}
-
-// CoverHasSuffix applies the HasSuffix predicate on the "cover" field.
-func CoverHasSuffix(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldHasSuffix(FieldCover, v))
-}
-
-// CoverEqualFold applies the EqualFold predicate on the "cover" field.
-func CoverEqualFold(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldEqualFold(FieldCover, v))
-}
-
-// CoverContainsFold applies the ContainsFold predicate on the "cover" field.
-func CoverContainsFold(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldContainsFold(FieldCover, v))
 }
 
 // AppIconEQ applies the EQ predicate on the "app_icon" field.
@@ -1754,89 +1679,24 @@ func TimezoneContainsFold(v string) predicate.GameServer {
 	return predicate.GameServer(sql.FieldContainsFold(FieldTimezone, v))
 }
 
-// PassportVisibilityEQ applies the EQ predicate on the "passport_visibility" field.
-func PassportVisibilityEQ(v PassportVisibility) predicate.GameServer {
-	return predicate.GameServer(sql.FieldEQ(FieldPassportVisibility, v))
+// PassportAccessEQ applies the EQ predicate on the "passport_access" field.
+func PassportAccessEQ(v PassportAccess) predicate.GameServer {
+	return predicate.GameServer(sql.FieldEQ(FieldPassportAccess, v))
 }
 
-// PassportVisibilityNEQ applies the NEQ predicate on the "passport_visibility" field.
-func PassportVisibilityNEQ(v PassportVisibility) predicate.GameServer {
-	return predicate.GameServer(sql.FieldNEQ(FieldPassportVisibility, v))
+// PassportAccessNEQ applies the NEQ predicate on the "passport_access" field.
+func PassportAccessNEQ(v PassportAccess) predicate.GameServer {
+	return predicate.GameServer(sql.FieldNEQ(FieldPassportAccess, v))
 }
 
-// PassportVisibilityIn applies the In predicate on the "passport_visibility" field.
-func PassportVisibilityIn(vs ...PassportVisibility) predicate.GameServer {
-	return predicate.GameServer(sql.FieldIn(FieldPassportVisibility, vs...))
+// PassportAccessIn applies the In predicate on the "passport_access" field.
+func PassportAccessIn(vs ...PassportAccess) predicate.GameServer {
+	return predicate.GameServer(sql.FieldIn(FieldPassportAccess, vs...))
 }
 
-// PassportVisibilityNotIn applies the NotIn predicate on the "passport_visibility" field.
-func PassportVisibilityNotIn(vs ...PassportVisibility) predicate.GameServer {
-	return predicate.GameServer(sql.FieldNotIn(FieldPassportVisibility, vs...))
-}
-
-// PassportInviteCodeEQ applies the EQ predicate on the "passport_invite_code" field.
-func PassportInviteCodeEQ(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldEQ(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeNEQ applies the NEQ predicate on the "passport_invite_code" field.
-func PassportInviteCodeNEQ(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldNEQ(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeIn applies the In predicate on the "passport_invite_code" field.
-func PassportInviteCodeIn(vs ...string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldIn(FieldPassportInviteCode, vs...))
-}
-
-// PassportInviteCodeNotIn applies the NotIn predicate on the "passport_invite_code" field.
-func PassportInviteCodeNotIn(vs ...string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldNotIn(FieldPassportInviteCode, vs...))
-}
-
-// PassportInviteCodeGT applies the GT predicate on the "passport_invite_code" field.
-func PassportInviteCodeGT(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldGT(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeGTE applies the GTE predicate on the "passport_invite_code" field.
-func PassportInviteCodeGTE(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldGTE(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeLT applies the LT predicate on the "passport_invite_code" field.
-func PassportInviteCodeLT(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldLT(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeLTE applies the LTE predicate on the "passport_invite_code" field.
-func PassportInviteCodeLTE(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldLTE(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeContains applies the Contains predicate on the "passport_invite_code" field.
-func PassportInviteCodeContains(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldContains(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeHasPrefix applies the HasPrefix predicate on the "passport_invite_code" field.
-func PassportInviteCodeHasPrefix(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldHasPrefix(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeHasSuffix applies the HasSuffix predicate on the "passport_invite_code" field.
-func PassportInviteCodeHasSuffix(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldHasSuffix(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeEqualFold applies the EqualFold predicate on the "passport_invite_code" field.
-func PassportInviteCodeEqualFold(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldEqualFold(FieldPassportInviteCode, v))
-}
-
-// PassportInviteCodeContainsFold applies the ContainsFold predicate on the "passport_invite_code" field.
-func PassportInviteCodeContainsFold(v string) predicate.GameServer {
-	return predicate.GameServer(sql.FieldContainsFold(FieldPassportInviteCode, v))
+// PassportAccessNotIn applies the NotIn predicate on the "passport_access" field.
+func PassportAccessNotIn(vs ...PassportAccess) predicate.GameServer {
+	return predicate.GameServer(sql.FieldNotIn(FieldPassportAccess, vs...))
 }
 
 // ClientSdkURLEQ applies the EQ predicate on the "client_sdk_url" field.

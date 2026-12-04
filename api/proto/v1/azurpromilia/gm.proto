@@ -8,8 +8,8 @@ import "google/api/annotations.proto";
 import "v1/game_gm.proto";
 import "v1/azurpromilia/types.proto";
 
-// 蓝色星原 GM（权限 game:gm）。每个查询与操作对应游戏服务端 MGP 的一个接口，筛选与分页由服务端完成。
-// 操作写 GM 记录（执行者为当前管理员）：dry_run 为试运行；对玩家的操作都可以同时作用于多名玩家（pids）。
+// 蓝色星原 GM 运营的数据查询（权限 game:gm）：每个查询对应游戏服务端 MGP 的一个接口，筛选与分页由服务端完成。
+// 改动数据的 GM 操作统一经 GameGMService.RunGmOperation 执行（操作见 pkg/mgp/azurpromilia）。
 service AzurPromiliaGMService {
   rpc GetManifest(ServerRequest) returns (Manifest) {
     option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/manifest"};
@@ -48,50 +48,12 @@ service AzurPromiliaGMService {
     option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/players/{pid}/mails"};
   }
 
-  // ---------------- 对玩家的操作 ----------------
-  // 发放与扣除道具、货币（扣除只能是货币与普通道具，不足时这名玩家失败）
-  rpc AdjustItems(AdjustItemsRequest) returns (OperationResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/players/items/adjust", body: "*"};
-  }
-  // 设定一个英雄（seq 为序号）的等级、突破、星级、好感，只改给出的字段（操作 hero.set，写 GM 记录）
-  rpc SetPlayerHero(SetHeroRequest) returns (OperationResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/players/{pid}/heroes/{seq}", body: "*"};
-  }
-  // 设定一只奇波（guid）的等级、星魂、锁定、名字，只改给出的字段（操作 pet.set，写 GM 记录）
-  rpc SetPlayerPet(SetPetRequest) returns (OperationResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/players/{pid}/pets/{guid}", body: "*"};
-  }
-  rpc MailPlayers(MailPlayersRequest) returns (OperationResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/players/mail", body: "*"};
-  }
-  rpc KickPlayers(PlayersOperationRequest) returns (OperationResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/players/kick", body: "*"};
-  }
-  rpc BanPlayers(BanPlayersRequest) returns (OperationResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/players/ban", body: "*"};
-  }
-  rpc UnbanPlayers(PlayersOperationRequest) returns (OperationResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/players/unban", body: "*"};
-  }
-  rpc ResetPassword(ResetPasswordRequest) returns (OperationResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/players/password", body: "*"};
-  }
-  rpc RenamePlayer(RenamePlayerRequest) returns (OperationResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/players/rename", body: "*"};
-  }
-
   // ---------------- 邮件补偿 ----------------
   rpc ListMails(ListPageRequest) returns (GmMailPage) {
     option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/mails"};
   }
   rpc GetMail(IDRequest) returns (GmMail) {
     option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/mails/{id}"};
-  }
-  rpc SendMail(SendMailRequest) returns (SendMailResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/mails", body: "*"};
-  }
-  rpc RevokeMail(IDOperationRequest) returns (MailResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/mails/{id}/revoke", body: "*"};
   }
 
   // ---------------- 兑换码 ----------------
@@ -100,12 +62,6 @@ service AzurPromiliaGMService {
   }
   rpc GetCodeBatch(IDRequest) returns (CodeBatch) {
     option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/codes/{id}"};
-  }
-  rpc CreateCodes(CreateCodesRequest) returns (CreateCodesResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/codes", body: "*"};
-  }
-  rpc SetCodeBatchDisabled(SetCodeBatchDisabledRequest) returns (CodeBatchResponse) {
-    option (google.api.http) = {post: "/api/v1/azurpromilia/gm/{server_id}/codes/{id}/disabled", body: "*"};
   }
   rpc ListBatchCodes(IDPageRequest) returns (CodePage) {
     option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/codes/{id}/codes"};
@@ -155,15 +111,15 @@ message ListPlayersResponse {
   string next_cursor = 2;
   double total = 3;
   PlayerCounts summary = 4;
-  // 本页玩家绑定的通行证
-  repeated v1.GmPlayerLink links = 5;
+  // 本页玩家属于的通行证
+  repeated v1.GmPlayerPassport passports = 5;
 }
 
 message GetPlayerResponse {
   Player player = 1;
   Overview overview = 2;
-  // 绑定的通行证（没有为空）
-  v1.GmPlayerLink link = 3;
+  // 属于的通行证（没有为空）
+  v1.GmPlayerPassport passport = 3;
   // 涉及该玩家的 GM 记录数
   int32 gm_executions = 4;
 }
@@ -194,166 +150,4 @@ message IDPageRequest {
   string id = 2;
   string cursor = 3;
   int32 limit = 4;
-}
-
-message IDOperationRequest {
-  string server_id = 1;
-  string id = 2;
-  bool dry_run = 3;
-}
-
-message PlayersOperationRequest {
-  string server_id = 1;
-  // 1–200 名玩家
-  repeated string pids = 2;
-  bool dry_run = 3;
-}
-
-message SetHeroRequest {
-  string server_id = 1;
-  string pid = 2;
-  int32 seq = 3;
-  optional int32 level = 4;
-  // 突破
-  optional int32 rank = 5;
-  // 星级
-  optional int32 grade = 6;
-  optional int32 favor_level = 7;
-  bool dry_run = 8;
-}
-
-message SetPetRequest {
-  string server_id = 1;
-  string pid = 2;
-  int32 guid = 3;
-  optional int32 level = 4;
-  // 星魂阶段与节点：一起给出
-  optional int32 star_stage = 5;
-  optional int32 star_node = 6;
-  optional bool locked = 7;
-  optional string name = 8;
-  bool dry_run = 9;
-}
-
-message AdjustItemsRequest {
-  string server_id = 1;
-  repeated string pids = 2;
-  repeated Reward grant = 3;
-  repeated Reward take = 4;
-  bool dry_run = 5;
-}
-
-// 邮件内容：effect 为收到后的有效秒数（0 为不到期）。
-message MailContent {
-  string sender = 1;
-  string title = 2;
-  string content = 3;
-  repeated Reward rewards = 4;
-  double effect = 5;
-}
-
-message MailPlayersRequest {
-  string server_id = 1;
-  repeated string pids = 2;
-  MailContent mail = 3;
-  bool dry_run = 4;
-}
-
-message BanPlayersRequest {
-  string server_id = 1;
-  repeated string pids = 2;
-  // 封禁到（Unix 毫秒），0 为永久
-  double until = 3;
-  // 游戏内显示的封禁原因
-  string reason = 4;
-  bool dry_run = 5;
-}
-
-message ResetPasswordRequest {
-  string server_id = 1;
-  repeated string pids = 2;
-  string password = 3;
-  bool dry_run = 4;
-}
-
-message RenamePlayerRequest {
-  string server_id = 1;
-  // 一名玩家
-  repeated string pids = 2;
-  string name = 3;
-  bool dry_run = 4;
-}
-
-message OperationTarget {
-  string pid = 1;
-  string name = 2;
-  // success / failed
-  string status = 3;
-  string code = 4;
-  string message = 5;
-}
-
-message OperationResult {
-  OperationTarget target = 1;
-  OperationData data = 2;
-}
-
-// 操作的响应：GM 记录与逐个玩家的结果（失败时没有 data）。
-message OperationResponse {
-  v1.GmExecution execution = 1;
-  repeated OperationResult results = 2;
-}
-
-message SendMailRequest {
-  string server_id = 1;
-  // all / players
-  string target = 2;
-  repeated string pids = 3;
-  MailContent mail = 4;
-  // 全服邮件：开始投递的时间与领取截止（Unix 毫秒，0 为立即 / 不限）
-  double start_at = 5;
-  double end_at = 6;
-  bool dry_run = 7;
-}
-
-message SendMailResponse {
-  v1.GmExecution execution = 1;
-  SendMailResult result = 2;
-}
-
-message MailResponse {
-  v1.GmExecution execution = 1;
-  GmMail mail = 2;
-}
-
-message CreateCodesRequest {
-  string server_id = 1;
-  string name = 2;
-  // 指定的码（通用码）；为空时生成 count 个码
-  repeated string codes = 3;
-  int32 count = 4;
-  // 每个码最多兑换次数（0 不限）
-  int32 code_uses = 5;
-  int32 min_level = 6;
-  double start_at = 7;
-  double end_at = 8;
-  MailContent mail = 9;
-  bool dry_run = 10;
-}
-
-message CreateCodesResponse {
-  v1.GmExecution execution = 1;
-  CreateCodesResult result = 2;
-}
-
-message SetCodeBatchDisabledRequest {
-  string server_id = 1;
-  string id = 2;
-  bool disabled = 3;
-  bool dry_run = 4;
-}
-
-message CodeBatchResponse {
-  v1.GmExecution execution = 1;
-  CodeBatch batch = 2;
 }

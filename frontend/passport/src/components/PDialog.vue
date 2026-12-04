@@ -54,7 +54,8 @@ const close = () => {
 .pd__mask {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--m-ink) 45%, transparent);
+  /* 深浅色都用深色遮罩（用 --m-ink 时暗色模式下是一层白雾） */
+  background: rgb(8 6 12 / 0.6);
 }
 .pd__panel {
   position: relative;

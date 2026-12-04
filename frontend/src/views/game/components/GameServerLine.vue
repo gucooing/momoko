@@ -1,12 +1,11 @@
-<!-- 一台游戏服务器的单行摘要：应用图标（上传的，没有时用游戏图标；都没有时只有状态点，有图标时状态点叠在角上）、名称、游戏、
+<!-- 一台游戏服务器的单行摘要：应用图标（ServerIcon，只用上传的图标）与叠在角上的状态点、名称、游戏、
      在线人数与 MGP 状态（选择器与列表共用）。 -->
 <template>
   <span class="gsl">
-    <span v-if="icon" class="gsl__icon" aria-hidden="true">
-      <img :src="icon" alt="" loading="lazy" />
+    <span class="gsl__icon" aria-hidden="true">
+      <ServerIcon :src="server.appIcon" :size="28" />
       <span class="gsl__dot" :class="`is-${server.state}`" />
     </span>
-    <span v-else class="gsl__dot" :class="`is-${server.state}`" aria-hidden="true" />
     <span class="gsl__main">
       <span class="gsl__name">{{ server.name }}</span>
       <span class="gsl__sub">
@@ -20,13 +19,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { gameIcon } from '@/games'
+import ServerIcon from '@/components/game/ServerIcon.vue'
 import type { GameServerBrief } from '@/types/v1/game_common'
 
-const props = defineProps<{ server: GameServerBrief }>()
-const icon = computed(() => props.server.appIcon || gameIcon(props.server.game))
+defineProps<{ server: GameServerBrief }>()
 const { t, te } = useI18n()
 </script>
 
@@ -49,12 +46,6 @@ const { t, te } = useI18n()
   flex: none;
   width: 28px;
   height: 28px;
-}
-.gsl__icon img {
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
-  object-fit: cover;
 }
 .gsl__icon .gsl__dot {
   position: absolute;

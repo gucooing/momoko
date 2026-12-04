@@ -40,13 +40,11 @@ type GameServer struct {
 	Processes []schema.GameServerProcess `json:"processes,omitempty"`
 	// 托管：适配器安装选项（JSON，如端口、更新来源）
 	Options string `json:"options,omitempty"`
-	// 封面素材 key（空为适配器默认）
-	Cover string `json:"cover,omitempty"`
-	// 应用图标（服务器页与启动器同步使用）：对象存储里的公开链接（空为没有上传）
+	// 应用图标：对象存储里的公开链接（空为没有上传）；管理端、通行证与启动器只用它
 	AppIcon string `json:"app_icon,omitempty"`
 	// 应用图标的对象 key（换图或删除时删掉旧文件）
 	AppIconKey string `json:"app_icon_key,omitempty"`
-	// 应用背景（图片或视频，服务器页与启动器同步使用）：对象存储里的公开链接（空为没有上传）
+	// 应用背景（图片或视频）：对象存储里的公开链接（空为没有上传）；管理端、通行证与启动器只用它
 	AppBackground string `json:"app_background,omitempty"`
 	// 应用背景的对象 key（换图或删除时删掉旧文件）
 	AppBackgroundKey string `json:"app_background_key,omitempty"`
@@ -78,10 +76,8 @@ type GameServer struct {
 	LastOnlineAt *time.Time `json:"last_online_at,omitempty"`
 	// 服务器时区（IANA，空为 Momoko 本机时区）：「今天」与每日次数按它的自然日计算
 	Timezone string `json:"timezone,omitempty"`
-	// 通行证绑定可见性：public 公开 / invite 凭邀请码 / hidden 不可绑定
-	PassportVisibility gameserver.PassportVisibility `json:"passport_visibility,omitempty"`
-	// 通行证绑定邀请码（visibility=invite 时）
-	PassportInviteCode string `json:"passport_invite_code,omitempty"`
+	// 通行证使用权限：public 公开（所有通行证用户都能用）/ invite 仅邀请（拿到邀请才能用）
+	PassportAccess gameserver.PassportAccess `json:"passport_access,omitempty"`
 	// 游戏客户端连接的 SDK 地址（HTTP(S) origin，空为未填写）
 	ClientSdkURL string `json:"client_sdk_url,omitempty"`
 	// 游戏客户端连接的游戏服务端地址（HTTP(S) origin，空为未填写）
@@ -108,7 +104,7 @@ func (*GameServer) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case gameserver.FieldProbeLatencyMs:
 			values[i] = new(sql.NullInt64)
-		case gameserver.FieldID, gameserver.FieldGame, gameserver.FieldName, gameserver.FieldMode, gameserver.FieldNodeID, gameserver.FieldInstallDir, gameserver.FieldOptions, gameserver.FieldCover, gameserver.FieldAppIcon, gameserver.FieldAppIconKey, gameserver.FieldAppBackground, gameserver.FieldAppBackgroundKey, gameserver.FieldMgpEndpoint, gameserver.FieldKeyID, gameserver.FieldSecret, gameserver.FieldManifest, gameserver.FieldStatus, gameserver.FieldProbeError, gameserver.FieldTimezone, gameserver.FieldPassportVisibility, gameserver.FieldPassportInviteCode, gameserver.FieldClientSdkURL, gameserver.FieldClientGameURL, gameserver.FieldClientResourceURL, gameserver.FieldClientAppID, gameserver.FieldClientAppSecret, gameserver.FieldRemark:
+		case gameserver.FieldID, gameserver.FieldGame, gameserver.FieldName, gameserver.FieldMode, gameserver.FieldNodeID, gameserver.FieldInstallDir, gameserver.FieldOptions, gameserver.FieldAppIcon, gameserver.FieldAppIconKey, gameserver.FieldAppBackground, gameserver.FieldAppBackgroundKey, gameserver.FieldMgpEndpoint, gameserver.FieldKeyID, gameserver.FieldSecret, gameserver.FieldManifest, gameserver.FieldStatus, gameserver.FieldProbeError, gameserver.FieldTimezone, gameserver.FieldPassportAccess, gameserver.FieldClientSdkURL, gameserver.FieldClientGameURL, gameserver.FieldClientResourceURL, gameserver.FieldClientAppID, gameserver.FieldClientAppSecret, gameserver.FieldRemark:
 			values[i] = new(sql.NullString)
 		case gameserver.FieldCreateTime, gameserver.FieldUpdateTime, gameserver.FieldKeyRotatedAt, gameserver.FieldManifestAt, gameserver.FieldStatusAt, gameserver.FieldProbeAt, gameserver.FieldLastOnlineAt:
 			values[i] = new(sql.NullTime)
@@ -196,12 +192,6 @@ func (_m *GameServer) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field options", values[i])
 			} else if value.Valid {
 				_m.Options = value.String
-			}
-		case gameserver.FieldCover:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field cover", values[i])
-			} else if value.Valid {
-				_m.Cover = value.String
 			}
 		case gameserver.FieldAppIcon:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -316,17 +306,11 @@ func (_m *GameServer) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Timezone = value.String
 			}
-		case gameserver.FieldPassportVisibility:
+		case gameserver.FieldPassportAccess:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field passport_visibility", values[i])
+				return fmt.Errorf("unexpected type %T for field passport_access", values[i])
 			} else if value.Valid {
-				_m.PassportVisibility = gameserver.PassportVisibility(value.String)
-			}
-		case gameserver.FieldPassportInviteCode:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field passport_invite_code", values[i])
-			} else if value.Valid {
-				_m.PassportInviteCode = value.String
+				_m.PassportAccess = gameserver.PassportAccess(value.String)
 			}
 		case gameserver.FieldClientSdkURL:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -431,9 +415,6 @@ func (_m *GameServer) String() string {
 	builder.WriteString("options=")
 	builder.WriteString(_m.Options)
 	builder.WriteString(", ")
-	builder.WriteString("cover=")
-	builder.WriteString(_m.Cover)
-	builder.WriteString(", ")
 	builder.WriteString("app_icon=")
 	builder.WriteString(_m.AppIcon)
 	builder.WriteString(", ")
@@ -497,11 +478,8 @@ func (_m *GameServer) String() string {
 	builder.WriteString("timezone=")
 	builder.WriteString(_m.Timezone)
 	builder.WriteString(", ")
-	builder.WriteString("passport_visibility=")
-	builder.WriteString(fmt.Sprintf("%v", _m.PassportVisibility))
-	builder.WriteString(", ")
-	builder.WriteString("passport_invite_code=")
-	builder.WriteString(_m.PassportInviteCode)
+	builder.WriteString("passport_access=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PassportAccess))
 	builder.WriteString(", ")
 	builder.WriteString("client_sdk_url=")
 	builder.WriteString(_m.ClientSdkURL)

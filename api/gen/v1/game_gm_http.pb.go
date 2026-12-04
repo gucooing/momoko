@@ -21,52 +21,83 @@ const _ = http.SupportPackageIsVersion1
 
 const OperationGameGMServiceApproveGmExecution = "/v1.GameGMService/ApproveGmExecution"
 const OperationGameGMServiceDeleteGmClientLog = "/v1.GameGMService/DeleteGmClientLog"
+const OperationGameGMServiceDiscardGmConfigDraft = "/v1.GameGMService/DiscardGmConfigDraft"
 const OperationGameGMServiceGetGmClientLog = "/v1.GameGMService/GetGmClientLog"
+const OperationGameGMServiceGetGmConfig = "/v1.GameGMService/GetGmConfig"
+const OperationGameGMServiceGetGmConfigRevision = "/v1.GameGMService/GetGmConfigRevision"
 const OperationGameGMServiceGetGmContext = "/v1.GameGMService/GetGmContext"
 const OperationGameGMServiceGetGmExecution = "/v1.GameGMService/GetGmExecution"
 const OperationGameGMServiceListGmClientLogs = "/v1.GameGMService/ListGmClientLogs"
+const OperationGameGMServiceListGmConfigDrafts = "/v1.GameGMService/ListGmConfigDrafts"
+const OperationGameGMServiceListGmConfigRevisions = "/v1.GameGMService/ListGmConfigRevisions"
 const OperationGameGMServiceListGmExecutions = "/v1.GameGMService/ListGmExecutions"
 const OperationGameGMServiceListGmSelfService = "/v1.GameGMService/ListGmSelfService"
+const OperationGameGMServicePublishGmConfig = "/v1.GameGMService/PublishGmConfig"
 const OperationGameGMServiceRejectGmExecution = "/v1.GameGMService/RejectGmExecution"
+const OperationGameGMServiceRunGmOperation = "/v1.GameGMService/RunGmOperation"
+const OperationGameGMServiceSaveGmConfigDraft = "/v1.GameGMService/SaveGmConfigDraft"
 const OperationGameGMServiceSearchGmServers = "/v1.GameGMService/SearchGmServers"
 const OperationGameGMServiceUpdateGmSelfService = "/v1.GameGMService/UpdateGmSelfService"
+const OperationGameGMServiceValidateGmConfig = "/v1.GameGMService/ValidateGmConfig"
 
 type GameGMServiceHTTPServer interface {
 	// ApproveGmExecution 批准玩家的申请并执行
 	ApproveGmExecution(context.Context, *ApproveGmExecutionRequest) (*GmExecution, error)
 	// DeleteGmClientLog 删除一份客户端日志
 	DeleteGmClientLog(context.Context, *GmClientLogRequest) (*DeleteGmClientLogResponse, error)
+	DiscardGmConfigDraft(context.Context, *GmConfigRequest) (*DiscardGmConfigDraftResponse, error)
 	// GetGmClientLog 一份客户端日志（含解压后的日志内容）
 	GetGmClientLog(context.Context, *GmClientLogRequest) (*GmClientLog, error)
-	// GetGmContext GM 页面上下文：服务器摘要、待审批数、自助与绑定统计；同时记入「最近查看」
+	// GetGmConfig 配置文档（游戏服务端的数据文件，服务器所属游戏提供时才有）：草稿与版本由 Momoko 保存，发布写回游戏服务端并热重载
+	GetGmConfig(context.Context, *GmConfigRequest) (*GetGmConfigResponse, error)
+	GetGmConfigRevision(context.Context, *GmConfigRevisionRequest) (*GmConfigRevision, error)
+	// GetGmContext GM 页面上下文：服务器摘要、待审批数、自助与使用统计
 	GetGmContext(context.Context, *GetGmContextRequest) (*GetGmContextResponse, error)
 	// GetGmExecution GM 记录详情（逐个对象的结果，不含请求参数）
 	GetGmExecution(context.Context, *GetGmExecutionRequest) (*GmExecution, error)
 	// ListGmClientLogs 游戏客户端上传的错误日志（全部服务器，从新到旧，分页，不含日志内容）：按服务器、玩家、原因、上传时间筛选，
 	// 关键字搜摘要、说明与设备；每个游戏账号只保留最新 5 份。GM 玩家详情的「客户端日志」是按服务器与玩家筛选的同一个列表
 	ListGmClientLogs(context.Context, *ListGmClientLogsRequest) (*ListGmClientLogsResponse, error)
+	// ListGmConfigDrafts 未发布的草稿：只读 Momoko 保存的草稿（不读游戏服务端，不含内容）
+	ListGmConfigDrafts(context.Context, *GmServerRequest) (*ListGmConfigDraftsResponse, error)
+	ListGmConfigRevisions(context.Context, *ListGmConfigRevisionsRequest) (*ListGmConfigRevisionsResponse, error)
 	// ListGmExecutions GM 记录（管理端与玩家自助）
 	ListGmExecutions(context.Context, *ListGmExecutionsRequest) (*ListGmExecutionsResponse, error)
 	// ListGmSelfService 玩家自助：列出游戏模块声明为可自助的操作与设置
 	ListGmSelfService(context.Context, *ListGmSelfServiceRequest) (*ListGmSelfServiceResponse, error)
+	PublishGmConfig(context.Context, *PublishGmConfigRequest) (*PublishGmConfigResponse, error)
 	// RejectGmExecution 驳回玩家的申请
 	RejectGmExecution(context.Context, *RejectGmExecutionRequest) (*GmExecution, error)
-	// SearchGmServers 搜索可运营的服务器（搜索 + 最近查看，最多 20 条）
+	// RunGmOperation 执行一个 GM 操作（操作 id 由服务器所属游戏定义）：写一条 GM 记录，逐个目标调用游戏服务端，单个目标失败不影响其他目标；
+	// 返回这条记录（含逐个目标的结果）
+	RunGmOperation(context.Context, *RunGmOperationRequest) (*GmExecution, error)
+	SaveGmConfigDraft(context.Context, *SaveGmConfigDraftRequest) (*GmConfigDraft, error)
+	// SearchGmServers 搜索可运营的服务器（最多 20 条）
 	SearchGmServers(context.Context, *SearchGameServersRequest) (*SearchGameServersResponse, error)
 	// UpdateGmSelfService 修改一个操作的玩家自助设置（立即生效）
 	UpdateGmSelfService(context.Context, *UpdateGmSelfServiceRequest) (*GmSelfServicePolicy, error)
+	ValidateGmConfig(context.Context, *ValidateGmConfigRequest) (*ValidateGmConfigResponse, error)
 }
 
 func RegisterGameGMServiceHTTPServer(s *http.Server, srv GameGMServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/v1/game/gm/servers", _GameGMService_SearchGmServers0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/gm/{server_id}/context", _GameGMService_GetGmContext0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/gm/{server_id}/operations/{command}", _GameGMService_RunGmOperation0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/gm/{server_id}/executions", _GameGMService_ListGmExecutions0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/gm/{server_id}/executions/{id}", _GameGMService_GetGmExecution0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/gm/{server_id}/executions/{id}/approve", _GameGMService_ApproveGmExecution0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/gm/{server_id}/executions/{id}/reject", _GameGMService_RejectGmExecution0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/gm/{server_id}/self-service", _GameGMService_ListGmSelfService0_HTTP_Handler(srv))
 	r.PUT("/api/v1/game/gm/{server_id}/self-service/{command}", _GameGMService_UpdateGmSelfService0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/gm/{server_id}/config/{domain}", _GameGMService_GetGmConfig0_HTTP_Handler(srv))
+	r.PUT("/api/v1/game/gm/{server_id}/config/{domain}/draft", _GameGMService_SaveGmConfigDraft0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/game/gm/{server_id}/config/{domain}/draft", _GameGMService_DiscardGmConfigDraft0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/gm/{server_id}/config/{domain}/validate", _GameGMService_ValidateGmConfig0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/gm/{server_id}/config/{domain}/publish", _GameGMService_PublishGmConfig0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/gm/{server_id}/config/{domain}/revisions", _GameGMService_ListGmConfigRevisions0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/gm/{server_id}/config/{domain}/revisions/{id}", _GameGMService_GetGmConfigRevision0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/gm/{server_id}/config-drafts", _GameGMService_ListGmConfigDrafts0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/client-logs", _GameGMService_ListGmClientLogs0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/client-logs/{id}", _GameGMService_GetGmClientLog0_HTTP_Handler(srv))
 	r.DELETE("/api/v1/game/client-logs/{id}", _GameGMService_DeleteGmClientLog0_HTTP_Handler(srv))
@@ -109,6 +140,31 @@ func _GameGMService_GetGmContext0_HTTP_Handler(srv GameGMServiceHTTPServer) func
 			return err
 		}
 		reply := out.(*GetGmContextResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GameGMService_RunGmOperation0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in RunGmOperationRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameGMServiceRunGmOperation)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.RunGmOperation(ctx, req.(*RunGmOperationRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GmExecution)
 		return ctx.Result(200, reply)
 	}
 }
@@ -254,6 +310,191 @@ func _GameGMService_UpdateGmSelfService0_HTTP_Handler(srv GameGMServiceHTTPServe
 	}
 }
 
+func _GameGMService_GetGmConfig0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GmConfigRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameGMServiceGetGmConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetGmConfig(ctx, req.(*GmConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetGmConfigResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GameGMService_SaveGmConfigDraft0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in SaveGmConfigDraftRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameGMServiceSaveGmConfigDraft)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.SaveGmConfigDraft(ctx, req.(*SaveGmConfigDraftRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GmConfigDraft)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GameGMService_DiscardGmConfigDraft0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GmConfigRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameGMServiceDiscardGmConfigDraft)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DiscardGmConfigDraft(ctx, req.(*GmConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DiscardGmConfigDraftResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GameGMService_ValidateGmConfig0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ValidateGmConfigRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameGMServiceValidateGmConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ValidateGmConfig(ctx, req.(*ValidateGmConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ValidateGmConfigResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GameGMService_PublishGmConfig0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PublishGmConfigRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameGMServicePublishGmConfig)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.PublishGmConfig(ctx, req.(*PublishGmConfigRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PublishGmConfigResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GameGMService_ListGmConfigRevisions0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListGmConfigRevisionsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameGMServiceListGmConfigRevisions)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListGmConfigRevisions(ctx, req.(*ListGmConfigRevisionsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListGmConfigRevisionsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GameGMService_GetGmConfigRevision0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GmConfigRevisionRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameGMServiceGetGmConfigRevision)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetGmConfigRevision(ctx, req.(*GmConfigRevisionRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GmConfigRevision)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GameGMService_ListGmConfigDrafts0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GmServerRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGameGMServiceListGmConfigDrafts)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListGmConfigDrafts(ctx, req.(*GmServerRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListGmConfigDraftsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _GameGMService_ListGmClientLogs0_HTTP_Handler(srv GameGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListGmClientLogsRequest
@@ -322,25 +563,38 @@ type GameGMServiceHTTPClient interface {
 	ApproveGmExecution(ctx context.Context, req *ApproveGmExecutionRequest, opts ...http.CallOption) (rsp *GmExecution, err error)
 	// DeleteGmClientLog 删除一份客户端日志
 	DeleteGmClientLog(ctx context.Context, req *GmClientLogRequest, opts ...http.CallOption) (rsp *DeleteGmClientLogResponse, err error)
+	DiscardGmConfigDraft(ctx context.Context, req *GmConfigRequest, opts ...http.CallOption) (rsp *DiscardGmConfigDraftResponse, err error)
 	// GetGmClientLog 一份客户端日志（含解压后的日志内容）
 	GetGmClientLog(ctx context.Context, req *GmClientLogRequest, opts ...http.CallOption) (rsp *GmClientLog, err error)
-	// GetGmContext GM 页面上下文：服务器摘要、待审批数、自助与绑定统计；同时记入「最近查看」
+	// GetGmConfig 配置文档（游戏服务端的数据文件，服务器所属游戏提供时才有）：草稿与版本由 Momoko 保存，发布写回游戏服务端并热重载
+	GetGmConfig(ctx context.Context, req *GmConfigRequest, opts ...http.CallOption) (rsp *GetGmConfigResponse, err error)
+	GetGmConfigRevision(ctx context.Context, req *GmConfigRevisionRequest, opts ...http.CallOption) (rsp *GmConfigRevision, err error)
+	// GetGmContext GM 页面上下文：服务器摘要、待审批数、自助与使用统计
 	GetGmContext(ctx context.Context, req *GetGmContextRequest, opts ...http.CallOption) (rsp *GetGmContextResponse, err error)
 	// GetGmExecution GM 记录详情（逐个对象的结果，不含请求参数）
 	GetGmExecution(ctx context.Context, req *GetGmExecutionRequest, opts ...http.CallOption) (rsp *GmExecution, err error)
 	// ListGmClientLogs 游戏客户端上传的错误日志（全部服务器，从新到旧，分页，不含日志内容）：按服务器、玩家、原因、上传时间筛选，
 	// 关键字搜摘要、说明与设备；每个游戏账号只保留最新 5 份。GM 玩家详情的「客户端日志」是按服务器与玩家筛选的同一个列表
 	ListGmClientLogs(ctx context.Context, req *ListGmClientLogsRequest, opts ...http.CallOption) (rsp *ListGmClientLogsResponse, err error)
+	// ListGmConfigDrafts 未发布的草稿：只读 Momoko 保存的草稿（不读游戏服务端，不含内容）
+	ListGmConfigDrafts(ctx context.Context, req *GmServerRequest, opts ...http.CallOption) (rsp *ListGmConfigDraftsResponse, err error)
+	ListGmConfigRevisions(ctx context.Context, req *ListGmConfigRevisionsRequest, opts ...http.CallOption) (rsp *ListGmConfigRevisionsResponse, err error)
 	// ListGmExecutions GM 记录（管理端与玩家自助）
 	ListGmExecutions(ctx context.Context, req *ListGmExecutionsRequest, opts ...http.CallOption) (rsp *ListGmExecutionsResponse, err error)
 	// ListGmSelfService 玩家自助：列出游戏模块声明为可自助的操作与设置
 	ListGmSelfService(ctx context.Context, req *ListGmSelfServiceRequest, opts ...http.CallOption) (rsp *ListGmSelfServiceResponse, err error)
+	PublishGmConfig(ctx context.Context, req *PublishGmConfigRequest, opts ...http.CallOption) (rsp *PublishGmConfigResponse, err error)
 	// RejectGmExecution 驳回玩家的申请
 	RejectGmExecution(ctx context.Context, req *RejectGmExecutionRequest, opts ...http.CallOption) (rsp *GmExecution, err error)
-	// SearchGmServers 搜索可运营的服务器（搜索 + 最近查看，最多 20 条）
+	// RunGmOperation 执行一个 GM 操作（操作 id 由服务器所属游戏定义）：写一条 GM 记录，逐个目标调用游戏服务端，单个目标失败不影响其他目标；
+	// 返回这条记录（含逐个目标的结果）
+	RunGmOperation(ctx context.Context, req *RunGmOperationRequest, opts ...http.CallOption) (rsp *GmExecution, err error)
+	SaveGmConfigDraft(ctx context.Context, req *SaveGmConfigDraftRequest, opts ...http.CallOption) (rsp *GmConfigDraft, err error)
+	// SearchGmServers 搜索可运营的服务器（最多 20 条）
 	SearchGmServers(ctx context.Context, req *SearchGameServersRequest, opts ...http.CallOption) (rsp *SearchGameServersResponse, err error)
 	// UpdateGmSelfService 修改一个操作的玩家自助设置（立即生效）
 	UpdateGmSelfService(ctx context.Context, req *UpdateGmSelfServiceRequest, opts ...http.CallOption) (rsp *GmSelfServicePolicy, err error)
+	ValidateGmConfig(ctx context.Context, req *ValidateGmConfigRequest, opts ...http.CallOption) (rsp *ValidateGmConfigResponse, err error)
 }
 
 type GameGMServiceHTTPClientImpl struct {
@@ -379,6 +633,19 @@ func (c *GameGMServiceHTTPClientImpl) DeleteGmClientLog(ctx context.Context, in 
 	return &out, nil
 }
 
+func (c *GameGMServiceHTTPClientImpl) DiscardGmConfigDraft(ctx context.Context, in *GmConfigRequest, opts ...http.CallOption) (*DiscardGmConfigDraftResponse, error) {
+	var out DiscardGmConfigDraftResponse
+	pattern := "/api/v1/game/gm/{server_id}/config/{domain}/draft"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationGameGMServiceDiscardGmConfigDraft))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetGmClientLog 一份客户端日志（含解压后的日志内容）
 func (c *GameGMServiceHTTPClientImpl) GetGmClientLog(ctx context.Context, in *GmClientLogRequest, opts ...http.CallOption) (*GmClientLog, error) {
 	var out GmClientLog
@@ -393,7 +660,34 @@ func (c *GameGMServiceHTTPClientImpl) GetGmClientLog(ctx context.Context, in *Gm
 	return &out, nil
 }
 
-// GetGmContext GM 页面上下文：服务器摘要、待审批数、自助与绑定统计；同时记入「最近查看」
+// GetGmConfig 配置文档（游戏服务端的数据文件，服务器所属游戏提供时才有）：草稿与版本由 Momoko 保存，发布写回游戏服务端并热重载
+func (c *GameGMServiceHTTPClientImpl) GetGmConfig(ctx context.Context, in *GmConfigRequest, opts ...http.CallOption) (*GetGmConfigResponse, error) {
+	var out GetGmConfigResponse
+	pattern := "/api/v1/game/gm/{server_id}/config/{domain}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationGameGMServiceGetGmConfig))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *GameGMServiceHTTPClientImpl) GetGmConfigRevision(ctx context.Context, in *GmConfigRevisionRequest, opts ...http.CallOption) (*GmConfigRevision, error) {
+	var out GmConfigRevision
+	pattern := "/api/v1/game/gm/{server_id}/config/{domain}/revisions/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationGameGMServiceGetGmConfigRevision))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetGmContext GM 页面上下文：服务器摘要、待审批数、自助与使用统计
 func (c *GameGMServiceHTTPClientImpl) GetGmContext(ctx context.Context, in *GetGmContextRequest, opts ...http.CallOption) (*GetGmContextResponse, error) {
 	var out GetGmContextResponse
 	pattern := "/api/v1/game/gm/{server_id}/context"
@@ -436,6 +730,33 @@ func (c *GameGMServiceHTTPClientImpl) ListGmClientLogs(ctx context.Context, in *
 	return &out, nil
 }
 
+// ListGmConfigDrafts 未发布的草稿：只读 Momoko 保存的草稿（不读游戏服务端，不含内容）
+func (c *GameGMServiceHTTPClientImpl) ListGmConfigDrafts(ctx context.Context, in *GmServerRequest, opts ...http.CallOption) (*ListGmConfigDraftsResponse, error) {
+	var out ListGmConfigDraftsResponse
+	pattern := "/api/v1/game/gm/{server_id}/config-drafts"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationGameGMServiceListGmConfigDrafts))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *GameGMServiceHTTPClientImpl) ListGmConfigRevisions(ctx context.Context, in *ListGmConfigRevisionsRequest, opts ...http.CallOption) (*ListGmConfigRevisionsResponse, error) {
+	var out ListGmConfigRevisionsResponse
+	pattern := "/api/v1/game/gm/{server_id}/config/{domain}/revisions"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationGameGMServiceListGmConfigRevisions))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ListGmExecutions GM 记录（管理端与玩家自助）
 func (c *GameGMServiceHTTPClientImpl) ListGmExecutions(ctx context.Context, in *ListGmExecutionsRequest, opts ...http.CallOption) (*ListGmExecutionsResponse, error) {
 	var out ListGmExecutionsResponse
@@ -464,6 +785,19 @@ func (c *GameGMServiceHTTPClientImpl) ListGmSelfService(ctx context.Context, in 
 	return &out, nil
 }
 
+func (c *GameGMServiceHTTPClientImpl) PublishGmConfig(ctx context.Context, in *PublishGmConfigRequest, opts ...http.CallOption) (*PublishGmConfigResponse, error) {
+	var out PublishGmConfigResponse
+	pattern := "/api/v1/game/gm/{server_id}/config/{domain}/publish"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationGameGMServicePublishGmConfig))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RejectGmExecution 驳回玩家的申请
 func (c *GameGMServiceHTTPClientImpl) RejectGmExecution(ctx context.Context, in *RejectGmExecutionRequest, opts ...http.CallOption) (*GmExecution, error) {
 	var out GmExecution
@@ -478,7 +812,35 @@ func (c *GameGMServiceHTTPClientImpl) RejectGmExecution(ctx context.Context, in 
 	return &out, nil
 }
 
-// SearchGmServers 搜索可运营的服务器（搜索 + 最近查看，最多 20 条）
+// RunGmOperation 执行一个 GM 操作（操作 id 由服务器所属游戏定义）：写一条 GM 记录，逐个目标调用游戏服务端，单个目标失败不影响其他目标；
+// 返回这条记录（含逐个目标的结果）
+func (c *GameGMServiceHTTPClientImpl) RunGmOperation(ctx context.Context, in *RunGmOperationRequest, opts ...http.CallOption) (*GmExecution, error) {
+	var out GmExecution
+	pattern := "/api/v1/game/gm/{server_id}/operations/{command}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationGameGMServiceRunGmOperation))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *GameGMServiceHTTPClientImpl) SaveGmConfigDraft(ctx context.Context, in *SaveGmConfigDraftRequest, opts ...http.CallOption) (*GmConfigDraft, error) {
+	var out GmConfigDraft
+	pattern := "/api/v1/game/gm/{server_id}/config/{domain}/draft"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationGameGMServiceSaveGmConfigDraft))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SearchGmServers 搜索可运营的服务器（最多 20 条）
 func (c *GameGMServiceHTTPClientImpl) SearchGmServers(ctx context.Context, in *SearchGameServersRequest, opts ...http.CallOption) (*SearchGameServersResponse, error) {
 	var out SearchGameServersResponse
 	pattern := "/api/v1/game/gm/servers"
@@ -500,6 +862,19 @@ func (c *GameGMServiceHTTPClientImpl) UpdateGmSelfService(ctx context.Context, i
 	opts = append(opts, http.Operation(OperationGameGMServiceUpdateGmSelfService))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *GameGMServiceHTTPClientImpl) ValidateGmConfig(ctx context.Context, in *ValidateGmConfigRequest, opts ...http.CallOption) (*ValidateGmConfigResponse, error) {
+	var out ValidateGmConfigResponse
+	pattern := "/api/v1/game/gm/{server_id}/config/{domain}/validate"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationGameGMServiceValidateGmConfig))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

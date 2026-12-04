@@ -3,20 +3,26 @@ import request from '@/utils/request'
 import { i18n, translate } from '@/locales'
 import type { SearchGameServersRequest, SearchGameServersResponse } from '@/types/v1/game_common'
 import type {
-  AdminBindPassportLinkRequest,
-  CreatePassportInviteRequest,
+  CreatePassportInvitesRequest,
+  CreatePassportInvitesResponse,
   GetPassportSettingsResponse,
-  GetPassportStatsResponse,
-  GetPassportUserResponse,
+  ListPassportInvitesRequest,
   ListPassportInvitesResponse,
+  ListPassportInviteUsesResponse,
+  ListPassportServerMembersRequest,
+  ListPassportServerMembersResponse,
+  ListPassportUserGamesResponse,
+  ListPassportUserLoginLogsResponse,
+  ListPassportUserSessionsResponse,
   ListPassportUsersRequest,
   ListPassportUsersResponse,
   PassportInvite,
   PassportSettings,
-  SearchPassportGamePlayersResponse,
+  PassportUserDetail,
+  ResetPassportUserPasswordResponse,
 } from '@/types/v1/passport_admin'
 
-// 用户通行证后台（主 server，权限 game:passport）。通行证账号独立于 Momoko 用户。
+// 用户通行证后台（主 server，权限 game:passport）：一个函数对应一个接口。改动类接口不返回数据，页面改完自己重新取。
 //
 // 通行证接口的错误 message 是错误代码（PASSPORT_*），这里在响应进入全局拦截器之前换成当前语言的文案，
 // 全局拦截器照常弹出提示；4xx 也按统一信封处理，不再被替换成笼统的「服务器错误」。
@@ -54,45 +60,87 @@ const cfg = (extra?: AxiosRequestConfig): AxiosRequestConfig => ({
 })
 
 const seg = (value: string) => encodeURIComponent(value)
-const base = '/game/passport'
+const users = '/game/passport/users'
+const invites = '/game/passport/invites'
 
-export const getPassportStats = () => request.get<GetPassportStatsResponse>(`${base}/stats`, cfg())
+// ---------------- 账号 ----------------
 
-export const listPassportUsers = (params: Partial<ListPassportUsersRequest>) =>
-  request.get<ListPassportUsersResponse>(`${base}/users`, cfg({ params }))
+export const listPassportUsers = (params: Partial<ListPassportUsersRequest>) => request.get<ListPassportUsersResponse>(users, cfg({ params }))
 
-export const getPassportUser = (id: string) =>
-  request.get<GetPassportUserResponse>(`${base}/users/${seg(id)}`, cfg())
+export const getPassportUser = (id: string) => request.get<PassportUserDetail>(`${users}/${seg(id)}`, cfg())
 
-export const setPassportUserStatus = (id: string, disabled: boolean) =>
-  request.post<GetPassportUserResponse>(`${base}/users/${seg(id)}/status`, { disabled }, cfg())
+export const disablePassportUser = (id: string) => request.post(`${users}/${seg(id)}/disable`, {}, cfg())
 
-export const adminUnbindPassportLink = (userId: string, linkId: string) =>
-  request.post<GetPassportUserResponse>(`${base}/users/${seg(userId)}/links/${seg(linkId)}/unbind`, {}, cfg())
+export const enablePassportUser = (id: string) => request.post(`${users}/${seg(id)}/enable`, {}, cfg())
 
-export const adminBindPassportLink = (req: AdminBindPassportLinkRequest) =>
-  request.post<GetPassportUserResponse>(
-    `${base}/users/${seg(req.userId)}/links`,
-    { serverId: req.serverId, pid: req.pid },
-    cfg(),
-  )
+export const resetPassportUserPassword = (id: string) =>
+  request.post<ResetPassportUserPasswordResponse>(`${users}/${seg(id)}/password/reset`, {}, cfg())
+
+export const setPassportUserEmail = (id: string, email: string, verified: boolean) =>
+  request.put(`${users}/${seg(id)}/email`, { email, verified }, cfg())
+
+export const disablePassportUserTotp = (id: string) => request.delete(`${users}/${seg(id)}/totp`, cfg())
+
+export const cancelPassportUserDeletion = (id: string) => request.delete(`${users}/${seg(id)}/deletion`, cfg())
+
+export const deletePassportUser = (id: string) => request.delete(`${users}/${seg(id)}`, cfg())
+
+// ---------------- 登录设备 ----------------
+
+export const listPassportUserSessions = (id: string) => request.get<ListPassportUserSessionsResponse>(`${users}/${seg(id)}/sessions`, cfg())
+
+export const revokePassportUserSessions = (id: string) => request.delete(`${users}/${seg(id)}/sessions`, cfg())
+
+export const revokePassportUserSession = (id: string, sessionId: string) =>
+  request.delete(`${users}/${seg(id)}/sessions/${seg(sessionId)}`, cfg())
+
+// ---------------- 登录记录 ----------------
+
+export const listPassportUserLoginLogs = (id: string, page: number, pageSize: number) =>
+  request.get<ListPassportUserLoginLogsResponse>(`${users}/${seg(id)}/login-logs`, cfg({ params: { page, pageSize } }))
+
+// ---------------- 他在用的服务器 ----------------
+
+export const listPassportUserGames = (id: string) => request.get<ListPassportUserGamesResponse>(`${users}/${seg(id)}/games`, cfg())
+
+/** 把他加进一台仅邀请的服务器（不用邀请码）。 */
+export const addPassportUserGame = (userId: string, serverId: string) =>
+  request.put(`${users}/${seg(userId)}/games/${seg(serverId)}`, { userId, serverId }, cfg())
+
+/** 把他移出一台仅邀请的服务器：之后打不开它，正在玩的被踢下线；游戏里的号和数据保留。 */
+export const removePassportUserGame = (userId: string, serverId: string) => request.delete(`${users}/${seg(userId)}/games/${seg(serverId)}`, cfg())
+
+// ---------------- 服务器的成员 ----------------
+
+/** 加入了一台仅邀请服务器的人（新加入的在前）；加人、移出用 addPassportUserGame / removePassportUserGame。 */
+export const listPassportServerMembers = (params: ListPassportServerMembersRequest) => {
+  const { serverId, ...rest } = params
+  return request.get<ListPassportServerMembersResponse>(`/game/passport/servers/${seg(serverId)}/members`, cfg({ params: rest }))
+}
+
+// ---------------- 邀请 ----------------
+
+export const listPassportInvites = (params: Partial<ListPassportInvitesRequest>) =>
+  request.get<ListPassportInvitesResponse>(invites, cfg({ params }))
+
+export const getPassportInvite = (id: string) => request.get<PassportInvite>(`${invites}/${seg(id)}`, cfg())
+
+export const listPassportInviteUses = (id: string) => request.get<ListPassportInviteUsesResponse>(`${invites}/${seg(id)}/uses`, cfg())
+
+export const createPassportInvites = (req: Partial<CreatePassportInvitesRequest>) =>
+  request.post<CreatePassportInvitesResponse>(invites, req, cfg())
+
+export const revokePassportInvite = (id: string) => request.post(`${invites}/${seg(id)}/revoke`, {}, cfg())
+
+export const sendPassportInvite = (id: string) => request.post(`${invites}/${seg(id)}/send`, {}, cfg())
+
+// ---------------- 选服务器 ----------------
 
 export const searchPassportServers = (params: Partial<SearchGameServersRequest>) =>
-  request.get<SearchGameServersResponse>(`${base}/servers`, cfg({ params }))
+  request.get<SearchGameServersResponse>('/game/passport/servers', cfg({ params }))
 
-export const searchPassportGamePlayers = (serverId: string, q: string) =>
-  request.get<SearchPassportGamePlayersResponse>(`${base}/servers/${seg(serverId)}/players`, cfg({ params: { q } }))
+// ---------------- 设置 ----------------
 
-export const listPassportInvites = (page: number, pageSize: number) =>
-  request.get<ListPassportInvitesResponse>(`${base}/invites`, cfg({ params: { page, pageSize } }))
+export const getPassportSettings = () => request.get<GetPassportSettingsResponse>('/game/passport/settings', cfg())
 
-export const createPassportInvite = (req: CreatePassportInviteRequest) =>
-  request.post<PassportInvite>(`${base}/invites`, req, cfg())
-
-export const revokePassportInvite = (id: string) =>
-  request.post<PassportInvite>(`${base}/invites/${seg(id)}/revoke`, {}, cfg())
-
-export const getPassportSettings = () => request.get<GetPassportSettingsResponse>(`${base}/settings`, cfg())
-
-export const updatePassportSettings = (settings: PassportSettings) =>
-  request.put<GetPassportSettingsResponse>(`${base}/settings`, settings, cfg())
+export const updatePassportSettings = (settings: PassportSettings) => request.put('/game/passport/settings', settings, cfg())

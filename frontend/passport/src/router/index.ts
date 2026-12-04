@@ -13,8 +13,8 @@ declare module 'vue-router' {
   }
 }
 
-// 通行证的页面：首页、账号与安全、绑定、消息、我的游戏与游戏空间；登录、注册与找回密码；
-// 客户端（启动器、APK）的浏览器授权页（要登录，没登录时先登录再回来，?code= 保留）。
+// 通行证的页面：首页、账号与安全、消息、游戏与游戏空间；登录、注册与找回密码；邀请页（不用登录也能看，
+// 登录或注册后接受）；客户端（启动器、APK）的浏览器授权页（要登录，没登录时先登录再回来，?code= 保留）。
 export const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: () => import('@passport/views/auth/LoginView.vue'), meta: { public: true } },
   {
@@ -25,6 +25,9 @@ export const routes: RouteRecordRaw[] = [
   },
   { path: '/forgot', name: 'forgot', component: () => import('@passport/views/auth/ForgotView.vue'), meta: { public: true } },
   { path: '/authorize', name: 'authorize', component: () => import('@passport/views/auth/AuthorizeView.vue') },
+  // 邀请链接；/invite（不带码，启动器会打开）回首页并弹出输入邀请码
+  { path: '/invite', redirect: { path: '/', query: { invite: '1' } } },
+  { path: '/invite/:code', name: 'invite', component: () => import('@passport/views/InviteView.vue'), meta: { public: true } },
   {
     path: '/',
     component: () => import('@passport/layouts/PassportShell.vue'),
@@ -35,12 +38,6 @@ export const routes: RouteRecordRaw[] = [
         name: 'account',
         component: () => import('@passport/views/account/AccountView.vue'),
         meta: { nav: 'account' },
-      },
-      {
-        path: 'bind',
-        name: 'bind',
-        component: () => import('@passport/views/BindView.vue'),
-        meta: { nav: 'games', ownMobileChrome: true },
       },
       { path: 'messages', name: 'messages', component: () => import('@passport/views/MessagesView.vue'), meta: { nav: 'messages' } },
       { path: 'games', name: 'games', component: () => import('@passport/views/GamesView.vue'), meta: { nav: 'games' } },

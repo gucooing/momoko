@@ -1346,6 +1346,14 @@ const TEMPLATE_META: Record<string, { group: TemplateGroup; name: string; icon: 
     sticker: 'm-sticker--p',
     vars: ['code', 'name', 'email', 'minutes', 'site'],
   },
+  // 游戏邀请：{{.name}} 是被邀请的已有通行证的显示名（按邮箱邀请时为空），{{.url}} 是邀请链接，{{.expires}} 是「长期有效」或「… 前有效」
+  [EmailTemplateType.EmailTemplateType_PassportGameInvite]: {
+    group: 'passport',
+    name: 'system.settings.tplName.passportGameInvite',
+    icon: 'i-lucide-ticket',
+    sticker: 'm-sticker--a2',
+    vars: ['code', 'url', 'server', 'game', 'expires', 'name', 'email', 'site'],
+  },
 }
 const templateRows = computed(() => {
   const byType = new Map(templates.value.map((tp) => [tp.type, tp]))

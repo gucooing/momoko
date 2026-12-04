@@ -13,7 +13,7 @@
 
 - **用户通行证是独立 server**：玩家端单独一个 HTTP 端口（默认 `:22634`，后台是 `:22633`），只注册玩家路由。管理接口在这个端口上根本不存在；两边的会话、Cookie、令牌互不认。目的是从结构上避免越权。
 - **正式服 / 测试服只是名字**：服务器之间完全独立，没有「环境」「从测试服复制」之类的关联字段或功能。
-- **服务器可能有几百个**：任何需要选服务器的地方都用「搜索 + 最近查看」的下拉（结果最多 20 条），不要把所有服务器铺成 chips、tab 或列表项；用户列表里的绑定只显示「N 个服务器 · M 款游戏」和游戏图标。
+- **服务器可能有几百个**：任何需要选服务器的地方都用可搜索的下拉（结果最多 20 条），不要把所有服务器铺成 chips、tab 或列表项；用户列表里玩过的服务器只显示数量和游戏图标。
 - **管理端不做按操作的权限**：能进 GM 运营的管理员就能执行这台服务器的全部操作。风险等级只用于展示与玩家自助的两步验证；执行前不做任何二次确认（不输入昵称、不弹确认框），「危险」操作由服务端先备份存档。没有第二位管理员复核。
 - **对玩家的操作都能同时作用于多名玩家**：除了针对具体一张卡或一条回忆的援助设置、玩家详情里的存档备份与回档，GM 操作的接口都收 `pids`（1–200 名），逐个玩家执行，单个失败不影响其他玩家。
 - **「GM 操作」页的「玩家权限」只管玩家能执行的 GM**：列出的操作与「执行操作」里的完全一致，每项只有 开放 / 每 X 天 N 次机会（服务器时区 0 点刷新；可设为永久不刷新；N 为 0 不限） / 需要审批 / 玩家看到的说明。不掺角色、统计、记录等其他东西。玩家的审批申请在 GM 操作的「GM 记录」里处理，批准即按申请时的参数执行。
@@ -41,7 +41,7 @@
 ### 2.1 用户通行证 server（新增）
 
 - 在 Momoko 进程里另起一个 Kratos HTTP server。配置：`passport.enabled`（默认 true）、`passport.addr`（默认 `0.0.0.0:22634`）、`passport.public_url`（玩家与游戏客户端访问通行证用的对外地址，在后台的通行证设置里展示）。
-- 只注册玩家能用的服务：`passport.v1`（注册、登录、找回密码、两步验证、登录设备、绑定 / 解绑游戏账号、游戏空间的服务器与绑定、自助服务规则、我的申请、操作记录、兑换码、消息、客户端浏览器授权与游戏客户端启动（见 2.1.1）、游戏客户端错误日志的上传（不用通行证令牌，凭游戏服务端签发的上传票据））和各游戏的通行证服务（学マス：`v1.gakumas.GakumasPassportService`，查看自己的游戏数据、目录、执行开放给玩家的操作）。注册到这个 server 的接口就是玩家能访问的全部接口：玩家不该用的接口不注册，不在处理函数里另加限制。
+- 只注册玩家能用的服务：`passport.v1`（注册、登录、找回密码、两步验证、登录设备、游戏的使用权限与邀请（见 `PASSPORT.md`）、游戏空间、自助服务规则、我的申请、操作记录、兑换码、消息、客户端浏览器授权与游戏客户端启动（见 2.1.1）、游戏客户端错误日志的上传（不用通行证令牌，凭游戏服务端签发的上传票据））和各游戏的通行证服务（学マス：`v1.gakumas.GakumasPassportService`，查看自己的游戏数据、目录、执行开放给玩家的操作）。注册到这个 server 的接口就是玩家能访问的全部接口：玩家不该用的接口不注册，不在处理函数里另加限制。
 - 会话：独立 Cookie 名和 JWT `aud=passport`；主 server 拒绝 `aud=passport` 的令牌，passport server 拒绝后台令牌。CORS 各自配置。
 - 账号就是 Momoko 用户表里带「玩家」角色的用户（默认角色「玩家」没有任何后台菜单）。后台的「用户通行证」页管理这些用户。
 - 前端：独立的 Vite 入口（例如 `frontend/passport.html` + `frontend/src/passport/main.ts`，独立 router、独立 store），构建到 `dist/passport/`，passport server 只提供这一份静态产物（SPA 回退同主站）。和后台共享 `src/components/ui/*`、令牌和 `src/games/*`。
@@ -63,19 +63,19 @@
   - 管理端在服务器详情「接入设置」里操作（`GameServerService`）：生成（`POST /api/v1/game/servers/{id}/client-app`，第一次生成或重新生成应用 ID，应用 ID 与应用密钥一起换）、重置密钥（`POST /api/v1/game/servers/{id}/client-app/secret`，应用 ID 不变）。两种重置在页面上都要先确认；旧凭据立即失效。凭据要在游戏服务端配置里（学マス：`momoko.app_id`、`momoko.app_secret`）：托管服务器与轮换 MGP 密钥相同，Momoko 先把凭据和通行证对外地址 `momoko.url`（取 `passport.public_url`，规范成不带路径的 http(s) origin；未配置或不合规则失败）写进服务端配置（写不了就失败，不保存）再同步保存，运行中可选立即重启，并写一条变更记录（密钥 · 生成客户端应用凭据 / 重置客户端应用密钥）；仅 GM 的服务器由管理员把返回的凭据写进服务端配置。
 - 客户端地址按游戏：适配器的 `ClientEndpoints`（`GameAdapter.client_endpoints`）只列这款游戏的客户端实际连接的地址，为空表示不支持客户端启动。学マス：SDK、游戏服务端（必填）与资源服务器（不填时用官方资源）；蓝色星原：只有 SDK（服务端 `sdk.listen`），网关地址与资源 CDN 由 SDK 的 patch / getcdn 按服务端配置（`sdk.server`、`sdk.cdn`）下发。管理端只显示与保存用到的地址，保存时清空用不到的。
 - 可启动：游戏适配器支持客户端启动、接入了 MGP、生成了客户端应用凭据、这款游戏的必填地址都已填写。不可启动的服务器对客户端来说不存在。
-- 启动目标 `PassportLaunchApp`：`{appId, server, endpoints {sdk, game, resource}（只带这款游戏用到的）, link（没有游戏账号时为 null）, bindable, blockReason, icon, background}`；没有绑定时 `blockReason` 为 `unsupported`、`not_visible`（服务器未向玩家开放）或 `cooldown`（解绑冷却中，只能绑回原账号），可以绑定时为空。
+- 启动目标 `PassportLaunchApp`：`{appId, server, endpoints {sdk, game, resource}（只带这款游戏用到的）, account（我在游戏里的号，游戏给出；没进过游戏为 null）, access（ok / no_access）, lastLaunchAt, icon, background}`。使用权限与游戏账号的规则见 `PASSPORT.md`。
 - 蓝色星原在游戏内登录：启动器启动时不取票据；游戏在登录界面照常点「开始游戏」走 SDK 登录，启动器用自己当前的通行证会话申请启动票据并调用 SDK 的 `POST /passport/ticket-login`，把会话交给游戏，不另开浏览器授权。
-  - `GET /api/v1/launch/apps`（PC 启动器）：可启动、并且用户在上面有生效的绑定、或服务器对他可见（公开，或是注册邀请码所属的服务器）的启动目标；有绑定的在前，按最近使用倒序，其余按服务器名称。
-  - `GET /api/v1/launch/apps/{appId}`（单服务器客户端）：服务器对用户不可见、也没有绑定时照常返回，`bindable=false`、`blockReason=not_visible`；应用 ID 不存在或服务器不可启动时 400 `PASSPORT_APP_NOT_FOUND`。
-- 游戏账号：`POST /api/v1/launch/apps/{appId}/bind`（`{account, password}`，规则与通行证网页的 `POST /api/v1/bind` 相同，经 MGP 校验游戏账号密码）与 `POST /api/v1/launch/apps/{appId}/account`（经 MGP `CreateAccount` 新建并以 `create` 方式绑定），都返回 `PassportLink`。前提是服务器可见、游戏支持、还没有绑定；新建还要求不在解绑冷却中，绑定在冷却中只能绑回原账号。同一用户与服务器的绑定与新建串行处理。
-- `POST /api/v1/launch/apps/{appId}/ticket`：签发启动票据并记录绑定的最近使用时间，返回 `{ticket, expiresIn: 120, playerId, displayId}`；应用 ID 不存在或服务器不可启动 400 `PASSPORT_APP_NOT_FOUND`，没有生效绑定 400 `PASSPORT_GAME_ACCOUNT_REQUIRED`，应用密钥不可用 400 `PASSPORT_GAME_UNAVAILABLE`。票据为 `"lt1." + b64url(payload) + "." + b64url(HMAC-SHA256(应用密钥, "momoko-launch-ticket.v1." + b64url(payload)))`，密钥为应用密钥字符串的 UTF-8 字节；payload 为紧凑 JSON，字段依次为 `aid, sid, pid, uid, jti, iat, exp`（前五项是字符串，jti 为 16 字节随机数的 b64url，exp = iat + 120）。MGP 密钥只用于 MGP 与客户端日志上传票据。游戏服务端的 SDK 校验 aid、签名、时间并保证 jti 只用一次后开会话。
+  - `GET /api/v1/launch/apps`（PC 启动器）：可启动、并且用户现在能用的启动目标；玩过的在前，按最近使用倒序，其余按服务器名称。
+  - `GET /api/v1/launch/apps/{appId}`（单服务器客户端）：不能用时照常返回，`access` 为 `no_access`；应用 ID 不存在或服务器不可启动时 400 `PASSPORT_APP_NOT_FOUND`。
+- 没有绑定或新建游戏账号的接口：游戏服务端在通行证用户第一次用启动票据登录时按通行证用户 id 建号。
+- `POST /api/v1/launch/apps/{appId}/ticket`：给能用这台服务器的通行证签发启动票据（v2）并记一次启动，返回 `{ticket, expiresIn: 120}`；应用 ID 不存在或服务器不可启动 400 `PASSPORT_APP_NOT_FOUND`，不能用 400 `PASSPORT_APP_NO_ACCESS`，应用密钥不可用 400 `PASSPORT_GAME_UNAVAILABLE`。票据格式与游戏服务端的校验见 `PASSPORT.md` 3.1；MGP 密钥只用于 MGP 与客户端日志上传票据。
 - 客户端地址在管理端服务器详情的「接入设置 → 客户端地址」里填写（`UpdateGameServer` 校验并归一化为 `scheme://host[:port]`）；弹窗只列这款游戏用到的地址，说明按游戏给出，托管时提示对应监听（蓝色星原 `sdk.listen`）的当前值。
-- 应用图标与应用背景（`internal/biz/game_server_media.go`）：管理端服务器详情「接入设置」里上传（不限接入方式；图标为图片，背景为图片或视频，不限格式与大小；对象沿用原文件扩展名）。文件由浏览器直传到对象存储（系统设置 · 储存，与头像共用）：`POST /api/v1/game/servers/{id}/app-media/presign` 签发直传地址与加密的上传凭证（对象名 `app/<uuid>.<扩展名>`），上传后 `POST …/app-media/complete` 校验凭证与对象大小，保存公开链接与对象 key（`game_server.app_icon(_key)`、`app_background(_key)`）并删除被替换的旧对象；`DELETE …/app-media/{kind}` 清除并删除对象；删除服务器时一并删除。对象存储没开启时 400。`PassportLaunchApp.icon` / `background` 原样下发链接，启动器按链接缓存（链接不变用缓存，变了重新下载并删除旧文件）。`GameServerBrief.appIcon` / `appBackground` 也带上这两个链接，管理端（服务器卡片、详情页头、GM 运营的服务器切换与服务器选择器）和通行证（游戏标记、游戏空间头图）都优先用它们，没有时退回游戏名首字与封面；背景是视频时大图静音循环播放，列表卡片鼠标移上去才播放（`ServerBackground.vue`）。
+- 应用图标与应用背景（`internal/biz/game_server_media.go`）：管理端服务器详情「接入设置」里上传（不限接入方式；图标为图片，背景为图片或视频，不限格式与大小；对象沿用原文件扩展名）。文件由浏览器直传到对象存储（系统设置 · 储存，与头像共用）：`POST /api/v1/game/servers/{id}/app-media/presign` 签发直传地址与加密的上传凭证（对象名 `app/<uuid>.<扩展名>`），上传后 `POST …/app-media/complete` 校验凭证与对象大小，保存公开链接与对象 key（`game_server.app_icon(_key)`、`app_background(_key)`）并删除被替换的旧对象；`DELETE …/app-media/{kind}` 清除并删除对象；删除服务器时一并删除。对象存储没开启时 400。这两个链接只放在 `GameServerBrief.app_icon` / `app_background`，是服务器图标与背景唯一的来源：管理端、通行证都用 `frontend/src/components/game/ServerIcon.vue` 与 `ServerBackground.vue` 显示（没有上传时图标是空白方块、背景不显示，不用游戏图标、游戏素材或名字首字代替）；启动器读启动目标里的 `server.appIcon` / `appBackground`，按链接缓存（链接不变用缓存，变了重新下载并删除旧文件）。背景是视频时大图静音循环播放，列表卡片鼠标移上去才播放。
 
 ### 2.2 玩家执行 GM 的规则（passport server 内强制）
 
 - 只允许 `gm_self_service.enabled = true` 的操作；玩家能执行的操作就是管理端操作表里标了允许自助的（`internal/biz/gakumas.go` 的 `GakumasOperations`，「执行操作」里的操作都允许），通行证用例由它生成 `GakumasSelfService`（`internal/biz/gakumas_passport.go`），每项操作在通行证上有自己的接口（`/self-service/<操作>`），参数与管理端相同：发礼物从游戏目录选奖励，撤回礼物从自己礼物箱里管理端发出且未领取的礼物中勾选（一次一种来源），调整道具从道具目录选，封禁的原因字段为 `ban_reason`（`reason` 是给审批管理员的申请理由）。
-- 目标强制为「当前用户在这台服务器绑定的 player_id」，忽略请求里的 targets。
+- 目标强制为「当前用户在这台服务器上的号」（游戏按通行证用户 id 给出的 pid），忽略请求里的 targets。
 - 次数在服务端计数：周期从 2024-01-01（周一）起按 X 天切分，服务器时区 0 点刷新（X 为 7 时每周一刷新）；永久不刷新时统计全部。
 - `need_approval` 的操作只写一条待审批的 `gm_execution`（status = pending，params 为游戏服务端接口的 body），管理员在 GM 操作的「GM 记录」里批准后由管理端按 params 调用 MGP。
 - 每次执行都写 `gm_execution`（actor_kind = player，结果格式为 `internal/data/ent/schema` 的 `GmOutcome`，与管理端执行的记录相同）。
@@ -103,14 +103,15 @@
 **管理端与用户通行证完全分开**：接口定义、用例与 service 各自独立，互不调用。
 
 - 接口：管理端在 `api/proto/v1/gakumas/gm.proto`（`GakumasGMService`，主 server），用户通行证在 `api/proto/v1/gakumas/passport.proto`（`GakumasPassportService`，passport server）；各自定义请求与响应，通行证的 proto 不引用管理端的消息（例如自助操作只返回 `SelfServiceResult`，不返回管理端的 GM 记录）。两边共用的只有游戏数据 `api/proto/v1/gakumas/types.proto`（玩家、卡、礼物、列表页、目录页、操作结果等 MGP 返回的内容）。通用部分同理：`passport.proto` / `passport_admin.proto`、`game_gm.proto`。
-- 用例：管理端 `GmUsecase`、`GameOpsUsecase`、`GakumasUsecase`、`PassportAdminUsecase`；用户通行证 `PassportUsecase`、`GakumasPassportUsecase`。两边都可以用的只有数据层（各表的 repo）、游戏服务器的读取与连接（`GameServerUsecase` 的读取、搜索、时区与 MGP 客户端，不含服务器管理）和对共用表的无状态规则函数（兑换码规则 `gift_code.go`；绑定、解绑、消息、设置的 `passportCreateLink` / `passportUnlink` / `passportNotify` / `passportSettings` 等）。
+- 用例：管理端 `GmUsecase`、`GameOpsUsecase`、`GakumasUsecase`、`PassportAdminUsecase`；用户通行证 `PassportUsecase`、`GakumasPassportUsecase`。两边都可以用的只有数据层（各表的 repo）、游戏服务器的读取与连接（`GameServerUsecase` 的读取、搜索、时区与 MGP 客户端，不含服务器管理）和对共用表的无状态规则函数（兑换码规则 `gift_code.go`；使用权限、消息、设置的 `passportAccessOf` / `passportKick` / `passportNotify` / `passportSettings` 等）。
 - service：`internal/service/gakumas.go`（管理端）与 `gakumas_passport.go`（通行证）、`passport.go`（通行证）与 `passport_admin.go`（管理端）分文件。
 
 - `pkg/mgp`：通用客户端（签名、超时、幂等键、错误码），只有所有游戏都有的 `Manifest` 与 `Status`。
 - `pkg/mgp/<游戏>`（学マス：`pkg/mgp/gakumas`）：这个游戏的每个 MGP 接口一个函数，直接返回接口内容（`api/gen/v1/gakumas` 的强类型）。没有跨游戏的通用游戏接口。
 - `internal/biz`：只做身份、接口权限、Momoko 自己的记录（GM 记录、审批、自助规则、配置修订），再调用 `pkg/mgp/<游戏>` 的函数并原样返回内容；学マス 的用例在 `internal/biz/gakumas*.go`。
 - `internal/service`：解析请求、调用 biz；接口定义在 `api/proto/v1`（学マス：`api/proto/v1/gakumas`）。
-- 前端：管理端接口 `frontend/src/api/gakumas.ts`、操作表 `frontend/src/views/game/gm/operations.ts`；玩家端接口 `frontend/passport/src/api/gakumas.ts`（只用 `passport.ts` 与 `types.ts` 的类型）；两端共用的 `frontend/src/games/gakumas`（游戏数据类型、目录查询、玩法、素材、名称表、详情展示的标签与目录查询接口 `display.ts`）不依赖任何一端的接口模块与请求类型。两端共用的展示组件只有 `frontend/src/components/game` 下的 `GameImage` 与记忆详情 `GakumasMemoryDetail`（培育 / 舞台 / 培育记录三页，文案是组件自己的三种语言，名称与效果文字由调用方传入的目录查询给出）；弹窗、接口调用与「设为援助」各端自己实现。
+- GM 页面的结构（所有游戏一样，只是功能与数据不同）：外壳 `frontend/src/views/game/gm/index.vue`（选服务器、服务器能不能用）→ 游戏模块（`gm/<游戏>/`，提供游戏上下文并给出标签）。共用的部分都在 `gm/` 下：标签条与切换 `ui/GmTabsView.vue`、玩家列表 `ui/GmPlayerList.vue`、玩家详情框架 `ui/GmPlayerLayout.vue`、表单字段 `ui/GmField.vue`、翻页 `ui/CursorPager.vue` 与 `ui/cursorPages.ts`、玩家头像 `ui/GmPlayerAvatar.vue`；「操作与日志」`operations/`（执行操作、操作面板与对话框）与 `records/`（GM 记录、玩家权限、客户端日志）。游戏模块经 `gm/context.ts` 的 `GmGame` 给出：操作表、参数表单组件、有自己界面的操作（学マス 的发礼物）、不在「执行操作」里列出的操作、玩家列表的数据来源与筛选、结果换算；执行统一走 `runGmOperation`。游戏自己的标签（学マス 的运营管理、玩法、邮件、兑换码；蓝色星原 的邮件、兑换码）用同样的页头、工具条、表格、对话框与字段组件。
+- 前端：管理端接口 `frontend/src/api/gakumas.ts`、操作表 `frontend/src/views/game/gm/gakumas/operations.ts`；玩家端接口 `frontend/passport/src/api/gakumas.ts`（只用 `passport.ts` 与 `types.ts` 的类型）；两端共用的 `frontend/src/games/gakumas`（游戏数据类型、目录查询、玩法、素材、名称表、详情展示的标签与目录查询接口 `display.ts`）不依赖任何一端的接口模块与请求类型。两端共用的展示组件只有 `frontend/src/components/game` 下的 `GameImage` 与记忆详情 `GakumasMemoryDetail`（培育 / 舞台 / 培育记录三页，文案是组件自己的三种语言，名称与效果文字由调用方传入的目录查询给出）；弹窗、接口调用与「设为援助」各端自己实现。
 - 列表分页：游戏数据列表（两端的卡牌、回忆、培育记录、抽卡记录、礼物箱、自助申请与操作记录，以及详情里的列表）一律页码分页，默认每页 20 条：管理端用 `Pagination`，通行证用 `PPager` 与 `utils/paged.ts`；不用「加载更多」追加。礼物箱的到期、来源筛选同样由服务端完成（MGP `expiring`、`source`）。
 - 目录搜索：目录条目是静态资源，`export-names.py` 从游戏主数据（与服务端手写的研修、塔数据）导出到 `frontend/src/games/gakumas/catalogs/<kind>.json`（ID 与筛选字段：resourceType、rarity、type、characterId、parentId、assetId 等），名称取名称表；Vite 打包带 hash，浏览器按静态文件缓存，内容变了才重新下载。卡池是 GM 编辑的数据文件，管理端从已发布的卡池配置（`GET /config/gasha`）整理，发布后重读；通行证「现在开放的卡池」由后端读同一份配置筛选。管理端与用户通行证共用 `catalog.ts` 的 `createCatalogStore`：每类目录读一次，关键字（名称表里的译名与原文名，技能卡强化名 `<id>+<次数>`、记忆能力效果文字 `<id>@<等级>` 换回目录 ID；条目名称、效果文字与 ID 片段）、ID、角色、稀有度筛选与分页都在浏览器里完成。
 - 玩家数据列表搜索：服务端只认 ID 与游戏原文名。前端先用名称表与目录把关键字换成 ID 交给服务端按 ID 筛选；玩家的偶像卡、支援卡、记忆列表接口还带 `q`（服务端模糊匹配 ID 与游戏原文名），关键字换不出 ID 时原样交给 `q`。
@@ -127,14 +128,14 @@
 
 - `game_server`：id、game（适配器 id）、name（只是名字）、tags、mode（hosted | remote）、node_id、instance_id（托管时关联应用实例）、mgp_endpoint、key_id、secret（加密存储）、manifest 缓存、status 缓存。
 - `game_server` 另有游戏客户端启动用的字段：client_app_id（客户端应用 ID，唯一，未生成时为空）、client_app_secret（应用密钥，加密）、client_sdk_url、client_game_url、client_resource_url（HTTP(S) origin，空为未填写；只保存这款游戏的客户端用到的，见 2.1.1）。
-- `game_account_link`：user_id、server_id、player_id、display_id、nickname、avatar_asset、method（password 密码 / code 绑定码 / create 经通行证新建 / admin 管理员 / request 申请）、is_primary、linked_at、last_seen_at（进入游戏空间或签发启动票据时更新）。每个用户在每台服务器只能绑一个游戏账号；解绑后 7 天内不能绑别的账号。
+- `game_server.passport_access`：public 公开 / invite 仅邀请；`passport_grants`（接受了哪台服务器的邀请）、`passport_invites`（游戏邀请）、`passport_plays`（游玩记录与游戏账号摘要的缓存），见 `PASSPORT.md` 第 4 节。Momoko 不保存游戏账号的归属。
 - `gm_self_service`：server_id、command、enabled、use_limit、period_days（0 永久不刷新）、need_approval、player_note。
 - `gm_execution`：server_id、command、actor user_id、actor_kind（admin | player）、targets、params、reason、dry_run、status（success | failed | pending | rejected）、changes、reviewed_by、request_id。params 只存不展示。
 - `game_config_revision`：server_id、domain、revision、content、author、comment、state（草稿 / 已发布）、published_at。
 
 另外运营功能需要的表（原型里有，SpecPC 的 GM 目录标了「需新增」）：兑换码（`gift_code_batch` / `gift_code` / `gift_code_redeem`）。邮件（含草稿、定时、投递与领取统计）全部保存在游戏服务端（学マス 的 `mails` 表，接口见服务端 `docs/mgp.md`），Momoko 不保存邮件；公告落在游戏服务端的 `data/Notice.json` 配置域，Momoko 只做编辑。
 
-游戏客户端错误日志（`game_client_log`：server_id、player_id、reason、summary、note、device、client_version、size、content（日志原文的 gzip）、occurred_at、created_at；索引 (server_id, player_id, created_at)、(server_id, created_at)、(reason, created_at)、(created_at)）：游戏客户端凭游戏服务端用 MGP 密钥签发的上传票据传到通行证 server 的 `POST /api/v1/game-client-logs`，reason 只接受 `exception`、`crash`、`fatal`（客户端自动上传）与 `manual`（玩家手动上传）；每个游戏账号每小时最多 30 份、只保留最新 5 份。管理端接口（`GameGMService`，权限 game:gm）：`GET /api/v1/game/client-logs`（全部服务器，从新到旧分页；筛选 server_id、pid、reason、since / until（上传时间）、q（摘要、说明、设备）；每行带服务器摘要、pid 与绑定的通行证）、`GET /api/v1/game/client-logs/{id}`（含日志原文）、`DELETE /api/v1/game/client-logs/{id}`。「游戏 → 客户端日志」页（`/game/client-logs`）与玩家详情的「客户端日志」分页（同一个列表按服务器与玩家筛选）共用列表组件与查看器（`frontend/src/views/game/components/ClientLog*.vue`）。
+游戏客户端错误日志（`game_client_log`：server_id、player_id、reason、summary、note、device、client_version、size、content（日志原文的 gzip）、occurred_at、created_at；索引 (server_id, player_id, created_at)、(server_id, created_at)、(reason, created_at)、(created_at)）：游戏客户端凭游戏服务端用 MGP 密钥签发的上传票据传到通行证 server 的 `POST /api/v1/game-client-logs`，reason 只接受 `exception`、`crash`、`fatal`（客户端自动上传）与 `manual`（玩家手动上传）；每个游戏账号每小时最多 30 份、只保留最新 5 份。管理端接口（`GameGMService`，权限 game:gm）：`GET /api/v1/game/client-logs`（全部服务器，从新到旧分页；筛选 server_id、pid、reason、since / until（上传时间）、q（摘要、说明、设备）；每行带服务器摘要、pid 与他属于的通行证（游玩记录里缓存的 pid））、`GET /api/v1/game/client-logs/{id}`（含日志原文）、`DELETE /api/v1/game/client-logs/{id}`。「游戏 → 客户端日志」页（`/game/client-logs`）与玩家详情的「客户端日志」分页（同一个列表按服务器与玩家筛选）共用列表组件与查看器（`frontend/src/views/game/components/ClientLog*.vue`）。
 
 ## 5. 页面、路由与要点
 
@@ -155,20 +156,21 @@
 | `GkCodesPC` | `?tab=codes` | 批次列表、批次详情与兑换记录、新建批次抽屉（通用码 / 一次性码、次数、有效期、适用玩家、兑换入口） |
 | `GkNoticePC` | `?tab=ops&item=notice:<ID>` | 公告详情抽屉的「编辑」打开公告编辑器：左边表单、右边游戏内预览，改动自动存进草稿，可「立即下线」；横幅「更换」从前端素材包选 |
 | `GmPolicyPC` | `?tab=operations` | GM 操作：「执行操作」左边是玩家列表（状态筛选、搜索、页码分页、勾选，翻页后勾选保留；从玩家详情、玩家列表进来时带 `?pid=a,b` 预先勾选），右边选择操作并执行，每个操作都对勾选的全部玩家执行（援助设置与存档备份、回档不在这里）；「玩家权限」（`?view=permissions`）管理玩家在通行证自助服务里能执行哪些操作（开放 / 每 X 天 N 次，0 点刷新或永久不刷新 / 需要审批 / 说明），列出的操作与「执行操作」相同；「GM 记录」（`?view=logs`，原型 `GkLogPC`）是待审批卡片（批准 / 驳回）、筛选、记录表、详情（不含请求参数），有待审批时 GM 操作标签与这一页都带数字；「客户端日志」（`?view=clientLogs`）是这台服务器的游戏客户端错误日志，原因 chips + 玩家 ID + 上传日期 + 关键字筛选，从新到旧分页，点一行在查看器里读全文（查找并跳转匹配、复制全部、下载），行内复制摘要、打开玩家 GM 详情、下载、删除。服务端没有可对玩家执行的操作时只有后两页 |
-| `PassportPC` | `/game/passport` | 用户通行证后台管理：统计、状态筛选 + 服务器搜索下拉、用户表、用户详情（绑定按最近使用，超过 5 个折叠） |
+| `PassportPC` | `/game/passport` | 用户通行证后台，两个标签（`?tab=`）：账号（搜索与状态筛选；账号表只放账号本身的信息；点一行弹出详情：账号信息、停用 / 重置密码 / 改邮箱 / 关两步验证 / 撤销注销 / 删除、登录设备、登录记录、在用的服务器（封禁去 GM 玩家页））、邀请（多人邀请与指定人邀请，复制链接、发邮件、作废、接受的人） |
 
 玩家端（用户通行证 server，独立前端入口）：
 
 | 原型 | 路由 | 要点 |
 |---|---|---|
 | `PassportHomePC` / `PassportHomeMobile` | `/` | 先账号（资料、安全提醒），再「我的游戏」（按游戏分组，每个服务器一行），消息、最近活动 |
-| `PassportAccountPC` | `/account` | 个人资料、登录与安全、登录设备、游戏账号、注销（原型里的「授权的应用」不实现） |
+| `PassportAccountPC` | `/account` | 个人资料、登录与安全、登录设备、玩过的游戏、注销 |
 | —（无原型） | `/authorize` | 客户端浏览器授权页：要登录（没登录时先登录再回来，`?code=` 保留）；显示客户端名称、设备名、大字的代码（与客户端核对）与发起时间，「授权」「拒绝」；结果为已授权（可以回到游戏）/ 已拒绝 / 已过期或不存在；没带代码时可以输入 |
-| `PortalBindMobile` | `/bind` | 选服务器（搜索 + 按游戏筛选 + 推荐，不列出全部）→ 账号密码绑定（原型里的绑定码、游戏内登录不实现）；`?server=` 预选那台服务器、`?redirect=`（站内路径）绑定后回到那里 |
+| —（无原型） | `/invite/:code` | 邀请链接页：不用登录也能看邀请的服务器与状态，没登录的先登录或注册（注册时带上邀请码），然后接受。手动输入邀请码是外壳里的弹窗；`/invite`（启动器打开）回首页并弹出它 |
+| —（无原型） | `/games` | 我现在能用的全部服务器（玩过的在前），搜索、按游戏筛选、分页 |
 | `GameHomePC` / `GameHomeMobile` | `/games/:serverId` | 游戏空间，用游戏皮肤；页头是服务器名和「切换服务器」，背景是我的资料名片（`GetMyMeishiImage`；默认名片没有图片时用头像偶像卡的卡面） |
 | `GameCardsPC` `GameGiftsPC` `GameRecordsPC` `GameSelfPC` | `/games/:serverId?tab=cards\|gifts\|records\|self` | 卡牌（稀有度、偶像与关键字筛选；偶像卡详情列出持有的皮肤与培育记录，支援卡详情可设为援助）、礼物箱、记录（抽卡 / コンテスト / 培育 / 研修；培育记录点开看记忆详情并可设为援助回忆）、自助服务（操作卡片带规则、兑换码、我的申请、操作记录） |
 
-手机：原型只画了通行证首页、绑定、游戏空间概览三张。其余玩家端页面照这三张的写法做手机版；管理端手机按 IMPL_BRIEF 的通用规则（表格转卡片、单列表单）。
+手机：原型只画了通行证首页、绑定（已去掉）、游戏空间概览三张。其余玩家端页面照这三张的写法做手机版；管理端手机按 IMPL_BRIEF 的通用规则（表格转卡片、单列表单）。
 
 ## 6. 游戏皮肤
 
@@ -195,7 +197,7 @@
 
 1. 后端基础：数据表、`internal/game/mgp` 客户端与签名、游戏服务器的增删改查和状态轮询、托管模式复用应用实例；前端「游戏服务器」三页。
 2. GM 运营（学マス 适配）：工作台、玩家、玩家详情、运营管理（运营日历上查看与编辑卡池、活动、竞赛、登录奖励、公告）、玩法、邮件补偿、兑换码、GM 操作（含 GM 记录与客户端日志）。
-3. 用户通行证 server 与玩家端全部页面、绑定流程、游戏客户端启动（启动票据）。
+3. 用户通行证 server 与玩家端全部页面、游戏的使用权限与邀请、游戏客户端启动（启动票据）。
 4. 素材导出与 `src/games/gakumas`。
 5. 学マス 服务端实现 MGP（gakumas 仓库，另开任务）。在它完成前，Momoko 侧可以先写一个按 SpecPC 返回示例数据的 MGP mock，供前端联调。
 

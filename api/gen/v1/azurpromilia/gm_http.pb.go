@@ -19,16 +19,12 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
-const OperationAzurPromiliaGMServiceAdjustItems = "/v1.azurpromilia.AzurPromiliaGMService/AdjustItems"
-const OperationAzurPromiliaGMServiceBanPlayers = "/v1.azurpromilia.AzurPromiliaGMService/BanPlayers"
-const OperationAzurPromiliaGMServiceCreateCodes = "/v1.azurpromilia.AzurPromiliaGMService/CreateCodes"
 const OperationAzurPromiliaGMServiceGetCodeBatch = "/v1.azurpromilia.AzurPromiliaGMService/GetCodeBatch"
 const OperationAzurPromiliaGMServiceGetDailyStats = "/v1.azurpromilia.AzurPromiliaGMService/GetDailyStats"
 const OperationAzurPromiliaGMServiceGetMail = "/v1.azurpromilia.AzurPromiliaGMService/GetMail"
 const OperationAzurPromiliaGMServiceGetManifest = "/v1.azurpromilia.AzurPromiliaGMService/GetManifest"
 const OperationAzurPromiliaGMServiceGetPlayer = "/v1.azurpromilia.AzurPromiliaGMService/GetPlayer"
 const OperationAzurPromiliaGMServiceGetStatus = "/v1.azurpromilia.AzurPromiliaGMService/GetStatus"
-const OperationAzurPromiliaGMServiceKickPlayers = "/v1.azurpromilia.AzurPromiliaGMService/KickPlayers"
 const OperationAzurPromiliaGMServiceListBatchCodes = "/v1.azurpromilia.AzurPromiliaGMService/ListBatchCodes"
 const OperationAzurPromiliaGMServiceListBatchRedemptions = "/v1.azurpromilia.AzurPromiliaGMService/ListBatchRedemptions"
 const OperationAzurPromiliaGMServiceListCodeBatches = "/v1.azurpromilia.AzurPromiliaGMService/ListCodeBatches"
@@ -40,22 +36,8 @@ const OperationAzurPromiliaGMServiceListPlayerLogins = "/v1.azurpromilia.AzurPro
 const OperationAzurPromiliaGMServiceListPlayerMails = "/v1.azurpromilia.AzurPromiliaGMService/ListPlayerMails"
 const OperationAzurPromiliaGMServiceListPlayerPets = "/v1.azurpromilia.AzurPromiliaGMService/ListPlayerPets"
 const OperationAzurPromiliaGMServiceListPlayers = "/v1.azurpromilia.AzurPromiliaGMService/ListPlayers"
-const OperationAzurPromiliaGMServiceMailPlayers = "/v1.azurpromilia.AzurPromiliaGMService/MailPlayers"
-const OperationAzurPromiliaGMServiceRenamePlayer = "/v1.azurpromilia.AzurPromiliaGMService/RenamePlayer"
-const OperationAzurPromiliaGMServiceResetPassword = "/v1.azurpromilia.AzurPromiliaGMService/ResetPassword"
-const OperationAzurPromiliaGMServiceRevokeMail = "/v1.azurpromilia.AzurPromiliaGMService/RevokeMail"
-const OperationAzurPromiliaGMServiceSendMail = "/v1.azurpromilia.AzurPromiliaGMService/SendMail"
-const OperationAzurPromiliaGMServiceSetCodeBatchDisabled = "/v1.azurpromilia.AzurPromiliaGMService/SetCodeBatchDisabled"
-const OperationAzurPromiliaGMServiceSetPlayerHero = "/v1.azurpromilia.AzurPromiliaGMService/SetPlayerHero"
-const OperationAzurPromiliaGMServiceSetPlayerPet = "/v1.azurpromilia.AzurPromiliaGMService/SetPlayerPet"
-const OperationAzurPromiliaGMServiceUnbanPlayers = "/v1.azurpromilia.AzurPromiliaGMService/UnbanPlayers"
 
 type AzurPromiliaGMServiceHTTPServer interface {
-	// AdjustItems ---------------- 对玩家的操作 ----------------
-	// 发放与扣除道具、货币（扣除只能是货币与普通道具，不足时这名玩家失败）
-	AdjustItems(context.Context, *AdjustItemsRequest) (*OperationResponse, error)
-	BanPlayers(context.Context, *BanPlayersRequest) (*OperationResponse, error)
-	CreateCodes(context.Context, *CreateCodesRequest) (*CreateCodesResponse, error)
 	GetCodeBatch(context.Context, *IDRequest) (*CodeBatch, error)
 	// GetDailyStats 最近 days 天（含今天）的新增、活跃与在线峰值
 	GetDailyStats(context.Context, *DailyStatsRequest) (*DailyStats, error)
@@ -63,7 +45,6 @@ type AzurPromiliaGMServiceHTTPServer interface {
 	GetManifest(context.Context, *ServerRequest) (*Manifest, error)
 	GetPlayer(context.Context, *PlayerRequest) (*GetPlayerResponse, error)
 	GetStatus(context.Context, *ServerRequest) (*Status, error)
-	KickPlayers(context.Context, *PlayersOperationRequest) (*OperationResponse, error)
 	ListBatchCodes(context.Context, *IDPageRequest) (*CodePage, error)
 	ListBatchRedemptions(context.Context, *IDPageRequest) (*RedemptionPage, error)
 	// ListCodeBatches ---------------- 兑换码 ----------------
@@ -78,17 +59,6 @@ type AzurPromiliaGMServiceHTTPServer interface {
 	ListPlayerPets(context.Context, *ListByIDsRequest) (*PetPage, error)
 	// ListPlayers ---------------- 玩家 ----------------
 	ListPlayers(context.Context, *ListPlayersRequest) (*ListPlayersResponse, error)
-	MailPlayers(context.Context, *MailPlayersRequest) (*OperationResponse, error)
-	RenamePlayer(context.Context, *RenamePlayerRequest) (*OperationResponse, error)
-	ResetPassword(context.Context, *ResetPasswordRequest) (*OperationResponse, error)
-	RevokeMail(context.Context, *IDOperationRequest) (*MailResponse, error)
-	SendMail(context.Context, *SendMailRequest) (*SendMailResponse, error)
-	SetCodeBatchDisabled(context.Context, *SetCodeBatchDisabledRequest) (*CodeBatchResponse, error)
-	// SetPlayerHero 设定一个英雄（seq 为序号）的等级、突破、星级、好感，只改给出的字段（操作 hero.set，写 GM 记录）
-	SetPlayerHero(context.Context, *SetHeroRequest) (*OperationResponse, error)
-	// SetPlayerPet 设定一只奇波（guid）的等级、星魂、锁定、名字，只改给出的字段（操作 pet.set，写 GM 记录）
-	SetPlayerPet(context.Context, *SetPetRequest) (*OperationResponse, error)
-	UnbanPlayers(context.Context, *PlayersOperationRequest) (*OperationResponse, error)
 }
 
 func RegisterAzurPromiliaGMServiceHTTPServer(s *http.Server, srv AzurPromiliaGMServiceHTTPServer) {
@@ -104,23 +74,10 @@ func RegisterAzurPromiliaGMServiceHTTPServer(s *http.Server, srv AzurPromiliaGMS
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/players/{pid}/heroes", _AzurPromiliaGMService_ListPlayerHeroes0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/players/{pid}/pets", _AzurPromiliaGMService_ListPlayerPets0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/players/{pid}/mails", _AzurPromiliaGMService_ListPlayerMails0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/players/items/adjust", _AzurPromiliaGMService_AdjustItems0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/players/{pid}/heroes/{seq}", _AzurPromiliaGMService_SetPlayerHero0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/players/{pid}/pets/{guid}", _AzurPromiliaGMService_SetPlayerPet0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/players/mail", _AzurPromiliaGMService_MailPlayers0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/players/kick", _AzurPromiliaGMService_KickPlayers0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/players/ban", _AzurPromiliaGMService_BanPlayers0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/players/unban", _AzurPromiliaGMService_UnbanPlayers0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/players/password", _AzurPromiliaGMService_ResetPassword1_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/players/rename", _AzurPromiliaGMService_RenamePlayer0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/mails", _AzurPromiliaGMService_ListMails0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/mails/{id}", _AzurPromiliaGMService_GetMail0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/mails", _AzurPromiliaGMService_SendMail0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/mails/{id}/revoke", _AzurPromiliaGMService_RevokeMail0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/codes", _AzurPromiliaGMService_ListCodeBatches0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/codes/{id}", _AzurPromiliaGMService_GetCodeBatch0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/codes", _AzurPromiliaGMService_CreateCodes0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/gm/{server_id}/codes/{id}/disabled", _AzurPromiliaGMService_SetCodeBatchDisabled0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/codes/{id}/codes", _AzurPromiliaGMService_ListBatchCodes0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/codes/{id}/redemptions", _AzurPromiliaGMService_ListBatchRedemptions0_HTTP_Handler(srv))
 }
@@ -367,231 +324,6 @@ func _AzurPromiliaGMService_ListPlayerMails0_HTTP_Handler(srv AzurPromiliaGMServ
 	}
 }
 
-func _AzurPromiliaGMService_AdjustItems0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in AdjustItemsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceAdjustItems)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AdjustItems(ctx, req.(*AdjustItemsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*OperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_SetPlayerHero0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetHeroRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceSetPlayerHero)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetPlayerHero(ctx, req.(*SetHeroRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*OperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_SetPlayerPet0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetPetRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceSetPlayerPet)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetPlayerPet(ctx, req.(*SetPetRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*OperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_MailPlayers0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in MailPlayersRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceMailPlayers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.MailPlayers(ctx, req.(*MailPlayersRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*OperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_KickPlayers0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PlayersOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceKickPlayers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.KickPlayers(ctx, req.(*PlayersOperationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*OperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_BanPlayers0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in BanPlayersRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceBanPlayers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.BanPlayers(ctx, req.(*BanPlayersRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*OperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_UnbanPlayers0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PlayersOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceUnbanPlayers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UnbanPlayers(ctx, req.(*PlayersOperationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*OperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_ResetPassword1_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ResetPasswordRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceResetPassword)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ResetPassword(ctx, req.(*ResetPasswordRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*OperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_RenamePlayer0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in RenamePlayerRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceRenamePlayer)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RenamePlayer(ctx, req.(*RenamePlayerRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*OperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _AzurPromiliaGMService_ListMails0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListPageRequest
@@ -636,56 +368,6 @@ func _AzurPromiliaGMService_GetMail0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPS
 	}
 }
 
-func _AzurPromiliaGMService_SendMail0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SendMailRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceSendMail)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SendMail(ctx, req.(*SendMailRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SendMailResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_RevokeMail0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in IDOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceRevokeMail)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RevokeMail(ctx, req.(*IDOperationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MailResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _AzurPromiliaGMService_ListCodeBatches0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListPageRequest
@@ -726,56 +408,6 @@ func _AzurPromiliaGMService_GetCodeBatch0_HTTP_Handler(srv AzurPromiliaGMService
 			return err
 		}
 		reply := out.(*CodeBatch)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_CreateCodes0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateCodesRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceCreateCodes)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateCodes(ctx, req.(*CreateCodesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateCodesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaGMService_SetCodeBatchDisabled0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetCodeBatchDisabledRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaGMServiceSetCodeBatchDisabled)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetCodeBatchDisabled(ctx, req.(*SetCodeBatchDisabledRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CodeBatchResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -825,11 +457,6 @@ func _AzurPromiliaGMService_ListBatchRedemptions0_HTTP_Handler(srv AzurPromiliaG
 }
 
 type AzurPromiliaGMServiceHTTPClient interface {
-	// AdjustItems ---------------- 对玩家的操作 ----------------
-	// 发放与扣除道具、货币（扣除只能是货币与普通道具，不足时这名玩家失败）
-	AdjustItems(ctx context.Context, req *AdjustItemsRequest, opts ...http.CallOption) (rsp *OperationResponse, err error)
-	BanPlayers(ctx context.Context, req *BanPlayersRequest, opts ...http.CallOption) (rsp *OperationResponse, err error)
-	CreateCodes(ctx context.Context, req *CreateCodesRequest, opts ...http.CallOption) (rsp *CreateCodesResponse, err error)
 	GetCodeBatch(ctx context.Context, req *IDRequest, opts ...http.CallOption) (rsp *CodeBatch, err error)
 	// GetDailyStats 最近 days 天（含今天）的新增、活跃与在线峰值
 	GetDailyStats(ctx context.Context, req *DailyStatsRequest, opts ...http.CallOption) (rsp *DailyStats, err error)
@@ -837,7 +464,6 @@ type AzurPromiliaGMServiceHTTPClient interface {
 	GetManifest(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *Manifest, err error)
 	GetPlayer(ctx context.Context, req *PlayerRequest, opts ...http.CallOption) (rsp *GetPlayerResponse, err error)
 	GetStatus(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *Status, err error)
-	KickPlayers(ctx context.Context, req *PlayersOperationRequest, opts ...http.CallOption) (rsp *OperationResponse, err error)
 	ListBatchCodes(ctx context.Context, req *IDPageRequest, opts ...http.CallOption) (rsp *CodePage, err error)
 	ListBatchRedemptions(ctx context.Context, req *IDPageRequest, opts ...http.CallOption) (rsp *RedemptionPage, err error)
 	// ListCodeBatches ---------------- 兑换码 ----------------
@@ -852,17 +478,6 @@ type AzurPromiliaGMServiceHTTPClient interface {
 	ListPlayerPets(ctx context.Context, req *ListByIDsRequest, opts ...http.CallOption) (rsp *PetPage, err error)
 	// ListPlayers ---------------- 玩家 ----------------
 	ListPlayers(ctx context.Context, req *ListPlayersRequest, opts ...http.CallOption) (rsp *ListPlayersResponse, err error)
-	MailPlayers(ctx context.Context, req *MailPlayersRequest, opts ...http.CallOption) (rsp *OperationResponse, err error)
-	RenamePlayer(ctx context.Context, req *RenamePlayerRequest, opts ...http.CallOption) (rsp *OperationResponse, err error)
-	ResetPassword(ctx context.Context, req *ResetPasswordRequest, opts ...http.CallOption) (rsp *OperationResponse, err error)
-	RevokeMail(ctx context.Context, req *IDOperationRequest, opts ...http.CallOption) (rsp *MailResponse, err error)
-	SendMail(ctx context.Context, req *SendMailRequest, opts ...http.CallOption) (rsp *SendMailResponse, err error)
-	SetCodeBatchDisabled(ctx context.Context, req *SetCodeBatchDisabledRequest, opts ...http.CallOption) (rsp *CodeBatchResponse, err error)
-	// SetPlayerHero 设定一个英雄（seq 为序号）的等级、突破、星级、好感，只改给出的字段（操作 hero.set，写 GM 记录）
-	SetPlayerHero(ctx context.Context, req *SetHeroRequest, opts ...http.CallOption) (rsp *OperationResponse, err error)
-	// SetPlayerPet 设定一只奇波（guid）的等级、星魂、锁定、名字，只改给出的字段（操作 pet.set，写 GM 记录）
-	SetPlayerPet(ctx context.Context, req *SetPetRequest, opts ...http.CallOption) (rsp *OperationResponse, err error)
-	UnbanPlayers(ctx context.Context, req *PlayersOperationRequest, opts ...http.CallOption) (rsp *OperationResponse, err error)
 }
 
 type AzurPromiliaGMServiceHTTPClientImpl struct {
@@ -871,47 +486,6 @@ type AzurPromiliaGMServiceHTTPClientImpl struct {
 
 func NewAzurPromiliaGMServiceHTTPClient(client *http.Client) AzurPromiliaGMServiceHTTPClient {
 	return &AzurPromiliaGMServiceHTTPClientImpl{client}
-}
-
-// AdjustItems ---------------- 对玩家的操作 ----------------
-// 发放与扣除道具、货币（扣除只能是货币与普通道具，不足时这名玩家失败）
-func (c *AzurPromiliaGMServiceHTTPClientImpl) AdjustItems(ctx context.Context, in *AdjustItemsRequest, opts ...http.CallOption) (*OperationResponse, error) {
-	var out OperationResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/items/adjust"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceAdjustItems))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) BanPlayers(ctx context.Context, in *BanPlayersRequest, opts ...http.CallOption) (*OperationResponse, error) {
-	var out OperationResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/ban"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceBanPlayers))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) CreateCodes(ctx context.Context, in *CreateCodesRequest, opts ...http.CallOption) (*CreateCodesResponse, error) {
-	var out CreateCodesResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/codes"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceCreateCodes))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
 }
 
 func (c *AzurPromiliaGMServiceHTTPClientImpl) GetCodeBatch(ctx context.Context, in *IDRequest, opts ...http.CallOption) (*CodeBatch, error) {
@@ -987,19 +561,6 @@ func (c *AzurPromiliaGMServiceHTTPClientImpl) GetStatus(ctx context.Context, in 
 	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceGetStatus))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) KickPlayers(ctx context.Context, in *PlayersOperationRequest, opts ...http.CallOption) (*OperationResponse, error) {
-	var out OperationResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/kick"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceKickPlayers))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1146,125 +707,6 @@ func (c *AzurPromiliaGMServiceHTTPClientImpl) ListPlayers(ctx context.Context, i
 	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceListPlayers))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) MailPlayers(ctx context.Context, in *MailPlayersRequest, opts ...http.CallOption) (*OperationResponse, error) {
-	var out OperationResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/mail"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceMailPlayers))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) RenamePlayer(ctx context.Context, in *RenamePlayerRequest, opts ...http.CallOption) (*OperationResponse, error) {
-	var out OperationResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/rename"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceRenamePlayer))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) ResetPassword(ctx context.Context, in *ResetPasswordRequest, opts ...http.CallOption) (*OperationResponse, error) {
-	var out OperationResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/password"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceResetPassword))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) RevokeMail(ctx context.Context, in *IDOperationRequest, opts ...http.CallOption) (*MailResponse, error) {
-	var out MailResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/mails/{id}/revoke"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceRevokeMail))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) SendMail(ctx context.Context, in *SendMailRequest, opts ...http.CallOption) (*SendMailResponse, error) {
-	var out SendMailResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/mails"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceSendMail))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) SetCodeBatchDisabled(ctx context.Context, in *SetCodeBatchDisabledRequest, opts ...http.CallOption) (*CodeBatchResponse, error) {
-	var out CodeBatchResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/codes/{id}/disabled"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceSetCodeBatchDisabled))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetPlayerHero 设定一个英雄（seq 为序号）的等级、突破、星级、好感，只改给出的字段（操作 hero.set，写 GM 记录）
-func (c *AzurPromiliaGMServiceHTTPClientImpl) SetPlayerHero(ctx context.Context, in *SetHeroRequest, opts ...http.CallOption) (*OperationResponse, error) {
-	var out OperationResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/{pid}/heroes/{seq}"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceSetPlayerHero))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetPlayerPet 设定一只奇波（guid）的等级、星魂、锁定、名字，只改给出的字段（操作 pet.set，写 GM 记录）
-func (c *AzurPromiliaGMServiceHTTPClientImpl) SetPlayerPet(ctx context.Context, in *SetPetRequest, opts ...http.CallOption) (*OperationResponse, error) {
-	var out OperationResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/{pid}/pets/{guid}"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceSetPlayerPet))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaGMServiceHTTPClientImpl) UnbanPlayers(ctx context.Context, in *PlayersOperationRequest, opts ...http.CallOption) (*OperationResponse, error) {
-	var out OperationResponse
-	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/unban"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceUnbanPlayers))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

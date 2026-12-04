@@ -3,25 +3,28 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import ui from '@nuxt/ui/vite'
-import { NUXT_UI_PREBUNDLE } from './vite.shared'
+import { NUXT_UI_PREBUNDLE, devGameAssets } from './vite.shared'
 
 /**
  * 用户通行证（玩家端）前端：和管理后台同一个工程，源码在 passport/，产物单独输出到 dist-passport/，
  * 由通行证 server（默认 :22634）单独提供。与管理后台共用设计令牌、src/games（游戏素材与类型）与
  * src/components/game；不引用管理后台的路由、store、文案与页面（src/components/ui 里依赖这些的组件不能用）。
  *
- * 游戏图片 public/games/ 只在开发时由这个 dev server 提供，打包时不复制（publicDir: false）。
+ * 游戏图片 public/games/ 只在开发时由 devGameAssets 按请求提供，打包时不复制。
  */
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url))
 
-export default defineConfig(({ command, mode }) => {
+export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, here('.'), '')
   return {
     root: here('./passport'),
     envDir: here('.'),
     base: env.VITE_STATIC_URL || '/',
-    publicDir: command === 'serve' ? here('./public') : false,
+    publicDir: false,
+    // 依赖预构建缓存与管理后台的 dev server 分开（共用一份时两边会互相判成过期、反复重新打包）
+    cacheDir: here('./node_modules/.vite/passport'),
     plugins: [
+      devGameAssets(here('./public/games')),
       vue(),
       tailwindcss(),
       ui({
@@ -58,7 +61,7 @@ export default defineConfig(({ command, mode }) => {
     server: {
       host: '0.0.0.0',
       port: 3008,
-      // 不监听构建产物与游戏素材（几千个文件）。public 下的文件只在启动时登记，所以重新导出游戏素材后要重启 dev server 才能取到新图片
+      // 不监听构建产物与游戏素材（几千个文件）
       watch: { ignored: ['**/dist/**', '**/dist-passport/**', '**/dist-games/**', '**/public/games/**'] },
       // 同管理后台的 VITE_DEV_PROXY：设了 VITE_PASSPORT_DEV_PROXY（如 http://localhost:22634）时 /api 经这里转给通行证 server
       proxy: env.VITE_PASSPORT_DEV_PROXY ? { '/api': { target: env.VITE_PASSPORT_DEV_PROXY, ws: true } } : undefined,

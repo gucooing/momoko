@@ -78,12 +78,8 @@ func (uc *PassportUsecase) meOf(ctx context.Context, u *gen.PassportUser) *v1.Pa
 	if n, err := uc.repo.CountSessions(ctx, u.ID); err == nil {
 		out.DeviceCount = int32(n)
 	}
-	if links, err := uc.repo.ListLinks(ctx, u.ID); err == nil {
-		games := map[string]struct{}{}
-		for _, l := range links {
-			games[l.Game] = struct{}{}
-		}
-		out.LinkCount, out.GameCount = int32(len(links)), int32(len(games))
+	if n, err := uc.playedGameCount(ctx, u.ID); err == nil {
+		out.GameCount = int32(n)
 	}
 	if n, err := uc.repo.CountUnread(ctx, u.ID); err == nil {
 		out.UnreadMessages = int32(n)
@@ -624,9 +620,29 @@ func passportServerMap(ctx context.Context, gs *GameServerUsecase) map[string]*g
 	return out
 }
 
+// playedGameCount 玩过、现在能用的服务器数。
+func (uc *PassportUsecase) playedGameCount(ctx context.Context, userID string) (int, error) {
+	_, plays, err := uc.playMap(ctx, userID)
+	if err != nil {
+		return 0, err
+	}
+	grants, err := uc.grantMap(ctx, userID)
+	if err != nil {
+		return 0, err
+	}
+	servers := uc.serverMap(ctx)
+	n := 0
+	for _, p := range plays {
+		if s, ok := servers[p.ServerID]; ok && passportServerUsable(s) && passportAccessOf(s, grants[s.ID]) == passportAccessOK {
+			n++
+		}
+	}
+	return n, nil
+}
+
 // ---------------- 最近活动 ----------------
 
-// Activity 最近活动：登录、绑定与解绑、自助操作、兑换码，按时间从新到旧。
+// Activity 最近活动：登录、接受邀请、自助操作、兑换码，按时间从新到旧。
 func (uc *PassportUsecase) Activity(ctx context.Context, userID string, limit int) (*v1.ListPassportActivityResponse, error) {
 	if limit <= 0 || limit > 50 {
 		limit = 10
@@ -651,14 +667,16 @@ func (uc *PassportUsecase) Activity(ctx context.Context, userID string, limit in
 			})
 		}
 	}
-	if links, err := uc.repo.ListLinks(ctx, userID); err == nil {
-		for _, l := range links {
-			add("bind", l.LinkedAt, l.ServerID, map[string]string{"nickname": l.Nickname, "method": string(l.Method)})
-		}
-	}
-	if unlinks, err := uc.repo.ListUnlinks(ctx, userID, limit); err == nil {
-		for _, l := range unlinks {
-			add("unbind", l.UnlinkedAt, l.ServerID, map[string]string{"nickname": l.Nickname, "by": string(l.By)})
+	if grants, err := uc.repo.GrantsOfUser(ctx, userID); err == nil {
+		for _, g := range grants {
+			if g.InviteID == "" {
+				continue
+			}
+			params := map[string]string{}
+			if inv, err := uc.repo.GetInvite(ctx, g.InviteID); err == nil {
+				params["code"] = inv.Code
+			}
+			add("invite", g.CreateTime, g.ServerID, params)
 		}
 	}
 	if execs, _, err := uc.repo.ListPlayerExecutions(ctx, PassportExecFilter{UserID: userID, Limit: limit}); err == nil {

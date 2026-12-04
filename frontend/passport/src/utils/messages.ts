@@ -17,7 +17,9 @@ function label(prefix: string, value: string | undefined): string {
 
 export function messageText(m: PassportMessage): string {
   const p = m.params || {}
-  const key = `home.msg.${m.kind}`
+  // 管理员替玩家做的（params.by = admin）有自己的文案：home.msg.<种类>_admin
+  const adminKey = `home.msg.${m.kind}_admin`
+  const key = p.by === 'admin' && te(adminKey) ? adminKey : `home.msg.${m.kind}`
   if (!te(key)) return m.kind
   return t(key, {
     ...p,
@@ -49,10 +51,8 @@ export function activityText(a: PassportActivity): string {
         ip: p.ip || '',
         method: label('common.method', p.method),
       })
-    case 'bind':
-      return t('home.act.bind', { server, nickname: p.nickname || '', method: label('common.bindMethod', p.method) })
-    case 'unbind':
-      return t(p.by === 'admin' ? 'home.act.unbindAdmin' : 'home.act.unbind', { server, nickname: p.nickname || '' })
+    case 'invite':
+      return t('home.act.invite', { server, code: p.code || '' })
     case 'self_service':
       return t('home.act.selfService', { server, title: p.title || p.command || '', status: label('home.status', p.status) })
     case 'redeem':

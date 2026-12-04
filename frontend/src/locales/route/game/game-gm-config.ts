@@ -19,8 +19,6 @@ export default {
         more: '加载更多',
         moreCount: '再显示 {n} 项',
         retry: '重试',
-        unsupportedTitle: '这款游戏的配置还不能用表单编辑',
-        unsupportedDesc: '表单只认识学マス 的配置格式（当前游戏：{game}）。',
       },
       bar: {
         dirty: '草稿 · 改了 {n} 处',
@@ -1428,8 +1426,6 @@ export default {
         more: '載入更多',
         moreCount: '再顯示 {n} 項',
         retry: '重試',
-        unsupportedTitle: '這款遊戲的設定暫時不能用表單編輯',
-        unsupportedDesc: '表單只認得学マス 的設定格式（目前遊戲：{game}）。',
       },
       bar: {
         dirty: '草稿 · 改了 {n} 處',
@@ -2837,8 +2833,6 @@ export default {
         more: 'Load more',
         moreCount: 'Show {n} more',
         retry: 'Retry',
-        unsupportedTitle: 'This game config cannot be edited with forms yet',
-        unsupportedDesc: 'The forms only know the gakumas config format (current game: {game}).',
       },
       bar: {
         dirty: 'Draft · {n} changes',

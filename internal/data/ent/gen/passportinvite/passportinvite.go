@@ -3,6 +3,7 @@
 package passportinvite
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -19,24 +20,30 @@ const (
 	FieldUpdateTime = "update_time"
 	// FieldCode holds the string denoting the code field in the database.
 	FieldCode = "code"
-	// FieldEmail holds the string denoting the email field in the database.
-	FieldEmail = "email"
 	// FieldServerID holds the string denoting the server_id field in the database.
 	FieldServerID = "server_id"
+	// FieldKind holds the string denoting the kind field in the database.
+	FieldKind = "kind"
+	// FieldEmail holds the string denoting the email field in the database.
+	FieldEmail = "email"
+	// FieldUserID holds the string denoting the user_id field in the database.
+	FieldUserID = "user_id"
 	// FieldMaxUses holds the string denoting the max_uses field in the database.
 	FieldMaxUses = "max_uses"
 	// FieldUsed holds the string denoting the used field in the database.
 	FieldUsed = "used"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
 	FieldExpiresAt = "expires_at"
-	// FieldCreatedBy holds the string denoting the created_by field in the database.
-	FieldCreatedBy = "created_by"
-	// FieldCreatedByName holds the string denoting the created_by_name field in the database.
-	FieldCreatedByName = "created_by_name"
 	// FieldNote holds the string denoting the note field in the database.
 	FieldNote = "note"
 	// FieldRevoked holds the string denoting the revoked field in the database.
 	FieldRevoked = "revoked"
+	// FieldCreatedBy holds the string denoting the created_by field in the database.
+	FieldCreatedBy = "created_by"
+	// FieldCreatedByName holds the string denoting the created_by_name field in the database.
+	FieldCreatedByName = "created_by_name"
+	// FieldEmailedAt holds the string denoting the emailed_at field in the database.
+	FieldEmailedAt = "emailed_at"
 	// Table holds the table name of the passportinvite in the database.
 	Table = "passport_invites"
 )
@@ -47,15 +54,18 @@ var Columns = []string{
 	FieldCreateTime,
 	FieldUpdateTime,
 	FieldCode,
-	FieldEmail,
 	FieldServerID,
+	FieldKind,
+	FieldEmail,
+	FieldUserID,
 	FieldMaxUses,
 	FieldUsed,
 	FieldExpiresAt,
-	FieldCreatedBy,
-	FieldCreatedByName,
 	FieldNote,
 	FieldRevoked,
+	FieldCreatedBy,
+	FieldCreatedByName,
+	FieldEmailedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -77,25 +87,53 @@ var (
 	UpdateDefaultUpdateTime func() time.Time
 	// CodeValidator is a validator for the "code" field. It is called by the builders before save.
 	CodeValidator func(string) error
+	// ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
+	ServerIDValidator func(string) error
 	// DefaultEmail holds the default value on creation for the "email" field.
 	DefaultEmail string
-	// DefaultServerID holds the default value on creation for the "server_id" field.
-	DefaultServerID string
+	// DefaultUserID holds the default value on creation for the "user_id" field.
+	DefaultUserID string
 	// DefaultMaxUses holds the default value on creation for the "max_uses" field.
 	DefaultMaxUses int
 	// DefaultUsed holds the default value on creation for the "used" field.
 	DefaultUsed int
-	// DefaultCreatedBy holds the default value on creation for the "created_by" field.
-	DefaultCreatedBy string
-	// DefaultCreatedByName holds the default value on creation for the "created_by_name" field.
-	DefaultCreatedByName string
 	// DefaultNote holds the default value on creation for the "note" field.
 	DefaultNote string
 	// DefaultRevoked holds the default value on creation for the "revoked" field.
 	DefaultRevoked bool
+	// DefaultCreatedBy holds the default value on creation for the "created_by" field.
+	DefaultCreatedBy string
+	// DefaultCreatedByName holds the default value on creation for the "created_by_name" field.
+	DefaultCreatedByName string
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(string) error
 )
+
+// Kind defines the type for the "kind" enum field.
+type Kind string
+
+// KindOpen is the default value of the Kind enum.
+const DefaultKind = KindOpen
+
+// Kind values.
+const (
+	KindOpen     Kind = "open"
+	KindPersonal Kind = "personal"
+)
+
+func (k Kind) String() string {
+	return string(k)
+}
+
+// KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
+func KindValidator(k Kind) error {
+	switch k {
+	case KindOpen, KindPersonal:
+		return nil
+	default:
+		return fmt.Errorf("passportinvite: invalid enum value for kind field: %q", k)
+	}
+}
 
 // OrderOption defines the ordering options for the PassportInvite queries.
 type OrderOption func(*sql.Selector)
@@ -120,14 +158,24 @@ func ByCode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCode, opts...).ToFunc()
 }
 
+// ByServerID orders the results by the server_id field.
+func ByServerID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldServerID, opts...).ToFunc()
+}
+
+// ByKind orders the results by the kind field.
+func ByKind(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldKind, opts...).ToFunc()
+}
+
 // ByEmail orders the results by the email field.
 func ByEmail(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmail, opts...).ToFunc()
 }
 
-// ByServerID orders the results by the server_id field.
-func ByServerID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldServerID, opts...).ToFunc()
+// ByUserID orders the results by the user_id field.
+func ByUserID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUserID, opts...).ToFunc()
 }
 
 // ByMaxUses orders the results by the max_uses field.
@@ -145,6 +193,16 @@ func ByExpiresAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldExpiresAt, opts...).ToFunc()
 }
 
+// ByNote orders the results by the note field.
+func ByNote(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldNote, opts...).ToFunc()
+}
+
+// ByRevoked orders the results by the revoked field.
+func ByRevoked(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRevoked, opts...).ToFunc()
+}
+
 // ByCreatedBy orders the results by the created_by field.
 func ByCreatedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedBy, opts...).ToFunc()
@@ -155,12 +213,7 @@ func ByCreatedByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCreatedByName, opts...).ToFunc()
 }
 
-// ByNote orders the results by the note field.
-func ByNote(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldNote, opts...).ToFunc()
-}
-
-// ByRevoked orders the results by the revoked field.
-func ByRevoked(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRevoked, opts...).ToFunc()
+// ByEmailedAt orders the results by the emailed_at field.
+func ByEmailedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailedAt, opts...).ToFunc()
 }

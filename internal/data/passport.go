@@ -10,18 +10,18 @@ import (
 
 	"momoko/internal/biz"
 	"momoko/internal/data/ent/gen"
-	entlink "momoko/internal/data/ent/gen/gameaccountlink"
-	entunlink "momoko/internal/data/ent/gen/gameaccountunlink"
-	entrecent "momoko/internal/data/ent/gen/gamerecentserver"
 	entredeem "momoko/internal/data/ent/gen/giftcoderedeem"
 	entexec "momoko/internal/data/ent/gen/gmexecution"
 	entselfservice "momoko/internal/data/ent/gen/gmselfservice"
+	entgrant "momoko/internal/data/ent/gen/passportgrant"
 	entinvite "momoko/internal/data/ent/gen/passportinvite"
 	entlogin "momoko/internal/data/ent/gen/passportloginlog"
 	entmsg "momoko/internal/data/ent/gen/passportmessage"
+	entplay "momoko/internal/data/ent/gen/passportplay"
 	entsession "momoko/internal/data/ent/gen/passportsession"
 	entuser "momoko/internal/data/ent/gen/passportuser"
 	"momoko/internal/data/ent/gen/predicate"
+	"momoko/pkg/mgp"
 	"momoko/pkg/utils"
 )
 
@@ -110,24 +110,7 @@ func (r *passportRepo) SaveUser(ctx context.Context, u *gen.PassportUser) (*gen.
 	return up.Save(ctx)
 }
 
-// linkedUsersWhere 用户在 game_account_links 里有符合条件的有效绑定（子查询）。
-func linkedUsersWhere(in bool, conds func(t *sql.SelectTable) []*sql.Predicate) predicate.PassportUser {
-	return func(s *sql.Selector) {
-		t := sql.Table(entlink.Table)
-		where := []*sql.Predicate{sql.EQ(t.C(entlink.FieldState), entlink.StateActive.String())}
-		if conds != nil {
-			where = append(where, conds(t)...)
-		}
-		sub := sql.Select(t.C(entlink.FieldPassportUserID)).From(t).Where(sql.And(where...))
-		if in {
-			s.Where(sql.In(s.C(entuser.FieldID), sub))
-		} else {
-			s.Where(sql.NotIn(s.C(entuser.FieldID), sub))
-		}
-	}
-}
-
-// baseUserPredicates 搜索与服务器筛选（不含状态）。
+// baseUserPredicates 搜索（不含状态）。
 func baseUserPredicates(f biz.PassportUserFilter) []predicate.PassportUser {
 	var ps []predicate.PassportUser
 	if f.Q != "" {
@@ -137,30 +120,15 @@ func baseUserPredicates(f biz.PassportUserFilter) []predicate.PassportUser {
 			entuser.NameContainsFold(q),
 			entuser.EmailContainsFold(q),
 			entuser.IDEQ(q),
-			linkedUsersWhere(true, func(t *sql.SelectTable) []*sql.Predicate {
-				return []*sql.Predicate{sql.Or(
-					sql.ContainsFold(t.C(entlink.FieldNickname), q),
-					sql.ContainsFold(t.C(entlink.FieldDisplayID), q),
-					sql.ContainsFold(t.C(entlink.FieldAccount), q),
-					sql.EQ(t.C(entlink.FieldPlayerID), q),
-				)}
-			}),
 		))
-	}
-	if f.ServerID != "" {
-		ps = append(ps, linkedUsersWhere(true, func(t *sql.SelectTable) []*sql.Predicate {
-			return []*sql.Predicate{sql.EQ(t.C(entlink.FieldServerID), f.ServerID)}
-		}))
 	}
 	return ps
 }
 
 func statusPredicate(status string) predicate.PassportUser {
 	switch status {
-	case "linked":
-		return linkedUsersWhere(true, nil)
-	case "unlinked":
-		return linkedUsersWhere(false, nil)
+	case "active":
+		return entuser.And(entuser.StatusEQ(entuser.StatusActive), entuser.DeletionScheduledAtIsNil())
 	case "disabled":
 		return entuser.StatusEQ(entuser.StatusDisabled)
 	case "deleting":
@@ -187,7 +155,7 @@ func (r *passportRepo) ListUsers(ctx context.Context, f biz.PassportUserFilter) 
 func (r *passportRepo) UserCounts(ctx context.Context, f biz.PassportUserFilter) (map[string]int32, error) {
 	base := baseUserPredicates(f)
 	out := map[string]int32{}
-	for _, status := range []string{"all", "linked", "unlinked", "disabled", "deleting"} {
+	for _, status := range []string{"all", "active", "disabled", "deleting"} {
 		ps := append([]predicate.PassportUser{}, base...)
 		if p := statusPredicate(status); p != nil {
 			ps = append(ps, p)
@@ -201,67 +169,12 @@ func (r *passportRepo) UserCounts(ctx context.Context, f biz.PassportUserFilter)
 	return out, nil
 }
 
-func (r *passportRepo) Stats(ctx context.Context, since time.Time) (*biz.PassportStats, error) {
-	db := r.data.db
-	st := &biz.PassportStats{}
-	var err error
-	if st.Users, err = db.PassportUser.Query().Count(ctx); err != nil {
-		return nil, err
-	}
-	active := entlink.StateEQ(entlink.StateActive)
-	if st.LinkedAccounts, err = db.GameAccountLink.Query().Where(active).Count(ctx); err != nil {
-		return nil, err
-	}
-	servers, err := db.GameAccountLink.Query().Where(active).GroupBy(entlink.FieldServerID).Strings(ctx)
-	if err != nil {
-		return nil, err
-	}
-	st.Servers = len(servers)
-	if st.Games, err = db.GameAccountLink.Query().Where(active).GroupBy(entlink.FieldGame).Strings(ctx); err != nil {
-		return nil, err
-	}
-	if st.NewThisWeek, err = db.PassportUser.Query().Where(entuser.CreateTimeGTE(since)).Count(ctx); err != nil {
-		return nil, err
-	}
-	if st.NewThisWeekLinked, err = db.PassportUser.Query().Where(entuser.CreateTimeGTE(since), linkedUsersWhere(true, nil)).Count(ctx); err != nil {
-		return nil, err
-	}
-	if st.ActiveThisWeek, err = db.PassportUser.Query().Where(entuser.LastLoginAtGTE(since)).Count(ctx); err != nil {
-		return nil, err
-	}
-	if st.Disabled, err = db.PassportUser.Query().Where(entuser.StatusEQ(entuser.StatusDisabled)).Count(ctx); err != nil {
-		return nil, err
-	}
-	if st.Deleting, err = db.PassportUser.Query().Where(entuser.DeletionScheduledAtNotNil()).Count(ctx); err != nil {
-		return nil, err
-	}
-	return st, nil
-}
-
 func (r *passportRepo) DeleteUserCascade(ctx context.Context, id string) error {
 	return WithTx(ctx, r.data.db, func(tx *gen.Tx) error {
-		links, err := tx.GameAccountLink.Query().Where(entlink.PassportUserID(id)).All(ctx)
-		if err != nil {
+		if _, err := tx.PassportGrant.Delete().Where(entgrant.UserID(id)).Exec(ctx); err != nil {
 			return err
 		}
-		now := time.Now()
-		for _, l := range links {
-			if l.State != entlink.StateActive {
-				continue
-			}
-			if err := tx.GameAccountUnlink.Create().
-				SetID(uuid.NewString()).
-				SetPassportUserID(id).
-				SetServerID(l.ServerID).
-				SetPlayerID(l.PlayerID).
-				SetNickname(l.Nickname).
-				SetBy(entunlink.BySelf).
-				SetUnlinkedAt(now).
-				Exec(ctx); err != nil {
-				return err
-			}
-		}
-		if _, err := tx.GameAccountLink.Delete().Where(entlink.PassportUserID(id)).Exec(ctx); err != nil {
+		if _, err := tx.PassportPlay.Delete().Where(entplay.UserID(id)).Exec(ctx); err != nil {
 			return err
 		}
 		if _, err := tx.PassportSession.Delete().Where(entsession.UserID(id)).Exec(ctx); err != nil {
@@ -271,9 +184,6 @@ func (r *passportRepo) DeleteUserCascade(ctx context.Context, id string) error {
 			return err
 		}
 		if _, err := tx.PassportLoginLog.Delete().Where(entlogin.UserID(id)).Exec(ctx); err != nil {
-			return err
-		}
-		if _, err := tx.GameRecentServer.Delete().Where(entrecent.UserID(id), entrecent.ScopeEQ(entrecent.ScopePassport)).Exec(ctx); err != nil {
 			return err
 		}
 		return tx.PassportUser.DeleteOneID(id).Exec(ctx)
@@ -333,6 +243,29 @@ func (r *passportRepo) ListSessions(ctx context.Context, userID string) ([]*gen.
 
 func (r *passportRepo) CountSessions(ctx context.Context, userID string) (int, error) {
 	return r.data.db.PassportSession.Query().Where(entsession.UserID(userID), entsession.ExpiresAtGT(time.Now())).Count(ctx)
+}
+
+func (r *passportRepo) SessionCounts(ctx context.Context, userIDs []string) (map[string]int, error) {
+	out := map[string]int{}
+	if len(userIDs) == 0 {
+		return out, nil
+	}
+	var rows []struct {
+		UserID string `json:"user_id"`
+		Count  int    `json:"count"`
+	}
+	err := r.data.db.PassportSession.Query().
+		Where(entsession.UserIDIn(userIDs...), entsession.ExpiresAtGT(time.Now())).
+		GroupBy(entsession.FieldUserID).
+		Aggregate(gen.Count()).
+		Scan(ctx, &rows)
+	if err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		out[row.UserID] = row.Count
+	}
+	return out, nil
 }
 
 func (r *passportRepo) DeleteSession(ctx context.Context, userID, sessionID string) error {
@@ -405,6 +338,16 @@ func (r *passportRepo) ListLoginLogs(ctx context.Context, userID string, limit i
 		All(ctx)
 }
 
+func (r *passportRepo) LoginLogPage(ctx context.Context, userID string, offset, limit int) ([]*gen.PassportLoginLog, int, error) {
+	q := r.data.db.PassportLoginLog.Query().Where(entlogin.UserID(userID))
+	total, err := q.Clone().Count(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	list, err := q.Order(entlogin.ByCreateTime(sql.OrderDesc())).Offset(offset).Limit(limit).All(ctx)
+	return list, total, err
+}
+
 func (r *passportRepo) LoginHistory(ctx context.Context, userID, deviceID string) (bool, bool, error) {
 	anyLogin, err := r.data.db.PassportLoginLog.Query().Where(entlogin.UserID(userID), entlogin.Success(true)).Exist(ctx)
 	if err != nil || !anyLogin {
@@ -457,22 +400,34 @@ func (r *passportRepo) ReadMessages(ctx context.Context, userID string, ids []st
 	return q.SetReadAt(time.Now()).Exec(ctx)
 }
 
-// ---------------- 邀请码 ----------------
+// ---------------- 邀请 ----------------
 
-func (r *passportRepo) CreateInvite(ctx context.Context, i *gen.PassportInvite) (*gen.PassportInvite, error) {
-	c := r.data.db.PassportInvite.Create().
-		SetID(i.ID).
+func inviteCreate(c *gen.PassportInviteCreate, i *gen.PassportInvite) *gen.PassportInviteCreate {
+	c.SetID(i.ID).
 		SetCode(i.Code).
-		SetEmail(i.Email).
 		SetServerID(i.ServerID).
+		SetKind(i.Kind).
+		SetEmail(i.Email).
+		SetUserID(i.UserID).
 		SetMaxUses(i.MaxUses).
+		SetNote(i.Note).
 		SetCreatedBy(i.CreatedBy).
-		SetCreatedByName(i.CreatedByName).
-		SetNote(i.Note)
+		SetCreatedByName(i.CreatedByName)
 	if i.ExpiresAt != nil {
 		c.SetExpiresAt(*i.ExpiresAt)
 	}
-	return c.Save(ctx)
+	return c
+}
+
+func (r *passportRepo) CreateInvites(ctx context.Context, list []*gen.PassportInvite) ([]*gen.PassportInvite, error) {
+	if len(list) == 0 {
+		return nil, nil
+	}
+	builders := make([]*gen.PassportInviteCreate, 0, len(list))
+	for _, i := range list {
+		builders = append(builders, inviteCreate(r.data.db.PassportInvite.Create(), i))
+	}
+	return r.data.db.PassportInvite.CreateBulk(builders...).Save(ctx)
 }
 
 func (r *passportRepo) GetInvite(ctx context.Context, id string) (*gen.PassportInvite, error) {
@@ -486,182 +441,229 @@ func (r *passportRepo) GetInviteByCode(ctx context.Context, code string) (*gen.P
 	return r.data.db.PassportInvite.Query().Where(entinvite.CodeEqualFold(code)).First(ctx)
 }
 
-func (r *passportRepo) ListInvites(ctx context.Context, offset, limit int) ([]*gen.PassportInvite, int, error) {
+// inviteUsable 邀请可用：没作废、没过期、没用完（次数上限 0 不限）。
+func inviteUsable(now time.Time) predicate.PassportInvite {
+	return entinvite.And(
+		entinvite.Revoked(false),
+		entinvite.Or(entinvite.ExpiresAtIsNil(), entinvite.ExpiresAtGT(now)),
+		entinvite.Or(
+			entinvite.MaxUses(0),
+			func(s *sql.Selector) { s.Where(sql.ColumnsLT(s.C(entinvite.FieldUsed), s.C(entinvite.FieldMaxUses))) },
+		),
+	)
+}
+
+// inviteStatePredicate 邀请状态的筛选（与 biz 的 inviteState 一致）。
+func inviteStatePredicate(state string, now time.Time) predicate.PassportInvite {
+	notExpired := entinvite.Or(entinvite.ExpiresAtIsNil(), entinvite.ExpiresAtGT(now))
+	switch state {
+	case "active":
+		return inviteUsable(now)
+	case "revoked":
+		return entinvite.Revoked(true)
+	case "expired":
+		return entinvite.And(entinvite.Revoked(false), entinvite.ExpiresAtLTE(now))
+	case "used_up":
+		return entinvite.And(
+			entinvite.Revoked(false),
+			notExpired,
+			entinvite.MaxUsesGT(0),
+			func(s *sql.Selector) { s.Where(sql.ColumnsGTE(s.C(entinvite.FieldUsed), s.C(entinvite.FieldMaxUses))) },
+		)
+	default:
+		return nil
+	}
+}
+
+func (r *passportRepo) ListInvites(ctx context.Context, f biz.PassportInviteFilter) ([]*gen.PassportInvite, int, error) {
 	q := r.data.db.PassportInvite.Query()
+	if f.ServerID != "" {
+		q.Where(entinvite.ServerID(f.ServerID))
+	}
+	switch f.Kind {
+	case string(entinvite.KindOpen), string(entinvite.KindPersonal):
+		q.Where(entinvite.KindEQ(entinvite.Kind(f.Kind)))
+	}
+	if p := inviteStatePredicate(f.State, f.Now); p != nil {
+		q.Where(p)
+	}
+	if f.Q != "" {
+		q.Where(entinvite.Or(entinvite.CodeContainsFold(f.Q), entinvite.EmailContainsFold(f.Q), entinvite.NoteContainsFold(f.Q)))
+	}
 	total, err := q.Clone().Count(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
-	list, err := q.Order(entinvite.ByCreateTime(sql.OrderDesc())).Offset(offset).Limit(limit).All(ctx)
+	list, err := q.Order(entinvite.ByCreateTime(sql.OrderDesc())).Offset(f.Offset).Limit(f.Limit).All(ctx)
 	return list, total, err
-}
-
-func (r *passportRepo) UseInvite(ctx context.Context, id string, now time.Time) (bool, error) {
-	n, err := r.data.db.PassportInvite.Update().
-		Where(
-			entinvite.ID(id),
-			entinvite.Revoked(false),
-			entinvite.Or(entinvite.ExpiresAtIsNil(), entinvite.ExpiresAtGT(now)),
-			func(s *sql.Selector) { s.Where(sql.ColumnsLT(s.C(entinvite.FieldUsed), s.C(entinvite.FieldMaxUses))) },
-		).
-		AddUsed(1).
-		Save(ctx)
-	return n > 0, err
 }
 
 func (r *passportRepo) RevokeInvite(ctx context.Context, id string) (*gen.PassportInvite, error) {
 	return r.data.db.PassportInvite.UpdateOneID(id).SetRevoked(true).Save(ctx)
 }
 
-// ---------------- 游戏账号绑定 ----------------
-
-func (r *passportRepo) ListLinks(ctx context.Context, userID string) ([]*gen.GameAccountLink, error) {
-	return r.data.db.GameAccountLink.Query().
-		Where(entlink.PassportUserID(userID), entlink.StateEQ(entlink.StateActive)).
-		Order(entlink.ByLinkedAt()).
-		All(ctx)
+func (r *passportRepo) MarkInviteEmailed(ctx context.Context, id string, at time.Time) error {
+	return r.data.db.PassportInvite.UpdateOneID(id).SetEmailedAt(at).Exec(ctx)
 }
 
-func (r *passportRepo) LinksOfUsers(ctx context.Context, userIDs []string) (map[string][]*gen.GameAccountLink, error) {
-	out := map[string][]*gen.GameAccountLink{}
-	if len(userIDs) == 0 {
-		return out, nil
+// consumeInvite 在 client（或事务）上原子地占用一次邀请。
+func consumeInvite(ctx context.Context, c *gen.PassportInviteClient, id string, now time.Time) (bool, error) {
+	n, err := c.Update().Where(entinvite.ID(id), inviteUsable(now)).AddUsed(1).Save(ctx)
+	return n > 0, err
+}
+
+func (r *passportRepo) ConsumeInvite(ctx context.Context, id string, now time.Time) (bool, error) {
+	return consumeInvite(ctx, r.data.db.PassportInvite, id, now)
+}
+
+func (r *passportRepo) AcceptInvite(ctx context.Context, inv *gen.PassportInvite, g *gen.PassportGrant, now time.Time) (bool, error) {
+	ok := false
+	err := WithTx(ctx, r.data.db, func(tx *gen.Tx) error {
+		used, err := consumeInvite(ctx, tx.PassportInvite, inv.ID, now)
+		if err != nil || !used {
+			return err
+		}
+		if err := grantCreate(tx.PassportGrant.Create(), g).Exec(ctx); err != nil {
+			return err
+		}
+		ok = true
+		return nil
+	})
+	return ok, err
+}
+
+// ---------------- 使用权限 ----------------
+
+func grantCreate(c *gen.PassportGrantCreate, g *gen.PassportGrant) *gen.PassportGrantCreate {
+	return c.SetID(g.ID).SetUserID(g.UserID).SetServerID(g.ServerID).SetInviteID(g.InviteID)
+}
+
+func (r *passportRepo) GrantOf(ctx context.Context, userID, serverID string) (*gen.PassportGrant, error) {
+	return r.data.db.PassportGrant.Query().Where(entgrant.UserID(userID), entgrant.ServerID(serverID)).Only(ctx)
+}
+
+func (r *passportRepo) GrantsOfUser(ctx context.Context, userID string) ([]*gen.PassportGrant, error) {
+	return r.data.db.PassportGrant.Query().Where(entgrant.UserID(userID)).Order(entgrant.ByCreateTime(sql.OrderDesc())).All(ctx)
+}
+
+func (r *passportRepo) GrantsOfInvite(ctx context.Context, inviteID string) ([]*gen.PassportGrant, error) {
+	return r.data.db.PassportGrant.Query().Where(entgrant.InviteID(inviteID)).Order(entgrant.ByCreateTime(sql.OrderDesc())).Limit(500).All(ctx)
+}
+
+func (r *passportRepo) AddGrant(ctx context.Context, g *gen.PassportGrant) error {
+	return grantCreate(r.data.db.PassportGrant.Create(), g).Exec(ctx)
+}
+
+func (r *passportRepo) ServerGrants(ctx context.Context, serverID string, userIDs []string, offset, limit int) ([]*gen.PassportGrant, int, error) {
+	q := r.data.db.PassportGrant.Query().Where(entgrant.ServerID(serverID))
+	if userIDs != nil {
+		q = q.Where(entgrant.UserIDIn(userIDs...))
 	}
-	list, err := r.data.db.GameAccountLink.Query().
-		Where(entlink.PassportUserIDIn(userIDs...), entlink.StateEQ(entlink.StateActive)).
-		All(ctx)
+	total, err := q.Clone().Count(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	list, err := q.Order(entgrant.ByCreateTime(sql.OrderDesc())).Offset(offset).Limit(limit).All(ctx)
+	return list, total, err
+}
+
+func (r *passportRepo) SearchUserIDs(ctx context.Context, q string, limit int) ([]string, error) {
+	return r.data.db.PassportUser.Query().Where(baseUserPredicates(biz.PassportUserFilter{Q: q})...).Limit(limit).IDs(ctx)
+}
+
+func (r *passportRepo) RemoveGrant(ctx context.Context, userID, serverID string) (bool, error) {
+	n, err := r.data.db.PassportGrant.Delete().Where(entgrant.UserID(userID), entgrant.ServerID(serverID)).Exec(ctx)
+	return n > 0, err
+}
+
+func (r *passportRepo) GrantedUsers(ctx context.Context, serverID string) (map[string]struct{}, error) {
+	ids, err := r.data.db.PassportGrant.Query().
+		Where(entgrant.ServerID(serverID)).
+		Select(entgrant.FieldUserID).
+		Strings(ctx)
 	if err != nil {
 		return nil, err
 	}
-	for _, l := range list {
-		out[l.PassportUserID] = append(out[l.PassportUserID], l)
+	out := make(map[string]struct{}, len(ids))
+	for _, id := range ids {
+		out[id] = struct{}{}
 	}
 	return out, nil
 }
 
-func (r *passportRepo) GetLink(ctx context.Context, id string) (*gen.GameAccountLink, error) {
-	return r.data.db.GameAccountLink.Get(ctx, id)
+// ---------------- 游玩记录 ----------------
+
+func (r *passportRepo) PlayOf(ctx context.Context, userID, serverID string) (*gen.PassportPlay, error) {
+	return r.data.db.PassportPlay.Query().Where(entplay.UserID(userID), entplay.ServerID(serverID)).Only(ctx)
 }
 
-func (r *passportRepo) LinkOf(ctx context.Context, userID, serverID string) (*gen.GameAccountLink, error) {
-	return r.data.db.GameAccountLink.Query().
-		Where(entlink.PassportUserID(userID), entlink.ServerID(serverID), entlink.StateEQ(entlink.StateActive)).
-		First(ctx)
+func (r *passportRepo) PlaysOfUser(ctx context.Context, userID string) ([]*gen.PassportPlay, error) {
+	return r.data.db.PassportPlay.Query().Where(entplay.UserID(userID)).Order(entplay.BySeenAt(sql.OrderDesc())).All(ctx)
 }
 
-func (r *passportRepo) LinkByPlayer(ctx context.Context, serverID, pid string) (*gen.GameAccountLink, error) {
-	return r.data.db.GameAccountLink.Query().
-		Where(entlink.ServerID(serverID), entlink.PlayerID(pid), entlink.StateEQ(entlink.StateActive)).
-		First(ctx)
+func (r *passportRepo) PlaysOnServer(ctx context.Context, serverID string) ([]*gen.PassportPlay, error) {
+	return r.data.db.PassportPlay.Query().Where(entplay.ServerID(serverID)).All(ctx)
 }
 
-func (r *passportRepo) LinksByPlayers(ctx context.Context, serverID string, pids []string) ([]*gen.GameAccountLink, error) {
-	if len(pids) == 0 {
-		return nil, nil
-	}
-	return r.data.db.GameAccountLink.Query().
-		Where(entlink.ServerID(serverID), entlink.PlayerIDIn(pids...), entlink.StateEQ(entlink.StateActive)).
-		All(ctx)
-}
-
-func (r *passportRepo) CreateLink(ctx context.Context, l *gen.GameAccountLink) (*gen.GameAccountLink, error) {
-	return r.data.db.GameAccountLink.Create().
-		SetID(l.ID).
-		SetPassportUserID(l.PassportUserID).
-		SetServerID(l.ServerID).
-		SetGame(l.Game).
-		SetPlayerID(l.PlayerID).
-		SetDisplayID(l.DisplayID).
-		SetAccount(l.Account).
-		SetNickname(l.Nickname).
-		SetAvatarAsset(l.AvatarAsset).
-		SetLevel(l.Level).
-		SetMethod(l.Method).
-		SetState(l.State).
-		SetIsPrimary(l.IsPrimary).
-		SetLinkedAt(l.LinkedAt).
-		Save(ctx)
-}
-
-func (r *passportRepo) UpdateLinkSnapshot(ctx context.Context, l *gen.GameAccountLink) error {
-	return r.data.db.GameAccountLink.UpdateOneID(l.ID).
-		SetNickname(l.Nickname).
-		SetLevel(l.Level).
-		SetDisplayID(l.DisplayID).
-		SetAvatarAsset(l.AvatarAsset).
-		SetAccount(l.Account).
-		Exec(ctx)
-}
-
-func (r *passportRepo) TouchLink(ctx context.Context, id string, at time.Time) error {
-	return r.data.db.GameAccountLink.UpdateOneID(id).SetLastSeenAt(at).Exec(ctx)
-}
-
-func (r *passportRepo) SetPrimary(ctx context.Context, userID, game, linkID string) error {
-	return WithTx(ctx, r.data.db, func(tx *gen.Tx) error {
-		if err := tx.GameAccountLink.Update().
-			Where(entlink.PassportUserID(userID), entlink.Game(game), entlink.IDNEQ(linkID)).
-			SetIsPrimary(false).
-			Exec(ctx); err != nil {
+// upsertPlay 改用户在服务器上的游玩记录：有时按 update 修改，没有时按 create 新建（并发新建撞上唯一索引时改为修改）。
+func (r *passportRepo) upsertPlay(ctx context.Context, userID, serverID, game string, update func(*gen.PassportPlayUpdateOne, *gen.PassportPlay), create func(*gen.PassportPlayCreate)) error {
+	for attempt := 0; attempt < 2; attempt++ {
+		old, err := r.PlayOf(ctx, userID, serverID)
+		if err == nil {
+			u := r.data.db.PassportPlay.UpdateOneID(old.ID)
+			update(u, old)
+			return u.Exec(ctx)
+		}
+		if !gen.IsNotFound(err) {
 			return err
 		}
-		return tx.GameAccountLink.UpdateOneID(linkID).SetIsPrimary(true).Exec(ctx)
-	})
-}
-
-func (r *passportRepo) Unlink(ctx context.Context, l *gen.GameAccountLink, by string) error {
-	return WithTx(ctx, r.data.db, func(tx *gen.Tx) error {
-		if err := tx.GameAccountUnlink.Create().
+		c := r.data.db.PassportPlay.Create().
 			SetID(uuid.NewString()).
-			SetPassportUserID(l.PassportUserID).
-			SetServerID(l.ServerID).
-			SetPlayerID(l.PlayerID).
-			SetNickname(l.Nickname).
-			SetBy(entunlink.By(by)).
-			SetUnlinkedAt(time.Now()).
-			Exec(ctx); err != nil {
+			SetUserID(userID).
+			SetServerID(serverID).
+			SetGame(game)
+		create(c)
+		if err = c.Exec(ctx); err == nil || !gen.IsConstraintError(err) {
 			return err
 		}
-		return tx.GameAccountLink.DeleteOneID(l.ID).Exec(ctx)
+	}
+	return nil
+}
+
+func (r *passportRepo) RecordLaunch(ctx context.Context, userID, serverID, game string, at time.Time) error {
+	return r.upsertPlay(ctx, userID, serverID, game, func(u *gen.PassportPlayUpdateOne, old *gen.PassportPlay) {
+		if old.FirstLaunchAt == nil {
+			u.SetFirstLaunchAt(at)
+		}
+		u.SetLastLaunchAt(at).SetSeenAt(at)
+	}, func(c *gen.PassportPlayCreate) {
+		c.SetFirstLaunchAt(at).SetLastLaunchAt(at).SetSeenAt(at)
 	})
 }
 
-func (r *passportRepo) LastUnlink(ctx context.Context, userID, serverID string) (*gen.GameAccountUnlink, error) {
-	u, err := r.data.db.GameAccountUnlink.Query().
-		Where(entunlink.PassportUserID(userID), entunlink.ServerID(serverID)).
-		Order(entunlink.ByUnlinkedAt(sql.OrderDesc())).
-		First(ctx)
-	if gen.IsNotFound(err) {
-		return nil, nil
-	}
-	return u, err
+func (r *passportRepo) SaveAccountSnapshot(ctx context.Context, userID, serverID, game string, p *mgp.Player, at time.Time) error {
+	return r.upsertPlay(ctx, userID, serverID, game, func(u *gen.PassportPlayUpdateOne, _ *gen.PassportPlay) {
+		u.SetPlayerID(p.PID).
+			SetDisplayID(p.DisplayID).
+			SetAccount(utils.TruncateRunes(p.Account, utils.ColumnMax)).
+			SetNickname(utils.TruncateRunes(p.Name, utils.ColumnMax)).
+			SetLevel(p.Level).
+			SetAvatarAsset(p.Avatar).
+			SetSnapshotAt(at)
+	}, func(c *gen.PassportPlayCreate) {
+		c.SetPlayerID(p.PID).
+			SetDisplayID(p.DisplayID).
+			SetAccount(utils.TruncateRunes(p.Account, utils.ColumnMax)).
+			SetNickname(utils.TruncateRunes(p.Name, utils.ColumnMax)).
+			SetLevel(p.Level).
+			SetAvatarAsset(p.Avatar).
+			SetSnapshotAt(at).
+			SetSeenAt(at)
+	})
 }
 
-func (r *passportRepo) ListUnlinks(ctx context.Context, userID string, limit int) ([]*gen.GameAccountUnlink, error) {
-	return r.data.db.GameAccountUnlink.Query().
-		Where(entunlink.PassportUserID(userID)).
-		Order(entunlink.ByUnlinkedAt(sql.OrderDesc())).
-		Limit(limit).
-		All(ctx)
-}
-
-func (r *passportRepo) LinkCounts(ctx context.Context) (map[string]int, error) {
-	var rows []struct {
-		ServerID string `json:"server_id"`
-		Count    int    `json:"count"`
-	}
-	if err := r.data.db.GameAccountLink.Query().
-		Where(entlink.StateEQ(entlink.StateActive)).
-		GroupBy(entlink.FieldServerID).
-		Aggregate(gen.Count()).
-		Scan(ctx, &rows); err != nil {
-		return nil, err
-	}
-	out := make(map[string]int, len(rows))
-	for _, row := range rows {
-		out[row.ServerID] = row.Count
-	}
-	return out, nil
+func (r *passportRepo) TouchPlay(ctx context.Context, userID, serverID string, at time.Time) error {
+	return r.data.db.PassportPlay.Update().Where(entplay.UserID(userID), entplay.ServerID(serverID)).SetSeenAt(at).Exec(ctx)
 }
 
 func (r *passportRepo) SelfServiceCounts(ctx context.Context) (map[string]int, error) {

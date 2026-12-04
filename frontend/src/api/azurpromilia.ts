@@ -1,31 +1,15 @@
-// 蓝色星原 GM（AzurPromiliaGMService，权限 game:gm）：每个函数对应一个接口，筛选与分页由服务端完成。
+// 蓝色星原 的管理端接口（AzurPromiliaGMService，权限 game:gm）：数据查询，每个函数对应一个接口，筛选与分页由服务端完成。
+// 改动数据的 GM 操作（含邮件补偿与兑换码）经 src/api/gameGm.ts 的 runGmOperation 执行。
 import request from '@/utils/request'
 import type {
-  AdjustItemsRequest,
-  BanPlayersRequest,
-  CodeBatchResponse,
-  CreateCodesRequest,
-  CreateCodesResponse,
   DailyStatsRequest,
   GetPlayerResponse,
-  IDOperationRequest,
   IDPageRequest,
   ListByIDsRequest,
   ListPageRequest,
   ListPlayersRequest,
   ListPlayersResponse,
-  MailPlayersRequest,
-  MailResponse,
-  OperationResponse,
   PageRequest,
-  PlayersOperationRequest,
-  RenamePlayerRequest,
-  ResetPasswordRequest,
-  SendMailRequest,
-  SendMailResponse,
-  SetCodeBatchDisabledRequest,
-  SetHeroRequest,
-  SetPetRequest,
 } from '@/types/v1/azurpromilia/gm'
 import type {
   CodeBatch,
@@ -59,13 +43,14 @@ const query = <T extends object>(req: T, ...path: (keyof T)[]) => {
   return out
 }
 
-const get = async <T>(url: string, params?: Record<string, unknown>) => (await request.get<T>(url, { params, paramsSerializer: { indexes: null } })).data
-const post = async <T>(url: string, body: unknown) => (await request.post<T>(url, body)).data
+const get = async <T>(url: string, params?: Record<string, unknown>, silent = false) =>
+  (await request.get<T>(url, { params, paramsSerializer: { indexes: null }, silent })).data
 
 // ---------------- 服务器 ----------------
 
 export const getManifest = (serverId: string) => get<Manifest>(`${base(serverId)}/manifest`)
-export const getStatus = (serverId: string) => get<Status>(`${base(serverId)}/status`)
+// 实时状态由 GM 页面自己显示读取失败，不弹全局提示
+export const getStatus = (serverId: string) => get<Status>(`${base(serverId)}/status`, undefined, true)
 export const getDailyStats = (req: DailyStatsRequest) => get<DailyStats>(`${base(req.serverId)}/stats/daily`, query(req, 'serverId'))
 
 // ---------------- 玩家 ----------------
@@ -80,32 +65,15 @@ export const listPlayerHeroes = (req: ListByIDsRequest) => get<HeroPage>(`${play
 export const listPlayerPets = (req: ListByIDsRequest) => get<PetPage>(`${player(req.serverId, req.pid)}/pets`, query(req, 'serverId', 'pid'))
 export const listPlayerMails = (req: PageRequest) => get<MailPage>(`${player(req.serverId, req.pid)}/mails`, query(req, 'serverId', 'pid'))
 
-// ---------------- 对玩家的操作 ----------------
-
-export const adjustItems = (req: AdjustItemsRequest) => post<OperationResponse>(`${base(req.serverId)}/players/items/adjust`, req)
-export const mailPlayers = (req: MailPlayersRequest) => post<OperationResponse>(`${base(req.serverId)}/players/mail`, req)
-export const kickPlayers = (req: PlayersOperationRequest) => post<OperationResponse>(`${base(req.serverId)}/players/kick`, req)
-export const banPlayers = (req: BanPlayersRequest) => post<OperationResponse>(`${base(req.serverId)}/players/ban`, req)
-export const unbanPlayers = (req: PlayersOperationRequest) => post<OperationResponse>(`${base(req.serverId)}/players/unban`, req)
-export const resetPassword = (req: ResetPasswordRequest) => post<OperationResponse>(`${base(req.serverId)}/players/password`, req)
-export const renamePlayer = (req: RenamePlayerRequest) => post<OperationResponse>(`${base(req.serverId)}/players/rename`, req)
-export const setPlayerHero = (req: SetHeroRequest) => post<OperationResponse>(`${player(req.serverId, req.pid)}/heroes/${req.seq}`, req)
-export const setPlayerPet = (req: SetPetRequest) => post<OperationResponse>(`${player(req.serverId, req.pid)}/pets/${req.guid}`, req)
-
 // ---------------- 邮件补偿 ----------------
 
 export const listMails = (req: ListPageRequest) => get<GmMailPage>(`${base(req.serverId)}/mails`, query(req, 'serverId'))
 export const getMail = (serverId: string, id: string) => get<GmMail>(`${base(serverId)}/mails/${seg(id)}`)
-export const sendMail = (req: SendMailRequest) => post<SendMailResponse>(`${base(req.serverId)}/mails`, req)
-export const revokeMail = (req: IDOperationRequest) => post<MailResponse>(`${base(req.serverId)}/mails/${seg(req.id)}/revoke`, req)
 
 // ---------------- 兑换码 ----------------
 
 export const listCodeBatches = (req: ListPageRequest) => get<CodeBatchPage>(`${base(req.serverId)}/codes`, query(req, 'serverId'))
 export const getCodeBatch = (serverId: string, id: string) => get<CodeBatch>(`${base(serverId)}/codes/${seg(id)}`)
-export const createCodes = (req: CreateCodesRequest) => post<CreateCodesResponse>(`${base(req.serverId)}/codes`, req)
-export const setCodeBatchDisabled = (req: SetCodeBatchDisabledRequest) =>
-  post<CodeBatchResponse>(`${base(req.serverId)}/codes/${seg(req.id)}/disabled`, req)
 export const listBatchCodes = (req: IDPageRequest) => get<CodePage>(`${base(req.serverId)}/codes/${seg(req.id)}/codes`, query(req, 'serverId', 'id'))
 export const listBatchRedemptions = (req: IDPageRequest) =>
   get<RedemptionPage>(`${base(req.serverId)}/codes/${seg(req.id)}/redemptions`, query(req, 'serverId', 'id'))

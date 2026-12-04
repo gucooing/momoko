@@ -20,11 +20,8 @@ import (
 	"momoko/internal/data/ent/gen/fileuploadchunk"
 	"momoko/internal/data/ent/gen/frptunnel"
 	"momoko/internal/data/ent/gen/frptunnelstat"
-	"momoko/internal/data/ent/gen/gameaccountlink"
-	"momoko/internal/data/ent/gen/gameaccountunlink"
 	"momoko/internal/data/ent/gen/gameclientlog"
 	"momoko/internal/data/ent/gen/gameconfigrevision"
-	"momoko/internal/data/ent/gen/gamerecentserver"
 	"momoko/internal/data/ent/gen/gameserver"
 	"momoko/internal/data/ent/gen/gameserverbackup"
 	"momoko/internal/data/ent/gen/gameserverhistory"
@@ -43,9 +40,11 @@ import (
 	"momoko/internal/data/ent/gen/node"
 	"momoko/internal/data/ent/gen/oidcclient"
 	"momoko/internal/data/ent/gen/operationlog"
+	"momoko/internal/data/ent/gen/passportgrant"
 	"momoko/internal/data/ent/gen/passportinvite"
 	"momoko/internal/data/ent/gen/passportloginlog"
 	"momoko/internal/data/ent/gen/passportmessage"
+	"momoko/internal/data/ent/gen/passportplay"
 	"momoko/internal/data/ent/gen/passportsession"
 	"momoko/internal/data/ent/gen/passportuser"
 	"momoko/internal/data/ent/gen/portforward"
@@ -887,103 +886,6 @@ func init() {
 	frptunnelstatDescBytesOut := frptunnelstatFields[4].Descriptor()
 	// frptunnelstat.DefaultBytesOut holds the default value on creation for the bytes_out field.
 	frptunnelstat.DefaultBytesOut = frptunnelstatDescBytesOut.Default.(int64)
-	gameaccountlinkMixin := schema.GameAccountLink{}.Mixin()
-	gameaccountlinkMixinFields0 := gameaccountlinkMixin[0].Fields()
-	_ = gameaccountlinkMixinFields0
-	gameaccountlinkFields := schema.GameAccountLink{}.Fields()
-	_ = gameaccountlinkFields
-	// gameaccountlinkDescCreateTime is the schema descriptor for create_time field.
-	gameaccountlinkDescCreateTime := gameaccountlinkMixinFields0[0].Descriptor()
-	// gameaccountlink.DefaultCreateTime holds the default value on creation for the create_time field.
-	gameaccountlink.DefaultCreateTime = gameaccountlinkDescCreateTime.Default.(func() time.Time)
-	// gameaccountlinkDescUpdateTime is the schema descriptor for update_time field.
-	gameaccountlinkDescUpdateTime := gameaccountlinkMixinFields0[1].Descriptor()
-	// gameaccountlink.DefaultUpdateTime holds the default value on creation for the update_time field.
-	gameaccountlink.DefaultUpdateTime = gameaccountlinkDescUpdateTime.Default.(func() time.Time)
-	// gameaccountlink.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	gameaccountlink.UpdateDefaultUpdateTime = gameaccountlinkDescUpdateTime.UpdateDefault.(func() time.Time)
-	// gameaccountlinkDescPassportUserID is the schema descriptor for passport_user_id field.
-	gameaccountlinkDescPassportUserID := gameaccountlinkFields[1].Descriptor()
-	// gameaccountlink.PassportUserIDValidator is a validator for the "passport_user_id" field. It is called by the builders before save.
-	gameaccountlink.PassportUserIDValidator = gameaccountlinkDescPassportUserID.Validators[0].(func(string) error)
-	// gameaccountlinkDescServerID is the schema descriptor for server_id field.
-	gameaccountlinkDescServerID := gameaccountlinkFields[2].Descriptor()
-	// gameaccountlink.ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
-	gameaccountlink.ServerIDValidator = gameaccountlinkDescServerID.Validators[0].(func(string) error)
-	// gameaccountlinkDescGame is the schema descriptor for game field.
-	gameaccountlinkDescGame := gameaccountlinkFields[3].Descriptor()
-	// gameaccountlink.DefaultGame holds the default value on creation for the game field.
-	gameaccountlink.DefaultGame = gameaccountlinkDescGame.Default.(string)
-	// gameaccountlinkDescPlayerID is the schema descriptor for player_id field.
-	gameaccountlinkDescPlayerID := gameaccountlinkFields[4].Descriptor()
-	// gameaccountlink.DefaultPlayerID holds the default value on creation for the player_id field.
-	gameaccountlink.DefaultPlayerID = gameaccountlinkDescPlayerID.Default.(string)
-	// gameaccountlinkDescDisplayID is the schema descriptor for display_id field.
-	gameaccountlinkDescDisplayID := gameaccountlinkFields[5].Descriptor()
-	// gameaccountlink.DefaultDisplayID holds the default value on creation for the display_id field.
-	gameaccountlink.DefaultDisplayID = gameaccountlinkDescDisplayID.Default.(string)
-	// gameaccountlinkDescAccount is the schema descriptor for account field.
-	gameaccountlinkDescAccount := gameaccountlinkFields[6].Descriptor()
-	// gameaccountlink.DefaultAccount holds the default value on creation for the account field.
-	gameaccountlink.DefaultAccount = gameaccountlinkDescAccount.Default.(string)
-	// gameaccountlinkDescNickname is the schema descriptor for nickname field.
-	gameaccountlinkDescNickname := gameaccountlinkFields[7].Descriptor()
-	// gameaccountlink.DefaultNickname holds the default value on creation for the nickname field.
-	gameaccountlink.DefaultNickname = gameaccountlinkDescNickname.Default.(string)
-	// gameaccountlinkDescAvatarAsset is the schema descriptor for avatar_asset field.
-	gameaccountlinkDescAvatarAsset := gameaccountlinkFields[8].Descriptor()
-	// gameaccountlink.DefaultAvatarAsset holds the default value on creation for the avatar_asset field.
-	gameaccountlink.DefaultAvatarAsset = gameaccountlinkDescAvatarAsset.Default.(string)
-	// gameaccountlinkDescLevel is the schema descriptor for level field.
-	gameaccountlinkDescLevel := gameaccountlinkFields[9].Descriptor()
-	// gameaccountlink.DefaultLevel holds the default value on creation for the level field.
-	gameaccountlink.DefaultLevel = gameaccountlinkDescLevel.Default.(int)
-	// gameaccountlinkDescReviewNote is the schema descriptor for review_note field.
-	gameaccountlinkDescReviewNote := gameaccountlinkFields[12].Descriptor()
-	// gameaccountlink.DefaultReviewNote holds the default value on creation for the review_note field.
-	gameaccountlink.DefaultReviewNote = gameaccountlinkDescReviewNote.Default.(string)
-	// gameaccountlinkDescReviewedBy is the schema descriptor for reviewed_by field.
-	gameaccountlinkDescReviewedBy := gameaccountlinkFields[13].Descriptor()
-	// gameaccountlink.DefaultReviewedBy holds the default value on creation for the reviewed_by field.
-	gameaccountlink.DefaultReviewedBy = gameaccountlinkDescReviewedBy.Default.(string)
-	// gameaccountlinkDescIsPrimary is the schema descriptor for is_primary field.
-	gameaccountlinkDescIsPrimary := gameaccountlinkFields[14].Descriptor()
-	// gameaccountlink.DefaultIsPrimary holds the default value on creation for the is_primary field.
-	gameaccountlink.DefaultIsPrimary = gameaccountlinkDescIsPrimary.Default.(bool)
-	// gameaccountlinkDescLinkedAt is the schema descriptor for linked_at field.
-	gameaccountlinkDescLinkedAt := gameaccountlinkFields[15].Descriptor()
-	// gameaccountlink.DefaultLinkedAt holds the default value on creation for the linked_at field.
-	gameaccountlink.DefaultLinkedAt = gameaccountlinkDescLinkedAt.Default.(func() time.Time)
-	// gameaccountlinkDescID is the schema descriptor for id field.
-	gameaccountlinkDescID := gameaccountlinkFields[0].Descriptor()
-	// gameaccountlink.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	gameaccountlink.IDValidator = gameaccountlinkDescID.Validators[0].(func(string) error)
-	gameaccountunlinkFields := schema.GameAccountUnlink{}.Fields()
-	_ = gameaccountunlinkFields
-	// gameaccountunlinkDescPassportUserID is the schema descriptor for passport_user_id field.
-	gameaccountunlinkDescPassportUserID := gameaccountunlinkFields[1].Descriptor()
-	// gameaccountunlink.PassportUserIDValidator is a validator for the "passport_user_id" field. It is called by the builders before save.
-	gameaccountunlink.PassportUserIDValidator = gameaccountunlinkDescPassportUserID.Validators[0].(func(string) error)
-	// gameaccountunlinkDescServerID is the schema descriptor for server_id field.
-	gameaccountunlinkDescServerID := gameaccountunlinkFields[2].Descriptor()
-	// gameaccountunlink.ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
-	gameaccountunlink.ServerIDValidator = gameaccountunlinkDescServerID.Validators[0].(func(string) error)
-	// gameaccountunlinkDescPlayerID is the schema descriptor for player_id field.
-	gameaccountunlinkDescPlayerID := gameaccountunlinkFields[3].Descriptor()
-	// gameaccountunlink.DefaultPlayerID holds the default value on creation for the player_id field.
-	gameaccountunlink.DefaultPlayerID = gameaccountunlinkDescPlayerID.Default.(string)
-	// gameaccountunlinkDescNickname is the schema descriptor for nickname field.
-	gameaccountunlinkDescNickname := gameaccountunlinkFields[4].Descriptor()
-	// gameaccountunlink.DefaultNickname holds the default value on creation for the nickname field.
-	gameaccountunlink.DefaultNickname = gameaccountunlinkDescNickname.Default.(string)
-	// gameaccountunlinkDescUnlinkedAt is the schema descriptor for unlinked_at field.
-	gameaccountunlinkDescUnlinkedAt := gameaccountunlinkFields[6].Descriptor()
-	// gameaccountunlink.DefaultUnlinkedAt holds the default value on creation for the unlinked_at field.
-	gameaccountunlink.DefaultUnlinkedAt = gameaccountunlinkDescUnlinkedAt.Default.(func() time.Time)
-	// gameaccountunlinkDescID is the schema descriptor for id field.
-	gameaccountunlinkDescID := gameaccountunlinkFields[0].Descriptor()
-	// gameaccountunlink.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	gameaccountunlink.IDValidator = gameaccountunlinkDescID.Validators[0].(func(string) error)
 	gameclientlogFields := schema.GameClientLog{}.Fields()
 	_ = gameclientlogFields
 	// gameclientlogDescServerID is the schema descriptor for server_id field.
@@ -1081,20 +983,6 @@ func init() {
 	gameconfigrevisionDescID := gameconfigrevisionFields[0].Descriptor()
 	// gameconfigrevision.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	gameconfigrevision.IDValidator = gameconfigrevisionDescID.Validators[0].(func(string) error)
-	gamerecentserverFields := schema.GameRecentServer{}.Fields()
-	_ = gamerecentserverFields
-	// gamerecentserverDescUserID is the schema descriptor for user_id field.
-	gamerecentserverDescUserID := gamerecentserverFields[0].Descriptor()
-	// gamerecentserver.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
-	gamerecentserver.UserIDValidator = gamerecentserverDescUserID.Validators[0].(func(string) error)
-	// gamerecentserverDescServerID is the schema descriptor for server_id field.
-	gamerecentserverDescServerID := gamerecentserverFields[1].Descriptor()
-	// gamerecentserver.ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
-	gamerecentserver.ServerIDValidator = gamerecentserverDescServerID.Validators[0].(func(string) error)
-	// gamerecentserverDescViewedAt is the schema descriptor for viewed_at field.
-	gamerecentserverDescViewedAt := gamerecentserverFields[3].Descriptor()
-	// gamerecentserver.DefaultViewedAt holds the default value on creation for the viewed_at field.
-	gamerecentserver.DefaultViewedAt = gamerecentserverDescViewedAt.Default.(func() time.Time)
 	gameserverMixin := schema.GameServer{}.Mixin()
 	gameserverMixinFields0 := gameserverMixin[0].Fields()
 	_ = gameserverMixinFields0
@@ -1130,84 +1018,76 @@ func init() {
 	gameserverDescOptions := gameserverFields[8].Descriptor()
 	// gameserver.DefaultOptions holds the default value on creation for the options field.
 	gameserver.DefaultOptions = gameserverDescOptions.Default.(string)
-	// gameserverDescCover is the schema descriptor for cover field.
-	gameserverDescCover := gameserverFields[9].Descriptor()
-	// gameserver.DefaultCover holds the default value on creation for the cover field.
-	gameserver.DefaultCover = gameserverDescCover.Default.(string)
 	// gameserverDescAppIcon is the schema descriptor for app_icon field.
-	gameserverDescAppIcon := gameserverFields[10].Descriptor()
+	gameserverDescAppIcon := gameserverFields[9].Descriptor()
 	// gameserver.DefaultAppIcon holds the default value on creation for the app_icon field.
 	gameserver.DefaultAppIcon = gameserverDescAppIcon.Default.(string)
 	// gameserverDescAppIconKey is the schema descriptor for app_icon_key field.
-	gameserverDescAppIconKey := gameserverFields[11].Descriptor()
+	gameserverDescAppIconKey := gameserverFields[10].Descriptor()
 	// gameserver.DefaultAppIconKey holds the default value on creation for the app_icon_key field.
 	gameserver.DefaultAppIconKey = gameserverDescAppIconKey.Default.(string)
 	// gameserverDescAppBackground is the schema descriptor for app_background field.
-	gameserverDescAppBackground := gameserverFields[12].Descriptor()
+	gameserverDescAppBackground := gameserverFields[11].Descriptor()
 	// gameserver.DefaultAppBackground holds the default value on creation for the app_background field.
 	gameserver.DefaultAppBackground = gameserverDescAppBackground.Default.(string)
 	// gameserverDescAppBackgroundKey is the schema descriptor for app_background_key field.
-	gameserverDescAppBackgroundKey := gameserverFields[13].Descriptor()
+	gameserverDescAppBackgroundKey := gameserverFields[12].Descriptor()
 	// gameserver.DefaultAppBackgroundKey holds the default value on creation for the app_background_key field.
 	gameserver.DefaultAppBackgroundKey = gameserverDescAppBackgroundKey.Default.(string)
 	// gameserverDescMgpEndpoint is the schema descriptor for mgp_endpoint field.
-	gameserverDescMgpEndpoint := gameserverFields[14].Descriptor()
+	gameserverDescMgpEndpoint := gameserverFields[13].Descriptor()
 	// gameserver.DefaultMgpEndpoint holds the default value on creation for the mgp_endpoint field.
 	gameserver.DefaultMgpEndpoint = gameserverDescMgpEndpoint.Default.(string)
 	// gameserverDescKeyID is the schema descriptor for key_id field.
-	gameserverDescKeyID := gameserverFields[15].Descriptor()
+	gameserverDescKeyID := gameserverFields[14].Descriptor()
 	// gameserver.DefaultKeyID holds the default value on creation for the key_id field.
 	gameserver.DefaultKeyID = gameserverDescKeyID.Default.(string)
 	// gameserverDescSecret is the schema descriptor for secret field.
-	gameserverDescSecret := gameserverFields[16].Descriptor()
+	gameserverDescSecret := gameserverFields[15].Descriptor()
 	// gameserver.DefaultSecret holds the default value on creation for the secret field.
 	gameserver.DefaultSecret = gameserverDescSecret.Default.(string)
 	// gameserverDescManifest is the schema descriptor for manifest field.
-	gameserverDescManifest := gameserverFields[18].Descriptor()
+	gameserverDescManifest := gameserverFields[17].Descriptor()
 	// gameserver.DefaultManifest holds the default value on creation for the manifest field.
 	gameserver.DefaultManifest = gameserverDescManifest.Default.(string)
 	// gameserverDescStatus is the schema descriptor for status field.
-	gameserverDescStatus := gameserverFields[20].Descriptor()
+	gameserverDescStatus := gameserverFields[19].Descriptor()
 	// gameserver.DefaultStatus holds the default value on creation for the status field.
 	gameserver.DefaultStatus = gameserverDescStatus.Default.(string)
 	// gameserverDescProbeOk is the schema descriptor for probe_ok field.
-	gameserverDescProbeOk := gameserverFields[22].Descriptor()
+	gameserverDescProbeOk := gameserverFields[21].Descriptor()
 	// gameserver.DefaultProbeOk holds the default value on creation for the probe_ok field.
 	gameserver.DefaultProbeOk = gameserverDescProbeOk.Default.(bool)
 	// gameserverDescProbeLatencyMs is the schema descriptor for probe_latency_ms field.
-	gameserverDescProbeLatencyMs := gameserverFields[23].Descriptor()
+	gameserverDescProbeLatencyMs := gameserverFields[22].Descriptor()
 	// gameserver.DefaultProbeLatencyMs holds the default value on creation for the probe_latency_ms field.
 	gameserver.DefaultProbeLatencyMs = gameserverDescProbeLatencyMs.Default.(int)
 	// gameserverDescProbeError is the schema descriptor for probe_error field.
-	gameserverDescProbeError := gameserverFields[24].Descriptor()
+	gameserverDescProbeError := gameserverFields[23].Descriptor()
 	// gameserver.DefaultProbeError holds the default value on creation for the probe_error field.
 	gameserver.DefaultProbeError = gameserverDescProbeError.Default.(string)
 	// gameserverDescTimezone is the schema descriptor for timezone field.
-	gameserverDescTimezone := gameserverFields[27].Descriptor()
+	gameserverDescTimezone := gameserverFields[26].Descriptor()
 	// gameserver.DefaultTimezone holds the default value on creation for the timezone field.
 	gameserver.DefaultTimezone = gameserverDescTimezone.Default.(string)
-	// gameserverDescPassportInviteCode is the schema descriptor for passport_invite_code field.
-	gameserverDescPassportInviteCode := gameserverFields[29].Descriptor()
-	// gameserver.DefaultPassportInviteCode holds the default value on creation for the passport_invite_code field.
-	gameserver.DefaultPassportInviteCode = gameserverDescPassportInviteCode.Default.(string)
 	// gameserverDescClientSdkURL is the schema descriptor for client_sdk_url field.
-	gameserverDescClientSdkURL := gameserverFields[30].Descriptor()
+	gameserverDescClientSdkURL := gameserverFields[28].Descriptor()
 	// gameserver.DefaultClientSdkURL holds the default value on creation for the client_sdk_url field.
 	gameserver.DefaultClientSdkURL = gameserverDescClientSdkURL.Default.(string)
 	// gameserverDescClientGameURL is the schema descriptor for client_game_url field.
-	gameserverDescClientGameURL := gameserverFields[31].Descriptor()
+	gameserverDescClientGameURL := gameserverFields[29].Descriptor()
 	// gameserver.DefaultClientGameURL holds the default value on creation for the client_game_url field.
 	gameserver.DefaultClientGameURL = gameserverDescClientGameURL.Default.(string)
 	// gameserverDescClientResourceURL is the schema descriptor for client_resource_url field.
-	gameserverDescClientResourceURL := gameserverFields[32].Descriptor()
+	gameserverDescClientResourceURL := gameserverFields[30].Descriptor()
 	// gameserver.DefaultClientResourceURL holds the default value on creation for the client_resource_url field.
 	gameserver.DefaultClientResourceURL = gameserverDescClientResourceURL.Default.(string)
 	// gameserverDescClientAppSecret is the schema descriptor for client_app_secret field.
-	gameserverDescClientAppSecret := gameserverFields[34].Descriptor()
+	gameserverDescClientAppSecret := gameserverFields[32].Descriptor()
 	// gameserver.DefaultClientAppSecret holds the default value on creation for the client_app_secret field.
 	gameserver.DefaultClientAppSecret = gameserverDescClientAppSecret.Default.(string)
 	// gameserverDescRemark is the schema descriptor for remark field.
-	gameserverDescRemark := gameserverFields[35].Descriptor()
+	gameserverDescRemark := gameserverFields[33].Descriptor()
 	// gameserver.DefaultRemark holds the default value on creation for the remark field.
 	gameserver.DefaultRemark = gameserverDescRemark.Default.(string)
 	// gameserverDescID is the schema descriptor for id field.
@@ -2061,6 +1941,37 @@ func init() {
 	operationlogDescOperationTime := operationlogFields[9].Descriptor()
 	// operationlog.DefaultOperationTime holds the default value on creation for the operation_time field.
 	operationlog.DefaultOperationTime = operationlogDescOperationTime.Default.(func() time.Time)
+	passportgrantMixin := schema.PassportGrant{}.Mixin()
+	passportgrantMixinFields0 := passportgrantMixin[0].Fields()
+	_ = passportgrantMixinFields0
+	passportgrantFields := schema.PassportGrant{}.Fields()
+	_ = passportgrantFields
+	// passportgrantDescCreateTime is the schema descriptor for create_time field.
+	passportgrantDescCreateTime := passportgrantMixinFields0[0].Descriptor()
+	// passportgrant.DefaultCreateTime holds the default value on creation for the create_time field.
+	passportgrant.DefaultCreateTime = passportgrantDescCreateTime.Default.(func() time.Time)
+	// passportgrantDescUpdateTime is the schema descriptor for update_time field.
+	passportgrantDescUpdateTime := passportgrantMixinFields0[1].Descriptor()
+	// passportgrant.DefaultUpdateTime holds the default value on creation for the update_time field.
+	passportgrant.DefaultUpdateTime = passportgrantDescUpdateTime.Default.(func() time.Time)
+	// passportgrant.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	passportgrant.UpdateDefaultUpdateTime = passportgrantDescUpdateTime.UpdateDefault.(func() time.Time)
+	// passportgrantDescUserID is the schema descriptor for user_id field.
+	passportgrantDescUserID := passportgrantFields[1].Descriptor()
+	// passportgrant.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	passportgrant.UserIDValidator = passportgrantDescUserID.Validators[0].(func(string) error)
+	// passportgrantDescServerID is the schema descriptor for server_id field.
+	passportgrantDescServerID := passportgrantFields[2].Descriptor()
+	// passportgrant.ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
+	passportgrant.ServerIDValidator = passportgrantDescServerID.Validators[0].(func(string) error)
+	// passportgrantDescInviteID is the schema descriptor for invite_id field.
+	passportgrantDescInviteID := passportgrantFields[3].Descriptor()
+	// passportgrant.DefaultInviteID holds the default value on creation for the invite_id field.
+	passportgrant.DefaultInviteID = passportgrantDescInviteID.Default.(string)
+	// passportgrantDescID is the schema descriptor for id field.
+	passportgrantDescID := passportgrantFields[0].Descriptor()
+	// passportgrant.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	passportgrant.IDValidator = passportgrantDescID.Validators[0].(func(string) error)
 	passportinviteMixin := schema.PassportInvite{}.Mixin()
 	passportinviteMixinFields0 := passportinviteMixin[0].Fields()
 	_ = passportinviteMixinFields0
@@ -2080,30 +1991,26 @@ func init() {
 	passportinviteDescCode := passportinviteFields[1].Descriptor()
 	// passportinvite.CodeValidator is a validator for the "code" field. It is called by the builders before save.
 	passportinvite.CodeValidator = passportinviteDescCode.Validators[0].(func(string) error)
+	// passportinviteDescServerID is the schema descriptor for server_id field.
+	passportinviteDescServerID := passportinviteFields[2].Descriptor()
+	// passportinvite.ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
+	passportinvite.ServerIDValidator = passportinviteDescServerID.Validators[0].(func(string) error)
 	// passportinviteDescEmail is the schema descriptor for email field.
-	passportinviteDescEmail := passportinviteFields[2].Descriptor()
+	passportinviteDescEmail := passportinviteFields[4].Descriptor()
 	// passportinvite.DefaultEmail holds the default value on creation for the email field.
 	passportinvite.DefaultEmail = passportinviteDescEmail.Default.(string)
-	// passportinviteDescServerID is the schema descriptor for server_id field.
-	passportinviteDescServerID := passportinviteFields[3].Descriptor()
-	// passportinvite.DefaultServerID holds the default value on creation for the server_id field.
-	passportinvite.DefaultServerID = passportinviteDescServerID.Default.(string)
+	// passportinviteDescUserID is the schema descriptor for user_id field.
+	passportinviteDescUserID := passportinviteFields[5].Descriptor()
+	// passportinvite.DefaultUserID holds the default value on creation for the user_id field.
+	passportinvite.DefaultUserID = passportinviteDescUserID.Default.(string)
 	// passportinviteDescMaxUses is the schema descriptor for max_uses field.
-	passportinviteDescMaxUses := passportinviteFields[4].Descriptor()
+	passportinviteDescMaxUses := passportinviteFields[6].Descriptor()
 	// passportinvite.DefaultMaxUses holds the default value on creation for the max_uses field.
 	passportinvite.DefaultMaxUses = passportinviteDescMaxUses.Default.(int)
 	// passportinviteDescUsed is the schema descriptor for used field.
-	passportinviteDescUsed := passportinviteFields[5].Descriptor()
+	passportinviteDescUsed := passportinviteFields[7].Descriptor()
 	// passportinvite.DefaultUsed holds the default value on creation for the used field.
 	passportinvite.DefaultUsed = passportinviteDescUsed.Default.(int)
-	// passportinviteDescCreatedBy is the schema descriptor for created_by field.
-	passportinviteDescCreatedBy := passportinviteFields[7].Descriptor()
-	// passportinvite.DefaultCreatedBy holds the default value on creation for the created_by field.
-	passportinvite.DefaultCreatedBy = passportinviteDescCreatedBy.Default.(string)
-	// passportinviteDescCreatedByName is the schema descriptor for created_by_name field.
-	passportinviteDescCreatedByName := passportinviteFields[8].Descriptor()
-	// passportinvite.DefaultCreatedByName holds the default value on creation for the created_by_name field.
-	passportinvite.DefaultCreatedByName = passportinviteDescCreatedByName.Default.(string)
 	// passportinviteDescNote is the schema descriptor for note field.
 	passportinviteDescNote := passportinviteFields[9].Descriptor()
 	// passportinvite.DefaultNote holds the default value on creation for the note field.
@@ -2112,6 +2019,14 @@ func init() {
 	passportinviteDescRevoked := passportinviteFields[10].Descriptor()
 	// passportinvite.DefaultRevoked holds the default value on creation for the revoked field.
 	passportinvite.DefaultRevoked = passportinviteDescRevoked.Default.(bool)
+	// passportinviteDescCreatedBy is the schema descriptor for created_by field.
+	passportinviteDescCreatedBy := passportinviteFields[11].Descriptor()
+	// passportinvite.DefaultCreatedBy holds the default value on creation for the created_by field.
+	passportinvite.DefaultCreatedBy = passportinviteDescCreatedBy.Default.(string)
+	// passportinviteDescCreatedByName is the schema descriptor for created_by_name field.
+	passportinviteDescCreatedByName := passportinviteFields[12].Descriptor()
+	// passportinvite.DefaultCreatedByName holds the default value on creation for the created_by_name field.
+	passportinvite.DefaultCreatedByName = passportinviteDescCreatedByName.Default.(string)
 	// passportinviteDescID is the schema descriptor for id field.
 	passportinviteDescID := passportinviteFields[0].Descriptor()
 	// passportinvite.IDValidator is a validator for the "id" field. It is called by the builders before save.
@@ -2198,6 +2113,65 @@ func init() {
 	passportmessageDescID := passportmessageFields[0].Descriptor()
 	// passportmessage.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	passportmessage.IDValidator = passportmessageDescID.Validators[0].(func(string) error)
+	passportplayMixin := schema.PassportPlay{}.Mixin()
+	passportplayMixinFields0 := passportplayMixin[0].Fields()
+	_ = passportplayMixinFields0
+	passportplayFields := schema.PassportPlay{}.Fields()
+	_ = passportplayFields
+	// passportplayDescCreateTime is the schema descriptor for create_time field.
+	passportplayDescCreateTime := passportplayMixinFields0[0].Descriptor()
+	// passportplay.DefaultCreateTime holds the default value on creation for the create_time field.
+	passportplay.DefaultCreateTime = passportplayDescCreateTime.Default.(func() time.Time)
+	// passportplayDescUpdateTime is the schema descriptor for update_time field.
+	passportplayDescUpdateTime := passportplayMixinFields0[1].Descriptor()
+	// passportplay.DefaultUpdateTime holds the default value on creation for the update_time field.
+	passportplay.DefaultUpdateTime = passportplayDescUpdateTime.Default.(func() time.Time)
+	// passportplay.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	passportplay.UpdateDefaultUpdateTime = passportplayDescUpdateTime.UpdateDefault.(func() time.Time)
+	// passportplayDescUserID is the schema descriptor for user_id field.
+	passportplayDescUserID := passportplayFields[1].Descriptor()
+	// passportplay.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	passportplay.UserIDValidator = passportplayDescUserID.Validators[0].(func(string) error)
+	// passportplayDescServerID is the schema descriptor for server_id field.
+	passportplayDescServerID := passportplayFields[2].Descriptor()
+	// passportplay.ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
+	passportplay.ServerIDValidator = passportplayDescServerID.Validators[0].(func(string) error)
+	// passportplayDescGame is the schema descriptor for game field.
+	passportplayDescGame := passportplayFields[3].Descriptor()
+	// passportplay.DefaultGame holds the default value on creation for the game field.
+	passportplay.DefaultGame = passportplayDescGame.Default.(string)
+	// passportplayDescPlayerID is the schema descriptor for player_id field.
+	passportplayDescPlayerID := passportplayFields[6].Descriptor()
+	// passportplay.DefaultPlayerID holds the default value on creation for the player_id field.
+	passportplay.DefaultPlayerID = passportplayDescPlayerID.Default.(string)
+	// passportplayDescDisplayID is the schema descriptor for display_id field.
+	passportplayDescDisplayID := passportplayFields[7].Descriptor()
+	// passportplay.DefaultDisplayID holds the default value on creation for the display_id field.
+	passportplay.DefaultDisplayID = passportplayDescDisplayID.Default.(string)
+	// passportplayDescAccount is the schema descriptor for account field.
+	passportplayDescAccount := passportplayFields[8].Descriptor()
+	// passportplay.DefaultAccount holds the default value on creation for the account field.
+	passportplay.DefaultAccount = passportplayDescAccount.Default.(string)
+	// passportplayDescNickname is the schema descriptor for nickname field.
+	passportplayDescNickname := passportplayFields[9].Descriptor()
+	// passportplay.DefaultNickname holds the default value on creation for the nickname field.
+	passportplay.DefaultNickname = passportplayDescNickname.Default.(string)
+	// passportplayDescLevel is the schema descriptor for level field.
+	passportplayDescLevel := passportplayFields[10].Descriptor()
+	// passportplay.DefaultLevel holds the default value on creation for the level field.
+	passportplay.DefaultLevel = passportplayDescLevel.Default.(int)
+	// passportplayDescAvatarAsset is the schema descriptor for avatar_asset field.
+	passportplayDescAvatarAsset := passportplayFields[11].Descriptor()
+	// passportplay.DefaultAvatarAsset holds the default value on creation for the avatar_asset field.
+	passportplay.DefaultAvatarAsset = passportplayDescAvatarAsset.Default.(string)
+	// passportplayDescSeenAt is the schema descriptor for seen_at field.
+	passportplayDescSeenAt := passportplayFields[13].Descriptor()
+	// passportplay.DefaultSeenAt holds the default value on creation for the seen_at field.
+	passportplay.DefaultSeenAt = passportplayDescSeenAt.Default.(func() time.Time)
+	// passportplayDescID is the schema descriptor for id field.
+	passportplayDescID := passportplayFields[0].Descriptor()
+	// passportplay.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	passportplay.IDValidator = passportplayDescID.Validators[0].(func(string) error)
 	passportsessionMixin := schema.PassportSession{}.Mixin()
 	passportsessionMixinFields0 := passportsessionMixin[0].Fields()
 	_ = passportsessionMixinFields0

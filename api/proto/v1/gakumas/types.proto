@@ -113,6 +113,8 @@ message Player {
   // 封禁到（未封禁为 0）
   double banned_until = 16;
   string ban_reason = 17;
+  // 这个账号属于的通行证用户 id（不是用通行证登录建的号为空）
+  string passport_uid = 18;
 }
 
 // 各筛选的人数。

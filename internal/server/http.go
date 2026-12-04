@@ -43,7 +43,6 @@ func NewHTTPServer(c *conf.Server,
 	gameGMApi *service.GameGMService,
 	gakumasGMApi *service.GakumasGMService,
 	azurGMApi *service.AzurPromiliaGMService,
-	gameOpsApi *service.GameOpsService,
 	passportAdminApi *service.PassportAdminService,
 	agentApi *service.AgentService,
 	mcpApi *service.McpService,
@@ -103,7 +102,6 @@ func NewHTTPServer(c *conf.Server,
 	v1.RegisterGameGMServiceHTTPServer(srv, gameGMApi)
 	gakumasv1.RegisterGakumasGMServiceHTTPServer(srv, gakumasGMApi)
 	azurpromiliav1.RegisterAzurPromiliaGMServiceHTTPServer(srv, azurGMApi)
-	v1.RegisterGameOpsServiceHTTPServer(srv, gameOpsApi)
 	v1.RegisterPassportAdminServiceHTTPServer(srv, passportAdminApi)
 	v1.RegisterAgentServiceHTTPServer(srv, agentApi)
 	v1.RegisterAgentPublicHTTPServer(srv, agentApi)

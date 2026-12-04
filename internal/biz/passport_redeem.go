@@ -40,14 +40,8 @@ const (
 	RedeemFailed          = "failed"
 )
 
-// redeemGift 兑换成功时发放奖励的操作（记入 GM 记录，source = code:<批次 id>）。
-var redeemGift = PassportOperation{
-	ID:     "gift.send",
-	Title:  "发送到礼物箱",
-	Group:  "发放",
-	Risk:   RiskMedium,
-	Target: TargetPlayers,
-}
+// redeemGift 兑换成功时发放奖励的操作（学マス 的「发送到礼物箱」，记入 GM 记录，source = code:<批次 id>）。
+var redeemGift, _ = mgp.FindOperation(gakumas.Game{}.Operations(), gakumas.OpGiftSend)
 
 // redeemLock 串行化同一通行证用户、同一批次的兑换，避免并发超发或绕过频率限制。
 func (uc *PassportUsecase) redeemLock(key string) func() {
@@ -57,12 +51,12 @@ func (uc *PassportUsecase) redeemLock(key string) func() {
 	return mu.Unlock
 }
 
-// Redeem 兑换码（奖励进礼物箱）：目标为当前用户在这台服务器绑定的游戏账号，每次尝试都写一条 gift_code_redeem。
+// Redeem 兑换码（奖励进礼物箱）：目标为当前用户在这台服务器上的号（要能用这台服务器、进过游戏），每次尝试都写一条 gift_code_redeem。
 // 校验顺序：频率 → 码 → 停用 / 未开始 / 过期 / 用完 → 兑换入口 → 一次性码是否已用 → 每人次数 → 封禁 → 适用玩家；
 // 通过后先占用次数（与一次性码），再发放（gift.send，sourceKind=code、sourceId=批次 id），失败时释放占用。
 // 兑换没有成功（码不存在、过期、次数用完、发放失败……）时返回对应的 result；只有参数或系统错误才返回 error。
 func (uc *PassportUsecase) Redeem(ctx context.Context, userID, serverID, code string) (*v1.RedeemPassportGiftCodeResponse, error) {
-	l, err := uc.gameLink(ctx, userID, serverID)
+	_, pid, nickname, err := uc.playerOf(ctx, userID, serverID)
 	if err != nil {
 		return nil, err
 	}
@@ -92,8 +86,8 @@ func (uc *PassportUsecase) Redeem(ctx context.Context, userID, serverID, code st
 	rec := &gen.GiftCodeRedeem{
 		ServerID:       s.ID,
 		Code:           code,
-		PlayerID:       l.PlayerID,
-		Nickname:       l.Nickname,
+		PlayerID:       pid,
+		Nickname:       nickname,
 		PassportUserID: u.ID,
 		Channel:        entredeem.Channel(GiftChannelPassport),
 		Platform:       actor.Platform,
@@ -153,13 +147,13 @@ func (uc *PassportUsecase) Redeem(ctx context.Context, userID, serverID, code st
 			return nil, ErrSystem(err)
 		}
 		if gc.UsedByPlayer != "" {
-			if gc.UsedByPlayer == l.PlayerID {
+			if gc.UsedByPlayer == pid {
 				return finish(RedeemAlreadyRedeemed, "")
 			}
 			return finish(RedeemCodeUsed, "")
 		}
 	}
-	used, err := uc.codes.CountPlayerRedeems(ctx, s.ID, b.ID, l.PlayerID)
+	used, err := uc.codes.CountPlayerRedeems(ctx, s.ID, b.ID, pid)
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
@@ -170,7 +164,7 @@ func (uc *PassportUsecase) Redeem(ctx context.Context, userID, serverID, code st
 		return nil, ErrGmGameUnsupported
 	}
 	g := gakumas.New(client)
-	detail, err := g.Player(ctx, l.PlayerID)
+	detail, err := g.Player(ctx, pid)
 	if err != nil {
 		return finish(RedeemFailed, errText(GameMGPError(err)))
 	}
@@ -207,7 +201,7 @@ func (uc *PassportUsecase) Redeem(ctx context.Context, userID, serverID, code st
 		}
 	}
 	if gc != nil {
-		ok, err := uc.codes.ClaimCode(ctx, gc.ID, l.PlayerID, rec.Nickname, now)
+		ok, err := uc.codes.ClaimCode(ctx, gc.ID, pid, rec.Nickname, now)
 		if err != nil || !ok {
 			if err := uc.codes.ReleaseUse(ctx, b.ID); err != nil {
 				uc.log.Errorf("release gift batch %s: %v", b.ID, err)
@@ -233,7 +227,7 @@ func (uc *PassportUsecase) Redeem(ctx context.Context, userID, serverID, code st
 	}
 	params, _ := json.Marshal(gift)
 	summary := map[string]string{"batchId": b.ID, "batch": b.Name, "code": code, "rewards": itoa(len(b.Rewards))}
-	e := newPlayerRecord(s, redeemGift, actor, l.PlayerID, rec.Nickname, params, "", summary, "code:"+b.ID)
+	e := newPlayerRecord(s, redeemGift, actor, pid, rec.Nickname, params, "", summary, "code:"+b.ID)
 	e.Status = "running"
 	if e, err = uc.records.CreateExecution(ctx, e); err != nil {
 		release()

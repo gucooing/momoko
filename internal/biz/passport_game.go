@@ -19,110 +19,38 @@ import (
 	entgmexecution "momoko/internal/data/ent/gen/gmexecution"
 	entschema "momoko/internal/data/ent/schema"
 	"momoko/pkg/mgp"
+	"momoko/pkg/mgp/games"
 )
 
-// gameLink 当前用户在这台服务器上的绑定（游戏空间的一切数据都只针对它）。
-func (uc *PassportUsecase) gameLink(ctx context.Context, userID, serverID string) (*gen.GameAccountLink, error) {
-	l, err := uc.repo.LinkOf(ctx, userID, serverID)
-	if gen.IsNotFound(err) || (err == nil && (l == nil || l.PlayerID == "")) {
-		return nil, ErrPassportLinkNotFound
+func riskNeedsTotp(risk string) bool { return risk == mgp.RiskHigh || risk == mgp.RiskDanger }
+
+// selfServiceOps 服务器所属游戏可以开放给玩家自助的操作（目标是玩家自己的号）。
+func selfServiceOps(s *gen.GameServer) ([]mgp.Operation, mgp.Game, error) {
+	g, ok := games.Of(s.Game)
+	if !ok {
+		return nil, nil, ErrGmGameUnsupported
 	}
-	if err != nil {
-		return nil, ErrSystem(err)
+	var out []mgp.Operation
+	for _, op := range g.Operations() {
+		if op.SelfService {
+			op.Target = mgp.TargetPlayer
+			out = append(out, op)
+		}
 	}
-	return l, nil
+	return out, g, nil
 }
 
-// Game 游戏空间上下文；touch 时记录 last_seen_at（进入游戏空间），否则只是首页卡片的摘要。
-func (uc *PassportUsecase) Game(ctx context.Context, userID, serverID string, touch bool) (*v1.PassportGameResponse, error) {
-	l, err := uc.gameLink(ctx, userID, serverID)
+// SelfService 已开放的自助操作（游戏允许、管理员开放了的）与我的使用情况。
+func (uc *PassportUsecase) SelfService(ctx context.Context, userID, serverID string) (*v1.ListPassportSelfServiceResponse, error) {
+	s, _, err := uc.requireGame(ctx, userID, serverID)
 	if err != nil {
 		return nil, err
 	}
-	s, err := uc.Servers().Get(ctx, serverID)
+	ops, _, err := selfServiceOps(s)
 	if err != nil {
-		return nil, err
-	}
-	out := &v1.PassportGameResponse{
-		Server:   uc.Servers().Brief(ctx, s),
-		Timezone: uc.Servers().Location(s).String(),
-	}
-	if touch {
-		now := time.Now()
-		l.LastSeenAt = &now
-		if err := uc.repo.TouchLink(ctx, l.ID, now); err != nil {
-			uc.log.Warnf("touch link: %v", err)
-		}
-	}
-	if client, err := uc.Servers().Client(s); err != nil {
-		out.PlayerError = "PASSPORT_GAME_UNAVAILABLE"
-	} else if err := uc.refreshSnapshot(ctx, s, client, l); err != nil {
-		out.PlayerError = passportFirst(mgp.CodeOf(err), "PASSPORT_GAME_UNAVAILABLE")
-	}
-	ss := uc.selfServiceCounts(ctx)
-	servers := map[string]*gen.GameServer{s.ID: s}
-	out.Link = uc.linkProto(ctx, l, servers, ss)
-	if touch {
-		if links, err := uc.repo.ListLinks(ctx, userID); err == nil {
-			sortLinks(links)
-			all := uc.serverMap(ctx)
-			for _, other := range links {
-				if other.ID != l.ID {
-					out.Others = append(out.Others, uc.linkProto(ctx, other, all, ss))
-				}
-			}
-		}
-	}
-	return out, nil
-}
-
-// LinkedPlayer 当前用户在服务器上绑定的游戏账号与用户的显示名（玩家自己操作时作为执行者）。
-func (uc *PassportUsecase) LinkedPlayer(ctx context.Context, userID, serverID string) (string, string, error) {
-	l, err := uc.gameLink(ctx, userID, serverID)
-	if err != nil {
-		return "", "", err
-	}
-	u, err := uc.user(ctx, userID)
-	if err != nil {
-		return "", "", err
-	}
-	return l.PlayerID, displayName(u), nil
-}
-
-// LinkedPID 当前用户在服务器上绑定的游戏账号。
-func (uc *PassportUsecase) LinkedPID(ctx context.Context, userID, serverID string) (string, error) {
-	l, err := uc.gameLink(ctx, userID, serverID)
-	if err != nil {
-		return "", err
-	}
-	return l.PlayerID, nil
-}
-
-func riskNeedsTotp(risk string) bool { return risk == RiskHigh || risk == RiskDanger }
-
-// PassportOperation 通行证上玩家可以执行的一个操作（由游戏的通行证用例给出）：标题、分组、风险与目标写进 GM 记录，
-// 管理员在「GM 记录」里看到并审批；高风险操作在开启了两步验证时要验证码。
-type PassportOperation struct {
-	ID     string
-	Title  string
-	Group  string
-	Risk   string
-	Target string
-}
-
-// PassportCall 对玩家绑定的游戏账号调用游戏服务端，返回内容。
-type PassportCall func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error)
-
-// SelfService 已开放的自助操作（ops 中管理员开放了的）与我的使用情况。
-func (uc *PassportUsecase) SelfService(ctx context.Context, userID, serverID string, ops []PassportOperation) (*v1.ListPassportSelfServiceResponse, error) {
-	if _, err := uc.gameLink(ctx, userID, serverID); err != nil {
 		return nil, err
 	}
 	u, err := uc.user(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	s, err := uc.servers.Get(ctx, serverID)
 	if err != nil {
 		return nil, err
 	}
@@ -183,22 +111,29 @@ type passportActor struct {
 	Platform string
 }
 
-// selfServiceActor 当前用户与他在服务器上的绑定；高风险操作在开启了两步验证时校验验证码。
-func (uc *PassportUsecase) selfServiceActor(ctx context.Context, userID, serverID, risk, totpCode string) (passportActor, *gen.GameAccountLink, error) {
-	l, err := uc.gameLink(ctx, userID, serverID)
+// selfTarget 自助操作的目标：当前用户在服务器上的号。
+type selfTarget struct {
+	Server   *gen.GameServer
+	PID      string
+	Nickname string
+}
+
+// selfServiceActor 当前用户与他在服务器上的号（要能用这台服务器、进过游戏）；高风险操作在开启了两步验证时校验验证码。
+func (uc *PassportUsecase) selfServiceActor(ctx context.Context, userID, serverID, risk, totpCode string) (passportActor, selfTarget, error) {
+	s, pid, nickname, err := uc.playerOf(ctx, userID, serverID)
 	if err != nil {
-		return passportActor{}, nil, err
+		return passportActor{}, selfTarget{}, err
 	}
 	u, err := uc.user(ctx, userID)
 	if err != nil {
-		return passportActor{}, nil, err
+		return passportActor{}, selfTarget{}, err
 	}
 	if riskNeedsTotp(risk) && u.TotpSecret != "" && u.TotpEnabledAt != nil {
 		if strings.TrimSpace(totpCode) == "" {
-			return passportActor{}, nil, ErrPassportTotpRequired
+			return passportActor{}, selfTarget{}, ErrPassportTotpRequired
 		}
 		if err := uc.checkSecondFactor(ctx, u, totpCode, ""); err != nil {
-			return passportActor{}, nil, err
+			return passportActor{}, selfTarget{}, err
 		}
 	}
 	client := PassportClientOf(ctx)
@@ -207,7 +142,7 @@ func (uc *PassportUsecase) selfServiceActor(ctx context.Context, userID, serverI
 		Name:     displayName(u),
 		IP:       client.IP,
 		Platform: Platform(client.UserAgent),
-	}, l, nil
+	}, selfTarget{Server: s, PID: pid, Nickname: nickname}, nil
 }
 
 // selfServiceReason 玩家写给管理员的申请理由（最多 200 字）。
@@ -219,19 +154,31 @@ func selfServiceReason(reason string) string {
 	return reason
 }
 
-// RunSelfService 玩家执行开放给自己的操作（目标为自己绑定的游戏账号）：检查开放状态、本周期的次数（每 N 天，
-// 服务器时区 0 点刷新；或永久不刷新）与待审批；需要审批时只写一条待审批的 GM 记录（返回的内容为空），否则写记录并调用 call。
-// params 为操作参数（游戏服务端接口的 body，记入 GM 记录，管理员批准后按它执行）。
-func (uc *PassportUsecase) RunSelfService(ctx context.Context, userID, serverID string, op PassportOperation, params any, reason, totpCode string, call PassportCall) (*gen.GmExecution, proto.Message, error) {
-	actor, l, err := uc.selfServiceActor(ctx, userID, serverID, op.Risk, totpCode)
+// RunSelfService 玩家执行开放给自己的操作（目标为自己在这台服务器上的号；参数与管理端相同，审批时按它重放）：
+// 检查开放状态、本周期的次数（每 N 天，服务器时区 0 点刷新；或永久不刷新）与待审批；需要审批时只写一条待审批的 GM 记录
+// （返回的内容为空），否则写记录并调用游戏服务端。
+func (uc *PassportUsecase) RunSelfService(ctx context.Context, userID, serverID, command string, params json.RawMessage, reason, totpCode string) (*gen.GmExecution, proto.Message, error) {
+	s, err := uc.usableServer(ctx, serverID)
 	if err != nil {
 		return nil, nil, err
 	}
-	s, err := uc.servers.Get(ctx, serverID)
+	ops, g, err := selfServiceOps(s)
 	if err != nil {
 		return nil, nil, err
 	}
-	raw, err := json.Marshal(params)
+	op, ok := mgp.FindOperation(ops, command)
+	if !ok {
+		return nil, nil, ErrPassportSelfServiceClosed
+	}
+	actor, target, err := uc.selfServiceActor(ctx, userID, serverID, op.Risk, totpCode)
+	if err != nil {
+		return nil, nil, err
+	}
+	client, err := uc.servers.Client(s)
+	if err != nil {
+		return nil, nil, err
+	}
+	call, err := g.Prepare(client, command, params)
 	if err != nil {
 		return nil, nil, ErrPassportInvalidArgument
 	}
@@ -258,7 +205,7 @@ func (uc *PassportUsecase) RunSelfService(ctx context.Context, userID, serverID 
 	if last, err := uc.records.LastUse(ctx, s.ID, actor.UserID, op.ID); err == nil && last != nil && last.Status == "pending" {
 		return nil, nil, ErrPassportSelfServicePending
 	}
-	e := newPlayerRecord(s, op, actor, l.PlayerID, l.Nickname, raw, selfServiceReason(reason), nil, "self-service")
+	e := newPlayerRecord(s, op, actor, target.PID, target.Nickname, params, selfServiceReason(reason), nil, "self-service")
 	if policy.NeedApproval {
 		e.Status = "pending"
 		if e, err = uc.records.CreateExecution(ctx, e); err != nil {
@@ -270,12 +217,12 @@ func (uc *PassportUsecase) RunSelfService(ctx context.Context, userID, serverID 
 	if e, err = uc.records.CreateExecution(ctx, e); err != nil {
 		return nil, nil, ErrSystem(err)
 	}
-	e, result := uc.runPlayerRecord(ctx, e, l.Nickname, call)
+	e, result := uc.runPlayerRecord(ctx, e, target.Nickname, call)
 	return e, result, nil
 }
 
 // newPlayerRecord 玩家执行的一条 GM 记录（目标为 pid；记录格式与管理端执行的相同，管理员在 GM 记录里查看与审批）。
-func newPlayerRecord(s *gen.GameServer, op PassportOperation, actor passportActor, pid, name string, params json.RawMessage, reason string, summary map[string]string, source string) *gen.GmExecution {
+func newPlayerRecord(s *gen.GameServer, op mgp.Operation, actor passportActor, pid, name string, params json.RawMessage, reason string, summary map[string]string, source string) *gen.GmExecution {
 	if len(params) == 0 {
 		params = json.RawMessage("{}")
 	}
@@ -304,7 +251,7 @@ func newPlayerRecord(s *gen.GameServer, op PassportOperation, actor passportActo
 }
 
 // runPlayerRecord 调用游戏服务端并把结果写回记录。幂等键为记录的 requestId 加上 pid，网络重试不会重复执行。
-func (uc *PassportUsecase) runPlayerRecord(ctx context.Context, e *gen.GmExecution, name string, call PassportCall) (*gen.GmExecution, proto.Message) {
+func (uc *PassportUsecase) runPlayerRecord(ctx context.Context, e *gen.GmExecution, name string, call mgp.OperationCall) (*gen.GmExecution, proto.Message) {
 	pid := e.TargetPids[0]
 	start := time.Now()
 	o := entschema.GmOutcome{PID: pid, Name: name, Status: "success"}
@@ -383,7 +330,7 @@ func pageOf(page, size int32, def int) (int, int) {
 
 // Requests 我的申请（需要审批的自助操作）。
 func (uc *PassportUsecase) Requests(ctx context.Context, userID string, req *v1.ListPassportGameRecordsRequest) (*v1.ListPassportGameRecordsResponse, error) {
-	if _, err := uc.gameLink(ctx, userID, req.ServerId); err != nil {
+	if _, _, err := uc.requireGame(ctx, userID, req.ServerId); err != nil {
 		return nil, err
 	}
 	page, size := pageOf(req.Page, req.PageSize, 10)
@@ -400,7 +347,7 @@ func (uc *PassportUsecase) Requests(ctx context.Context, userID string, req *v1.
 
 // Records 操作记录：我在这台服务器上的自助操作与兑换码，从新到旧。
 func (uc *PassportUsecase) Records(ctx context.Context, userID string, req *v1.ListPassportGameRecordsRequest) (*v1.ListPassportGameRecordsResponse, error) {
-	if _, err := uc.gameLink(ctx, userID, req.ServerId); err != nil {
+	if _, _, err := uc.requireGame(ctx, userID, req.ServerId); err != nil {
 		return nil, err
 	}
 	page, size := pageOf(req.Page, req.PageSize, 10)

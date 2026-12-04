@@ -12,12 +12,11 @@ import (
 
 	kerrors "github.com/go-kratos/kratos/v2/errors"
 	khttp "github.com/go-kratos/kratos/v2/transport/http"
+	"google.golang.org/protobuf/encoding/protojson"
 
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/biz"
 	"momoko/internal/conf"
-	"momoko/pkg/mgp/azurpromilia"
-	"momoko/pkg/mgp/gakumas"
 	"momoko/pkg/passporttoken"
 	"momoko/pkg/response"
 )
@@ -26,19 +25,12 @@ import (
 type PassportService struct {
 	v1.UnimplementedPassportServiceServer
 
-	uc      *biz.PassportUsecase
-	gakumas *biz.GakumasPassportUsecase
-	azur    *biz.AzurPromiliaPassportUsecase
-	conf    *conf.Passport
+	uc   *biz.PassportUsecase
+	conf *conf.Passport
 }
 
-func NewPassportService(uc *biz.PassportUsecase, gakumas *biz.GakumasPassportUsecase, azur *biz.AzurPromiliaPassportUsecase, c *conf.Passport) *PassportService {
-	return &PassportService{
-		uc:      uc,
-		gakumas: gakumas,
-		azur:    azur,
-		conf:    c,
-	}
+func NewPassportService(uc *biz.PassportUsecase, c *conf.Passport) *PassportService {
+	return &PassportService{uc: uc, conf: c}
 }
 
 // publicURL 通行证的对外地址（配置文件 passport.public_url，去掉末尾的 /；没填时为空）。
@@ -324,52 +316,35 @@ func (s *PassportService) ListPassportActivity(ctx context.Context, req *v1.List
 	return s.uc.Activity(ctx, c.UserID, int(req.Limit))
 }
 
-// ---------------- 游戏账号 ----------------
+// ---------------- 游戏与邀请 ----------------
 
-func (s *PassportService) ListPassportLinks(ctx context.Context, _ *v1.PassportEmpty) (*v1.ListPassportLinksResponse, error) {
+func (s *PassportService) ListPassportGames(ctx context.Context, req *v1.ListPassportGamesRequest) (*v1.ListPassportGamesResponse, error) {
 	c, err := me(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return s.uc.Links(ctx, c.UserID)
+	return s.uc.Games(ctx, c.UserID, req)
 }
 
-func (s *PassportService) SetPassportPrimaryLink(ctx context.Context, req *v1.PassportLinkRequest) (*v1.PassportEmpty, error) {
-	c, err := me(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if err := s.uc.SetPrimary(ctx, c.UserID, req.Id); err != nil {
-		return nil, err
-	}
-	return &v1.PassportEmpty{}, nil
+// GetPassportInvite 邀请页（不用登录：鉴权过滤器放行 GET /api/v1/invites/{code}）。
+func (s *PassportService) GetPassportInvite(ctx context.Context, req *v1.PassportInviteCodeRequest) (*v1.PassportInviteInfo, error) {
+	return s.uc.Invite(ctx, req.Code)
 }
 
-func (s *PassportService) UnbindPassportLink(ctx context.Context, req *v1.PassportLinkRequest) (*v1.PassportEmpty, error) {
+func (s *PassportService) CheckPassportInvite(ctx context.Context, req *v1.PassportInviteCodeRequest) (*v1.PassportInviteInfo, error) {
 	c, err := me(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if err := s.uc.Unbind(ctx, c.UserID, req.Id); err != nil {
-		return nil, err
-	}
-	return &v1.PassportEmpty{}, nil
+	return s.uc.CheckInvite(ctx, c.UserID, req.Code)
 }
 
-func (s *PassportService) SearchPassportBindServers(ctx context.Context, req *v1.SearchPassportBindServersRequest) (*v1.SearchPassportBindServersResponse, error) {
+func (s *PassportService) AcceptPassportInvite(ctx context.Context, req *v1.PassportInviteCodeRequest) (*v1.PassportInviteInfo, error) {
 	c, err := me(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return s.uc.SearchBindServers(ctx, c.UserID, req.Q, req.Game, strings.TrimSpace(req.ServerId))
-}
-
-func (s *PassportService) BindPassportAccount(ctx context.Context, req *v1.BindPassportAccountRequest) (*v1.PassportLink, error) {
-	c, err := me(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return s.uc.Bind(ctx, c.UserID, req)
+	return s.uc.AcceptInvite(ctx, c.UserID, req.Code)
 }
 
 // ---------------- 游戏空间 ----------------
@@ -390,22 +365,43 @@ func (s *PassportService) GetPassportGameBrief(ctx context.Context, req *v1.Pass
 	return s.uc.Game(ctx, c.UserID, req.ServerId, false)
 }
 
+// ListPassportSelfService 我在这台服务器上能做的自助操作与规则、使用情况。
 func (s *PassportService) ListPassportSelfService(ctx context.Context, req *v1.PassportGameRequest) (*v1.ListPassportSelfServiceResponse, error) {
 	c, err := me(ctx)
 	if err != nil {
 		return nil, err
 	}
-	srv, err := s.uc.Servers().Get(ctx, req.ServerId)
+	return s.uc.SelfService(ctx, c.UserID, req.ServerId)
+}
+
+// RunPassportSelfService 对我在这台服务器上的号执行一个自助操作（参数由各游戏定义，与管理端相同）。
+func (s *PassportService) RunPassportSelfService(ctx context.Context, req *v1.RunPassportSelfServiceRequest) (*v1.RunPassportSelfServiceResponse, error) {
+	c, err := me(ctx)
 	if err != nil {
 		return nil, err
 	}
-	switch srv.Game {
-	case azurpromilia.ID:
-		return s.azur.SelfService(ctx, c.UserID, req.ServerId)
-	case gakumas.ID:
-		return s.gakumas.SelfService(ctx, c.UserID, req.ServerId)
+	params, err := req.GetParams().MarshalJSON()
+	if err != nil {
+		return nil, biz.ErrGmParams
 	}
-	return nil, biz.ErrGmGameUnsupported
+	e, data, err := s.uc.RunSelfService(ctx, c.UserID, req.ServerId, req.Command, params, req.Reason, req.TotpCode)
+	if err != nil {
+		return nil, err
+	}
+	out := &v1.RunPassportSelfServiceResponse{
+		RecordId:     e.ID,
+		Status:       string(e.Status),
+		ErrorCode:    e.ErrorCode,
+		ErrorMessage: e.ErrorMessage,
+	}
+	if data != nil {
+		b, err := protojson.MarshalOptions{EmitUnpopulated: true}.Marshal(data)
+		if err != nil {
+			return nil, err
+		}
+		out.Data = string(b)
+	}
+	return out, nil
 }
 
 func (s *PassportService) ListPassportGameRequests(ctx context.Context, req *v1.ListPassportGameRecordsRequest) (*v1.ListPassportGameRecordsResponse, error) {
@@ -448,22 +444,6 @@ func (s *PassportService) GetPassportLaunchApp(ctx context.Context, req *v1.Pass
 		return nil, err
 	}
 	return s.uc.LaunchApp(ctx, c.UserID, req.AppId)
-}
-
-func (s *PassportService) BindPassportLaunchApp(ctx context.Context, req *v1.BindPassportLaunchAppRequest) (*v1.PassportLink, error) {
-	c, err := me(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return s.uc.BindLaunchApp(ctx, c.UserID, req)
-}
-
-func (s *PassportService) CreatePassportLaunchAccount(ctx context.Context, req *v1.PassportLaunchAppRequest) (*v1.PassportLink, error) {
-	c, err := me(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return s.uc.CreateLaunchAccount(ctx, c.UserID, req.AppId)
 }
 
 func (s *PassportService) IssuePassportLaunchTicket(ctx context.Context, req *v1.PassportLaunchAppRequest) (*v1.PassportLaunchTicket, error) {

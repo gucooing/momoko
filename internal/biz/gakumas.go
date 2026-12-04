@@ -2,1152 +2,1001 @@ package biz
 
 import (
 	"context"
+	"crypto/rand"
 	"encoding/json"
+	"regexp"
+	"slices"
 	"strings"
+	"sync"
+	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/go-kratos/kratos/v2/log"
-	"google.golang.org/protobuf/proto"
+	"github.com/google/uuid"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	v1 "momoko/api/gen/v1"
 	gk "momoko/api/gen/v1/gakumas"
 	"momoko/internal/data/ent/gen"
+	entbatch "momoko/internal/data/ent/gen/giftcodebatch"
+	entschema "momoko/internal/data/ent/schema"
 	"momoko/pkg/mgp"
 	"momoko/pkg/mgp/gakumas"
+	"momoko/pkg/response"
 )
 
-// GakumasUsecase 学マス 的 GM 运营（管理端，GakumasGMService）：判定执行者身份与操作权限（风险确认、玩家自助规则的设置、审批）、
-// 写 GM 记录，然后调用 pkg/mgp/gakumas 的对应函数并返回其内容。用户通行证一侧是 GakumasPassportUsecase，两者互不调用。
-type GakumasUsecase struct {
-	gm  *GmUsecase
-	log *log.Helper
-}
+var (
+	ErrGameMailNotFound   = response.BadRequest("邮件不存在")
+	ErrGameMailState      = response.BadRequest("邮件当前的状态不能这样操作，请刷新后再试")
+	ErrGameMailID         = response.BadRequest("邮件 id 无效")
+	ErrGameMailIncomplete = response.BadRequest("邮件还没写完：需要标题、至少一项奖励和收件人")
+	ErrGiftBatchNotFound  = response.BadRequest("兑换码批次不存在")
+	ErrGiftCodeTaken      = response.BadRequest("这台服务器上已经有这个兑换码")
+	ErrGiftBatchInvalid   = response.BadRequest("兑换码批次参数无效")
+)
 
-func NewGakumasUsecase(gm *GmUsecase, logger log.Logger) *GakumasUsecase {
-	return &GakumasUsecase{
-		gm:  gm,
-		log: log.NewHelper(log.With(logger, "module", "biz/gakumas")),
-	}
-}
-
-// 学マス 的操作与权限：SelfService 为可以开放给玩家自助的操作（GM 操作页里对玩家的操作都可以开放）。
 const (
-	gkGiftSend         = "gift.send"
-	gkGiftRevoke       = "gift.revoke"
-	gkIdolCardGrantAll = "idolCard.grantAll"
-	gkSupportGrantAll  = "supportCard.grantAll"
-	gkJewelAdjust      = "jewel.adjust"
-	gkItemAdjust       = "item.adjust"
-	gkAPRefill         = "actionPoint.refill"
-	gkExpAdd           = "exp.add"
-	gkPlayerKick       = "player.kick"
-	gkPlayerBan        = "player.ban"
-	gkPlayerUnban      = "player.unban"
-	gkPlayerPassword   = "player.password"
-	gkPlayerRename     = "player.rename"
-	gkSupportRental    = "supportCard.setRental"
-	gkMemoryRental     = "memory.setRental"
-	gkPvpSetRate       = "pvp.setRate"
-	gkPvpResetDaily    = "pvp.resetDaily"
-	gkSeminarClear     = "seminar.clear"
-	gkSeminarReset     = "seminar.reset"
-	gkArchiveExport    = "archive.export"
-	gkArchiveBackup    = "archive.backup"
-	gkArchiveRestore   = "archive.restore"
-	gkMailSend         = "mail.send"
-	gkMailRevoke       = "mail.revoke"
-	gkMailCancel       = "mail.cancel"
-	gkMaintenance      = "maintenance.set"
+	// mailRevokeTimeout 一次后台撤回最长的执行时间。
+	mailRevokeTimeout = 10 * time.Minute
+	// mailScheduleLead 定时投递的时间至少要晚于现在这么久，否则按立即投递。
+	mailScheduleLead = 30 * time.Second
+
+	rewardsMax = 20
+
+	giftNameMax       = 64
+	giftMessageMax    = 64
+	giftQuantityMax   = 10000
+	giftLimitMax      = 1_000_000
+	giftPerPlayerMax  = 1000
+	giftEligibleMax   = 3650
+	giftRecentRedeems = 20
 )
 
-// GakumasOperations 学マス 的全部操作（展示顺序）。
-var GakumasOperations = []GmOperation{
-	{ID: gkGiftSend, Title: "发送到礼物箱", Group: "发放", Risk: RiskMedium, Target: TargetPlayers, SelfService: true},
-	{ID: gkGiftRevoke, Title: "撤回未领取的礼物", Group: "发放", Risk: RiskMedium, Target: TargetPlayers, SelfService: true},
-	{ID: gkIdolCardGrantAll, Title: "全部偶像卡（含满潜能碎片）", Group: "发放", Risk: RiskDanger, Target: TargetPlayers, SelfService: true},
-	{ID: gkSupportGrantAll, Title: "全部支援卡（满突破）", Group: "发放", Risk: RiskDanger, Target: TargetPlayers, SelfService: true},
-	{ID: gkJewelAdjust, Title: "调整钻石（免费 / 付费）", Group: "资源", Risk: RiskHigh, Target: TargetPlayers, SelfService: true},
-	{ID: gkItemAdjust, Title: "调整金币与道具", Group: "资源", Risk: RiskHigh, Target: TargetPlayers, SelfService: true},
-	{ID: gkAPRefill, Title: "回满体力", Group: "资源", Risk: RiskLow, Target: TargetPlayers, SelfService: true},
-	{ID: gkExpAdd, Title: "制作人经验 / 等级", Group: "养成", Risk: RiskHigh, Target: TargetPlayers, SelfService: true},
-	{ID: gkPlayerKick, Title: "强制下线", Group: "账号", Risk: RiskLow, Target: TargetPlayers, SelfService: true},
-	{ID: gkPlayerBan, Title: "封禁", Group: "账号", Risk: RiskHigh, Target: TargetPlayers, SelfService: true},
-	{ID: gkPlayerUnban, Title: "解封", Group: "账号", Risk: RiskHigh, Target: TargetPlayers, SelfService: true},
-	{ID: gkPlayerPassword, Title: "重置登录密码", Group: "账号", Risk: RiskHigh, Target: TargetPlayers, SelfService: true},
-	{ID: gkPlayerRename, Title: "改昵称", Group: "账号", Risk: RiskLow, Target: TargetPlayers, SelfService: true},
-	{ID: gkSupportRental, Title: "设为援助支援卡", Group: "账号", Risk: RiskLow, Target: TargetPlayer},
-	{ID: gkMemoryRental, Title: "设为援助回忆", Group: "账号", Risk: RiskLow, Target: TargetPlayer},
-	{ID: gkPvpSetRate, Title: "竞赛：调整 Rate", Group: "玩法", Risk: RiskHigh, Target: TargetPlayers, SelfService: true},
-	{ID: gkPvpResetDaily, Title: "竞赛：重置今日次数", Group: "玩法", Risk: RiskHigh, Target: TargetPlayers, SelfService: true},
-	{ID: gkSeminarClear, Title: "研修：标记全部通关并发放奖励", Group: "玩法", Risk: RiskMedium, Target: TargetPlayers, SelfService: true},
-	{ID: gkSeminarReset, Title: "研修：重置进度", Group: "玩法", Risk: RiskMedium, Target: TargetPlayers, SelfService: true},
-	{ID: gkArchiveExport, Title: "导出存档（JSON）", Group: "存档", Risk: RiskMedium, Target: TargetPlayers, SelfService: true},
-	{ID: gkArchiveBackup, Title: "备份当前存档", Group: "存档", Risk: RiskLow, Target: TargetPlayer},
-	{ID: gkArchiveRestore, Title: "回档到备份", Group: "存档", Risk: RiskDanger, Target: TargetPlayer},
-	{ID: gkMailSend, Title: "全服补偿 / 定向邮件", Group: "运营", Risk: RiskHigh, Target: TargetServer},
-	{ID: gkMailRevoke, Title: "撤回邮件", Group: "运营", Risk: RiskHigh, Target: TargetServer},
-	{ID: gkMailCancel, Title: "取消定时邮件", Group: "运营", Risk: RiskHigh, Target: TargetServer},
-	{ID: gkMaintenance, Title: "维护模式 / 登录白名单", Group: "运营", Risk: RiskHigh, Target: TargetServer},
+// GiftBatchFilter 兑换码批次筛选。
+type GiftBatchFilter struct {
+	ServerID string
+	// State active 进行中（含未开始）/ ended 已结束（过期、用完、停用）；空为全部
+	State      string
+	Q          string
+	Now        time.Time
+	Page, Size int
 }
 
-func gakumasOperation(id string) (*GmOperation, bool) {
-	for i := range GakumasOperations {
-		if GakumasOperations[i].ID == id {
-			return &GakumasOperations[i], true
+// GiftRedeemFilter 兑换记录筛选。
+type GiftRedeemFilter struct {
+	ServerID string
+	BatchID  string
+	// Result success / failed（除 success 外）；空为全部
+	Result     string
+	Page, Size int
+}
+
+// GiftRedeemStats 兑换统计（统计卡片）。
+type GiftRedeemStats struct {
+	TodaySuccess  int
+	TodayByBatch  map[string]int
+	TotalSuccess  int
+	FirstSuccess  *time.Time
+	TodayFailures map[string]int
+}
+
+// GiftCodeRepo 兑换码的持久化（gift_code_batch、gift_code、gift_code_redeem）。
+type GiftCodeRepo interface {
+	// CreateBatch 创建批次与一次性码（同一事务）。
+	CreateBatch(ctx context.Context, b *gen.GiftCodeBatch, codes []string) (*gen.GiftCodeBatch, error)
+	SaveBatch(ctx context.Context, b *gen.GiftCodeBatch) (*gen.GiftCodeBatch, error)
+	GetBatch(ctx context.Context, id string) (*gen.GiftCodeBatch, error)
+	ListBatches(ctx context.Context, f GiftBatchFilter) ([]*gen.GiftCodeBatch, int, error)
+	// CountBatches all / active / ended。
+	CountBatches(ctx context.Context, serverID string, now time.Time) (map[string]int32, error)
+	BatchNames(ctx context.Context, ids []string) (map[string]string, error)
+	// CodesTaken 返回 codes 里在这台服务器上已经存在的码（通用码与一次性码）。
+	CodesTaken(ctx context.Context, serverID string, codes []string) (map[string]struct{}, error)
+	// FindCode 按码查找批次；一次性码同时返回码本身。
+	FindCode(ctx context.Context, serverID, code string) (*gen.GiftCodeBatch, *gen.GiftCode, error)
+	GetCode(ctx context.Context, id string) (*gen.GiftCode, error)
+	// ReserveUse 在未停用且未用完时把已用次数加一；返回是否成功。
+	ReserveUse(ctx context.Context, batchID string) (bool, error)
+	ReleaseUse(ctx context.Context, batchID string) error
+	// ClaimCode 在一次性码未被使用时标记为 pid 使用；返回是否成功。
+	ClaimCode(ctx context.Context, codeID, pid, name string, at time.Time) (bool, error)
+	ReleaseCode(ctx context.Context, codeID string) error
+	ListCodes(ctx context.Context, batchID, state string, page, size int) ([]*gen.GiftCode, int, error)
+
+	CreateRedeem(ctx context.Context, r *gen.GiftCodeRedeem) (*gen.GiftCodeRedeem, error)
+	ListRedeems(ctx context.Context, f GiftRedeemFilter) ([]*gen.GiftCodeRedeem, int, error)
+	CountRedeems(ctx context.Context, batchID string) (success, failure int, err error)
+	// CountPlayerRedeems 某玩家在某批次成功兑换的次数。
+	CountPlayerRedeems(ctx context.Context, serverID, batchID, pid string) (int, error)
+	// CountAttempts 某通行证用户在 since 之后的兑换尝试次数（不含被限流的）。
+	CountAttempts(ctx context.Context, passportUserID string, since time.Time) (int, error)
+	RedeemStats(ctx context.Context, serverID string, dayStart time.Time) (*GiftRedeemStats, error)
+}
+
+// GakumasUsecase 学マス 在 Momoko 一侧的运营功能：邮件补偿与兑换码。
+// 邮件（含草稿）保存在游戏服务端：列表、详情、保存与删除草稿直接调 pkg/mgp/gakumas；发送（mail.send）、取消定时（mail.cancel）
+// 与撤回（mail.revoke）经 GmUsecase.Run 执行并写进 GM 记录（source = mail:<id>）。
+// 兑换码保存在 Momoko（GiftCodeRepo），玩家在通行证里兑换（PassportUsecase.Redeem），兑换成功用 gift.send 发放。
+type GakumasUsecase struct {
+	gm   *GmUsecase
+	repo GiftCodeRepo
+	log  *log.Helper
+
+	// locks 串行化同一台服务器的批次创建与同一批次的修改。
+	locks sync.Map
+}
+
+func NewGakumasUsecase(gm *GmUsecase, repo GiftCodeRepo, logger log.Logger) *GakumasUsecase {
+	return &GakumasUsecase{
+		gm:   gm,
+		repo: repo,
+		log:  log.NewHelper(log.With(logger, "module", "biz/gakumas")),
+	}
+}
+
+func (uc *GakumasUsecase) lock(key string) func() {
+	l, _ := uc.locks.LoadOrStore(key, &sync.Mutex{})
+	mu := l.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
+}
+
+// ---------------- 通用转换 ----------------
+
+func rewardsOf(in []*v1.GameReward) []entschema.GameReward {
+	out := make([]entschema.GameReward, 0, len(in))
+	for _, r := range in {
+		if r == nil {
+			continue
+		}
+		out = append(out, entschema.GameReward{ResourceType: r.ResourceType, ResourceID: strings.TrimSpace(r.ResourceId), Quantity: r.Quantity})
+	}
+	return out
+}
+
+func rewardsProto(in []entschema.GameReward) []*v1.GameReward {
+	out := make([]*v1.GameReward, 0, len(in))
+	for _, r := range in {
+		out = append(out, &v1.GameReward{ResourceType: r.ResourceType, ResourceId: r.ResourceID, Quantity: r.Quantity})
+	}
+	return out
+}
+
+func tsOf(t *time.Time) *timestamppb.Timestamp {
+	if t == nil || t.IsZero() {
+		return nil
+	}
+	return timestamppb.New(*t)
+}
+
+func timeOf(ts *timestamppb.Timestamp) *time.Time {
+	if ts == nil || !ts.IsValid() || ts.AsTime().Unix() <= 0 {
+		return nil
+	}
+	t := ts.AsTime()
+	return &t
+}
+
+// validText 检查文本长度与控制字符（换行允许时 multiline 为真）。
+func validText(s string, max int, multiline bool) bool {
+	if !utf8.ValidString(s) || utf8.RuneCountInString(s) > max {
+		return false
+	}
+	for _, r := range s {
+		if unicode.IsControl(r) && !(multiline && (r == '\n' || r == '\r' || r == '\t')) {
+			return false
 		}
 	}
-	return nil, false
+	return true
 }
 
-// 操作参数（记入 GM 记录，审批时按它重放）。
-
-type gkMessage struct {
-	Message string `json:"message,omitempty"`
-}
-
-type gkItemParams struct {
-	ItemID   string `json:"itemId"`
-	Quantity int64  `json:"quantity"`
-}
-
-type gkJewelParams struct {
-	Free int64 `json:"free"`
-	Paid int64 `json:"paid"`
-}
-
-type gkExp struct {
-	Exp int64 `json:"exp"`
-}
-
-type gkBan struct {
-	Until     int64  `json:"until,omitempty"`
-	Permanent bool   `json:"permanent,omitempty"`
-	Reason    string `json:"reason,omitempty"`
-}
-
-type gkPassword struct {
-	Password string `json:"password"`
-}
-
-type gkName struct {
-	Name string `json:"name"`
-}
-
-type gkSupportCardID struct {
-	SupportCardID string `json:"supportCardId"`
-}
-
-type gkMemoryID struct {
-	MemoryID string `json:"memoryId"`
-}
-
-type gkRate struct {
-	Rate int32 `json:"rate"`
-}
-
-type gkNote struct {
-	Note string `json:"note,omitempty"`
-}
-
-type gkRestore struct {
-	BackupID int64 `json:"backupId"`
-}
-
-type gkMaintenanceParams struct {
-	Enabled   bool     `json:"enabled"`
-	Whitelist []string `json:"whitelist"`
-}
-
-type gkMailID struct {
-	MailID string `json:"mailId"`
-}
-
-// gkMailSendParams 发送服务端保存的草稿：StartTime 为开始投递的时间（Unix 毫秒），0 为立即。
-type gkMailSendParams struct {
-	MailID    string `json:"mailId"`
-	StartTime int64  `json:"startTime"`
-}
-
-func decodeParams[T any](params json.RawMessage) (T, error) {
-	var p T
-	if len(params) > 0 && json.Unmarshal(params, &p) != nil {
-		return p, ErrGmParams
+// validateRewards 校验奖励：1–20 项、数量为正；forbidden 为不允许的资源类型。
+func validateRewards(rewards []entschema.GameReward, allowEmpty bool, forbidden ...int32) error {
+	if len(rewards) == 0 && !allowEmpty {
+		return response.BadRequest("至少需要一项奖励")
 	}
-	return p, nil
-}
-
-// gakumasCall 按操作与参数选择调用的 pkg/mgp/gakumas 函数。
-func gakumasCall(g *gakumas.Client, op string, params json.RawMessage) (GmCall, error) {
-	switch op {
-	case gkGiftSend:
-		p, err := decodeParams[gakumas.GiftSend](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.SendGift(ctx, pid, p, opt)
-		}, err
-	case gkGiftRevoke:
-		p, err := decodeParams[gakumas.GiftRevoke](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.RevokeGifts(ctx, pid, p, opt)
-		}, err
-	case gkIdolCardGrantAll:
-		p, err := decodeParams[gkMessage](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.GrantAllIdolCards(ctx, pid, p.Message, opt)
-		}, err
-	case gkSupportGrantAll:
-		p, err := decodeParams[gkMessage](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.GrantAllSupportCards(ctx, pid, p.Message, opt)
-		}, err
-	case gkJewelAdjust:
-		p, err := decodeParams[gkJewelParams](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.AdjustJewel(ctx, pid, p.Free, p.Paid, opt)
-		}, err
-	case gkItemAdjust:
-		p, err := decodeParams[gkItemParams](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.AdjustItem(ctx, pid, p.ItemID, p.Quantity, opt)
-		}, err
-	case gkAPRefill:
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.RefillActionPoint(ctx, pid, opt)
-		}, nil
-	case gkExpAdd:
-		p, err := decodeParams[gkExp](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.AddExp(ctx, pid, p.Exp, opt)
-		}, err
-	case gkPlayerKick:
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.Kick(ctx, pid, opt)
-		}, nil
-	case gkPlayerBan:
-		p, err := decodeParams[gkBan](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.Ban(ctx, pid, p.Until, p.Permanent, p.Reason, opt)
-		}, err
-	case gkPlayerUnban:
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.Unban(ctx, pid, opt)
-		}, nil
-	case gkPlayerPassword:
-		p, err := decodeParams[gkPassword](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.SetPassword(ctx, pid, p.Password, opt)
-		}, err
-	case gkPlayerRename:
-		p, err := decodeParams[gkName](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.Rename(ctx, pid, p.Name, opt)
-		}, err
-	case gkSupportRental:
-		p, err := decodeParams[gkSupportCardID](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.SetRentalSupportCard(ctx, pid, p.SupportCardID, opt)
-		}, err
-	case gkMemoryRental:
-		p, err := decodeParams[gkMemoryID](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.SetRentalMemory(ctx, pid, p.MemoryID, opt)
-		}, err
-	case gkPvpSetRate:
-		p, err := decodeParams[gkRate](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.SetPvpRate(ctx, pid, p.Rate, opt)
-		}, err
-	case gkPvpResetDaily:
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.ResetPvpDaily(ctx, pid, opt)
-		}, nil
-	case gkSeminarClear:
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.ClearSeminar(ctx, pid, opt)
-		}, nil
-	case gkSeminarReset:
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.ResetSeminar(ctx, pid, opt)
-		}, nil
-	case gkArchiveExport:
-		return func(ctx context.Context, pid string, _ mgp.OperationOptions) (proto.Message, error) {
-			return g.ExportArchive(ctx, pid)
-		}, nil
-	case gkArchiveBackup:
-		p, err := decodeParams[gkNote](params)
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.Backup(ctx, pid, p.Note, opt)
-		}, err
-	case gkArchiveRestore:
-		p, err := decodeParams[gkRestore](params)
-		if err == nil && p.BackupID <= 0 {
-			err = ErrGmParams
-		}
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.Restore(ctx, pid, p.BackupID, opt)
-		}, err
-	case gkMailSend:
-		p, err := decodeParams[gkMailSendParams](params)
-		if err == nil && (p.MailID == "" || p.StartTime < 0) {
-			err = ErrGmParams
-		}
-		return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.SendMail(ctx, p.MailID, p.StartTime, opt)
-		}, err
-	case gkMailRevoke:
-		p, err := decodeParams[gkMailID](params)
-		if err == nil && p.MailID == "" {
-			err = ErrGmParams
-		}
-		return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.RevokeMail(ctx, p.MailID, opt)
-		}, err
-	case gkMailCancel:
-		p, err := decodeParams[gkMailID](params)
-		if err == nil && p.MailID == "" {
-			err = ErrGmParams
-		}
-		return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.CancelMail(ctx, p.MailID, opt)
-		}, err
-	case gkMaintenance:
-		p, err := decodeParams[gkMaintenanceParams](params)
-		return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.SetMaintenance(ctx, p.Enabled, p.Whitelist, opt)
-		}, err
+	if len(rewards) > rewardsMax {
+		return response.BadRequest("奖励最多 20 项")
 	}
-	return nil, ErrGmCommandNotFound
+	for _, r := range rewards {
+		if r.Quantity <= 0 {
+			return response.BadRequest("奖励数量必须大于 0")
+		}
+		if slices.Contains(forbidden, r.ResourceType) {
+			return response.BadRequest("付费钻石不能通过礼物发放")
+		}
+	}
+	return nil
 }
 
-// server 运行学マス 的服务器与它的 MGP 客户端。
-func (uc *GakumasUsecase) server(ctx context.Context, serverID string) (*gen.GameServer, *gakumas.Client, error) {
-	s, c, err := uc.gm.Servers().ClientOf(ctx, serverID)
+// ---------------- 邮件补偿 ----------------
+
+// mailClient 邮件所在的学マス 服务器与它的 MGP 客户端。
+func (uc *GakumasUsecase) mailClient(ctx context.Context, serverID string) (*gen.GameServer, *gakumas.Client, error) {
+	s, client, err := uc.gm.Servers().ClientOf(ctx, serverID)
 	if err != nil {
 		return nil, nil, err
 	}
 	if s.Game != gakumas.ID {
 		return nil, nil, ErrGmGameUnsupported
 	}
-	return s, gakumas.New(c), nil
+	return s, gakumas.New(client), nil
 }
 
-// client 运行学マス 的服务器的 MGP 客户端。
-func (uc *GakumasUsecase) client(ctx context.Context, serverID string) (*gakumas.Client, error) {
-	_, g, err := uc.server(ctx, serverID)
-	return g, err
+// mailError 把服务端的邮件错误转为接口错误。
+func mailError(err error) error {
+	return mailCodeError(mgp.CodeOf(err), GameMGPError(err))
 }
 
-// names 目标玩家当前的昵称（危险操作确认与 GM 记录用）。
-func (uc *GakumasUsecase) names(ctx context.Context, g *gakumas.Client, pids []string) (map[string]string, error) {
-	out := map[string]string{}
-	if len(pids) == 0 {
-		return out, nil
+// msOf Unix 毫秒转为时间戳（0 为空）。
+func msOf(ms int64) *timestamppb.Timestamp {
+	if ms <= 0 {
+		return nil
 	}
-	page, err := g.Players(ctx, gakumas.PlayerFilter{PIDs: pids}, "", int32(len(pids)))
-	if err != nil {
-		return nil, GameMGPError(err)
-	}
-	for _, p := range page.Items {
-		out[p.Pid] = p.Name
-	}
-	return out, nil
+	return timestamppb.New(time.UnixMilli(ms))
 }
 
-// execute 以当前管理员执行一个操作：校验目标，写 GM 记录，逐个目标调用游戏服务端。
-func (uc *GakumasUsecase) execute(ctx context.Context, actor GmActor, serverID, opID string, targets []string, params any, dryRun bool, summary map[string]string) (*v1.GmExecution, []GmTargetOutcome, error) {
-	s, g, err := uc.server(ctx, serverID)
-	if err != nil {
+// GameMailProto 服务端的邮件转为接口结构。
+func GameMailProto(m *gakumas.MailView) *gk.Mail {
+	out := &gk.Mail{
+		Id:            m.MailID,
+		Status:        m.Status,
+		Target:        m.Target,
+		Players:       make([]*v1.GameTarget, 0, len(m.Players)),
+		ExcludeBanned: m.ExcludeBanned,
+		Message:       m.Message,
+		Note:          m.Note,
+		Rewards:       make([]*v1.GameReward, 0, len(m.Rewards)),
+		ExpireDays:    m.ExpireDays,
+		StartTime:     msOf(m.StartTime),
+		LimitTime:     msOf(m.LimitTime),
+		DeliveredAt:   msOf(m.DeliveredAt),
+		Matched:       m.Matched,
+		Done:          m.Done,
+		Failed:        m.Failed,
+		RevokedAt:     msOf(m.RevokedAt),
+		RevokeDoneAt:  msOf(m.RevokeDoneAt),
+		Revoked:       m.Revoked,
+		Recipients:    m.Recipients,
+		Received:      m.Received,
+		CreatedBy:     m.CreatedBy,
+		UpdatedBy:     m.UpdatedBy,
+		SentBy:        m.SentBy,
+		RevokedBy:     m.RevokedBy,
+		CreateTime:    msOf(m.CreatedAt),
+		UpdateTime:    msOf(m.UpdatedAt),
+		Condition: &gk.MailCondition{
+			CreatedSince:    m.Condition.CreatedSince,
+			CreatedBefore:   m.Condition.CreatedBefore,
+			LastLoginSince:  m.Condition.LastLoginSince,
+			LastLoginBefore: m.Condition.LastLoginBefore,
+		},
+	}
+	for _, p := range m.Players {
+		out.Players = append(out.Players, &v1.GameTarget{Pid: p.PID, Name: p.Name, DisplayId: p.DisplayID})
+	}
+	for _, r := range m.Rewards {
+		out.Rewards = append(out.Rewards, &v1.GameReward{ResourceType: r.ResourceType, ResourceId: r.ResourceID, Quantity: r.Quantity})
+	}
+	return out
+}
+
+// mailOptions 不写 GM 记录的邮件操作（保存、删除草稿）的执行选项。
+func mailOptions(actor GmActor) mgp.OperationOptions {
+	return mgp.OperationOptions{Operator: actor.Name, IdempotencyKey: "mail-" + uuid.NewString()}
+}
+
+// mailOperation 以执行者对邮件所在的学マス 服务器执行邮件操作（写 GM 记录，source = mail:<id>）。
+func (uc *GakumasUsecase) mailOperation(ctx context.Context, actor GmActor, serverID, opID, mailID string, params any, dryRun bool, summary map[string]string) (*gen.GmExecution, *gk.MailResult, error) {
+	if _, _, err := uc.mailClient(ctx, serverID); err != nil {
 		return nil, nil, err
-	}
-	op, ok := gakumasOperation(opID)
-	if !ok {
-		return nil, nil, ErrGmCommandNotFound
 	}
 	raw, err := json.Marshal(params)
 	if err != nil {
 		return nil, nil, ErrGmParams
 	}
-	call, err := gakumasCall(g, opID, raw)
-	if err != nil {
-		return nil, nil, err
-	}
-	names, err := uc.names(ctx, g, targets)
-	if err != nil {
-		return nil, nil, err
-	}
-	e, outcomes, err := uc.gm.Execute(ctx, actor, s, op, GmExecutionInput{
-		Targets: targets,
+	e, outcomes, err := uc.gm.Run(ctx, actor, serverID, opID, GmExecutionInput{
 		Params:  raw,
 		DryRun:  dryRun,
 		Summary: summary,
-		Source:  "gm",
-	}, names, call)
+		Source:  "mail:" + mailID,
+	})
 	if err != nil {
 		return nil, nil, err
 	}
-	e = uc.gm.SetBackupRef(ctx, e, backupsOf(outcomes))
-	return GmExecutionProto(e, true), outcomes, nil
+	if e.Status == "failed" {
+		return e, nil, mailExecutionError(e)
+	}
+	for _, o := range outcomes {
+		if r, ok := o.Result.(*gk.MailResult); ok {
+			return e, r, nil
+		}
+	}
+	return e, &gk.MailResult{}, nil
 }
 
-// backupsOf 操作产生的存档备份（备份与回档前的备份）。
-func backupsOf(outcomes []GmTargetOutcome) []string {
+// mailExecutionError 把一条失败的邮件操作 GM 记录转成接口错误。
+func mailExecutionError(e *gen.GmExecution) error {
+	msg := e.ErrorMessage
+	if e.ErrorCode != "" {
+		msg = e.ErrorCode + ": " + msg
+	}
+	return mailCodeError(e.ErrorCode, response.BadRequest(msg))
+}
+
+// mailCodeError 服务端的邮件错误码对应的接口错误；其他错误码返回 other。
+func mailCodeError(code string, other error) error {
+	switch code {
+	case gakumas.MailNotFound:
+		return ErrGameMailNotFound
+	case gakumas.MailAlreadyStarted, gakumas.MailAlreadySent, gakumas.MailNotDraft, gakumas.MailNotScheduled:
+		return ErrGameMailState
+	case gakumas.MailIncomplete:
+		return ErrGameMailIncomplete
+	}
+	return other
+}
+
+// mailSummary GM 记录里可展示的摘要。
+func mailSummary(m *gakumas.MailView) map[string]string {
+	out := map[string]string{
+		"mailId":  m.MailID,
+		"title":   m.Message,
+		"target":  m.Target,
+		"rewards": itoa(len(m.Rewards)),
+	}
+	if m.Target == "players" {
+		out["players"] = itoa(len(m.Players))
+	}
+	return out
+}
+
+// ListMails 邮件列表：筛选、搜索、分页与各组数量都由服务端查询；本月按服务器时区算。
+func (uc *GakumasUsecase) ListMails(ctx context.Context, req *gk.ListMailsRequest) (*gk.ListMailsResponse, error) {
+	s, g, err := uc.mailClient(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	size := req.PageSize
+	if size <= 0 || size > 100 {
+		size = 20
+	}
+	page := max(req.Page, 1)
+	now := time.Now().In(uc.gm.Servers().Location(s))
+	monthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+	list, err := g.ListMails(ctx, gakumas.MailFilter{
+		Status:    req.Status,
+		Q:         strings.TrimSpace(req.Q),
+		Cursor:    itoa(int((page - 1) * size)),
+		Limit:     size,
+		SentSince: monthStart.UnixMilli(),
+	})
+	if err != nil {
+		return nil, mailError(err)
+	}
+	out := &gk.ListMailsResponse{
+		Items:         make([]*gk.Mail, 0, len(list.Items)),
+		Total:         list.Total,
+		Counts:        list.Counts,
+		SentThisMonth: list.SentSince,
+	}
+	for i := range list.Items {
+		out.Items = append(out.Items, GameMailProto(&list.Items[i]))
+	}
+	return out, nil
+}
+
+// GetMail 邮件详情。
+func (uc *GakumasUsecase) GetMail(ctx context.Context, serverID, id string) (*gk.Mail, error) {
+	_, g, err := uc.mailClient(ctx, serverID)
+	if err != nil {
+		return nil, err
+	}
+	m, err := g.GetMail(ctx, id)
+	if err != nil {
+		return nil, mailError(err)
+	}
+	return GameMailProto(m), nil
+}
+
+// SaveMail 保存草稿（没有这封邮件时新建），或修改还没开始投递的定时邮件；内容由服务端校验。
+func (uc *GakumasUsecase) SaveMail(ctx context.Context, actor GmActor, req *gk.SaveMailRequest) (*gk.Mail, error) {
+	if _, err := uuid.Parse(req.Id); err != nil {
+		return nil, ErrGameMailID
+	}
+	_, g, err := uc.mailClient(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	content := gakumas.MailContent{
+		Target:        req.Target,
+		Players:       req.Players,
+		ExcludeBanned: req.ExcludeBanned,
+		Rewards:       make([]gakumas.Reward, 0, len(req.Rewards)),
+		Message:       strings.TrimSpace(req.Message),
+		Note:          strings.TrimSpace(req.Note),
+		ExpireDays:    req.ExpireDays,
+	}
+	if c := req.Condition; c != nil && req.Target == "condition" {
+		content.Condition = &gakumas.MailCondition{
+			CreatedSince:    c.CreatedSince,
+			CreatedBefore:   c.CreatedBefore,
+			LastLoginSince:  c.LastLoginSince,
+			LastLoginBefore: c.LastLoginBefore,
+		}
+	}
+	for _, r := range req.Rewards {
+		if r != nil {
+			content.Rewards = append(content.Rewards, gakumas.Reward{ResourceType: r.ResourceType, ResourceID: strings.TrimSpace(r.ResourceId), Quantity: r.Quantity})
+		}
+	}
+	if at := timeOf(req.StartTime); at != nil {
+		content.StartTime = at.UnixMilli()
+	}
+	m, err := g.SaveMail(ctx, req.Id, content, mailOptions(actor))
+	if err != nil {
+		return nil, mailError(err)
+	}
+	return GameMailProto(m), nil
+}
+
+// DeleteMail 删除草稿。
+func (uc *GakumasUsecase) DeleteMail(ctx context.Context, actor GmActor, serverID, id string) error {
+	_, g, err := uc.mailClient(ctx, serverID)
+	if err != nil {
+		return err
+	}
+	if _, err := g.DeleteMail(ctx, id, mailOptions(actor)); err != nil {
+		return mailError(err)
+	}
+	return nil
+}
+
+// DryRunMail 试运行发送（写进 GM 记录）：返回现在匹配的人数与服务端注册总数。
+func (uc *GakumasUsecase) DryRunMail(ctx context.Context, actor GmActor, serverID, id string) (*gk.DryRunMailResponse, error) {
+	s, g, err := uc.mailClient(ctx, serverID)
+	if err != nil {
+		return nil, err
+	}
+	m, err := g.GetMail(ctx, id)
+	if err != nil {
+		return nil, mailError(err)
+	}
+	e, r, err := uc.mailOperation(ctx, actor, serverID, gakumas.OpMailSend, id, gakumas.MailSendParams{MailID: id}, true, mailSummary(m))
+	if err != nil {
+		return nil, err
+	}
+	out := &gk.DryRunMailResponse{Matched: r.Matched, ExecutionId: e.ID}
+	if st, err := uc.gm.Servers().Status(ctx, s); err == nil {
+		out.Registered = int32(st.Registered)
+	}
+	return out, nil
+}
+
+// SendMail 发送草稿：start_time 晚于现在至少 30 秒时从那时起定时投递，否则立即投递。
+func (uc *GakumasUsecase) SendMail(ctx context.Context, actor GmActor, req *gk.SendMailRequest) (*gk.Mail, error) {
+	_, g, err := uc.mailClient(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	m, err := g.GetMail(ctx, req.Id)
+	if err != nil {
+		return nil, mailError(err)
+	}
+	var start int64
+	if at := timeOf(req.StartTime); at != nil && at.After(time.Now().Add(mailScheduleLead)) {
+		start = at.UnixMilli()
+	}
+	if _, _, err := uc.mailOperation(ctx, actor, req.ServerId, gakumas.OpMailSend, req.Id, gakumas.MailSendParams{MailID: req.Id, StartTime: start}, false, mailSummary(m)); err != nil {
+		return nil, err
+	}
+	return uc.GetMail(ctx, req.ServerId, req.Id)
+}
+
+// CancelMail 取消定时：还没开始投递的定时邮件回到草稿。
+func (uc *GakumasUsecase) CancelMail(ctx context.Context, actor GmActor, serverID, id string) (*gk.Mail, error) {
+	_, g, err := uc.mailClient(ctx, serverID)
+	if err != nil {
+		return nil, err
+	}
+	m, err := g.GetMail(ctx, id)
+	if err != nil {
+		return nil, mailError(err)
+	}
+	if _, _, err := uc.mailOperation(ctx, actor, serverID, gakumas.OpMailCancel, id, gakumas.MailParams{MailID: id}, false, mailSummary(m)); err != nil {
+		return nil, err
+	}
+	return uc.GetMail(ctx, serverID, id)
+}
+
+// RevokeMail 撤回已投递（或投递中）的邮件：服务端先标记撤回、不再投递，再撤回所有尚未领取的礼物。
+// 撤回可能要处理很多礼物箱，在后台执行；返回的邮件为撤回中，之后以服务端的状态为准。
+func (uc *GakumasUsecase) RevokeMail(ctx context.Context, actor GmActor, req *gk.RevokeMailRequest) (*gk.Mail, error) {
+	_, g, err := uc.mailClient(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	m, err := g.GetMail(ctx, req.Id)
+	if err != nil {
+		return nil, mailError(err)
+	}
+	if m.Status != gakumas.MailSent && m.Status != gakumas.MailSending {
+		return nil, ErrGameMailState
+	}
+	go func(ctx context.Context) {
+		ctx, cancel := context.WithTimeout(ctx, mailRevokeTimeout)
+		defer cancel()
+		if _, _, err := uc.mailOperation(ctx, actor, req.ServerId, gakumas.OpMailRevoke, req.Id, gakumas.MailParams{MailID: req.Id}, false, mailSummary(m)); err != nil {
+			uc.log.Errorf("revoke mail %s: %v", req.Id, err)
+		}
+	}(context.WithoutCancel(ctx))
+	out := GameMailProto(m)
+	out.Status = gakumas.MailRevoking
+	return out, nil
+}
+
+// ---------------- 兑换码 ----------------
+
+// codeAlphabet 生成兑换码用的字符（去掉容易看错的 0 O 1 I）；32 个字符，随机字节取模无偏。
+const codeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+var (
+	universalCodeRe = regexp.MustCompile(`^[A-Z0-9]{4,16}$`)
+	codePrefixRe    = regexp.MustCompile(`^[A-Z0-9]{1,12}$`)
+)
+
+func randomCode(n int) (string, error) {
+	b := make([]byte, n)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	for i := range b {
+		b[i] = codeAlphabet[int(b[i])%len(codeAlphabet)]
+	}
+	return string(b), nil
+}
+
+// uniqueCode 一次性码：PREFIX-XXXX-XXXX（没有前缀时 XXXX-XXXX）。
+func uniqueCode(prefix string) (string, error) {
+	a, err := randomCode(4)
+	if err != nil {
+		return "", err
+	}
+	b, err := randomCode(4)
+	if err != nil {
+		return "", err
+	}
+	if prefix == "" {
+		return a + "-" + b, nil
+	}
+	return prefix + "-" + a + "-" + b, nil
+}
+
+// GiftCodeBatchProto 转为接口结构。
+func GiftCodeBatchProto(b *gen.GiftCodeBatch, now time.Time, today int) *gk.GiftCodeBatch {
+	return &gk.GiftCodeBatch{
+		Id:                   b.ID,
+		ServerId:             b.ServerID,
+		Name:                 b.Name,
+		Kind:                 string(b.Kind),
+		Code:                 b.Code,
+		Prefix:               b.Prefix,
+		Quantity:             int32(b.Quantity),
+		Rewards:              rewardsProto(b.Rewards),
+		Message:              b.Message,
+		TotalLimit:           int32(b.TotalLimit),
+		PerPlayerLimit:       int32(b.PerPlayerLimit),
+		StartAt:              tsOf(b.StartAt),
+		EndAt:                tsOf(b.EndAt),
+		Eligibility:          string(b.Eligibility),
+		RegisteredWithinDays: int32(b.RegisteredWithinDays),
+		Channels:             b.Channels,
+		UsedCount:            int32(b.UsedCount),
+		Status:               GiftBatchStatus(b, now),
+		DisabledAt:           tsOf(b.DisabledAt),
+		DisabledByName:       b.DisabledByName,
+		CreatedByName:        b.CreatedByName,
+		CreateTime:           timestamppb.New(b.CreateTime),
+		TodayCount:           int32(today),
+	}
+}
+
+// GiftCodeRedeemProto 转为接口结构。
+func GiftCodeRedeemProto(r *gen.GiftCodeRedeem, batchName string) *gk.GiftCodeRedeem {
+	return &gk.GiftCodeRedeem{
+		Id:             r.ID,
+		BatchId:        r.BatchID,
+		BatchName:      batchName,
+		Code:           r.Code,
+		PlayerId:       r.PlayerID,
+		Nickname:       r.Nickname,
+		PassportUserId: r.PassportUserID,
+		Channel:        string(r.Channel),
+		Platform:       r.Platform,
+		Result:         string(r.Result),
+		ErrorMessage:   r.ErrorMessage,
+		ExecutionId:    r.ExecutionID,
+		CreateTime:     timestamppb.New(r.CreateTime),
+	}
+}
+
+func (uc *GakumasUsecase) batchOf(ctx context.Context, serverID, id string) (*gen.GiftCodeBatch, error) {
+	b, err := uc.repo.GetBatch(ctx, id)
+	if gen.IsNotFound(err) || (err == nil && b.ServerID != serverID) {
+		return nil, ErrGiftBatchNotFound
+	}
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	return b, nil
+}
+
+// validChannels 校验兑换入口（至少一个，去重）。
+func validChannels(in []string) ([]string, error) {
 	var out []string
-	for _, o := range outcomes {
-		switch r := o.Result.(type) {
-		case *gk.Backup:
-			out = append(out, itoa(int(r.GetId())))
-		case *gk.RestoreResult:
-			if id := r.GetKept().GetId(); id > 0 {
-				out = append(out, itoa(int(id)))
-			}
+	for _, c := range in {
+		c = strings.TrimSpace(c)
+		if c != GiftChannelPassport && c != GiftChannelGame {
+			return nil, response.BadRequest("兑换入口无效")
+		}
+		if !slices.Contains(out, c) {
+			out = append(out, c)
 		}
 	}
-	return out
+	if len(out) == 0 {
+		return nil, response.BadRequest("至少选择一个兑换入口")
+	}
+	return out, nil
 }
 
-// Replay 审批时按记录重放：记录的操作、按保存的参数选择的函数与目标当前的昵称。
-func (uc *GakumasUsecase) Replay(ctx context.Context, s *gen.GameServer, e *gen.GmExecution) (*GmOperation, GmCall, map[string]string, error) {
-	if s.Game != gakumas.ID {
-		return nil, nil, nil, ErrGmGameUnsupported
-	}
-	c, err := uc.gm.Servers().Client(s)
+// ListBatches 批次列表、各分组数量与统计卡片。
+func (uc *GakumasUsecase) ListBatches(ctx context.Context, req *gk.ListGiftCodeBatchesRequest) (*gk.ListGiftCodeBatchesResponse, error) {
+	s, err := uc.gm.Servers().Get(ctx, req.ServerId)
 	if err != nil {
-		return nil, nil, nil, err
-	}
-	g := gakumas.New(c)
-	op, ok := gakumasOperation(e.Command)
-	if !ok {
-		return nil, nil, nil, ErrGmCommandNotFound
-	}
-	call, err := gakumasCall(g, e.Command, json.RawMessage(e.Params))
-	if err != nil {
-		return nil, nil, nil, err
-	}
-	names, err := uc.names(ctx, g, e.TargetPids)
-	if err != nil {
-		return nil, nil, nil, err
-	}
-	return op, call, names, nil
-}
-
-// Approve 批准玩家的申请并执行。
-func (uc *GakumasUsecase) Approve(ctx context.Context, reviewer GmActor, serverID, id, note string) (*v1.GmExecution, error) {
-	return uc.gm.Approve(ctx, reviewer, serverID, id, note, uc.Replay)
-}
-
-// SelfServicePolicies 学マス 可以开放给玩家自助的操作与设置。
-func (uc *GakumasUsecase) SelfServicePolicies(ctx context.Context, serverID string) ([]*v1.GmSelfServicePolicy, error) {
-	if _, err := uc.client(ctx, serverID); err != nil {
 		return nil, err
 	}
-	list, _, err := uc.gm.SelfServicePolicies(ctx, serverID, GakumasOperations)
-	return list, err
-}
-
-// UpdateSelfService 修改一个操作的玩家自助设置。
-func (uc *GakumasUsecase) UpdateSelfService(ctx context.Context, actor GmActor, req *v1.UpdateGmSelfServiceRequest) (*v1.GmSelfServicePolicy, error) {
-	if _, err := uc.client(ctx, req.ServerId); err != nil {
-		return nil, err
+	now := time.Now()
+	items, total, err := uc.repo.ListBatches(ctx, GiftBatchFilter{
+		ServerID: s.ID, State: req.Status, Q: strings.TrimSpace(req.Q), Now: now, Page: int(req.Page), Size: int(req.PageSize),
+	})
+	if err != nil {
+		return nil, ErrSystem(err)
 	}
-	return uc.gm.UpdateSelfService(ctx, actor, req, GakumasOperations)
-}
-
-// targetsOf 把逐个目标的结果转为接口结构；成功的目标带上调用返回的内容。
-func targetsOf[T proto.Message, R any](outcomes []GmTargetOutcome, build func(*gk.OperationTarget, T) R) []R {
-	out := make([]R, 0, len(outcomes))
-	for _, o := range outcomes {
-		var data T
-		if v, ok := o.Result.(T); ok {
-			data = v
+	counts, err := uc.repo.CountBatches(ctx, s.ID, now)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	st, err := uc.repo.RedeemStats(ctx, s.ID, uc.gm.Servers().DayStart(s, now))
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	stats := &gk.GiftCodeStats{
+		ActiveBatches:       counts["active"],
+		EndedBatches:        counts["ended"],
+		TodayRedeems:        int32(st.TodaySuccess),
+		TotalRedeems:        int32(st.TotalSuccess),
+		FirstRedeemAt:       tsOf(st.FirstSuccess),
+		TodayFailureReasons: map[string]int32{},
+	}
+	topID := ""
+	for id, n := range st.TodayByBatch {
+		if n > int(stats.TodayTopCount) || (n == int(stats.TodayTopCount) && id < topID) {
+			topID, stats.TodayTopCount = id, int32(n)
 		}
-		out = append(out, build(&gk.OperationTarget{
-			Pid:     o.PID,
-			Name:    o.Name,
-			Status:  o.Status,
-			Code:    o.Code,
-			Message: o.Message,
-		}, data))
 	}
-	return out
+	if topID != "" {
+		if names, err := uc.repo.BatchNames(ctx, []string{topID}); err == nil {
+			stats.TodayTopBatch = names[topID]
+		}
+	}
+	for k, n := range st.TodayFailures {
+		stats.TodayFailures += int32(n)
+		stats.TodayFailureReasons[k] = int32(n)
+	}
+	out := &gk.ListGiftCodeBatchesResponse{Total: int32(total), Counts: counts, Stats: stats}
+	for _, b := range items {
+		out.Items = append(out.Items, GiftCodeBatchProto(b, now, st.TodayByBatch[b.ID]))
+	}
+	return out, nil
 }
 
-func changesResponse(e *v1.GmExecution, outcomes []GmTargetOutcome) *gk.ChangesResponse {
-	return &gk.ChangesResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.ChangeList) *gk.ChangesTarget {
-			return &gk.ChangesTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}
-}
-
-func idolCardGrantResponse(e *v1.GmExecution, outcomes []GmTargetOutcome) *gk.IdolCardGrantResponse {
-	return &gk.IdolCardGrantResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.IdolCardGrant) *gk.IdolCardGrantTarget {
-			return &gk.IdolCardGrantTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}
-}
-
-func supportCardGrantResponse(e *v1.GmExecution, outcomes []GmTargetOutcome) *gk.SupportCardGrantResponse {
-	return &gk.SupportCardGrantResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.SupportCardGrant) *gk.SupportCardGrantTarget {
-			return &gk.SupportCardGrantTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}
-}
-
-func kickResponse(e *v1.GmExecution, outcomes []GmTargetOutcome) *gk.KickResponse {
-	return &gk.KickResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.KickResult) *gk.KickTarget {
-			return &gk.KickTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}
-}
-
-func banResponse(e *v1.GmExecution, outcomes []GmTargetOutcome) *gk.BanResponse {
-	return &gk.BanResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.BanResult) *gk.BanTarget {
-			return &gk.BanTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}
-}
-
-func renameResponse(e *v1.GmExecution, outcomes []GmTargetOutcome) *gk.RenameResponse {
-	return &gk.RenameResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.RenameResult) *gk.RenameTarget {
-			return &gk.RenameTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}
-}
-
-func rentalResponse(e *v1.GmExecution, outcomes []GmTargetOutcome) *gk.RentalResponse {
-	return &gk.RentalResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.RentalChange) *gk.RentalTarget {
-			return &gk.RentalTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}
-}
-
-func archiveExportResponse(e *v1.GmExecution, outcomes []GmTargetOutcome) *gk.ArchiveExportResponse {
-	return &gk.ArchiveExportResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.ArchiveExport) *gk.ArchiveExportTarget {
-			return &gk.ArchiveExportTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}
-}
-
-// ---------------- 服务器 ----------------
-
-func (uc *GakumasUsecase) Manifest(ctx context.Context, serverID string) (*gk.Manifest, error) {
-	g, err := uc.client(ctx, serverID)
+// GetBatch 批次详情、最近 20 条兑换与成功 / 失败次数。
+func (uc *GakumasUsecase) GetBatch(ctx context.Context, serverID, id string) (*gk.GetGiftCodeBatchResponse, error) {
+	b, err := uc.batchOf(ctx, serverID, id)
 	if err != nil {
 		return nil, err
 	}
-	return result(g.Manifest(ctx))
+	s, err := uc.gm.Servers().Get(ctx, serverID)
+	if err != nil {
+		return nil, err
+	}
+	now := time.Now()
+	recent, _, err := uc.repo.ListRedeems(ctx, GiftRedeemFilter{ServerID: serverID, BatchID: b.ID, Page: 1, Size: giftRecentRedeems})
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	success, failure, err := uc.repo.CountRedeems(ctx, b.ID)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	today := 0
+	if st, err := uc.repo.RedeemStats(ctx, serverID, uc.gm.Servers().DayStart(s, now)); err == nil {
+		today = st.TodayByBatch[b.ID]
+	}
+	out := &gk.GetGiftCodeBatchResponse{Batch: GiftCodeBatchProto(b, now, today), SuccessCount: int32(success), FailureCount: int32(failure)}
+	for _, r := range recent {
+		out.Recent = append(out.Recent, GiftCodeRedeemProto(r, b.Name))
+	}
+	return out, nil
 }
 
-func (uc *GakumasUsecase) Status(ctx context.Context, serverID string) (*gk.Status, error) {
-	g, err := uc.client(ctx, serverID)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.Status(ctx))
-}
-
-func (uc *GakumasUsecase) Dashboard(ctx context.Context, req *gk.GetDashboardRequest) (*gk.Dashboard, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.Dashboard(ctx, req.Days))
-}
-
-// ---------------- 玩家 ----------------
-
-// ListPlayers 玩家列表与通行证绑定：filter=unlinked 时排除已绑定通行证的玩家（由游戏服务端分页）；
-// 第一页的关键字搜索补上通行证用户名或昵称匹配的绑定玩家。
-func (uc *GakumasUsecase) ListPlayers(ctx context.Context, req *gk.ListPlayersRequest) (*gk.ListPlayersResponse, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	linked, err := uc.gm.LinkedPIDs(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	limit := req.Limit
-	if limit <= 0 || limit > 200 {
-		limit = 20
-	}
-	f := gakumas.PlayerFilter{
-		Q:      req.Q,
-		Filter: req.Filter,
-	}
-	if req.Filter == "unlinked" {
-		f.Filter, f.ExcludePIDs = "all", linked
-	}
-	page, err := g.Players(ctx, f, req.Cursor, limit)
-	if err != nil {
-		return nil, GameMGPError(err)
-	}
-	out := &gk.ListPlayersResponse{
-		Items:       page.Items,
-		NextCursor:  page.NextCursor,
-		Total:       page.Total,
-		Summary:     page.Summary,
-		LinkedCount: int32(len(linked)),
-	}
-	if out.Summary != nil {
-		out.Unlinked = max(out.Summary.All-int32(len(linked)), 0)
-	}
-	if req.Q != "" && req.Cursor == "" && (req.Filter == "" || req.Filter == "all") {
-		found, err := uc.gm.FindLinkedPIDs(ctx, req.ServerId, req.Q, 10)
+// generateCodes 生成 n 个这台服务器上没有用过的一次性码（加密随机数）。
+func (uc *GakumasUsecase) generateCodes(ctx context.Context, serverID, prefix string, n int) ([]string, error) {
+	set := make(map[string]struct{}, n)
+	for attempt := 0; attempt < 8 && len(set) < n; attempt++ {
+		var batch []string
+		for len(set)+len(batch) < n {
+			c, err := uniqueCode(prefix)
+			if err != nil {
+				return nil, err
+			}
+			if _, ok := set[c]; ok || slices.Contains(batch, c) {
+				continue
+			}
+			batch = append(batch, c)
+		}
+		taken, err := uc.repo.CodesTaken(ctx, serverID, batch)
 		if err != nil {
 			return nil, err
 		}
-		have := map[string]bool{}
-		for _, p := range out.Items {
-			have[p.Pid] = true
-		}
-		var missing []string
-		for _, pid := range found {
-			if !have[pid] {
-				missing = append(missing, pid)
+		for _, c := range batch {
+			if _, ok := taken[c]; !ok {
+				set[c] = struct{}{}
 			}
 		}
-		if len(missing) > 0 {
-			extra, err := g.Players(ctx, gakumas.PlayerFilter{PIDs: missing}, "", int32(len(missing)))
+	}
+	if len(set) < n {
+		return nil, response.BadRequest("生成兑换码失败，请重试")
+	}
+	out := make([]string, 0, n)
+	for c := range set {
+		out = append(out, c)
+	}
+	slices.Sort(out)
+	return out, nil
+}
+
+// CreateBatch 新建批次：通用码（输入或自动生成）或一次性码（服务端用加密随机数生成，每台服务器内唯一）。
+func (uc *GakumasUsecase) CreateBatch(ctx context.Context, actor GmActor, req *gk.CreateGiftCodeBatchRequest) (*gk.GiftCodeBatch, error) {
+	s, err := uc.gm.Servers().Get(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" || !validText(name, giftNameMax, false) {
+		return nil, response.BadRequest("批次名称为 1–64 字")
+	}
+	message := strings.TrimSpace(req.Message)
+	if !validText(message, giftMessageMax, false) {
+		return nil, response.BadRequest("礼物箱文案最多 64 字")
+	}
+	rewards := rewardsOf(req.Rewards)
+	if err := validateRewards(rewards, false); err != nil {
+		return nil, err
+	}
+	channels, err := validChannels(req.Channels)
+	if err != nil {
+		return nil, err
+	}
+	if req.PerPlayerLimit < 1 || req.PerPlayerLimit > giftPerPlayerMax || req.TotalLimit < 0 || req.TotalLimit > giftLimitMax {
+		return nil, response.BadRequest("次数上限超出范围")
+	}
+	startAt, endAt := timeOf(req.StartAt), timeOf(req.EndAt)
+	if startAt != nil && endAt != nil && !endAt.After(*startAt) {
+		return nil, response.BadRequest("结束时间必须晚于开始时间")
+	}
+	if endAt != nil && !endAt.After(time.Now()) {
+		return nil, response.BadRequest("结束时间必须晚于现在")
+	}
+	eligibility := req.Eligibility
+	if eligibility == "" {
+		eligibility = "all"
+	}
+	switch eligibility {
+	case "all":
+		req.RegisteredWithinDays = 0
+	case "condition":
+		if req.RegisteredWithinDays < 1 || req.RegisteredWithinDays > giftEligibleMax {
+			return nil, response.BadRequest("注册天数为 1–3650 天")
+		}
+	default:
+		return nil, ErrGiftBatchInvalid
+	}
+	b := &gen.GiftCodeBatch{
+		ID:                   uuid.NewString(),
+		ServerID:             s.ID,
+		Name:                 name,
+		Rewards:              rewards,
+		Message:              message,
+		TotalLimit:           int(req.TotalLimit),
+		PerPlayerLimit:       int(req.PerPlayerLimit),
+		StartAt:              startAt,
+		EndAt:                endAt,
+		Eligibility:          entbatch.Eligibility(eligibility),
+		RegisteredWithinDays: int(req.RegisteredWithinDays),
+		Channels:             channels,
+		CreatedBy:            actor.UserID,
+		CreatedByName:        actor.Name,
+	}
+	// 同一台服务器的批次创建串行执行，保证码在服务器内唯一（查重与写入之间不被插队）。
+	unlock := uc.lock("create:" + s.ID)
+	defer unlock()
+	var codes []string
+	switch req.Kind {
+	case "universal":
+		code := NormalizeGiftCode(req.Code)
+		if code == "" {
+			for i := 0; i < 8 && code == ""; i++ {
+				c, err := randomCode(8)
+				if err != nil {
+					return nil, ErrSystem(err)
+				}
+				taken, err := uc.repo.CodesTaken(ctx, s.ID, []string{c})
+				if err != nil {
+					return nil, ErrSystem(err)
+				}
+				if _, ok := taken[c]; !ok {
+					code = c
+				}
+			}
+			if code == "" {
+				return nil, response.BadRequest("生成兑换码失败，请重试")
+			}
+		} else {
+			if !universalCodeRe.MatchString(code) {
+				return nil, response.BadRequest("兑换码为 4–16 位字母和数字")
+			}
+			taken, err := uc.repo.CodesTaken(ctx, s.ID, []string{code})
 			if err != nil {
-				return nil, GameMGPError(err)
+				return nil, ErrSystem(err)
 			}
-			out.Items = append(extra.Items, out.Items...)
-			out.Total += int32(len(extra.Items))
+			if _, ok := taken[code]; ok {
+				return nil, ErrGiftCodeTaken
+			}
+		}
+		b.Kind, b.Code = entbatch.KindUniversal, code
+	case "unique":
+		prefix := NormalizeGiftCode(req.Prefix)
+		if prefix != "" && !codePrefixRe.MatchString(prefix) {
+			return nil, response.BadRequest("前缀为 1–12 位字母和数字")
+		}
+		if req.Quantity < 1 || req.Quantity > giftQuantityMax {
+			return nil, response.BadRequest("生成数量为 1–10000")
+		}
+		codes, err = uc.generateCodes(ctx, s.ID, prefix, int(req.Quantity))
+		if err != nil {
+			return nil, err
+		}
+		b.Kind, b.Prefix, b.Quantity, b.TotalLimit = entbatch.KindUnique, prefix, int(req.Quantity), int(req.Quantity)
+	default:
+		return nil, ErrGiftBatchInvalid
+	}
+	saved, err := uc.repo.CreateBatch(ctx, b, codes)
+	if err != nil {
+		if gen.IsConstraintError(err) {
+			return nil, ErrGiftCodeTaken
+		}
+		return nil, ErrSystem(err)
+	}
+	return GiftCodeBatchProto(saved, time.Now(), 0), nil
+}
+
+// UpdateBatch 编辑批次：名称、结束时间、次数、兑换入口与礼物箱文案（码、类型与奖励不能改）。
+func (uc *GakumasUsecase) UpdateBatch(ctx context.Context, req *gk.UpdateGiftCodeBatchRequest) (*gk.GiftCodeBatch, error) {
+	unlock := uc.lock("batch:" + req.Id)
+	defer unlock()
+	b, err := uc.batchOf(ctx, req.ServerId, req.Id)
+	if err != nil {
+		return nil, err
+	}
+	name := strings.TrimSpace(req.Name)
+	if name == "" || !validText(name, giftNameMax, false) {
+		return nil, response.BadRequest("批次名称为 1–64 字")
+	}
+	message := strings.TrimSpace(req.Message)
+	if !validText(message, giftMessageMax, false) {
+		return nil, response.BadRequest("礼物箱文案最多 64 字")
+	}
+	channels, err := validChannels(req.Channels)
+	if err != nil {
+		return nil, err
+	}
+	if req.PerPlayerLimit < 1 || req.PerPlayerLimit > giftPerPlayerMax {
+		return nil, response.BadRequest("次数上限超出范围")
+	}
+	endAt := timeOf(req.EndAt)
+	if endAt != nil && b.StartAt != nil && !endAt.After(*b.StartAt) {
+		return nil, response.BadRequest("结束时间必须晚于开始时间")
+	}
+	if b.Kind == entbatch.KindUniversal {
+		if req.TotalLimit < 0 || req.TotalLimit > giftLimitMax || (req.TotalLimit > 0 && int(req.TotalLimit) < b.UsedCount) {
+			return nil, response.BadRequest("总次数上限不能小于已用次数")
+		}
+		b.TotalLimit = int(req.TotalLimit)
+	}
+	b.Name, b.Message, b.Channels, b.PerPlayerLimit, b.EndAt = name, message, channels, int(req.PerPlayerLimit), endAt
+	saved, err := uc.repo.SaveBatch(ctx, b)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	return GiftCodeBatchProto(saved, time.Now(), 0), nil
+}
+
+// DisableBatch 停用批次（之后的兑换返回 disabled）。
+func (uc *GakumasUsecase) DisableBatch(ctx context.Context, actor GmActor, serverID, id string) (*gk.GiftCodeBatch, error) {
+	unlock := uc.lock("batch:" + id)
+	defer unlock()
+	b, err := uc.batchOf(ctx, serverID, id)
+	if err != nil {
+		return nil, err
+	}
+	if b.DisabledAt == nil {
+		now := time.Now()
+		b.DisabledAt, b.DisabledByName = &now, actor.Name
+		if b, err = uc.repo.SaveBatch(ctx, b); err != nil {
+			return nil, ErrSystem(err)
 		}
 	}
-	pids := make([]string, 0, len(out.Items))
-	for _, p := range out.Items {
-		pids = append(pids, p.Pid)
-	}
-	if out.Links, err = uc.gm.Links(ctx, req.ServerId, pids); err != nil {
+	return GiftCodeBatchProto(b, time.Now(), 0), nil
+}
+
+// ListCodes 一次性码列表（导出用）。
+func (uc *GakumasUsecase) ListCodes(ctx context.Context, req *gk.ListGiftCodesRequest) (*gk.ListGiftCodesResponse, error) {
+	b, err := uc.batchOf(ctx, req.ServerId, req.BatchId)
+	if err != nil {
 		return nil, err
+	}
+	items, total, err := uc.repo.ListCodes(ctx, b.ID, req.State, int(req.Page), int(req.PageSize))
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	out := &gk.ListGiftCodesResponse{Total: int32(total)}
+	for _, c := range items {
+		out.Items = append(out.Items, &gk.GiftCodeItem{Code: c.Code, UsedByPlayer: c.UsedByPlayer, UsedByName: c.UsedByName, UsedAt: tsOf(c.UsedAt)})
 	}
 	return out, nil
 }
 
-// GetPlayer 玩家条目、概览、登录次数，以及通行证绑定与 GM 记录数。
-func (uc *GakumasUsecase) GetPlayer(ctx context.Context, req *gk.PlayerRequest) (*gk.GetPlayerResponse, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
+// ListRedeems 兑换记录（可按批次与结果筛选，导出用）。
+func (uc *GakumasUsecase) ListRedeems(ctx context.Context, req *gk.ListGiftCodeRedeemsRequest) (*gk.ListGiftCodeRedeemsResponse, error) {
+	if _, err := uc.gm.Servers().Get(ctx, req.ServerId); err != nil {
 		return nil, err
 	}
-	p, err := g.Player(ctx, req.Pid)
+	if req.BatchId != "" {
+		if _, err := uc.batchOf(ctx, req.ServerId, req.BatchId); err != nil {
+			return nil, err
+		}
+	}
+	items, total, err := uc.repo.ListRedeems(ctx, GiftRedeemFilter{
+		ServerID: req.ServerId, BatchID: req.BatchId, Result: req.Result, Page: int(req.Page), Size: int(req.PageSize),
+	})
 	if err != nil {
-		return nil, GameMGPError(err)
+		return nil, ErrSystem(err)
 	}
-	out := &gk.GetPlayerResponse{
-		Player:   p.Player,
-		Overview: p.Overview,
-		Logins:   p.Logins,
+	ids := make([]string, 0, len(items))
+	for _, r := range items {
+		if r.BatchID != "" && !slices.Contains(ids, r.BatchID) {
+			ids = append(ids, r.BatchID)
+		}
 	}
-	links, err := uc.gm.Links(ctx, req.ServerId, []string{req.Pid})
+	names, err := uc.repo.BatchNames(ctx, ids)
 	if err != nil {
-		return nil, err
+		return nil, ErrSystem(err)
 	}
-	if len(links) > 0 {
-		out.Link = links[0]
-	}
-	if out.GmExecutions, err = uc.gm.CountExecutions(ctx, req.ServerId, req.Pid); err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (uc *GakumasUsecase) ListPlayerSessions(ctx context.Context, req *gk.PageRequest) (*gk.SessionPage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.Sessions(ctx, req.Pid, req.Cursor, req.Limit))
-}
-
-func (uc *GakumasUsecase) ListPlayerIdolCards(ctx context.Context, req *gk.ListIdolCardsRequest) (*gk.IdolCardPage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.IdolCards(ctx, req.Pid, gakumas.IdolCardFilter{
-		Q:           req.Q,
-		CharacterID: req.CharacterId,
-		Rarity:      req.Rarity,
-		IDs:         req.IdolCardIds,
-	}, req.Cursor, req.Limit))
-}
-
-func (uc *GakumasUsecase) ListPlayerSupportCards(ctx context.Context, req *gk.ListSupportCardsRequest) (*gk.SupportCardPage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.SupportCards(ctx, req.Pid, gakumas.SupportCardFilter{
-		Q:      req.Q,
-		Rarity: req.Rarity,
-		IDs:    req.SupportCardIds,
-	}, req.Cursor, req.Limit))
-}
-
-func (uc *GakumasUsecase) ListPlayerItems(ctx context.Context, req *gk.ListItemsRequest) (*gk.ItemPage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.Items(ctx, req.Pid, req.Type, req.ItemIds, req.Cursor, req.Limit))
-}
-
-func (uc *GakumasUsecase) ListPlayerGifts(ctx context.Context, req *gk.ListGiftsRequest) (*gk.GiftPage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.Gifts(ctx, req.Pid, gakumas.GiftFilter{
-		State:       req.State,
-		ResourceIDs: req.ResourceIds,
-		Source:      req.Source,
-		Expiring:    req.Expiring,
-	}, req.Cursor, req.Limit))
-}
-
-func (uc *GakumasUsecase) ListPlayerGashaDraws(ctx context.Context, req *gk.ListGashaDrawsRequest) (*gk.GashaDrawPage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.GashaDraws(ctx, req.Pid, req.GashaIds, req.CardIds, req.Cursor, req.Limit))
-}
-
-func (uc *GakumasUsecase) ListPlayerMemories(ctx context.Context, req *gk.ListMemoriesRequest) (*gk.MemoryPage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.Memories(ctx, req.Pid, gakumas.MemoryFilter{
-		Produced:    req.Produced,
-		Q:           req.Q,
-		CharacterID: req.CharacterId,
-		Rarity:      req.Rarity,
-		Grades:      req.Grades,
-		IdolCardIDs: req.IdolCardIds,
-	}, req.Cursor, req.Limit))
-}
-
-// MemoryPhoto 记忆照片。
-func (uc *GakumasUsecase) MemoryPhoto(ctx context.Context, req *gk.MemoryPhotoRequest) (*gk.MemoryPhoto, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.MemoryPhoto(ctx, req.Path))
-}
-
-// GetPlayerMemory 一条记忆的详情与培育记录。
-func (uc *GakumasUsecase) GetPlayerMemory(ctx context.Context, req *gk.PlayerMemoryRequest) (*gk.MemoryDetail, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.Memory(ctx, req.Pid, req.MemoryId))
-}
-
-// GetPlayerMeishiImage 玩家资料名片的图片。
-func (uc *GakumasUsecase) GetPlayerMeishiImage(ctx context.Context, req *gk.PlayerRequest) (*gk.MeishiImage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.MeishiImage(ctx, req.Pid))
-}
-
-func (uc *GakumasUsecase) GetPlayerPvp(ctx context.Context, req *gk.PlayerRequest) (*gk.PlayerPvp, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.PlayerPvp(ctx, req.Pid))
-}
-
-func (uc *GakumasUsecase) GetPlayerSeminar(ctx context.Context, req *gk.PlayerRequest) (*gk.PlayerSeminar, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.PlayerSeminar(ctx, req.Pid))
-}
-
-func (uc *GakumasUsecase) ListPlayerBackups(ctx context.Context, req *gk.PlayerRequest) (*gk.BackupList, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.Backups(ctx, req.Pid))
-}
-
-// ---------------- 全服 ----------------
-
-func (uc *GakumasUsecase) GashaStats(ctx context.Context, serverID string) (*gk.GashaStatList, error) {
-	g, err := uc.client(ctx, serverID)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.GashaStats(ctx))
-}
-
-func (uc *GakumasUsecase) ListProduces(ctx context.Context, req *gk.ListProducesRequest) (*gk.ProducePage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.Produces(ctx, gakumas.ProduceFilter{
-		ProduceGroupID: req.ProduceGroupId,
-		ProduceID:      req.ProduceId,
-		CharacterID:    req.CharacterId,
-		Since:          int64(req.Since),
-		Until:          int64(req.Until),
-		Q:              req.Q,
-	}, req.Cursor, req.Limit))
-}
-
-func (uc *GakumasUsecase) PvpRanking(ctx context.Context, req *gk.RankingRequest) (*gk.PvpRankingPage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.PvpRanking(ctx, req.Q, req.Cursor, req.Limit))
-}
-
-func (uc *GakumasUsecase) SeminarStats(ctx context.Context, serverID string) (*gk.SeminarStatList, error) {
-	g, err := uc.client(ctx, serverID)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.SeminarStats(ctx))
-}
-
-func (uc *GakumasUsecase) TowerRanking(ctx context.Context, req *gk.TowerRankingRequest) (*gk.TowerRankingPage, error) {
-	g, err := uc.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return result(g.TowerRanking(ctx, req.TowerId, req.Q, req.Cursor, req.Limit))
-}
-
-// ---------------- 操作（管理员） ----------------
-
-func one(pid string) []string { return []string{pid} }
-
-func (uc *GakumasUsecase) SendGift(ctx context.Context, actor GmActor, req *gk.SendGiftRequest) (*gk.GiftSendResponse, error) {
-	gift := gakumas.GiftSend{
-		Rewards:    make([]gakumas.Reward, 0, len(req.Rewards)),
-		Message:    strings.TrimSpace(req.Message),
-		ExpireDays: req.ExpireDays,
-	}
-	for _, r := range req.Rewards {
-		gift.Rewards = append(gift.Rewards, gakumas.Reward{
-			ResourceType: r.ResourceType,
-			ResourceID:   r.ResourceId,
-			Quantity:     r.Quantity,
-		})
-	}
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkGiftSend, req.Pids, gift, req.DryRun, req.Summary)
-	if err != nil {
-		return nil, err
-	}
-	return &gk.GiftSendResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.GiftSendResult) *gk.GiftSendTarget {
-			return &gk.GiftSendTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}, nil
-}
-
-func (uc *GakumasUsecase) RevokeGifts(ctx context.Context, actor GmActor, req *gk.RevokeGiftsRequest) (*gk.GiftRevokeResponse, error) {
-	revoke := gakumas.GiftRevoke{
-		SourceKind: req.SourceKind,
-		SourceID:   req.SourceId,
-		GiftIDs:    req.GiftIds,
-	}
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkGiftRevoke, req.Pids, revoke, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return &gk.GiftRevokeResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.GiftRevokeResult) *gk.GiftRevokeTarget {
-			return &gk.GiftRevokeTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}, nil
-}
-
-func (uc *GakumasUsecase) GrantAllIdolCards(ctx context.Context, actor GmActor, req *gk.GrantAllRequest) (*gk.IdolCardGrantResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkIdolCardGrantAll, req.Pids, gkMessage{Message: req.Message}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return idolCardGrantResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) GrantAllSupportCards(ctx context.Context, actor GmActor, req *gk.GrantAllRequest) (*gk.SupportCardGrantResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkSupportGrantAll, req.Pids, gkMessage{Message: req.Message}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return supportCardGrantResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) AdjustItem(ctx context.Context, actor GmActor, req *gk.AdjustItemRequest) (*gk.ChangesResponse, error) {
-	p := gkItemParams{
-		ItemID:   req.ItemId,
-		Quantity: req.Quantity,
-	}
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkItemAdjust, req.Pids, p, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return changesResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) AdjustJewel(ctx context.Context, actor GmActor, req *gk.AdjustJewelRequest) (*gk.ChangesResponse, error) {
-	p := gkJewelParams{
-		Free: req.Free,
-		Paid: req.Paid,
-	}
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkJewelAdjust, req.Pids, p, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return changesResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) RefillActionPoint(ctx context.Context, actor GmActor, req *gk.PlayersOperationRequest) (*gk.ChangesResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkAPRefill, req.Pids, struct{}{}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return changesResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) AddExp(ctx context.Context, actor GmActor, req *gk.AddExpRequest) (*gk.ChangesResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkExpAdd, req.Pids, gkExp{Exp: req.Exp}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return changesResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) KickPlayers(ctx context.Context, actor GmActor, req *gk.PlayersOperationRequest) (*gk.KickResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkPlayerKick, req.Pids, struct{}{}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return kickResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) BanPlayers(ctx context.Context, actor GmActor, req *gk.BanPlayersRequest) (*gk.BanResponse, error) {
-	p := gkBan{
-		Until:     int64(req.Until),
-		Permanent: req.Permanent,
-		Reason:    strings.TrimSpace(req.Reason),
-	}
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkPlayerBan, req.Pids, p, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return banResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) UnbanPlayers(ctx context.Context, actor GmActor, req *gk.PlayersOperationRequest) (*gk.BanResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkPlayerUnban, req.Pids, struct{}{}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return banResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) ResetPassword(ctx context.Context, actor GmActor, req *gk.ResetPasswordRequest) (*gk.PasswordResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkPlayerPassword, req.Pids, gkPassword{Password: req.Password}, false, nil)
-	if err != nil {
-		return nil, err
-	}
-	return &gk.PasswordResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.PasswordResult) *gk.PasswordTarget {
-			return &gk.PasswordTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}, nil
-}
-
-func (uc *GakumasUsecase) RenamePlayer(ctx context.Context, actor GmActor, req *gk.RenamePlayerRequest) (*gk.RenameResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkPlayerRename, req.Pids, gkName{Name: req.Name}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return renameResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) SetRentalSupportCard(ctx context.Context, actor GmActor, req *gk.SetRentalSupportCardRequest) (*gk.RentalResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkSupportRental, one(req.Pid), gkSupportCardID{SupportCardID: req.SupportCardId}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return rentalResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) SetRentalMemory(ctx context.Context, actor GmActor, req *gk.SetRentalMemoryRequest) (*gk.RentalResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkMemoryRental, one(req.Pid), gkMemoryID{MemoryID: req.MemoryId}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return rentalResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) SetPvpRate(ctx context.Context, actor GmActor, req *gk.SetPvpRateRequest) (*gk.ChangesResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkPvpSetRate, req.Pids, gkRate{Rate: req.Rate}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return changesResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) ResetPvpDaily(ctx context.Context, actor GmActor, req *gk.PlayersOperationRequest) (*gk.ChangesResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkPvpResetDaily, req.Pids, struct{}{}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return changesResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) ClearSeminar(ctx context.Context, actor GmActor, req *gk.PlayersOperationRequest) (*gk.SeminarClearResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkSeminarClear, req.Pids, struct{}{}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return &gk.SeminarClearResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.SeminarClearResult) *gk.SeminarClearTarget {
-			return &gk.SeminarClearTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}, nil
-}
-
-func (uc *GakumasUsecase) ResetSeminar(ctx context.Context, actor GmActor, req *gk.PlayersOperationRequest) (*gk.SeminarResetResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkSeminarReset, req.Pids, struct{}{}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return &gk.SeminarResetResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.SeminarResetResult) *gk.SeminarResetTarget {
-			return &gk.SeminarResetTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}, nil
-}
-
-func (uc *GakumasUsecase) ExportArchive(ctx context.Context, actor GmActor, req *gk.PlayersOperationRequest) (*gk.ArchiveExportResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkArchiveExport, req.Pids, struct{}{}, false, nil)
-	if err != nil {
-		return nil, err
-	}
-	return archiveExportResponse(e, outcomes), nil
-}
-
-func (uc *GakumasUsecase) BackupArchive(ctx context.Context, actor GmActor, req *gk.BackupArchiveRequest) (*gk.BackupResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkArchiveBackup, one(req.Pid), gkNote{Note: strings.TrimSpace(req.Note)}, false, nil)
-	if err != nil {
-		return nil, err
-	}
-	return &gk.BackupResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.Backup) *gk.BackupTarget {
-			return &gk.BackupTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}, nil
-}
-
-func (uc *GakumasUsecase) RestoreArchive(ctx context.Context, actor GmActor, req *gk.RestoreArchiveRequest) (*gk.RestoreResponse, error) {
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkArchiveRestore, one(req.Pid), gkRestore{BackupID: int64(req.BackupId)}, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	return &gk.RestoreResponse{
-		Execution: e,
-		Results: targetsOf(outcomes, func(t *gk.OperationTarget, d *gk.RestoreResult) *gk.RestoreTarget {
-			return &gk.RestoreTarget{
-				Target: t,
-				Data:   d,
-			}
-		}),
-	}, nil
-}
-
-func (uc *GakumasUsecase) SetMaintenance(ctx context.Context, actor GmActor, req *gk.SetMaintenanceRequest) (*gk.MaintenanceResponse, error) {
-	p := gkMaintenanceParams{
-		Enabled:   req.Enabled,
-		Whitelist: req.Whitelist,
-	}
-	e, outcomes, err := uc.execute(ctx, actor, req.ServerId, gkMaintenance, nil, p, req.DryRun, nil)
-	if err != nil {
-		return nil, err
-	}
-	out := &gk.MaintenanceResponse{
-		Execution: e,
-	}
-	if len(outcomes) > 0 {
-		out.Data, _ = outcomes[0].Result.(*gk.Maintenance)
+	out := &gk.ListGiftCodeRedeemsResponse{Total: int32(total)}
+	for _, r := range items {
+		out.Items = append(out.Items, GiftCodeRedeemProto(r, names[r.BatchID]))
 	}
 	return out, nil
 }

@@ -1,4 +1,4 @@
-<!-- 游戏服务器选择：服务器可能有几百个，所以只用「搜索 + 最近查看」的下拉（结果最多 20 条），
+<!-- 游戏服务器选择：服务器可能有几百个，所以只用可搜索的下拉（结果最多 20 条），
      不把全部服务器铺开。搜索函数由使用方传入（GM 运营与用户通行证后台各用自己有权限的接口）。 -->
 <template>
   <AppDropdown align="start" :width="360" panel-class="gsp-panel">
@@ -25,20 +25,6 @@
         <button v-if="allowAll" type="button" class="gsp__row" :class="{ 'is-on': !modelValue }" @click="pick(undefined, close)">
           <span class="gsp__name">{{ t('game.picker.all') }}</span>
         </button>
-        <template v-if="!q && recent.length">
-          <div class="gsp__label">{{ t('game.picker.recent') }}</div>
-          <button
-            v-for="s in recent"
-            :key="`r-${s.id}`"
-            type="button"
-            class="gsp__row"
-            :class="{ 'is-on': s.id === modelValue }"
-            @click="pick(s, close)"
-          >
-            <GameServerLine :server="s" />
-          </button>
-        </template>
-        <div class="gsp__label">{{ q ? t('game.picker.results') : t('game.picker.servers') }}</div>
         <div v-if="loading && !items.length" class="gsp__hint">{{ t('game.picker.loading') }}</div>
         <div v-else-if="!items.length" class="gsp__hint">{{ t('game.picker.empty') }}</div>
         <button
@@ -85,7 +71,6 @@ const menuStore = useMenuStore()
 
 const q = ref('')
 const items = ref<GameServerBrief[]>([])
-const recent = ref<GameServerBrief[]>([])
 const total = ref(0)
 const loading = ref(false)
 let seq = 0
@@ -99,7 +84,6 @@ const load = async () => {
     const res = await props.search(q.value.trim())
     if (id !== seq) return
     items.value = res.items || []
-    recent.value = res.recent || []
     total.value = res.total || 0
   } catch {
     if (id === seq) items.value = []
@@ -174,12 +158,6 @@ const pickFirst = (close: () => void) => {
 .gsp__search-icon {
   width: 16px;
   height: 16px;
-  color: var(--el-text-color-secondary);
-}
-.gsp__label {
-  padding: 8px 8px 4px;
-  font-size: 12px;
-  font-weight: 500;
   color: var(--el-text-color-secondary);
 }
 .gsp__row {

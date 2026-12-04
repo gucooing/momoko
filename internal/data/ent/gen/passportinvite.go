@@ -22,26 +22,32 @@ type PassportInvite struct {
 	CreateTime time.Time `json:"create_time,omitempty"`
 	// 更新时间
 	UpdateTime time.Time `json:"update_time,omitempty"`
-	// 邀请码
+	// 邀请码（大写保存，比较时不区分大小写）
 	Code string `json:"code,omitempty"`
-	// 限定邮箱（空不限）
-	Email string `json:"email,omitempty"`
-	// 附带的服务器（空不限）
+	// 服务器 id
 	ServerID string `json:"server_id,omitempty"`
-	// 可用次数
+	// open 多人邀请 / personal 指定人邀请
+	Kind passportinvite.Kind `json:"kind,omitempty"`
+	// 指定人邀请：邮箱（指定的是没有邮箱的已有用户时为空）
+	Email string `json:"email,omitempty"`
+	// 指定人邀请：指定的已有通行证用户（指定的是邮箱时为空）
+	UserID string `json:"user_id,omitempty"`
+	// 次数上限（0 不限；指定人邀请为 1）
 	MaxUses int `json:"max_uses,omitempty"`
 	// 已用次数
 	Used int `json:"used,omitempty"`
-	// 过期时间
+	// 过期时间（空为不过期）
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
+	// 备注（只给管理员看）
+	Note string `json:"note,omitempty"`
+	// 已作废
+	Revoked bool `json:"revoked,omitempty"`
 	// 创建者（Momoko 管理员）id
 	CreatedBy string `json:"created_by,omitempty"`
 	// 创建者名称快照
 	CreatedByName string `json:"created_by_name,omitempty"`
-	// 备注（只给管理员看）
-	Note string `json:"note,omitempty"`
-	// 已作废
-	Revoked      bool `json:"revoked,omitempty"`
+	// 最近一次发出邀请邮件的时间
+	EmailedAt    *time.Time `json:"emailed_at,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -54,9 +60,9 @@ func (*PassportInvite) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case passportinvite.FieldMaxUses, passportinvite.FieldUsed:
 			values[i] = new(sql.NullInt64)
-		case passportinvite.FieldID, passportinvite.FieldCode, passportinvite.FieldEmail, passportinvite.FieldServerID, passportinvite.FieldCreatedBy, passportinvite.FieldCreatedByName, passportinvite.FieldNote:
+		case passportinvite.FieldID, passportinvite.FieldCode, passportinvite.FieldServerID, passportinvite.FieldKind, passportinvite.FieldEmail, passportinvite.FieldUserID, passportinvite.FieldNote, passportinvite.FieldCreatedBy, passportinvite.FieldCreatedByName:
 			values[i] = new(sql.NullString)
-		case passportinvite.FieldCreateTime, passportinvite.FieldUpdateTime, passportinvite.FieldExpiresAt:
+		case passportinvite.FieldCreateTime, passportinvite.FieldUpdateTime, passportinvite.FieldExpiresAt, passportinvite.FieldEmailedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -97,17 +103,29 @@ func (_m *PassportInvite) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Code = value.String
 			}
+		case passportinvite.FieldServerID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field server_id", values[i])
+			} else if value.Valid {
+				_m.ServerID = value.String
+			}
+		case passportinvite.FieldKind:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field kind", values[i])
+			} else if value.Valid {
+				_m.Kind = passportinvite.Kind(value.String)
+			}
 		case passportinvite.FieldEmail:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
 				_m.Email = value.String
 			}
-		case passportinvite.FieldServerID:
+		case passportinvite.FieldUserID:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field server_id", values[i])
+				return fmt.Errorf("unexpected type %T for field user_id", values[i])
 			} else if value.Valid {
-				_m.ServerID = value.String
+				_m.UserID = value.String
 			}
 		case passportinvite.FieldMaxUses:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -128,6 +146,18 @@ func (_m *PassportInvite) assignValues(columns []string, values []any) error {
 				_m.ExpiresAt = new(time.Time)
 				*_m.ExpiresAt = value.Time
 			}
+		case passportinvite.FieldNote:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field note", values[i])
+			} else if value.Valid {
+				_m.Note = value.String
+			}
+		case passportinvite.FieldRevoked:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field revoked", values[i])
+			} else if value.Valid {
+				_m.Revoked = value.Bool
+			}
 		case passportinvite.FieldCreatedBy:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field created_by", values[i])
@@ -140,17 +170,12 @@ func (_m *PassportInvite) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CreatedByName = value.String
 			}
-		case passportinvite.FieldNote:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field note", values[i])
+		case passportinvite.FieldEmailedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field emailed_at", values[i])
 			} else if value.Valid {
-				_m.Note = value.String
-			}
-		case passportinvite.FieldRevoked:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field revoked", values[i])
-			} else if value.Valid {
-				_m.Revoked = value.Bool
+				_m.EmailedAt = new(time.Time)
+				*_m.EmailedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -197,11 +222,17 @@ func (_m *PassportInvite) String() string {
 	builder.WriteString("code=")
 	builder.WriteString(_m.Code)
 	builder.WriteString(", ")
+	builder.WriteString("server_id=")
+	builder.WriteString(_m.ServerID)
+	builder.WriteString(", ")
+	builder.WriteString("kind=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Kind))
+	builder.WriteString(", ")
 	builder.WriteString("email=")
 	builder.WriteString(_m.Email)
 	builder.WriteString(", ")
-	builder.WriteString("server_id=")
-	builder.WriteString(_m.ServerID)
+	builder.WriteString("user_id=")
+	builder.WriteString(_m.UserID)
 	builder.WriteString(", ")
 	builder.WriteString("max_uses=")
 	builder.WriteString(fmt.Sprintf("%v", _m.MaxUses))
@@ -214,17 +245,22 @@ func (_m *PassportInvite) String() string {
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
+	builder.WriteString("note=")
+	builder.WriteString(_m.Note)
+	builder.WriteString(", ")
+	builder.WriteString("revoked=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Revoked))
+	builder.WriteString(", ")
 	builder.WriteString("created_by=")
 	builder.WriteString(_m.CreatedBy)
 	builder.WriteString(", ")
 	builder.WriteString("created_by_name=")
 	builder.WriteString(_m.CreatedByName)
 	builder.WriteString(", ")
-	builder.WriteString("note=")
-	builder.WriteString(_m.Note)
-	builder.WriteString(", ")
-	builder.WriteString("revoked=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Revoked))
+	if v := _m.EmailedAt; v != nil {
+		builder.WriteString("emailed_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

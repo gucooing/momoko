@@ -1,4 +1,5 @@
-<!-- 游戏空间：只看自己在这台服务器上绑定的游戏账号；用游戏皮肤（data-game + game-skin）。
+<!-- 游戏空间：只看自己在这台服务器上的号（游戏按通行证用户 id 给出）；要能用这台服务器；用游戏皮肤（data-game + game-skin）。
+     还没进过游戏时提示用客户端登录（第一次登录时游戏自动建号）。
      ?tab=home|cards|gifts|records|self 切换页内标签，不换路由；每个标签第一次显示时才加载数据。 -->
 <template>
   <div class="gs game-skin" :data-game="game || undefined">
@@ -7,7 +8,7 @@
       <RouterLink to="/games" class="gs__ib" :aria-label="t('game.hero.back')">
         <ChevronLeftIcon aria-hidden="true" />
       </RouterLink>
-      <GameMark v-if="server" :game="server.game" :name="server.gameName" :src="server.appIcon" :size="34" />
+      <ServerIcon v-if="server" :src="server.appIcon" :size="34" />
       <span class="gs__mtitle">
         <span class="gs__mname">{{ server?.name || '…' }}</span>
         <span class="pp-hint gs__mgame">{{ server?.gameName }}</span>
@@ -23,12 +24,10 @@
     <div class="gs__wrap">
       <!-- 电脑：横幅 -->
       <section v-if="!ui.isMobile && server" class="gs__hero">
-        <ServerBackground v-if="server.appBackground" :src="server.appBackground" eager class="gs__hero-img" />
-        <img v-else-if="meishiImage" :src="meishiImage" alt="" class="gs__hero-img gs__hero-img--meishi" />
-        <GameImage v-else-if="heroArt" :src="heroArt" eager class="gs__hero-img" />
+        <ServerBackground :src="server.appBackground" eager class="gs__hero-img" />
         <div class="gs__hero-row">
           <div class="gs__hero-card">
-            <GameMark :game="server.game" :name="server.gameName" :src="server.appIcon" :size="44" />
+            <ServerIcon :src="server.appIcon" :size="44" />
             <span class="gs__hero-text">
               <span class="pp-hint">
                 <RouterLink to="/games" class="gs__crumb">{{ t('game.hero.myGames') }}</RouterLink>
@@ -42,12 +41,12 @@
             </button>
           </div>
           <span class="gs__spacer" />
-          <span v-if="link" class="gs__me">
+          <span v-if="account" class="gs__me">
             <span class="gs__me-av">
               <GameImage v-if="avatarArt" :src="avatarArt" />
-              <span v-else>{{ (link.nickname || '?').slice(0, 1) }}</span>
+              <span v-else>{{ (account.nickname || '?').slice(0, 1) }}</span>
             </span>
-            {{ link.nickname }} · {{ t('game.hero.level', { n: level }) }}
+            {{ account.nickname }} · {{ t('game.hero.level', { n: level }) }}
           </span>
         </div>
       </section>
@@ -72,12 +71,16 @@
       <div v-if="loading && !data" class="gs__state pp-hint">{{ t('game.loading') }}</div>
       <PEmpty
         v-else-if="loadError"
-        :icon="LinkSlashIcon"
-        :title="notLinked ? t('game.notLinked.title') : errorText(loadError)"
-        :description="notLinked ? t('game.notLinked.desc') : ''"
+        :icon="NoSymbolIcon"
+        :title="accessError ? t(`game.access.${accessError}.title`) : errorText(loadError)"
+        :description="accessError ? t(`game.access.${accessError}.desc`) : ''"
       >
-        <PButton v-if="notLinked" variant="primary" to="/bind">{{ t('game.notLinked.bind') }}</PButton>
+        <PButton v-if="accessError === 'noAccess'" variant="primary" :icon="TicketIcon" @click="ui.openInvite()">{{ t('game.access.noAccess.action') }}</PButton>
+        <PButton v-else-if="accessError" :to="'/games'">{{ t('game.access.toGames') }}</PButton>
         <PButton v-else :icon="ArrowPathIcon" @click="load">{{ t('game.retry') }}</PButton>
+      </PEmpty>
+      <PEmpty v-else-if="data && notEntered" :icon="PlayCircleIcon" :title="t('game.notEntered.title')" :description="t('game.notEntered.desc')">
+        <PButton :icon="ArrowPathIcon" :loading="loading" @click="load">{{ t('game.notEntered.refresh') }}</PButton>
       </PEmpty>
       <PEmpty
         v-else-if="data && !player && !azPlayer"
@@ -99,22 +102,22 @@
       <div v-if="others.length" class="gs__others">
         <RouterLink
           v-for="o in others"
-          :key="o.id"
+          :key="o.server?.id"
           :to="`/games/${encodeURIComponent(o.server?.id || '')}`"
           class="gs__other"
           @click="switchOpen = false"
         >
-          <GameMark :game="o.game" :name="o.server?.gameName" :src="o.server?.appIcon" :size="32" />
+          <ServerIcon :src="o.server?.appIcon" :size="32" />
           <span class="gs__other-text">
             <span class="gs__other-name">{{ o.server?.name || t('game.unnamed') }}</span>
-            <span class="pp-hint">{{ o.nickname || t('game.noName') }} · {{ t('game.hero.level', { n: o.level }) }}</span>
+            <span class="pp-hint">{{ o.account ? `${o.account.nickname || t('game.noName')} · ${t('game.hero.level', { n: o.account.level })}` : t('home.games.noAccount') }}</span>
           </span>
           <ChevronRightIcon class="gs__chev" aria-hidden="true" />
         </RouterLink>
       </div>
       <p v-else class="pp-hint">{{ t('game.hero.noOthers') }}</p>
       <template #footer>
-        <PButton variant="soft" :icon="PlusIcon" to="/bind" @click="switchOpen = false">{{ t('game.hero.bindMore') }}</PButton>
+        <PButton variant="soft" :icon="PuzzlePieceIcon" to="/games" @click="switchOpen = false">{{ t('game.hero.allGames') }}</PButton>
       </template>
     </PDialog>
   </div>
@@ -131,19 +134,21 @@ import {
   ChevronUpDownIcon,
   ClockIcon,
   GiftIcon,
-  LinkSlashIcon,
   MoonIcon,
-  PlusIcon,
+  NoSymbolIcon,
+  PlayCircleIcon,
   PresentationChartLineIcon,
+  PuzzlePieceIcon,
   RectangleStackIcon,
   SignalSlashIcon,
   SparklesIcon,
   SunIcon,
+  TicketIcon,
 } from '@heroicons/vue/24/outline'
 import GameImage from '@/components/game/GameImage.vue'
-import { gameAsset, gameCover, gameLinkAvatar } from '@/games'
+import { gameLinkAvatar } from '@/games'
 import ServerBackground from '@/components/game/ServerBackground.vue'
-import GameMark from '@passport/components/GameMark.vue'
+import ServerIcon from '@/components/game/ServerIcon.vue'
 import PButton from '@passport/components/PButton.vue'
 import PDialog from '@passport/components/PDialog.vue'
 import PEmpty from '@passport/components/PEmpty.vue'
@@ -185,8 +190,8 @@ const loading = ref(false)
 const loadError = ref<unknown>(null)
 const switchOpen = ref(false)
 
-const server = computed(() => data.value?.server)
-const link = computed(() => data.value?.link)
+const server = computed(() => data.value?.game?.server)
+const account = computed(() => data.value?.game?.account)
 const others = computed(() => data.value?.others ?? [])
 const game = computed(() => server.value?.game || '')
 const modes = computed(() => playerGame.value?.modes)
@@ -196,25 +201,25 @@ const player = computed<PlayerDetail | null>(() =>
 const overview = computed(() => player.value?.overview ?? null)
 const timezone = computed(() => data.value?.timezone || '')
 const level = computed(
-  () => overview.value?.level ?? player.value?.level ?? azPlayer.value?.player?.level ?? link.value?.level ?? 0,
+  () => overview.value?.level ?? player.value?.level ?? azPlayer.value?.player?.level ?? account.value?.level ?? 0,
 )
-const notLinked = computed(() => loadError.value instanceof PassportError && loadError.value.code === 'PASSPORT_LINK_NOT_FOUND')
+// 要邀请才能玩 / 服务器不在了：不是出错，给出说明
+const ACCESS_ERRORS: Record<string, string> = {
+  PASSPORT_GAME_NO_ACCESS: 'noAccess',
+  PASSPORT_GAME_NOT_FOUND: 'notFound',
+}
+const accessError = computed(() => (loadError.value instanceof PassportError ? ACCESS_ERRORS[loadError.value.code] || '' : ''))
+// 还没进过游戏：游戏里还没有我的号（第一次用通行证登录时游戏自动建）
+const notEntered = computed(() => !!data.value && !data.value.game?.account && !data.value.playerError)
 const ready = computed(() => !!data.value && !!player.value && !loadError.value)
 
-const avatarCard = computed(() => player.value?.avatarIdolCardId || link.value?.avatarAsset || '')
-// 蓝色星原：头图用服务器封面（没设时用游戏主视觉），头像用名片头像（玩家数据里的头像部件与性别）
+const avatarCard = computed(() => player.value?.avatarIdolCardId || account.value?.avatarAsset || '')
+// 蓝色星原：头像用名片头像（玩家数据里的头像部件与性别）
 const azurAvatar = computed(() => {
   const p = azPlayer.value?.player
-  return p?.sex ? `${p.head}:${p.sex}` : link.value?.avatarAsset || ''
+  return p?.sex ? `${p.head}:${p.sex}` : account.value?.avatarAsset || ''
 })
-const heroArt = computed(() => {
-  if (game.value !== 'azurpromilia') return idolCardArt(game.value, avatarCard.value, 'land')
-  const s = server.value
-  return s?.cover ? gameAsset(game.value, s.cover) : gameCover(game.value, s?.id || '')
-})
-
-// 头图优先用服务器的应用背景（接入设置里上传，与管理端、启动器同步）；没有时和概览名片一样用资料名片
-// （游戏里保存名片时上传的图片）；默认名片没有图片，这时用头像偶像卡的卡面
+// 头图只用服务器上传的应用背景（与管理端、启动器同一个来源）；资料名片（游戏里保存名片时上传的图片）给概览的名片卡用
 const meishiImage = ref('')
 const meishiPath = computed(() => overview.value?.meishiImagePath || '')
 watch(
@@ -292,12 +297,13 @@ async function load() {
     let mine: MyPlayer | null = null
     let azMine: AzurPlayer | null = null
     let mineError = ''
-    if (space.server?.game === 'gakumas') {
+    const entered = !!space.game?.account
+    if (entered && space.game?.server?.game === 'gakumas') {
       const [g, p] = await Promise.allSettled([gk.getGame(id), gk.getMyPlayer(id)])
       if (g.status === 'fulfilled') game = g.value
       if (p.status === 'fulfilled') mine = p.value
       else mineError = p.reason instanceof PassportError ? p.reason.code : String(p.reason)
-    } else if (space.server?.game === 'azurpromilia') {
+    } else if (entered && space.game?.server?.game === 'azurpromilia') {
       try {
         azMine = await azur.getMyPlayer(id)
       } catch (e) {
@@ -322,6 +328,8 @@ async function load() {
 }
 
 watch(serverId, () => void load(), { immediate: true })
+// 在这里接受了邀请：重新进入
+watch(() => ui.inviteAccepted, () => void load())
 
 const catalogs = createCatalogs(serverId, game)
 
@@ -373,9 +381,6 @@ provideGameContext({
   height: 100%;
   object-fit: cover;
   object-position: 50% 28%;
-}
-.gs__hero-img--meishi {
-  object-position: 50% 50%;
 }
 .gs__hero-row {
   position: relative;

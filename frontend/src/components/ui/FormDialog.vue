@@ -36,6 +36,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { closeDialog, isTopDialog, openDialog } from '@/utils/dialogStack'
 
 const props = withDefaults(
   defineProps<{
@@ -75,19 +76,19 @@ const onOverlay = () => {
   if (props.closeOnOverlay) close()
 }
 
+const token = {}
 const onKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && props.modelValue) close()
+  if (e.key === 'Escape' && props.modelValue && isTopDialog(token)) close()
 }
 watch(
   () => props.modelValue,
-  (open) => {
-    document.documentElement.style.overflow = open ? 'hidden' : ''
-  },
+  (open) => (open ? openDialog(token) : closeDialog(token)),
+  { immediate: true },
 )
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  document.documentElement.style.overflow = ''
+  closeDialog(token)
 })
 </script>
 

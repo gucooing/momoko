@@ -52,6 +52,7 @@
 import { useAttrs } from 'vue'
 import { useWindowSize } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
+import { closeDialog, isTopDialog, openDialog } from '@/utils/dialogStack'
 
 // 命令式 Dialog.* 透传 onConfirm 需从 attrs 读取，禁用自动继承避免落到 DOM。
 defineOptions({ inheritAttrs: false })
@@ -137,14 +138,21 @@ const confirm = async () => {
   }
 }
 
+const token = {}
 const onKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Escape' && props.modelValue) close()
+  if (e.key === 'Escape' && props.modelValue && isTopDialog(token)) close()
 }
+
+// 命令式弹窗（Dialog.confirm 等）一挂上就是打开的，也要进弹窗栈
+watch(
+  () => props.modelValue,
+  (open) => (open ? openDialog(token) : closeDialog(token)),
+  { immediate: true },
+)
 
 watch(
   () => props.modelValue,
   async (open) => {
-    document.documentElement.style.overflow = open ? 'hidden' : ''
     if (open) {
       emits('open')
       await nextTick()
@@ -156,7 +164,7 @@ watch(
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
-  document.documentElement.style.overflow = ''
+  closeDialog(token)
 })
 </script>
 

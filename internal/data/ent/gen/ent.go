@@ -23,11 +23,8 @@ import (
 	"momoko/internal/data/ent/gen/fileuploadchunk"
 	"momoko/internal/data/ent/gen/frptunnel"
 	"momoko/internal/data/ent/gen/frptunnelstat"
-	"momoko/internal/data/ent/gen/gameaccountlink"
-	"momoko/internal/data/ent/gen/gameaccountunlink"
 	"momoko/internal/data/ent/gen/gameclientlog"
 	"momoko/internal/data/ent/gen/gameconfigrevision"
-	"momoko/internal/data/ent/gen/gamerecentserver"
 	"momoko/internal/data/ent/gen/gameserver"
 	"momoko/internal/data/ent/gen/gameserverbackup"
 	"momoko/internal/data/ent/gen/gameserverhistory"
@@ -46,9 +43,11 @@ import (
 	"momoko/internal/data/ent/gen/node"
 	"momoko/internal/data/ent/gen/oidcclient"
 	"momoko/internal/data/ent/gen/operationlog"
+	"momoko/internal/data/ent/gen/passportgrant"
 	"momoko/internal/data/ent/gen/passportinvite"
 	"momoko/internal/data/ent/gen/passportloginlog"
 	"momoko/internal/data/ent/gen/passportmessage"
+	"momoko/internal/data/ent/gen/passportplay"
 	"momoko/internal/data/ent/gen/passportsession"
 	"momoko/internal/data/ent/gen/passportuser"
 	"momoko/internal/data/ent/gen/portforward"
@@ -147,11 +146,8 @@ func checkColumn(t, c string) error {
 			fileuploadchunk.Table:    fileuploadchunk.ValidColumn,
 			frptunnel.Table:          frptunnel.ValidColumn,
 			frptunnelstat.Table:      frptunnelstat.ValidColumn,
-			gameaccountlink.Table:    gameaccountlink.ValidColumn,
-			gameaccountunlink.Table:  gameaccountunlink.ValidColumn,
 			gameclientlog.Table:      gameclientlog.ValidColumn,
 			gameconfigrevision.Table: gameconfigrevision.ValidColumn,
-			gamerecentserver.Table:   gamerecentserver.ValidColumn,
 			gameserver.Table:         gameserver.ValidColumn,
 			gameserverbackup.Table:   gameserverbackup.ValidColumn,
 			gameserverhistory.Table:  gameserverhistory.ValidColumn,
@@ -170,9 +166,11 @@ func checkColumn(t, c string) error {
 			node.Table:               node.ValidColumn,
 			oidcclient.Table:         oidcclient.ValidColumn,
 			operationlog.Table:       operationlog.ValidColumn,
+			passportgrant.Table:      passportgrant.ValidColumn,
 			passportinvite.Table:     passportinvite.ValidColumn,
 			passportloginlog.Table:   passportloginlog.ValidColumn,
 			passportmessage.Table:    passportmessage.ValidColumn,
+			passportplay.Table:       passportplay.ValidColumn,
 			passportsession.Table:    passportsession.ValidColumn,
 			passportuser.Table:       passportuser.ValidColumn,
 			portforward.Table:        portforward.ValidColumn,

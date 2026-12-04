@@ -2,10 +2,15 @@
      批次详情（码与兑换记录，停用 / 恢复，导出全部码）。 -->
 <template>
   <div class="azc">
-    <ListToolbar v-model:keyword="q" :placeholder="t('azurGm.codes.search')" searchable @search="pages.reset()">
-      <AppIconButton icon="HOutline:ArrowPathIcon" :label="t('azurGm.common.refresh')" :box="32" @click="pages.load()" />
-      <UButton icon="i-heroicons-plus" @click="startCreate">{{ t('azurGm.codes.create') }}</UButton>
-    </ListToolbar>
+    <PageHeader>
+      <template #title>{{ t('gm.tabs.codes') }}</template>
+      <template #description>{{ t('gm.pager.page', { n: pages.page.value, total: pages.total.value }) }}</template>
+      <template #actions>
+        <AppIconButton icon="HOutline:ArrowPathIcon" :label="t('azurGm.common.refresh')" :box="32" @click="pages.load()" />
+        <UButton color="primary" icon="i-lucide-plus" @click="startCreate">{{ t('azurGm.codes.create') }}</UButton>
+      </template>
+    </PageHeader>
+    <ListToolbar v-model:keyword="q" :placeholder="t('azurGm.codes.search')" searchable @search="pages.reset()" />
 
     <p v-if="pages.error.value" class="azc__error">{{ t('azurGm.common.loadFailed', { msg: pages.error.value }) }}</p>
     <DataTable :columns="columns" :rows="rows" row-key="id" :loading="pages.loading.value" :empty-text="t('azurGm.common.empty')" @row-click="openBatch">
@@ -25,64 +30,52 @@
 
     <FormDialog v-model="creating" :title="t('azurGm.codes.create')" :width="680" :show-footer="false">
       <div class="azc__form">
-        <label class="azc__field">
-          <span>{{ t('azurGm.codes.name') }}</span>
-          <input v-model="form.name" maxlength="64" />
-        </label>
+        <GmField :label="t('azurGm.codes.name')">
+          <UInput v-model="form.name" :maxlength="64" />
+        </GmField>
         <div class="azc__seg" role="radiogroup">
           <button v-for="k in ['unique', 'universal']" :key="k" type="button" :class="{ 'is-on': form.kind === k }" @click="setKind(k as Kind)">
             {{ t(`azurGm.codes.kind.${k}`) }}
           </button>
         </div>
         <div class="azc__row">
-          <label v-if="form.kind === 'universal'" class="azc__field">
-            <span>{{ t('azurGm.codes.code') }}</span>
-            <input v-model="form.code" maxlength="32" />
-          </label>
-          <label v-else class="azc__field">
-            <span>{{ t('azurGm.codes.count') }}</span>
-            <input v-model.number="form.count" type="number" min="1" max="10000" />
-          </label>
-          <label class="azc__field">
-            <span>{{ t('azurGm.codes.codeUses') }}</span>
-            <input v-model.number="form.codeUses" type="number" min="0" />
-          </label>
-          <label class="azc__field">
-            <span>{{ t('azurGm.codes.minLevel') }}</span>
-            <input v-model.number="form.minLevel" type="number" min="0" />
-          </label>
+          <GmField v-if="form.kind === 'universal'" :label="t('azurGm.codes.code')">
+            <UInput v-model="form.code" :maxlength="32" />
+          </GmField>
+          <GmField v-else :label="t('azurGm.codes.count')">
+            <UInput v-model.number="form.count" type="number" :min="1" :max="10000" />
+          </GmField>
+          <GmField :label="t('azurGm.codes.codeUses')">
+            <UInput v-model.number="form.codeUses" type="number" :min="0" />
+          </GmField>
+          <GmField :label="t('azurGm.codes.minLevel')">
+            <UInput v-model.number="form.minLevel" type="number" :min="0" />
+          </GmField>
         </div>
         <div class="azc__row">
-          <label class="azc__field">
-            <span>{{ t('azurGm.codes.startAt') }}</span>
-            <input v-model="form.startAt" type="datetime-local" />
-          </label>
-          <label class="azc__field">
-            <span>{{ t('azurGm.codes.endAt') }}</span>
-            <input v-model="form.endAt" type="datetime-local" />
-          </label>
+          <GmField :label="t('azurGm.codes.startAt')">
+            <UInput v-model="form.startAt" type="datetime-local" />
+          </GmField>
+          <GmField :label="t('azurGm.codes.endAt')">
+            <UInput v-model="form.endAt" type="datetime-local" />
+          </GmField>
         </div>
         <p class="azc__hint">{{ t('azurGm.codes.mailHint') }}</p>
-        <label class="azc__field">
-          <span>{{ t('azurGm.form.title') }}</span>
-          <input v-model="form.title" maxlength="64" />
-        </label>
-        <label class="azc__field">
-          <span>{{ t('azurGm.form.sender') }}</span>
-          <input v-model="form.sender" maxlength="32" />
-        </label>
-        <label class="azc__field">
-          <span>{{ t('azurGm.form.content') }}</span>
-          <textarea v-model="form.content" rows="3" />
-        </label>
-        <div class="azc__field">
-          <span>{{ t('azurGm.form.rewards') }}</span>
+        <GmField :label="t('azurGm.form.title')">
+          <UInput v-model="form.title" :maxlength="64" />
+        </GmField>
+        <GmField :label="t('azurGm.form.sender')">
+          <UInput v-model="form.sender" :maxlength="32" />
+        </GmField>
+        <GmField :label="t('azurGm.form.content')">
+          <UTextarea v-model="form.content" :rows="3" />
+        </GmField>
+        <GmField :label="t('azurGm.form.rewards')">
           <RewardEditor v-model="form.rewards" />
-        </div>
-        <label class="azc__field azc__field--short">
-          <span>{{ t('azurGm.form.effectDays') }}</span>
-          <input v-model.number="form.days" type="number" min="0" max="3650" />
-        </label>
+        </GmField>
+        <GmField :label="t('azurGm.form.effectDays')" short>
+          <UInput v-model.number="form.days" type="number" :min="0" :max="3650" />
+        </GmField>
         <p v-if="formError" class="azc__error">{{ formError }}</p>
         <div v-if="createdCodes.length" class="azc__created">
           <span>{{ t('azurGm.codes.created', { n: createdCodes.length }) }}</span>
@@ -145,14 +138,18 @@
 import { computed, onActivated, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as api from '@/api/azurpromilia'
+import { runGmOperation } from '@/api/gameGm'
 import type { DataTableColumn } from '@/components/ui/DataTable.vue'
-import type { Code, CodeBatch, Redemption, Reward } from '@/types/v1/azurpromilia/types'
+import type { Code, CodeBatch, CreateCodesResult, Redemption, Reward } from '@/types/v1/azurpromilia/types'
 import { feedback } from '@/utils/feedback'
 import { useGmContext } from '../context'
-import CursorPager from './CursorPager.vue'
+import { executionError, serverResult } from '../runOperation'
+import CursorPager from '../ui/CursorPager.vue'
 import RewardEditor from './RewardEditor.vue'
 import AzurRewardList from '@/components/game/AzurRewardList.vue'
-import { errorMessage, fmtTime, fromInput, itemName, useCursorPages } from './shared'
+import { errorMessage, fmtTime, fromInput, itemName } from './shared'
+import { useCursorPages } from '../ui/cursorPages'
+import GmField from '../ui/GmField.vue'
 
 type Kind = 'unique' | 'universal'
 
@@ -227,9 +224,9 @@ const create = async () => {
   }
   saving.value = true
   try {
-    const res = await api.createCodes({
-      serverId: ctx.serverId.value,
-      name: form.name.trim(),
+    const e = await runGmOperation(ctx.serverId.value, 'code.create', {
+      params: {
+        name: form.name.trim(),
       codes: form.kind === 'universal' ? [form.code.trim()] : [],
       count: form.kind === 'unique' ? Math.floor(form.count || 0) : 0,
       codeUses: Math.max(0, Math.floor(form.codeUses || 0)),
@@ -243,9 +240,15 @@ const create = async () => {
         rewards: form.rewards,
         effect: Math.max(0, Math.floor(form.days || 0)) * 86400,
       },
-      dryRun: false,
+      },
+      summary: { name: form.name.trim() },
     })
-    createdCodes.value = res.result?.codes || []
+    const failed = executionError(e)
+    if (failed) {
+      formError.value = failed
+      return
+    }
+    createdCodes.value = serverResult<CreateCodesResult>(e)?.codes || []
     feedback.success(t('azurGm.codes.created', { n: createdCodes.value.length }))
     void pages.reset()
   } catch (e) {
@@ -322,8 +325,17 @@ const toggle = async () => {
   toggling.value = true
   formError.value = ''
   try {
-    const res = await api.setCodeBatchDisabled({ serverId: ctx.serverId.value, id: batch.value.id, disabled: !batch.value.disabled, dryRun: false })
-    if (res.batch) batch.value = res.batch
+    const e = await runGmOperation(ctx.serverId.value, batch.value.disabled ? 'code.enable' : 'code.disable', {
+      params: { id: batch.value.id },
+      summary: { name: batch.value.name },
+    })
+    const failed = executionError(e)
+    if (failed) {
+      formError.value = failed
+      return
+    }
+    const next = serverResult<CodeBatch>(e)
+    if (next) batch.value = next
     void pages.load()
   } catch (e) {
     formError.value = errorMessage(e)
@@ -372,30 +384,6 @@ onActivated(() => void pages.load())
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
-}
-.azc__field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  > span {
-    font-size: 13px;
-    color: var(--el-text-color-secondary);
-  }
-  input,
-  textarea {
-    padding: 6px 10px;
-    border: 1px solid var(--el-border-color-light);
-    border-radius: var(--app-radius-sm);
-    background: var(--el-bg-color);
-    color: var(--el-text-color-primary);
-    font: inherit;
-  }
-  input {
-    height: 32px;
-  }
-}
-.azc__field--short {
-  max-width: 320px;
 }
 .azc__seg {
   display: inline-flex;

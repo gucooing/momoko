@@ -212,30 +212,6 @@ func (f FrpTunnelStatFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.FrpTunnelStatMutation", m)
 }
 
-// The GameAccountLinkFunc type is an adapter to allow the use of ordinary
-// function as GameAccountLink mutator.
-type GameAccountLinkFunc func(context.Context, *gen.GameAccountLinkMutation) (gen.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f GameAccountLinkFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.GameAccountLinkMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.GameAccountLinkMutation", m)
-}
-
-// The GameAccountUnlinkFunc type is an adapter to allow the use of ordinary
-// function as GameAccountUnlink mutator.
-type GameAccountUnlinkFunc func(context.Context, *gen.GameAccountUnlinkMutation) (gen.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f GameAccountUnlinkFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.GameAccountUnlinkMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.GameAccountUnlinkMutation", m)
-}
-
 // The GameClientLogFunc type is an adapter to allow the use of ordinary
 // function as GameClientLog mutator.
 type GameClientLogFunc func(context.Context, *gen.GameClientLogMutation) (gen.Value, error)
@@ -258,18 +234,6 @@ func (f GameConfigRevisionFunc) Mutate(ctx context.Context, m gen.Mutation) (gen
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.GameConfigRevisionMutation", m)
-}
-
-// The GameRecentServerFunc type is an adapter to allow the use of ordinary
-// function as GameRecentServer mutator.
-type GameRecentServerFunc func(context.Context, *gen.GameRecentServerMutation) (gen.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f GameRecentServerFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.GameRecentServerMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.GameRecentServerMutation", m)
 }
 
 // The GameServerFunc type is an adapter to allow the use of ordinary
@@ -488,6 +452,18 @@ func (f OperationLogFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.OperationLogMutation", m)
 }
 
+// The PassportGrantFunc type is an adapter to allow the use of ordinary
+// function as PassportGrant mutator.
+type PassportGrantFunc func(context.Context, *gen.PassportGrantMutation) (gen.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PassportGrantFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.PassportGrantMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.PassportGrantMutation", m)
+}
+
 // The PassportInviteFunc type is an adapter to allow the use of ordinary
 // function as PassportInvite mutator.
 type PassportInviteFunc func(context.Context, *gen.PassportInviteMutation) (gen.Value, error)
@@ -522,6 +498,18 @@ func (f PassportMessageFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Va
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.PassportMessageMutation", m)
+}
+
+// The PassportPlayFunc type is an adapter to allow the use of ordinary
+// function as PassportPlay mutator.
+type PassportPlayFunc func(context.Context, *gen.PassportPlayMutation) (gen.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f PassportPlayFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.PassportPlayMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.PassportPlayMutation", m)
 }
 
 // The PassportSessionFunc type is an adapter to allow the use of ordinary

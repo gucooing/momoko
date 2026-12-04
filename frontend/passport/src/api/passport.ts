@@ -1,18 +1,18 @@
-// 用户通行证接口（只在通行证 server 上）：账号、绑定与游戏空间的通用部分；游戏数据见各游戏的模块（学マス：./gakumas.ts）。
+// 用户通行证接口（只在通行证 server 上）：账号、游戏（使用权限与邀请）与游戏空间的通用部分；游戏数据见各游戏的模块（学マス：./gakumas.ts）。
 import { http } from './request'
 import type {
-  BindPassportAccountRequest,
   ChangePassportEmailRequest,
   GetPassportConfigResponse,
   ListPassportActivityResponse,
   ListPassportDevicesResponse,
   ListPassportGameRecordsResponse,
-  ListPassportLinksResponse,
+  ListPassportGamesRequest,
+  ListPassportGamesResponse,
   ListPassportMessagesResponse,
   ListPassportSelfServiceResponse,
   PassportGameResponse,
   PassportClientAuth,
-  PassportLink,
+  PassportInviteInfo,
   PassportLoginRequest,
   PassportLoginResponse,
   PassportMe,
@@ -21,7 +21,7 @@ import type {
   PresignPassportAvatarResponse,
   ReadPassportMessagesResponse,
   RedeemPassportGiftCodeResponse,
-  SearchPassportBindServersResponse,
+  RunPassportSelfServiceResponse,
   SendPassportEmailCodeResponse,
   SetupPassportTotpResponse,
   UpdatePassportProfileRequest,
@@ -75,14 +75,14 @@ export const readMessages = (ids: string[], all = false) =>
   http.post<ReadPassportMessagesResponse>('/me/messages/read', { ids, all })
 export const listActivity = (limit = 10) => http.get<ListPassportActivityResponse>('/me/activity', { limit })
 
-// ---------- 游戏账号 ----------
-export const listLinks = () => http.get<ListPassportLinksResponse>('/links')
-export const setPrimaryLink = (id: string) => http.post<unknown>(`/links/${seg(id)}/primary`)
-export const unbindLink = (id: string) => http.post<unknown>(`/links/${seg(id)}/unbind`)
-/** 绑定页选服务器；serverId 为预选的服务器（对你可见时在 target 里返回）。 */
-export const searchBindServers = (q: string, game = '', serverId = '') =>
-  http.get<SearchPassportBindServersResponse>('/bind/servers', { q, game, serverId })
-export const bindAccount = (req: BindPassportAccountRequest) => http.post<PassportLink>('/bind', req)
+// ---------- 游戏与邀请 ----------
+/** 我现在能用的游戏（服务器）：玩过的在前。 */
+export const listGames = (req: Partial<ListPassportGamesRequest> = {}) => http.get<ListPassportGamesResponse>('/games', req)
+/** 邀请页：不用登录也能看邀请的服务器与状态。 */
+export const getInvite = (code: string) => http.get<PassportInviteInfo>(`/invites/${seg(code)}`)
+/** 邀请页（已登录）：带上我能不能接受（status）。 */
+export const checkInvite = (code: string) => http.get<PassportInviteInfo>(`/me/invites/${seg(code)}`)
+export const acceptInvite = (code: string) => http.post<PassportInviteInfo>(`/invites/${seg(code)}/accept`)
 
 // ---------- 游戏空间 ----------
 const gbase = (serverId: string) => `/games/${seg(serverId)}`
@@ -92,6 +92,13 @@ export const getGameBrief = (serverId: string) => http.get<PassportGameResponse>
 
 export const listSelfService = (serverId: string) =>
   http.get<ListPassportSelfServiceResponse>(`${gbase(serverId)}/self-service`)
+
+/**
+ * 对我在这台服务器上的号执行一个自助操作：params 为这款游戏这个操作的参数（与管理端相同）；reason 为写给管理员的理由（需要审批时），
+ * totpCode 为两步验证码（操作要求时）。回复里 data 是游戏服务端结果的 JSON 文本（失败与待审批时为空）。
+ */
+export const runSelfService = (serverId: string, command: string, params: Record<string, unknown>, reason = '', totpCode = '') =>
+  http.post<RunPassportSelfServiceResponse>(`${gbase(serverId)}/self-service/${seg(command)}`, { params, reason, totpCode })
 
 export const listGameRequests = (serverId: string, page = 1, pageSize = 10) =>
   http.get<ListPassportGameRecordsResponse>(`${gbase(serverId)}/requests`, { page, pageSize })

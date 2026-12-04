@@ -1,4 +1,4 @@
-<!-- 通行证外壳：顶栏导航（手机上同一排，标签用短名、不带图标；消息在铃铛里）。绑定页与游戏空间在手机上自带头部。 -->
+<!-- 通行证外壳：顶栏导航（手机上同一排，标签用短名、不带图标；消息在铃铛里）；电脑上右上角头像点开是账号菜单。游戏空间在手机上自带头部。 -->
 <template>
   <div class="shell">
     <header v-if="!hideChrome" class="shell__top">
@@ -19,10 +19,34 @@
         <BellIcon aria-hidden="true" />
         <span v-if="session.unread > 0" class="shell__dot" />
       </RouterLink>
-      <RouterLink v-if="!ui.isMobile && session.me" to="/account" class="shell__me">
-        <PAvatar :src="session.me.avatar" :asset="session.me.avatarAsset" :name="displayName" :size="28" />
-        <span class="shell__me-name">{{ displayName }}</span>
-      </RouterLink>
+      <div v-if="!ui.isMobile && session.me" ref="meRef" class="shell__mewrap">
+        <button type="button" class="shell__me" :aria-expanded="menuOpen" aria-haspopup="menu" @click="menuOpen = !menuOpen">
+          <PAvatar :src="session.me.avatar" :asset="session.me.avatarAsset" :name="displayName" :size="28" />
+          <span class="shell__me-name">{{ displayName }}</span>
+          <ChevronDownIcon class="shell__me-chev" :class="{ 'is-open': menuOpen }" aria-hidden="true" />
+        </button>
+        <div v-if="menuOpen" class="shell__menu" role="menu">
+          <div class="shell__menu-who">
+            <PAvatar :src="session.me.avatar" :asset="session.me.avatarAsset" :name="displayName" :size="36" />
+            <span class="shell__menu-id">
+              <b>{{ displayName }}</b>
+              <span>@{{ session.me.username }}</span>
+            </span>
+          </div>
+          <RouterLink v-for="m in menu" :key="m.key" :to="m.to" class="shell__menu-item" role="menuitem" @click="menuOpen = false">
+            <component :is="m.icon" aria-hidden="true" />
+            {{ m.label }}
+          </RouterLink>
+          <button type="button" class="shell__menu-item" role="menuitem" @click="openInviteFromMenu">
+            <TicketIcon aria-hidden="true" />
+            {{ t('home.games.enterCode') }}
+          </button>
+          <button type="button" class="shell__menu-item is-danger" role="menuitem" :disabled="signingOut" @click="signOut">
+            <ArrowRightOnRectangleIcon aria-hidden="true" />
+            {{ t('nav.signOut') }}
+          </button>
+        </div>
+      </div>
     </header>
 
     <div v-if="session.me?.deletionScheduledAt && !hideChrome" class="shell__warn" role="alert">
@@ -35,22 +59,31 @@
       <RouterView />
     </main>
 
+    <InviteDialog v-model="ui.inviteOpen" />
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { onClickOutside, onKeyStroke } from '@vueuse/core'
 import {
+  ArrowRightOnRectangleIcon,
   BellIcon,
+  ChevronDownIcon,
+  LockClosedIcon,
   ExclamationTriangleIcon,
   HomeIcon,
   MoonIcon,
   PuzzlePieceIcon,
   ShieldCheckIcon,
   SunIcon,
+  TicketIcon,
+  UserIcon,
 } from '@heroicons/vue/24/outline'
+import InviteDialog from '@passport/components/InviteDialog.vue'
 import PAvatar from '@passport/components/PAvatar.vue'
 import { useSessionStore } from '@passport/stores/session'
 import { useUiStore } from '@passport/stores/ui'
@@ -64,6 +97,48 @@ const session = useSessionStore()
 const active = computed(() => String(route.meta.nav || ''))
 const hideChrome = computed(() => ui.isMobile && !!route.meta.ownMobileChrome)
 const displayName = computed(() => session.me?.name || session.me?.username || '')
+
+// 账号菜单：常用的几处入口和退出登录
+const router = useRouter()
+const meRef = ref<HTMLElement>()
+const menuOpen = ref(false)
+const signingOut = ref(false)
+const menu = computed(() => [
+  { key: 'profile', to: { path: '/account', query: { tab: 'profile' } }, label: t('account.nav.profile'), icon: UserIcon },
+  { key: 'security', to: { path: '/account', query: { tab: 'security' } }, label: t('account.nav.security'), icon: LockClosedIcon },
+])
+onClickOutside(meRef, () => (menuOpen.value = false))
+onKeyStroke('Escape', () => (menuOpen.value = false))
+watch(() => route.fullPath, () => (menuOpen.value = false))
+
+const openInviteFromMenu = () => {
+  menuOpen.value = false
+  ui.openInvite()
+}
+
+// /invite（启动器打开的）跳到这里时带 ?invite=1：弹出输入邀请码，并把参数去掉
+watch(
+  () => route.query.invite,
+  (v) => {
+    if (v === undefined) return
+    ui.openInvite()
+    const query = { ...route.query }
+    delete query.invite
+    void router.replace({ query })
+  },
+  { immediate: true },
+)
+
+const signOut = async () => {
+  signingOut.value = true
+  try {
+    await session.logout()
+  } finally {
+    signingOut.value = false
+    menuOpen.value = false
+  }
+  await router.replace('/login')
+}
 
 const topNav = computed(() => [
   { key: 'home', to: '/', label: t('nav.home'), short: t('nav.home'), icon: HomeIcon },
@@ -178,18 +253,96 @@ const topNav = computed(() => [
   background: var(--m-p);
   border: 2px solid var(--m-s);
 }
+.shell__mewrap {
+  position: relative;
+}
 .shell__me {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 36px;
-  padding: 4px 12px 4px 4px;
+  padding: 4px 10px 4px 4px;
+  border: 0;
   border-radius: 999px;
   background: var(--m-s2);
   color: var(--m-ink);
-  text-decoration: none;
+  font: inherit;
   font-size: 13px;
   font-weight: 500;
+  cursor: pointer;
+}
+.shell__me-chev {
+  width: 14px;
+  height: 14px;
+  color: var(--m-ink2);
+  transition: transform 0.15s;
+}
+.shell__me-chev.is-open {
+  transform: rotate(180deg);
+}
+.shell__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 60;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--m-line);
+  background: var(--m-s);
+  box-shadow: var(--app-shadow-lg);
+}
+.shell__menu-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--m-line);
+}
+.shell__menu-id {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--m-ink2);
+}
+.shell__menu-id b {
+  font-size: 14px;
+  color: var(--m-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--m-ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.shell__menu-item svg {
+  width: 18px;
+  height: 18px;
+  color: var(--m-ink2);
+}
+.shell__menu-item:hover {
+  background: var(--m-s2);
+}
+.shell__menu-item.is-danger,
+.shell__menu-item.is-danger svg {
+  color: var(--m-bad);
 }
 .shell__me-name {
   max-width: 160px;

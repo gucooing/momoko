@@ -1,4 +1,4 @@
-<!-- 通行证首页：先账号（资料、安全提醒），再「我的游戏」（按游戏分组），最后消息与最近活动。 -->
+<!-- 通行证首页：先账号（资料、安全提醒），再「我的游戏」（我现在能用的服务器，玩过的在前，按游戏分组），最后消息与最近活动。 -->
 <template>
   <div class="home">
     <section v-if="me" class="pp-card profile">
@@ -46,13 +46,13 @@
     <section class="block">
       <div class="block__head">
         <h2 class="pp-title block__title">{{ t('nav.games') }}</h2>
-        <span v-if="links.length && !ui.isMobile" class="pp-hint">{{ t('home.games.summary', { n: links.length, g: gameCount }) }}</span>
-        <PButton size="sm" :variant="ui.isMobile ? 'soft' : 'primary'" :icon="PlusIcon" to="/bind">
-          {{ ui.isMobile ? t('home.games.bindShort') : t('home.games.bind') }}
+        <RouterLink v-if="gamesTotal > games.length" to="/games" class="pp-link">{{ t('home.games.viewAll', { n: gamesTotal }) }}</RouterLink>
+        <PButton size="sm" :variant="ui.isMobile ? 'soft' : 'primary'" :icon="TicketIcon" @click="ui.openInvite()">
+          {{ t('home.games.enterCode') }}
         </PButton>
       </div>
-      <p v-if="linksError" class="pp-error">{{ linksError }}</p>
-      <MyGames v-else-if="links.length || linksLoaded" :links="links" :compact="ui.isMobile" :bindable="bindable" />
+      <p v-if="gamesError" class="pp-error">{{ gamesError }}</p>
+      <MyGames v-else-if="gamesLoaded" :games="games" :compact="ui.isMobile" />
       <p v-else class="pp-hint">{{ t('common.loading') }}</p>
     </section>
 
@@ -86,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   CheckIcon,
@@ -94,8 +94,8 @@ import {
   EnvelopeIcon,
   ExclamationTriangleIcon,
   PencilSquareIcon,
-  PlusIcon,
   ShieldCheckIcon,
+  TicketIcon,
 } from '@heroicons/vue/24/outline'
 import MessageRow from '@passport/components/MessageRow.vue'
 import MyGames from '@passport/components/MyGames.vue'
@@ -108,7 +108,7 @@ import { useSessionStore } from '@passport/stores/session'
 import { useUiStore } from '@passport/stores/ui'
 import { errorText, fmtAgo, fmtDate, fmtTime, toDate } from '@passport/utils/format'
 import { activityText, activityWhere } from '@passport/utils/messages'
-import type { PassportActivity, PassportLink, PassportMessage } from '@/types/v1/passport'
+import type { PassportActivity, PassportGame, PassportMessage } from '@/types/v1/passport'
 
 const { t } = useI18n()
 const session = useSessionStore()
@@ -116,18 +116,16 @@ const ui = useUiStore()
 
 const me = computed(() => session.me)
 const name = computed(() => me.value?.name || me.value?.username || '')
-const links = ref<PassportLink[]>([])
-const linksLoaded = ref(false)
-const linksError = ref('')
+const games = ref<PassportGame[]>([])
+const gamesTotal = ref(0)
+const gamesLoaded = ref(false)
+const gamesError = ref('')
 const messages = ref<PassportMessage[]>([])
 const messagesLoaded = ref(false)
 const unreadCount = ref(0)
 const activity = ref<PassportActivity[]>([])
 const activityLoaded = ref(false)
-const bindable = ref('')
 const reading = ref(false)
-
-const gameCount = computed(() => new Set(links.value.map((l) => l.game)).size)
 
 const subline = computed(() => {
   const m = me.value
@@ -189,15 +187,20 @@ const warning = computed(() => {
   return s ? { text: s.text, act: s.act, to: s.to } : null
 })
 
-const loadLinks = async () => {
+// 首页最多列 12 台：玩过的在前，其余按名称；更多的在「游戏」页。接受了邀请后刷新
+const loadGames = async () => {
   try {
-    links.value = (await api.listLinks()).items || []
+    const res = await api.listGames({ page: 1, pageSize: 12 })
+    games.value = res.items || []
+    gamesTotal.value = res.total || 0
   } catch (e) {
-    linksError.value = errorText(e)
+    gamesError.value = errorText(e)
   } finally {
-    linksLoaded.value = true
+    gamesLoaded.value = true
   }
 }
+
+watch(() => ui.inviteAccepted, () => void loadGames())
 
 const loadMessages = async () => {
   try {
@@ -222,29 +225,6 @@ const loadActivity = async () => {
   }
 }
 
-// 「这台 Momoko 上可以绑定」：可以绑定的游戏与推荐的服务器名称。
-const loadBindable = async () => {
-  try {
-    const res = await api.searchBindServers('')
-    const byGame = new Map<string, string[]>()
-    for (const b of res.recommended || []) {
-      if (!b.server) continue
-      const list = byGame.get(b.server.game) || []
-      list.push(b.server.name)
-      byGame.set(b.server.game, list)
-    }
-    bindable.value = (res.games || [])
-      .map((g) => {
-        const names = byGame.get(g.id)
-        const label = g.name || t('game.unnamed')
-        return names?.length ? t('home.games.bindableItem', { game: label, servers: names.join(t('home.games.sep')) }) : label
-      })
-      .join(t('home.games.sep'))
-  } catch {
-    bindable.value = ''
-  }
-}
-
 const readAll = async () => {
   reading.value = true
   try {
@@ -260,10 +240,9 @@ const readAll = async () => {
 }
 
 onMounted(() => {
-  void loadLinks()
+  void loadGames()
   void loadMessages()
   void loadActivity()
-  void loadBindable()
   void session.loadMe().catch(() => undefined)
 })
 </script>

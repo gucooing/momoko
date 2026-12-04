@@ -4,7 +4,6 @@ package v1;
 
 option go_package = "momoko/api/gen/v1;v1";
 
-import "google/protobuf/timestamp.proto";
 
 // 游戏服务器摘要：服务器搜索下拉、GM 运营页头、通行证等处共用。
 message GameServerBrief {
@@ -32,20 +31,16 @@ message GameServerBrief {
   int32 mgp_latency_ms = 11;
   // 是否接入了 MGP（有地址与密钥）
   bool mgp_configured = 12;
-  // 游戏图标资源 ID（manifest game.icon，前端素材包解析）
-  string icon = 13;
   // 游戏主题色（manifest game.theme）
-  string theme = 14;
-  // 封面素材 key
-  string cover = 15;
+  string theme = 13;
   // 托管所在节点 id（空为本机）
-  string node_id = 16;
-  // 最近查看时间（「最近查看」列表里有值）
-  google.protobuf.Timestamp viewed_at = 17;
+  string node_id = 14;
   // 应用图标与应用背景（背景可以是图片或视频）：服务器「接入设置」里上传到对象存储的公开链接，空为没有上传。
-  // 管理端、通行证与启动器同步使用；没有时各处退回游戏名首字与封面
-  string app_icon = 18;
-  string app_background = 19;
+  // 管理端、通行证与启动器显示服务器的图标与背景都只用这两个链接，没有上传时显示空白占位
+  string app_icon = 15;
+  string app_background = 16;
+  // 对通行证用户：public 公开（所有人都能玩）/ invite 仅邀请（加入了的人能玩）
+  string passport_access = 17;
 }
 
 // 一项奖励（与 MGP gift.send 的 rewards 相同）。
@@ -68,7 +63,7 @@ message GameTarget {
   string display_id = 3;
 }
 
-// 搜索游戏服务器（搜索 + 最近查看；结果最多 20 条）。
+// 搜索游戏服务器（结果最多 20 条）。
 message SearchGameServersRequest {
   // 关键字：名称、标签、游戏
   string q = 1;
@@ -81,8 +76,6 @@ message SearchGameServersRequest {
 message SearchGameServersResponse {
   // 搜索结果（按名称）
   repeated GameServerBrief items = 1;
-  // 最近查看（最多 5 个，q 为空时返回）
-  repeated GameServerBrief recent = 2;
   // 服务器总数
-  int32 total = 3;
+  int32 total = 2;
 }

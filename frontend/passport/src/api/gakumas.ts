@@ -1,40 +1,17 @@
-// 学マス 的游戏空间（GakumasPassportService，api/proto/v1/gakumas/passport.proto）：我绑定的游戏账号的数据、目录与自助操作，
-// 每个函数对应一个接口；请求与响应只用通行证自己的类型和游戏数据类型，不引用管理端（gm.ts）。
+// 学マス 的游戏空间（GakumasPassportService，api/proto/v1/gakumas/passport.proto）：我在这台服务器上的号的数据与援助设置，
+// 每个函数对应一个接口；自助操作统一经 ./passport.ts 的 runSelfService。
 import { http } from './request'
 import type {
-  MyArchiveExportResponse,
-  MyBanResponse,
-  MyChangesResponse,
   MyGashaDrawsRequest,
-  MyGiftRevokeResponse,
-  MyGiftSendResponse,
   MyGiftsRequest,
-  MyIdolCardGrantResponse,
   MyIdolCardsRequest,
-  MyKickResponse,
   MyMemoriesRequest,
   MyMemoryPhotoRequest,
   MyMemoryRequest,
-  MyPasswordResponse,
-  MyRenameResponse,
   MyRentalMemoryRequest,
   MyRentalSupportCardRequest,
-  MySeminarClearResponse,
-  MySeminarResetResponse,
-  MySupportCardGrantResponse,
   MySupportCardsRequest,
   PlayerGame,
-  SelfServiceBanRequest,
-  SelfServiceExpRequest,
-  SelfServiceGiftRequest,
-  SelfServiceGiftRevokeRequest,
-  SelfServiceGrantRequest,
-  SelfServiceItemRequest,
-  SelfServiceJewelRequest,
-  SelfServicePasswordRequest,
-  SelfServiceRateRequest,
-  SelfServiceRenameRequest,
-  SelfServiceRequest,
 } from '@/types/v1/gakumas/passport'
 import type {
   GashaDrawPage,
@@ -85,25 +62,3 @@ export const getMyMeishiImage = (serverId: string) => http.get<MeishiImage>(`${b
 export const getMyPvp = (serverId: string) => http.get<PlayerPvp>(`${base(serverId)}/pvp`)
 export const getMySeminar = (serverId: string) => http.get<PlayerSeminar>(`${base(serverId)}/seminar`)
 export const listOngoingGashas = (serverId: string) => http.get<GashaEntryPage>(`${base(serverId)}/gashas/ongoing`)
-
-// ---------------- 自助操作 ----------------
-
-export const refillMyActionPoint = (req: SelfServiceRequest) => post<MyChangesResponse>(req, '/self-service/action-point-refill')
-export const grantMyIdolCards = (req: SelfServiceGrantRequest) => post<MyIdolCardGrantResponse>(req, '/self-service/idol-card-grant-all')
-export const grantMySupportCards = (req: SelfServiceGrantRequest) =>
-  post<MySupportCardGrantResponse>(req, '/self-service/support-card-grant-all')
-export const kickMe = (req: SelfServiceRequest) => post<MyKickResponse>(req, '/self-service/kick')
-export const renameMe = (req: SelfServiceRenameRequest) => post<MyRenameResponse>(req, '/self-service/rename')
-export const resetMyPvpDaily = (req: SelfServiceRequest) => post<MyChangesResponse>(req, '/self-service/pvp-reset-daily')
-export const exportMyArchive = (req: SelfServiceRequest) => post<MyArchiveExportResponse>(req, '/self-service/archive-export')
-export const sendMyGift = (req: SelfServiceGiftRequest) => post<MyGiftSendResponse>(req, '/self-service/gift-send')
-export const revokeMyGifts = (req: SelfServiceGiftRevokeRequest) => post<MyGiftRevokeResponse>(req, '/self-service/gift-revoke')
-export const adjustMyJewel = (req: SelfServiceJewelRequest) => post<MyChangesResponse>(req, '/self-service/jewel-adjust')
-export const adjustMyItem = (req: SelfServiceItemRequest) => post<MyChangesResponse>(req, '/self-service/item-adjust')
-export const addMyExp = (req: SelfServiceExpRequest) => post<MyChangesResponse>(req, '/self-service/exp-add')
-export const banMe = (req: SelfServiceBanRequest) => post<MyBanResponse>(req, '/self-service/ban')
-export const unbanMe = (req: SelfServiceRequest) => post<MyBanResponse>(req, '/self-service/unban')
-export const setMyPassword = (req: SelfServicePasswordRequest) => post<MyPasswordResponse>(req, '/self-service/password')
-export const setMyPvpRate = (req: SelfServiceRateRequest) => post<MyChangesResponse>(req, '/self-service/pvp-rate')
-export const clearMySeminar = (req: SelfServiceRequest) => post<MySeminarClearResponse>(req, '/self-service/seminar-clear')
-export const resetMySeminar = (req: SelfServiceRequest) => post<MySeminarResetResponse>(req, '/self-service/seminar-reset')

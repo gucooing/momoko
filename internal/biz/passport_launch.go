@@ -12,47 +12,36 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
-
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/data/ent/gen"
-	"momoko/pkg/mgp"
 )
 
-// 启动器：游戏客户端（PC 启动器、Android APK）用通行证进入游戏，用客户端应用 ID 指明目标服务器。
+// 启动器：游戏客户端（PC 启动器、Android APK、游戏内登录）用通行证进入游戏，用客户端应用 ID 指明目标服务器。
 // 每台可启动的服务器有一组 Momoko 生成的客户端应用凭据：应用 ID（game_servers.client_app_id，公开标识，
-// 也打包进单服务器客户端）与应用密钥（加密保存，只配置在游戏服务端；学マス：momoko.app_id、momoko.app_secret）。客户端先登录通行证，再查询启动目标
-// （GET /api/v1/launch/apps 列出全部，GET /api/v1/launch/apps/{appId} 查一个），没有游戏账号时绑定已有账号
-// （POST /api/v1/launch/apps/{appId}/bind）或新建一个（POST /api/v1/launch/apps/{appId}/account），
-// 最后申请启动票据（POST /api/v1/launch/apps/{appId}/ticket），交给那台服务器的 SDK（POST /passport/ticket-login）换取游戏会话。
+// 也打包进单服务器客户端）与应用密钥（加密保存，只配置在游戏服务端；学マス：momoko.app_id、momoko.app_secret）。
+// 客户端先经浏览器授权拿到通行证会话，再查询启动目标（GET /api/v1/launch/apps 列出我能用的，GET /api/v1/launch/apps/{appId}
+// 查一个，不能用时照常返回），最后申请启动票据（POST /api/v1/launch/apps/{appId}/ticket），交给那台服务器的 SDK
+// （POST /passport/ticket-login）换取游戏会话。游戏服务端按票据里的通行证用户 id 找到或新建游戏账号（见 design/game/PASSPORT.md）。
 //
-// 启动票据用这台服务器的应用密钥签名（密钥字符串的 UTF-8 字节；MGP 密钥不参与）：
+// 启动票据（v2）用这台服务器的应用密钥签名（密钥字符串的 UTF-8 字节；MGP 密钥不参与）：
 //
-//	"lt1." + b64url(payload) + "." + b64url(HMAC-SHA256(app secret, "momoko-launch-ticket.v1." + b64url(payload)))
+//	"lt2." + b64url(payload) + "." + b64url(HMAC-SHA256(app secret, "momoko-launch-ticket.v2." + b64url(payload)))
 //
-// payload 为紧凑 JSON，字段依次为 {"aid": 应用 ID, "sid": 服务器 id, "pid": 游戏账号 id, "uid": 通行证用户 id,
+// payload 为紧凑 JSON，字段依次为 {"aid": 应用 ID, "sid": 服务器 id, "uid": 通行证用户 id,
 // "jti": 16 字节随机数的 b64url, "iat": 签发时间, "exp": iat+120}（时间为 Unix 秒），b64url 为无填充的 base64url。
 // 游戏服务端校验 aid、签名与有效期，并保证同一个 jti 只能用一次。
 
 const (
-	launchTicketPrefix  = "lt1."
-	launchTicketContext = "momoko-launch-ticket.v1."
+	launchTicketPrefix  = "lt2."
+	launchTicketContext = "momoko-launch-ticket.v2."
 	// LaunchTicketTTL 启动票据的有效期。
 	LaunchTicketTTL = 120 * time.Second
-)
-
-// 不能在服务器上绑定或新建游戏账号的原因（block_reason）。
-const (
-	launchBlockUnsupported = "unsupported"
-	launchBlockNotVisible  = "not_visible"
-	launchBlockCooldown    = "cooldown"
 )
 
 // launchTicketPayload 启动票据的内容；字段顺序即 JSON 里的顺序。
 type launchTicketPayload struct {
 	Aid string `json:"aid"`
 	Sid string `json:"sid"`
-	Pid string `json:"pid"`
 	Uid string `json:"uid"`
 	Jti string `json:"jti"`
 	Iat int64  `json:"iat"`
@@ -96,23 +85,9 @@ func (uc *PassportUsecase) launchServer(ctx context.Context, appID string) (*gen
 	return s, nil
 }
 
-// gameAccountBlock 用户在服务器上绑定或新建游戏账号的限制：游戏支持客户端启动且接入了 MGP、
-// 服务器对用户可见（公开，或是注册邀请码所属的服务器）、不在解绑冷却中（冷却中只能绑回原来的账号）。返回空串表示可以。
-func (uc *PassportUsecase) gameAccountBlock(ctx context.Context, userID string, s *gen.GameServer, inviteServer string) string {
-	if !clientLaunchSupported(s) {
-		return launchBlockUnsupported
-	}
-	if visible, _ := passportVisible(s, "", inviteServer); !visible {
-		return launchBlockNotVisible
-	}
-	if until, _ := uc.cooldownUntil(ctx, userID, s.ID); until != nil {
-		return launchBlockCooldown
-	}
-	return ""
-}
-
-// launchApp 一个启动目标：有绑定时带上绑定，没有时带上能否绑定或新建。
-func (uc *PassportUsecase) launchApp(ctx context.Context, userID string, s *gen.GameServer, l *gen.GameAccountLink, inviteServer string, servers map[string]*gen.GameServer, selfService map[string]int) *v1.PassportLaunchApp {
+// launchApp 一个启动目标：我能不能用、最近启动，以及我在游戏里的号（refresh 时向游戏查询，否则用游玩记录里的缓存；
+// 缓存里还没有 pid 时也去查一次）。
+func (uc *PassportUsecase) launchApp(ctx context.Context, userID string, s *gen.GameServer, g *gen.PassportGrant, p *gen.PassportPlay, refresh bool) *v1.PassportLaunchApp {
 	out := &v1.PassportLaunchApp{
 		AppId:  derefString(s.ClientAppID),
 		Server: uc.Servers().Brief(ctx, s),
@@ -121,184 +96,100 @@ func (uc *PassportUsecase) launchApp(ctx context.Context, userID string, s *gen.
 			Game:     clientURL(s, ClientEndpointGame),
 			Resource: clientURL(s, ClientEndpointResource),
 		},
-		Icon:       s.AppIcon,
-		Background: s.AppBackground,
+		Access:       passportAccessOf(s, g),
+		LastLaunchAt: launchTime(p),
 	}
-	if l != nil {
-		out.Link = uc.linkProto(ctx, l, servers, selfService)
+	if out.Access != passportAccessOK {
 		return out
 	}
-	reason := uc.gameAccountBlock(ctx, userID, s, inviteServer)
-	out.Bindable, out.BlockReason = reason == "", reason
+	if refresh || (p != nil && p.PlayerID == "") {
+		if acc, err := uc.lookupAccount(ctx, userID, s); err == nil {
+			out.Account = gameAccountProto(acc)
+			return out
+		}
+	}
+	out.Account = playAccount(p)
 	return out
 }
 
-// LaunchApps 可启动、并且用户在上面有绑定或服务器对用户可见的启动目标（PC 启动器）。
-// 有绑定的在前（按最近使用倒序），其余按服务器名称。
+// LaunchApps 可启动、并且我现在能用的启动目标（PC 启动器）：玩过的在前（按最近使用倒序），其余按服务器名称。
 func (uc *PassportUsecase) LaunchApps(ctx context.Context, userID string) (*v1.ListPassportLaunchAppsResponse, error) {
-	u, err := uc.user(ctx, userID)
-	if err != nil {
+	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
 	}
 	all, err := uc.Servers().List(ctx)
 	if err != nil {
 		return nil, err
 	}
-	links, err := uc.repo.ListLinks(ctx, userID)
+	grants, err := uc.grantMap(ctx, userID)
 	if err != nil {
-		return nil, ErrSystem(err)
+		return nil, err
 	}
-	byServer := map[string]*gen.GameAccountLink{}
-	for _, l := range links {
-		if l.PlayerID != "" {
-			byServer[l.ServerID] = l
-		}
+	plays, _, err := uc.playMap(ctx, userID)
+	if err != nil {
+		return nil, err
 	}
-	invServer := uc.inviteServer(ctx, u)
-	servers := map[string]*gen.GameServer{}
-	var linked []*gen.GameAccountLink
-	var others []*gen.GameServer
+	var list []*gen.GameServer
 	for _, s := range all {
-		if !launchable(s) {
-			continue
-		}
-		servers[s.ID] = s
-		if l, ok := byServer[s.ID]; ok {
-			linked = append(linked, l)
-			continue
-		}
-		if visible, _ := passportVisible(s, "", invServer); visible {
-			others = append(others, s)
+		if launchable(s) && passportAccessOf(s, grants[s.ID]) == passportAccessOK {
+			list = append(list, s)
 		}
 	}
-	sortLinks(linked)
-	sort.SliceStable(others, func(i, j int) bool { return others[i].Name < others[j].Name })
-
-	ss := uc.selfServiceCounts(ctx)
+	sort.SliceStable(list, func(i, j int) bool {
+		pi, pj := plays[list[i].ID], plays[list[j].ID]
+		if (pi != nil) != (pj != nil) {
+			return pi != nil
+		}
+		if pi != nil && !pi.SeenAt.Equal(pj.SeenAt) {
+			return pi.SeenAt.After(pj.SeenAt)
+		}
+		return list[i].Name < list[j].Name
+	})
 	out := &v1.ListPassportLaunchAppsResponse{Apps: []*v1.PassportLaunchApp{}}
-	for _, l := range linked {
-		out.Apps = append(out.Apps, uc.launchApp(ctx, userID, servers[l.ServerID], l, invServer, servers, ss))
-	}
-	for _, s := range others {
-		out.Apps = append(out.Apps, uc.launchApp(ctx, userID, s, nil, invServer, servers, ss))
+	for _, s := range list {
+		out.Apps = append(out.Apps, uc.launchApp(ctx, userID, s, grants[s.ID], plays[s.ID], false))
 	}
 	return out, nil
 }
 
-// LaunchApp 一个启动目标（单服务器客户端）：服务器对用户不可见、也没有绑定时照常返回，bindable=false、block_reason=not_visible。
+// LaunchApp 一个启动目标（单服务器客户端）：不能用时照常返回，access 为 no_access。
 func (uc *PassportUsecase) LaunchApp(ctx context.Context, userID, appID string) (*v1.PassportLaunchApp, error) {
-	u, err := uc.user(ctx, userID)
-	if err != nil {
+	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
 	}
 	s, err := uc.launchServer(ctx, appID)
 	if err != nil {
 		return nil, err
 	}
-	l, err := uc.gameLink(ctx, userID, s.ID)
-	if errors.Is(err, ErrPassportLinkNotFound) {
-		l = nil
-	} else if err != nil {
-		return nil, err
-	}
-	servers := map[string]*gen.GameServer{s.ID: s}
-	return uc.launchApp(ctx, userID, s, l, uc.inviteServer(ctx, u), servers, uc.selfServiceCounts(ctx)), nil
-}
-
-// BindLaunchApp 用游戏账号 + 密码把应用对应服务器上已有的游戏账号绑定到通行证（规则与通行证网页的绑定相同）。
-func (uc *PassportUsecase) BindLaunchApp(ctx context.Context, userID string, req *v1.BindPassportLaunchAppRequest) (*v1.PassportLink, error) {
-	u, err := uc.user(ctx, userID)
+	g, err := grantOf(ctx, uc.repo, userID, s.ID)
 	if err != nil {
 		return nil, err
 	}
-	s, err := uc.launchServer(ctx, req.AppId)
-	if err != nil {
-		return nil, err
-	}
-	if visible, _ := passportVisible(s, "", uc.inviteServer(ctx, u)); !visible {
-		return nil, ErrPassportServerNotBindable
-	}
-	return uc.bindAccount(ctx, u, s, req.Account, req.Password)
-}
-
-// CreateLaunchAccount 经 MGP 在应用对应的服务器上新建一个游戏账号（执行者为通行证显示名，新的幂等键）并以 create 方式绑定。
-// 限制与绑定相同：服务器可见、游戏支持、不在解绑冷却中、还没有绑定。同一用户在同一服务器上的绑定与新建串行执行，
-// 并发的两次请求只建一个账号。
-func (uc *PassportUsecase) CreateLaunchAccount(ctx context.Context, userID, appID string) (*v1.PassportLink, error) {
-	u, err := uc.user(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	s, err := uc.launchServer(ctx, appID)
-	if err != nil {
-		return nil, err
-	}
-	lock := uc.bindLock(userID + "\x00" + s.ID)
-	lock.Lock()
-	defer lock.Unlock()
-	if existing, err := uc.repo.LinkOf(ctx, userID, s.ID); err == nil && existing != nil {
-		return nil, ErrPassportAlreadyLinked
-	} else if err != nil && !gen.IsNotFound(err) {
+	p, err := uc.repo.PlayOf(ctx, userID, s.ID)
+	if err != nil && !gen.IsNotFound(err) {
 		return nil, ErrSystem(err)
 	}
-	switch uc.gameAccountBlock(ctx, userID, s, uc.inviteServer(ctx, u)) {
-	case launchBlockUnsupported:
-		return nil, ErrPassportBindUnsupported
-	case launchBlockNotVisible:
-		return nil, ErrPassportServerNotBindable
-	case launchBlockCooldown:
-		return nil, ErrPassportBindCooldown
-	}
-	client, err := uc.Servers().Client(s)
 	if err != nil {
-		return nil, ErrPassportBindUnsupported
+		p = nil
 	}
-	p, err := createGameAccount(ctx, s, client, displayName(u))
-	if err != nil {
-		return nil, err
-	}
-	l, err := uc.createLink(ctx, u, s, p, PassportBindCreate)
-	if err != nil {
-		uc.log.Errorf("launch: game account %s created on server %s but not linked to passport user %s: %v", p.Pid, s.ID, u.ID, err)
-		return nil, err
-	}
-	return uc.linkProto(ctx, l, map[string]*gen.GameServer{s.ID: s}, uc.selfServiceCounts(ctx)), nil
+	return uc.launchApp(ctx, userID, s, g, p, true), nil
 }
 
-// createGameAccount 经游戏的通行证驱动新建一个游戏账号，返回它的玩家条目。
-func createGameAccount(ctx context.Context, s *gen.GameServer, client *mgp.Client, operator string) (*GamePlayer, error) {
-	driver, ok := passportDriverOf(s.Game)
-	if !ok {
-		return nil, ErrPassportBindUnsupported
-	}
-	p, err := driver.CreateAccount(ctx, client, mgp.OperationOptions{
-		Operator:       operator,
-		IdempotencyKey: "passport-" + uuid.NewString(),
-	})
-	if err != nil {
-		if mgp.IsUnreachable(err) {
-			return nil, ErrPassportGameUnavailable
-		}
-		return nil, GameMGPError(err)
-	}
-	if p.Pid == "" {
-		return nil, ErrPassportGameUnavailable
-	}
-	return p, nil
-}
-
-// IssueLaunchTicket 为用户在应用对应服务器上绑定的游戏账号签发启动票据，并记录绑定的最近使用时间。
+// IssueLaunchTicket 为能用这台服务器的用户签发启动票据（v2，不带游戏账号；游戏服务端按通行证用户 id 找到或新建），并记一次启动。
 func (uc *PassportUsecase) IssueLaunchTicket(ctx context.Context, userID, appID string) (*v1.PassportLaunchTicket, error) {
+	if _, err := uc.user(ctx, userID); err != nil {
+		return nil, err
+	}
 	s, err := uc.launchServer(ctx, appID)
 	if err != nil {
 		return nil, err
 	}
-	l, err := uc.gameLink(ctx, userID, s.ID)
-	if errors.Is(err, ErrPassportLinkNotFound) {
-		return nil, ErrPassportGameAccountRequired
-	}
+	g, err := grantOf(ctx, uc.repo, userID, s.ID)
 	if err != nil {
 		return nil, err
+	}
+	if passportAccessOf(s, g) != passportAccessOK {
+		return nil, ErrPassportAppNoAccess
 	}
 	secret, err := gameBox().Decrypt(s.ClientAppSecret)
 	if err != nil {
@@ -313,7 +204,6 @@ func (uc *PassportUsecase) IssueLaunchTicket(ctx context.Context, userID, appID 
 	ticket, err := signLaunchTicket(secret, launchTicketPayload{
 		Aid: derefString(s.ClientAppID),
 		Sid: s.ID,
-		Pid: l.PlayerID,
 		Uid: userID,
 		Jti: base64.RawURLEncoding.EncodeToString(jti),
 		Iat: now.Unix(),
@@ -322,14 +212,12 @@ func (uc *PassportUsecase) IssueLaunchTicket(ctx context.Context, userID, appID 
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	if err := uc.repo.TouchLink(ctx, l.ID, now); err != nil {
+	if err := uc.repo.RecordLaunch(ctx, userID, s.ID, s.Game, now); err != nil {
 		return nil, ErrSystem(err)
 	}
 	return &v1.PassportLaunchTicket{
 		Ticket:    ticket,
 		ExpiresIn: int64(LaunchTicketTTL / time.Second),
-		PlayerId:  l.PlayerID,
-		DisplayId: l.DisplayID,
 	}, nil
 }
 

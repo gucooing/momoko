@@ -1,11 +1,10 @@
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 import AppLoading from 'vite-plugin-app-loading'
 import ui from '@nuxt/ui/vite'
-import { NUXT_UI_PREBUNDLE } from './vite.shared'
+import { NUXT_UI_PREBUNDLE, devGameAssets } from './vite.shared'
 
 // Normalize to forward slashes so Windows + pnpm paths match reliably.
 const nm = (id: string) => id.replace(/\\/g, '/')
@@ -95,11 +94,15 @@ const resolveManualChunks = (id: string) => {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const isProd = mode === 'production'
 
   return {
     base: env.VITE_STATIC_URL || '/',
+    // public/ 里只有游戏素材：开发时由 devGameAssets 按请求提供，打包时由 scripts/pack-games.mjs 单独打包到 dist-games/
+    publicDir: false,
+    // 依赖预构建缓存与用户通行证的 dev server 分开（共用一份时两边会互相判成过期、反复重新打包）
+    cacheDir: fileURLToPath(new URL('./node_modules/.vite/admin', import.meta.url)),
     plugins: [
+      devGameAssets(fileURLToPath(new URL('./public/games', import.meta.url))),
       vue(),
       tailwindcss(),
       // Nuxt UI v4（Reka UI + Tailwind v4）。colorMode:false —— 明暗仍由 themeStore 的 useDark() 独占 .dark。
@@ -124,9 +127,8 @@ export default defineConfig(({ mode }) => {
           dirs: ['src/components'], // src/components 下组件自动全局注册（PascalCase）
         },
       }),
-      !isProd && vueDevTools(),
       AppLoading(),
-    ].filter(Boolean),
+    ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
@@ -139,8 +141,6 @@ export default defineConfig(({ mode }) => {
       include: NUXT_UI_PREBUNDLE,
     },
     build: {
-      // public/ 只有游戏素材，由 scripts/pack-games.mjs 单独打包到 dist-games/
-      copyPublicDir: false,
       rollupOptions: {
         output: {
           manualChunks: resolveManualChunks,
@@ -150,7 +150,7 @@ export default defineConfig(({ mode }) => {
     server: {
       host: '0.0.0.0',
       port: 3007,
-      // 不监听构建产物与游戏素材（几千个文件）。public 下的文件只在启动时登记，所以重新导出游戏素材后要重启 dev server 才能取到新图片
+      // 不监听构建产物与游戏素材（几千个文件）
       watch: { ignored: ['**/dist/**', '**/dist-passport/**', '**/dist-games/**', '**/public/games/**'] },
       open: true,
       // 设了 VITE_DEV_PROXY（后端地址，如 http://localhost:22633）时，/api 经这个 dev server 转给后端（含 WebSocket）：

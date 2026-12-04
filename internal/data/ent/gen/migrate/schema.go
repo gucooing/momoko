@@ -570,74 +570,6 @@ var (
 			},
 		},
 	}
-	// GameAccountLinksColumns holds the columns for the "game_account_links" table.
-	GameAccountLinksColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Unique: true},
-		{Name: "create_time", Type: field.TypeTime},
-		{Name: "update_time", Type: field.TypeTime},
-		{Name: "passport_user_id", Type: field.TypeString},
-		{Name: "server_id", Type: field.TypeString},
-		{Name: "game", Type: field.TypeString, Default: ""},
-		{Name: "player_id", Type: field.TypeString, Default: ""},
-		{Name: "display_id", Type: field.TypeString, Default: ""},
-		{Name: "account", Type: field.TypeString, Default: ""},
-		{Name: "nickname", Type: field.TypeString, Default: ""},
-		{Name: "avatar_asset", Type: field.TypeString, Default: ""},
-		{Name: "level", Type: field.TypeInt, Default: 0},
-		{Name: "method", Type: field.TypeEnum, Enums: []string{"password", "code", "create", "admin", "request"}},
-		{Name: "state", Type: field.TypeEnum, Enums: []string{"active", "pending", "rejected"}, Default: "active"},
-		{Name: "review_note", Type: field.TypeString, Default: ""},
-		{Name: "reviewed_by", Type: field.TypeString, Default: ""},
-		{Name: "is_primary", Type: field.TypeBool, Default: false},
-		{Name: "linked_at", Type: field.TypeTime},
-		{Name: "last_seen_at", Type: field.TypeTime, Nullable: true},
-	}
-	// GameAccountLinksTable holds the schema information for the "game_account_links" table.
-	GameAccountLinksTable = &schema.Table{
-		Name:       "game_account_links",
-		Columns:    GameAccountLinksColumns,
-		PrimaryKey: []*schema.Column{GameAccountLinksColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "gameaccountlink_passport_user_id_server_id",
-				Unique:  true,
-				Columns: []*schema.Column{GameAccountLinksColumns[3], GameAccountLinksColumns[4]},
-			},
-			{
-				Name:    "gameaccountlink_server_id_player_id",
-				Unique:  false,
-				Columns: []*schema.Column{GameAccountLinksColumns[4], GameAccountLinksColumns[6]},
-			},
-			{
-				Name:    "gameaccountlink_server_id_state",
-				Unique:  false,
-				Columns: []*schema.Column{GameAccountLinksColumns[4], GameAccountLinksColumns[13]},
-			},
-		},
-	}
-	// GameAccountUnlinksColumns holds the columns for the "game_account_unlinks" table.
-	GameAccountUnlinksColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Unique: true},
-		{Name: "passport_user_id", Type: field.TypeString},
-		{Name: "server_id", Type: field.TypeString},
-		{Name: "player_id", Type: field.TypeString, Default: ""},
-		{Name: "nickname", Type: field.TypeString, Default: ""},
-		{Name: "by", Type: field.TypeEnum, Enums: []string{"self", "admin"}, Default: "self"},
-		{Name: "unlinked_at", Type: field.TypeTime},
-	}
-	// GameAccountUnlinksTable holds the schema information for the "game_account_unlinks" table.
-	GameAccountUnlinksTable = &schema.Table{
-		Name:       "game_account_unlinks",
-		Columns:    GameAccountUnlinksColumns,
-		PrimaryKey: []*schema.Column{GameAccountUnlinksColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "gameaccountunlink_passport_user_id_server_id_unlinked_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameAccountUnlinksColumns[1], GameAccountUnlinksColumns[2], GameAccountUnlinksColumns[6]},
-			},
-		},
-	}
 	// GameClientLogsColumns holds the columns for the "game_client_logs" table.
 	GameClientLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
@@ -717,32 +649,6 @@ var (
 			},
 		},
 	}
-	// GameRecentServersColumns holds the columns for the "game_recent_servers" table.
-	GameRecentServersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "user_id", Type: field.TypeString},
-		{Name: "server_id", Type: field.TypeString},
-		{Name: "scope", Type: field.TypeEnum, Enums: []string{"admin", "passport"}, Default: "admin"},
-		{Name: "viewed_at", Type: field.TypeTime},
-	}
-	// GameRecentServersTable holds the schema information for the "game_recent_servers" table.
-	GameRecentServersTable = &schema.Table{
-		Name:       "game_recent_servers",
-		Columns:    GameRecentServersColumns,
-		PrimaryKey: []*schema.Column{GameRecentServersColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "gamerecentserver_user_id_scope_server_id",
-				Unique:  true,
-				Columns: []*schema.Column{GameRecentServersColumns[1], GameRecentServersColumns[3], GameRecentServersColumns[2]},
-			},
-			{
-				Name:    "gamerecentserver_user_id_scope_viewed_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameRecentServersColumns[1], GameRecentServersColumns[3], GameRecentServersColumns[4]},
-			},
-		},
-	}
 	// GameServersColumns holds the columns for the "game_servers" table.
 	GameServersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
@@ -756,7 +662,6 @@ var (
 		{Name: "install_dir", Type: field.TypeString, Default: ""},
 		{Name: "processes", Type: field.TypeJSON, Nullable: true},
 		{Name: "options", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "cover", Type: field.TypeString, Default: ""},
 		{Name: "app_icon", Type: field.TypeString, Default: ""},
 		{Name: "app_icon_key", Type: field.TypeString, Default: ""},
 		{Name: "app_background", Type: field.TypeString, Default: ""},
@@ -775,8 +680,7 @@ var (
 		{Name: "probe_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_online_at", Type: field.TypeTime, Nullable: true},
 		{Name: "timezone", Type: field.TypeString, Default: ""},
-		{Name: "passport_visibility", Type: field.TypeEnum, Enums: []string{"public", "invite", "hidden"}, Default: "public"},
-		{Name: "passport_invite_code", Type: field.TypeString, Default: ""},
+		{Name: "passport_access", Type: field.TypeEnum, Enums: []string{"public", "invite"}, Default: "invite"},
 		{Name: "client_sdk_url", Type: field.TypeString, Default: ""},
 		{Name: "client_game_url", Type: field.TypeString, Default: ""},
 		{Name: "client_resource_url", Type: field.TypeString, Default: ""},
@@ -1375,21 +1279,56 @@ var (
 			},
 		},
 	}
+	// PassportGrantsColumns holds the columns for the "passport_grants" table.
+	PassportGrantsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "user_id", Type: field.TypeString},
+		{Name: "server_id", Type: field.TypeString},
+		{Name: "invite_id", Type: field.TypeString, Default: ""},
+	}
+	// PassportGrantsTable holds the schema information for the "passport_grants" table.
+	PassportGrantsTable = &schema.Table{
+		Name:       "passport_grants",
+		Columns:    PassportGrantsColumns,
+		PrimaryKey: []*schema.Column{PassportGrantsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "passportgrant_user_id_server_id",
+				Unique:  true,
+				Columns: []*schema.Column{PassportGrantsColumns[3], PassportGrantsColumns[4]},
+			},
+			{
+				Name:    "passportgrant_server_id",
+				Unique:  false,
+				Columns: []*schema.Column{PassportGrantsColumns[4]},
+			},
+			{
+				Name:    "passportgrant_invite_id",
+				Unique:  false,
+				Columns: []*schema.Column{PassportGrantsColumns[5]},
+			},
+		},
+	}
 	// PassportInvitesColumns holds the columns for the "passport_invites" table.
 	PassportInvitesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
 		{Name: "create_time", Type: field.TypeTime},
 		{Name: "update_time", Type: field.TypeTime},
 		{Name: "code", Type: field.TypeString, Unique: true},
+		{Name: "server_id", Type: field.TypeString},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"open", "personal"}, Default: "open"},
 		{Name: "email", Type: field.TypeString, Default: ""},
-		{Name: "server_id", Type: field.TypeString, Default: ""},
-		{Name: "max_uses", Type: field.TypeInt, Default: 1},
+		{Name: "user_id", Type: field.TypeString, Default: ""},
+		{Name: "max_uses", Type: field.TypeInt, Default: 0},
 		{Name: "used", Type: field.TypeInt, Default: 0},
 		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
-		{Name: "created_by", Type: field.TypeString, Default: ""},
-		{Name: "created_by_name", Type: field.TypeString, Default: ""},
 		{Name: "note", Type: field.TypeString, Default: ""},
 		{Name: "revoked", Type: field.TypeBool, Default: false},
+		{Name: "created_by", Type: field.TypeString, Default: ""},
+		{Name: "created_by_name", Type: field.TypeString, Default: ""},
+		{Name: "emailed_at", Type: field.TypeTime, Nullable: true},
 	}
 	// PassportInvitesTable holds the schema information for the "passport_invites" table.
 	PassportInvitesTable = &schema.Table{
@@ -1401,6 +1340,11 @@ var (
 				Name:    "passportinvite_create_time",
 				Unique:  false,
 				Columns: []*schema.Column{PassportInvitesColumns[1]},
+			},
+			{
+				Name:    "passportinvite_server_id_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{PassportInvitesColumns[4], PassportInvitesColumns[1]},
 			},
 		},
 	}
@@ -1467,6 +1411,48 @@ var (
 				Name:    "passportmessage_user_id_read_at",
 				Unique:  false,
 				Columns: []*schema.Column{PassportMessagesColumns[3], PassportMessagesColumns[7]},
+			},
+		},
+	}
+	// PassportPlaysColumns holds the columns for the "passport_plays" table.
+	PassportPlaysColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "user_id", Type: field.TypeString},
+		{Name: "server_id", Type: field.TypeString},
+		{Name: "game", Type: field.TypeString, Default: ""},
+		{Name: "first_launch_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_launch_at", Type: field.TypeTime, Nullable: true},
+		{Name: "player_id", Type: field.TypeString, Default: ""},
+		{Name: "display_id", Type: field.TypeString, Default: ""},
+		{Name: "account", Type: field.TypeString, Default: ""},
+		{Name: "nickname", Type: field.TypeString, Default: ""},
+		{Name: "level", Type: field.TypeInt, Default: 0},
+		{Name: "avatar_asset", Type: field.TypeString, Default: ""},
+		{Name: "snapshot_at", Type: field.TypeTime, Nullable: true},
+		{Name: "seen_at", Type: field.TypeTime},
+	}
+	// PassportPlaysTable holds the schema information for the "passport_plays" table.
+	PassportPlaysTable = &schema.Table{
+		Name:       "passport_plays",
+		Columns:    PassportPlaysColumns,
+		PrimaryKey: []*schema.Column{PassportPlaysColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "passportplay_user_id_server_id",
+				Unique:  true,
+				Columns: []*schema.Column{PassportPlaysColumns[3], PassportPlaysColumns[4]},
+			},
+			{
+				Name:    "passportplay_server_id_player_id",
+				Unique:  false,
+				Columns: []*schema.Column{PassportPlaysColumns[4], PassportPlaysColumns[8]},
+			},
+			{
+				Name:    "passportplay_user_id_seen_at",
+				Unique:  false,
+				Columns: []*schema.Column{PassportPlaysColumns[3], PassportPlaysColumns[15]},
 			},
 		},
 	}
@@ -2086,11 +2072,8 @@ var (
 		FileUploadChunksTable,
 		FrpTunnelsTable,
 		FrpTunnelStatsTable,
-		GameAccountLinksTable,
-		GameAccountUnlinksTable,
 		GameClientLogsTable,
 		GameConfigRevisionsTable,
-		GameRecentServersTable,
 		GameServersTable,
 		GameServerBackupsTable,
 		GameServerHistoriesTable,
@@ -2109,9 +2092,11 @@ var (
 		NodesTable,
 		OidcClientsTable,
 		OperationLogsTable,
+		PassportGrantsTable,
 		PassportInvitesTable,
 		PassportLoginLogsTable,
 		PassportMessagesTable,
+		PassportPlaysTable,
 		PassportSessionsTable,
 		PassportUsersTable,
 		PortForwardsTable,

@@ -95,6 +95,8 @@ message Player {
   int32 sex = 12;
   // 名片的头像部件（playercard_dress ID，没有名片时为 0）
   int32 head = 13;
+  // 这个账号属于的通行证用户 id（不是用通行证登录建的号为空）
+  string passport_uid = 14;
 }
 
 // 各筛选的人数（带上其余筛选）。

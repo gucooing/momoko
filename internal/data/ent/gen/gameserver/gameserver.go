@@ -34,8 +34,6 @@ const (
 	FieldProcesses = "processes"
 	// FieldOptions holds the string denoting the options field in the database.
 	FieldOptions = "options"
-	// FieldCover holds the string denoting the cover field in the database.
-	FieldCover = "cover"
 	// FieldAppIcon holds the string denoting the app_icon field in the database.
 	FieldAppIcon = "app_icon"
 	// FieldAppIconKey holds the string denoting the app_icon_key field in the database.
@@ -72,10 +70,8 @@ const (
 	FieldLastOnlineAt = "last_online_at"
 	// FieldTimezone holds the string denoting the timezone field in the database.
 	FieldTimezone = "timezone"
-	// FieldPassportVisibility holds the string denoting the passport_visibility field in the database.
-	FieldPassportVisibility = "passport_visibility"
-	// FieldPassportInviteCode holds the string denoting the passport_invite_code field in the database.
-	FieldPassportInviteCode = "passport_invite_code"
+	// FieldPassportAccess holds the string denoting the passport_access field in the database.
+	FieldPassportAccess = "passport_access"
 	// FieldClientSdkURL holds the string denoting the client_sdk_url field in the database.
 	FieldClientSdkURL = "client_sdk_url"
 	// FieldClientGameURL holds the string denoting the client_game_url field in the database.
@@ -105,7 +101,6 @@ var Columns = []string{
 	FieldInstallDir,
 	FieldProcesses,
 	FieldOptions,
-	FieldCover,
 	FieldAppIcon,
 	FieldAppIconKey,
 	FieldAppBackground,
@@ -124,8 +119,7 @@ var Columns = []string{
 	FieldProbeAt,
 	FieldLastOnlineAt,
 	FieldTimezone,
-	FieldPassportVisibility,
-	FieldPassportInviteCode,
+	FieldPassportAccess,
 	FieldClientSdkURL,
 	FieldClientGameURL,
 	FieldClientResourceURL,
@@ -161,8 +155,6 @@ var (
 	DefaultInstallDir string
 	// DefaultOptions holds the default value on creation for the "options" field.
 	DefaultOptions string
-	// DefaultCover holds the default value on creation for the "cover" field.
-	DefaultCover string
 	// DefaultAppIcon holds the default value on creation for the "app_icon" field.
 	DefaultAppIcon string
 	// DefaultAppIconKey holds the default value on creation for the "app_icon_key" field.
@@ -189,8 +181,6 @@ var (
 	DefaultProbeError string
 	// DefaultTimezone holds the default value on creation for the "timezone" field.
 	DefaultTimezone string
-	// DefaultPassportInviteCode holds the default value on creation for the "passport_invite_code" field.
-	DefaultPassportInviteCode string
 	// DefaultClientSdkURL holds the default value on creation for the "client_sdk_url" field.
 	DefaultClientSdkURL string
 	// DefaultClientGameURL holds the default value on creation for the "client_game_url" field.
@@ -228,30 +218,29 @@ func ModeValidator(m Mode) error {
 	}
 }
 
-// PassportVisibility defines the type for the "passport_visibility" enum field.
-type PassportVisibility string
+// PassportAccess defines the type for the "passport_access" enum field.
+type PassportAccess string
 
-// PassportVisibilityPublic is the default value of the PassportVisibility enum.
-const DefaultPassportVisibility = PassportVisibilityPublic
+// PassportAccessInvite is the default value of the PassportAccess enum.
+const DefaultPassportAccess = PassportAccessInvite
 
-// PassportVisibility values.
+// PassportAccess values.
 const (
-	PassportVisibilityPublic PassportVisibility = "public"
-	PassportVisibilityInvite PassportVisibility = "invite"
-	PassportVisibilityHidden PassportVisibility = "hidden"
+	PassportAccessPublic PassportAccess = "public"
+	PassportAccessInvite PassportAccess = "invite"
 )
 
-func (pv PassportVisibility) String() string {
-	return string(pv)
+func (pa PassportAccess) String() string {
+	return string(pa)
 }
 
-// PassportVisibilityValidator is a validator for the "passport_visibility" field enum values. It is called by the builders before save.
-func PassportVisibilityValidator(pv PassportVisibility) error {
-	switch pv {
-	case PassportVisibilityPublic, PassportVisibilityInvite, PassportVisibilityHidden:
+// PassportAccessValidator is a validator for the "passport_access" field enum values. It is called by the builders before save.
+func PassportAccessValidator(pa PassportAccess) error {
+	switch pa {
+	case PassportAccessPublic, PassportAccessInvite:
 		return nil
 	default:
-		return fmt.Errorf("gameserver: invalid enum value for passport_visibility field: %q", pv)
+		return fmt.Errorf("gameserver: invalid enum value for passport_access field: %q", pa)
 	}
 }
 
@@ -301,11 +290,6 @@ func ByInstallDir(opts ...sql.OrderTermOption) OrderOption {
 // ByOptions orders the results by the options field.
 func ByOptions(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOptions, opts...).ToFunc()
-}
-
-// ByCover orders the results by the cover field.
-func ByCover(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCover, opts...).ToFunc()
 }
 
 // ByAppIcon orders the results by the app_icon field.
@@ -398,14 +382,9 @@ func ByTimezone(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTimezone, opts...).ToFunc()
 }
 
-// ByPassportVisibility orders the results by the passport_visibility field.
-func ByPassportVisibility(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPassportVisibility, opts...).ToFunc()
-}
-
-// ByPassportInviteCode orders the results by the passport_invite_code field.
-func ByPassportInviteCode(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldPassportInviteCode, opts...).ToFunc()
+// ByPassportAccess orders the results by the passport_access field.
+func ByPassportAccess(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPassportAccess, opts...).ToFunc()
 }
 
 // ByClientSdkURL orders the results by the client_sdk_url field.

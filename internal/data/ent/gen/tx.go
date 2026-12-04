@@ -48,16 +48,10 @@ type Tx struct {
 	FrpTunnel *FrpTunnelClient
 	// FrpTunnelStat is the client for interacting with the FrpTunnelStat builders.
 	FrpTunnelStat *FrpTunnelStatClient
-	// GameAccountLink is the client for interacting with the GameAccountLink builders.
-	GameAccountLink *GameAccountLinkClient
-	// GameAccountUnlink is the client for interacting with the GameAccountUnlink builders.
-	GameAccountUnlink *GameAccountUnlinkClient
 	// GameClientLog is the client for interacting with the GameClientLog builders.
 	GameClientLog *GameClientLogClient
 	// GameConfigRevision is the client for interacting with the GameConfigRevision builders.
 	GameConfigRevision *GameConfigRevisionClient
-	// GameRecentServer is the client for interacting with the GameRecentServer builders.
-	GameRecentServer *GameRecentServerClient
 	// GameServer is the client for interacting with the GameServer builders.
 	GameServer *GameServerClient
 	// GameServerBackup is the client for interacting with the GameServerBackup builders.
@@ -94,12 +88,16 @@ type Tx struct {
 	OIDCClient *OIDCClientClient
 	// OperationLog is the client for interacting with the OperationLog builders.
 	OperationLog *OperationLogClient
+	// PassportGrant is the client for interacting with the PassportGrant builders.
+	PassportGrant *PassportGrantClient
 	// PassportInvite is the client for interacting with the PassportInvite builders.
 	PassportInvite *PassportInviteClient
 	// PassportLoginLog is the client for interacting with the PassportLoginLog builders.
 	PassportLoginLog *PassportLoginLogClient
 	// PassportMessage is the client for interacting with the PassportMessage builders.
 	PassportMessage *PassportMessageClient
+	// PassportPlay is the client for interacting with the PassportPlay builders.
+	PassportPlay *PassportPlayClient
 	// PassportSession is the client for interacting with the PassportSession builders.
 	PassportSession *PassportSessionClient
 	// PassportUser is the client for interacting with the PassportUser builders.
@@ -278,11 +276,8 @@ func (tx *Tx) init() {
 	tx.FileUploadChunk = NewFileUploadChunkClient(tx.config)
 	tx.FrpTunnel = NewFrpTunnelClient(tx.config)
 	tx.FrpTunnelStat = NewFrpTunnelStatClient(tx.config)
-	tx.GameAccountLink = NewGameAccountLinkClient(tx.config)
-	tx.GameAccountUnlink = NewGameAccountUnlinkClient(tx.config)
 	tx.GameClientLog = NewGameClientLogClient(tx.config)
 	tx.GameConfigRevision = NewGameConfigRevisionClient(tx.config)
-	tx.GameRecentServer = NewGameRecentServerClient(tx.config)
 	tx.GameServer = NewGameServerClient(tx.config)
 	tx.GameServerBackup = NewGameServerBackupClient(tx.config)
 	tx.GameServerHistory = NewGameServerHistoryClient(tx.config)
@@ -301,9 +296,11 @@ func (tx *Tx) init() {
 	tx.Node = NewNodeClient(tx.config)
 	tx.OIDCClient = NewOIDCClientClient(tx.config)
 	tx.OperationLog = NewOperationLogClient(tx.config)
+	tx.PassportGrant = NewPassportGrantClient(tx.config)
 	tx.PassportInvite = NewPassportInviteClient(tx.config)
 	tx.PassportLoginLog = NewPassportLoginLogClient(tx.config)
 	tx.PassportMessage = NewPassportMessageClient(tx.config)
+	tx.PassportPlay = NewPassportPlayClient(tx.config)
 	tx.PassportSession = NewPassportSessionClient(tx.config)
 	tx.PassportUser = NewPassportUserClient(tx.config)
 	tx.PortForward = NewPortForwardClient(tx.config)

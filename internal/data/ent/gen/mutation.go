@@ -23,11 +23,8 @@ import (
 	"momoko/internal/data/ent/gen/fileuploadchunk"
 	"momoko/internal/data/ent/gen/frptunnel"
 	"momoko/internal/data/ent/gen/frptunnelstat"
-	"momoko/internal/data/ent/gen/gameaccountlink"
-	"momoko/internal/data/ent/gen/gameaccountunlink"
 	"momoko/internal/data/ent/gen/gameclientlog"
 	"momoko/internal/data/ent/gen/gameconfigrevision"
-	"momoko/internal/data/ent/gen/gamerecentserver"
 	"momoko/internal/data/ent/gen/gameserver"
 	"momoko/internal/data/ent/gen/gameserverbackup"
 	"momoko/internal/data/ent/gen/gameserverhistory"
@@ -46,9 +43,11 @@ import (
 	"momoko/internal/data/ent/gen/node"
 	"momoko/internal/data/ent/gen/oidcclient"
 	"momoko/internal/data/ent/gen/operationlog"
+	"momoko/internal/data/ent/gen/passportgrant"
 	"momoko/internal/data/ent/gen/passportinvite"
 	"momoko/internal/data/ent/gen/passportloginlog"
 	"momoko/internal/data/ent/gen/passportmessage"
+	"momoko/internal/data/ent/gen/passportplay"
 	"momoko/internal/data/ent/gen/passportsession"
 	"momoko/internal/data/ent/gen/passportuser"
 	"momoko/internal/data/ent/gen/portforward"
@@ -100,11 +99,8 @@ const (
 	TypeFileUploadChunk    = "FileUploadChunk"
 	TypeFrpTunnel          = "FrpTunnel"
 	TypeFrpTunnelStat      = "FrpTunnelStat"
-	TypeGameAccountLink    = "GameAccountLink"
-	TypeGameAccountUnlink  = "GameAccountUnlink"
 	TypeGameClientLog      = "GameClientLog"
 	TypeGameConfigRevision = "GameConfigRevision"
-	TypeGameRecentServer   = "GameRecentServer"
 	TypeGameServer         = "GameServer"
 	TypeGameServerBackup   = "GameServerBackup"
 	TypeGameServerHistory  = "GameServerHistory"
@@ -123,9 +119,11 @@ const (
 	TypeNode               = "Node"
 	TypeOIDCClient         = "OIDCClient"
 	TypeOperationLog       = "OperationLog"
+	TypePassportGrant      = "PassportGrant"
 	TypePassportInvite     = "PassportInvite"
 	TypePassportLoginLog   = "PassportLoginLog"
 	TypePassportMessage    = "PassportMessage"
+	TypePassportPlay       = "PassportPlay"
 	TypePassportSession    = "PassportSession"
 	TypePassportUser       = "PassportUser"
 	TypePortForward        = "PortForward"
@@ -18393,1916 +18391,6 @@ func (m *FrpTunnelStatMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown FrpTunnelStat edge %s", name)
 }
 
-// GameAccountLinkMutation represents an operation that mutates the GameAccountLink nodes in the graph.
-type GameAccountLinkMutation struct {
-	config
-	op               Op
-	typ              string
-	id               *string
-	create_time      *time.Time
-	update_time      *time.Time
-	passport_user_id *string
-	server_id        *string
-	game             *string
-	player_id        *string
-	display_id       *string
-	account          *string
-	nickname         *string
-	avatar_asset     *string
-	level            *int
-	addlevel         *int
-	method           *gameaccountlink.Method
-	state            *gameaccountlink.State
-	review_note      *string
-	reviewed_by      *string
-	is_primary       *bool
-	linked_at        *time.Time
-	last_seen_at     *time.Time
-	clearedFields    map[string]struct{}
-	done             bool
-	oldValue         func(context.Context) (*GameAccountLink, error)
-	predicates       []predicate.GameAccountLink
-}
-
-var _ ent.Mutation = (*GameAccountLinkMutation)(nil)
-
-// gameaccountlinkOption allows management of the mutation configuration using functional options.
-type gameaccountlinkOption func(*GameAccountLinkMutation)
-
-// newGameAccountLinkMutation creates new mutation for the GameAccountLink entity.
-func newGameAccountLinkMutation(c config, op Op, opts ...gameaccountlinkOption) *GameAccountLinkMutation {
-	m := &GameAccountLinkMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeGameAccountLink,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withGameAccountLinkID sets the ID field of the mutation.
-func withGameAccountLinkID(id string) gameaccountlinkOption {
-	return func(m *GameAccountLinkMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *GameAccountLink
-		)
-		m.oldValue = func(ctx context.Context) (*GameAccountLink, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().GameAccountLink.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withGameAccountLink sets the old GameAccountLink of the mutation.
-func withGameAccountLink(node *GameAccountLink) gameaccountlinkOption {
-	return func(m *GameAccountLinkMutation) {
-		m.oldValue = func(context.Context) (*GameAccountLink, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m GameAccountLinkMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m GameAccountLinkMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("gen: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of GameAccountLink entities.
-func (m *GameAccountLinkMutation) SetID(id string) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *GameAccountLinkMutation) ID() (id string, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *GameAccountLinkMutation) IDs(ctx context.Context) ([]string, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []string{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().GameAccountLink.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreateTime sets the "create_time" field.
-func (m *GameAccountLinkMutation) SetCreateTime(t time.Time) {
-	m.create_time = &t
-}
-
-// CreateTime returns the value of the "create_time" field in the mutation.
-func (m *GameAccountLinkMutation) CreateTime() (r time.Time, exists bool) {
-	v := m.create_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreateTime returns the old "create_time" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
-	}
-	return oldValue.CreateTime, nil
-}
-
-// ResetCreateTime resets all changes to the "create_time" field.
-func (m *GameAccountLinkMutation) ResetCreateTime() {
-	m.create_time = nil
-}
-
-// SetUpdateTime sets the "update_time" field.
-func (m *GameAccountLinkMutation) SetUpdateTime(t time.Time) {
-	m.update_time = &t
-}
-
-// UpdateTime returns the value of the "update_time" field in the mutation.
-func (m *GameAccountLinkMutation) UpdateTime() (r time.Time, exists bool) {
-	v := m.update_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdateTime returns the old "update_time" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
-	}
-	return oldValue.UpdateTime, nil
-}
-
-// ResetUpdateTime resets all changes to the "update_time" field.
-func (m *GameAccountLinkMutation) ResetUpdateTime() {
-	m.update_time = nil
-}
-
-// SetPassportUserID sets the "passport_user_id" field.
-func (m *GameAccountLinkMutation) SetPassportUserID(s string) {
-	m.passport_user_id = &s
-}
-
-// PassportUserID returns the value of the "passport_user_id" field in the mutation.
-func (m *GameAccountLinkMutation) PassportUserID() (r string, exists bool) {
-	v := m.passport_user_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPassportUserID returns the old "passport_user_id" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldPassportUserID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPassportUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPassportUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPassportUserID: %w", err)
-	}
-	return oldValue.PassportUserID, nil
-}
-
-// ResetPassportUserID resets all changes to the "passport_user_id" field.
-func (m *GameAccountLinkMutation) ResetPassportUserID() {
-	m.passport_user_id = nil
-}
-
-// SetServerID sets the "server_id" field.
-func (m *GameAccountLinkMutation) SetServerID(s string) {
-	m.server_id = &s
-}
-
-// ServerID returns the value of the "server_id" field in the mutation.
-func (m *GameAccountLinkMutation) ServerID() (r string, exists bool) {
-	v := m.server_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldServerID returns the old "server_id" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldServerID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldServerID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldServerID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldServerID: %w", err)
-	}
-	return oldValue.ServerID, nil
-}
-
-// ResetServerID resets all changes to the "server_id" field.
-func (m *GameAccountLinkMutation) ResetServerID() {
-	m.server_id = nil
-}
-
-// SetGame sets the "game" field.
-func (m *GameAccountLinkMutation) SetGame(s string) {
-	m.game = &s
-}
-
-// Game returns the value of the "game" field in the mutation.
-func (m *GameAccountLinkMutation) Game() (r string, exists bool) {
-	v := m.game
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldGame returns the old "game" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldGame(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldGame is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldGame requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGame: %w", err)
-	}
-	return oldValue.Game, nil
-}
-
-// ResetGame resets all changes to the "game" field.
-func (m *GameAccountLinkMutation) ResetGame() {
-	m.game = nil
-}
-
-// SetPlayerID sets the "player_id" field.
-func (m *GameAccountLinkMutation) SetPlayerID(s string) {
-	m.player_id = &s
-}
-
-// PlayerID returns the value of the "player_id" field in the mutation.
-func (m *GameAccountLinkMutation) PlayerID() (r string, exists bool) {
-	v := m.player_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPlayerID returns the old "player_id" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldPlayerID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPlayerID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPlayerID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPlayerID: %w", err)
-	}
-	return oldValue.PlayerID, nil
-}
-
-// ResetPlayerID resets all changes to the "player_id" field.
-func (m *GameAccountLinkMutation) ResetPlayerID() {
-	m.player_id = nil
-}
-
-// SetDisplayID sets the "display_id" field.
-func (m *GameAccountLinkMutation) SetDisplayID(s string) {
-	m.display_id = &s
-}
-
-// DisplayID returns the value of the "display_id" field in the mutation.
-func (m *GameAccountLinkMutation) DisplayID() (r string, exists bool) {
-	v := m.display_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDisplayID returns the old "display_id" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldDisplayID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDisplayID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDisplayID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDisplayID: %w", err)
-	}
-	return oldValue.DisplayID, nil
-}
-
-// ResetDisplayID resets all changes to the "display_id" field.
-func (m *GameAccountLinkMutation) ResetDisplayID() {
-	m.display_id = nil
-}
-
-// SetAccount sets the "account" field.
-func (m *GameAccountLinkMutation) SetAccount(s string) {
-	m.account = &s
-}
-
-// Account returns the value of the "account" field in the mutation.
-func (m *GameAccountLinkMutation) Account() (r string, exists bool) {
-	v := m.account
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAccount returns the old "account" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldAccount(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAccount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAccount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAccount: %w", err)
-	}
-	return oldValue.Account, nil
-}
-
-// ResetAccount resets all changes to the "account" field.
-func (m *GameAccountLinkMutation) ResetAccount() {
-	m.account = nil
-}
-
-// SetNickname sets the "nickname" field.
-func (m *GameAccountLinkMutation) SetNickname(s string) {
-	m.nickname = &s
-}
-
-// Nickname returns the value of the "nickname" field in the mutation.
-func (m *GameAccountLinkMutation) Nickname() (r string, exists bool) {
-	v := m.nickname
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNickname returns the old "nickname" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldNickname(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNickname is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNickname requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNickname: %w", err)
-	}
-	return oldValue.Nickname, nil
-}
-
-// ResetNickname resets all changes to the "nickname" field.
-func (m *GameAccountLinkMutation) ResetNickname() {
-	m.nickname = nil
-}
-
-// SetAvatarAsset sets the "avatar_asset" field.
-func (m *GameAccountLinkMutation) SetAvatarAsset(s string) {
-	m.avatar_asset = &s
-}
-
-// AvatarAsset returns the value of the "avatar_asset" field in the mutation.
-func (m *GameAccountLinkMutation) AvatarAsset() (r string, exists bool) {
-	v := m.avatar_asset
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAvatarAsset returns the old "avatar_asset" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldAvatarAsset(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAvatarAsset is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAvatarAsset requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAvatarAsset: %w", err)
-	}
-	return oldValue.AvatarAsset, nil
-}
-
-// ResetAvatarAsset resets all changes to the "avatar_asset" field.
-func (m *GameAccountLinkMutation) ResetAvatarAsset() {
-	m.avatar_asset = nil
-}
-
-// SetLevel sets the "level" field.
-func (m *GameAccountLinkMutation) SetLevel(i int) {
-	m.level = &i
-	m.addlevel = nil
-}
-
-// Level returns the value of the "level" field in the mutation.
-func (m *GameAccountLinkMutation) Level() (r int, exists bool) {
-	v := m.level
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLevel returns the old "level" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldLevel(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLevel is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLevel requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLevel: %w", err)
-	}
-	return oldValue.Level, nil
-}
-
-// AddLevel adds i to the "level" field.
-func (m *GameAccountLinkMutation) AddLevel(i int) {
-	if m.addlevel != nil {
-		*m.addlevel += i
-	} else {
-		m.addlevel = &i
-	}
-}
-
-// AddedLevel returns the value that was added to the "level" field in this mutation.
-func (m *GameAccountLinkMutation) AddedLevel() (r int, exists bool) {
-	v := m.addlevel
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetLevel resets all changes to the "level" field.
-func (m *GameAccountLinkMutation) ResetLevel() {
-	m.level = nil
-	m.addlevel = nil
-}
-
-// SetMethod sets the "method" field.
-func (m *GameAccountLinkMutation) SetMethod(ga gameaccountlink.Method) {
-	m.method = &ga
-}
-
-// Method returns the value of the "method" field in the mutation.
-func (m *GameAccountLinkMutation) Method() (r gameaccountlink.Method, exists bool) {
-	v := m.method
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMethod returns the old "method" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldMethod(ctx context.Context) (v gameaccountlink.Method, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMethod is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMethod requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMethod: %w", err)
-	}
-	return oldValue.Method, nil
-}
-
-// ResetMethod resets all changes to the "method" field.
-func (m *GameAccountLinkMutation) ResetMethod() {
-	m.method = nil
-}
-
-// SetState sets the "state" field.
-func (m *GameAccountLinkMutation) SetState(ga gameaccountlink.State) {
-	m.state = &ga
-}
-
-// State returns the value of the "state" field in the mutation.
-func (m *GameAccountLinkMutation) State() (r gameaccountlink.State, exists bool) {
-	v := m.state
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldState returns the old "state" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldState(ctx context.Context) (v gameaccountlink.State, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldState is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldState requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldState: %w", err)
-	}
-	return oldValue.State, nil
-}
-
-// ResetState resets all changes to the "state" field.
-func (m *GameAccountLinkMutation) ResetState() {
-	m.state = nil
-}
-
-// SetReviewNote sets the "review_note" field.
-func (m *GameAccountLinkMutation) SetReviewNote(s string) {
-	m.review_note = &s
-}
-
-// ReviewNote returns the value of the "review_note" field in the mutation.
-func (m *GameAccountLinkMutation) ReviewNote() (r string, exists bool) {
-	v := m.review_note
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReviewNote returns the old "review_note" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldReviewNote(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReviewNote is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReviewNote requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReviewNote: %w", err)
-	}
-	return oldValue.ReviewNote, nil
-}
-
-// ResetReviewNote resets all changes to the "review_note" field.
-func (m *GameAccountLinkMutation) ResetReviewNote() {
-	m.review_note = nil
-}
-
-// SetReviewedBy sets the "reviewed_by" field.
-func (m *GameAccountLinkMutation) SetReviewedBy(s string) {
-	m.reviewed_by = &s
-}
-
-// ReviewedBy returns the value of the "reviewed_by" field in the mutation.
-func (m *GameAccountLinkMutation) ReviewedBy() (r string, exists bool) {
-	v := m.reviewed_by
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReviewedBy returns the old "reviewed_by" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldReviewedBy(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReviewedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReviewedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReviewedBy: %w", err)
-	}
-	return oldValue.ReviewedBy, nil
-}
-
-// ResetReviewedBy resets all changes to the "reviewed_by" field.
-func (m *GameAccountLinkMutation) ResetReviewedBy() {
-	m.reviewed_by = nil
-}
-
-// SetIsPrimary sets the "is_primary" field.
-func (m *GameAccountLinkMutation) SetIsPrimary(b bool) {
-	m.is_primary = &b
-}
-
-// IsPrimary returns the value of the "is_primary" field in the mutation.
-func (m *GameAccountLinkMutation) IsPrimary() (r bool, exists bool) {
-	v := m.is_primary
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldIsPrimary returns the old "is_primary" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldIsPrimary(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldIsPrimary is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldIsPrimary requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldIsPrimary: %w", err)
-	}
-	return oldValue.IsPrimary, nil
-}
-
-// ResetIsPrimary resets all changes to the "is_primary" field.
-func (m *GameAccountLinkMutation) ResetIsPrimary() {
-	m.is_primary = nil
-}
-
-// SetLinkedAt sets the "linked_at" field.
-func (m *GameAccountLinkMutation) SetLinkedAt(t time.Time) {
-	m.linked_at = &t
-}
-
-// LinkedAt returns the value of the "linked_at" field in the mutation.
-func (m *GameAccountLinkMutation) LinkedAt() (r time.Time, exists bool) {
-	v := m.linked_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLinkedAt returns the old "linked_at" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldLinkedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLinkedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLinkedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLinkedAt: %w", err)
-	}
-	return oldValue.LinkedAt, nil
-}
-
-// ResetLinkedAt resets all changes to the "linked_at" field.
-func (m *GameAccountLinkMutation) ResetLinkedAt() {
-	m.linked_at = nil
-}
-
-// SetLastSeenAt sets the "last_seen_at" field.
-func (m *GameAccountLinkMutation) SetLastSeenAt(t time.Time) {
-	m.last_seen_at = &t
-}
-
-// LastSeenAt returns the value of the "last_seen_at" field in the mutation.
-func (m *GameAccountLinkMutation) LastSeenAt() (r time.Time, exists bool) {
-	v := m.last_seen_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastSeenAt returns the old "last_seen_at" field's value of the GameAccountLink entity.
-// If the GameAccountLink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountLinkMutation) OldLastSeenAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastSeenAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastSeenAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastSeenAt: %w", err)
-	}
-	return oldValue.LastSeenAt, nil
-}
-
-// ClearLastSeenAt clears the value of the "last_seen_at" field.
-func (m *GameAccountLinkMutation) ClearLastSeenAt() {
-	m.last_seen_at = nil
-	m.clearedFields[gameaccountlink.FieldLastSeenAt] = struct{}{}
-}
-
-// LastSeenAtCleared returns if the "last_seen_at" field was cleared in this mutation.
-func (m *GameAccountLinkMutation) LastSeenAtCleared() bool {
-	_, ok := m.clearedFields[gameaccountlink.FieldLastSeenAt]
-	return ok
-}
-
-// ResetLastSeenAt resets all changes to the "last_seen_at" field.
-func (m *GameAccountLinkMutation) ResetLastSeenAt() {
-	m.last_seen_at = nil
-	delete(m.clearedFields, gameaccountlink.FieldLastSeenAt)
-}
-
-// Where appends a list predicates to the GameAccountLinkMutation builder.
-func (m *GameAccountLinkMutation) Where(ps ...predicate.GameAccountLink) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the GameAccountLinkMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *GameAccountLinkMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.GameAccountLink, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *GameAccountLinkMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *GameAccountLinkMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (GameAccountLink).
-func (m *GameAccountLinkMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *GameAccountLinkMutation) Fields() []string {
-	fields := make([]string, 0, 18)
-	if m.create_time != nil {
-		fields = append(fields, gameaccountlink.FieldCreateTime)
-	}
-	if m.update_time != nil {
-		fields = append(fields, gameaccountlink.FieldUpdateTime)
-	}
-	if m.passport_user_id != nil {
-		fields = append(fields, gameaccountlink.FieldPassportUserID)
-	}
-	if m.server_id != nil {
-		fields = append(fields, gameaccountlink.FieldServerID)
-	}
-	if m.game != nil {
-		fields = append(fields, gameaccountlink.FieldGame)
-	}
-	if m.player_id != nil {
-		fields = append(fields, gameaccountlink.FieldPlayerID)
-	}
-	if m.display_id != nil {
-		fields = append(fields, gameaccountlink.FieldDisplayID)
-	}
-	if m.account != nil {
-		fields = append(fields, gameaccountlink.FieldAccount)
-	}
-	if m.nickname != nil {
-		fields = append(fields, gameaccountlink.FieldNickname)
-	}
-	if m.avatar_asset != nil {
-		fields = append(fields, gameaccountlink.FieldAvatarAsset)
-	}
-	if m.level != nil {
-		fields = append(fields, gameaccountlink.FieldLevel)
-	}
-	if m.method != nil {
-		fields = append(fields, gameaccountlink.FieldMethod)
-	}
-	if m.state != nil {
-		fields = append(fields, gameaccountlink.FieldState)
-	}
-	if m.review_note != nil {
-		fields = append(fields, gameaccountlink.FieldReviewNote)
-	}
-	if m.reviewed_by != nil {
-		fields = append(fields, gameaccountlink.FieldReviewedBy)
-	}
-	if m.is_primary != nil {
-		fields = append(fields, gameaccountlink.FieldIsPrimary)
-	}
-	if m.linked_at != nil {
-		fields = append(fields, gameaccountlink.FieldLinkedAt)
-	}
-	if m.last_seen_at != nil {
-		fields = append(fields, gameaccountlink.FieldLastSeenAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *GameAccountLinkMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case gameaccountlink.FieldCreateTime:
-		return m.CreateTime()
-	case gameaccountlink.FieldUpdateTime:
-		return m.UpdateTime()
-	case gameaccountlink.FieldPassportUserID:
-		return m.PassportUserID()
-	case gameaccountlink.FieldServerID:
-		return m.ServerID()
-	case gameaccountlink.FieldGame:
-		return m.Game()
-	case gameaccountlink.FieldPlayerID:
-		return m.PlayerID()
-	case gameaccountlink.FieldDisplayID:
-		return m.DisplayID()
-	case gameaccountlink.FieldAccount:
-		return m.Account()
-	case gameaccountlink.FieldNickname:
-		return m.Nickname()
-	case gameaccountlink.FieldAvatarAsset:
-		return m.AvatarAsset()
-	case gameaccountlink.FieldLevel:
-		return m.Level()
-	case gameaccountlink.FieldMethod:
-		return m.Method()
-	case gameaccountlink.FieldState:
-		return m.State()
-	case gameaccountlink.FieldReviewNote:
-		return m.ReviewNote()
-	case gameaccountlink.FieldReviewedBy:
-		return m.ReviewedBy()
-	case gameaccountlink.FieldIsPrimary:
-		return m.IsPrimary()
-	case gameaccountlink.FieldLinkedAt:
-		return m.LinkedAt()
-	case gameaccountlink.FieldLastSeenAt:
-		return m.LastSeenAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *GameAccountLinkMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case gameaccountlink.FieldCreateTime:
-		return m.OldCreateTime(ctx)
-	case gameaccountlink.FieldUpdateTime:
-		return m.OldUpdateTime(ctx)
-	case gameaccountlink.FieldPassportUserID:
-		return m.OldPassportUserID(ctx)
-	case gameaccountlink.FieldServerID:
-		return m.OldServerID(ctx)
-	case gameaccountlink.FieldGame:
-		return m.OldGame(ctx)
-	case gameaccountlink.FieldPlayerID:
-		return m.OldPlayerID(ctx)
-	case gameaccountlink.FieldDisplayID:
-		return m.OldDisplayID(ctx)
-	case gameaccountlink.FieldAccount:
-		return m.OldAccount(ctx)
-	case gameaccountlink.FieldNickname:
-		return m.OldNickname(ctx)
-	case gameaccountlink.FieldAvatarAsset:
-		return m.OldAvatarAsset(ctx)
-	case gameaccountlink.FieldLevel:
-		return m.OldLevel(ctx)
-	case gameaccountlink.FieldMethod:
-		return m.OldMethod(ctx)
-	case gameaccountlink.FieldState:
-		return m.OldState(ctx)
-	case gameaccountlink.FieldReviewNote:
-		return m.OldReviewNote(ctx)
-	case gameaccountlink.FieldReviewedBy:
-		return m.OldReviewedBy(ctx)
-	case gameaccountlink.FieldIsPrimary:
-		return m.OldIsPrimary(ctx)
-	case gameaccountlink.FieldLinkedAt:
-		return m.OldLinkedAt(ctx)
-	case gameaccountlink.FieldLastSeenAt:
-		return m.OldLastSeenAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown GameAccountLink field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *GameAccountLinkMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case gameaccountlink.FieldCreateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreateTime(v)
-		return nil
-	case gameaccountlink.FieldUpdateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdateTime(v)
-		return nil
-	case gameaccountlink.FieldPassportUserID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPassportUserID(v)
-		return nil
-	case gameaccountlink.FieldServerID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetServerID(v)
-		return nil
-	case gameaccountlink.FieldGame:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetGame(v)
-		return nil
-	case gameaccountlink.FieldPlayerID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPlayerID(v)
-		return nil
-	case gameaccountlink.FieldDisplayID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDisplayID(v)
-		return nil
-	case gameaccountlink.FieldAccount:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAccount(v)
-		return nil
-	case gameaccountlink.FieldNickname:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNickname(v)
-		return nil
-	case gameaccountlink.FieldAvatarAsset:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAvatarAsset(v)
-		return nil
-	case gameaccountlink.FieldLevel:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLevel(v)
-		return nil
-	case gameaccountlink.FieldMethod:
-		v, ok := value.(gameaccountlink.Method)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMethod(v)
-		return nil
-	case gameaccountlink.FieldState:
-		v, ok := value.(gameaccountlink.State)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetState(v)
-		return nil
-	case gameaccountlink.FieldReviewNote:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReviewNote(v)
-		return nil
-	case gameaccountlink.FieldReviewedBy:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReviewedBy(v)
-		return nil
-	case gameaccountlink.FieldIsPrimary:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetIsPrimary(v)
-		return nil
-	case gameaccountlink.FieldLinkedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLinkedAt(v)
-		return nil
-	case gameaccountlink.FieldLastSeenAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastSeenAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown GameAccountLink field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *GameAccountLinkMutation) AddedFields() []string {
-	var fields []string
-	if m.addlevel != nil {
-		fields = append(fields, gameaccountlink.FieldLevel)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *GameAccountLinkMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case gameaccountlink.FieldLevel:
-		return m.AddedLevel()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *GameAccountLinkMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case gameaccountlink.FieldLevel:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddLevel(v)
-		return nil
-	}
-	return fmt.Errorf("unknown GameAccountLink numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *GameAccountLinkMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(gameaccountlink.FieldLastSeenAt) {
-		fields = append(fields, gameaccountlink.FieldLastSeenAt)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *GameAccountLinkMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *GameAccountLinkMutation) ClearField(name string) error {
-	switch name {
-	case gameaccountlink.FieldLastSeenAt:
-		m.ClearLastSeenAt()
-		return nil
-	}
-	return fmt.Errorf("unknown GameAccountLink nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *GameAccountLinkMutation) ResetField(name string) error {
-	switch name {
-	case gameaccountlink.FieldCreateTime:
-		m.ResetCreateTime()
-		return nil
-	case gameaccountlink.FieldUpdateTime:
-		m.ResetUpdateTime()
-		return nil
-	case gameaccountlink.FieldPassportUserID:
-		m.ResetPassportUserID()
-		return nil
-	case gameaccountlink.FieldServerID:
-		m.ResetServerID()
-		return nil
-	case gameaccountlink.FieldGame:
-		m.ResetGame()
-		return nil
-	case gameaccountlink.FieldPlayerID:
-		m.ResetPlayerID()
-		return nil
-	case gameaccountlink.FieldDisplayID:
-		m.ResetDisplayID()
-		return nil
-	case gameaccountlink.FieldAccount:
-		m.ResetAccount()
-		return nil
-	case gameaccountlink.FieldNickname:
-		m.ResetNickname()
-		return nil
-	case gameaccountlink.FieldAvatarAsset:
-		m.ResetAvatarAsset()
-		return nil
-	case gameaccountlink.FieldLevel:
-		m.ResetLevel()
-		return nil
-	case gameaccountlink.FieldMethod:
-		m.ResetMethod()
-		return nil
-	case gameaccountlink.FieldState:
-		m.ResetState()
-		return nil
-	case gameaccountlink.FieldReviewNote:
-		m.ResetReviewNote()
-		return nil
-	case gameaccountlink.FieldReviewedBy:
-		m.ResetReviewedBy()
-		return nil
-	case gameaccountlink.FieldIsPrimary:
-		m.ResetIsPrimary()
-		return nil
-	case gameaccountlink.FieldLinkedAt:
-		m.ResetLinkedAt()
-		return nil
-	case gameaccountlink.FieldLastSeenAt:
-		m.ResetLastSeenAt()
-		return nil
-	}
-	return fmt.Errorf("unknown GameAccountLink field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *GameAccountLinkMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *GameAccountLinkMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *GameAccountLinkMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *GameAccountLinkMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *GameAccountLinkMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *GameAccountLinkMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *GameAccountLinkMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown GameAccountLink unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *GameAccountLinkMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown GameAccountLink edge %s", name)
-}
-
-// GameAccountUnlinkMutation represents an operation that mutates the GameAccountUnlink nodes in the graph.
-type GameAccountUnlinkMutation struct {
-	config
-	op               Op
-	typ              string
-	id               *string
-	passport_user_id *string
-	server_id        *string
-	player_id        *string
-	nickname         *string
-	by               *gameaccountunlink.By
-	unlinked_at      *time.Time
-	clearedFields    map[string]struct{}
-	done             bool
-	oldValue         func(context.Context) (*GameAccountUnlink, error)
-	predicates       []predicate.GameAccountUnlink
-}
-
-var _ ent.Mutation = (*GameAccountUnlinkMutation)(nil)
-
-// gameaccountunlinkOption allows management of the mutation configuration using functional options.
-type gameaccountunlinkOption func(*GameAccountUnlinkMutation)
-
-// newGameAccountUnlinkMutation creates new mutation for the GameAccountUnlink entity.
-func newGameAccountUnlinkMutation(c config, op Op, opts ...gameaccountunlinkOption) *GameAccountUnlinkMutation {
-	m := &GameAccountUnlinkMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeGameAccountUnlink,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withGameAccountUnlinkID sets the ID field of the mutation.
-func withGameAccountUnlinkID(id string) gameaccountunlinkOption {
-	return func(m *GameAccountUnlinkMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *GameAccountUnlink
-		)
-		m.oldValue = func(ctx context.Context) (*GameAccountUnlink, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().GameAccountUnlink.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withGameAccountUnlink sets the old GameAccountUnlink of the mutation.
-func withGameAccountUnlink(node *GameAccountUnlink) gameaccountunlinkOption {
-	return func(m *GameAccountUnlinkMutation) {
-		m.oldValue = func(context.Context) (*GameAccountUnlink, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m GameAccountUnlinkMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m GameAccountUnlinkMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("gen: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of GameAccountUnlink entities.
-func (m *GameAccountUnlinkMutation) SetID(id string) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *GameAccountUnlinkMutation) ID() (id string, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *GameAccountUnlinkMutation) IDs(ctx context.Context) ([]string, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []string{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().GameAccountUnlink.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetPassportUserID sets the "passport_user_id" field.
-func (m *GameAccountUnlinkMutation) SetPassportUserID(s string) {
-	m.passport_user_id = &s
-}
-
-// PassportUserID returns the value of the "passport_user_id" field in the mutation.
-func (m *GameAccountUnlinkMutation) PassportUserID() (r string, exists bool) {
-	v := m.passport_user_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPassportUserID returns the old "passport_user_id" field's value of the GameAccountUnlink entity.
-// If the GameAccountUnlink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountUnlinkMutation) OldPassportUserID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPassportUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPassportUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPassportUserID: %w", err)
-	}
-	return oldValue.PassportUserID, nil
-}
-
-// ResetPassportUserID resets all changes to the "passport_user_id" field.
-func (m *GameAccountUnlinkMutation) ResetPassportUserID() {
-	m.passport_user_id = nil
-}
-
-// SetServerID sets the "server_id" field.
-func (m *GameAccountUnlinkMutation) SetServerID(s string) {
-	m.server_id = &s
-}
-
-// ServerID returns the value of the "server_id" field in the mutation.
-func (m *GameAccountUnlinkMutation) ServerID() (r string, exists bool) {
-	v := m.server_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldServerID returns the old "server_id" field's value of the GameAccountUnlink entity.
-// If the GameAccountUnlink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountUnlinkMutation) OldServerID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldServerID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldServerID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldServerID: %w", err)
-	}
-	return oldValue.ServerID, nil
-}
-
-// ResetServerID resets all changes to the "server_id" field.
-func (m *GameAccountUnlinkMutation) ResetServerID() {
-	m.server_id = nil
-}
-
-// SetPlayerID sets the "player_id" field.
-func (m *GameAccountUnlinkMutation) SetPlayerID(s string) {
-	m.player_id = &s
-}
-
-// PlayerID returns the value of the "player_id" field in the mutation.
-func (m *GameAccountUnlinkMutation) PlayerID() (r string, exists bool) {
-	v := m.player_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPlayerID returns the old "player_id" field's value of the GameAccountUnlink entity.
-// If the GameAccountUnlink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountUnlinkMutation) OldPlayerID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPlayerID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPlayerID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPlayerID: %w", err)
-	}
-	return oldValue.PlayerID, nil
-}
-
-// ResetPlayerID resets all changes to the "player_id" field.
-func (m *GameAccountUnlinkMutation) ResetPlayerID() {
-	m.player_id = nil
-}
-
-// SetNickname sets the "nickname" field.
-func (m *GameAccountUnlinkMutation) SetNickname(s string) {
-	m.nickname = &s
-}
-
-// Nickname returns the value of the "nickname" field in the mutation.
-func (m *GameAccountUnlinkMutation) Nickname() (r string, exists bool) {
-	v := m.nickname
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldNickname returns the old "nickname" field's value of the GameAccountUnlink entity.
-// If the GameAccountUnlink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountUnlinkMutation) OldNickname(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldNickname is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldNickname requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldNickname: %w", err)
-	}
-	return oldValue.Nickname, nil
-}
-
-// ResetNickname resets all changes to the "nickname" field.
-func (m *GameAccountUnlinkMutation) ResetNickname() {
-	m.nickname = nil
-}
-
-// SetBy sets the "by" field.
-func (m *GameAccountUnlinkMutation) SetBy(ga gameaccountunlink.By) {
-	m.by = &ga
-}
-
-// By returns the value of the "by" field in the mutation.
-func (m *GameAccountUnlinkMutation) By() (r gameaccountunlink.By, exists bool) {
-	v := m.by
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldBy returns the old "by" field's value of the GameAccountUnlink entity.
-// If the GameAccountUnlink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountUnlinkMutation) OldBy(ctx context.Context) (v gameaccountunlink.By, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldBy: %w", err)
-	}
-	return oldValue.By, nil
-}
-
-// ResetBy resets all changes to the "by" field.
-func (m *GameAccountUnlinkMutation) ResetBy() {
-	m.by = nil
-}
-
-// SetUnlinkedAt sets the "unlinked_at" field.
-func (m *GameAccountUnlinkMutation) SetUnlinkedAt(t time.Time) {
-	m.unlinked_at = &t
-}
-
-// UnlinkedAt returns the value of the "unlinked_at" field in the mutation.
-func (m *GameAccountUnlinkMutation) UnlinkedAt() (r time.Time, exists bool) {
-	v := m.unlinked_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUnlinkedAt returns the old "unlinked_at" field's value of the GameAccountUnlink entity.
-// If the GameAccountUnlink object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameAccountUnlinkMutation) OldUnlinkedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUnlinkedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUnlinkedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUnlinkedAt: %w", err)
-	}
-	return oldValue.UnlinkedAt, nil
-}
-
-// ResetUnlinkedAt resets all changes to the "unlinked_at" field.
-func (m *GameAccountUnlinkMutation) ResetUnlinkedAt() {
-	m.unlinked_at = nil
-}
-
-// Where appends a list predicates to the GameAccountUnlinkMutation builder.
-func (m *GameAccountUnlinkMutation) Where(ps ...predicate.GameAccountUnlink) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the GameAccountUnlinkMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *GameAccountUnlinkMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.GameAccountUnlink, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *GameAccountUnlinkMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *GameAccountUnlinkMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (GameAccountUnlink).
-func (m *GameAccountUnlinkMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *GameAccountUnlinkMutation) Fields() []string {
-	fields := make([]string, 0, 6)
-	if m.passport_user_id != nil {
-		fields = append(fields, gameaccountunlink.FieldPassportUserID)
-	}
-	if m.server_id != nil {
-		fields = append(fields, gameaccountunlink.FieldServerID)
-	}
-	if m.player_id != nil {
-		fields = append(fields, gameaccountunlink.FieldPlayerID)
-	}
-	if m.nickname != nil {
-		fields = append(fields, gameaccountunlink.FieldNickname)
-	}
-	if m.by != nil {
-		fields = append(fields, gameaccountunlink.FieldBy)
-	}
-	if m.unlinked_at != nil {
-		fields = append(fields, gameaccountunlink.FieldUnlinkedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *GameAccountUnlinkMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case gameaccountunlink.FieldPassportUserID:
-		return m.PassportUserID()
-	case gameaccountunlink.FieldServerID:
-		return m.ServerID()
-	case gameaccountunlink.FieldPlayerID:
-		return m.PlayerID()
-	case gameaccountunlink.FieldNickname:
-		return m.Nickname()
-	case gameaccountunlink.FieldBy:
-		return m.By()
-	case gameaccountunlink.FieldUnlinkedAt:
-		return m.UnlinkedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *GameAccountUnlinkMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case gameaccountunlink.FieldPassportUserID:
-		return m.OldPassportUserID(ctx)
-	case gameaccountunlink.FieldServerID:
-		return m.OldServerID(ctx)
-	case gameaccountunlink.FieldPlayerID:
-		return m.OldPlayerID(ctx)
-	case gameaccountunlink.FieldNickname:
-		return m.OldNickname(ctx)
-	case gameaccountunlink.FieldBy:
-		return m.OldBy(ctx)
-	case gameaccountunlink.FieldUnlinkedAt:
-		return m.OldUnlinkedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown GameAccountUnlink field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *GameAccountUnlinkMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case gameaccountunlink.FieldPassportUserID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPassportUserID(v)
-		return nil
-	case gameaccountunlink.FieldServerID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetServerID(v)
-		return nil
-	case gameaccountunlink.FieldPlayerID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPlayerID(v)
-		return nil
-	case gameaccountunlink.FieldNickname:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetNickname(v)
-		return nil
-	case gameaccountunlink.FieldBy:
-		v, ok := value.(gameaccountunlink.By)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetBy(v)
-		return nil
-	case gameaccountunlink.FieldUnlinkedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUnlinkedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown GameAccountUnlink field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *GameAccountUnlinkMutation) AddedFields() []string {
-	return nil
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *GameAccountUnlinkMutation) AddedField(name string) (ent.Value, bool) {
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *GameAccountUnlinkMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown GameAccountUnlink numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *GameAccountUnlinkMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *GameAccountUnlinkMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *GameAccountUnlinkMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown GameAccountUnlink nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *GameAccountUnlinkMutation) ResetField(name string) error {
-	switch name {
-	case gameaccountunlink.FieldPassportUserID:
-		m.ResetPassportUserID()
-		return nil
-	case gameaccountunlink.FieldServerID:
-		m.ResetServerID()
-		return nil
-	case gameaccountunlink.FieldPlayerID:
-		m.ResetPlayerID()
-		return nil
-	case gameaccountunlink.FieldNickname:
-		m.ResetNickname()
-		return nil
-	case gameaccountunlink.FieldBy:
-		m.ResetBy()
-		return nil
-	case gameaccountunlink.FieldUnlinkedAt:
-		m.ResetUnlinkedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown GameAccountUnlink field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *GameAccountUnlinkMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *GameAccountUnlinkMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *GameAccountUnlinkMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *GameAccountUnlinkMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *GameAccountUnlinkMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *GameAccountUnlinkMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *GameAccountUnlinkMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown GameAccountUnlink unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *GameAccountUnlinkMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown GameAccountUnlink edge %s", name)
-}
-
 // GameClientLogMutation represents an operation that mutates the GameClientLog nodes in the graph.
 type GameClientLogMutation struct {
 	config
@@ -22303,544 +20391,54 @@ func (m *GameConfigRevisionMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown GameConfigRevision edge %s", name)
 }
 
-// GameRecentServerMutation represents an operation that mutates the GameRecentServer nodes in the graph.
-type GameRecentServerMutation struct {
-	config
-	op            Op
-	typ           string
-	id            *int
-	user_id       *string
-	server_id     *string
-	scope         *gamerecentserver.Scope
-	viewed_at     *time.Time
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*GameRecentServer, error)
-	predicates    []predicate.GameRecentServer
-}
-
-var _ ent.Mutation = (*GameRecentServerMutation)(nil)
-
-// gamerecentserverOption allows management of the mutation configuration using functional options.
-type gamerecentserverOption func(*GameRecentServerMutation)
-
-// newGameRecentServerMutation creates new mutation for the GameRecentServer entity.
-func newGameRecentServerMutation(c config, op Op, opts ...gamerecentserverOption) *GameRecentServerMutation {
-	m := &GameRecentServerMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeGameRecentServer,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withGameRecentServerID sets the ID field of the mutation.
-func withGameRecentServerID(id int) gamerecentserverOption {
-	return func(m *GameRecentServerMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *GameRecentServer
-		)
-		m.oldValue = func(ctx context.Context) (*GameRecentServer, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().GameRecentServer.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withGameRecentServer sets the old GameRecentServer of the mutation.
-func withGameRecentServer(node *GameRecentServer) gamerecentserverOption {
-	return func(m *GameRecentServerMutation) {
-		m.oldValue = func(context.Context) (*GameRecentServer, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m GameRecentServerMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m GameRecentServerMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("gen: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *GameRecentServerMutation) ID() (id int, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *GameRecentServerMutation) IDs(ctx context.Context) ([]int, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().GameRecentServer.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetUserID sets the "user_id" field.
-func (m *GameRecentServerMutation) SetUserID(s string) {
-	m.user_id = &s
-}
-
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *GameRecentServerMutation) UserID() (r string, exists bool) {
-	v := m.user_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUserID returns the old "user_id" field's value of the GameRecentServer entity.
-// If the GameRecentServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameRecentServerMutation) OldUserID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
-	}
-	return oldValue.UserID, nil
-}
-
-// ResetUserID resets all changes to the "user_id" field.
-func (m *GameRecentServerMutation) ResetUserID() {
-	m.user_id = nil
-}
-
-// SetServerID sets the "server_id" field.
-func (m *GameRecentServerMutation) SetServerID(s string) {
-	m.server_id = &s
-}
-
-// ServerID returns the value of the "server_id" field in the mutation.
-func (m *GameRecentServerMutation) ServerID() (r string, exists bool) {
-	v := m.server_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldServerID returns the old "server_id" field's value of the GameRecentServer entity.
-// If the GameRecentServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameRecentServerMutation) OldServerID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldServerID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldServerID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldServerID: %w", err)
-	}
-	return oldValue.ServerID, nil
-}
-
-// ResetServerID resets all changes to the "server_id" field.
-func (m *GameRecentServerMutation) ResetServerID() {
-	m.server_id = nil
-}
-
-// SetScope sets the "scope" field.
-func (m *GameRecentServerMutation) SetScope(ga gamerecentserver.Scope) {
-	m.scope = &ga
-}
-
-// Scope returns the value of the "scope" field in the mutation.
-func (m *GameRecentServerMutation) Scope() (r gamerecentserver.Scope, exists bool) {
-	v := m.scope
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldScope returns the old "scope" field's value of the GameRecentServer entity.
-// If the GameRecentServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameRecentServerMutation) OldScope(ctx context.Context) (v gamerecentserver.Scope, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldScope is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldScope requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldScope: %w", err)
-	}
-	return oldValue.Scope, nil
-}
-
-// ResetScope resets all changes to the "scope" field.
-func (m *GameRecentServerMutation) ResetScope() {
-	m.scope = nil
-}
-
-// SetViewedAt sets the "viewed_at" field.
-func (m *GameRecentServerMutation) SetViewedAt(t time.Time) {
-	m.viewed_at = &t
-}
-
-// ViewedAt returns the value of the "viewed_at" field in the mutation.
-func (m *GameRecentServerMutation) ViewedAt() (r time.Time, exists bool) {
-	v := m.viewed_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldViewedAt returns the old "viewed_at" field's value of the GameRecentServer entity.
-// If the GameRecentServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameRecentServerMutation) OldViewedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldViewedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldViewedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldViewedAt: %w", err)
-	}
-	return oldValue.ViewedAt, nil
-}
-
-// ResetViewedAt resets all changes to the "viewed_at" field.
-func (m *GameRecentServerMutation) ResetViewedAt() {
-	m.viewed_at = nil
-}
-
-// Where appends a list predicates to the GameRecentServerMutation builder.
-func (m *GameRecentServerMutation) Where(ps ...predicate.GameRecentServer) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the GameRecentServerMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *GameRecentServerMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.GameRecentServer, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *GameRecentServerMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *GameRecentServerMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (GameRecentServer).
-func (m *GameRecentServerMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *GameRecentServerMutation) Fields() []string {
-	fields := make([]string, 0, 4)
-	if m.user_id != nil {
-		fields = append(fields, gamerecentserver.FieldUserID)
-	}
-	if m.server_id != nil {
-		fields = append(fields, gamerecentserver.FieldServerID)
-	}
-	if m.scope != nil {
-		fields = append(fields, gamerecentserver.FieldScope)
-	}
-	if m.viewed_at != nil {
-		fields = append(fields, gamerecentserver.FieldViewedAt)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *GameRecentServerMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case gamerecentserver.FieldUserID:
-		return m.UserID()
-	case gamerecentserver.FieldServerID:
-		return m.ServerID()
-	case gamerecentserver.FieldScope:
-		return m.Scope()
-	case gamerecentserver.FieldViewedAt:
-		return m.ViewedAt()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *GameRecentServerMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case gamerecentserver.FieldUserID:
-		return m.OldUserID(ctx)
-	case gamerecentserver.FieldServerID:
-		return m.OldServerID(ctx)
-	case gamerecentserver.FieldScope:
-		return m.OldScope(ctx)
-	case gamerecentserver.FieldViewedAt:
-		return m.OldViewedAt(ctx)
-	}
-	return nil, fmt.Errorf("unknown GameRecentServer field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *GameRecentServerMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case gamerecentserver.FieldUserID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUserID(v)
-		return nil
-	case gamerecentserver.FieldServerID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetServerID(v)
-		return nil
-	case gamerecentserver.FieldScope:
-		v, ok := value.(gamerecentserver.Scope)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetScope(v)
-		return nil
-	case gamerecentserver.FieldViewedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetViewedAt(v)
-		return nil
-	}
-	return fmt.Errorf("unknown GameRecentServer field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *GameRecentServerMutation) AddedFields() []string {
-	return nil
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *GameRecentServerMutation) AddedField(name string) (ent.Value, bool) {
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *GameRecentServerMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown GameRecentServer numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *GameRecentServerMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *GameRecentServerMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *GameRecentServerMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown GameRecentServer nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *GameRecentServerMutation) ResetField(name string) error {
-	switch name {
-	case gamerecentserver.FieldUserID:
-		m.ResetUserID()
-		return nil
-	case gamerecentserver.FieldServerID:
-		m.ResetServerID()
-		return nil
-	case gamerecentserver.FieldScope:
-		m.ResetScope()
-		return nil
-	case gamerecentserver.FieldViewedAt:
-		m.ResetViewedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown GameRecentServer field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *GameRecentServerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *GameRecentServerMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *GameRecentServerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *GameRecentServerMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *GameRecentServerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *GameRecentServerMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *GameRecentServerMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown GameRecentServer unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *GameRecentServerMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown GameRecentServer edge %s", name)
-}
-
 // GameServerMutation represents an operation that mutates the GameServer nodes in the graph.
 type GameServerMutation struct {
 	config
-	op                   Op
-	typ                  string
-	id                   *string
-	create_time          *time.Time
-	update_time          *time.Time
-	game                 *string
-	name                 *string
-	tags                 *[]string
-	appendtags           []string
-	mode                 *gameserver.Mode
-	node_id              *string
-	install_dir          *string
-	processes            *[]schema.GameServerProcess
-	appendprocesses      []schema.GameServerProcess
-	options              *string
-	cover                *string
-	app_icon             *string
-	app_icon_key         *string
-	app_background       *string
-	app_background_key   *string
-	mgp_endpoint         *string
-	key_id               *string
-	secret               *string
-	key_rotated_at       *time.Time
-	manifest             *string
-	manifest_at          *time.Time
-	status               *string
-	status_at            *time.Time
-	probe_ok             *bool
-	probe_latency_ms     *int
-	addprobe_latency_ms  *int
-	probe_error          *string
-	probe_at             *time.Time
-	last_online_at       *time.Time
-	timezone             *string
-	passport_visibility  *gameserver.PassportVisibility
-	passport_invite_code *string
-	client_sdk_url       *string
-	client_game_url      *string
-	client_resource_url  *string
-	client_app_id        *string
-	client_app_secret    *string
-	remark               *string
-	clearedFields        map[string]struct{}
-	done                 bool
-	oldValue             func(context.Context) (*GameServer, error)
-	predicates           []predicate.GameServer
+	op                  Op
+	typ                 string
+	id                  *string
+	create_time         *time.Time
+	update_time         *time.Time
+	game                *string
+	name                *string
+	tags                *[]string
+	appendtags          []string
+	mode                *gameserver.Mode
+	node_id             *string
+	install_dir         *string
+	processes           *[]schema.GameServerProcess
+	appendprocesses     []schema.GameServerProcess
+	options             *string
+	app_icon            *string
+	app_icon_key        *string
+	app_background      *string
+	app_background_key  *string
+	mgp_endpoint        *string
+	key_id              *string
+	secret              *string
+	key_rotated_at      *time.Time
+	manifest            *string
+	manifest_at         *time.Time
+	status              *string
+	status_at           *time.Time
+	probe_ok            *bool
+	probe_latency_ms    *int
+	addprobe_latency_ms *int
+	probe_error         *string
+	probe_at            *time.Time
+	last_online_at      *time.Time
+	timezone            *string
+	passport_access     *gameserver.PassportAccess
+	client_sdk_url      *string
+	client_game_url     *string
+	client_resource_url *string
+	client_app_id       *string
+	client_app_secret   *string
+	remark              *string
+	clearedFields       map[string]struct{}
+	done                bool
+	oldValue            func(context.Context) (*GameServer, error)
+	predicates          []predicate.GameServer
 }
 
 var _ ent.Mutation = (*GameServerMutation)(nil)
@@ -23363,42 +20961,6 @@ func (m *GameServerMutation) OldOptions(ctx context.Context) (v string, err erro
 // ResetOptions resets all changes to the "options" field.
 func (m *GameServerMutation) ResetOptions() {
 	m.options = nil
-}
-
-// SetCover sets the "cover" field.
-func (m *GameServerMutation) SetCover(s string) {
-	m.cover = &s
-}
-
-// Cover returns the value of the "cover" field in the mutation.
-func (m *GameServerMutation) Cover() (r string, exists bool) {
-	v := m.cover
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCover returns the old "cover" field's value of the GameServer entity.
-// If the GameServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameServerMutation) OldCover(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCover is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCover requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCover: %w", err)
-	}
-	return oldValue.Cover, nil
-}
-
-// ResetCover resets all changes to the "cover" field.
-func (m *GameServerMutation) ResetCover() {
-	m.cover = nil
 }
 
 // SetAppIcon sets the "app_icon" field.
@@ -24134,76 +21696,40 @@ func (m *GameServerMutation) ResetTimezone() {
 	m.timezone = nil
 }
 
-// SetPassportVisibility sets the "passport_visibility" field.
-func (m *GameServerMutation) SetPassportVisibility(gv gameserver.PassportVisibility) {
-	m.passport_visibility = &gv
+// SetPassportAccess sets the "passport_access" field.
+func (m *GameServerMutation) SetPassportAccess(ga gameserver.PassportAccess) {
+	m.passport_access = &ga
 }
 
-// PassportVisibility returns the value of the "passport_visibility" field in the mutation.
-func (m *GameServerMutation) PassportVisibility() (r gameserver.PassportVisibility, exists bool) {
-	v := m.passport_visibility
+// PassportAccess returns the value of the "passport_access" field in the mutation.
+func (m *GameServerMutation) PassportAccess() (r gameserver.PassportAccess, exists bool) {
+	v := m.passport_access
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldPassportVisibility returns the old "passport_visibility" field's value of the GameServer entity.
+// OldPassportAccess returns the old "passport_access" field's value of the GameServer entity.
 // If the GameServer object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameServerMutation) OldPassportVisibility(ctx context.Context) (v gameserver.PassportVisibility, err error) {
+func (m *GameServerMutation) OldPassportAccess(ctx context.Context) (v gameserver.PassportAccess, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPassportVisibility is only allowed on UpdateOne operations")
+		return v, errors.New("OldPassportAccess is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPassportVisibility requires an ID field in the mutation")
+		return v, errors.New("OldPassportAccess requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPassportVisibility: %w", err)
+		return v, fmt.Errorf("querying old value for OldPassportAccess: %w", err)
 	}
-	return oldValue.PassportVisibility, nil
+	return oldValue.PassportAccess, nil
 }
 
-// ResetPassportVisibility resets all changes to the "passport_visibility" field.
-func (m *GameServerMutation) ResetPassportVisibility() {
-	m.passport_visibility = nil
-}
-
-// SetPassportInviteCode sets the "passport_invite_code" field.
-func (m *GameServerMutation) SetPassportInviteCode(s string) {
-	m.passport_invite_code = &s
-}
-
-// PassportInviteCode returns the value of the "passport_invite_code" field in the mutation.
-func (m *GameServerMutation) PassportInviteCode() (r string, exists bool) {
-	v := m.passport_invite_code
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPassportInviteCode returns the old "passport_invite_code" field's value of the GameServer entity.
-// If the GameServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *GameServerMutation) OldPassportInviteCode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPassportInviteCode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPassportInviteCode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPassportInviteCode: %w", err)
-	}
-	return oldValue.PassportInviteCode, nil
-}
-
-// ResetPassportInviteCode resets all changes to the "passport_invite_code" field.
-func (m *GameServerMutation) ResetPassportInviteCode() {
-	m.passport_invite_code = nil
+// ResetPassportAccess resets all changes to the "passport_access" field.
+func (m *GameServerMutation) ResetPassportAccess() {
+	m.passport_access = nil
 }
 
 // SetClientSdkURL sets the "client_sdk_url" field.
@@ -24469,7 +21995,7 @@ func (m *GameServerMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *GameServerMutation) Fields() []string {
-	fields := make([]string, 0, 37)
+	fields := make([]string, 0, 35)
 	if m.create_time != nil {
 		fields = append(fields, gameserver.FieldCreateTime)
 	}
@@ -24499,9 +22025,6 @@ func (m *GameServerMutation) Fields() []string {
 	}
 	if m.options != nil {
 		fields = append(fields, gameserver.FieldOptions)
-	}
-	if m.cover != nil {
-		fields = append(fields, gameserver.FieldCover)
 	}
 	if m.app_icon != nil {
 		fields = append(fields, gameserver.FieldAppIcon)
@@ -24557,11 +22080,8 @@ func (m *GameServerMutation) Fields() []string {
 	if m.timezone != nil {
 		fields = append(fields, gameserver.FieldTimezone)
 	}
-	if m.passport_visibility != nil {
-		fields = append(fields, gameserver.FieldPassportVisibility)
-	}
-	if m.passport_invite_code != nil {
-		fields = append(fields, gameserver.FieldPassportInviteCode)
+	if m.passport_access != nil {
+		fields = append(fields, gameserver.FieldPassportAccess)
 	}
 	if m.client_sdk_url != nil {
 		fields = append(fields, gameserver.FieldClientSdkURL)
@@ -24609,8 +22129,6 @@ func (m *GameServerMutation) Field(name string) (ent.Value, bool) {
 		return m.Processes()
 	case gameserver.FieldOptions:
 		return m.Options()
-	case gameserver.FieldCover:
-		return m.Cover()
 	case gameserver.FieldAppIcon:
 		return m.AppIcon()
 	case gameserver.FieldAppIconKey:
@@ -24647,10 +22165,8 @@ func (m *GameServerMutation) Field(name string) (ent.Value, bool) {
 		return m.LastOnlineAt()
 	case gameserver.FieldTimezone:
 		return m.Timezone()
-	case gameserver.FieldPassportVisibility:
-		return m.PassportVisibility()
-	case gameserver.FieldPassportInviteCode:
-		return m.PassportInviteCode()
+	case gameserver.FieldPassportAccess:
+		return m.PassportAccess()
 	case gameserver.FieldClientSdkURL:
 		return m.ClientSdkURL()
 	case gameserver.FieldClientGameURL:
@@ -24692,8 +22208,6 @@ func (m *GameServerMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldProcesses(ctx)
 	case gameserver.FieldOptions:
 		return m.OldOptions(ctx)
-	case gameserver.FieldCover:
-		return m.OldCover(ctx)
 	case gameserver.FieldAppIcon:
 		return m.OldAppIcon(ctx)
 	case gameserver.FieldAppIconKey:
@@ -24730,10 +22244,8 @@ func (m *GameServerMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldLastOnlineAt(ctx)
 	case gameserver.FieldTimezone:
 		return m.OldTimezone(ctx)
-	case gameserver.FieldPassportVisibility:
-		return m.OldPassportVisibility(ctx)
-	case gameserver.FieldPassportInviteCode:
-		return m.OldPassportInviteCode(ctx)
+	case gameserver.FieldPassportAccess:
+		return m.OldPassportAccess(ctx)
 	case gameserver.FieldClientSdkURL:
 		return m.OldClientSdkURL(ctx)
 	case gameserver.FieldClientGameURL:
@@ -24824,13 +22336,6 @@ func (m *GameServerMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOptions(v)
-		return nil
-	case gameserver.FieldCover:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCover(v)
 		return nil
 	case gameserver.FieldAppIcon:
 		v, ok := value.(string)
@@ -24958,19 +22463,12 @@ func (m *GameServerMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetTimezone(v)
 		return nil
-	case gameserver.FieldPassportVisibility:
-		v, ok := value.(gameserver.PassportVisibility)
+	case gameserver.FieldPassportAccess:
+		v, ok := value.(gameserver.PassportAccess)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetPassportVisibility(v)
-		return nil
-	case gameserver.FieldPassportInviteCode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPassportInviteCode(v)
+		m.SetPassportAccess(v)
 		return nil
 	case gameserver.FieldClientSdkURL:
 		v, ok := value.(string)
@@ -25159,9 +22657,6 @@ func (m *GameServerMutation) ResetField(name string) error {
 	case gameserver.FieldOptions:
 		m.ResetOptions()
 		return nil
-	case gameserver.FieldCover:
-		m.ResetCover()
-		return nil
 	case gameserver.FieldAppIcon:
 		m.ResetAppIcon()
 		return nil
@@ -25216,11 +22711,8 @@ func (m *GameServerMutation) ResetField(name string) error {
 	case gameserver.FieldTimezone:
 		m.ResetTimezone()
 		return nil
-	case gameserver.FieldPassportVisibility:
-		m.ResetPassportVisibility()
-		return nil
-	case gameserver.FieldPassportInviteCode:
-		m.ResetPassportInviteCode()
+	case gameserver.FieldPassportAccess:
+		m.ResetPassportAccess()
 		return nil
 	case gameserver.FieldClientSdkURL:
 		m.ResetClientSdkURL()
@@ -43940,6 +41432,554 @@ func (m *OperationLogMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown OperationLog edge %s", name)
 }
 
+// PassportGrantMutation represents an operation that mutates the PassportGrant nodes in the graph.
+type PassportGrantMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *string
+	create_time   *time.Time
+	update_time   *time.Time
+	user_id       *string
+	server_id     *string
+	invite_id     *string
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*PassportGrant, error)
+	predicates    []predicate.PassportGrant
+}
+
+var _ ent.Mutation = (*PassportGrantMutation)(nil)
+
+// passportgrantOption allows management of the mutation configuration using functional options.
+type passportgrantOption func(*PassportGrantMutation)
+
+// newPassportGrantMutation creates new mutation for the PassportGrant entity.
+func newPassportGrantMutation(c config, op Op, opts ...passportgrantOption) *PassportGrantMutation {
+	m := &PassportGrantMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePassportGrant,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPassportGrantID sets the ID field of the mutation.
+func withPassportGrantID(id string) passportgrantOption {
+	return func(m *PassportGrantMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PassportGrant
+		)
+		m.oldValue = func(ctx context.Context) (*PassportGrant, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PassportGrant.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPassportGrant sets the old PassportGrant of the mutation.
+func withPassportGrant(node *PassportGrant) passportgrantOption {
+	return func(m *PassportGrantMutation) {
+		m.oldValue = func(context.Context) (*PassportGrant, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PassportGrantMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PassportGrantMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("gen: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PassportGrant entities.
+func (m *PassportGrantMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PassportGrantMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PassportGrantMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PassportGrant.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreateTime sets the "create_time" field.
+func (m *PassportGrantMutation) SetCreateTime(t time.Time) {
+	m.create_time = &t
+}
+
+// CreateTime returns the value of the "create_time" field in the mutation.
+func (m *PassportGrantMutation) CreateTime() (r time.Time, exists bool) {
+	v := m.create_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreateTime returns the old "create_time" field's value of the PassportGrant entity.
+// If the PassportGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportGrantMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
+	}
+	return oldValue.CreateTime, nil
+}
+
+// ResetCreateTime resets all changes to the "create_time" field.
+func (m *PassportGrantMutation) ResetCreateTime() {
+	m.create_time = nil
+}
+
+// SetUpdateTime sets the "update_time" field.
+func (m *PassportGrantMutation) SetUpdateTime(t time.Time) {
+	m.update_time = &t
+}
+
+// UpdateTime returns the value of the "update_time" field in the mutation.
+func (m *PassportGrantMutation) UpdateTime() (r time.Time, exists bool) {
+	v := m.update_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateTime returns the old "update_time" field's value of the PassportGrant entity.
+// If the PassportGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportGrantMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
+	}
+	return oldValue.UpdateTime, nil
+}
+
+// ResetUpdateTime resets all changes to the "update_time" field.
+func (m *PassportGrantMutation) ResetUpdateTime() {
+	m.update_time = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PassportGrantMutation) SetUserID(s string) {
+	m.user_id = &s
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PassportGrantMutation) UserID() (r string, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PassportGrant entity.
+// If the PassportGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportGrantMutation) OldUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PassportGrantMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetServerID sets the "server_id" field.
+func (m *PassportGrantMutation) SetServerID(s string) {
+	m.server_id = &s
+}
+
+// ServerID returns the value of the "server_id" field in the mutation.
+func (m *PassportGrantMutation) ServerID() (r string, exists bool) {
+	v := m.server_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServerID returns the old "server_id" field's value of the PassportGrant entity.
+// If the PassportGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportGrantMutation) OldServerID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServerID: %w", err)
+	}
+	return oldValue.ServerID, nil
+}
+
+// ResetServerID resets all changes to the "server_id" field.
+func (m *PassportGrantMutation) ResetServerID() {
+	m.server_id = nil
+}
+
+// SetInviteID sets the "invite_id" field.
+func (m *PassportGrantMutation) SetInviteID(s string) {
+	m.invite_id = &s
+}
+
+// InviteID returns the value of the "invite_id" field in the mutation.
+func (m *PassportGrantMutation) InviteID() (r string, exists bool) {
+	v := m.invite_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInviteID returns the old "invite_id" field's value of the PassportGrant entity.
+// If the PassportGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportGrantMutation) OldInviteID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInviteID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInviteID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInviteID: %w", err)
+	}
+	return oldValue.InviteID, nil
+}
+
+// ResetInviteID resets all changes to the "invite_id" field.
+func (m *PassportGrantMutation) ResetInviteID() {
+	m.invite_id = nil
+}
+
+// Where appends a list predicates to the PassportGrantMutation builder.
+func (m *PassportGrantMutation) Where(ps ...predicate.PassportGrant) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PassportGrantMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PassportGrantMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PassportGrant, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PassportGrantMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PassportGrantMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PassportGrant).
+func (m *PassportGrantMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PassportGrantMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.create_time != nil {
+		fields = append(fields, passportgrant.FieldCreateTime)
+	}
+	if m.update_time != nil {
+		fields = append(fields, passportgrant.FieldUpdateTime)
+	}
+	if m.user_id != nil {
+		fields = append(fields, passportgrant.FieldUserID)
+	}
+	if m.server_id != nil {
+		fields = append(fields, passportgrant.FieldServerID)
+	}
+	if m.invite_id != nil {
+		fields = append(fields, passportgrant.FieldInviteID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PassportGrantMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case passportgrant.FieldCreateTime:
+		return m.CreateTime()
+	case passportgrant.FieldUpdateTime:
+		return m.UpdateTime()
+	case passportgrant.FieldUserID:
+		return m.UserID()
+	case passportgrant.FieldServerID:
+		return m.ServerID()
+	case passportgrant.FieldInviteID:
+		return m.InviteID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PassportGrantMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case passportgrant.FieldCreateTime:
+		return m.OldCreateTime(ctx)
+	case passportgrant.FieldUpdateTime:
+		return m.OldUpdateTime(ctx)
+	case passportgrant.FieldUserID:
+		return m.OldUserID(ctx)
+	case passportgrant.FieldServerID:
+		return m.OldServerID(ctx)
+	case passportgrant.FieldInviteID:
+		return m.OldInviteID(ctx)
+	}
+	return nil, fmt.Errorf("unknown PassportGrant field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PassportGrantMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case passportgrant.FieldCreateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreateTime(v)
+		return nil
+	case passportgrant.FieldUpdateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateTime(v)
+		return nil
+	case passportgrant.FieldUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case passportgrant.FieldServerID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServerID(v)
+		return nil
+	case passportgrant.FieldInviteID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInviteID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PassportGrant field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PassportGrantMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PassportGrantMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PassportGrantMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown PassportGrant numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PassportGrantMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PassportGrantMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PassportGrantMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PassportGrant nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PassportGrantMutation) ResetField(name string) error {
+	switch name {
+	case passportgrant.FieldCreateTime:
+		m.ResetCreateTime()
+		return nil
+	case passportgrant.FieldUpdateTime:
+		m.ResetUpdateTime()
+		return nil
+	case passportgrant.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case passportgrant.FieldServerID:
+		m.ResetServerID()
+		return nil
+	case passportgrant.FieldInviteID:
+		m.ResetInviteID()
+		return nil
+	}
+	return fmt.Errorf("unknown PassportGrant field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PassportGrantMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PassportGrantMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PassportGrantMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PassportGrantMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PassportGrantMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PassportGrantMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PassportGrantMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PassportGrant unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PassportGrantMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PassportGrant edge %s", name)
+}
+
 // PassportInviteMutation represents an operation that mutates the PassportInvite nodes in the graph.
 type PassportInviteMutation struct {
 	config
@@ -43949,17 +41989,20 @@ type PassportInviteMutation struct {
 	create_time     *time.Time
 	update_time     *time.Time
 	code            *string
-	email           *string
 	server_id       *string
+	kind            *passportinvite.Kind
+	email           *string
+	user_id         *string
 	max_uses        *int
 	addmax_uses     *int
 	used            *int
 	addused         *int
 	expires_at      *time.Time
-	created_by      *string
-	created_by_name *string
 	note            *string
 	revoked         *bool
+	created_by      *string
+	created_by_name *string
+	emailed_at      *time.Time
 	clearedFields   map[string]struct{}
 	done            bool
 	oldValue        func(context.Context) (*PassportInvite, error)
@@ -44178,6 +42221,78 @@ func (m *PassportInviteMutation) ResetCode() {
 	m.code = nil
 }
 
+// SetServerID sets the "server_id" field.
+func (m *PassportInviteMutation) SetServerID(s string) {
+	m.server_id = &s
+}
+
+// ServerID returns the value of the "server_id" field in the mutation.
+func (m *PassportInviteMutation) ServerID() (r string, exists bool) {
+	v := m.server_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServerID returns the old "server_id" field's value of the PassportInvite entity.
+// If the PassportInvite object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportInviteMutation) OldServerID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServerID: %w", err)
+	}
+	return oldValue.ServerID, nil
+}
+
+// ResetServerID resets all changes to the "server_id" field.
+func (m *PassportInviteMutation) ResetServerID() {
+	m.server_id = nil
+}
+
+// SetKind sets the "kind" field.
+func (m *PassportInviteMutation) SetKind(pa passportinvite.Kind) {
+	m.kind = &pa
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *PassportInviteMutation) Kind() (r passportinvite.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the PassportInvite entity.
+// If the PassportInvite object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportInviteMutation) OldKind(ctx context.Context) (v passportinvite.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *PassportInviteMutation) ResetKind() {
+	m.kind = nil
+}
+
 // SetEmail sets the "email" field.
 func (m *PassportInviteMutation) SetEmail(s string) {
 	m.email = &s
@@ -44214,40 +42329,40 @@ func (m *PassportInviteMutation) ResetEmail() {
 	m.email = nil
 }
 
-// SetServerID sets the "server_id" field.
-func (m *PassportInviteMutation) SetServerID(s string) {
-	m.server_id = &s
+// SetUserID sets the "user_id" field.
+func (m *PassportInviteMutation) SetUserID(s string) {
+	m.user_id = &s
 }
 
-// ServerID returns the value of the "server_id" field in the mutation.
-func (m *PassportInviteMutation) ServerID() (r string, exists bool) {
-	v := m.server_id
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PassportInviteMutation) UserID() (r string, exists bool) {
+	v := m.user_id
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldServerID returns the old "server_id" field's value of the PassportInvite entity.
+// OldUserID returns the old "user_id" field's value of the PassportInvite entity.
 // If the PassportInvite object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PassportInviteMutation) OldServerID(ctx context.Context) (v string, err error) {
+func (m *PassportInviteMutation) OldUserID(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldServerID is only allowed on UpdateOne operations")
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldServerID requires an ID field in the mutation")
+		return v, errors.New("OldUserID requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldServerID: %w", err)
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
 	}
-	return oldValue.ServerID, nil
+	return oldValue.UserID, nil
 }
 
-// ResetServerID resets all changes to the "server_id" field.
-func (m *PassportInviteMutation) ResetServerID() {
-	m.server_id = nil
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PassportInviteMutation) ResetUserID() {
+	m.user_id = nil
 }
 
 // SetMaxUses sets the "max_uses" field.
@@ -44411,78 +42526,6 @@ func (m *PassportInviteMutation) ResetExpiresAt() {
 	delete(m.clearedFields, passportinvite.FieldExpiresAt)
 }
 
-// SetCreatedBy sets the "created_by" field.
-func (m *PassportInviteMutation) SetCreatedBy(s string) {
-	m.created_by = &s
-}
-
-// CreatedBy returns the value of the "created_by" field in the mutation.
-func (m *PassportInviteMutation) CreatedBy() (r string, exists bool) {
-	v := m.created_by
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedBy returns the old "created_by" field's value of the PassportInvite entity.
-// If the PassportInvite object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PassportInviteMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
-	}
-	return oldValue.CreatedBy, nil
-}
-
-// ResetCreatedBy resets all changes to the "created_by" field.
-func (m *PassportInviteMutation) ResetCreatedBy() {
-	m.created_by = nil
-}
-
-// SetCreatedByName sets the "created_by_name" field.
-func (m *PassportInviteMutation) SetCreatedByName(s string) {
-	m.created_by_name = &s
-}
-
-// CreatedByName returns the value of the "created_by_name" field in the mutation.
-func (m *PassportInviteMutation) CreatedByName() (r string, exists bool) {
-	v := m.created_by_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedByName returns the old "created_by_name" field's value of the PassportInvite entity.
-// If the PassportInvite object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *PassportInviteMutation) OldCreatedByName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedByName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedByName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedByName: %w", err)
-	}
-	return oldValue.CreatedByName, nil
-}
-
-// ResetCreatedByName resets all changes to the "created_by_name" field.
-func (m *PassportInviteMutation) ResetCreatedByName() {
-	m.created_by_name = nil
-}
-
 // SetNote sets the "note" field.
 func (m *PassportInviteMutation) SetNote(s string) {
 	m.note = &s
@@ -44555,6 +42598,127 @@ func (m *PassportInviteMutation) ResetRevoked() {
 	m.revoked = nil
 }
 
+// SetCreatedBy sets the "created_by" field.
+func (m *PassportInviteMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *PassportInviteMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the PassportInvite entity.
+// If the PassportInvite object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportInviteMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *PassportInviteMutation) ResetCreatedBy() {
+	m.created_by = nil
+}
+
+// SetCreatedByName sets the "created_by_name" field.
+func (m *PassportInviteMutation) SetCreatedByName(s string) {
+	m.created_by_name = &s
+}
+
+// CreatedByName returns the value of the "created_by_name" field in the mutation.
+func (m *PassportInviteMutation) CreatedByName() (r string, exists bool) {
+	v := m.created_by_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedByName returns the old "created_by_name" field's value of the PassportInvite entity.
+// If the PassportInvite object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportInviteMutation) OldCreatedByName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedByName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedByName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedByName: %w", err)
+	}
+	return oldValue.CreatedByName, nil
+}
+
+// ResetCreatedByName resets all changes to the "created_by_name" field.
+func (m *PassportInviteMutation) ResetCreatedByName() {
+	m.created_by_name = nil
+}
+
+// SetEmailedAt sets the "emailed_at" field.
+func (m *PassportInviteMutation) SetEmailedAt(t time.Time) {
+	m.emailed_at = &t
+}
+
+// EmailedAt returns the value of the "emailed_at" field in the mutation.
+func (m *PassportInviteMutation) EmailedAt() (r time.Time, exists bool) {
+	v := m.emailed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmailedAt returns the old "emailed_at" field's value of the PassportInvite entity.
+// If the PassportInvite object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportInviteMutation) OldEmailedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmailedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmailedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmailedAt: %w", err)
+	}
+	return oldValue.EmailedAt, nil
+}
+
+// ClearEmailedAt clears the value of the "emailed_at" field.
+func (m *PassportInviteMutation) ClearEmailedAt() {
+	m.emailed_at = nil
+	m.clearedFields[passportinvite.FieldEmailedAt] = struct{}{}
+}
+
+// EmailedAtCleared returns if the "emailed_at" field was cleared in this mutation.
+func (m *PassportInviteMutation) EmailedAtCleared() bool {
+	_, ok := m.clearedFields[passportinvite.FieldEmailedAt]
+	return ok
+}
+
+// ResetEmailedAt resets all changes to the "emailed_at" field.
+func (m *PassportInviteMutation) ResetEmailedAt() {
+	m.emailed_at = nil
+	delete(m.clearedFields, passportinvite.FieldEmailedAt)
+}
+
 // Where appends a list predicates to the PassportInviteMutation builder.
 func (m *PassportInviteMutation) Where(ps ...predicate.PassportInvite) {
 	m.predicates = append(m.predicates, ps...)
@@ -44589,7 +42753,7 @@ func (m *PassportInviteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PassportInviteMutation) Fields() []string {
-	fields := make([]string, 0, 12)
+	fields := make([]string, 0, 15)
 	if m.create_time != nil {
 		fields = append(fields, passportinvite.FieldCreateTime)
 	}
@@ -44599,11 +42763,17 @@ func (m *PassportInviteMutation) Fields() []string {
 	if m.code != nil {
 		fields = append(fields, passportinvite.FieldCode)
 	}
+	if m.server_id != nil {
+		fields = append(fields, passportinvite.FieldServerID)
+	}
+	if m.kind != nil {
+		fields = append(fields, passportinvite.FieldKind)
+	}
 	if m.email != nil {
 		fields = append(fields, passportinvite.FieldEmail)
 	}
-	if m.server_id != nil {
-		fields = append(fields, passportinvite.FieldServerID)
+	if m.user_id != nil {
+		fields = append(fields, passportinvite.FieldUserID)
 	}
 	if m.max_uses != nil {
 		fields = append(fields, passportinvite.FieldMaxUses)
@@ -44614,17 +42784,20 @@ func (m *PassportInviteMutation) Fields() []string {
 	if m.expires_at != nil {
 		fields = append(fields, passportinvite.FieldExpiresAt)
 	}
+	if m.note != nil {
+		fields = append(fields, passportinvite.FieldNote)
+	}
+	if m.revoked != nil {
+		fields = append(fields, passportinvite.FieldRevoked)
+	}
 	if m.created_by != nil {
 		fields = append(fields, passportinvite.FieldCreatedBy)
 	}
 	if m.created_by_name != nil {
 		fields = append(fields, passportinvite.FieldCreatedByName)
 	}
-	if m.note != nil {
-		fields = append(fields, passportinvite.FieldNote)
-	}
-	if m.revoked != nil {
-		fields = append(fields, passportinvite.FieldRevoked)
+	if m.emailed_at != nil {
+		fields = append(fields, passportinvite.FieldEmailedAt)
 	}
 	return fields
 }
@@ -44640,24 +42813,30 @@ func (m *PassportInviteMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdateTime()
 	case passportinvite.FieldCode:
 		return m.Code()
-	case passportinvite.FieldEmail:
-		return m.Email()
 	case passportinvite.FieldServerID:
 		return m.ServerID()
+	case passportinvite.FieldKind:
+		return m.Kind()
+	case passportinvite.FieldEmail:
+		return m.Email()
+	case passportinvite.FieldUserID:
+		return m.UserID()
 	case passportinvite.FieldMaxUses:
 		return m.MaxUses()
 	case passportinvite.FieldUsed:
 		return m.Used()
 	case passportinvite.FieldExpiresAt:
 		return m.ExpiresAt()
-	case passportinvite.FieldCreatedBy:
-		return m.CreatedBy()
-	case passportinvite.FieldCreatedByName:
-		return m.CreatedByName()
 	case passportinvite.FieldNote:
 		return m.Note()
 	case passportinvite.FieldRevoked:
 		return m.Revoked()
+	case passportinvite.FieldCreatedBy:
+		return m.CreatedBy()
+	case passportinvite.FieldCreatedByName:
+		return m.CreatedByName()
+	case passportinvite.FieldEmailedAt:
+		return m.EmailedAt()
 	}
 	return nil, false
 }
@@ -44673,24 +42852,30 @@ func (m *PassportInviteMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldUpdateTime(ctx)
 	case passportinvite.FieldCode:
 		return m.OldCode(ctx)
-	case passportinvite.FieldEmail:
-		return m.OldEmail(ctx)
 	case passportinvite.FieldServerID:
 		return m.OldServerID(ctx)
+	case passportinvite.FieldKind:
+		return m.OldKind(ctx)
+	case passportinvite.FieldEmail:
+		return m.OldEmail(ctx)
+	case passportinvite.FieldUserID:
+		return m.OldUserID(ctx)
 	case passportinvite.FieldMaxUses:
 		return m.OldMaxUses(ctx)
 	case passportinvite.FieldUsed:
 		return m.OldUsed(ctx)
 	case passportinvite.FieldExpiresAt:
 		return m.OldExpiresAt(ctx)
-	case passportinvite.FieldCreatedBy:
-		return m.OldCreatedBy(ctx)
-	case passportinvite.FieldCreatedByName:
-		return m.OldCreatedByName(ctx)
 	case passportinvite.FieldNote:
 		return m.OldNote(ctx)
 	case passportinvite.FieldRevoked:
 		return m.OldRevoked(ctx)
+	case passportinvite.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case passportinvite.FieldCreatedByName:
+		return m.OldCreatedByName(ctx)
+	case passportinvite.FieldEmailedAt:
+		return m.OldEmailedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown PassportInvite field %s", name)
 }
@@ -44721,6 +42906,20 @@ func (m *PassportInviteMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCode(v)
 		return nil
+	case passportinvite.FieldServerID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServerID(v)
+		return nil
+	case passportinvite.FieldKind:
+		v, ok := value.(passportinvite.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
 	case passportinvite.FieldEmail:
 		v, ok := value.(string)
 		if !ok {
@@ -44728,12 +42927,12 @@ func (m *PassportInviteMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetEmail(v)
 		return nil
-	case passportinvite.FieldServerID:
+	case passportinvite.FieldUserID:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetServerID(v)
+		m.SetUserID(v)
 		return nil
 	case passportinvite.FieldMaxUses:
 		v, ok := value.(int)
@@ -44756,6 +42955,20 @@ func (m *PassportInviteMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetExpiresAt(v)
 		return nil
+	case passportinvite.FieldNote:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNote(v)
+		return nil
+	case passportinvite.FieldRevoked:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevoked(v)
+		return nil
 	case passportinvite.FieldCreatedBy:
 		v, ok := value.(string)
 		if !ok {
@@ -44770,19 +42983,12 @@ func (m *PassportInviteMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCreatedByName(v)
 		return nil
-	case passportinvite.FieldNote:
-		v, ok := value.(string)
+	case passportinvite.FieldEmailedAt:
+		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetNote(v)
-		return nil
-	case passportinvite.FieldRevoked:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRevoked(v)
+		m.SetEmailedAt(v)
 		return nil
 	}
 	return fmt.Errorf("unknown PassportInvite field %s", name)
@@ -44844,6 +43050,9 @@ func (m *PassportInviteMutation) ClearedFields() []string {
 	if m.FieldCleared(passportinvite.FieldExpiresAt) {
 		fields = append(fields, passportinvite.FieldExpiresAt)
 	}
+	if m.FieldCleared(passportinvite.FieldEmailedAt) {
+		fields = append(fields, passportinvite.FieldEmailedAt)
+	}
 	return fields
 }
 
@@ -44860,6 +43069,9 @@ func (m *PassportInviteMutation) ClearField(name string) error {
 	switch name {
 	case passportinvite.FieldExpiresAt:
 		m.ClearExpiresAt()
+		return nil
+	case passportinvite.FieldEmailedAt:
+		m.ClearEmailedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown PassportInvite nullable field %s", name)
@@ -44878,11 +43090,17 @@ func (m *PassportInviteMutation) ResetField(name string) error {
 	case passportinvite.FieldCode:
 		m.ResetCode()
 		return nil
+	case passportinvite.FieldServerID:
+		m.ResetServerID()
+		return nil
+	case passportinvite.FieldKind:
+		m.ResetKind()
+		return nil
 	case passportinvite.FieldEmail:
 		m.ResetEmail()
 		return nil
-	case passportinvite.FieldServerID:
-		m.ResetServerID()
+	case passportinvite.FieldUserID:
+		m.ResetUserID()
 		return nil
 	case passportinvite.FieldMaxUses:
 		m.ResetMaxUses()
@@ -44893,17 +43111,20 @@ func (m *PassportInviteMutation) ResetField(name string) error {
 	case passportinvite.FieldExpiresAt:
 		m.ResetExpiresAt()
 		return nil
+	case passportinvite.FieldNote:
+		m.ResetNote()
+		return nil
+	case passportinvite.FieldRevoked:
+		m.ResetRevoked()
+		return nil
 	case passportinvite.FieldCreatedBy:
 		m.ResetCreatedBy()
 		return nil
 	case passportinvite.FieldCreatedByName:
 		m.ResetCreatedByName()
 		return nil
-	case passportinvite.FieldNote:
-		m.ResetNote()
-		return nil
-	case passportinvite.FieldRevoked:
-		m.ResetRevoked()
+	case passportinvite.FieldEmailedAt:
+		m.ResetEmailedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown PassportInvite field %s", name)
@@ -46470,6 +44691,1190 @@ func (m *PassportMessageMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *PassportMessageMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown PassportMessage edge %s", name)
+}
+
+// PassportPlayMutation represents an operation that mutates the PassportPlay nodes in the graph.
+type PassportPlayMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *string
+	create_time     *time.Time
+	update_time     *time.Time
+	user_id         *string
+	server_id       *string
+	game            *string
+	first_launch_at *time.Time
+	last_launch_at  *time.Time
+	player_id       *string
+	display_id      *string
+	account         *string
+	nickname        *string
+	level           *int
+	addlevel        *int
+	avatar_asset    *string
+	snapshot_at     *time.Time
+	seen_at         *time.Time
+	clearedFields   map[string]struct{}
+	done            bool
+	oldValue        func(context.Context) (*PassportPlay, error)
+	predicates      []predicate.PassportPlay
+}
+
+var _ ent.Mutation = (*PassportPlayMutation)(nil)
+
+// passportplayOption allows management of the mutation configuration using functional options.
+type passportplayOption func(*PassportPlayMutation)
+
+// newPassportPlayMutation creates new mutation for the PassportPlay entity.
+func newPassportPlayMutation(c config, op Op, opts ...passportplayOption) *PassportPlayMutation {
+	m := &PassportPlayMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePassportPlay,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPassportPlayID sets the ID field of the mutation.
+func withPassportPlayID(id string) passportplayOption {
+	return func(m *PassportPlayMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PassportPlay
+		)
+		m.oldValue = func(ctx context.Context) (*PassportPlay, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PassportPlay.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPassportPlay sets the old PassportPlay of the mutation.
+func withPassportPlay(node *PassportPlay) passportplayOption {
+	return func(m *PassportPlayMutation) {
+		m.oldValue = func(context.Context) (*PassportPlay, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PassportPlayMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PassportPlayMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("gen: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PassportPlay entities.
+func (m *PassportPlayMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PassportPlayMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PassportPlayMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PassportPlay.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreateTime sets the "create_time" field.
+func (m *PassportPlayMutation) SetCreateTime(t time.Time) {
+	m.create_time = &t
+}
+
+// CreateTime returns the value of the "create_time" field in the mutation.
+func (m *PassportPlayMutation) CreateTime() (r time.Time, exists bool) {
+	v := m.create_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreateTime returns the old "create_time" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
+	}
+	return oldValue.CreateTime, nil
+}
+
+// ResetCreateTime resets all changes to the "create_time" field.
+func (m *PassportPlayMutation) ResetCreateTime() {
+	m.create_time = nil
+}
+
+// SetUpdateTime sets the "update_time" field.
+func (m *PassportPlayMutation) SetUpdateTime(t time.Time) {
+	m.update_time = &t
+}
+
+// UpdateTime returns the value of the "update_time" field in the mutation.
+func (m *PassportPlayMutation) UpdateTime() (r time.Time, exists bool) {
+	v := m.update_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateTime returns the old "update_time" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
+	}
+	return oldValue.UpdateTime, nil
+}
+
+// ResetUpdateTime resets all changes to the "update_time" field.
+func (m *PassportPlayMutation) ResetUpdateTime() {
+	m.update_time = nil
+}
+
+// SetUserID sets the "user_id" field.
+func (m *PassportPlayMutation) SetUserID(s string) {
+	m.user_id = &s
+}
+
+// UserID returns the value of the "user_id" field in the mutation.
+func (m *PassportPlayMutation) UserID() (r string, exists bool) {
+	v := m.user_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUserID returns the old "user_id" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldUserID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// ResetUserID resets all changes to the "user_id" field.
+func (m *PassportPlayMutation) ResetUserID() {
+	m.user_id = nil
+}
+
+// SetServerID sets the "server_id" field.
+func (m *PassportPlayMutation) SetServerID(s string) {
+	m.server_id = &s
+}
+
+// ServerID returns the value of the "server_id" field in the mutation.
+func (m *PassportPlayMutation) ServerID() (r string, exists bool) {
+	v := m.server_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServerID returns the old "server_id" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldServerID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServerID: %w", err)
+	}
+	return oldValue.ServerID, nil
+}
+
+// ResetServerID resets all changes to the "server_id" field.
+func (m *PassportPlayMutation) ResetServerID() {
+	m.server_id = nil
+}
+
+// SetGame sets the "game" field.
+func (m *PassportPlayMutation) SetGame(s string) {
+	m.game = &s
+}
+
+// Game returns the value of the "game" field in the mutation.
+func (m *PassportPlayMutation) Game() (r string, exists bool) {
+	v := m.game
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGame returns the old "game" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldGame(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGame is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGame requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGame: %w", err)
+	}
+	return oldValue.Game, nil
+}
+
+// ResetGame resets all changes to the "game" field.
+func (m *PassportPlayMutation) ResetGame() {
+	m.game = nil
+}
+
+// SetFirstLaunchAt sets the "first_launch_at" field.
+func (m *PassportPlayMutation) SetFirstLaunchAt(t time.Time) {
+	m.first_launch_at = &t
+}
+
+// FirstLaunchAt returns the value of the "first_launch_at" field in the mutation.
+func (m *PassportPlayMutation) FirstLaunchAt() (r time.Time, exists bool) {
+	v := m.first_launch_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFirstLaunchAt returns the old "first_launch_at" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldFirstLaunchAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFirstLaunchAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFirstLaunchAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFirstLaunchAt: %w", err)
+	}
+	return oldValue.FirstLaunchAt, nil
+}
+
+// ClearFirstLaunchAt clears the value of the "first_launch_at" field.
+func (m *PassportPlayMutation) ClearFirstLaunchAt() {
+	m.first_launch_at = nil
+	m.clearedFields[passportplay.FieldFirstLaunchAt] = struct{}{}
+}
+
+// FirstLaunchAtCleared returns if the "first_launch_at" field was cleared in this mutation.
+func (m *PassportPlayMutation) FirstLaunchAtCleared() bool {
+	_, ok := m.clearedFields[passportplay.FieldFirstLaunchAt]
+	return ok
+}
+
+// ResetFirstLaunchAt resets all changes to the "first_launch_at" field.
+func (m *PassportPlayMutation) ResetFirstLaunchAt() {
+	m.first_launch_at = nil
+	delete(m.clearedFields, passportplay.FieldFirstLaunchAt)
+}
+
+// SetLastLaunchAt sets the "last_launch_at" field.
+func (m *PassportPlayMutation) SetLastLaunchAt(t time.Time) {
+	m.last_launch_at = &t
+}
+
+// LastLaunchAt returns the value of the "last_launch_at" field in the mutation.
+func (m *PassportPlayMutation) LastLaunchAt() (r time.Time, exists bool) {
+	v := m.last_launch_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastLaunchAt returns the old "last_launch_at" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldLastLaunchAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastLaunchAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastLaunchAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastLaunchAt: %w", err)
+	}
+	return oldValue.LastLaunchAt, nil
+}
+
+// ClearLastLaunchAt clears the value of the "last_launch_at" field.
+func (m *PassportPlayMutation) ClearLastLaunchAt() {
+	m.last_launch_at = nil
+	m.clearedFields[passportplay.FieldLastLaunchAt] = struct{}{}
+}
+
+// LastLaunchAtCleared returns if the "last_launch_at" field was cleared in this mutation.
+func (m *PassportPlayMutation) LastLaunchAtCleared() bool {
+	_, ok := m.clearedFields[passportplay.FieldLastLaunchAt]
+	return ok
+}
+
+// ResetLastLaunchAt resets all changes to the "last_launch_at" field.
+func (m *PassportPlayMutation) ResetLastLaunchAt() {
+	m.last_launch_at = nil
+	delete(m.clearedFields, passportplay.FieldLastLaunchAt)
+}
+
+// SetPlayerID sets the "player_id" field.
+func (m *PassportPlayMutation) SetPlayerID(s string) {
+	m.player_id = &s
+}
+
+// PlayerID returns the value of the "player_id" field in the mutation.
+func (m *PassportPlayMutation) PlayerID() (r string, exists bool) {
+	v := m.player_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlayerID returns the old "player_id" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldPlayerID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlayerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlayerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlayerID: %w", err)
+	}
+	return oldValue.PlayerID, nil
+}
+
+// ResetPlayerID resets all changes to the "player_id" field.
+func (m *PassportPlayMutation) ResetPlayerID() {
+	m.player_id = nil
+}
+
+// SetDisplayID sets the "display_id" field.
+func (m *PassportPlayMutation) SetDisplayID(s string) {
+	m.display_id = &s
+}
+
+// DisplayID returns the value of the "display_id" field in the mutation.
+func (m *PassportPlayMutation) DisplayID() (r string, exists bool) {
+	v := m.display_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisplayID returns the old "display_id" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldDisplayID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisplayID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisplayID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisplayID: %w", err)
+	}
+	return oldValue.DisplayID, nil
+}
+
+// ResetDisplayID resets all changes to the "display_id" field.
+func (m *PassportPlayMutation) ResetDisplayID() {
+	m.display_id = nil
+}
+
+// SetAccount sets the "account" field.
+func (m *PassportPlayMutation) SetAccount(s string) {
+	m.account = &s
+}
+
+// Account returns the value of the "account" field in the mutation.
+func (m *PassportPlayMutation) Account() (r string, exists bool) {
+	v := m.account
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccount returns the old "account" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldAccount(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccount: %w", err)
+	}
+	return oldValue.Account, nil
+}
+
+// ResetAccount resets all changes to the "account" field.
+func (m *PassportPlayMutation) ResetAccount() {
+	m.account = nil
+}
+
+// SetNickname sets the "nickname" field.
+func (m *PassportPlayMutation) SetNickname(s string) {
+	m.nickname = &s
+}
+
+// Nickname returns the value of the "nickname" field in the mutation.
+func (m *PassportPlayMutation) Nickname() (r string, exists bool) {
+	v := m.nickname
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNickname returns the old "nickname" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldNickname(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNickname is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNickname requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNickname: %w", err)
+	}
+	return oldValue.Nickname, nil
+}
+
+// ResetNickname resets all changes to the "nickname" field.
+func (m *PassportPlayMutation) ResetNickname() {
+	m.nickname = nil
+}
+
+// SetLevel sets the "level" field.
+func (m *PassportPlayMutation) SetLevel(i int) {
+	m.level = &i
+	m.addlevel = nil
+}
+
+// Level returns the value of the "level" field in the mutation.
+func (m *PassportPlayMutation) Level() (r int, exists bool) {
+	v := m.level
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLevel returns the old "level" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldLevel(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLevel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLevel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLevel: %w", err)
+	}
+	return oldValue.Level, nil
+}
+
+// AddLevel adds i to the "level" field.
+func (m *PassportPlayMutation) AddLevel(i int) {
+	if m.addlevel != nil {
+		*m.addlevel += i
+	} else {
+		m.addlevel = &i
+	}
+}
+
+// AddedLevel returns the value that was added to the "level" field in this mutation.
+func (m *PassportPlayMutation) AddedLevel() (r int, exists bool) {
+	v := m.addlevel
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLevel resets all changes to the "level" field.
+func (m *PassportPlayMutation) ResetLevel() {
+	m.level = nil
+	m.addlevel = nil
+}
+
+// SetAvatarAsset sets the "avatar_asset" field.
+func (m *PassportPlayMutation) SetAvatarAsset(s string) {
+	m.avatar_asset = &s
+}
+
+// AvatarAsset returns the value of the "avatar_asset" field in the mutation.
+func (m *PassportPlayMutation) AvatarAsset() (r string, exists bool) {
+	v := m.avatar_asset
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAvatarAsset returns the old "avatar_asset" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldAvatarAsset(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAvatarAsset is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAvatarAsset requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAvatarAsset: %w", err)
+	}
+	return oldValue.AvatarAsset, nil
+}
+
+// ResetAvatarAsset resets all changes to the "avatar_asset" field.
+func (m *PassportPlayMutation) ResetAvatarAsset() {
+	m.avatar_asset = nil
+}
+
+// SetSnapshotAt sets the "snapshot_at" field.
+func (m *PassportPlayMutation) SetSnapshotAt(t time.Time) {
+	m.snapshot_at = &t
+}
+
+// SnapshotAt returns the value of the "snapshot_at" field in the mutation.
+func (m *PassportPlayMutation) SnapshotAt() (r time.Time, exists bool) {
+	v := m.snapshot_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSnapshotAt returns the old "snapshot_at" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldSnapshotAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSnapshotAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSnapshotAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSnapshotAt: %w", err)
+	}
+	return oldValue.SnapshotAt, nil
+}
+
+// ClearSnapshotAt clears the value of the "snapshot_at" field.
+func (m *PassportPlayMutation) ClearSnapshotAt() {
+	m.snapshot_at = nil
+	m.clearedFields[passportplay.FieldSnapshotAt] = struct{}{}
+}
+
+// SnapshotAtCleared returns if the "snapshot_at" field was cleared in this mutation.
+func (m *PassportPlayMutation) SnapshotAtCleared() bool {
+	_, ok := m.clearedFields[passportplay.FieldSnapshotAt]
+	return ok
+}
+
+// ResetSnapshotAt resets all changes to the "snapshot_at" field.
+func (m *PassportPlayMutation) ResetSnapshotAt() {
+	m.snapshot_at = nil
+	delete(m.clearedFields, passportplay.FieldSnapshotAt)
+}
+
+// SetSeenAt sets the "seen_at" field.
+func (m *PassportPlayMutation) SetSeenAt(t time.Time) {
+	m.seen_at = &t
+}
+
+// SeenAt returns the value of the "seen_at" field in the mutation.
+func (m *PassportPlayMutation) SeenAt() (r time.Time, exists bool) {
+	v := m.seen_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSeenAt returns the old "seen_at" field's value of the PassportPlay entity.
+// If the PassportPlay object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PassportPlayMutation) OldSeenAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSeenAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSeenAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSeenAt: %w", err)
+	}
+	return oldValue.SeenAt, nil
+}
+
+// ResetSeenAt resets all changes to the "seen_at" field.
+func (m *PassportPlayMutation) ResetSeenAt() {
+	m.seen_at = nil
+}
+
+// Where appends a list predicates to the PassportPlayMutation builder.
+func (m *PassportPlayMutation) Where(ps ...predicate.PassportPlay) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PassportPlayMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PassportPlayMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PassportPlay, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PassportPlayMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PassportPlayMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PassportPlay).
+func (m *PassportPlayMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PassportPlayMutation) Fields() []string {
+	fields := make([]string, 0, 15)
+	if m.create_time != nil {
+		fields = append(fields, passportplay.FieldCreateTime)
+	}
+	if m.update_time != nil {
+		fields = append(fields, passportplay.FieldUpdateTime)
+	}
+	if m.user_id != nil {
+		fields = append(fields, passportplay.FieldUserID)
+	}
+	if m.server_id != nil {
+		fields = append(fields, passportplay.FieldServerID)
+	}
+	if m.game != nil {
+		fields = append(fields, passportplay.FieldGame)
+	}
+	if m.first_launch_at != nil {
+		fields = append(fields, passportplay.FieldFirstLaunchAt)
+	}
+	if m.last_launch_at != nil {
+		fields = append(fields, passportplay.FieldLastLaunchAt)
+	}
+	if m.player_id != nil {
+		fields = append(fields, passportplay.FieldPlayerID)
+	}
+	if m.display_id != nil {
+		fields = append(fields, passportplay.FieldDisplayID)
+	}
+	if m.account != nil {
+		fields = append(fields, passportplay.FieldAccount)
+	}
+	if m.nickname != nil {
+		fields = append(fields, passportplay.FieldNickname)
+	}
+	if m.level != nil {
+		fields = append(fields, passportplay.FieldLevel)
+	}
+	if m.avatar_asset != nil {
+		fields = append(fields, passportplay.FieldAvatarAsset)
+	}
+	if m.snapshot_at != nil {
+		fields = append(fields, passportplay.FieldSnapshotAt)
+	}
+	if m.seen_at != nil {
+		fields = append(fields, passportplay.FieldSeenAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PassportPlayMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case passportplay.FieldCreateTime:
+		return m.CreateTime()
+	case passportplay.FieldUpdateTime:
+		return m.UpdateTime()
+	case passportplay.FieldUserID:
+		return m.UserID()
+	case passportplay.FieldServerID:
+		return m.ServerID()
+	case passportplay.FieldGame:
+		return m.Game()
+	case passportplay.FieldFirstLaunchAt:
+		return m.FirstLaunchAt()
+	case passportplay.FieldLastLaunchAt:
+		return m.LastLaunchAt()
+	case passportplay.FieldPlayerID:
+		return m.PlayerID()
+	case passportplay.FieldDisplayID:
+		return m.DisplayID()
+	case passportplay.FieldAccount:
+		return m.Account()
+	case passportplay.FieldNickname:
+		return m.Nickname()
+	case passportplay.FieldLevel:
+		return m.Level()
+	case passportplay.FieldAvatarAsset:
+		return m.AvatarAsset()
+	case passportplay.FieldSnapshotAt:
+		return m.SnapshotAt()
+	case passportplay.FieldSeenAt:
+		return m.SeenAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PassportPlayMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case passportplay.FieldCreateTime:
+		return m.OldCreateTime(ctx)
+	case passportplay.FieldUpdateTime:
+		return m.OldUpdateTime(ctx)
+	case passportplay.FieldUserID:
+		return m.OldUserID(ctx)
+	case passportplay.FieldServerID:
+		return m.OldServerID(ctx)
+	case passportplay.FieldGame:
+		return m.OldGame(ctx)
+	case passportplay.FieldFirstLaunchAt:
+		return m.OldFirstLaunchAt(ctx)
+	case passportplay.FieldLastLaunchAt:
+		return m.OldLastLaunchAt(ctx)
+	case passportplay.FieldPlayerID:
+		return m.OldPlayerID(ctx)
+	case passportplay.FieldDisplayID:
+		return m.OldDisplayID(ctx)
+	case passportplay.FieldAccount:
+		return m.OldAccount(ctx)
+	case passportplay.FieldNickname:
+		return m.OldNickname(ctx)
+	case passportplay.FieldLevel:
+		return m.OldLevel(ctx)
+	case passportplay.FieldAvatarAsset:
+		return m.OldAvatarAsset(ctx)
+	case passportplay.FieldSnapshotAt:
+		return m.OldSnapshotAt(ctx)
+	case passportplay.FieldSeenAt:
+		return m.OldSeenAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown PassportPlay field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PassportPlayMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case passportplay.FieldCreateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreateTime(v)
+		return nil
+	case passportplay.FieldUpdateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateTime(v)
+		return nil
+	case passportplay.FieldUserID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUserID(v)
+		return nil
+	case passportplay.FieldServerID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServerID(v)
+		return nil
+	case passportplay.FieldGame:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGame(v)
+		return nil
+	case passportplay.FieldFirstLaunchAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFirstLaunchAt(v)
+		return nil
+	case passportplay.FieldLastLaunchAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastLaunchAt(v)
+		return nil
+	case passportplay.FieldPlayerID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlayerID(v)
+		return nil
+	case passportplay.FieldDisplayID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisplayID(v)
+		return nil
+	case passportplay.FieldAccount:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccount(v)
+		return nil
+	case passportplay.FieldNickname:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNickname(v)
+		return nil
+	case passportplay.FieldLevel:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLevel(v)
+		return nil
+	case passportplay.FieldAvatarAsset:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAvatarAsset(v)
+		return nil
+	case passportplay.FieldSnapshotAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSnapshotAt(v)
+		return nil
+	case passportplay.FieldSeenAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSeenAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PassportPlay field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PassportPlayMutation) AddedFields() []string {
+	var fields []string
+	if m.addlevel != nil {
+		fields = append(fields, passportplay.FieldLevel)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PassportPlayMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case passportplay.FieldLevel:
+		return m.AddedLevel()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PassportPlayMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case passportplay.FieldLevel:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLevel(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PassportPlay numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PassportPlayMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(passportplay.FieldFirstLaunchAt) {
+		fields = append(fields, passportplay.FieldFirstLaunchAt)
+	}
+	if m.FieldCleared(passportplay.FieldLastLaunchAt) {
+		fields = append(fields, passportplay.FieldLastLaunchAt)
+	}
+	if m.FieldCleared(passportplay.FieldSnapshotAt) {
+		fields = append(fields, passportplay.FieldSnapshotAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PassportPlayMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PassportPlayMutation) ClearField(name string) error {
+	switch name {
+	case passportplay.FieldFirstLaunchAt:
+		m.ClearFirstLaunchAt()
+		return nil
+	case passportplay.FieldLastLaunchAt:
+		m.ClearLastLaunchAt()
+		return nil
+	case passportplay.FieldSnapshotAt:
+		m.ClearSnapshotAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PassportPlay nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PassportPlayMutation) ResetField(name string) error {
+	switch name {
+	case passportplay.FieldCreateTime:
+		m.ResetCreateTime()
+		return nil
+	case passportplay.FieldUpdateTime:
+		m.ResetUpdateTime()
+		return nil
+	case passportplay.FieldUserID:
+		m.ResetUserID()
+		return nil
+	case passportplay.FieldServerID:
+		m.ResetServerID()
+		return nil
+	case passportplay.FieldGame:
+		m.ResetGame()
+		return nil
+	case passportplay.FieldFirstLaunchAt:
+		m.ResetFirstLaunchAt()
+		return nil
+	case passportplay.FieldLastLaunchAt:
+		m.ResetLastLaunchAt()
+		return nil
+	case passportplay.FieldPlayerID:
+		m.ResetPlayerID()
+		return nil
+	case passportplay.FieldDisplayID:
+		m.ResetDisplayID()
+		return nil
+	case passportplay.FieldAccount:
+		m.ResetAccount()
+		return nil
+	case passportplay.FieldNickname:
+		m.ResetNickname()
+		return nil
+	case passportplay.FieldLevel:
+		m.ResetLevel()
+		return nil
+	case passportplay.FieldAvatarAsset:
+		m.ResetAvatarAsset()
+		return nil
+	case passportplay.FieldSnapshotAt:
+		m.ResetSnapshotAt()
+		return nil
+	case passportplay.FieldSeenAt:
+		m.ResetSeenAt()
+		return nil
+	}
+	return fmt.Errorf("unknown PassportPlay field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PassportPlayMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PassportPlayMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PassportPlayMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PassportPlayMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PassportPlayMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PassportPlayMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PassportPlayMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown PassportPlay unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PassportPlayMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown PassportPlay edge %s", name)
 }
 
 // PassportSessionMutation represents an operation that mutates the PassportSession nodes in the graph.

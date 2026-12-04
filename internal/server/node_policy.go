@@ -28,7 +28,6 @@ var nodeServicePrefixes = []struct {
 	{"/v1.GameServerService/", ""},
 	{"/v1.GameGMService/", ""},
 	{"/v1.gakumas.GakumasGMService/", ""},
-	{"/v1.GameOpsService/", ""},
 	{"/v1.PassportAdminService/", ""},
 	{"/v1.AgentService/", ""},
 }

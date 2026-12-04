@@ -1,64 +1,41 @@
-// 学マス GM 运营（GakumasGMService，权限 game:gm）：每个函数对应一个接口，筛选与分页由服务端完成。
+// 学マス 的管理端接口（GakumasGMService，权限 game:gm）：数据查询、邮件补偿、兑换码。每个函数对应一个接口，筛选与分页由服务端完成。
+// 改动玩家数据的 GM 操作经 src/api/gameGm.ts 的 runGmOperation 执行；配置文档也在那里。
 import request from '@/utils/request'
 import type {
-  GetGmConfigResponse,
-  GmConfigDraft,
-  GmConfigRevision,
-  ListGmConfigRevisionsResponse,
-  PublishGmConfigResponse,
-  ValidateGmConfigResponse,
-  DiscardGmConfigDraftResponse,
-} from '@/types/v1/game_gm'
-import type {
-  AddExpRequest,
-  AdjustItemRequest,
-  AdjustJewelRequest,
-  ArchiveExportResponse,
-  BackupArchiveRequest,
-  BackupResponse,
-  BanPlayersRequest,
-  BanResponse,
-  ChangesResponse,
+  CreateGiftCodeBatchRequest,
+  DeleteMailResponse,
+  DryRunMailResponse,
   GetDashboardRequest,
+  GetGiftCodeBatchResponse,
   GetPlayerResponse,
-  GiftRevokeResponse,
-  GiftSendResponse,
-  GrantAllRequest,
-  IdolCardGrantResponse,
-  KickResponse,
+  GiftCodeBatch,
   ListGashaDrawsRequest,
+  ListGiftCodeBatchesRequest,
+  ListGiftCodeBatchesResponse,
+  ListGiftCodeRedeemsRequest,
+  ListGiftCodeRedeemsResponse,
+  ListGiftCodesRequest,
+  ListGiftCodesResponse,
   ListGiftsRequest,
   ListIdolCardsRequest,
   ListItemsRequest,
+  ListMailsRequest,
+  ListMailsResponse,
   ListMemoriesRequest,
-  ListConfigDraftsResponse,
   ListPlayersRequest,
   ListPlayersResponse,
   ListProducesRequest,
   ListSupportCardsRequest,
-  MaintenanceResponse,
-  PageRequest,
-  PasswordResponse,
+  Mail,
   MemoryPhotoRequest,
+  PageRequest,
   PlayerMemoryRequest,
-  PlayersOperationRequest,
   RankingRequest,
-  RenamePlayerRequest,
-  RenameResponse,
-  RentalResponse,
-  ResetPasswordRequest,
-  RestoreArchiveRequest,
-  RestoreResponse,
-  RevokeGiftsRequest,
-  SeminarClearResponse,
-  SeminarResetResponse,
-  SendGiftRequest,
-  SetMaintenanceRequest,
-  SetPvpRateRequest,
-  SetRentalMemoryRequest,
-  SetRentalSupportCardRequest,
-  SupportCardGrantResponse,
+  RevokeMailRequest,
+  SaveMailRequest,
+  SendMailRequest,
   TowerRankingRequest,
+  UpdateGiftCodeBatchRequest,
 } from '@/types/v1/gakumas/gm'
 import type {
   BackupList,
@@ -69,9 +46,9 @@ import type {
   IdolCardPage,
   ItemPage,
   Manifest,
+  MeishiImage,
   MemoryDetail,
   MemoryPage,
-  MeishiImage,
   MemoryPhoto,
   PlayerPvp,
   PlayerSeminar,
@@ -99,16 +76,18 @@ const query = <T extends object>(req: T, ...path: (keyof T)[]) => {
   return out
 }
 
-const get = async <T>(url: string, params?: Record<string, unknown>) => (await request.get<T>(url, { params, paramsSerializer: { indexes: null } })).data
+const get = async <T>(url: string, params?: Record<string, unknown>, silent = false) =>
+  (await request.get<T>(url, { params, paramsSerializer: { indexes: null }, silent })).data
 const post = async <T>(url: string, body: unknown) => (await request.post<T>(url, body)).data
 const put = async <T>(url: string, body: unknown) => (await request.put<T>(url, body)).data
+const del = async <T>(url: string) => (await request.delete<T>(url)).data
 
 // ---------------- 服务器 ----------------
 
-export const getGakumasManifest = (serverId: string) => get<Manifest>(`${base(serverId)}/manifest`)
-export const getGakumasStatus = (serverId: string) => get<Status>(`${base(serverId)}/status`)
+// manifest 与实时状态由 GM 页面自己显示读取失败，不弹全局提示
+export const getManifest = (serverId: string) => get<Manifest>(`${base(serverId)}/manifest`, undefined, true)
+export const getStatus = (serverId: string) => get<Status>(`${base(serverId)}/status`, undefined, true)
 export const getDashboard = (req: GetDashboardRequest) => get<Dashboard>(`${base(req.serverId)}/dashboard`, query(req, 'serverId'))
-export const setMaintenance = (req: SetMaintenanceRequest) => put<MaintenanceResponse>(`${base(req.serverId)}/maintenance`, req)
 
 // ---------------- 玩家 ----------------
 
@@ -142,69 +121,40 @@ export const getSeminarStats = (serverId: string) => get<SeminarStatList>(`${bas
 export const getTowerRanking = (req: TowerRankingRequest) =>
   get<TowerRankingPage>(`${base(req.serverId)}/towers/${seg(req.towerId)}/ranking`, query(req, 'serverId', 'towerId'))
 
-// ---------------- 操作 ----------------
+// ---------------- 邮件补偿 ----------------
 
-export const sendGift = (req: SendGiftRequest) => post<GiftSendResponse>(`${base(req.serverId)}/gifts`, req)
-export const revokeGifts = (req: RevokeGiftsRequest) => post<GiftRevokeResponse>(`${base(req.serverId)}/players/gifts/revoke`, req)
-export const grantAllIdolCards = (req: GrantAllRequest) =>
-  post<IdolCardGrantResponse>(`${base(req.serverId)}/players/idol-cards/grant-all`, req)
-export const grantAllSupportCards = (req: GrantAllRequest) =>
-  post<SupportCardGrantResponse>(`${base(req.serverId)}/players/support-cards/grant-all`, req)
-export const adjustItem = (req: AdjustItemRequest) => post<ChangesResponse>(`${base(req.serverId)}/players/items/adjust`, req)
-export const adjustJewel = (req: AdjustJewelRequest) => post<ChangesResponse>(`${base(req.serverId)}/players/jewels/adjust`, req)
-export const refillActionPoint = (req: PlayersOperationRequest) =>
-  post<ChangesResponse>(`${base(req.serverId)}/players/action-point/refill`, req)
-export const addExp = (req: AddExpRequest) => post<ChangesResponse>(`${base(req.serverId)}/players/exp/add`, req)
-export const kickPlayers = (req: PlayersOperationRequest) => post<KickResponse>(`${base(req.serverId)}/players/kick`, req)
-export const banPlayers = (req: BanPlayersRequest) => post<BanResponse>(`${base(req.serverId)}/players/ban`, req)
-export const unbanPlayers = (req: PlayersOperationRequest) => post<BanResponse>(`${base(req.serverId)}/players/unban`, req)
-export const resetPassword = (req: ResetPasswordRequest) => post<PasswordResponse>(`${base(req.serverId)}/players/password`, req)
-export const renamePlayer = (req: RenamePlayerRequest) => post<RenameResponse>(`${base(req.serverId)}/players/name`, req)
-export const setRentalMemory = (req: SetRentalMemoryRequest) => post<RentalResponse>(`${player(req.serverId, req.pid)}/rental-memory`, req)
-export const setRentalSupportCard = (req: SetRentalSupportCardRequest) =>
-  post<RentalResponse>(`${player(req.serverId, req.pid)}/rental-support-card`, req)
-export const setPvpRate = (req: SetPvpRateRequest) => post<ChangesResponse>(`${base(req.serverId)}/players/pvp/rate`, req)
-export const resetPvpDaily = (req: PlayersOperationRequest) => post<ChangesResponse>(`${base(req.serverId)}/players/pvp/reset-daily`, req)
-export const clearSeminar = (req: PlayersOperationRequest) => post<SeminarClearResponse>(`${base(req.serverId)}/players/seminar/clear`, req)
-export const resetSeminar = (req: PlayersOperationRequest) => post<SeminarResetResponse>(`${base(req.serverId)}/players/seminar/reset`, req)
-export const exportArchive = (req: PlayersOperationRequest) =>
-  post<ArchiveExportResponse>(`${base(req.serverId)}/players/archive/export`, req)
-export const backupArchive = (req: BackupArchiveRequest) => post<BackupResponse>(`${player(req.serverId, req.pid)}/backups`, req)
-export const restoreArchive = (req: RestoreArchiveRequest) =>
-  post<RestoreResponse>(`${player(req.serverId, req.pid)}/backups/${seg(String(req.backupId))}/restore`, req)
+/** 邮件列表（含各组数量与本月投递完的邮件数）。 */
+export const listMails = (req: ListMailsRequest) => get<ListMailsResponse>(`${base(req.serverId)}/mails`, query(req, 'serverId'))
+export const getMail = (serverId: string, id: string) => get<Mail>(`${base(serverId)}/mails/${seg(id)}`)
+/** 保存草稿（新邮件的 id 由前端生成），或修改还没开始投递的定时邮件。 */
+export const saveMail = (req: SaveMailRequest) => put<Mail>(`${base(req.serverId)}/mails/${seg(req.id)}`, req)
+export const deleteMail = (serverId: string, id: string) => del<DeleteMailResponse>(`${base(serverId)}/mails/${seg(id)}`)
+/** 试运行发送：现在匹配的人数（不投递，写进 GM 记录）。 */
+export const dryRunMail = (serverId: string, id: string) =>
+  post<DryRunMailResponse>(`${base(serverId)}/mails/${seg(id)}/dry-run`, { serverId, id })
+/** 发送草稿：立即，或从 startTime 起定时投递。 */
+export const sendMail = (req: SendMailRequest) => post<Mail>(`${base(req.serverId)}/mails/${seg(req.id)}/send`, req)
+/** 取消定时，回到草稿。 */
+export const cancelMail = (serverId: string, id: string) => post<Mail>(`${base(serverId)}/mails/${seg(id)}/cancel`, { serverId, id })
+/** 撤回：之后不再投递，并撤回尚未领取的礼物（在后台执行）。 */
+export const revokeMail = (req: RevokeMailRequest) => post<Mail>(`${base(req.serverId)}/mails/${seg(req.id)}/revoke`, req)
 
-// ---------------- 配置文档 ----------------
+// ---------------- 兑换码 ----------------
 
-/**
- * 配置文档（游戏服务端的数据文件）：gasha 卡池、notice 公告、pvpRate 竞赛、home 活动日程、research 研究活动、
- * storyEvent 剧情活动、loginBonus 登录奖励。草稿与版本由 Momoko 保存，发布写回服务端并热重载。
- */
-export type GakumasConfigDomain = 'gasha' | 'notice' | 'pvpRate' | 'home' | 'research' | 'storyEvent' | 'loginBonus'
-
-/** 一份配置文档的接口。 */
-export interface ConfigApi {
-  get: (serverId: string) => Promise<GetGmConfigResponse>
-  saveDraft: (serverId: string, content: string, baseRevision: string, comment?: string) => Promise<GmConfigDraft>
-  discardDraft: (serverId: string) => Promise<DiscardGmConfigDraftResponse>
-  validate: (serverId: string, content: string) => Promise<ValidateGmConfigResponse>
-  publish: (serverId: string, content: string, baseRevision: string, comment?: string) => Promise<PublishGmConfigResponse>
-  revisions: (serverId: string, page: number, pageSize: number) => Promise<ListGmConfigRevisionsResponse>
-  revision: (serverId: string, id: string) => Promise<GmConfigRevision>
-}
-
-/** 未发布的草稿（不含内容，最近修改的在前）。 */
-export const listConfigDrafts = (serverId: string) => get<ListConfigDraftsResponse>(`${base(serverId)}/config-drafts`)
-
-export const configApi = (domain: GakumasConfigDomain): ConfigApi => {
-  const path = (serverId: string) => `${base(serverId)}/config/${domain}`
-  return {
-    get: (serverId) => get<GetGmConfigResponse>(path(serverId)),
-    saveDraft: (serverId, content, baseRevision, comment) => put<GmConfigDraft>(`${path(serverId)}/draft`, { serverId, domain, content, baseRevision, comment }),
-    discardDraft: async (serverId) => (await request.delete<DiscardGmConfigDraftResponse>(`${path(serverId)}/draft`)).data,
-    validate: (serverId, content) => post<ValidateGmConfigResponse>(`${path(serverId)}/validate`, { serverId, domain, content }),
-    publish: (serverId, content, baseRevision, comment) =>
-      post<PublishGmConfigResponse>(`${path(serverId)}/publish`, { serverId, domain, content, baseRevision, comment }),
-    revisions: (serverId, page, pageSize) => get<ListGmConfigRevisionsResponse>(`${path(serverId)}/revisions`, { page, pageSize }),
-    revision: (serverId, id) => get<GmConfigRevision>(`${path(serverId)}/revisions/${seg(id)}`),
-  }
-}
+/** 兑换码批次列表（含统计卡片的数据）。 */
+export const listGiftCodeBatches = (req: ListGiftCodeBatchesRequest) =>
+  get<ListGiftCodeBatchesResponse>(`${base(req.serverId)}/code-batches`, query(req, 'serverId'))
+/** 批次详情与最近兑换。 */
+export const getGiftCodeBatch = (serverId: string, id: string) => get<GetGiftCodeBatchResponse>(`${base(serverId)}/code-batches/${seg(id)}`)
+export const createGiftCodeBatch = (req: CreateGiftCodeBatchRequest) => post<GiftCodeBatch>(`${base(req.serverId)}/code-batches`, req)
+/** 编辑批次（名称、结束时间、次数、兑换入口；码、类型与奖励不能改）。 */
+export const updateGiftCodeBatch = (req: UpdateGiftCodeBatchRequest) =>
+  put<GiftCodeBatch>(`${base(req.serverId)}/code-batches/${seg(req.id)}`, req)
+export const disableGiftCodeBatch = (serverId: string, id: string) =>
+  post<GiftCodeBatch>(`${base(serverId)}/code-batches/${seg(id)}/disable`, { serverId, id })
+/** 一次性码列表（导出用）。 */
+export const listGiftCodes = (req: ListGiftCodesRequest) =>
+  get<ListGiftCodesResponse>(`${base(req.serverId)}/code-batches/${seg(req.batchId)}/codes`, query(req, 'serverId', 'batchId'))
+/** 兑换记录（可按批次与结果筛选，导出用）。 */
+export const listGiftCodeRedeems = (req: ListGiftCodeRedeemsRequest) =>
+  get<ListGiftCodeRedeemsResponse>(`${base(req.serverId)}/code-redeems`, query(req, 'serverId'))

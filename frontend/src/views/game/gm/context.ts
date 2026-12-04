@@ -1,55 +1,94 @@
-// GM 运营的页面上下文：当前服务器、学マス manifest 与实时 status、操作定义与目录查询。
-// GM 页面（/game/gm/:serverId）提供，各标签与玩家详情用 useGmContext() 取用。
-import { computed, inject, provide, reactive, ref, shallowRef, type ComputedRef, type InjectionKey, type Ref } from 'vue'
-import { getGmContext } from '@/api/gameGm'
-import * as gakumasApi from '@/api/gakumas'
-import * as azurApi from '@/api/azurpromilia'
+// GM 页面的共用上下文：服务器能用（GmServerGate 放行）后由游戏模块提供。服务器信息来自外壳的 GmServer；
+// 游戏模块给出这款游戏的 GM 操作、玩家列表的数据来源与操作参数的表单（GmGame），共用的页面（标签条、执行操作、
+// GM 记录、玩家权限……）只经过这里和游戏打交道，所以每款游戏的 GM 页面长得一样，只是功能与数据不同。
+// 各游戏自己的数据（学マス 的 manifest、目录……）在 ./<游戏>/context.ts。
+import { computed, inject, provide, type Component, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import { getCurrentLocale, i18n } from '@/locales'
 import { lookupGameName } from '@/games/names'
-import { createCatalogStore, type ServerCatalogs } from '@/games/gakumas/catalog'
-import { gakumasOperation, gakumasOperations } from './operations'
+import type { OperationDef, OperationOutcome } from '@/games/mgp'
+import type { GmExecution, GmPlayerPassport } from '@/types/v1/game_gm'
+import { executionOutcome } from './runOperation'
+import type { GmServer } from './server'
 import type { GameServerBrief } from '@/types/v1/game_common'
-import type { Manifest, Modes, Status } from '@/types/v1/gakumas/types'
-import type { Status as AzurStatus } from '@/types/v1/azurpromilia/types'
-import type { GashaConfig } from '@/games/gakumas/types'
-import type { CatalogEntry, CatalogQuery, ListPage, OperationDef } from '@/games/mgp'
 
-export type GmCatalogQuery = CatalogQuery
+/** 一名玩家在列表里的摘要：各游戏把自己的玩家条目换成它（选玩家、批量操作、玩家列表共用）。 */
+export interface GmPlayerRow {
+  pid: string
+  name: string
+  displayId: string
+  account: string
+  /** 头像图片（游戏里的头像；没有为空） */
+  avatar: string
+  level: number
+  online: boolean
+  banned: boolean
+  /** 最后登录（Unix 毫秒，没有为 0）与旁边的说明（例如设备） */
+  lastLoginAt: number
+  lastLoginNote?: string
+  /** 属于的通行证（没有为空） */
+  passport?: GmPlayerPassport
+  /** 游戏自己的玩家条目（游戏加的列用） */
+  raw: unknown
+}
+
+/** 玩家列表的一页：nextCursor 为空串表示没有下一页；counts 为各筛选的人数（游戏给出时）。 */
+export interface GmPlayerPage {
+  items: GmPlayerRow[]
+  nextCursor: string
+  total: number
+  counts?: Record<string, number>
+}
+
+/**
+ * 一款游戏给 GM 页面的东西。paramsForm 是操作参数的表单组件：
+ * props { operation: OperationDef; modelValue: Record<string, unknown>; targets: GmTargetRef[]; locked: string[]; disabled: boolean }，
+ * emits update:modelValue 与 update:invalid（参数没填好时给出原因，空串为可以执行）。
+ */
+export interface GmGame {
+  /** 这款游戏的 GM 操作（菜单与表单；执行统一经 runGmOperation） */
+  operations: OperationDef[]
+  paramsForm: Component
+  /** 有自己界面的操作（例如学マス 的发礼物带预览）：props { players: GmTargetRef[]; fixedTargets: boolean; resetKey: number }，emits done */
+  operationViews?: Record<string, Component>
+  /** 不在「执行操作」里列出的操作（在玩家详情或卡片详情里执行） */
+  hiddenFromRun?: string[]
+  /** 玩家列表的筛选（第一个为全部） */
+  playerFilters: string[]
+  listPlayers: (q: string, filter: string, cursor: string, limit: number) => Promise<GmPlayerPage>
+  /** GM 记录 → 页面显示的结果（游戏对结果有自己的换算时给出；默认 executionOutcome） */
+  outcomeOf?: (e: GmExecution, op?: OperationDef) => OperationOutcome
+  /** 服务端目录里的名称（前端名称表里没有的种类） */
+  serverName?: (kind: string, id: string) => string
+  /** 刷新时要重读的游戏服务端实时数据 */
+  reload?: () => Promise<void>
+}
 
 export interface GmContext {
   serverId: Ref<string>
   server: Ref<GameServerBrief | undefined>
-  manifest: Ref<Manifest | undefined>
-  status: Ref<Status | undefined>
-  /** status 拉取失败的原因（服务端连不上等） */
-  statusError: Ref<string>
-  /** 蓝色星原服务器的实时状态（蓝色星原的 GM 页面见 ./azurpromilia） */
-  azurStatus: Ref<AzurStatus | undefined>
   /** 服务器时区（IANA） */
   timezone: Ref<string>
   pendingApprovals: Ref<number>
   selfServiceEnabled: Ref<number>
-  linkedAccounts: Ref<number>
-  loading: Ref<boolean>
-  /** 加载失败（服务器不存在、没有接入 MGP 等） */
-  error: Ref<string>
-  /** 游戏 id；只用于判断与调接口，不显示 */
+  passportPlayers: Ref<number>
+  /** 游戏 id；只用于取名称表与素材，不显示 */
   game: ComputedRef<string>
   /** 游戏名称（显示用） */
   gameName: ComputedRef<string>
-  /** 已配置的玩法 */
-  modes: ComputedRef<Modes | undefined>
+  /** 重读服务器信息与这款游戏的实时数据 */
   refresh: () => Promise<void>
-  /** 操作定义（菜单、表单与接口） */
   operations: OperationDef[]
   operation: (id: string) => OperationDef | undefined
-  /** 目录查询（静态游戏数据与卡池配置，在浏览器里筛选分页） */
-  catalog: (kind: string, query?: GmCatalogQuery) => Promise<ListPage<CatalogEntry>>
-  /** 重读一类服务器目录（GM 发布卡池配置后） */
-  refreshCatalog: (kind: string) => void
+  paramsForm: Component
+  operationViews: Record<string, Component>
+  hiddenFromRun: string[]
+  playerFilters: string[]
+  listPlayers: GmGame['listPlayers']
+  /** GM 记录 → 页面显示的结果（执行面板、GM 记录详情共用） */
+  outcomeOf: (e: GmExecution) => OperationOutcome
   /**
-   * 游戏里的东西（角色、卡、道具、卡池、玩法……）的名称（响应式），从不返回 ID：
-   * 前端名称表（当前语言的译名 → 游戏原文名）→ 服务端目录里的名称 → fallback。
+   * 游戏里的东西（角色、卡、道具……）的名称（响应式），从不返回 ID：
+   * 前端名称表（当前语言的译名 → 游戏原文名）→ 游戏模块给的服务端名称 → fallback。
    */
   name: (kind: string, id: string | null | undefined, fallback?: string) => string
   /** 同 name，查不到名称时显示「未命名」。 */
@@ -62,171 +101,60 @@ export interface GmContext {
 
 const GM_CONTEXT: InjectionKey<GmContext> = Symbol('gm-context')
 
-
-// 卡池是 GM 编辑的数据文件（Gasha.json）：从已发布的卡池配置整理，按 order、ID 排列（与游戏服务端的卡池顺序相同）
-const serverCatalogs: ServerCatalogs = {
-  gasha: async (serverId) => {
-    const { content } = await gakumasApi.configApi('gasha').get(serverId)
-    const gashas = ((content ? JSON.parse(content) : {}) as Partial<GashaConfig>).gashas || []
-    return [...gashas]
-      .sort((a, b) => (a.order || 0) - (b.order || 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-      .map((g) => ({
-        id: g.id,
-        name: g.name,
-        resourceType: 0,
-        type: g.type,
-        assetId: g.bannerAssetId,
-        startTime: g.startTime,
-        endTime: g.endTime,
-      }))
-  },
-}
-
-/** 创建并提供 GM 上下文（GM 页面与玩家详情页调用）。 */
-export function provideGmContext(serverId: Ref<string>): GmContext {
-  const server = ref<GameServerBrief>()
-  const manifest = shallowRef<Manifest>()
-  const status = shallowRef<Status>()
-  const statusError = ref('')
-  const azurStatus = shallowRef<AzurStatus>()
-  const timezone = ref('')
-  const pendingApprovals = ref(0)
-  const selfServiceEnabled = ref(0)
-  const linkedAccounts = ref(0)
-  const loading = ref(false)
-  const error = ref('')
-  // 目录：静态游戏数据与卡池配置，每类读一次，在浏览器里筛选分页
-  const catalogs = createCatalogStore(() => game.value, getCurrentLocale, serverCatalogs)
-  // 服务端目录里的名称（前端名称表里没有的种类，如卡池、研修，才会用到）：按 ID 成批查询
-  const serverNames = reactive(new Map<string, string>())
-  const wanted = new Map<string, Set<string>>()
-  let flushing = false
-  let loadedFor = ''
-
-  const refresh = async () => {
-    const id = serverId.value
-    if (!id) return
-    loading.value = true
-    if (loadedFor !== id) {
-      serverNames.clear()
-      manifest.value = undefined
-      status.value = undefined
-      azurStatus.value = undefined
-    }
-    try {
-      const { data } = await getGmContext(id)
-      if (serverId.value !== id) return
-      loadedFor = id
-      server.value = data.server
-      timezone.value = data.timezone || ''
-      pendingApprovals.value = data.pendingApprovals || 0
-      selfServiceEnabled.value = data.selfServiceEnabled || 0
-      linkedAccounts.value = data.linkedAccounts || 0
-      error.value = ''
-      if (data.server?.game === 'azurpromilia') {
-        const [st] = await Promise.allSettled([azurApi.getStatus(id)])
-        if (serverId.value !== id) return
-        azurStatus.value = st.status === 'fulfilled' ? st.value : undefined
-        statusError.value = st.status === 'rejected' ? (st.reason instanceof Error ? st.reason.message : String(st.reason)) : ''
-        return
-      }
-      const [m, st] = await Promise.allSettled([gakumasApi.getGakumasManifest(id), gakumasApi.getGakumasStatus(id)])
-      if (serverId.value !== id) return
-      manifest.value = m.status === 'fulfilled' ? m.value : undefined
-      status.value = st.status === 'fulfilled' ? st.value : undefined
-      statusError.value = st.status === 'rejected' ? (st.reason instanceof Error ? st.reason.message : String(st.reason)) : ''
-    } catch (e) {
-      if (serverId.value !== id) return
-      error.value = e instanceof Error ? e.message : String(e)
-    } finally {
-      if (serverId.value === id) loading.value = false
-    }
-  }
-
-  const game = computed(() => manifest.value?.game?.id || server.value?.game || '')
+/** 创建并提供共用上下文（游戏模块在服务器能用时调用）。 */
+export function provideGmContext(gm: GmServer, game: GmGame): GmContext {
+  const { serverId, server } = gm
+  const gameId = computed(() => server.value?.game || '')
   const gameName = computed(() => {
-    const key = `game.adapters.${game.value}`
-    return manifest.value?.game?.name || (game.value && i18n.global.te(key) ? i18n.global.t(key) : i18n.global.t('game.unnamed'))
+    const key = `game.adapters.${gameId.value}`
+    return server.value?.gameName || (gameId.value && i18n.global.te(key) ? i18n.global.t(key) : i18n.global.t('game.unnamed'))
   })
 
-  const flush = () => {
-    flushing = false
-    for (const [kind, ids] of wanted) {
-      wanted.delete(kind)
-      const list = [...ids]
-      catalogs
-        .query(serverId.value, kind, { ids: list, limit: list.length })
-        .then((page) => {
-          for (const id of list) serverNames.set(`${serverId.value}|${kind}|${id}`, '')
-          for (const e of page.items) serverNames.set(`${serverId.value}|${kind}|${e.id}`, e.name)
-        })
-        .catch(() => {
-          for (const id of list) serverNames.set(`${serverId.value}|${kind}|${id}`, '')
-        })
-    }
-  }
-
-  const serverName = (kind: string, id: string): string => {
-    const key = `${serverId.value}|${kind}|${id}`
-    if (serverNames.has(key)) return serverNames.get(key) || ''
-    let ids = wanted.get(kind)
-    if (!ids) {
-      ids = new Set()
-      wanted.set(kind, ids)
-    }
-    ids.add(id)
-    if (!flushing) {
-      flushing = true
-      queueMicrotask(flush)
-    }
-    return ''
+  const refresh = async () => {
+    await gm.refresh()
+    if (gm.state.value === 'online') await game.reload?.()
   }
 
   const name = (kind: string, id: string | null | undefined, fallback = ''): string => {
     if (!id || !kind) return fallback
-    const local = lookupGameName(game.value, getCurrentLocale(), kind, id)
+    const local = lookupGameName(gameId.value, getCurrentLocale(), kind, id)
     if (local) return local
     if (local === undefined) return fallback
-    return serverName(kind, id) || fallback
+    return game.serverName?.(kind, id) || fallback
   }
-
   const label = (kind: string, id: string | null | undefined) => name(kind, id) || i18n.global.t('game.unnamed')
-
   const changeLabel = (kind: string, resourceId?: string) => {
     if (resourceId) return label(kind, resourceId)
     const key = `gm.change.${kind}`
     if (i18n.global.te(key)) return i18n.global.t(key)
     return name('currency', kind) || kind
   }
-
-  const catalog = (kind: string, query: GmCatalogQuery = {}) => catalogs.query(serverId.value, kind, query)
-
   const commandTitle = (command: string, fallback: string) => {
-    const key = `gm.commands.${game.value}.${command}`
+    const key = `gm.commands.${gameId.value}.${command}`
     return command && i18n.global.te(key) ? i18n.global.t(key) : fallback
   }
 
   const ctx: GmContext = {
     serverId,
     server,
-    manifest,
-    status,
-    statusError,
-    azurStatus,
-    timezone,
-    pendingApprovals,
-    selfServiceEnabled,
-    linkedAccounts,
-    loading,
-    error,
-    game,
+    timezone: gm.timezone,
+    pendingApprovals: gm.pendingApprovals,
+    selfServiceEnabled: gm.selfServiceEnabled,
+    passportPlayers: gm.passportPlayers,
+    game: gameId,
     gameName,
-    modes: computed(() => manifest.value?.modes),
     refresh,
-    operations: gakumasOperations,
-    operation: gakumasOperation,
-    catalog,
-    refreshCatalog: catalogs.refresh,
+    operations: game.operations,
+    operation: (id) => game.operations.find((op) => op.id === id),
+    paramsForm: game.paramsForm,
+    operationViews: game.operationViews || {},
+    hiddenFromRun: game.hiddenFromRun || [],
+    playerFilters: game.playerFilters,
+    listPlayers: game.listPlayers,
+    outcomeOf: (e) => {
+      const op = game.operations.find((o) => o.id === e.command)
+      return game.outcomeOf ? game.outcomeOf(e, op) : executionOutcome(e, op)
+    },
     name,
     label,
     changeLabel,
@@ -236,9 +164,12 @@ export function provideGmContext(serverId: Ref<string>): GmContext {
   return ctx
 }
 
-/** 取 GM 上下文（只能在 GM 页面或玩家详情页的子组件里用）。 */
+/** 取共用上下文（只能在 GM 页面或玩家详情页的子组件里用）。 */
 export function useGmContext(): GmContext {
   const ctx = inject(GM_CONTEXT)
   if (!ctx) throw new Error('useGmContext() must be used inside the GM page')
   return ctx
 }
+
+/** 这款游戏有没有对玩家执行的操作（「执行操作」「玩家权限」只在这时出现）。 */
+export const hasPlayerOperations = (ctx: GmContext) => ctx.operations.some((op) => op.target === 'player' || op.target === 'players')

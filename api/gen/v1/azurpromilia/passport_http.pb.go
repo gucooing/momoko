@@ -19,39 +19,24 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
-const OperationAzurPromiliaPassportServiceAdjustMyItems = "/v1.azurpromilia.AzurPromiliaPassportService/AdjustMyItems"
-const OperationAzurPromiliaPassportServiceBanMe = "/v1.azurpromilia.AzurPromiliaPassportService/BanMe"
 const OperationAzurPromiliaPassportServiceGetMyPlayer = "/v1.azurpromilia.AzurPromiliaPassportService/GetMyPlayer"
-const OperationAzurPromiliaPassportServiceKickMe = "/v1.azurpromilia.AzurPromiliaPassportService/KickMe"
 const OperationAzurPromiliaPassportServiceListMyCurrencies = "/v1.azurpromilia.AzurPromiliaPassportService/ListMyCurrencies"
 const OperationAzurPromiliaPassportServiceListMyHeroes = "/v1.azurpromilia.AzurPromiliaPassportService/ListMyHeroes"
 const OperationAzurPromiliaPassportServiceListMyItems = "/v1.azurpromilia.AzurPromiliaPassportService/ListMyItems"
 const OperationAzurPromiliaPassportServiceListMyLogins = "/v1.azurpromilia.AzurPromiliaPassportService/ListMyLogins"
 const OperationAzurPromiliaPassportServiceListMyMails = "/v1.azurpromilia.AzurPromiliaPassportService/ListMyMails"
 const OperationAzurPromiliaPassportServiceListMyPets = "/v1.azurpromilia.AzurPromiliaPassportService/ListMyPets"
-const OperationAzurPromiliaPassportServiceMailMe = "/v1.azurpromilia.AzurPromiliaPassportService/MailMe"
-const OperationAzurPromiliaPassportServiceRenameMe = "/v1.azurpromilia.AzurPromiliaPassportService/RenameMe"
-const OperationAzurPromiliaPassportServiceSetMyPassword = "/v1.azurpromilia.AzurPromiliaPassportService/SetMyPassword"
-const OperationAzurPromiliaPassportServiceUnbanMe = "/v1.azurpromilia.AzurPromiliaPassportService/UnbanMe"
 
 type AzurPromiliaPassportServiceHTTPServer interface {
-	AdjustMyItems(context.Context, *SelfServiceItemsRequest) (*MySelfServiceResponse, error)
-	BanMe(context.Context, *SelfServiceBanRequest) (*MySelfServiceResponse, error)
 	// GetMyPlayer 我的玩家条目与概览
 	GetMyPlayer(context.Context, *MyRequest) (*PlayerDetail, error)
-	KickMe(context.Context, *SelfServiceRequest) (*MySelfServiceResponse, error)
 	ListMyCurrencies(context.Context, *MyRequest) (*ItemPage, error)
 	ListMyHeroes(context.Context, *MyListRequest) (*HeroPage, error)
 	ListMyItems(context.Context, *MyListRequest) (*ItemPage, error)
 	// ListMyLogins 我的登录记录（按登录时间倒序）
-	ListMyLogins(context.Context, *MyLoginsRequest) (*LoginPage, error)
-	ListMyMails(context.Context, *MyLoginsRequest) (*MailPage, error)
+	ListMyLogins(context.Context, *MyPageRequest) (*LoginPage, error)
+	ListMyMails(context.Context, *MyPageRequest) (*MailPage, error)
 	ListMyPets(context.Context, *MyListRequest) (*PetPage, error)
-	// MailMe ---------------- 自助操作（目标都是我绑定的游戏账号） ----------------
-	MailMe(context.Context, *SelfServiceMailRequest) (*MySelfServiceResponse, error)
-	RenameMe(context.Context, *SelfServiceRenameRequest) (*MySelfServiceResponse, error)
-	SetMyPassword(context.Context, *SelfServicePasswordRequest) (*MySelfServiceResponse, error)
-	UnbanMe(context.Context, *SelfServiceRequest) (*MySelfServiceResponse, error)
 }
 
 func RegisterAzurPromiliaPassportServiceHTTPServer(s *http.Server, srv AzurPromiliaPassportServiceHTTPServer) {
@@ -63,13 +48,6 @@ func RegisterAzurPromiliaPassportServiceHTTPServer(s *http.Server, srv AzurPromi
 	r.GET("/api/v1/azurpromilia/games/{server_id}/heroes", _AzurPromiliaPassportService_ListMyHeroes0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/games/{server_id}/pets", _AzurPromiliaPassportService_ListMyPets0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/games/{server_id}/mails", _AzurPromiliaPassportService_ListMyMails0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/games/{server_id}/self/mail", _AzurPromiliaPassportService_MailMe0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/games/{server_id}/self/items", _AzurPromiliaPassportService_AdjustMyItems0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/games/{server_id}/self/kick", _AzurPromiliaPassportService_KickMe0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/games/{server_id}/self/ban", _AzurPromiliaPassportService_BanMe0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/games/{server_id}/self/unban", _AzurPromiliaPassportService_UnbanMe0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/games/{server_id}/self/password", _AzurPromiliaPassportService_SetMyPassword0_HTTP_Handler(srv))
-	r.POST("/api/v1/azurpromilia/games/{server_id}/self/rename", _AzurPromiliaPassportService_RenameMe0_HTTP_Handler(srv))
 }
 
 func _AzurPromiliaPassportService_GetMyPlayer0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
@@ -96,7 +74,7 @@ func _AzurPromiliaPassportService_GetMyPlayer0_HTTP_Handler(srv AzurPromiliaPass
 
 func _AzurPromiliaPassportService_ListMyLogins0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in MyLoginsRequest
+		var in MyPageRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
@@ -105,7 +83,7 @@ func _AzurPromiliaPassportService_ListMyLogins0_HTTP_Handler(srv AzurPromiliaPas
 		}
 		http.SetOperation(ctx, OperationAzurPromiliaPassportServiceListMyLogins)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListMyLogins(ctx, req.(*MyLoginsRequest))
+			return srv.ListMyLogins(ctx, req.(*MyPageRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -206,7 +184,7 @@ func _AzurPromiliaPassportService_ListMyPets0_HTTP_Handler(srv AzurPromiliaPassp
 
 func _AzurPromiliaPassportService_ListMyMails0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in MyLoginsRequest
+		var in MyPageRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
@@ -215,7 +193,7 @@ func _AzurPromiliaPassportService_ListMyMails0_HTTP_Handler(srv AzurPromiliaPass
 		}
 		http.SetOperation(ctx, OperationAzurPromiliaPassportServiceListMyMails)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListMyMails(ctx, req.(*MyLoginsRequest))
+			return srv.ListMyMails(ctx, req.(*MyPageRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -226,199 +204,16 @@ func _AzurPromiliaPassportService_ListMyMails0_HTTP_Handler(srv AzurPromiliaPass
 	}
 }
 
-func _AzurPromiliaPassportService_MailMe0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceMailRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaPassportServiceMailMe)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.MailMe(ctx, req.(*SelfServiceMailRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySelfServiceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaPassportService_AdjustMyItems0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceItemsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaPassportServiceAdjustMyItems)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AdjustMyItems(ctx, req.(*SelfServiceItemsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySelfServiceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaPassportService_KickMe0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaPassportServiceKickMe)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.KickMe(ctx, req.(*SelfServiceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySelfServiceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaPassportService_BanMe0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceBanRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaPassportServiceBanMe)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.BanMe(ctx, req.(*SelfServiceBanRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySelfServiceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaPassportService_UnbanMe0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaPassportServiceUnbanMe)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UnbanMe(ctx, req.(*SelfServiceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySelfServiceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaPassportService_SetMyPassword0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServicePasswordRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaPassportServiceSetMyPassword)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetMyPassword(ctx, req.(*SelfServicePasswordRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySelfServiceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AzurPromiliaPassportService_RenameMe0_HTTP_Handler(srv AzurPromiliaPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRenameRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAzurPromiliaPassportServiceRenameMe)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RenameMe(ctx, req.(*SelfServiceRenameRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySelfServiceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 type AzurPromiliaPassportServiceHTTPClient interface {
-	AdjustMyItems(ctx context.Context, req *SelfServiceItemsRequest, opts ...http.CallOption) (rsp *MySelfServiceResponse, err error)
-	BanMe(ctx context.Context, req *SelfServiceBanRequest, opts ...http.CallOption) (rsp *MySelfServiceResponse, err error)
 	// GetMyPlayer 我的玩家条目与概览
 	GetMyPlayer(ctx context.Context, req *MyRequest, opts ...http.CallOption) (rsp *PlayerDetail, err error)
-	KickMe(ctx context.Context, req *SelfServiceRequest, opts ...http.CallOption) (rsp *MySelfServiceResponse, err error)
 	ListMyCurrencies(ctx context.Context, req *MyRequest, opts ...http.CallOption) (rsp *ItemPage, err error)
 	ListMyHeroes(ctx context.Context, req *MyListRequest, opts ...http.CallOption) (rsp *HeroPage, err error)
 	ListMyItems(ctx context.Context, req *MyListRequest, opts ...http.CallOption) (rsp *ItemPage, err error)
 	// ListMyLogins 我的登录记录（按登录时间倒序）
-	ListMyLogins(ctx context.Context, req *MyLoginsRequest, opts ...http.CallOption) (rsp *LoginPage, err error)
-	ListMyMails(ctx context.Context, req *MyLoginsRequest, opts ...http.CallOption) (rsp *MailPage, err error)
+	ListMyLogins(ctx context.Context, req *MyPageRequest, opts ...http.CallOption) (rsp *LoginPage, err error)
+	ListMyMails(ctx context.Context, req *MyPageRequest, opts ...http.CallOption) (rsp *MailPage, err error)
 	ListMyPets(ctx context.Context, req *MyListRequest, opts ...http.CallOption) (rsp *PetPage, err error)
-	// MailMe ---------------- 自助操作（目标都是我绑定的游戏账号） ----------------
-	MailMe(ctx context.Context, req *SelfServiceMailRequest, opts ...http.CallOption) (rsp *MySelfServiceResponse, err error)
-	RenameMe(ctx context.Context, req *SelfServiceRenameRequest, opts ...http.CallOption) (rsp *MySelfServiceResponse, err error)
-	SetMyPassword(ctx context.Context, req *SelfServicePasswordRequest, opts ...http.CallOption) (rsp *MySelfServiceResponse, err error)
-	UnbanMe(ctx context.Context, req *SelfServiceRequest, opts ...http.CallOption) (rsp *MySelfServiceResponse, err error)
 }
 
 type AzurPromiliaPassportServiceHTTPClientImpl struct {
@@ -429,32 +224,6 @@ func NewAzurPromiliaPassportServiceHTTPClient(client *http.Client) AzurPromiliaP
 	return &AzurPromiliaPassportServiceHTTPClientImpl{client}
 }
 
-func (c *AzurPromiliaPassportServiceHTTPClientImpl) AdjustMyItems(ctx context.Context, in *SelfServiceItemsRequest, opts ...http.CallOption) (*MySelfServiceResponse, error) {
-	var out MySelfServiceResponse
-	pattern := "/api/v1/azurpromilia/games/{server_id}/self/items"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaPassportServiceAdjustMyItems))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaPassportServiceHTTPClientImpl) BanMe(ctx context.Context, in *SelfServiceBanRequest, opts ...http.CallOption) (*MySelfServiceResponse, error) {
-	var out MySelfServiceResponse
-	pattern := "/api/v1/azurpromilia/games/{server_id}/self/ban"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaPassportServiceBanMe))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // GetMyPlayer 我的玩家条目与概览
 func (c *AzurPromiliaPassportServiceHTTPClientImpl) GetMyPlayer(ctx context.Context, in *MyRequest, opts ...http.CallOption) (*PlayerDetail, error) {
 	var out PlayerDetail
@@ -463,19 +232,6 @@ func (c *AzurPromiliaPassportServiceHTTPClientImpl) GetMyPlayer(ctx context.Cont
 	opts = append(opts, http.Operation(OperationAzurPromiliaPassportServiceGetMyPlayer))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaPassportServiceHTTPClientImpl) KickMe(ctx context.Context, in *SelfServiceRequest, opts ...http.CallOption) (*MySelfServiceResponse, error) {
-	var out MySelfServiceResponse
-	pattern := "/api/v1/azurpromilia/games/{server_id}/self/kick"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaPassportServiceKickMe))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -522,7 +278,7 @@ func (c *AzurPromiliaPassportServiceHTTPClientImpl) ListMyItems(ctx context.Cont
 }
 
 // ListMyLogins 我的登录记录（按登录时间倒序）
-func (c *AzurPromiliaPassportServiceHTTPClientImpl) ListMyLogins(ctx context.Context, in *MyLoginsRequest, opts ...http.CallOption) (*LoginPage, error) {
+func (c *AzurPromiliaPassportServiceHTTPClientImpl) ListMyLogins(ctx context.Context, in *MyPageRequest, opts ...http.CallOption) (*LoginPage, error) {
 	var out LoginPage
 	pattern := "/api/v1/azurpromilia/games/{server_id}/logins"
 	path := binding.EncodeURL(pattern, in, true)
@@ -535,7 +291,7 @@ func (c *AzurPromiliaPassportServiceHTTPClientImpl) ListMyLogins(ctx context.Con
 	return &out, nil
 }
 
-func (c *AzurPromiliaPassportServiceHTTPClientImpl) ListMyMails(ctx context.Context, in *MyLoginsRequest, opts ...http.CallOption) (*MailPage, error) {
+func (c *AzurPromiliaPassportServiceHTTPClientImpl) ListMyMails(ctx context.Context, in *MyPageRequest, opts ...http.CallOption) (*MailPage, error) {
 	var out MailPage
 	pattern := "/api/v1/azurpromilia/games/{server_id}/mails"
 	path := binding.EncodeURL(pattern, in, true)
@@ -555,59 +311,6 @@ func (c *AzurPromiliaPassportServiceHTTPClientImpl) ListMyPets(ctx context.Conte
 	opts = append(opts, http.Operation(OperationAzurPromiliaPassportServiceListMyPets))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// MailMe ---------------- 自助操作（目标都是我绑定的游戏账号） ----------------
-func (c *AzurPromiliaPassportServiceHTTPClientImpl) MailMe(ctx context.Context, in *SelfServiceMailRequest, opts ...http.CallOption) (*MySelfServiceResponse, error) {
-	var out MySelfServiceResponse
-	pattern := "/api/v1/azurpromilia/games/{server_id}/self/mail"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaPassportServiceMailMe))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaPassportServiceHTTPClientImpl) RenameMe(ctx context.Context, in *SelfServiceRenameRequest, opts ...http.CallOption) (*MySelfServiceResponse, error) {
-	var out MySelfServiceResponse
-	pattern := "/api/v1/azurpromilia/games/{server_id}/self/rename"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaPassportServiceRenameMe))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaPassportServiceHTTPClientImpl) SetMyPassword(ctx context.Context, in *SelfServicePasswordRequest, opts ...http.CallOption) (*MySelfServiceResponse, error) {
-	var out MySelfServiceResponse
-	pattern := "/api/v1/azurpromilia/games/{server_id}/self/password"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaPassportServiceSetMyPassword))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AzurPromiliaPassportServiceHTTPClientImpl) UnbanMe(ctx context.Context, in *SelfServiceRequest, opts ...http.CallOption) (*MySelfServiceResponse, error) {
-	var out MySelfServiceResponse
-	pattern := "/api/v1/azurpromilia/games/{server_id}/self/unban"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAzurPromiliaPassportServiceUnbanMe))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

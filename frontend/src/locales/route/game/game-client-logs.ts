@@ -30,7 +30,7 @@ export default {
         size: '大小',
       },
       uploaded: '上传于 {time}',
-      noLink: '未绑定通行证',
+      noLink: '不知道',
       actions: {
         view: '查看',
         copySummary: '复制摘要',
@@ -106,7 +106,7 @@ export default {
         size: '大小',
       },
       uploaded: '上傳於 {time}',
-      noLink: '未綁定通行證',
+      noLink: '不知道',
       actions: {
         view: '查看',
         copySummary: '複製摘要',
@@ -182,7 +182,7 @@ export default {
         size: 'Size',
       },
       uploaded: 'Uploaded {time}',
-      noLink: 'No passport bound',
+      noLink: 'Unknown',
       actions: {
         view: 'View',
         copySummary: 'Copy summary',

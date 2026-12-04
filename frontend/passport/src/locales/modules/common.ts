@@ -14,6 +14,7 @@ export default {
       back: '返回',
       deletionBanner: '这个通行证将在 {date} 注销，在那之前可以撤销。',
       deletionCancel: '撤销注销',
+      signOut: '退出登录',
     },
     common: {
       close: '关闭',
@@ -68,13 +69,6 @@ export default {
         register: '注册',
         client: '客户端授权',
       },
-      bindMethod: {
-        password: '游戏账号密码校验',
-        code: '游戏内绑定码',
-        create: '通行证新建的游戏账号',
-        admin: '管理员替你绑定',
-        request: '申请后管理员通过',
-      },
     },
   },
   'zh-HK': {
@@ -91,6 +85,7 @@ export default {
       back: '返回',
       deletionBanner: '這個通行證將於 {date} 註銷，在此之前可以撤銷。',
       deletionCancel: '撤銷註銷',
+      signOut: '登出',
     },
     common: {
       close: '關閉',
@@ -145,13 +140,6 @@ export default {
         register: '註冊',
         client: '客戶端授權',
       },
-      bindMethod: {
-        password: '遊戲帳戶密碼驗證',
-        code: '遊戲內綁定碼',
-        create: '通行證新建的遊戲帳戶',
-        admin: '管理員代你綁定',
-        request: '申請後由管理員批准',
-      },
     },
   },
   'en-US': {
@@ -168,6 +156,7 @@ export default {
       back: 'Back',
       deletionBanner: 'This passport will be deleted on {date}. You can cancel before then.',
       deletionCancel: 'Cancel deletion',
+      signOut: 'Sign out',
     },
     common: {
       close: 'Close',
@@ -221,13 +210,6 @@ export default {
         email_code: 'Email code',
         register: 'Sign-up',
         client: 'Client authorization',
-      },
-      bindMethod: {
-        password: 'Game account password check',
-        code: 'In-game binding code',
-        create: 'New game account created with Passport',
-        admin: 'Bound for you by an admin',
-        request: 'Approved by an admin',
       },
     },
   },

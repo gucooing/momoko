@@ -228,27 +228,27 @@ func clientLogContent(l *gen.GameClientLog) (string, error) {
 
 // ---------------- 管理端（客户端日志页与 GM 玩家详情） ----------------
 
-// clientLogLinks 日志所属游戏账号绑定的通行证：按服务器分组批量读取，键为服务器 id + pid。
-func (uc *GmUsecase) clientLogLinks(ctx context.Context, logs []*gen.GameClientLog) map[string]*GmLink {
+// clientLogPassports 日志所属游戏账号属于的通行证（游玩记录里缓存的 pid）：按服务器分组批量读取，键为服务器 id + pid。
+func (uc *GmUsecase) clientLogPassports(ctx context.Context, logs []*gen.GameClientLog) map[string]*GmPassport {
 	pids := map[string][]string{}
 	for _, l := range logs {
 		pids[l.ServerID] = append(pids[l.ServerID], l.PlayerID)
 	}
-	out := map[string]*GmLink{}
+	out := map[string]*GmPassport{}
 	for serverID, list := range pids {
-		links, err := uc.repo.LinksByPIDs(ctx, serverID, list)
+		owners, err := uc.repo.PassportsByPIDs(ctx, serverID, list)
 		if err != nil {
-			uc.log.Warnf("client log links of server %s: %v", serverID, err)
+			uc.log.Warnf("client log passports of server %s: %v", serverID, err)
 			continue
 		}
-		for _, link := range links {
-			out[serverID+"\x00"+link.PID] = link
+		for _, p := range owners {
+			out[serverID+"\x00"+p.PID] = p
 		}
 	}
 	return out
 }
 
-func (uc *GmUsecase) clientLogProto(ctx context.Context, l *gen.GameClientLog, servers map[string]*gen.GameServer, links map[string]*GmLink) *v1.GmClientLog {
+func (uc *GmUsecase) clientLogProto(ctx context.Context, l *gen.GameClientLog, servers map[string]*gen.GameServer, passports map[string]*GmPassport) *v1.GmClientLog {
 	out := &v1.GmClientLog{
 		Id:            l.ID,
 		Reason:        l.Reason,
@@ -266,8 +266,8 @@ func (uc *GmUsecase) clientLogProto(ctx context.Context, l *gen.GameClientLog, s
 	} else {
 		out.Server = &v1.GameServerBrief{Id: l.ServerID, Tags: []string{}, Online: -1, Registered: -1}
 	}
-	if link, ok := links[l.ServerID+"\x00"+l.PlayerID]; ok {
-		out.Link = gmLinkProto(link)
+	if p, ok := passports[l.ServerID+"\x00"+l.PlayerID]; ok {
+		out.Passport = gmPassportProto(p)
 	}
 	return out
 }
@@ -296,10 +296,10 @@ func (uc *GmUsecase) ListClientLogs(ctx context.Context, req *v1.ListGmClientLog
 		return nil, ErrSystem(err)
 	}
 	servers := passportServerMap(ctx, uc.servers)
-	links := uc.clientLogLinks(ctx, list)
+	passports := uc.clientLogPassports(ctx, list)
 	out := &v1.ListGmClientLogsResponse{Items: make([]*v1.GmClientLog, 0, len(list)), Total: int32(total)}
 	for _, l := range list {
-		out.Items = append(out.Items, uc.clientLogProto(ctx, l, servers, links))
+		out.Items = append(out.Items, uc.clientLogProto(ctx, l, servers, passports))
 	}
 	return out, nil
 }
@@ -330,7 +330,7 @@ func (uc *GmUsecase) GetClientLog(ctx context.Context, id string) (*v1.GmClientL
 	if s, err := uc.servers.Get(ctx, l.ServerID); err == nil {
 		servers[s.ID] = s
 	}
-	out := uc.clientLogProto(ctx, l, servers, uc.clientLogLinks(ctx, []*gen.GameClientLog{l}))
+	out := uc.clientLogProto(ctx, l, servers, uc.clientLogPassports(ctx, []*gen.GameClientLog{l}))
 	out.Content = content
 	return out, nil
 }

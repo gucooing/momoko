@@ -2,10 +2,15 @@
      点一封在同一弹窗里只读查看，全服邮件可撤回。 -->
 <template>
   <div class="azm">
-    <ListToolbar v-model:keyword="q" :placeholder="t('azurGm.mail.search')" searchable @search="pages.reset()">
-      <AppIconButton icon="HOutline:ArrowPathIcon" :label="t('azurGm.common.refresh')" :box="32" @click="pages.load()" />
-      <UButton icon="i-heroicons-pencil-square" @click="compose">{{ t('azurGm.mail.compose') }}</UButton>
-    </ListToolbar>
+    <PageHeader>
+      <template #title>{{ t('gm.tabs.mail') }}</template>
+      <template #description>{{ t('gm.pager.page', { n: pages.page.value, total: pages.total.value }) }}</template>
+      <template #actions>
+        <AppIconButton icon="HOutline:ArrowPathIcon" :label="t('azurGm.common.refresh')" :box="32" @click="pages.load()" />
+        <UButton color="primary" icon="i-lucide-pencil" @click="compose">{{ t('azurGm.mail.compose') }}</UButton>
+      </template>
+    </PageHeader>
+    <ListToolbar v-model:keyword="q" :placeholder="t('azurGm.mail.search')" searchable @search="pages.reset()" />
 
     <p v-if="pages.error.value" class="azm__error">{{ t('azurGm.common.loadFailed', { msg: pages.error.value }) }}</p>
     <DataTable :columns="columns" :rows="rows" row-key="id" :loading="pages.loading.value" :empty-text="t('azurGm.common.empty')" @row-click="view">
@@ -33,40 +38,32 @@
             {{ t(`azurGm.mail.target.${k}`) }}
           </button>
         </div>
-        <label v-if="form.target === 'players'" class="azm__field">
-          <span>{{ t('azurGm.mail.pids') }}</span>
-          <textarea v-model="form.pids" rows="2" />
-        </label>
+        <GmField v-if="form.target === 'players'" :label="t('azurGm.mail.pids')">
+          <UTextarea v-model="form.pids" :rows="2" />
+        </GmField>
         <div v-else class="azm__row">
-          <label class="azm__field">
-            <span>{{ t('azurGm.mail.schedule') }}</span>
-            <input v-model="form.startAt" type="datetime-local" />
-          </label>
-          <label class="azm__field">
-            <span>{{ t('azurGm.mail.endAt') }}</span>
-            <input v-model="form.endAt" type="datetime-local" />
-          </label>
+          <GmField :label="t('azurGm.mail.schedule')">
+            <UInput v-model="form.startAt" type="datetime-local" />
+          </GmField>
+          <GmField :label="t('azurGm.mail.endAt')">
+            <UInput v-model="form.endAt" type="datetime-local" />
+          </GmField>
         </div>
-        <label class="azm__field">
-          <span>{{ t('azurGm.form.title') }}</span>
-          <input v-model="form.title" maxlength="64" />
-        </label>
-        <label class="azm__field">
-          <span>{{ t('azurGm.form.sender') }}</span>
-          <input v-model="form.sender" maxlength="32" />
-        </label>
-        <label class="azm__field">
-          <span>{{ t('azurGm.form.content') }}</span>
-          <textarea v-model="form.content" rows="5" />
-        </label>
-        <div class="azm__field">
-          <span>{{ t('azurGm.form.rewards') }}</span>
+        <GmField :label="t('azurGm.form.title')">
+          <UInput v-model="form.title" :maxlength="64" />
+        </GmField>
+        <GmField :label="t('azurGm.form.sender')">
+          <UInput v-model="form.sender" :maxlength="32" />
+        </GmField>
+        <GmField :label="t('azurGm.form.content')">
+          <UTextarea v-model="form.content" :rows="5" />
+        </GmField>
+        <GmField :label="t('azurGm.form.rewards')">
           <RewardEditor v-model="form.rewards" />
-        </div>
-        <label class="azm__field azm__field--short">
-          <span>{{ t('azurGm.form.effectDays') }}</span>
-          <input v-model.number="form.days" type="number" min="0" max="3650" />
-        </label>
+        </GmField>
+        <GmField :label="t('azurGm.form.effectDays')" short>
+          <UInput v-model.number="form.days" type="number" :min="0" :max="3650" />
+        </GmField>
         <p v-if="formError" class="azm__error">{{ formError }}</p>
         <p v-if="preview" class="azm__hint">{{ preview }}</p>
         <div class="azm__actions">
@@ -100,14 +97,18 @@
 import { computed, onActivated, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as api from '@/api/azurpromilia'
+import { runGmOperation } from '@/api/gameGm'
 import type { DataTableColumn } from '@/components/ui/DataTable.vue'
-import type { GmMail, Reward } from '@/types/v1/azurpromilia/types'
+import type { GmMail, Reward, SendMailResult } from '@/types/v1/azurpromilia/types'
 import { feedback } from '@/utils/feedback'
 import { useGmContext } from '../context'
-import CursorPager from './CursorPager.vue'
+import { executionError, serverResult } from '../runOperation'
+import CursorPager from '../ui/CursorPager.vue'
 import RewardEditor from './RewardEditor.vue'
 import AzurRewardList from '@/components/game/AzurRewardList.vue'
-import { errorMessage, fmtTime, fromInput, itemName, parsePids, useCursorPages } from './shared'
+import { errorMessage, fmtTime, fromInput, itemName, parsePids } from './shared'
+import { useCursorPages } from '../ui/cursorPages'
+import GmField from '../ui/GmField.vue'
 
 type Target = 'all' | 'players'
 
@@ -167,22 +168,29 @@ const send = async (dryRun: boolean) => {
   }
   sending.value = dryRun ? 'dry' : 'run'
   try {
-    const res = await api.sendMail({
-      serverId: ctx.serverId.value,
-      target: form.target,
-      pids,
-      mail: {
-        sender: form.sender.trim(),
-        title: form.title.trim(),
-        content: form.content,
-        rewards: form.rewards,
-        effect: Math.max(0, Math.floor(form.days || 0)) * 86400,
+    const e = await runGmOperation(ctx.serverId.value, 'mail.send', {
+      params: {
+        target: form.target,
+        pids,
+        mail: {
+          sender: form.sender.trim(),
+          title: form.title.trim(),
+          content: form.content,
+          rewards: form.rewards,
+          effect: Math.max(0, Math.floor(form.days || 0)) * 86400,
+        },
+        startAt: form.target === 'all' ? fromInput(form.startAt) : 0,
+        endAt: form.target === 'all' ? fromInput(form.endAt) : 0,
       },
-      startAt: form.target === 'all' ? fromInput(form.startAt) : 0,
-      endAt: form.target === 'all' ? fromInput(form.endAt) : 0,
       dryRun,
+      summary: { title: form.title.trim() },
     })
-    const r = res.result
+    const error = executionError(e)
+    if (error) {
+      formError.value = error
+      return
+    }
+    const r = serverResult<SendMailResult>(e)
     if (dryRun) {
       preview.value = t('azurGm.mail.targets', { n: r?.targets ?? 0 })
       return
@@ -232,8 +240,14 @@ const revoke = async () => {
   revoking.value = true
   formError.value = ''
   try {
-    const res = await api.revokeMail({ serverId: ctx.serverId.value, id: current.value.id, dryRun: false })
-    if (res.mail) current.value = res.mail
+    const e = await runGmOperation(ctx.serverId.value, 'mail.revoke', { params: { id: current.value.id }, summary: { title: current.value.title } })
+    const failed = executionError(e)
+    if (failed) {
+      formError.value = failed
+      return
+    }
+    const next = serverResult<GmMail>(e)
+    if (next) current.value = next
     feedback.success(t('azurGm.mail.revoke'))
     void pages.load()
   } catch (e) {
@@ -262,30 +276,6 @@ onActivated(() => void pages.load())
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-}
-.azm__field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  > span {
-    font-size: 13px;
-    color: var(--el-text-color-secondary);
-  }
-  input,
-  textarea {
-    padding: 6px 10px;
-    border: 1px solid var(--el-border-color-light);
-    border-radius: var(--app-radius-sm);
-    background: var(--el-bg-color);
-    color: var(--el-text-color-primary);
-    font: inherit;
-  }
-  input {
-    height: 32px;
-  }
-}
-.azm__field--short {
-  max-width: 320px;
 }
 .azm__seg {
   display: inline-flex;

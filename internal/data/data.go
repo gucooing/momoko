@@ -41,7 +41,7 @@ var ProviderSet = wire.NewSet(
 	NewThemeRepo,
 	NewGameServerRepo,
 	NewGmRepo,
-	NewGameOpsRepo,
+	NewGiftCodeRepo,
 	NewGameClientLogRepo,
 	NewPassportRepo,
 	NewAgentRepo,
@@ -67,10 +67,6 @@ func NewData(c *conf.Data) (*Data, func(), error) {
 	// auth 会话模型破坏性变更：旧表结构（token/refresh 双行 + type 枚举）直接丢弃，
 	// 不做任何兼容迁移；用户需重新登录。
 	if err = dropLegacyAuthTable(context.Background(), db); err != nil {
-		return nil, nil, err
-	}
-	// 应用图标 / 应用背景：自动迁移会删除旧列 game_servers.launcher_*，先改名为 app_*。
-	if err = renameAppMediaColumns(context.Background(), db); err != nil {
 		return nil, nil, err
 	}
 	// 用户角色改为多对多：自动迁移会删除旧列 users.user_role，先读出旧对应关系，建表后写回。

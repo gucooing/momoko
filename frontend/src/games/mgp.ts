@@ -129,7 +129,7 @@ export interface OperationOutcome {
   summary?: unknown
 }
 
-/** 一个操作的定义（GM 页面的菜单、表单与执行）。 */
+/** 一个操作的定义（GM 页面的菜单与表单）；执行统一经 runGmOperation，参数按 params 表单的字段原样提交。 */
 export interface OperationDef {
   id: string
   title: string
@@ -142,7 +142,8 @@ export interface OperationDef {
   dryRun: boolean
   /** 参数表单（总是 type: object）。 */
   params: JSONSchema
-  run: (serverId: string, pids: string[], params: Record<string, unknown>, opt: OperationOptions) => Promise<OperationOutcome>
+  /** 把游戏服务端返回的一个对象的结果转为要显示的内容（返回 undefined 不显示）；不给时原样显示。 */
+  detail?: (data: object) => unknown
 }
 
 /** 执行选项：试运行、写进 GM 记录的摘要。 */

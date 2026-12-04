@@ -30,9 +30,9 @@ export const clientLogReasonVariant = (reason: string) => {
   }
 }
 
-/** 绑定的通行证：昵称（用户名）；没有绑定时为空串。 */
+/** 游戏账号属于的通行证：昵称（用户名）；不知道时为空串。 */
 export const clientLogPassport = (log: GmClientLog) => {
-  const l = log.link
+  const l = log.passport
   if (!l?.passportUserId) return ''
   return l.name && l.name !== l.username ? `${l.name} (@${l.username})` : `@${l.username}`
 }

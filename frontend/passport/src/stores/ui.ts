@@ -1,4 +1,4 @@
-// 界面状态：深浅色、手机布局、轻提示。
+// 界面状态：深浅色、手机布局、轻提示、输入邀请码弹窗。
 import { defineStore } from 'pinia'
 import { onScopeDispose, ref } from 'vue'
 
@@ -16,6 +16,9 @@ export const useUiStore = defineStore('passport-ui', () => {
   const dark = ref(false)
   const isMobile = ref(false)
   const toasts = ref<Toast[]>([])
+  // 输入邀请码弹窗（外壳里只有一个）；接受了邀请时 inviteAccepted 加一，游戏列表据此刷新
+  const inviteOpen = ref(false)
+  const inviteAccepted = ref(0)
   let seq = 0
 
   function applyScheme(value: boolean) {
@@ -50,5 +53,9 @@ export const useUiStore = defineStore('passport-ui', () => {
     }, 3600)
   }
 
-  return { dark, isMobile, toasts, initScheme, toggleDark, toast }
+  function openInvite() {
+    inviteOpen.value = true
+  }
+
+  return { dark, isMobile, toasts, inviteOpen, inviteAccepted, initScheme, toggleDark, toast, openInvite }
 })

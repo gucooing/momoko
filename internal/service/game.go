@@ -16,8 +16,6 @@ import (
 	"momoko/pkg/auth"
 	"momoko/pkg/constant"
 	"momoko/pkg/mgp"
-	"momoko/pkg/mgp/azurpromilia"
-	"momoko/pkg/mgp/gakumas"
 	"momoko/pkg/response"
 	"momoko/pkg/utils"
 )
@@ -32,55 +30,36 @@ func gmAdmin(ctx context.Context, gm *biz.GmUsecase) (biz.GmActor, error) {
 	return gm.AdminActor(ctx, a.UserID, utils.ClientIPFromContext(ctx), biz.Platform(ua)), nil
 }
 
+// pidsOf 玩家条目的 pid。
+func pidsOf[T any](items []T, pid func(T) string) []string {
+	out := make([]string, 0, len(items))
+	for _, it := range items {
+		out = append(out, pid(it))
+	}
+	return out
+}
+
 // 游戏服务器管理（GameServerService）见 game_server.go。
 
 // ---------------- GM 运营 ----------------
 
+// GameGMService GM 运营里各游戏共用的接口：执行操作、GM 记录与审批、玩家自助设置、配置文档、客户端日志。
 type GameGMService struct {
 	v1.UnimplementedGameGMServiceServer
 
-	gm      *biz.GmUsecase
-	gakumas *biz.GakumasUsecase
-	azur    *biz.AzurPromiliaUsecase
-	system  *biz.SystemUsecase
+	gm     *biz.GmUsecase
+	system *biz.SystemUsecase
 }
 
-func NewGameGMService(gm *biz.GmUsecase, gakumas *biz.GakumasUsecase, azur *biz.AzurPromiliaUsecase, system *biz.SystemUsecase) *GameGMService {
-	return &GameGMService{
-		gm:      gm,
-		gakumas: gakumas,
-		azur:    azur,
-		system:  system,
-	}
-}
-
-// gmGame 是服务器所属游戏的 GM 用例（审批重放与玩家自助设置按游戏分派）。
-type gmGame interface {
-	Approve(ctx context.Context, reviewer biz.GmActor, serverID, id, note string) (*v1.GmExecution, error)
-	SelfServicePolicies(ctx context.Context, serverID string) ([]*v1.GmSelfServicePolicy, error)
-	UpdateSelfService(ctx context.Context, actor biz.GmActor, req *v1.UpdateGmSelfServiceRequest) (*v1.GmSelfServicePolicy, error)
-}
-
-func (s *GameGMService) game(ctx context.Context, serverID string) (gmGame, error) {
-	srv, err := s.gm.Servers().Get(ctx, serverID)
-	if err != nil {
-		return nil, err
-	}
-	switch srv.Game {
-	case azurpromilia.ID:
-		return s.azur, nil
-	case gakumas.ID:
-		return s.gakumas, nil
-	}
-	return nil, biz.ErrGmGameUnsupported
+func NewGameGMService(gm *biz.GmUsecase, system *biz.SystemUsecase) *GameGMService {
+	return &GameGMService{gm: gm, system: system}
 }
 
 func (s *GameGMService) SearchGmServers(ctx context.Context, req *v1.SearchGameServersRequest) (*v1.SearchGameServersResponse, error) {
-	a, ok := auth.FromContext(ctx)
-	if !ok {
+	if _, ok := auth.FromContext(ctx); !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-	return s.gm.Servers().Search(ctx, a.UserID, biz.GameRecentScopeAdmin, req.Q, req.Game, int(req.Limit), nil)
+	return s.gm.Servers().Search(ctx, req.Q, req.Game, int(req.Limit), nil)
 }
 
 func (s *GameGMService) GetGmContext(ctx context.Context, req *v1.GetGmContextRequest) (*v1.GetGmContextResponse, error) {
@@ -89,6 +68,28 @@ func (s *GameGMService) GetGmContext(ctx context.Context, req *v1.GetGmContextRe
 		return nil, biz.ErrTokenInvalid
 	}
 	return s.gm.Context(ctx, a.UserID, req.ServerId)
+}
+
+func (s *GameGMService) RunGmOperation(ctx context.Context, req *v1.RunGmOperationRequest) (*v1.GmExecution, error) {
+	actor, err := gmAdmin(ctx, s.gm)
+	if err != nil {
+		return nil, err
+	}
+	params, err := req.GetParams().MarshalJSON()
+	if err != nil {
+		return nil, biz.ErrGmParams
+	}
+	e, _, err := s.gm.Run(ctx, actor, req.ServerId, req.Command, biz.GmExecutionInput{
+		Targets: req.Pids,
+		Params:  params,
+		DryRun:  req.DryRun,
+		Summary: req.Summary,
+		Source:  "gm",
+	})
+	if err != nil {
+		return nil, err
+	}
+	return biz.GmExecutionProto(e, true), nil
 }
 
 func (s *GameGMService) ListGmExecutions(ctx context.Context, req *v1.ListGmExecutionsRequest) (*v1.ListGmExecutionsResponse, error) {
@@ -104,11 +105,7 @@ func (s *GameGMService) ApproveGmExecution(ctx context.Context, req *v1.ApproveG
 	if err != nil {
 		return nil, err
 	}
-	g, err := s.game(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return g.Approve(ctx, actor, req.ServerId, req.Id, req.Note)
+	return s.gm.Approve(ctx, actor, req.ServerId, req.Id, req.Note)
 }
 
 func (s *GameGMService) RejectGmExecution(ctx context.Context, req *v1.RejectGmExecutionRequest) (*v1.GmExecution, error) {
@@ -120,11 +117,7 @@ func (s *GameGMService) RejectGmExecution(ctx context.Context, req *v1.RejectGmE
 }
 
 func (s *GameGMService) ListGmSelfService(ctx context.Context, req *v1.ListGmSelfServiceRequest) (*v1.ListGmSelfServiceResponse, error) {
-	g, err := s.game(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	items, err := g.SelfServicePolicies(ctx, req.ServerId)
+	items, err := s.gm.SelfServicePolicies(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
@@ -144,11 +137,56 @@ func (s *GameGMService) UpdateGmSelfService(ctx context.Context, req *v1.UpdateG
 	if err != nil {
 		return nil, err
 	}
-	g, err := s.game(ctx, req.ServerId)
+	return s.gm.UpdateSelfService(ctx, actor, req)
+}
+
+// ---------------- 配置文档 ----------------
+
+func (s *GameGMService) GetGmConfig(ctx context.Context, req *v1.GmConfigRequest) (*v1.GetGmConfigResponse, error) {
+	return s.gm.Config(ctx, req.ServerId, req.Domain)
+}
+
+func (s *GameGMService) SaveGmConfigDraft(ctx context.Context, req *v1.SaveGmConfigDraftRequest) (*v1.GmConfigDraft, error) {
+	actor, err := gmAdmin(ctx, s.gm)
 	if err != nil {
 		return nil, err
 	}
-	return g.UpdateSelfService(ctx, actor, req)
+	return s.gm.SaveConfigDraft(ctx, actor, req.ServerId, req.Domain, req.Content, req.BaseRevision, req.Comment)
+}
+
+func (s *GameGMService) DiscardGmConfigDraft(ctx context.Context, req *v1.GmConfigRequest) (*v1.DiscardGmConfigDraftResponse, error) {
+	if err := s.gm.DiscardConfigDraft(ctx, req.ServerId, req.Domain); err != nil {
+		return nil, err
+	}
+	return &v1.DiscardGmConfigDraftResponse{}, nil
+}
+
+func (s *GameGMService) ValidateGmConfig(ctx context.Context, req *v1.ValidateGmConfigRequest) (*v1.ValidateGmConfigResponse, error) {
+	return s.gm.ValidateConfig(ctx, req.ServerId, req.Domain, req.Content)
+}
+
+func (s *GameGMService) PublishGmConfig(ctx context.Context, req *v1.PublishGmConfigRequest) (*v1.PublishGmConfigResponse, error) {
+	actor, err := gmAdmin(ctx, s.gm)
+	if err != nil {
+		return nil, err
+	}
+	return s.gm.PublishConfig(ctx, actor, req.ServerId, req.Domain, req.Content, req.BaseRevision, req.Comment)
+}
+
+func (s *GameGMService) ListGmConfigRevisions(ctx context.Context, req *v1.ListGmConfigRevisionsRequest) (*v1.ListGmConfigRevisionsResponse, error) {
+	return s.gm.ConfigRevisions(ctx, req.ServerId, req.Domain, req.Page, req.PageSize)
+}
+
+func (s *GameGMService) GetGmConfigRevision(ctx context.Context, req *v1.GmConfigRevisionRequest) (*v1.GmConfigRevision, error) {
+	return s.gm.ConfigRevision(ctx, req.ServerId, req.Domain, req.Id)
+}
+
+func (s *GameGMService) ListGmConfigDrafts(ctx context.Context, req *v1.GmServerRequest) (*v1.ListGmConfigDraftsResponse, error) {
+	items, err := s.gm.ConfigDrafts(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return &v1.ListGmConfigDraftsResponse{Items: items}, nil
 }
 
 func (s *GameGMService) ListGmClientLogs(ctx context.Context, req *v1.ListGmClientLogsRequest) (*v1.ListGmClientLogsResponse, error) {

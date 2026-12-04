@@ -13,6 +13,15 @@ import (
 //go:embed emailtpl/layout.html
 var emailLayout string
 
+// emailInviteLayout 通行证游戏邀请的内置模板：变量 {{.site}} {{.email}} {{.name}}（被邀请的已有用户的显示名，填邮箱邀请时为空）
+// {{.server}} {{.game}} {{.code}} {{.url}}（邀请链接）{{.expires}}（「长期有效」或「… 前有效」）。
+//
+//go:embed emailtpl/invite.html
+var emailInviteLayout string
+
+// emailInviteSubject 游戏邀请邮件的内置主题。
+const emailInviteSubject = "{{.site}} 邀请你使用「{{.server}}」"
+
 type emailTemplateText struct {
 	subject string // 邮件主题（text/template）
 	title   string // 大标题
@@ -69,6 +78,9 @@ var defaultEmailTemplateTexts = map[v1.EmailTemplateType]emailTemplateText{
 
 // defaultEmailTemplate 内置默认模板：没在系统设置里自定义过的类型用它。不认识的类型返回 nil。
 func defaultEmailTemplate(t v1.EmailTemplateType) *v1.EmailTemplate {
+	if t == v1.EmailTemplateType_EmailTemplateType_PassportGameInvite {
+		return &v1.EmailTemplate{Type: t, Subject: emailInviteSubject, Template: emailInviteLayout}
+	}
 	text, ok := defaultEmailTemplateTexts[t]
 	if !ok {
 		return nil

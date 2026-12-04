@@ -57,6 +57,26 @@ func (_c *PassportInviteCreate) SetCode(v string) *PassportInviteCreate {
 	return _c
 }
 
+// SetServerID sets the "server_id" field.
+func (_c *PassportInviteCreate) SetServerID(v string) *PassportInviteCreate {
+	_c.mutation.SetServerID(v)
+	return _c
+}
+
+// SetKind sets the "kind" field.
+func (_c *PassportInviteCreate) SetKind(v passportinvite.Kind) *PassportInviteCreate {
+	_c.mutation.SetKind(v)
+	return _c
+}
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (_c *PassportInviteCreate) SetNillableKind(v *passportinvite.Kind) *PassportInviteCreate {
+	if v != nil {
+		_c.SetKind(*v)
+	}
+	return _c
+}
+
 // SetEmail sets the "email" field.
 func (_c *PassportInviteCreate) SetEmail(v string) *PassportInviteCreate {
 	_c.mutation.SetEmail(v)
@@ -71,16 +91,16 @@ func (_c *PassportInviteCreate) SetNillableEmail(v *string) *PassportInviteCreat
 	return _c
 }
 
-// SetServerID sets the "server_id" field.
-func (_c *PassportInviteCreate) SetServerID(v string) *PassportInviteCreate {
-	_c.mutation.SetServerID(v)
+// SetUserID sets the "user_id" field.
+func (_c *PassportInviteCreate) SetUserID(v string) *PassportInviteCreate {
+	_c.mutation.SetUserID(v)
 	return _c
 }
 
-// SetNillableServerID sets the "server_id" field if the given value is not nil.
-func (_c *PassportInviteCreate) SetNillableServerID(v *string) *PassportInviteCreate {
+// SetNillableUserID sets the "user_id" field if the given value is not nil.
+func (_c *PassportInviteCreate) SetNillableUserID(v *string) *PassportInviteCreate {
 	if v != nil {
-		_c.SetServerID(*v)
+		_c.SetUserID(*v)
 	}
 	return _c
 }
@@ -127,6 +147,34 @@ func (_c *PassportInviteCreate) SetNillableExpiresAt(v *time.Time) *PassportInvi
 	return _c
 }
 
+// SetNote sets the "note" field.
+func (_c *PassportInviteCreate) SetNote(v string) *PassportInviteCreate {
+	_c.mutation.SetNote(v)
+	return _c
+}
+
+// SetNillableNote sets the "note" field if the given value is not nil.
+func (_c *PassportInviteCreate) SetNillableNote(v *string) *PassportInviteCreate {
+	if v != nil {
+		_c.SetNote(*v)
+	}
+	return _c
+}
+
+// SetRevoked sets the "revoked" field.
+func (_c *PassportInviteCreate) SetRevoked(v bool) *PassportInviteCreate {
+	_c.mutation.SetRevoked(v)
+	return _c
+}
+
+// SetNillableRevoked sets the "revoked" field if the given value is not nil.
+func (_c *PassportInviteCreate) SetNillableRevoked(v *bool) *PassportInviteCreate {
+	if v != nil {
+		_c.SetRevoked(*v)
+	}
+	return _c
+}
+
 // SetCreatedBy sets the "created_by" field.
 func (_c *PassportInviteCreate) SetCreatedBy(v string) *PassportInviteCreate {
 	_c.mutation.SetCreatedBy(v)
@@ -155,30 +203,16 @@ func (_c *PassportInviteCreate) SetNillableCreatedByName(v *string) *PassportInv
 	return _c
 }
 
-// SetNote sets the "note" field.
-func (_c *PassportInviteCreate) SetNote(v string) *PassportInviteCreate {
-	_c.mutation.SetNote(v)
+// SetEmailedAt sets the "emailed_at" field.
+func (_c *PassportInviteCreate) SetEmailedAt(v time.Time) *PassportInviteCreate {
+	_c.mutation.SetEmailedAt(v)
 	return _c
 }
 
-// SetNillableNote sets the "note" field if the given value is not nil.
-func (_c *PassportInviteCreate) SetNillableNote(v *string) *PassportInviteCreate {
+// SetNillableEmailedAt sets the "emailed_at" field if the given value is not nil.
+func (_c *PassportInviteCreate) SetNillableEmailedAt(v *time.Time) *PassportInviteCreate {
 	if v != nil {
-		_c.SetNote(*v)
-	}
-	return _c
-}
-
-// SetRevoked sets the "revoked" field.
-func (_c *PassportInviteCreate) SetRevoked(v bool) *PassportInviteCreate {
-	_c.mutation.SetRevoked(v)
-	return _c
-}
-
-// SetNillableRevoked sets the "revoked" field if the given value is not nil.
-func (_c *PassportInviteCreate) SetNillableRevoked(v *bool) *PassportInviteCreate {
-	if v != nil {
-		_c.SetRevoked(*v)
+		_c.SetEmailedAt(*v)
 	}
 	return _c
 }
@@ -232,13 +266,17 @@ func (_c *PassportInviteCreate) defaults() {
 		v := passportinvite.DefaultUpdateTime()
 		_c.mutation.SetUpdateTime(v)
 	}
+	if _, ok := _c.mutation.Kind(); !ok {
+		v := passportinvite.DefaultKind
+		_c.mutation.SetKind(v)
+	}
 	if _, ok := _c.mutation.Email(); !ok {
 		v := passportinvite.DefaultEmail
 		_c.mutation.SetEmail(v)
 	}
-	if _, ok := _c.mutation.ServerID(); !ok {
-		v := passportinvite.DefaultServerID
-		_c.mutation.SetServerID(v)
+	if _, ok := _c.mutation.UserID(); !ok {
+		v := passportinvite.DefaultUserID
+		_c.mutation.SetUserID(v)
 	}
 	if _, ok := _c.mutation.MaxUses(); !ok {
 		v := passportinvite.DefaultMaxUses
@@ -248,14 +286,6 @@ func (_c *PassportInviteCreate) defaults() {
 		v := passportinvite.DefaultUsed
 		_c.mutation.SetUsed(v)
 	}
-	if _, ok := _c.mutation.CreatedBy(); !ok {
-		v := passportinvite.DefaultCreatedBy
-		_c.mutation.SetCreatedBy(v)
-	}
-	if _, ok := _c.mutation.CreatedByName(); !ok {
-		v := passportinvite.DefaultCreatedByName
-		_c.mutation.SetCreatedByName(v)
-	}
 	if _, ok := _c.mutation.Note(); !ok {
 		v := passportinvite.DefaultNote
 		_c.mutation.SetNote(v)
@@ -263,6 +293,14 @@ func (_c *PassportInviteCreate) defaults() {
 	if _, ok := _c.mutation.Revoked(); !ok {
 		v := passportinvite.DefaultRevoked
 		_c.mutation.SetRevoked(v)
+	}
+	if _, ok := _c.mutation.CreatedBy(); !ok {
+		v := passportinvite.DefaultCreatedBy
+		_c.mutation.SetCreatedBy(v)
+	}
+	if _, ok := _c.mutation.CreatedByName(); !ok {
+		v := passportinvite.DefaultCreatedByName
+		_c.mutation.SetCreatedByName(v)
 	}
 }
 
@@ -282,11 +320,27 @@ func (_c *PassportInviteCreate) check() error {
 			return &ValidationError{Name: "code", err: fmt.Errorf(`gen: validator failed for field "PassportInvite.code": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.ServerID(); !ok {
+		return &ValidationError{Name: "server_id", err: errors.New(`gen: missing required field "PassportInvite.server_id"`)}
+	}
+	if v, ok := _c.mutation.ServerID(); ok {
+		if err := passportinvite.ServerIDValidator(v); err != nil {
+			return &ValidationError{Name: "server_id", err: fmt.Errorf(`gen: validator failed for field "PassportInvite.server_id": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.Kind(); !ok {
+		return &ValidationError{Name: "kind", err: errors.New(`gen: missing required field "PassportInvite.kind"`)}
+	}
+	if v, ok := _c.mutation.Kind(); ok {
+		if err := passportinvite.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`gen: validator failed for field "PassportInvite.kind": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Email(); !ok {
 		return &ValidationError{Name: "email", err: errors.New(`gen: missing required field "PassportInvite.email"`)}
 	}
-	if _, ok := _c.mutation.ServerID(); !ok {
-		return &ValidationError{Name: "server_id", err: errors.New(`gen: missing required field "PassportInvite.server_id"`)}
+	if _, ok := _c.mutation.UserID(); !ok {
+		return &ValidationError{Name: "user_id", err: errors.New(`gen: missing required field "PassportInvite.user_id"`)}
 	}
 	if _, ok := _c.mutation.MaxUses(); !ok {
 		return &ValidationError{Name: "max_uses", err: errors.New(`gen: missing required field "PassportInvite.max_uses"`)}
@@ -294,17 +348,17 @@ func (_c *PassportInviteCreate) check() error {
 	if _, ok := _c.mutation.Used(); !ok {
 		return &ValidationError{Name: "used", err: errors.New(`gen: missing required field "PassportInvite.used"`)}
 	}
-	if _, ok := _c.mutation.CreatedBy(); !ok {
-		return &ValidationError{Name: "created_by", err: errors.New(`gen: missing required field "PassportInvite.created_by"`)}
-	}
-	if _, ok := _c.mutation.CreatedByName(); !ok {
-		return &ValidationError{Name: "created_by_name", err: errors.New(`gen: missing required field "PassportInvite.created_by_name"`)}
-	}
 	if _, ok := _c.mutation.Note(); !ok {
 		return &ValidationError{Name: "note", err: errors.New(`gen: missing required field "PassportInvite.note"`)}
 	}
 	if _, ok := _c.mutation.Revoked(); !ok {
 		return &ValidationError{Name: "revoked", err: errors.New(`gen: missing required field "PassportInvite.revoked"`)}
+	}
+	if _, ok := _c.mutation.CreatedBy(); !ok {
+		return &ValidationError{Name: "created_by", err: errors.New(`gen: missing required field "PassportInvite.created_by"`)}
+	}
+	if _, ok := _c.mutation.CreatedByName(); !ok {
+		return &ValidationError{Name: "created_by_name", err: errors.New(`gen: missing required field "PassportInvite.created_by_name"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := passportinvite.IDValidator(v); err != nil {
@@ -359,13 +413,21 @@ func (_c *PassportInviteCreate) createSpec() (*PassportInvite, *sqlgraph.CreateS
 		_spec.SetField(passportinvite.FieldCode, field.TypeString, value)
 		_node.Code = value
 	}
+	if value, ok := _c.mutation.ServerID(); ok {
+		_spec.SetField(passportinvite.FieldServerID, field.TypeString, value)
+		_node.ServerID = value
+	}
+	if value, ok := _c.mutation.Kind(); ok {
+		_spec.SetField(passportinvite.FieldKind, field.TypeEnum, value)
+		_node.Kind = value
+	}
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(passportinvite.FieldEmail, field.TypeString, value)
 		_node.Email = value
 	}
-	if value, ok := _c.mutation.ServerID(); ok {
-		_spec.SetField(passportinvite.FieldServerID, field.TypeString, value)
-		_node.ServerID = value
+	if value, ok := _c.mutation.UserID(); ok {
+		_spec.SetField(passportinvite.FieldUserID, field.TypeString, value)
+		_node.UserID = value
 	}
 	if value, ok := _c.mutation.MaxUses(); ok {
 		_spec.SetField(passportinvite.FieldMaxUses, field.TypeInt, value)
@@ -379,6 +441,14 @@ func (_c *PassportInviteCreate) createSpec() (*PassportInvite, *sqlgraph.CreateS
 		_spec.SetField(passportinvite.FieldExpiresAt, field.TypeTime, value)
 		_node.ExpiresAt = &value
 	}
+	if value, ok := _c.mutation.Note(); ok {
+		_spec.SetField(passportinvite.FieldNote, field.TypeString, value)
+		_node.Note = value
+	}
+	if value, ok := _c.mutation.Revoked(); ok {
+		_spec.SetField(passportinvite.FieldRevoked, field.TypeBool, value)
+		_node.Revoked = value
+	}
 	if value, ok := _c.mutation.CreatedBy(); ok {
 		_spec.SetField(passportinvite.FieldCreatedBy, field.TypeString, value)
 		_node.CreatedBy = value
@@ -387,13 +457,9 @@ func (_c *PassportInviteCreate) createSpec() (*PassportInvite, *sqlgraph.CreateS
 		_spec.SetField(passportinvite.FieldCreatedByName, field.TypeString, value)
 		_node.CreatedByName = value
 	}
-	if value, ok := _c.mutation.Note(); ok {
-		_spec.SetField(passportinvite.FieldNote, field.TypeString, value)
-		_node.Note = value
-	}
-	if value, ok := _c.mutation.Revoked(); ok {
-		_spec.SetField(passportinvite.FieldRevoked, field.TypeBool, value)
-		_node.Revoked = value
+	if value, ok := _c.mutation.EmailedAt(); ok {
+		_spec.SetField(passportinvite.FieldEmailedAt, field.TypeTime, value)
+		_node.EmailedAt = &value
 	}
 	return _node, _spec
 }
@@ -471,6 +537,30 @@ func (u *PassportInviteUpsert) UpdateCode() *PassportInviteUpsert {
 	return u
 }
 
+// SetServerID sets the "server_id" field.
+func (u *PassportInviteUpsert) SetServerID(v string) *PassportInviteUpsert {
+	u.Set(passportinvite.FieldServerID, v)
+	return u
+}
+
+// UpdateServerID sets the "server_id" field to the value that was provided on create.
+func (u *PassportInviteUpsert) UpdateServerID() *PassportInviteUpsert {
+	u.SetExcluded(passportinvite.FieldServerID)
+	return u
+}
+
+// SetKind sets the "kind" field.
+func (u *PassportInviteUpsert) SetKind(v passportinvite.Kind) *PassportInviteUpsert {
+	u.Set(passportinvite.FieldKind, v)
+	return u
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *PassportInviteUpsert) UpdateKind() *PassportInviteUpsert {
+	u.SetExcluded(passportinvite.FieldKind)
+	return u
+}
+
 // SetEmail sets the "email" field.
 func (u *PassportInviteUpsert) SetEmail(v string) *PassportInviteUpsert {
 	u.Set(passportinvite.FieldEmail, v)
@@ -483,15 +573,15 @@ func (u *PassportInviteUpsert) UpdateEmail() *PassportInviteUpsert {
 	return u
 }
 
-// SetServerID sets the "server_id" field.
-func (u *PassportInviteUpsert) SetServerID(v string) *PassportInviteUpsert {
-	u.Set(passportinvite.FieldServerID, v)
+// SetUserID sets the "user_id" field.
+func (u *PassportInviteUpsert) SetUserID(v string) *PassportInviteUpsert {
+	u.Set(passportinvite.FieldUserID, v)
 	return u
 }
 
-// UpdateServerID sets the "server_id" field to the value that was provided on create.
-func (u *PassportInviteUpsert) UpdateServerID() *PassportInviteUpsert {
-	u.SetExcluded(passportinvite.FieldServerID)
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *PassportInviteUpsert) UpdateUserID() *PassportInviteUpsert {
+	u.SetExcluded(passportinvite.FieldUserID)
 	return u
 }
 
@@ -549,6 +639,30 @@ func (u *PassportInviteUpsert) ClearExpiresAt() *PassportInviteUpsert {
 	return u
 }
 
+// SetNote sets the "note" field.
+func (u *PassportInviteUpsert) SetNote(v string) *PassportInviteUpsert {
+	u.Set(passportinvite.FieldNote, v)
+	return u
+}
+
+// UpdateNote sets the "note" field to the value that was provided on create.
+func (u *PassportInviteUpsert) UpdateNote() *PassportInviteUpsert {
+	u.SetExcluded(passportinvite.FieldNote)
+	return u
+}
+
+// SetRevoked sets the "revoked" field.
+func (u *PassportInviteUpsert) SetRevoked(v bool) *PassportInviteUpsert {
+	u.Set(passportinvite.FieldRevoked, v)
+	return u
+}
+
+// UpdateRevoked sets the "revoked" field to the value that was provided on create.
+func (u *PassportInviteUpsert) UpdateRevoked() *PassportInviteUpsert {
+	u.SetExcluded(passportinvite.FieldRevoked)
+	return u
+}
+
 // SetCreatedBy sets the "created_by" field.
 func (u *PassportInviteUpsert) SetCreatedBy(v string) *PassportInviteUpsert {
 	u.Set(passportinvite.FieldCreatedBy, v)
@@ -573,27 +687,21 @@ func (u *PassportInviteUpsert) UpdateCreatedByName() *PassportInviteUpsert {
 	return u
 }
 
-// SetNote sets the "note" field.
-func (u *PassportInviteUpsert) SetNote(v string) *PassportInviteUpsert {
-	u.Set(passportinvite.FieldNote, v)
+// SetEmailedAt sets the "emailed_at" field.
+func (u *PassportInviteUpsert) SetEmailedAt(v time.Time) *PassportInviteUpsert {
+	u.Set(passportinvite.FieldEmailedAt, v)
 	return u
 }
 
-// UpdateNote sets the "note" field to the value that was provided on create.
-func (u *PassportInviteUpsert) UpdateNote() *PassportInviteUpsert {
-	u.SetExcluded(passportinvite.FieldNote)
+// UpdateEmailedAt sets the "emailed_at" field to the value that was provided on create.
+func (u *PassportInviteUpsert) UpdateEmailedAt() *PassportInviteUpsert {
+	u.SetExcluded(passportinvite.FieldEmailedAt)
 	return u
 }
 
-// SetRevoked sets the "revoked" field.
-func (u *PassportInviteUpsert) SetRevoked(v bool) *PassportInviteUpsert {
-	u.Set(passportinvite.FieldRevoked, v)
-	return u
-}
-
-// UpdateRevoked sets the "revoked" field to the value that was provided on create.
-func (u *PassportInviteUpsert) UpdateRevoked() *PassportInviteUpsert {
-	u.SetExcluded(passportinvite.FieldRevoked)
+// ClearEmailedAt clears the value of the "emailed_at" field.
+func (u *PassportInviteUpsert) ClearEmailedAt() *PassportInviteUpsert {
+	u.SetNull(passportinvite.FieldEmailedAt)
 	return u
 }
 
@@ -676,6 +784,34 @@ func (u *PassportInviteUpsertOne) UpdateCode() *PassportInviteUpsertOne {
 	})
 }
 
+// SetServerID sets the "server_id" field.
+func (u *PassportInviteUpsertOne) SetServerID(v string) *PassportInviteUpsertOne {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.SetServerID(v)
+	})
+}
+
+// UpdateServerID sets the "server_id" field to the value that was provided on create.
+func (u *PassportInviteUpsertOne) UpdateServerID() *PassportInviteUpsertOne {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.UpdateServerID()
+	})
+}
+
+// SetKind sets the "kind" field.
+func (u *PassportInviteUpsertOne) SetKind(v passportinvite.Kind) *PassportInviteUpsertOne {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.SetKind(v)
+	})
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *PassportInviteUpsertOne) UpdateKind() *PassportInviteUpsertOne {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.UpdateKind()
+	})
+}
+
 // SetEmail sets the "email" field.
 func (u *PassportInviteUpsertOne) SetEmail(v string) *PassportInviteUpsertOne {
 	return u.Update(func(s *PassportInviteUpsert) {
@@ -690,17 +826,17 @@ func (u *PassportInviteUpsertOne) UpdateEmail() *PassportInviteUpsertOne {
 	})
 }
 
-// SetServerID sets the "server_id" field.
-func (u *PassportInviteUpsertOne) SetServerID(v string) *PassportInviteUpsertOne {
+// SetUserID sets the "user_id" field.
+func (u *PassportInviteUpsertOne) SetUserID(v string) *PassportInviteUpsertOne {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.SetServerID(v)
+		s.SetUserID(v)
 	})
 }
 
-// UpdateServerID sets the "server_id" field to the value that was provided on create.
-func (u *PassportInviteUpsertOne) UpdateServerID() *PassportInviteUpsertOne {
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *PassportInviteUpsertOne) UpdateUserID() *PassportInviteUpsertOne {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.UpdateServerID()
+		s.UpdateUserID()
 	})
 }
 
@@ -767,6 +903,34 @@ func (u *PassportInviteUpsertOne) ClearExpiresAt() *PassportInviteUpsertOne {
 	})
 }
 
+// SetNote sets the "note" field.
+func (u *PassportInviteUpsertOne) SetNote(v string) *PassportInviteUpsertOne {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.SetNote(v)
+	})
+}
+
+// UpdateNote sets the "note" field to the value that was provided on create.
+func (u *PassportInviteUpsertOne) UpdateNote() *PassportInviteUpsertOne {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.UpdateNote()
+	})
+}
+
+// SetRevoked sets the "revoked" field.
+func (u *PassportInviteUpsertOne) SetRevoked(v bool) *PassportInviteUpsertOne {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.SetRevoked(v)
+	})
+}
+
+// UpdateRevoked sets the "revoked" field to the value that was provided on create.
+func (u *PassportInviteUpsertOne) UpdateRevoked() *PassportInviteUpsertOne {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.UpdateRevoked()
+	})
+}
+
 // SetCreatedBy sets the "created_by" field.
 func (u *PassportInviteUpsertOne) SetCreatedBy(v string) *PassportInviteUpsertOne {
 	return u.Update(func(s *PassportInviteUpsert) {
@@ -795,31 +959,24 @@ func (u *PassportInviteUpsertOne) UpdateCreatedByName() *PassportInviteUpsertOne
 	})
 }
 
-// SetNote sets the "note" field.
-func (u *PassportInviteUpsertOne) SetNote(v string) *PassportInviteUpsertOne {
+// SetEmailedAt sets the "emailed_at" field.
+func (u *PassportInviteUpsertOne) SetEmailedAt(v time.Time) *PassportInviteUpsertOne {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.SetNote(v)
+		s.SetEmailedAt(v)
 	})
 }
 
-// UpdateNote sets the "note" field to the value that was provided on create.
-func (u *PassportInviteUpsertOne) UpdateNote() *PassportInviteUpsertOne {
+// UpdateEmailedAt sets the "emailed_at" field to the value that was provided on create.
+func (u *PassportInviteUpsertOne) UpdateEmailedAt() *PassportInviteUpsertOne {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.UpdateNote()
+		s.UpdateEmailedAt()
 	})
 }
 
-// SetRevoked sets the "revoked" field.
-func (u *PassportInviteUpsertOne) SetRevoked(v bool) *PassportInviteUpsertOne {
+// ClearEmailedAt clears the value of the "emailed_at" field.
+func (u *PassportInviteUpsertOne) ClearEmailedAt() *PassportInviteUpsertOne {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.SetRevoked(v)
-	})
-}
-
-// UpdateRevoked sets the "revoked" field to the value that was provided on create.
-func (u *PassportInviteUpsertOne) UpdateRevoked() *PassportInviteUpsertOne {
-	return u.Update(func(s *PassportInviteUpsert) {
-		s.UpdateRevoked()
+		s.ClearEmailedAt()
 	})
 }
 
@@ -1069,6 +1226,34 @@ func (u *PassportInviteUpsertBulk) UpdateCode() *PassportInviteUpsertBulk {
 	})
 }
 
+// SetServerID sets the "server_id" field.
+func (u *PassportInviteUpsertBulk) SetServerID(v string) *PassportInviteUpsertBulk {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.SetServerID(v)
+	})
+}
+
+// UpdateServerID sets the "server_id" field to the value that was provided on create.
+func (u *PassportInviteUpsertBulk) UpdateServerID() *PassportInviteUpsertBulk {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.UpdateServerID()
+	})
+}
+
+// SetKind sets the "kind" field.
+func (u *PassportInviteUpsertBulk) SetKind(v passportinvite.Kind) *PassportInviteUpsertBulk {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.SetKind(v)
+	})
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *PassportInviteUpsertBulk) UpdateKind() *PassportInviteUpsertBulk {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.UpdateKind()
+	})
+}
+
 // SetEmail sets the "email" field.
 func (u *PassportInviteUpsertBulk) SetEmail(v string) *PassportInviteUpsertBulk {
 	return u.Update(func(s *PassportInviteUpsert) {
@@ -1083,17 +1268,17 @@ func (u *PassportInviteUpsertBulk) UpdateEmail() *PassportInviteUpsertBulk {
 	})
 }
 
-// SetServerID sets the "server_id" field.
-func (u *PassportInviteUpsertBulk) SetServerID(v string) *PassportInviteUpsertBulk {
+// SetUserID sets the "user_id" field.
+func (u *PassportInviteUpsertBulk) SetUserID(v string) *PassportInviteUpsertBulk {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.SetServerID(v)
+		s.SetUserID(v)
 	})
 }
 
-// UpdateServerID sets the "server_id" field to the value that was provided on create.
-func (u *PassportInviteUpsertBulk) UpdateServerID() *PassportInviteUpsertBulk {
+// UpdateUserID sets the "user_id" field to the value that was provided on create.
+func (u *PassportInviteUpsertBulk) UpdateUserID() *PassportInviteUpsertBulk {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.UpdateServerID()
+		s.UpdateUserID()
 	})
 }
 
@@ -1160,6 +1345,34 @@ func (u *PassportInviteUpsertBulk) ClearExpiresAt() *PassportInviteUpsertBulk {
 	})
 }
 
+// SetNote sets the "note" field.
+func (u *PassportInviteUpsertBulk) SetNote(v string) *PassportInviteUpsertBulk {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.SetNote(v)
+	})
+}
+
+// UpdateNote sets the "note" field to the value that was provided on create.
+func (u *PassportInviteUpsertBulk) UpdateNote() *PassportInviteUpsertBulk {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.UpdateNote()
+	})
+}
+
+// SetRevoked sets the "revoked" field.
+func (u *PassportInviteUpsertBulk) SetRevoked(v bool) *PassportInviteUpsertBulk {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.SetRevoked(v)
+	})
+}
+
+// UpdateRevoked sets the "revoked" field to the value that was provided on create.
+func (u *PassportInviteUpsertBulk) UpdateRevoked() *PassportInviteUpsertBulk {
+	return u.Update(func(s *PassportInviteUpsert) {
+		s.UpdateRevoked()
+	})
+}
+
 // SetCreatedBy sets the "created_by" field.
 func (u *PassportInviteUpsertBulk) SetCreatedBy(v string) *PassportInviteUpsertBulk {
 	return u.Update(func(s *PassportInviteUpsert) {
@@ -1188,31 +1401,24 @@ func (u *PassportInviteUpsertBulk) UpdateCreatedByName() *PassportInviteUpsertBu
 	})
 }
 
-// SetNote sets the "note" field.
-func (u *PassportInviteUpsertBulk) SetNote(v string) *PassportInviteUpsertBulk {
+// SetEmailedAt sets the "emailed_at" field.
+func (u *PassportInviteUpsertBulk) SetEmailedAt(v time.Time) *PassportInviteUpsertBulk {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.SetNote(v)
+		s.SetEmailedAt(v)
 	})
 }
 
-// UpdateNote sets the "note" field to the value that was provided on create.
-func (u *PassportInviteUpsertBulk) UpdateNote() *PassportInviteUpsertBulk {
+// UpdateEmailedAt sets the "emailed_at" field to the value that was provided on create.
+func (u *PassportInviteUpsertBulk) UpdateEmailedAt() *PassportInviteUpsertBulk {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.UpdateNote()
+		s.UpdateEmailedAt()
 	})
 }
 
-// SetRevoked sets the "revoked" field.
-func (u *PassportInviteUpsertBulk) SetRevoked(v bool) *PassportInviteUpsertBulk {
+// ClearEmailedAt clears the value of the "emailed_at" field.
+func (u *PassportInviteUpsertBulk) ClearEmailedAt() *PassportInviteUpsertBulk {
 	return u.Update(func(s *PassportInviteUpsert) {
-		s.SetRevoked(v)
-	})
-}
-
-// UpdateRevoked sets the "revoked" field to the value that was provided on create.
-func (u *PassportInviteUpsertBulk) UpdateRevoked() *PassportInviteUpsertBulk {
-	return u.Update(func(s *PassportInviteUpsert) {
-		s.UpdateRevoked()
+		s.ClearEmailedAt()
 	})
 }
 

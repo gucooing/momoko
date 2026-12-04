@@ -86,13 +86,11 @@ import PDialog from '@passport/components/PDialog.vue'
 import PEmpty from '@passport/components/PEmpty.vue'
 import PField from '@passport/components/PField.vue'
 import PPager from '@passport/components/PPager.vue'
-import { listGameRecords, listGameRequests, listSelfService } from '@passport/api/passport'
-import * as azur from '@passport/api/azurpromilia'
+import { listGameRecords, listGameRequests, listSelfService, runSelfService } from '@passport/api/passport'
 import { useUiStore } from '@passport/stores/ui'
 import { errorText, fmtTime, toDate } from '@passport/utils/format'
 import { REWARD_KINDS, type AzurReward } from '@/games/azurpromilia/names'
 import type { PassportGameRecord, PassportSelfService } from '@/types/v1/passport'
-import type { MySelfServiceResponse } from '@/types/v1/azurpromilia/passport'
 import AzurRewardPicker from './AzurRewardPicker.vue'
 
 const props = defineProps<{ serverId: string; serverName: string; nickname: string }>()
@@ -197,32 +195,28 @@ const open = (f: PassportSelfService) => {
 
 const required = (field: string) => t('game.self.required', { field })
 
-const call = (f: PassportSelfService): Promise<MySelfServiceResponse> | string => {
-  const base = { serverId: props.serverId, reason: form.reason.trim(), totpCode: form.totp.trim() }
+/** 操作参数（与服务端 pkg/mgp/azurpromilia 的操作参数相同）；表单没填好时返回要显示的错误。 */
+const paramsOf = (f: PassportSelfService): Record<string, unknown> | string => {
   switch (f.command) {
     case 'player.mail':
       if (!form.title.trim()) return required(t('game.azur.form.title'))
-      return azur.mailMe({ ...base, title: form.title.trim(), content: form.content, rewards: form.rewards })
+      return { mail: { sender: '', title: form.title.trim(), content: form.content, rewards: form.rewards, effect: 0 } }
     case 'item.adjust':
       if (!form.grant.length && !form.take.length) return required(t('game.azur.form.rewards'))
-      return azur.adjustMyItems({ ...base, grant: form.grant, take: form.take })
-    case 'player.kick':
-      return azur.kickMe(base)
+      return { grant: form.grant, take: form.take }
     case 'player.ban': {
       const until = form.permanent ? 0 : new Date(form.until).getTime() || 0
       if (!form.permanent && until <= Date.now()) return required(t('game.azur.form.until'))
-      return azur.banMe({ ...base, until })
+      return { until }
     }
-    case 'player.unban':
-      return azur.unbanMe(base)
     case 'player.password':
       if (form.password.length < 6) return required(t('game.self.password'))
-      return azur.setMyPassword({ ...base, password: form.password })
+      return { password: form.password }
     case 'player.rename':
       if (!form.name.trim()) return required(t('game.self.newName'))
-      return azur.renameMe({ ...base, name: form.name.trim() })
+      return { name: form.name.trim() }
   }
-  return f.command
+  return {}
 }
 
 const submit = async () => {
@@ -233,17 +227,17 @@ const submit = async () => {
     formError.value = required(t('game.self.totpCode'))
     return
   }
-  const pending = call(f)
-  if (typeof pending === 'string') {
-    formError.value = pending
+  const params = paramsOf(f)
+  if (typeof params === 'string') {
+    formError.value = params
     return
   }
   running.value = true
   try {
-    const res = await pending
-    const status = res.result?.status || ''
+    const res = await runSelfService(props.serverId, f.command, params, form.reason.trim(), form.totp.trim())
+    const status = res.status
     if (status === 'failed') {
-      formError.value = res.result?.errorMessage || res.result?.errorCode || statusText(status)
+      formError.value = res.errorMessage || res.errorCode || statusText(status)
     } else {
       ui.toast(status === 'pending' ? t('game.self.resultPending') : t('game.self.resultSuccess'), 'ok')
       active.value = null

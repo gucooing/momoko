@@ -79,14 +79,19 @@ func Code(v string) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldEQ(FieldCode, v))
 }
 
+// ServerID applies equality check predicate on the "server_id" field. It's identical to ServerIDEQ.
+func ServerID(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldServerID, v))
+}
+
 // Email applies equality check predicate on the "email" field. It's identical to EmailEQ.
 func Email(v string) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldEQ(FieldEmail, v))
 }
 
-// ServerID applies equality check predicate on the "server_id" field. It's identical to ServerIDEQ.
-func ServerID(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldEQ(FieldServerID, v))
+// UserID applies equality check predicate on the "user_id" field. It's identical to UserIDEQ.
+func UserID(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldUserID, v))
 }
 
 // MaxUses applies equality check predicate on the "max_uses" field. It's identical to MaxUsesEQ.
@@ -104,6 +109,16 @@ func ExpiresAt(v time.Time) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldEQ(FieldExpiresAt, v))
 }
 
+// Note applies equality check predicate on the "note" field. It's identical to NoteEQ.
+func Note(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldNote, v))
+}
+
+// Revoked applies equality check predicate on the "revoked" field. It's identical to RevokedEQ.
+func Revoked(v bool) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldRevoked, v))
+}
+
 // CreatedBy applies equality check predicate on the "created_by" field. It's identical to CreatedByEQ.
 func CreatedBy(v string) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldEQ(FieldCreatedBy, v))
@@ -114,14 +129,9 @@ func CreatedByName(v string) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldEQ(FieldCreatedByName, v))
 }
 
-// Note applies equality check predicate on the "note" field. It's identical to NoteEQ.
-func Note(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldEQ(FieldNote, v))
-}
-
-// Revoked applies equality check predicate on the "revoked" field. It's identical to RevokedEQ.
-func Revoked(v bool) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldEQ(FieldRevoked, v))
+// EmailedAt applies equality check predicate on the "emailed_at" field. It's identical to EmailedAtEQ.
+func EmailedAt(v time.Time) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldEmailedAt, v))
 }
 
 // CreateTimeEQ applies the EQ predicate on the "create_time" field.
@@ -269,6 +279,91 @@ func CodeContainsFold(v string) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldContainsFold(FieldCode, v))
 }
 
+// ServerIDEQ applies the EQ predicate on the "server_id" field.
+func ServerIDEQ(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldServerID, v))
+}
+
+// ServerIDNEQ applies the NEQ predicate on the "server_id" field.
+func ServerIDNEQ(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNEQ(FieldServerID, v))
+}
+
+// ServerIDIn applies the In predicate on the "server_id" field.
+func ServerIDIn(vs ...string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldIn(FieldServerID, vs...))
+}
+
+// ServerIDNotIn applies the NotIn predicate on the "server_id" field.
+func ServerIDNotIn(vs ...string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNotIn(FieldServerID, vs...))
+}
+
+// ServerIDGT applies the GT predicate on the "server_id" field.
+func ServerIDGT(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldGT(FieldServerID, v))
+}
+
+// ServerIDGTE applies the GTE predicate on the "server_id" field.
+func ServerIDGTE(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldGTE(FieldServerID, v))
+}
+
+// ServerIDLT applies the LT predicate on the "server_id" field.
+func ServerIDLT(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldLT(FieldServerID, v))
+}
+
+// ServerIDLTE applies the LTE predicate on the "server_id" field.
+func ServerIDLTE(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldLTE(FieldServerID, v))
+}
+
+// ServerIDContains applies the Contains predicate on the "server_id" field.
+func ServerIDContains(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldContains(FieldServerID, v))
+}
+
+// ServerIDHasPrefix applies the HasPrefix predicate on the "server_id" field.
+func ServerIDHasPrefix(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldHasPrefix(FieldServerID, v))
+}
+
+// ServerIDHasSuffix applies the HasSuffix predicate on the "server_id" field.
+func ServerIDHasSuffix(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldHasSuffix(FieldServerID, v))
+}
+
+// ServerIDEqualFold applies the EqualFold predicate on the "server_id" field.
+func ServerIDEqualFold(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEqualFold(FieldServerID, v))
+}
+
+// ServerIDContainsFold applies the ContainsFold predicate on the "server_id" field.
+func ServerIDContainsFold(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldContainsFold(FieldServerID, v))
+}
+
+// KindEQ applies the EQ predicate on the "kind" field.
+func KindEQ(v Kind) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldKind, v))
+}
+
+// KindNEQ applies the NEQ predicate on the "kind" field.
+func KindNEQ(v Kind) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNEQ(FieldKind, v))
+}
+
+// KindIn applies the In predicate on the "kind" field.
+func KindIn(vs ...Kind) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldIn(FieldKind, vs...))
+}
+
+// KindNotIn applies the NotIn predicate on the "kind" field.
+func KindNotIn(vs ...Kind) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNotIn(FieldKind, vs...))
+}
+
 // EmailEQ applies the EQ predicate on the "email" field.
 func EmailEQ(v string) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldEQ(FieldEmail, v))
@@ -334,69 +429,69 @@ func EmailContainsFold(v string) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldContainsFold(FieldEmail, v))
 }
 
-// ServerIDEQ applies the EQ predicate on the "server_id" field.
-func ServerIDEQ(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldEQ(FieldServerID, v))
+// UserIDEQ applies the EQ predicate on the "user_id" field.
+func UserIDEQ(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldUserID, v))
 }
 
-// ServerIDNEQ applies the NEQ predicate on the "server_id" field.
-func ServerIDNEQ(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldNEQ(FieldServerID, v))
+// UserIDNEQ applies the NEQ predicate on the "user_id" field.
+func UserIDNEQ(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNEQ(FieldUserID, v))
 }
 
-// ServerIDIn applies the In predicate on the "server_id" field.
-func ServerIDIn(vs ...string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldIn(FieldServerID, vs...))
+// UserIDIn applies the In predicate on the "user_id" field.
+func UserIDIn(vs ...string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldIn(FieldUserID, vs...))
 }
 
-// ServerIDNotIn applies the NotIn predicate on the "server_id" field.
-func ServerIDNotIn(vs ...string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldNotIn(FieldServerID, vs...))
+// UserIDNotIn applies the NotIn predicate on the "user_id" field.
+func UserIDNotIn(vs ...string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNotIn(FieldUserID, vs...))
 }
 
-// ServerIDGT applies the GT predicate on the "server_id" field.
-func ServerIDGT(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldGT(FieldServerID, v))
+// UserIDGT applies the GT predicate on the "user_id" field.
+func UserIDGT(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldGT(FieldUserID, v))
 }
 
-// ServerIDGTE applies the GTE predicate on the "server_id" field.
-func ServerIDGTE(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldGTE(FieldServerID, v))
+// UserIDGTE applies the GTE predicate on the "user_id" field.
+func UserIDGTE(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldGTE(FieldUserID, v))
 }
 
-// ServerIDLT applies the LT predicate on the "server_id" field.
-func ServerIDLT(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldLT(FieldServerID, v))
+// UserIDLT applies the LT predicate on the "user_id" field.
+func UserIDLT(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldLT(FieldUserID, v))
 }
 
-// ServerIDLTE applies the LTE predicate on the "server_id" field.
-func ServerIDLTE(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldLTE(FieldServerID, v))
+// UserIDLTE applies the LTE predicate on the "user_id" field.
+func UserIDLTE(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldLTE(FieldUserID, v))
 }
 
-// ServerIDContains applies the Contains predicate on the "server_id" field.
-func ServerIDContains(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldContains(FieldServerID, v))
+// UserIDContains applies the Contains predicate on the "user_id" field.
+func UserIDContains(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldContains(FieldUserID, v))
 }
 
-// ServerIDHasPrefix applies the HasPrefix predicate on the "server_id" field.
-func ServerIDHasPrefix(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldHasPrefix(FieldServerID, v))
+// UserIDHasPrefix applies the HasPrefix predicate on the "user_id" field.
+func UserIDHasPrefix(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldHasPrefix(FieldUserID, v))
 }
 
-// ServerIDHasSuffix applies the HasSuffix predicate on the "server_id" field.
-func ServerIDHasSuffix(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldHasSuffix(FieldServerID, v))
+// UserIDHasSuffix applies the HasSuffix predicate on the "user_id" field.
+func UserIDHasSuffix(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldHasSuffix(FieldUserID, v))
 }
 
-// ServerIDEqualFold applies the EqualFold predicate on the "server_id" field.
-func ServerIDEqualFold(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldEqualFold(FieldServerID, v))
+// UserIDEqualFold applies the EqualFold predicate on the "user_id" field.
+func UserIDEqualFold(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEqualFold(FieldUserID, v))
 }
 
-// ServerIDContainsFold applies the ContainsFold predicate on the "server_id" field.
-func ServerIDContainsFold(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldContainsFold(FieldServerID, v))
+// UserIDContainsFold applies the ContainsFold predicate on the "user_id" field.
+func UserIDContainsFold(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldContainsFold(FieldUserID, v))
 }
 
 // MaxUsesEQ applies the EQ predicate on the "max_uses" field.
@@ -529,6 +624,81 @@ func ExpiresAtNotNil() predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldNotNull(FieldExpiresAt))
 }
 
+// NoteEQ applies the EQ predicate on the "note" field.
+func NoteEQ(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldNote, v))
+}
+
+// NoteNEQ applies the NEQ predicate on the "note" field.
+func NoteNEQ(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNEQ(FieldNote, v))
+}
+
+// NoteIn applies the In predicate on the "note" field.
+func NoteIn(vs ...string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldIn(FieldNote, vs...))
+}
+
+// NoteNotIn applies the NotIn predicate on the "note" field.
+func NoteNotIn(vs ...string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNotIn(FieldNote, vs...))
+}
+
+// NoteGT applies the GT predicate on the "note" field.
+func NoteGT(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldGT(FieldNote, v))
+}
+
+// NoteGTE applies the GTE predicate on the "note" field.
+func NoteGTE(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldGTE(FieldNote, v))
+}
+
+// NoteLT applies the LT predicate on the "note" field.
+func NoteLT(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldLT(FieldNote, v))
+}
+
+// NoteLTE applies the LTE predicate on the "note" field.
+func NoteLTE(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldLTE(FieldNote, v))
+}
+
+// NoteContains applies the Contains predicate on the "note" field.
+func NoteContains(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldContains(FieldNote, v))
+}
+
+// NoteHasPrefix applies the HasPrefix predicate on the "note" field.
+func NoteHasPrefix(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldHasPrefix(FieldNote, v))
+}
+
+// NoteHasSuffix applies the HasSuffix predicate on the "note" field.
+func NoteHasSuffix(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldHasSuffix(FieldNote, v))
+}
+
+// NoteEqualFold applies the EqualFold predicate on the "note" field.
+func NoteEqualFold(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEqualFold(FieldNote, v))
+}
+
+// NoteContainsFold applies the ContainsFold predicate on the "note" field.
+func NoteContainsFold(v string) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldContainsFold(FieldNote, v))
+}
+
+// RevokedEQ applies the EQ predicate on the "revoked" field.
+func RevokedEQ(v bool) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldRevoked, v))
+}
+
+// RevokedNEQ applies the NEQ predicate on the "revoked" field.
+func RevokedNEQ(v bool) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNEQ(FieldRevoked, v))
+}
+
 // CreatedByEQ applies the EQ predicate on the "created_by" field.
 func CreatedByEQ(v string) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldEQ(FieldCreatedBy, v))
@@ -659,79 +829,54 @@ func CreatedByNameContainsFold(v string) predicate.PassportInvite {
 	return predicate.PassportInvite(sql.FieldContainsFold(FieldCreatedByName, v))
 }
 
-// NoteEQ applies the EQ predicate on the "note" field.
-func NoteEQ(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldEQ(FieldNote, v))
+// EmailedAtEQ applies the EQ predicate on the "emailed_at" field.
+func EmailedAtEQ(v time.Time) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldEQ(FieldEmailedAt, v))
 }
 
-// NoteNEQ applies the NEQ predicate on the "note" field.
-func NoteNEQ(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldNEQ(FieldNote, v))
+// EmailedAtNEQ applies the NEQ predicate on the "emailed_at" field.
+func EmailedAtNEQ(v time.Time) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNEQ(FieldEmailedAt, v))
 }
 
-// NoteIn applies the In predicate on the "note" field.
-func NoteIn(vs ...string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldIn(FieldNote, vs...))
+// EmailedAtIn applies the In predicate on the "emailed_at" field.
+func EmailedAtIn(vs ...time.Time) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldIn(FieldEmailedAt, vs...))
 }
 
-// NoteNotIn applies the NotIn predicate on the "note" field.
-func NoteNotIn(vs ...string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldNotIn(FieldNote, vs...))
+// EmailedAtNotIn applies the NotIn predicate on the "emailed_at" field.
+func EmailedAtNotIn(vs ...time.Time) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNotIn(FieldEmailedAt, vs...))
 }
 
-// NoteGT applies the GT predicate on the "note" field.
-func NoteGT(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldGT(FieldNote, v))
+// EmailedAtGT applies the GT predicate on the "emailed_at" field.
+func EmailedAtGT(v time.Time) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldGT(FieldEmailedAt, v))
 }
 
-// NoteGTE applies the GTE predicate on the "note" field.
-func NoteGTE(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldGTE(FieldNote, v))
+// EmailedAtGTE applies the GTE predicate on the "emailed_at" field.
+func EmailedAtGTE(v time.Time) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldGTE(FieldEmailedAt, v))
 }
 
-// NoteLT applies the LT predicate on the "note" field.
-func NoteLT(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldLT(FieldNote, v))
+// EmailedAtLT applies the LT predicate on the "emailed_at" field.
+func EmailedAtLT(v time.Time) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldLT(FieldEmailedAt, v))
 }
 
-// NoteLTE applies the LTE predicate on the "note" field.
-func NoteLTE(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldLTE(FieldNote, v))
+// EmailedAtLTE applies the LTE predicate on the "emailed_at" field.
+func EmailedAtLTE(v time.Time) predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldLTE(FieldEmailedAt, v))
 }
 
-// NoteContains applies the Contains predicate on the "note" field.
-func NoteContains(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldContains(FieldNote, v))
+// EmailedAtIsNil applies the IsNil predicate on the "emailed_at" field.
+func EmailedAtIsNil() predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldIsNull(FieldEmailedAt))
 }
 
-// NoteHasPrefix applies the HasPrefix predicate on the "note" field.
-func NoteHasPrefix(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldHasPrefix(FieldNote, v))
-}
-
-// NoteHasSuffix applies the HasSuffix predicate on the "note" field.
-func NoteHasSuffix(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldHasSuffix(FieldNote, v))
-}
-
-// NoteEqualFold applies the EqualFold predicate on the "note" field.
-func NoteEqualFold(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldEqualFold(FieldNote, v))
-}
-
-// NoteContainsFold applies the ContainsFold predicate on the "note" field.
-func NoteContainsFold(v string) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldContainsFold(FieldNote, v))
-}
-
-// RevokedEQ applies the EQ predicate on the "revoked" field.
-func RevokedEQ(v bool) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldEQ(FieldRevoked, v))
-}
-
-// RevokedNEQ applies the NEQ predicate on the "revoked" field.
-func RevokedNEQ(v bool) predicate.PassportInvite {
-	return predicate.PassportInvite(sql.FieldNEQ(FieldRevoked, v))
+// EmailedAtNotNil applies the NotNil predicate on the "emailed_at" field.
+func EmailedAtNotNil() predicate.PassportInvite {
+	return predicate.PassportInvite(sql.FieldNotNull(FieldEmailedAt))
 }
 
 // And groups predicates with the AND operator between them.

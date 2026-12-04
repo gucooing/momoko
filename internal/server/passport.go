@@ -41,6 +41,14 @@ var passportPublicRoutes = map[publicRoute]struct{}{
 	{method: nethttp.MethodPost, path: service.PassportClientLogPath}: {},
 }
 
+// passportInvitePrefix 邀请页按邀请码查询邀请（GET /api/v1/invites/{code}）不用登录；接受邀请（POST …/accept）要登录。
+const passportInvitePrefix = "/api/v1/invites/"
+
+func passportPublicInvite(r *nethttp.Request) bool {
+	code, ok := strings.CutPrefix(r.URL.Path, passportInvitePrefix)
+	return ok && r.Method == nethttp.MethodGet && code != "" && !strings.Contains(code, "/")
+}
+
 // passportAuthFilter 通行证的鉴权：只认通行证访问令牌（管理后台的令牌签名域不同，在这里一律无效）。
 func passportAuthFilter(uc *biz.PassportUsecase) http.FilterFunc {
 	return func(next nethttp.Handler) nethttp.Handler {
@@ -49,7 +57,7 @@ func passportAuthFilter(uc *biz.PassportUsecase) http.FilterFunc {
 				next.ServeHTTP(w, r)
 				return
 			}
-			if _, ok := passportPublicRoutes[publicRoute{method: r.Method, path: r.URL.Path}]; ok {
+			if _, ok := passportPublicRoutes[publicRoute{method: r.Method, path: r.URL.Path}]; ok || passportPublicInvite(r) {
 				next.ServeHTTP(w, r)
 				return
 			}

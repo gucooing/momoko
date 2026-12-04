@@ -13,13 +13,12 @@ import (
 	"momoko/internal/data/ent/gen"
 	"momoko/pkg/cache"
 	"momoko/pkg/common"
+	"momoko/pkg/mgp"
 	"momoko/pkg/response"
 )
 
 // 通行证的固定规则。
 const (
-	// PassportUnbindCooldown 解绑后不能在同一服务器绑定别的游戏账号的时长。
-	PassportUnbindCooldown = 7 * 24 * time.Hour
 	// PassportDeletionGrace 申请注销后可以撤销的时长。
 	PassportDeletionGrace = 7 * 24 * time.Hour
 	// PassportAccessTTL 访问令牌有效期。
@@ -31,8 +30,6 @@ const (
 	// passportLockThreshold / passportLockWindow 登录失败锁定：窗口内失败这么多次后锁定到窗口结束。
 	passportLockThreshold = 5
 	passportLockWindow    = 15 * time.Minute
-	// passportBindAttempts 同一服务器上游戏账号密码校验失败的次数上限（窗口同上）。
-	passportBindAttempts = 5
 	// passportRecoveryCodes 恢复码个数。
 	passportRecoveryCodes = 10
 )
@@ -61,8 +58,6 @@ const (
 	PassportMsgEmailChanged      = "email_changed"
 	PassportMsgTotpEnabled       = "totp_enabled"
 	PassportMsgTotpDisabled      = "totp_disabled"
-	PassportMsgLinkBoundByAdmin  = "link_bound_by_admin"
-	PassportMsgLinkUnboundAdmin  = "link_unbound_by_admin"
 	PassportMsgRequestApproved   = "request_approved"
 	PassportMsgRequestRejected   = "request_rejected"
 	PassportMsgDeletionScheduled = "deletion_scheduled"
@@ -104,15 +99,10 @@ var (
 	ErrPassportTotpRequired        = passportErr("PASSPORT_TOTP_REQUIRED")
 	ErrPassportUserNotFound        = passportErr("PASSPORT_USER_NOT_FOUND")
 	ErrPassportSessionNotFound     = passportErr("PASSPORT_SESSION_NOT_FOUND")
-	ErrPassportLinkNotFound        = passportErr("PASSPORT_LINK_NOT_FOUND")
 	ErrPassportAppNotFound         = passportErr("PASSPORT_APP_NOT_FOUND")
-	ErrPassportServerNotBindable   = passportErr("PASSPORT_SERVER_NOT_BINDABLE")
-	ErrPassportBindUnsupported     = passportErr("PASSPORT_BIND_UNSUPPORTED")
-	ErrPassportAlreadyLinked       = passportErr("PASSPORT_ALREADY_LINKED")
-	ErrPassportAccountTaken        = passportErr("PASSPORT_GAME_ACCOUNT_TAKEN")
-	ErrPassportBindCooldown        = passportErr("PASSPORT_BIND_COOLDOWN")
-	ErrPassportGameCredentials     = passportErr("PASSPORT_GAME_CREDENTIALS_INVALID")
-	ErrPassportBindTooMany         = passportErr("PASSPORT_BIND_TOO_MANY_ATTEMPTS")
+	ErrPassportAppNoAccess         = passportErr("PASSPORT_APP_NO_ACCESS")
+	ErrPassportGameNotFound        = passportErr("PASSPORT_GAME_NOT_FOUND")
+	ErrPassportGameNoAccess        = passportErr("PASSPORT_GAME_NO_ACCESS")
 	ErrPassportGameAccountRequired = passportErr("PASSPORT_GAME_ACCOUNT_REQUIRED")
 	ErrPassportSelfServiceClosed   = passportErr("PASSPORT_SELF_SERVICE_CLOSED")
 	ErrPassportSelfServiceLimit    = passportErr("PASSPORT_SELF_SERVICE_LIMIT")
@@ -123,11 +113,16 @@ var (
 	ErrPassportBioTooLong          = passportErr("PASSPORT_BIO_TOO_LONG")
 	ErrPassportTimezoneInvalid     = passportErr("PASSPORT_TIMEZONE_INVALID")
 	ErrPassportInviteNotFound      = passportErr("PASSPORT_INVITE_NOT_FOUND")
+	ErrPassportInviteNotForYou     = passportErr("PASSPORT_INVITE_NOT_FOR_YOU")
 	ErrPassportInviteCodeTaken     = passportErr("PASSPORT_INVITE_CODE_TAKEN")
+	ErrPassportInviteEmailFailed   = passportErr("PASSPORT_INVITE_EMAIL_FAILED")
 	ErrPassportSettingsInvalid     = passportErr("PASSPORT_SETTINGS_INVALID")
-	ErrPassportPlayerNotFound      = passportErr("PASSPORT_GAME_PLAYER_NOT_FOUND")
 	ErrPassportTooManyRequests     = passportErr("PASSPORT_TOO_MANY_REQUESTS")
 	ErrPassportPublicURLUnset      = passportErr("PASSPORT_PUBLIC_URL_UNSET")
+	// 管理员把人加进 / 移出一台服务器：服务器是公开的（所有人都能玩）、已经加入了、没有加入
+	ErrPassportServerPublic    = passportErr("PASSPORT_SERVER_PUBLIC")
+	ErrPassportServerJoined    = passportErr("PASSPORT_SERVER_JOINED")
+	ErrPassportServerNotJoined = passportErr("PASSPORT_SERVER_NOT_JOINED")
 	ErrPassportAuthNotFound        = passportErr("PASSPORT_AUTH_NOT_FOUND")
 	ErrPassportAuthPending         = passportErr("PASSPORT_AUTH_PENDING")
 	ErrPassportAuthSlowDown        = passportErr("PASSPORT_AUTH_SLOW_DOWN")
@@ -137,18 +132,25 @@ var (
 
 // PassportUserFilter 后台通行证列表的筛选。
 type PassportUserFilter struct {
-	// Status all / linked / unlinked / disabled / deleting
-	Status   string
-	Q        string
-	ServerID string
-	Offset   int
-	Limit    int
+	// Status all / active / disabled / deleting
+	Status string
+	Q      string
+	Offset int
+	Limit  int
 }
 
-// PassportStats 后台统计。
-type PassportStats struct {
-	Users, LinkedAccounts, Servers, NewThisWeek, NewThisWeekLinked, ActiveThisWeek, Disabled, Deleting int
-	Games                                                                                              []string
+// PassportInviteFilter 后台邀请列表的筛选。
+type PassportInviteFilter struct {
+	ServerID string
+	// Kind open / personal（空为全部）
+	Kind string
+	// State active / used_up / expired / revoked（空为全部；按 Now 判断）
+	State string
+	// Q 邀请码、邮箱、备注
+	Q      string
+	Now    time.Time
+	Offset int
+	Limit  int
 }
 
 // PassportExecFilter 玩家自己的 GM 记录（玩家自助）。
@@ -161,8 +163,8 @@ type PassportExecFilter struct {
 	Limit      int
 }
 
-// PassportRepo 用户通行证的持久化：passport_users / sessions / login_logs / messages / invites，
-// 以及通行证用户在 game_account_link、game_account_unlink、gm_execution、gift_code_redeem 里的记录。
+// PassportRepo 用户通行证的持久化：passport_users / sessions / login_logs / messages / invites / grants / plays，
+// 以及通行证用户在 gm_execution、gift_code_redeem 里的记录。
 type PassportRepo interface {
 	// ---- 用户 ----
 	CreateUser(ctx context.Context, u *gen.PassportUser) (*gen.PassportUser, error)
@@ -174,8 +176,7 @@ type PassportRepo interface {
 	ListUsers(ctx context.Context, f PassportUserFilter) ([]*gen.PassportUser, int, error)
 	// UserCounts 各状态 chip 的数量（忽略 f.Status）。
 	UserCounts(ctx context.Context, f PassportUserFilter) (map[string]int32, error)
-	Stats(ctx context.Context, since time.Time) (*PassportStats, error)
-	// DeleteUserCascade 删除用户与其会话、消息、登录记录、绑定（为每个绑定写一条 by=self 的解绑记录）。
+	// DeleteUserCascade 删除用户与其会话、消息、登录记录、访问关系、游玩记录（游戏里的数据不动）。
 	DeleteUserCascade(ctx context.Context, id string) error
 	DueDeletions(ctx context.Context, now time.Time) ([]*gen.PassportUser, error)
 
@@ -186,6 +187,8 @@ type PassportRepo interface {
 	RotateSession(ctx context.Context, id, accessNoise, refreshNoise string, expiresAt time.Time) (*gen.PassportSession, error)
 	ListSessions(ctx context.Context, userID string) ([]*gen.PassportSession, error)
 	CountSessions(ctx context.Context, userID string) (int, error)
+	// SessionCounts 这些用户登录中的设备数（没有的不在 map 里）。
+	SessionCounts(ctx context.Context, userIDs []string) (map[string]int, error)
 	DeleteSession(ctx context.Context, userID, sessionID string) error
 	// DeleteSessions 删除用户的全部会话（except 非空时保留这一个）。
 	DeleteSessions(ctx context.Context, userID, except string) error
@@ -194,7 +197,10 @@ type PassportRepo interface {
 
 	// ---- 登录记录 ----
 	AddLoginLog(ctx context.Context, l *gen.PassportLoginLog) error
+	// ListLoginLogs 最近成功的登录。
 	ListLoginLogs(ctx context.Context, userID string, limit int) ([]*gen.PassportLoginLog, error)
+	// LoginLogPage 全部登录记录（含失败），从新到旧分页。
+	LoginLogPage(ctx context.Context, userID string, offset, limit int) ([]*gen.PassportLoginLog, int, error)
 	// LoginHistory 此前是否成功登录过，以及是否在这台设备上成功登录过。
 	LoginHistory(ctx context.Context, userID, deviceID string) (any, same bool, err error)
 
@@ -204,33 +210,49 @@ type PassportRepo interface {
 	CountUnread(ctx context.Context, userID string) (int, error)
 	ReadMessages(ctx context.Context, userID string, ids []string, all bool) error
 
-	// ---- 邀请码 ----
-	CreateInvite(ctx context.Context, i *gen.PassportInvite) (*gen.PassportInvite, error)
+	// ---- 邀请 ----
+	CreateInvites(ctx context.Context, list []*gen.PassportInvite) ([]*gen.PassportInvite, error)
 	GetInvite(ctx context.Context, id string) (*gen.PassportInvite, error)
+	// GetInviteByCode 不区分大小写。
 	GetInviteByCode(ctx context.Context, code string) (*gen.PassportInvite, error)
-	ListInvites(ctx context.Context, offset, limit int) ([]*gen.PassportInvite, int, error)
-	// UseInvite 原子地把已用次数加一（已作废、过期或用完时返回 false）。
-	UseInvite(ctx context.Context, id string, now time.Time) (bool, error)
+	ListInvites(ctx context.Context, f PassportInviteFilter) ([]*gen.PassportInvite, int, error)
 	RevokeInvite(ctx context.Context, id string) (*gen.PassportInvite, error)
+	MarkInviteEmailed(ctx context.Context, id string, at time.Time) error
+	// ConsumeInvite 原子地占用一次邀请（已作废、过期或用完时返回 false）。
+	ConsumeInvite(ctx context.Context, id string, now time.Time) (bool, error)
+	// AcceptInvite 在一个事务里占用一次邀请并写入使用权限；邀请不可用时返回 false。
+	// 已经有使用权限时返回唯一约束错误（gen.IsConstraintError），调用方先判断过这种情况。
+	AcceptInvite(ctx context.Context, inv *gen.PassportInvite, g *gen.PassportGrant, now time.Time) (bool, error)
 
-	// ---- 游戏账号绑定 ----
-	ListLinks(ctx context.Context, userID string) ([]*gen.GameAccountLink, error)
-	LinksOfUsers(ctx context.Context, userIDs []string) (map[string][]*gen.GameAccountLink, error)
-	GetLink(ctx context.Context, id string) (*gen.GameAccountLink, error)
-	LinkOf(ctx context.Context, userID, serverID string) (*gen.GameAccountLink, error)
-	LinkByPlayer(ctx context.Context, serverID, pid string) (*gen.GameAccountLink, error)
-	LinksByPlayers(ctx context.Context, serverID string, pids []string) ([]*gen.GameAccountLink, error)
-	CreateLink(ctx context.Context, l *gen.GameAccountLink) (*gen.GameAccountLink, error)
-	UpdateLinkSnapshot(ctx context.Context, l *gen.GameAccountLink) error
-	TouchLink(ctx context.Context, id string, at time.Time) error
-	// SetPrimary 设为该用户这款游戏的常用账号（同游戏的其他绑定取消）。
-	SetPrimary(ctx context.Context, userID, game, linkID string) error
-	// Unlink 删除绑定并写一条解绑记录（by：self / admin）。
-	Unlink(ctx context.Context, l *gen.GameAccountLink, by string) error
-	LastUnlink(ctx context.Context, userID, serverID string) (*gen.GameAccountUnlink, error)
-	ListUnlinks(ctx context.Context, userID string, limit int) ([]*gen.GameAccountUnlink, error)
-	// LinkCounts 每台服务器上已绑定的游戏账号数。
-	LinkCounts(ctx context.Context) (map[string]int, error)
+	// ---- 使用权限（接受邀请得到） ----
+	// GrantOf 用户在服务器上的使用权限；没有时为 gen.NotFoundError。
+	GrantOf(ctx context.Context, userID, serverID string) (*gen.PassportGrant, error)
+	GrantsOfUser(ctx context.Context, userID string) ([]*gen.PassportGrant, error)
+	GrantsOfInvite(ctx context.Context, inviteID string) ([]*gen.PassportGrant, error)
+	// AddGrant 写入一条使用权限（注册时带了邀请码、管理员添加）。
+	AddGrant(ctx context.Context, g *gen.PassportGrant) error
+	// ServerGrants 加入了服务器的人（新的在前，分页）；userIDs 不为 nil 时只看这些人。
+	ServerGrants(ctx context.Context, serverID string, userIDs []string, offset, limit int) ([]*gen.PassportGrant, int, error)
+	// SearchUserIDs 用户名、昵称或邮箱匹配 q 的用户 id（最多 limit 个）。
+	SearchUserIDs(ctx context.Context, q string, limit int) ([]string, error)
+	// RemoveGrant 删掉用户在服务器上的使用权限；没有时返回 false。
+	RemoveGrant(ctx context.Context, userID, serverID string) (bool, error)
+	// GrantedUsers 在服务器上有使用权限的用户 id。
+	GrantedUsers(ctx context.Context, serverID string) (map[string]struct{}, error)
+
+	// ---- 游玩记录 ----
+	// PlayOf 用户在服务器上的游玩记录；没有时为 gen.NotFoundError。
+	PlayOf(ctx context.Context, userID, serverID string) (*gen.PassportPlay, error)
+	// PlaysOfUser 按 seen_at 倒序。
+	PlaysOfUser(ctx context.Context, userID string) ([]*gen.PassportPlay, error)
+	// PlaysOnServer 服务器上全部游玩记录（换成仅邀请时踢人用）。
+	PlaysOnServer(ctx context.Context, serverID string) ([]*gen.PassportPlay, error)
+	// RecordLaunch 记一次启动：没有记录时新建（第一次启动时间），更新最近启动时间与 seen_at。
+	RecordLaunch(ctx context.Context, userID, serverID, game string, at time.Time) error
+	// SaveAccountSnapshot 写入从游戏读到的账号摘要（没有记录时新建）。
+	SaveAccountSnapshot(ctx context.Context, userID, serverID, game string, p *mgp.Player, at time.Time) error
+	// TouchPlay 记录在通行证里使用了这台服务器（进入游戏空间）。
+	TouchPlay(ctx context.Context, userID, serverID string, at time.Time) error
 	// SelfServiceCounts 每台服务器开放给玩家的自助指令数。
 	SelfServiceCounts(ctx context.Context) (map[string]int, error)
 
@@ -242,13 +264,14 @@ type PassportRepo interface {
 }
 
 // PassportUsecase 用户通行证（玩家端）：独立于 Momoko 管理后台用户的玩家账号体系（自己的账号、会话与令牌），
-// 绑定游戏账号、游戏空间、玩家自助操作与兑换码，以及游戏客户端的启动（按客户端应用 ID 查询启动目标、绑定或新建游戏账号、启动票据）。只服务注册在独立 passport server 上的玩家接口；
+// 游戏的使用权限与邀请、游戏空间、玩家自助操作与兑换码，以及游戏客户端的启动（按客户端应用 ID 查询启动目标、签发启动票据）。
+// 通行证与游戏之间只有使用权限；游戏账号由游戏按通行证用户 id 管（见 design/game/PASSPORT.md）。只服务注册在独立 passport server 上的玩家接口；
 // 后台管理（PassportAdminService）由 PassportAdminUsecase 负责，两边互不调用。
 // 自助操作与兑换码写进管理端也读写的表（GM 记录、玩家自助规则、兑换码），经 records / codes 访问。
 type PassportUsecase struct {
 	servers    *GameServerUsecase
 	records    GmRepo
-	codes      GameOpsRepo
+	codes      GiftCodeRepo
 	clientLogs GameClientLogRepo
 	repo       PassportRepo
 	config     ConfigRepo
@@ -259,9 +282,10 @@ type PassportUsecase struct {
 	// 邮箱验证码：用途+邮箱 → 验证码；最近一次发送时间（重发节流）。
 	emailCodes    *cache.Cache[string, expiring[string]]
 	emailCodeSent *cache.Cache[string, time.Time]
-	// 登录失败计数（账号）与绑定时游戏账号密码失败计数（用户+服务器）。
+	// 登录失败计数（账号）。
 	loginFails *cache.Cache[string, failCount]
-	bindFails  *cache.Cache[string, failCount]
+	// 邀请页按邀请码查询的限流（按 IP）。
+	inviteRate *slidingLimit
 	// 两步验证：登录挑战、设置中的密钥、已用过的时间步（拒绝重放）。
 	mfaChallenges *cache.Cache[string, expiring[mfaChallenge]]
 	totpPending   *cache.Cache[string, expiring[string]]
@@ -276,8 +300,6 @@ type PassportUsecase struct {
 	clientAuthMisses *cache.Cache[string, failCount]
 	clientAuthMu     sync.Mutex
 
-	// bindLocks 串行化同一服务器上的绑定写入（键为服务器 id），以及同一用户在同一服务器上的绑定与新建游戏账号（键为用户 id + 服务器 id）。
-	bindLocks sync.Map
 	// selfServiceLocks 串行化同一玩家同一自助操作，避免并发绕过次数限制。
 	selfServiceLocks sync.Map
 	// redeemLocks 串行化同一玩家、同一批次的兑换。
@@ -328,7 +350,7 @@ func (l *slidingLimit) allow(key string, now time.Time) bool {
 	return true
 }
 
-func NewPassportUsecase(servers *GameServerUsecase, records GmRepo, codes GameOpsRepo, clientLogs GameClientLogRepo, repo PassportRepo, config ConfigRepo, configUc *ConfigUsecase, system *SystemUsecase, logger log.Logger) *PassportUsecase {
+func NewPassportUsecase(servers *GameServerUsecase, records GmRepo, codes GiftCodeRepo, clientLogs GameClientLogRepo, repo PassportRepo, config ConfigRepo, configUc *ConfigUsecase, system *SystemUsecase, logger log.Logger) *PassportUsecase {
 	uc := &PassportUsecase{
 		servers:       servers,
 		records:       records,
@@ -342,7 +364,7 @@ func NewPassportUsecase(servers *GameServerUsecase, records GmRepo, codes GameOp
 		emailCodes:    cache.New[string, expiring[string]](EmailCodeTTL),
 		emailCodeSent: cache.New[string, time.Time](EmailCodeResendInterval),
 		loginFails:    cache.New[string, failCount](passportLockWindow),
-		bindFails:     cache.New[string, failCount](passportLockWindow),
+		inviteRate:    newSlidingLimit(inviteRateLimit, inviteRateWindow),
 		mfaChallenges: cache.New[string, expiring[mfaChallenge]](passportMfaTTL),
 		totpPending:   cache.New[string, expiring[string]](15 * time.Minute),
 		totpUsed:      cache.New[string, int64](5 * time.Minute),
@@ -419,13 +441,7 @@ func passportEmailEnabled(ctx context.Context, config ConfigRepo) bool {
 
 // SiteName 通行证显示名称：通行证设置里的名称，空时用 Momoko 站点名称。
 func (uc *PassportUsecase) SiteName(ctx context.Context, s *v1.PassportSettings) string {
-	if s.SiteName != "" {
-		return s.SiteName
-	}
-	if site, err := uc.config.SiteConfig(ctx); err == nil {
-		return site.SiteName
-	}
-	return ""
+	return passportSiteName(ctx, uc.config, s)
 }
 
 // PublicConfig 公开配置（登录页、注册页用）。
@@ -438,7 +454,6 @@ func (uc *PassportUsecase) PublicConfig(ctx context.Context) *v1.GetPassportConf
 		EmailLoginEnabled:         email && s.EmailLoginEnabled,
 		RegisterEmailVerification: email && s.RegisterEmailVerification,
 		EmailEnabled:              email,
-		UnbindCooldownDays:        int32(PassportUnbindCooldown / (24 * time.Hour)),
 		DeletionGraceDays:         int32(PassportDeletionGrace / (24 * time.Hour)),
 		GameAssetUrl:              gameAssetURL(ctx, uc.config),
 		SiteTheme:                 uc.siteTheme(ctx),

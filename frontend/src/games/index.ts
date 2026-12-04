@@ -3,10 +3,8 @@
 // 学マス 的 ID → key 换算在 gakumas 命名空间里（gakumas.idolCardImage(skinId) 等）。
 import './gakumas/theme.css'
 import './azurpromilia/theme.css'
-import { gameAsset, listGameAssets, type GameAssetEntry } from './core'
 import {
   catalogEntryImage as gakumasCatalogImage,
-  coverKey as gakumasCoverKey,
   idolCardImage as gakumasIdolCardImage,
   idolCardKey as gakumasIdolCardKey,
 } from './gakumas/assets'
@@ -36,44 +34,9 @@ export {
   searchGameNames,
 } from './names'
 export { fuzzyMatch, normalizeName } from './search'
-export { isVideoLink } from './serverMedia'
 
-/**
- * 游戏的默认封面图 URL（游戏卡片、没设封面的服务器卡片用）：横图 2:1；
- * seed（例如服务器 ID）不同时在几张里稳定地挑一张。这款游戏没有素材时返回空串。
- */
-export function gameCover(game: string, seed = ''): string {
-  switch (game) {
-    case 'gakumas':
-      return gameAsset(game, gakumasCoverKey(seed))
-    case 'azurpromilia':
-      return azurAssets.coverImage(seed)
-    default:
-      return ''
-  }
-}
 
-/** 游戏图标 URL（服务器没有上传应用图标时的游戏标记）：蓝色星原为游戏客户端的应用图标；这款游戏没有图标时返回空串。 */
-export function gameIcon(game: string): string {
-  switch (game) {
-    case 'azurpromilia':
-      return azurAssets.appIconImage()
-    default:
-      return ''
-  }
-}
 
-/** 服务器可选的封面（编辑服务器时选）：学マス 为偶像卡横图，蓝色星原为游戏的主视觉与卡池横幅。 */
-export async function gameCoverAssets(game: string): Promise<GameAssetEntry[]> {
-  switch (game) {
-    case 'gakumas':
-      return (await listGameAssets(game, 'cards/idol')).filter((a) => a.key.endsWith('-land'))
-    case 'azurpromilia':
-      return listGameAssets(game, 'covers')
-    default:
-      return []
-  }
-}
 
 // 蓝色星原的头像：通行证绑定记录与玩家条目里是「名片头像部件:性别」（如 10102:2）
 const azurHead = (asset: string): [string, number] => {

@@ -180,24 +180,6 @@ func validPassportPassword(p string) error {
 	return nil
 }
 
-// checkInvite 校验邀请码（不消费）。
-func (uc *PassportUsecase) checkInvite(ctx context.Context, code, email string) (*gen.PassportInvite, error) {
-	inv, err := uc.repo.GetInviteByCode(ctx, strings.TrimSpace(code))
-	if gen.IsNotFound(err) {
-		return nil, ErrPassportInviteInvalid
-	}
-	if err != nil {
-		return nil, ErrSystem(err)
-	}
-	if inv.Revoked || (inv.ExpiresAt != nil && time.Now().After(*inv.ExpiresAt)) || inv.Used >= inv.MaxUses {
-		return nil, ErrPassportInviteInvalid
-	}
-	if inv.Email != "" && !strings.EqualFold(inv.Email, strings.TrimSpace(email)) {
-		return nil, ErrPassportInviteInvalid
-	}
-	return inv, nil
-}
-
 // Register 注册并直接登录。
 func (uc *PassportUsecase) Register(ctx context.Context, req *v1.PassportRegisterRequest) (*v1.PassportLoginResponse, error) {
 	s := uc.Settings(ctx)
@@ -219,13 +201,14 @@ func (uc *PassportUsecase) Register(ctx context.Context, req *v1.PassportRegiste
 			return nil, err
 		}
 	}
+	// 游戏邀请：注册方式为「仅邀请」时必填；注册成功即接受这个邀请
 	var invite *gen.PassportInvite
 	if code := strings.TrimSpace(req.InviteCode); code != "" || s.RegisterMode == PassportRegisterInviteOnly {
 		if code == "" {
 			return nil, ErrPassportInviteRequired
 		}
 		var err error
-		if invite, err = uc.checkInvite(ctx, code, email); err != nil {
+		if invite, err = uc.registerInvite(ctx, code, email); err != nil {
 			return nil, err
 		}
 	}
@@ -249,7 +232,7 @@ func (uc *PassportUsecase) Register(ctx context.Context, req *v1.PassportRegiste
 		}
 	}
 	if invite != nil {
-		ok, err := uc.repo.UseInvite(ctx, invite.ID, time.Now())
+		ok, err := uc.repo.ConsumeInvite(ctx, invite.ID, time.Now())
 		if err != nil {
 			return nil, ErrSystem(err)
 		}
@@ -285,6 +268,11 @@ func (uc *PassportUsecase) Register(ctx context.Context, req *v1.PassportRegiste
 			return nil, ErrPassportUsernameTaken
 		}
 		return nil, ErrSystem(err)
+	}
+	if invite != nil {
+		if err := uc.repo.AddGrant(ctx, newInviteGrant(created.ID, invite)); err != nil {
+			uc.log.Errorf("register: grant server %s to passport user %s by invite %s: %v", invite.ServerID, created.ID, invite.ID, err)
+		}
 	}
 	return uc.issue(ctx, created, req.DeviceId, req.Device, PassportLoginRegister, true)
 }

@@ -75,7 +75,7 @@
         <UButton size="sm" color="neutral" variant="soft" @click="openClient">{{ t('gameServers.connection.modify') }}</UButton>
       </div>
 
-      <!-- 应用图标与应用背景（上传到对象存储）：服务器页页头与启动器同步使用 -->
+      <!-- 应用图标与应用背景（上传到对象存储）：管理端、通行证与启动器显示这台服务器的图标与背景都只用它们 -->
       <div v-for="m in APP_MEDIA" :key="m.kind" class="cn__row">
         <span class="cn__ico m-sticker m-sticker--a2"><UIcon :name="m.icon" /></span>
         <span class="cn__main">
@@ -83,8 +83,8 @@
           <span>{{ mediaLink(m.kind) ? t('gameServers.connection.media.hint') : `${t('gameServers.connection.media.none')} · ${t('gameServers.connection.media.hint')}` }}</span>
         </span>
         <template v-if="mediaLink(m.kind)">
-          <video v-if="isVideoLink(mediaLink(m.kind))" class="cn__media" :src="mediaLink(m.kind)" muted loop autoplay playsinline />
-          <img v-else class="cn__media" :class="{ 'cn__media--icon': m.kind === 'icon' }" :src="mediaLink(m.kind)" alt="" />
+          <ServerIcon v-if="m.kind === 'icon'" :src="mediaLink(m.kind)" :size="40" />
+          <span v-else class="cn__media"><ServerBackground :src="mediaLink(m.kind)" eager /></span>
         </template>
         <UButton size="sm" color="neutral" variant="soft" :loading="mediaBusy === m.kind" @click="pickMedia(m.kind)">
           {{ t(mediaLink(m.kind) ? 'gameServers.connection.media.replace' : 'gameServers.connection.media.upload') }}
@@ -142,27 +142,44 @@
     >
       <div class="cn__dialog">
         <div class="cn__field">
-          <span>{{ t('gameServers.connection.visibility') }}</span>
-          <div class="cn__seg" role="radiogroup" :aria-label="t('gameServers.connection.visibility')">
+          <span>{{ t('gameServers.connection.access') }}</span>
+          <div class="cn__seg" role="radiogroup" :aria-label="t('gameServers.connection.access')">
             <button
-              v-for="v in VISIBILITY"
+              v-for="v in ACCESS"
               :key="v"
               type="button"
               role="radio"
-              :aria-checked="form.visibility === v"
-              :class="{ 'is-on': form.visibility === v }"
-              @click="form.visibility = v"
+              :aria-checked="form.access === v"
+              :class="{ 'is-on': form.access === v }"
+              @click="form.access = v"
             >
-              {{ t(`gameServers.connection.visibilityOpts.${v}`) }}
+              {{ t(`gameServers.connection.accessOpts.${v}`) }}
             </button>
           </div>
-          <small>{{ t(`gameServers.connection.visibilityDesc.${form.visibility}`) }}</small>
+          <small>{{ t(`gameServers.connection.accessDesc.${form.access}`) }}</small>
+          <small v-if="serverAccess === 'public' && form.access === 'invite'" class="cn__warn">{{ t('gameServers.connection.accessToInvite') }}</small>
+          <UButton
+            class="cn__link"
+            size="xs"
+            color="neutral"
+            variant="link"
+            trailing-icon="i-lucide-arrow-up-right"
+            :to="{ path: '/game/passport', query: { tab: 'invites', server: id } }"
+          >
+            {{ t('gameServers.connection.manageInvites') }}
+          </UButton>
+          <UButton
+            v-if="serverAccess === 'invite'"
+            class="cn__link"
+            size="xs"
+            color="neutral"
+            variant="link"
+            trailing-icon="i-lucide-arrow-up-right"
+            :to="passportGamePath(id)"
+          >
+            {{ t('gameServers.connection.manageMembers') }}
+          </UButton>
         </div>
-        <label v-if="form.visibility === 'invite'" class="cn__field">
-          <span>{{ t('gameServers.connection.inviteCode') }}</span>
-          <UInput v-model="form.inviteCode" class="m-mono" :maxlength="32" />
-          <small>{{ t('gameServers.connection.inviteCodeHint') }}</small>
-        </label>
         <label class="cn__field">
           <span>{{ t('gameServers.connection.timezone') }}</span>
           <UInput v-model="form.timezone" class="m-mono" :placeholder="t('gameServers.connection.timezonePh')" list="cn-timezones" />
@@ -339,7 +356,9 @@ import {
   updateGameServer,
   updateGameServerHosting,
 } from '@/api/gameServer'
-import { isVideoLink } from '@/games/serverMedia'
+import { passportGamePath } from '@/views/game/passport/links'
+import ServerBackground from '@/components/game/ServerBackground.vue'
+import ServerIcon from '@/components/game/ServerIcon.vue'
 import { copyTextToClipboard } from '@/utils/file'
 import { getRequestErrorMessage } from '@/utils/request'
 import type {
@@ -363,8 +382,8 @@ const emit = defineEmits<{ changed: [] }>()
 const { t, te } = useI18n()
 const fb = useFeedback()
 
-const VISIBILITY = ['public', 'invite', 'hidden'] as const
-type Visibility = (typeof VISIBILITY)[number]
+const ACCESS = ['public', 'invite'] as const
+type Access = (typeof ACCESS)[number]
 
 const id = computed(() => props.server.brief?.id || '')
 const mode = computed(() => props.server.brief?.mode || 'remote')
@@ -374,9 +393,7 @@ const canRemote = computed(() => !!props.adapter?.modes.includes('remote'))
 const clientLaunch = computed(() => !!props.adapter?.clientEndpoints.length)
 const listenKeys = computed(() => mainListenKeys(props.adapter))
 const canResource = computed(() => !!props.adapter?.capabilities.some((c) => c.key === 'resource' && c.enabled))
-const serverVisibility = computed<Visibility>(() =>
-  (VISIBILITY as readonly string[]).includes(props.server.passportVisibility) ? (props.server.passportVisibility as Visibility) : 'public',
-)
+const serverAccess = computed<Access>(() => (props.server.passportAccess === 'public' ? 'public' : 'invite'))
 
 // ---- 简要信息 ----
 const mgpPill = computed<{ variant: PillVariant; label: string }>(() => {
@@ -390,7 +407,7 @@ const mgpPill = computed<{ variant: PillVariant; label: string }>(() => {
 const probeTitle = computed(() => (props.server.probeAt ? t('gameServers.connection.probeAt', { t: fmtAgo(t, props.server.probeAt) }) : undefined))
 const passportSummary = computed(() => {
   const tz = props.server.timezone ? t('gameServers.connection.tzValue', { tz: props.server.timezone }) : t('gameServers.connection.tzFollow')
-  return `${t(`gameServers.connection.visibilityOpts.${serverVisibility.value}`)} · ${tz}`
+  return `${t(`gameServers.connection.accessOpts.${serverAccess.value}`)} · ${tz}`
 })
 // 客户端地址：只有这款游戏的客户端用到的那几项（适配器给出；学マス 三项，蓝色星原只有 SDK）
 type ClientKey = 'sdk' | 'game' | 'resource'
@@ -435,13 +452,11 @@ const currentFields = (): UpdateGameServerRequest => {
     id: id.value,
     name: s.brief?.name || '',
     tags: s.brief?.tags || [],
-    cover: s.brief?.cover || '',
     remark: s.remark,
     mgpEndpoint: s.mgpEndpoint,
     keyId: s.keyId,
     secret: '',
-    passportVisibility: serverVisibility.value,
-    passportInviteCode: s.passportInviteCode,
+    passportAccess: serverAccess.value,
     timezone: s.timezone,
     clientSdkUrl: s.clientSdkUrl,
     clientGameUrl: s.clientGameUrl,
@@ -512,12 +527,12 @@ const saveMgp = async () => {
 
 // ---- 弹窗：用户通行证 ----
 const passportOpen = ref(false)
-const form = reactive<{ visibility: Visibility; inviteCode: string; timezone: string }>({ visibility: 'public', inviteCode: '', timezone: '' })
+const form = reactive<{ access: Access; timezone: string }>({ access: 'invite', timezone: '' })
 const savingPassport = ref(false)
 
 const openPassport = () => {
   const s = props.server
-  Object.assign(form, { visibility: serverVisibility.value, inviteCode: s.passportInviteCode, timezone: s.timezone })
+  Object.assign(form, { access: serverAccess.value, timezone: s.timezone })
   passportOpen.value = true
 }
 
@@ -530,8 +545,7 @@ const savePassport = async () => {
   const ok = await update(
     {
       ...currentFields(),
-      passportVisibility: form.visibility,
-      passportInviteCode: form.inviteCode.trim(),
+      passportAccess: form.access,
       timezone: form.timezone.trim(),
     },
     savingPassport,
@@ -576,7 +590,7 @@ const mediaInput = ref<HTMLInputElement>()
 const mediaKind = ref<AppMediaKind>('icon')
 const mediaBusy = ref<AppMediaKind | ''>('')
 const mediaAccept = computed(() => (mediaKind.value === 'icon' ? 'image/*' : 'image/*,video/*'))
-const mediaLink = (kind: AppMediaKind) => (kind === 'icon' ? props.server.appIcon : props.server.appBackground)
+const mediaLink = (kind: AppMediaKind) => (kind === 'icon' ? props.server.brief?.appIcon : props.server.brief?.appBackground) || ''
 
 const pickMedia = (kind: AppMediaKind) => {
   mediaKind.value = kind
@@ -855,12 +869,14 @@ const switchToHosted = async () => {
   flex: none;
   width: 96px;
   height: 54px;
+  overflow: hidden;
   border-radius: var(--app-radius-sm);
-  object-fit: cover;
-  background: var(--el-fill-color-light);
+  background: var(--m-s2);
 }
-.cn__media--icon {
-  width: 54px;
+.cn__media :deep(.server-bg) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .cn__main > span {
   font-size: 0.8125rem;
@@ -925,6 +941,13 @@ const switchToHosted = async () => {
 .cn__field > span {
   font-size: 0.8125rem;
   font-weight: 600;
+}
+.cn__field small.cn__warn {
+  color: var(--m-warn);
+}
+.cn__link {
+  align-self: flex-start;
+  padding-inline: 0;
 }
 .cn__test {
   display: flex;

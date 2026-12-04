@@ -961,6 +961,8 @@ enum EmailTemplateType {
   EmailTemplateType_PassportResetPassword = 5;
   // 通行证：更换邮箱
   EmailTemplateType_PassportChangeEmail = 6;
+  // 通行证：游戏邀请（指定人邀请发给被邀请的人）
+  EmailTemplateType_PassportGameInvite = 7;
 }
 
 // 模板配置

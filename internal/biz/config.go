@@ -307,8 +307,7 @@ func (c *ConfigUsecase) SaveEmailTestResult(ctx context.Context, result *v1.Emai
 
 // isEmailTemplateTypeValid 认识的模板类型（都有内置默认模板）。
 func isEmailTemplateTypeValid(data v1.EmailTemplateType) bool {
-	_, ok := defaultEmailTemplateTexts[data]
-	return ok
+	return defaultEmailTemplate(data) != nil
 }
 
 func emailTemplateTypeFromString(data string) v1.EmailTemplateType {

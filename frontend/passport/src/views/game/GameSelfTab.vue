@@ -3,7 +3,7 @@
   <div class="gsv">
     <div class="gsv__banner">
       <ShieldCheckIcon aria-hidden="true" />
-      <span>{{ t('game.self.banner', { server: ctx.data.value?.server?.name || '', nickname: nickname }) }}</span>
+      <span>{{ t('game.self.banner', { server: ctx.data.value?.game?.server?.name || '', nickname: nickname }) }}</span>
     </div>
 
     <div class="gsv__main">
@@ -142,7 +142,7 @@ const opTitle = (command: string, title: string) => (command && te(`game.self.op
 const ctx = useGameContext()
 const ui = useUiStore()
 
-const nickname = computed(() => ctx.data.value?.link?.nickname || ctx.player.value?.name || '')
+const nickname = computed(() => ctx.data.value?.game?.account?.nickname || ctx.player.value?.name || '')
 
 // ---------- 自助指令 ----------
 const items = ref<PassportSelfService[]>([])

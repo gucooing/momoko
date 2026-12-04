@@ -38,7 +38,6 @@ func NewGRPCServer(c *conf.Server,
 	gameServerApi *service.GameServerService,
 	gameGMApi *service.GameGMService,
 	gakumasGMApi *service.GakumasGMService,
-	gameOpsApi *service.GameOpsService,
 	passportAdminApi *service.PassportAdminService,
 	agentApi *service.AgentService,
 ) (*grpc.Server, error) {
@@ -96,7 +95,6 @@ func NewGRPCServer(c *conf.Server,
 	v1.RegisterGameServerServiceServer(srv, gameServerApi)
 	v1.RegisterGameGMServiceServer(srv, gameGMApi)
 	gakumasv1.RegisterGakumasGMServiceServer(srv, gakumasGMApi)
-	v1.RegisterGameOpsServiceServer(srv, gameOpsApi)
 	v1.RegisterPassportAdminServiceServer(srv, passportAdminApi)
 	v1.RegisterAgentServiceServer(srv, agentApi)
 

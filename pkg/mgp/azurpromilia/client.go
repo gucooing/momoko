@@ -200,29 +200,10 @@ func (g *Client) Mails(ctx context.Context, pid, cursor string, limit int32) (*a
 	return get[az.MailPage](ctx, g.c, playerPath(pid)+"/mails", page(nil, cursor, limit))
 }
 
-// VerifyAccount 校验游戏账号密码，返回该账号的玩家条目；密码错误时错误码为 mgp.CodeCredentialsInvalid。
-func (g *Client) VerifyAccount(ctx context.Context, account, password string) (*az.Player, error) {
-	r, err := g.c.Do(ctx, mgp.Call{
-		Method: http.MethodPost,
-		Path:   "/accounts/verify",
-		Body: map[string]string{
-			"account":  account,
-			"password": password,
-		},
-	})
-	if err != nil {
-		return nil, err
-	}
-	out := &az.Player{}
-	if err := decode(r.Data, out); err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// CreateAccount 新建一个没有密码的游戏账号，返回它的玩家条目。
-func (g *Client) CreateAccount(ctx context.Context, opt mgp.OperationOptions) (*az.Player, error) {
-	return operate[az.Player](ctx, g.c, "/accounts", map[string]any{}, opt)
+// PlayerByPassport 通行证用户（uid）在这台服务器上的游戏账号：玩家用启动票据登录时游戏按 uid 找到或新建；
+// 还没进过游戏时错误码为 mgp.CodePlayerNotFound。
+func (g *Client) PlayerByPassport(ctx context.Context, uid string) (*az.Player, error) {
+	return get[az.Player](ctx, g.c, "/passport/users/"+url.PathEscape(uid), nil)
 }
 
 // ---------------- 对玩家的操作 ----------------
@@ -282,18 +263,27 @@ func (g *Client) SetPet(ctx context.Context, pid string, guid int32, e PetEdit, 
 	return &az.OperationData{Pet: c}, nil
 }
 
-func mailBody(m *az.MailContent) map[string]any {
+// Mail 邮件内容：Effect 为收到后的有效秒数（0 为不到期）。
+type Mail struct {
+	Sender  string       `json:"sender"`
+	Title   string       `json:"title"`
+	Content string       `json:"content"`
+	Rewards []*az.Reward `json:"rewards"`
+	Effect  uint32       `json:"effect"`
+}
+
+func mailBody(m Mail) map[string]any {
 	return map[string]any{
-		"sender":  m.GetSender(),
-		"title":   m.GetTitle(),
-		"content": m.GetContent(),
-		"rewards": rewards(m.GetRewards()),
-		"effect":  uint32(m.GetEffect()),
+		"sender":  m.Sender,
+		"title":   m.Title,
+		"content": m.Content,
+		"rewards": rewards(m.Rewards),
+		"effect":  m.Effect,
 	}
 }
 
 // Mail 给玩家投递一封邮件。
-func (g *Client) Mail(ctx context.Context, pid string, m *az.MailContent, opt mgp.OperationOptions) (*az.OperationData, error) {
+func (g *Client) Mail(ctx context.Context, pid string, m Mail, opt mgp.OperationOptions) (*az.OperationData, error) {
 	return operate[az.OperationData](ctx, g.c, playerPath(pid)+"/mail", mailBody(m), opt)
 }
 
@@ -341,7 +331,7 @@ func (g *Client) GmMail(ctx context.Context, id string) (*az.GmMail, error) {
 }
 
 // SendMail 发送邮件补偿：target 为 all（全服，可定时与限定领取截止）或 players。
-func (g *Client) SendMail(ctx context.Context, target string, pids []string, m *az.MailContent, startAt, endAt int64, opt mgp.OperationOptions) (*az.SendMailResult, error) {
+func (g *Client) SendMail(ctx context.Context, target string, pids []string, m Mail, startAt, endAt int64, opt mgp.OperationOptions) (*az.SendMailResult, error) {
 	body := mailBody(m)
 	body["target"] = target
 	if pids == nil {
@@ -372,16 +362,16 @@ func (g *Client) CodeBatch(ctx context.Context, id string) (*az.CodeBatch, error
 	return get[az.CodeBatch](ctx, g.c, "/codes/"+url.PathEscape(id), nil)
 }
 
-// CodesInput 新建的兑换码批次：Codes 为指定的码（通用码），否则生成 Count 个码。
+// CodesInput 新建的兑换码批次：Codes 为指定的码（通用码），否则生成 Count 个码；StartAt / EndAt 为 Unix 毫秒（0 为不限）。
 type CodesInput struct {
-	Name     string
-	Codes    []string
-	Count    int32
-	CodeUses int32
-	MinLevel int32
-	StartAt  int64
-	EndAt    int64
-	Mail     *az.MailContent
+	Name     string   `json:"name"`
+	Codes    []string `json:"codes"`
+	Count    int32    `json:"count"`
+	CodeUses int32    `json:"codeUses"`
+	MinLevel int32    `json:"minLevel"`
+	StartAt  int64    `json:"startAt"`
+	EndAt    int64    `json:"endAt"`
+	Mail     Mail     `json:"mail"`
 }
 
 func (g *Client) CreateCodes(ctx context.Context, in CodesInput, opt mgp.OperationOptions) (*az.CreateCodesResult, error) {

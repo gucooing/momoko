@@ -11,10 +11,10 @@ import (
 
 	"momoko/internal/biz"
 	"momoko/internal/data/ent/gen"
-	entlink "momoko/internal/data/ent/gen/gameaccountlink"
 	entrevision "momoko/internal/data/ent/gen/gameconfigrevision"
 	entexec "momoko/internal/data/ent/gen/gmexecution"
 	entselfservice "momoko/internal/data/ent/gen/gmselfservice"
+	entplay "momoko/internal/data/ent/gen/passportplay"
 	entpuser "momoko/internal/data/ent/gen/passportuser"
 	"momoko/internal/data/ent/gen/predicate"
 )
@@ -443,63 +443,49 @@ func (r *gmRepo) LastPublished(ctx context.Context, serverID string) (map[string
 	return out, nil
 }
 
-// gmLinksOf 把绑定行与通行证账号（passport_users）组合成 GmLink。
-func (r *gmRepo) gmLinksOf(ctx context.Context, links []*gen.GameAccountLink) ([]*biz.GmLink, error) {
-	if len(links) == 0 {
-		return nil, nil
-	}
-	ids := make([]string, 0, len(links))
-	for _, l := range links {
-		ids = append(ids, l.PassportUserID)
+func (r *gmRepo) PassportUsers(ctx context.Context, ids []string) (map[string]*biz.GmPassport, error) {
+	out := map[string]*biz.GmPassport{}
+	if len(ids) == 0 {
+		return out, nil
 	}
 	users, err := r.data.db.PassportUser.Query().Where(entpuser.IDIn(ids...)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	byID := map[string]*gen.PassportUser{}
 	for _, u := range users {
-		byID[u.ID] = u
-	}
-	out := make([]*biz.GmLink, 0, len(links))
-	for _, l := range links {
-		gl := &biz.GmLink{PID: l.PlayerID, PassportUserID: l.PassportUserID, Method: string(l.Method), Nickname: l.Nickname, LinkedAt: l.LinkedAt}
-		if u, ok := byID[l.PassportUserID]; ok {
-			gl.Username, gl.Name = u.Username, u.Name
-		}
-		out = append(out, gl)
+		out[u.ID] = &biz.GmPassport{PassportUserID: u.ID, Username: u.Username, Name: u.Name}
 	}
 	return out, nil
 }
 
-func (r *gmRepo) LinksByPIDs(ctx context.Context, serverID string, pids []string) ([]*biz.GmLink, error) {
+func (r *gmRepo) PassportsByPIDs(ctx context.Context, serverID string, pids []string) ([]*biz.GmPassport, error) {
 	if len(pids) == 0 {
 		return nil, nil
 	}
-	links, err := r.data.db.GameAccountLink.Query().
-		Where(entlink.ServerID(serverID), entlink.StateEQ(entlink.StateActive), entlink.PlayerIDIn(pids...)).
-		All(ctx)
+	plays, err := r.data.db.PassportPlay.Query().Where(entplay.ServerID(serverID), entplay.PlayerIDIn(pids...)).All(ctx)
+	if err != nil || len(plays) == 0 {
+		return nil, err
+	}
+	ids := make([]string, 0, len(plays))
+	for _, p := range plays {
+		ids = append(ids, p.UserID)
+	}
+	users, err := r.PassportUsers(ctx, ids)
 	if err != nil {
 		return nil, err
 	}
-	return r.gmLinksOf(ctx, links)
-}
-
-func (r *gmRepo) LinkedPIDs(ctx context.Context, serverID string) (map[string]struct{}, error) {
-	pids, err := r.data.db.GameAccountLink.Query().
-		Where(entlink.ServerID(serverID), entlink.StateEQ(entlink.StateActive), entlink.PlayerIDNEQ("")).
-		Select(entlink.FieldPlayerID).
-		Strings(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out := make(map[string]struct{}, len(pids))
-	for _, p := range pids {
-		out[p] = struct{}{}
+	out := make([]*biz.GmPassport, 0, len(plays))
+	for _, p := range plays {
+		gp := &biz.GmPassport{PID: p.PlayerID, PassportUserID: p.UserID}
+		if u, ok := users[p.UserID]; ok {
+			gp.Username, gp.Name = u.Username, u.Name
+		}
+		out = append(out, gp)
 	}
 	return out, nil
 }
 
-func (r *gmRepo) FindLinksByUser(ctx context.Context, serverID, q string, limit int) ([]*biz.GmLink, error) {
+func (r *gmRepo) FindPassportPIDs(ctx context.Context, serverID, q string, limit int) ([]string, error) {
 	q = strings.TrimSpace(q)
 	if q == "" {
 		return nil, nil
@@ -511,16 +497,13 @@ func (r *gmRepo) FindLinksByUser(ctx context.Context, serverID, q string, limit 
 	if err != nil || len(userIDs) == 0 {
 		return nil, err
 	}
-	links, err := r.data.db.GameAccountLink.Query().
-		Where(
-			entlink.ServerID(serverID),
-			entlink.StateEQ(entlink.StateActive),
-			entlink.PassportUserIDIn(userIDs...),
-		).
+	return r.data.db.PassportPlay.Query().
+		Where(entplay.ServerID(serverID), entplay.UserIDIn(userIDs...), entplay.PlayerIDNEQ("")).
 		Limit(limit).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return r.gmLinksOf(ctx, links)
+		Select(entplay.FieldPlayerID).
+		Strings(ctx)
+}
+
+func (r *gmRepo) PassportPlayerCount(ctx context.Context, serverID string) (int, error) {
+	return r.data.db.PassportPlay.Query().Where(entplay.ServerID(serverID), entplay.LastLaunchAtNotNil()).Count(ctx)
 }

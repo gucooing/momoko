@@ -8,84 +8,187 @@ import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/game_common.proto";
 
-// 用户通行证后台管理（主 server，权限 game:passport）。通行证账号独立于 Momoko 用户。
+// 用户通行证后台（主 server，权限 game:passport）。通行证是玩家的账号；游戏只用它登录（见 design/game/PASSPORT.md）。
+// 每个接口只做一件事；改动类接口不返回数据，页面改完自己重新取要显示的部分。
 service PassportAdminService {
-  // 统计：通行证数、绑定的游戏账号（分布在几台服务器、几款游戏）、本周新增与其中已绑定的、近 7 天登录、已停用、待注销
-  rpc GetPassportStats(GetPassportStatsRequest) returns (GetPassportStatsResponse) {
-    option (google.api.http) = {
-      get: "/api/v1/game/passport/stats"
-    };
-  }
-  // 通行证列表：状态 chips（带数量）、搜索（用户名、昵称、邮箱、游戏 ID / 昵称）、按服务器筛选
+  // ---------------- 账号 ----------------
+
+  // 账号列表：搜索（用户名、昵称、邮箱、id）、按状态筛选
   rpc ListPassportUsers(ListPassportUsersRequest) returns (ListPassportUsersResponse) {
     option (google.api.http) = {
       get: "/api/v1/game/passport/users"
     };
   }
-  // 通行证详情：资料与全部绑定（按最近使用排序）
-  rpc GetPassportUser(GetPassportUserRequest) returns (GetPassportUserResponse) {
+  // 账号详情：资料、邮箱、安全设置、注册与最近登录、停用信息
+  rpc GetPassportUser(PassportUserId) returns (PassportUserDetail) {
     option (google.api.http) = {
       get: "/api/v1/game/passport/users/{id}"
     };
   }
-  // 停用 / 启用（停用时全部设备下线）
-  rpc SetPassportUserStatus(SetPassportUserStatusRequest) returns (GetPassportUserResponse) {
+  // 停用：不能再登录，全部设备下线
+  rpc DisablePassportUser(PassportUserId) returns (PassportAdminEmpty) {
     option (google.api.http) = {
-      post: "/api/v1/game/passport/users/{id}/status"
+      post: "/api/v1/game/passport/users/{id}/disable"
       body: "*"
     };
   }
-  // 替玩家解绑
-  rpc AdminUnbindPassportLink(AdminUnbindPassportLinkRequest) returns (GetPassportUserResponse) {
+  // 启用
+  rpc EnablePassportUser(PassportUserId) returns (PassportAdminEmpty) {
     option (google.api.http) = {
-      post: "/api/v1/game/passport/users/{user_id}/links/{link_id}/unbind"
+      post: "/api/v1/game/passport/users/{id}/enable"
       body: "*"
     };
   }
-  // 替玩家绑定（绑定方式记为 admin）
-  rpc AdminBindPassportLink(AdminBindPassportLinkRequest) returns (GetPassportUserResponse) {
+  // 重置密码：生成临时密码（只返回这一次），全部设备下线
+  rpc ResetPassportUserPassword(PassportUserId) returns (ResetPassportUserPasswordResponse) {
     option (google.api.http) = {
-      post: "/api/v1/game/passport/users/{user_id}/links"
+      post: "/api/v1/game/passport/users/{id}/password/reset"
       body: "*"
     };
   }
-  // 搜索服务器（筛选与替他绑定用，搜索 + 最近查看，最多 20 条）
-  rpc SearchPassportServers(SearchGameServersRequest) returns (SearchGameServersResponse) {
+  // 修改邮箱（空为清除）
+  rpc SetPassportUserEmail(SetPassportUserEmailRequest) returns (PassportAdminEmpty) {
     option (google.api.http) = {
-      get: "/api/v1/game/passport/servers"
+      put: "/api/v1/game/passport/users/{id}/email"
+      body: "*"
     };
   }
-  // 替他绑定时搜索游戏玩家（MGP /players，最多 20 条，标出已绑定的）
-  rpc SearchPassportGamePlayers(SearchPassportGamePlayersRequest) returns (SearchPassportGamePlayersResponse) {
+  // 关闭两步验证（恢复码一起作废）
+  rpc DisablePassportUserTotp(PassportUserId) returns (PassportAdminEmpty) {
     option (google.api.http) = {
-      get: "/api/v1/game/passport/servers/{server_id}/players"
+      delete: "/api/v1/game/passport/users/{id}/totp"
     };
   }
-  // 邀请码
+  // 撤销玩家申请的注销
+  rpc CancelPassportUserDeletion(PassportUserId) returns (PassportAdminEmpty) {
+    option (google.api.http) = {
+      delete: "/api/v1/game/passport/users/{id}/deletion"
+    };
+  }
+  // 立即删除账号（游戏里的数据不动）
+  rpc DeletePassportUser(PassportUserId) returns (PassportAdminEmpty) {
+    option (google.api.http) = {
+      delete: "/api/v1/game/passport/users/{id}"
+    };
+  }
+
+  // ---------------- 登录设备 ----------------
+
+  // 登录中的设备
+  rpc ListPassportUserSessions(PassportUserId) returns (ListPassportUserSessionsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/game/passport/users/{id}/sessions"
+    };
+  }
+  // 全部下线
+  rpc RevokePassportUserSessions(PassportUserId) returns (PassportAdminEmpty) {
+    option (google.api.http) = {
+      delete: "/api/v1/game/passport/users/{id}/sessions"
+    };
+  }
+  // 一台设备下线
+  rpc RevokePassportUserSession(PassportUserSessionId) returns (PassportAdminEmpty) {
+    option (google.api.http) = {
+      delete: "/api/v1/game/passport/users/{id}/sessions/{session_id}"
+    };
+  }
+
+  // ---------------- 登录记录 ----------------
+
+  // 登录记录（含失败），从新到旧
+  rpc ListPassportUserLoginLogs(ListPassportUserLoginLogsRequest) returns (ListPassportUserLoginLogsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/game/passport/users/{id}/login-logs"
+    };
+  }
+
+  // ---------------- 他能玩的服务器 ----------------
+
+  // 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
+  rpc ListPassportUserGames(PassportUserId) returns (ListPassportUserGamesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/game/passport/users/{id}/games"
+    };
+  }
+  // 把他加进一台仅邀请的服务器（不用邀请码）
+  rpc AddPassportUserGame(PassportUserGameRequest) returns (PassportAdminEmpty) {
+    option (google.api.http) = {
+      put: "/api/v1/game/passport/users/{user_id}/games/{server_id}"
+      body: "*"
+    };
+  }
+  // 把他移出一台仅邀请的服务器：之后打不开这台服务器，正在玩的被踢下线；游戏里的号和数据保留
+  rpc RemovePassportUserGame(PassportUserGameRequest) returns (PassportAdminEmpty) {
+    option (google.api.http) = {
+      delete: "/api/v1/game/passport/users/{user_id}/games/{server_id}"
+    };
+  }
+
+  // ---------------- 邀请 ----------------
+
   rpc ListPassportInvites(ListPassportInvitesRequest) returns (ListPassportInvitesResponse) {
     option (google.api.http) = {
       get: "/api/v1/game/passport/invites"
     };
   }
-  rpc CreatePassportInvite(CreatePassportInviteRequest) returns (PassportInvite) {
+  rpc GetPassportInvite(PassportInviteId) returns (PassportInvite) {
+    option (google.api.http) = {
+      get: "/api/v1/game/passport/invites/{id}"
+    };
+  }
+  // 接受了这个邀请的人
+  rpc ListPassportInviteUses(PassportInviteId) returns (ListPassportInviteUsesResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/game/passport/invites/{id}/uses"
+    };
+  }
+  // 新建：多人邀请一个；指定人邀请每人一个（send_email 时给有邮箱的人发邮件）
+  rpc CreatePassportInvites(CreatePassportInvitesRequest) returns (CreatePassportInvitesResponse) {
     option (google.api.http) = {
       post: "/api/v1/game/passport/invites"
       body: "*"
     };
   }
-  rpc RevokePassportInvite(RevokePassportInviteRequest) returns (PassportInvite) {
+  // 作废（已经接受了的人照样能用）
+  rpc RevokePassportInvite(PassportInviteId) returns (PassportAdminEmpty) {
     option (google.api.http) = {
       post: "/api/v1/game/passport/invites/{id}/revoke"
       body: "*"
     };
   }
-  // 通行证设置（存在系统配置里）
-  rpc GetPassportSettings(GetPassportSettingsRequest) returns (GetPassportSettingsResponse) {
+  // 发邀请邮件（指定人邀请、有邮箱、还可用）
+  rpc SendPassportInvite(PassportInviteId) returns (PassportAdminEmpty) {
+    option (google.api.http) = {
+      post: "/api/v1/game/passport/invites/{id}/send"
+      body: "*"
+    };
+  }
+
+  // ---------------- 服务器的成员 ----------------
+
+  // 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
+  rpc ListPassportServerMembers(ListPassportServerMembersRequest) returns (ListPassportServerMembersResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/game/passport/servers/{server_id}/members"
+    };
+  }
+
+  // ---------------- 选服务器（建邀请、管理成员用） ----------------
+
+  rpc SearchPassportServers(SearchGameServersRequest) returns (SearchGameServersResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/game/passport/servers"
+    };
+  }
+
+  // ---------------- 设置 ----------------
+
+  rpc GetPassportSettings(PassportAdminEmpty) returns (GetPassportSettingsResponse) {
     option (google.api.http) = {
       get: "/api/v1/game/passport/settings"
     };
   }
-  rpc UpdatePassportSettings(PassportSettings) returns (GetPassportSettingsResponse) {
+  rpc UpdatePassportSettings(PassportSettings) returns (PassportAdminEmpty) {
     option (google.api.http) = {
       put: "/api/v1/game/passport/settings"
       body: "*"
@@ -93,186 +196,248 @@ service PassportAdminService {
   }
 }
 
-message GetPassportStatsRequest {}
+message PassportAdminEmpty {}
 
-message GetPassportStatsResponse {
-  // 通行证账号数
-  int32 player_count = 1;
-  // 绑定的游戏账号数，分布在多少台服务器、多少款游戏
-  int32 linked_account_count = 2;
-  int32 server_count = 3;
-  int32 game_count = 4;
-  // 本周（近 7 天）新注册，其中已绑定的
-  int32 new_this_week = 5;
-  int32 new_this_week_linked = 6;
-  // 近 7 天登录过的通行证
-  int32 active_this_week = 7;
-  // 已停用、待注销
-  int32 disabled_count = 8;
-  int32 deleting_count = 9;
-  // 绑定涉及的游戏（适配器 id）
-  repeated string games = 10;
+message PassportUserId {
+  string id = 1;
 }
+
+message PassportUserSessionId {
+  string id = 1;
+  string session_id = 2;
+}
+
+message PassportInviteId {
+  string id = 1;
+}
+
+// ---------------- 账号 ----------------
 
 message ListPassportUsersRequest {
-  // all / linked 已绑定 / unlinked 未绑定 / disabled 已停用 / deleting 待注销
-  string status = 1;
-  // 用户名、昵称、邮箱、游戏 ID / 昵称 / 账号
-  string q = 2;
-  // 只看在这台服务器上有绑定的
-  string server_id = 3;
-  int32 page = 4;
-  int32 page_size = 5;
+  // 用户名、昵称、邮箱、id
+  string q = 1;
+  // 空为全部 / active 正常 / disabled 已停用 / deleting 待注销
+  string status = 2;
+  int32 page = 3;
+  int32 page_size = 4;
 }
 
-// 列表里的一条绑定（只有一个绑定时展示）。
-message PassportAdminLinkBrief {
-  string server_id = 1;
-  string server_name = 2;
-  string game = 3;
-  string game_name = 4;
-  string icon = 5;
-  string nickname = 6;
-  string display_id = 7;
-}
-
+// 列表里的一个账号。
 message PassportAdminUser {
   string id = 1;
   string username = 2;
   string name = 3;
-  // 邮箱（只显示部分）
-  string email_masked = 4;
-  bool email_verified = 5;
-  string avatar = 6;
-  string avatar_asset = 7;
+  string avatar = 4;
+  string avatar_asset = 5;
+  // 邮箱（只显示部分；没有为空）
+  string email_masked = 6;
+  bool email_verified = 7;
+  bool totp_enabled = 8;
   // active / disabled
-  string status = 8;
-  google.protobuf.Timestamp create_time = 9;
-  google.protobuf.Timestamp last_login_at = 10;
-  google.protobuf.Timestamp deletion_scheduled_at = 11;
-  bool totp_enabled = 12;
-  // 绑定数、涉及的游戏数与游戏（最多 3 个，图标用）
-  int32 link_count = 13;
-  int32 game_count = 14;
-  repeated PassportAdminGame games = 15;
-  // 只有一个绑定时的那条
-  PassportAdminLinkBrief first_link = 16;
-}
-
-message PassportAdminGame {
-  string id = 1;
-  string name = 2;
-  string icon = 3;
+  string status = 9;
+  // 申请了注销时为预定删除的时间
+  google.protobuf.Timestamp deletion_scheduled_at = 10;
+  // 登录中的设备数
+  int32 session_count = 11;
+  google.protobuf.Timestamp create_time = 12;
+  google.protobuf.Timestamp last_login_at = 13;
 }
 
 message ListPassportUsersResponse {
   repeated PassportAdminUser items = 1;
   int32 total = 2;
-  // 各状态 chip 的数量（不受 status 影响，受 q 与 server_id 影响）
+  // 各状态的数量（all / active / disabled / deleting；只受 q 影响）
   map<string, int32> counts = 3;
-  // 按服务器筛选时的服务器摘要
-  GameServerBrief server = 4;
 }
 
-message GetPassportUserRequest {
-  string id = 1;
-}
-
-message PassportAdminLink {
-  string id = 1;
-  GameServerBrief server = 2;
-  string player_id = 3;
-  string display_id = 4;
-  string account = 5;
-  string nickname = 6;
-  string avatar_asset = 7;
-  int32 level = 8;
-  // password / code / create / admin / request
-  string method = 9;
-  bool is_primary = 10;
-  google.protobuf.Timestamp linked_at = 11;
-  google.protobuf.Timestamp last_seen_at = 12;
-  // 这台服务器开放给玩家的自助指令数
-  int32 self_service_enabled = 13;
-}
-
-message GetPassportUserResponse {
+// 账号详情。
+message PassportUserDetail {
   PassportAdminUser user = 1;
-  string bio = 2;
-  string language = 3;
-  string timezone = 4;
-  string last_login_ip = 5;
-  string last_login_device = 6;
-  string register_ip = 7;
-  // 注册用的邀请码
-  string invite_code = 8;
-  int32 device_count = 9;
-  // 全部绑定，按最近使用排序（没用过的按绑定时间）
-  repeated PassportAdminLink links = 11;
-  google.protobuf.Timestamp disabled_at = 12;
-  string disabled_by_name = 13;
+  // 完整邮箱
+  string email = 2;
+  string bio = 3;
+  string language = 4;
+  string timezone = 5;
+  google.protobuf.Timestamp password_updated_at = 6;
+  google.protobuf.Timestamp totp_enabled_at = 7;
+  int32 recovery_codes_left = 8;
+  // 允许邮箱验证码登录
+  bool email_code_login = 9;
+  string register_ip = 10;
+  // 注册时带的邀请码与它的服务器（没有为空）
+  string register_invite_code = 11;
+  GameServerBrief register_invite_server = 12;
+  string last_login_ip = 13;
+  string last_login_device = 14;
+  google.protobuf.Timestamp disabled_at = 15;
+  string disabled_by_name = 16;
 }
 
-message SetPassportUserStatusRequest {
+message ResetPassportUserPasswordResponse {
+  // 临时密码：只返回这一次
+  string password = 1;
+}
+
+message SetPassportUserEmailRequest {
   string id = 1;
-  bool disabled = 2;
+  // 新邮箱（空为清除）
+  string email = 2;
+  // 直接标为已验证
+  bool verified = 3;
 }
 
-message AdminUnbindPassportLinkRequest {
-  string user_id = 1;
-  string link_id = 2;
+// ---------------- 登录设备 ----------------
+
+message PassportAdminSession {
+  string id = 1;
+  string device = 2;
+  // desktop / mobile / tablet / cli
+  string device_type = 3;
+  string ip = 4;
+  string last_ip = 5;
+  // password / email_code / register / client
+  string login_method = 6;
+  google.protobuf.Timestamp create_time = 7;
+  google.protobuf.Timestamp last_active_time = 8;
 }
 
-message AdminBindPassportLinkRequest {
+message ListPassportUserSessionsResponse {
+  repeated PassportAdminSession items = 1;
+}
+
+// ---------------- 登录记录 ----------------
+
+message ListPassportUserLoginLogsRequest {
+  string id = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+}
+
+message PassportAdminLoginLog {
+  string id = 1;
+  // password / email_code / register / client / mfa
+  string method = 2;
+  bool success = 3;
+  // 失败原因代码
+  string reason = 4;
+  string ip = 5;
+  string device = 6;
+  string device_type = 7;
+  google.protobuf.Timestamp time = 8;
+}
+
+message ListPassportUserLoginLogsResponse {
+  repeated PassportAdminLoginLog items = 1;
+  int32 total = 2;
+}
+
+// ---------------- 他在用的服务器 ----------------
+
+// 他在一台服务器上的号（游戏数据的缓存，以游戏为准）。
+message PassportAdminGameAccount {
+  string player_id = 1;
+  string display_id = 2;
+  string nickname = 3;
+  int32 level = 4;
+  string avatar_asset = 5;
+}
+
+message PassportUserGame {
+  GameServerBrief server = 1;
+  // 服务器对通行证用户：public 公开（所有人都能玩）/ invite 仅邀请
+  string server_access = 2;
+  // 现在能不能玩
+  bool can_play = 3;
+  // 加入这台仅邀请服务器的时间（没加入过为空）与用的邀请码（管理员添加的为空）
+  google.protobuf.Timestamp joined_at = 4;
+  string invite_code = 5;
+  // 最近一次启动（没启动过为空）
+  google.protobuf.Timestamp last_launch_at = 6;
+  // 游戏里的号（还没进过游戏为空）
+  PassportAdminGameAccount account = 7;
+}
+
+message PassportUserGameRequest {
   string user_id = 1;
   string server_id = 2;
-  // 游戏玩家 pid
-  string pid = 3;
 }
 
-message SearchPassportGamePlayersRequest {
+message ListPassportUserGamesResponse {
+  repeated PassportUserGame items = 1;
+}
+
+// ---------------- 服务器的成员 ----------------
+
+message ListPassportServerMembersRequest {
   string server_id = 1;
-  // 账号名、User ID 或昵称
+  // 用户名、昵称或邮箱
   string q = 2;
+  int32 page = 3;
+  // 默认 20，最大 100
+  int32 page_size = 4;
 }
 
-message PassportGamePlayer {
-  string pid = 1;
-  string display_id = 2;
-  string account = 3;
-  string name = 4;
-  int32 level = 5;
-  string avatar_idol_card_id = 6;
-  // 已绑定到的通行证（空为未绑定）
-  string linked_user_id = 7;
-  string linked_username = 8;
+message PassportServerMember {
+  // 账号已删除时为空
+  PassportUserBrief user = 1;
+  // 加入的时间与用的邀请码（管理员添加的为空）
+  google.protobuf.Timestamp joined_at = 2;
+  string invite_code = 3;
+  // 最近一次启动（没启动过为空）
+  google.protobuf.Timestamp last_launch_at = 4;
+  // 游戏里的号（还没进过游戏为空）
+  PassportAdminGameAccount account = 5;
 }
 
-message SearchPassportGamePlayersResponse {
-  repeated PassportGamePlayer items = 1;
+message ListPassportServerMembersResponse {
+  repeated PassportServerMember items = 1;
+  int32 total = 2;
+}
+
+// ---------------- 邀请 ----------------
+
+message PassportUserBrief {
+  string id = 1;
+  string username = 2;
+  string name = 3;
+  string avatar = 4;
+  string avatar_asset = 5;
 }
 
 message PassportInvite {
   string id = 1;
   string code = 2;
-  // 限定邮箱（空不限）
-  string email = 3;
-  // 附带的服务器绑定资格（可空）
+  // 邀请链接（通行证对外地址没配置时为空）
+  string url = 3;
   GameServerBrief server = 4;
-  int32 max_uses = 5;
-  int32 used = 6;
-  google.protobuf.Timestamp expires_at = 7;
-  string created_by_name = 8;
-  bool revoked = 9;
-  string note = 10;
-  google.protobuf.Timestamp create_time = 11;
+  // open 多人邀请 / personal 指定人邀请
+  string kind = 5;
+  // 指定人邀请：邮箱（指定的已有账号没有邮箱时为空）与已有账号（指定的是邮箱时为空）
+  string email = 6;
+  PassportUserBrief user = 7;
+  // 次数上限（0 不限）与已用次数
+  int32 max_uses = 8;
+  int32 used = 9;
+  google.protobuf.Timestamp expires_at = 10;
+  string note = 11;
   // active 可用 / used_up 已用完 / expired 已过期 / revoked 已作废
   string state = 12;
+  string created_by_name = 13;
+  google.protobuf.Timestamp create_time = 14;
+  // 最近一次发邀请邮件的时间（没发过为空）
+  google.protobuf.Timestamp emailed_at = 15;
 }
 
 message ListPassportInvitesRequest {
-  int32 page = 1;
-  int32 page_size = 2;
+  // 邀请码、邮箱、备注
+  string q = 1;
+  string server_id = 2;
+  // open / personal（空为全部）
+  string kind = 3;
+  // active / used_up / expired / revoked（空为全部）
+  string state = 4;
+  int32 page = 5;
+  int32 page_size = 6;
 }
 
 message ListPassportInvitesResponse {
@@ -280,45 +445,62 @@ message ListPassportInvitesResponse {
   int32 total = 2;
 }
 
-message CreatePassportInviteRequest {
-  // 自定义邀请码（空则自动生成）
-  string code = 1;
-  string email = 2;
-  string server_id = 3;
-  // 可用次数（默认 1）
+message PassportInviteUse {
+  // 账号已删除时为空
+  PassportUserBrief user = 1;
+  google.protobuf.Timestamp time = 2;
+}
+
+message ListPassportInviteUsesResponse {
+  repeated PassportInviteUse items = 1;
+}
+
+message CreatePassportInvitesRequest {
+  string server_id = 1;
+  // open / personal
+  string kind = 2;
+  // 多人邀请：自定义邀请码（空则自动生成）与次数上限（0 不限）
+  string code = 3;
   int32 max_uses = 4;
   // 几天后过期（0 不过期）
   int32 expires_days = 5;
   string note = 6;
+  // 指定人邀请：已有账号与邮箱，每个一份（已有账号的邮箱与填的邮箱相同时只算一份）
+  repeated string user_ids = 7;
+  repeated string emails = 8;
+  // 指定人邀请：同时给有邮箱的人发邀请邮件
+  bool send_email = 9;
 }
 
-message RevokePassportInviteRequest {
-  string id = 1;
+message CreatePassportInvitesResponse {
+  repeated PassportInvite items = 1;
+  // 邀请邮件没发出去的（邮箱 → 原因）
+  map<string, string> email_errors = 2;
 }
 
-message GetPassportSettingsRequest {}
+// ---------------- 设置 ----------------
 
 message PassportSettings {
   // 显示名称（空用 Momoko 站点名称）
   string site_name = 1;
-  // open / invite_only / closed
+  // open 开放 / invite_only 凭游戏邀请注册 / closed 关闭
   string register_mode = 2;
   // 注册需要邮箱验证码
   bool register_email_verification = 3;
   // 允许邮箱验证码登录
   bool email_login_enabled = 4;
-  // 保持登录的会话天数（1–365）
+  // 保持登录的天数（1–365）
   int32 session_days = 5;
 }
 
 message GetPassportSettingsResponse {
   PassportSettings settings = 1;
-  // 是否配置了邮件（验证码相关设置需要）
-  bool email_configured = 2;
-  // 通行证 server 是否启用、监听地址、对外地址（来自配置文件）
-  bool server_enabled = 3;
-  string listen_addr = 4;
-  string public_url = 5;
-  // 管理员在系统设置里开启了头像储存（通行证头像上传依赖它）
-  bool avatar_upload_enabled = 9;
+  // 配置文件里的通行证 server：是否启用、监听地址、对外地址
+  bool server_enabled = 2;
+  string listen_addr = 3;
+  string public_url = 4;
+  // 配置了邮件（验证码与邀请邮件需要）
+  bool email_configured = 5;
+  // 系统设置里开启了头像储存（通行证头像上传需要）
+  bool avatar_upload_enabled = 6;
 }

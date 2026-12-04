@@ -877,7 +877,6 @@ func (h *GameHostingUsecase) CreateHosted(ctx context.Context, req *v1.CreateGam
 		Name:   name,
 		Tags:   normalizeTags(req.Tags),
 		Mode:   entgameserver.ModeHosted,
-		Cover:  req.Cover,
 		Remark: req.Remark,
 	}
 	if err := h.setupHosted(ctx, s, ha, req.Hosted, ownerID); err != nil {

@@ -44,8 +44,6 @@ type GameAdapter struct {
 	// ClientEndpoints 游戏客户端用通行证启动时连接的地址，只列这款游戏的客户端实际用到的；为空表示不支持用通行证启动客户端。
 	// 支持时服务器填写这些地址，通行证新建游戏账号并签发启动票据，游戏服务端的 SDK 凭票据开会话。
 	ClientEndpoints []GameClientEndpoint
-	// Passport 通行证驱动：经 MGP 绑定、新建与读取游戏账号（未实现时为 nil）。
-	Passport GamePassportDriver
 }
 
 // 游戏客户端连接的地址种类（game_server.client_<key>_url）。
@@ -161,7 +159,6 @@ var gameAdapters = []*GameAdapter{
 			{Key: ClientEndpointGame, Required: true},
 			{Key: ClientEndpointResource},
 		},
-		Passport: gakumasPassport{},
 	},
 	{
 		ID:       "azurpromilia",
@@ -171,7 +168,6 @@ var gameAdapters = []*GameAdapter{
 		ClientEndpoints: []GameClientEndpoint{
 			{Key: ClientEndpointSDK, Required: true, Listen: "sdk"},
 		},
-		Passport: azurpromiliaPassport{},
 	},
 }
 
@@ -204,17 +200,6 @@ func gameServerMode(mode string) entgameserver.Mode {
 		return entgameserver.ModeHosted
 	}
 	return entgameserver.ModeRemote
-}
-
-func gameVisibility(v string) entgameserver.PassportVisibility {
-	switch v {
-	case "invite":
-		return entgameserver.PassportVisibilityInvite
-	case "hidden":
-		return entgameserver.PassportVisibilityHidden
-	default:
-		return entgameserver.PassportVisibilityPublic
-	}
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }

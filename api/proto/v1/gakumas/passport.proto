@@ -8,9 +8,9 @@ import "google/api/annotations.proto";
 import "v1/game_common.proto";
 import "v1/gakumas/types.proto";
 
-// 学マス 用户通行证的游戏空间：玩家只能查看与操作自己绑定的游戏账号（pid 由 Momoko 按绑定决定）。
+// 学マス 用户通行证的游戏空间：玩家只能查看自己在这台服务器上的号（由游戏按通行证用户 id 给出），以及设置自己的援助卡。
 // 只注册在用户通行证 server 上，请求与响应都在本文件定义，不引用管理端（gm.proto）的消息；共用的只有游戏数据（types.proto）。
-// 自助操作按管理端设置的规则执行（开放、每日次数、间隔、审批）；高风险操作在开启两步验证时需要 totp_code。
+// 自助操作统一经 PassportService.RunPassportSelfService 执行。
 service GakumasPassportService {
   // 游戏与已配置的玩法（不含服务端与资源版本）
   rpc GetGame(MyRequest) returns (PlayerGame) {
@@ -68,61 +68,6 @@ service GakumasPassportService {
   }
 
 
-  // 自助操作（目标为我绑定的游戏账号）
-  rpc RefillMyActionPoint(SelfServiceRequest) returns (MyChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/action-point-refill", body: "*"};
-  }
-  rpc GrantMyIdolCards(SelfServiceGrantRequest) returns (MyIdolCardGrantResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/idol-card-grant-all", body: "*"};
-  }
-  rpc GrantMySupportCards(SelfServiceGrantRequest) returns (MySupportCardGrantResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/support-card-grant-all", body: "*"};
-  }
-  rpc KickMe(SelfServiceRequest) returns (MyKickResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/kick", body: "*"};
-  }
-  rpc RenameMe(SelfServiceRenameRequest) returns (MyRenameResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/rename", body: "*"};
-  }
-  rpc ResetMyPvpDaily(SelfServiceRequest) returns (MyChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/pvp-reset-daily", body: "*"};
-  }
-  rpc ExportMyArchive(SelfServiceRequest) returns (MyArchiveExportResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/archive-export", body: "*"};
-  }
-  rpc SendMyGift(SelfServiceGiftRequest) returns (MyGiftSendResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/gift-send", body: "*"};
-  }
-  rpc RevokeMyGifts(SelfServiceGiftRevokeRequest) returns (MyGiftRevokeResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/gift-revoke", body: "*"};
-  }
-  rpc AdjustMyJewel(SelfServiceJewelRequest) returns (MyChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/jewel-adjust", body: "*"};
-  }
-  rpc AdjustMyItem(SelfServiceItemRequest) returns (MyChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/item-adjust", body: "*"};
-  }
-  rpc AddMyExp(SelfServiceExpRequest) returns (MyChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/exp-add", body: "*"};
-  }
-  rpc BanMe(SelfServiceBanRequest) returns (MyBanResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/ban", body: "*"};
-  }
-  rpc UnbanMe(SelfServiceRequest) returns (MyBanResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/unban", body: "*"};
-  }
-  rpc SetMyPassword(SelfServicePasswordRequest) returns (MyPasswordResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/password", body: "*"};
-  }
-  rpc SetMyPvpRate(SelfServiceRateRequest) returns (MyChangesResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/pvp-rate", body: "*"};
-  }
-  rpc ClearMySeminar(SelfServiceRequest) returns (MySeminarClearResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/seminar-clear", body: "*"};
-  }
-  rpc ResetMySeminar(SelfServiceRequest) returns (MySeminarResetResponse) {
-    option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/self-service/seminar-reset", body: "*"};
-  }
 }
 
 // ---------------- 请求 ----------------
@@ -209,175 +154,10 @@ message MyGashaDrawsRequest {
   int32 limit = 5;
 }
 
-// 自助操作：reason 为给管理员看的说明（需要审批时），totp_code 为两步验证码。
-message SelfServiceRequest {
-  string server_id = 1;
-  string reason = 2;
-  string totp_code = 3;
-}
-
-message SelfServiceGrantRequest {
-  string server_id = 1;
-  // 礼物箱文案
-  string message = 2;
-  string reason = 3;
-  string totp_code = 4;
-}
-
-message SelfServiceRenameRequest {
-  string server_id = 1;
-  string name = 2;
-  string reason = 3;
-  string totp_code = 4;
-}
-
-message SelfServiceGiftRequest {
-  string server_id = 1;
-  // 1–20 项
-  repeated v1.GameReward rewards = 2;
-  // 礼物箱文案（最多 64 字）
-  string message = 3;
-  // 领取期限（天，0–365，0 不过期）
-  int32 expire_days = 4;
-  string reason = 5;
-  string totp_code = 6;
-}
-
-// 撤回我礼物箱里某来源（gm / mail / code）未领取的礼物：source_id 与 gift_ids 至少一项。
-message SelfServiceGiftRevokeRequest {
-  string server_id = 1;
-  string source_kind = 2;
-  string source_id = 3;
-  repeated string gift_ids = 4;
-  string reason = 5;
-  string totp_code = 6;
-}
-
-// 钻石增减（免费 / 付费）
-message SelfServiceJewelRequest {
-  string server_id = 1;
-  int64 free = 2;
-  int64 paid = 3;
-  string reason = 4;
-  string totp_code = 5;
-}
-
-// 金币与道具增减
-message SelfServiceItemRequest {
-  string server_id = 1;
-  string item_id = 2;
-  int64 quantity = 3;
-  string reason = 4;
-  string totp_code = 5;
-}
-
-// 增加制作人经验
-message SelfServiceExpRequest {
-  string server_id = 1;
-  int64 exp = 2;
-  string reason = 3;
-  string totp_code = 4;
-}
-
-// 封禁我的游戏账号：until 为 Unix 毫秒；ban_reason 为游戏内显示的封禁原因
-message SelfServiceBanRequest {
-  string server_id = 1;
-  double until = 2;
-  bool permanent = 3;
-  string ban_reason = 4;
-  string reason = 5;
-  string totp_code = 6;
-}
-
-// 新的游戏登录密码
-message SelfServicePasswordRequest {
-  string server_id = 1;
-  string password = 2;
-  string reason = 3;
-  string totp_code = 4;
-}
-
-// 竞赛 Rate
-message SelfServiceRateRequest {
-  string server_id = 1;
-  int32 rate = 2;
-  string reason = 3;
-  string totp_code = 4;
-}
-
 // ---------------- 响应 ----------------
 
 message PlayerGame {
   ManifestGame game = 1;
   Modes modes = 2;
 }
-
-// 自助操作的处理情况：record_id 为「操作记录」里的这一条；
-// status 为 success / failed，或 pending（需要审批，只提交了申请，没有结果）。
-message SelfServiceResult {
-  string record_id = 1;
-  string status = 2;
-  string error_code = 3;
-  string error_message = 4;
-}
-
-// 自助操作在我的游戏账号上的结果（失败与待审批时没有 data）。
-message MyChangesResponse {
-  SelfServiceResult result = 1;
-  ChangeList data = 2;
-}
-
-message MyIdolCardGrantResponse {
-  SelfServiceResult result = 1;
-  IdolCardGrant data = 2;
-}
-
-message MySupportCardGrantResponse {
-  SelfServiceResult result = 1;
-  SupportCardGrant data = 2;
-}
-
-message MyKickResponse {
-  SelfServiceResult result = 1;
-  KickResult data = 2;
-}
-
-message MyRenameResponse {
-  SelfServiceResult result = 1;
-  RenameResult data = 2;
-}
-
-message MyArchiveExportResponse {
-  SelfServiceResult result = 1;
-  ArchiveExport data = 2;
-}
-
-message MyGiftSendResponse {
-  SelfServiceResult result = 1;
-  GiftSendResult data = 2;
-}
-
-message MyGiftRevokeResponse {
-  SelfServiceResult result = 1;
-  GiftRevokeResult data = 2;
-}
-
-message MyBanResponse {
-  SelfServiceResult result = 1;
-  BanResult data = 2;
-}
-
-message MyPasswordResponse {
-  SelfServiceResult result = 1;
-  PasswordResult data = 2;
-}
-
-message MySeminarClearResponse {
-  SelfServiceResult result = 1;
-  SeminarClearResult data = 2;
-}
-
-message MySeminarResetResponse {
-  SelfServiceResult result = 1;
-  SeminarResetResult data = 2;
-}
+

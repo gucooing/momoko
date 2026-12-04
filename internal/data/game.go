@@ -9,11 +9,11 @@ import (
 
 	"momoko/internal/biz"
 	"momoko/internal/data/ent/gen"
-	entlink "momoko/internal/data/ent/gen/gameaccountlink"
-	entunlink "momoko/internal/data/ent/gen/gameaccountunlink"
+	entgrant "momoko/internal/data/ent/gen/passportgrant"
+	entinvite "momoko/internal/data/ent/gen/passportinvite"
+	entplay "momoko/internal/data/ent/gen/passportplay"
 	entclientlog "momoko/internal/data/ent/gen/gameclientlog"
 	entrevision "momoko/internal/data/ent/gen/gameconfigrevision"
-	entrecent "momoko/internal/data/ent/gen/gamerecentserver"
 	entgameserver "momoko/internal/data/ent/gen/gameserver"
 	entbackup "momoko/internal/data/ent/gen/gameserverbackup"
 	enthistory "momoko/internal/data/ent/gen/gameserverhistory"
@@ -66,14 +66,13 @@ func (r *gameServerRepo) Create(ctx context.Context, s *gen.GameServer) (*gen.Ga
 		SetInstallDir(s.InstallDir).
 		SetProcesses(s.Processes).
 		SetOptions(s.Options).
-		SetCover(s.Cover).
 		SetMgpEndpoint(s.MgpEndpoint).
 		SetKeyID(s.KeyID).
 		SetSecret(s.Secret).
 		SetTimezone(s.Timezone).
 		SetRemark(s.Remark)
-	if s.PassportVisibility != "" {
-		c.SetPassportVisibility(s.PassportVisibility)
+	if s.PassportAccess != "" {
+		c.SetPassportAccess(s.PassportAccess)
 	}
 	return c.Save(ctx)
 }
@@ -87,7 +86,6 @@ func (r *gameServerRepo) Update(ctx context.Context, s *gen.GameServer) (*gen.Ga
 		SetInstallDir(s.InstallDir).
 		SetProcesses(s.Processes).
 		SetOptions(s.Options).
-		SetCover(s.Cover).
 		SetAppIcon(s.AppIcon).
 		SetAppIconKey(s.AppIconKey).
 		SetAppBackground(s.AppBackground).
@@ -95,8 +93,7 @@ func (r *gameServerRepo) Update(ctx context.Context, s *gen.GameServer) (*gen.Ga
 		SetMgpEndpoint(s.MgpEndpoint).
 		SetKeyID(s.KeyID).
 		SetSecret(s.Secret).
-		SetPassportVisibility(s.PassportVisibility).
-		SetPassportInviteCode(s.PassportInviteCode).
+		SetPassportAccess(s.PassportAccess).
 		SetClientSdkURL(s.ClientSdkURL).
 		SetClientGameURL(s.ClientGameURL).
 		SetClientResourceURL(s.ClientResourceURL).
@@ -113,10 +110,13 @@ func (r *gameServerRepo) Update(ctx context.Context, s *gen.GameServer) (*gen.Ga
 
 func (r *gameServerRepo) Delete(ctx context.Context, id string) error {
 	return WithTx(ctx, r.data.db, func(tx *gen.Tx) error {
-		if _, err := tx.GameAccountLink.Delete().Where(entlink.ServerID(id)).Exec(ctx); err != nil {
+		if _, err := tx.PassportGrant.Delete().Where(entgrant.ServerID(id)).Exec(ctx); err != nil {
 			return err
 		}
-		if _, err := tx.GameAccountUnlink.Delete().Where(entunlink.ServerID(id)).Exec(ctx); err != nil {
+		if _, err := tx.PassportPlay.Delete().Where(entplay.ServerID(id)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.PassportInvite.Delete().Where(entinvite.ServerID(id)).Exec(ctx); err != nil {
 			return err
 		}
 		if _, err := tx.GmSelfService.Delete().Where(entselfservice.ServerID(id)).Exec(ctx); err != nil {
@@ -132,9 +132,6 @@ func (r *gameServerRepo) Delete(ctx context.Context, id string) error {
 			return err
 		}
 		if _, err := tx.GiftCodeBatch.Delete().Where(entbatch.ServerID(id)).Exec(ctx); err != nil {
-			return err
-		}
-		if _, err := tx.GameRecentServer.Delete().Where(entrecent.ServerID(id)).Exec(ctx); err != nil {
 			return err
 		}
 		if _, err := tx.GameServerHistory.Delete().Where(enthistory.ServerID(id)).Exec(ctx); err != nil {
@@ -164,25 +161,6 @@ func (r *gameServerRepo) SaveProbe(ctx context.Context, id string, p biz.GamePro
 		u.SetStatus(p.Status).SetStatusAt(p.At).SetLastOnlineAt(p.At)
 	}
 	return u.Exec(ctx)
-}
-
-func (r *gameServerRepo) TouchRecent(ctx context.Context, userID, serverID, scope string) error {
-	return r.data.db.GameRecentServer.Create().
-		SetUserID(userID).
-		SetServerID(serverID).
-		SetScope(entrecent.Scope(scope)).
-		SetViewedAt(time.Now()).
-		OnConflictColumns(entrecent.FieldUserID, entrecent.FieldScope, entrecent.FieldServerID).
-		UpdateViewedAt().
-		Exec(ctx)
-}
-
-func (r *gameServerRepo) ListRecent(ctx context.Context, userID, scope string, limit int) ([]*gen.GameRecentServer, error) {
-	return r.data.db.GameRecentServer.Query().
-		Where(entrecent.UserID(userID), entrecent.ScopeEQ(entrecent.Scope(scope))).
-		Order(entrecent.ByViewedAt(sql.OrderDesc())).
-		Limit(limit).
-		All(ctx)
 }
 
 func (r *gameServerRepo) AddHistory(ctx context.Context, h *gen.GameServerHistory) error {

@@ -19,12 +19,6 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
-const OperationGakumasPassportServiceAddMyExp = "/v1.gakumas.GakumasPassportService/AddMyExp"
-const OperationGakumasPassportServiceAdjustMyItem = "/v1.gakumas.GakumasPassportService/AdjustMyItem"
-const OperationGakumasPassportServiceAdjustMyJewel = "/v1.gakumas.GakumasPassportService/AdjustMyJewel"
-const OperationGakumasPassportServiceBanMe = "/v1.gakumas.GakumasPassportService/BanMe"
-const OperationGakumasPassportServiceClearMySeminar = "/v1.gakumas.GakumasPassportService/ClearMySeminar"
-const OperationGakumasPassportServiceExportMyArchive = "/v1.gakumas.GakumasPassportService/ExportMyArchive"
 const OperationGakumasPassportServiceGetGame = "/v1.gakumas.GakumasPassportService/GetGame"
 const OperationGakumasPassportServiceGetMemoryPhoto = "/v1.gakumas.GakumasPassportService/GetMemoryPhoto"
 const OperationGakumasPassportServiceGetMyMeishiImage = "/v1.gakumas.GakumasPassportService/GetMyMeishiImage"
@@ -32,34 +26,16 @@ const OperationGakumasPassportServiceGetMyMemory = "/v1.gakumas.GakumasPassportS
 const OperationGakumasPassportServiceGetMyPlayer = "/v1.gakumas.GakumasPassportService/GetMyPlayer"
 const OperationGakumasPassportServiceGetMyPvp = "/v1.gakumas.GakumasPassportService/GetMyPvp"
 const OperationGakumasPassportServiceGetMySeminar = "/v1.gakumas.GakumasPassportService/GetMySeminar"
-const OperationGakumasPassportServiceGrantMyIdolCards = "/v1.gakumas.GakumasPassportService/GrantMyIdolCards"
-const OperationGakumasPassportServiceGrantMySupportCards = "/v1.gakumas.GakumasPassportService/GrantMySupportCards"
-const OperationGakumasPassportServiceKickMe = "/v1.gakumas.GakumasPassportService/KickMe"
 const OperationGakumasPassportServiceListMyGashaDraws = "/v1.gakumas.GakumasPassportService/ListMyGashaDraws"
 const OperationGakumasPassportServiceListMyGifts = "/v1.gakumas.GakumasPassportService/ListMyGifts"
 const OperationGakumasPassportServiceListMyIdolCards = "/v1.gakumas.GakumasPassportService/ListMyIdolCards"
 const OperationGakumasPassportServiceListMyMemories = "/v1.gakumas.GakumasPassportService/ListMyMemories"
 const OperationGakumasPassportServiceListMySupportCards = "/v1.gakumas.GakumasPassportService/ListMySupportCards"
 const OperationGakumasPassportServiceListOngoingGashas = "/v1.gakumas.GakumasPassportService/ListOngoingGashas"
-const OperationGakumasPassportServiceRefillMyActionPoint = "/v1.gakumas.GakumasPassportService/RefillMyActionPoint"
-const OperationGakumasPassportServiceRenameMe = "/v1.gakumas.GakumasPassportService/RenameMe"
-const OperationGakumasPassportServiceResetMyPvpDaily = "/v1.gakumas.GakumasPassportService/ResetMyPvpDaily"
-const OperationGakumasPassportServiceResetMySeminar = "/v1.gakumas.GakumasPassportService/ResetMySeminar"
-const OperationGakumasPassportServiceRevokeMyGifts = "/v1.gakumas.GakumasPassportService/RevokeMyGifts"
-const OperationGakumasPassportServiceSendMyGift = "/v1.gakumas.GakumasPassportService/SendMyGift"
-const OperationGakumasPassportServiceSetMyPassword = "/v1.gakumas.GakumasPassportService/SetMyPassword"
-const OperationGakumasPassportServiceSetMyPvpRate = "/v1.gakumas.GakumasPassportService/SetMyPvpRate"
 const OperationGakumasPassportServiceSetMyRentalMemory = "/v1.gakumas.GakumasPassportService/SetMyRentalMemory"
 const OperationGakumasPassportServiceSetMyRentalSupportCard = "/v1.gakumas.GakumasPassportService/SetMyRentalSupportCard"
-const OperationGakumasPassportServiceUnbanMe = "/v1.gakumas.GakumasPassportService/UnbanMe"
 
 type GakumasPassportServiceHTTPServer interface {
-	AddMyExp(context.Context, *SelfServiceExpRequest) (*MyChangesResponse, error)
-	AdjustMyItem(context.Context, *SelfServiceItemRequest) (*MyChangesResponse, error)
-	AdjustMyJewel(context.Context, *SelfServiceJewelRequest) (*MyChangesResponse, error)
-	BanMe(context.Context, *SelfServiceBanRequest) (*MyBanResponse, error)
-	ClearMySeminar(context.Context, *SelfServiceRequest) (*MySeminarClearResponse, error)
-	ExportMyArchive(context.Context, *SelfServiceRequest) (*MyArchiveExportResponse, error)
 	// GetGame 游戏与已配置的玩法（不含服务端与资源版本）
 	GetGame(context.Context, *MyRequest) (*PlayerGame, error)
 	// GetMemoryPhoto 记忆照片（记忆或培育记录编成记忆的 image_path；游戏里玩家都能看到记忆照片）
@@ -72,9 +48,6 @@ type GakumasPassportServiceHTTPServer interface {
 	GetMyPlayer(context.Context, *MyRequest) (*PlayerDetail, error)
 	GetMyPvp(context.Context, *MyRequest) (*PlayerPvp, error)
 	GetMySeminar(context.Context, *MyRequest) (*PlayerSeminar, error)
-	GrantMyIdolCards(context.Context, *SelfServiceGrantRequest) (*MyIdolCardGrantResponse, error)
-	GrantMySupportCards(context.Context, *SelfServiceGrantRequest) (*MySupportCardGrantResponse, error)
-	KickMe(context.Context, *SelfServiceRequest) (*MyKickResponse, error)
 	ListMyGashaDraws(context.Context, *MyGashaDrawsRequest) (*GashaDrawPage, error)
 	ListMyGifts(context.Context, *MyGiftsRequest) (*GiftPage, error)
 	ListMyIdolCards(context.Context, *MyIdolCardsRequest) (*IdolCardPage, error)
@@ -83,26 +56,16 @@ type GakumasPassportServiceHTTPServer interface {
 	ListMySupportCards(context.Context, *MySupportCardsRequest) (*SupportCardPage, error)
 	// ListOngoingGashas 现在开放的卡池
 	ListOngoingGashas(context.Context, *MyRequest) (*GashaEntryPage, error)
-	// RefillMyActionPoint 自助操作（目标为我绑定的游戏账号）
-	RefillMyActionPoint(context.Context, *SelfServiceRequest) (*MyChangesResponse, error)
-	RenameMe(context.Context, *SelfServiceRenameRequest) (*MyRenameResponse, error)
-	ResetMyPvpDaily(context.Context, *SelfServiceRequest) (*MyChangesResponse, error)
-	ResetMySeminar(context.Context, *SelfServiceRequest) (*MySeminarResetResponse, error)
-	RevokeMyGifts(context.Context, *SelfServiceGiftRevokeRequest) (*MyGiftRevokeResponse, error)
-	SendMyGift(context.Context, *SelfServiceGiftRequest) (*MyGiftSendResponse, error)
-	SetMyPassword(context.Context, *SelfServicePasswordRequest) (*MyPasswordResponse, error)
-	SetMyPvpRate(context.Context, *SelfServiceRateRequest) (*MyChangesResponse, error)
 	// SetMyRentalMemory 设为援助（资料展示并出借）的记忆，与游戏内的资料设置相同
 	SetMyRentalMemory(context.Context, *MyRentalMemoryRequest) (*RentalChange, error)
 	// SetMyRentalSupportCard 设为援助（资料展示并出借）的支援卡，与游戏内的资料设置相同
 	SetMyRentalSupportCard(context.Context, *MyRentalSupportCardRequest) (*RentalChange, error)
-	UnbanMe(context.Context, *SelfServiceRequest) (*MyBanResponse, error)
 }
 
 func RegisterGakumasPassportServiceHTTPServer(s *http.Server, srv GakumasPassportServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/v1/gakumas/games/{server_id}/game", _GakumasPassportService_GetGame0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/games/{server_id}/player", _GakumasPassportService_GetMyPlayer0_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/games/{server_id}/player", _GakumasPassportService_GetMyPlayer1_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/games/{server_id}/idol-cards", _GakumasPassportService_ListMyIdolCards0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/games/{server_id}/support-cards", _GakumasPassportService_ListMySupportCards0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/games/{server_id}/gifts", _GakumasPassportService_ListMyGifts0_HTTP_Handler(srv))
@@ -116,24 +79,6 @@ func RegisterGakumasPassportServiceHTTPServer(s *http.Server, srv GakumasPasspor
 	r.GET("/api/v1/gakumas/games/{server_id}/pvp", _GakumasPassportService_GetMyPvp0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/games/{server_id}/seminar", _GakumasPassportService_GetMySeminar0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/games/{server_id}/gashas/ongoing", _GakumasPassportService_ListOngoingGashas0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/action-point-refill", _GakumasPassportService_RefillMyActionPoint0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/idol-card-grant-all", _GakumasPassportService_GrantMyIdolCards0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/support-card-grant-all", _GakumasPassportService_GrantMySupportCards0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/kick", _GakumasPassportService_KickMe0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/rename", _GakumasPassportService_RenameMe0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/pvp-reset-daily", _GakumasPassportService_ResetMyPvpDaily0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/archive-export", _GakumasPassportService_ExportMyArchive0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/gift-send", _GakumasPassportService_SendMyGift0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/gift-revoke", _GakumasPassportService_RevokeMyGifts0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/jewel-adjust", _GakumasPassportService_AdjustMyJewel0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/item-adjust", _GakumasPassportService_AdjustMyItem0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/exp-add", _GakumasPassportService_AddMyExp0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/ban", _GakumasPassportService_BanMe0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/unban", _GakumasPassportService_UnbanMe0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/password", _GakumasPassportService_SetMyPassword0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/pvp-rate", _GakumasPassportService_SetMyPvpRate0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/seminar-clear", _GakumasPassportService_ClearMySeminar0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/games/{server_id}/self-service/seminar-reset", _GakumasPassportService_ResetMySeminar0_HTTP_Handler(srv))
 }
 
 func _GakumasPassportService_GetGame0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
@@ -158,7 +103,7 @@ func _GakumasPassportService_GetGame0_HTTP_Handler(srv GakumasPassportServiceHTT
 	}
 }
 
-func _GakumasPassportService_GetMyPlayer0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasPassportService_GetMyPlayer1_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in MyRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -472,463 +417,7 @@ func _GakumasPassportService_ListOngoingGashas0_HTTP_Handler(srv GakumasPassport
 	}
 }
 
-func _GakumasPassportService_RefillMyActionPoint0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceRefillMyActionPoint)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RefillMyActionPoint(ctx, req.(*SelfServiceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyChangesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_GrantMyIdolCards0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceGrantRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceGrantMyIdolCards)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GrantMyIdolCards(ctx, req.(*SelfServiceGrantRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyIdolCardGrantResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_GrantMySupportCards0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceGrantRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceGrantMySupportCards)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GrantMySupportCards(ctx, req.(*SelfServiceGrantRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySupportCardGrantResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_KickMe0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceKickMe)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.KickMe(ctx, req.(*SelfServiceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyKickResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_RenameMe0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRenameRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceRenameMe)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RenameMe(ctx, req.(*SelfServiceRenameRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyRenameResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_ResetMyPvpDaily0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceResetMyPvpDaily)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ResetMyPvpDaily(ctx, req.(*SelfServiceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyChangesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_ExportMyArchive0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceExportMyArchive)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ExportMyArchive(ctx, req.(*SelfServiceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyArchiveExportResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_SendMyGift0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceGiftRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceSendMyGift)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SendMyGift(ctx, req.(*SelfServiceGiftRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyGiftSendResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_RevokeMyGifts0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceGiftRevokeRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceRevokeMyGifts)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RevokeMyGifts(ctx, req.(*SelfServiceGiftRevokeRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyGiftRevokeResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_AdjustMyJewel0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceJewelRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceAdjustMyJewel)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AdjustMyJewel(ctx, req.(*SelfServiceJewelRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyChangesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_AdjustMyItem0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceItemRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceAdjustMyItem)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AdjustMyItem(ctx, req.(*SelfServiceItemRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyChangesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_AddMyExp0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceExpRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceAddMyExp)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AddMyExp(ctx, req.(*SelfServiceExpRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyChangesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_BanMe0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceBanRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceBanMe)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.BanMe(ctx, req.(*SelfServiceBanRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyBanResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_UnbanMe0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceUnbanMe)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UnbanMe(ctx, req.(*SelfServiceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyBanResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_SetMyPassword0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServicePasswordRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceSetMyPassword)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetMyPassword(ctx, req.(*SelfServicePasswordRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyPasswordResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_SetMyPvpRate0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRateRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceSetMyPvpRate)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetMyPvpRate(ctx, req.(*SelfServiceRateRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MyChangesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_ClearMySeminar0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceClearMySeminar)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ClearMySeminar(ctx, req.(*SelfServiceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySeminarClearResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasPassportService_ResetMySeminar0_HTTP_Handler(srv GakumasPassportServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SelfServiceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasPassportServiceResetMySeminar)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ResetMySeminar(ctx, req.(*SelfServiceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MySeminarResetResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 type GakumasPassportServiceHTTPClient interface {
-	AddMyExp(ctx context.Context, req *SelfServiceExpRequest, opts ...http.CallOption) (rsp *MyChangesResponse, err error)
-	AdjustMyItem(ctx context.Context, req *SelfServiceItemRequest, opts ...http.CallOption) (rsp *MyChangesResponse, err error)
-	AdjustMyJewel(ctx context.Context, req *SelfServiceJewelRequest, opts ...http.CallOption) (rsp *MyChangesResponse, err error)
-	BanMe(ctx context.Context, req *SelfServiceBanRequest, opts ...http.CallOption) (rsp *MyBanResponse, err error)
-	ClearMySeminar(ctx context.Context, req *SelfServiceRequest, opts ...http.CallOption) (rsp *MySeminarClearResponse, err error)
-	ExportMyArchive(ctx context.Context, req *SelfServiceRequest, opts ...http.CallOption) (rsp *MyArchiveExportResponse, err error)
 	// GetGame 游戏与已配置的玩法（不含服务端与资源版本）
 	GetGame(ctx context.Context, req *MyRequest, opts ...http.CallOption) (rsp *PlayerGame, err error)
 	// GetMemoryPhoto 记忆照片（记忆或培育记录编成记忆的 image_path；游戏里玩家都能看到记忆照片）
@@ -941,9 +430,6 @@ type GakumasPassportServiceHTTPClient interface {
 	GetMyPlayer(ctx context.Context, req *MyRequest, opts ...http.CallOption) (rsp *PlayerDetail, err error)
 	GetMyPvp(ctx context.Context, req *MyRequest, opts ...http.CallOption) (rsp *PlayerPvp, err error)
 	GetMySeminar(ctx context.Context, req *MyRequest, opts ...http.CallOption) (rsp *PlayerSeminar, err error)
-	GrantMyIdolCards(ctx context.Context, req *SelfServiceGrantRequest, opts ...http.CallOption) (rsp *MyIdolCardGrantResponse, err error)
-	GrantMySupportCards(ctx context.Context, req *SelfServiceGrantRequest, opts ...http.CallOption) (rsp *MySupportCardGrantResponse, err error)
-	KickMe(ctx context.Context, req *SelfServiceRequest, opts ...http.CallOption) (rsp *MyKickResponse, err error)
 	ListMyGashaDraws(ctx context.Context, req *MyGashaDrawsRequest, opts ...http.CallOption) (rsp *GashaDrawPage, err error)
 	ListMyGifts(ctx context.Context, req *MyGiftsRequest, opts ...http.CallOption) (rsp *GiftPage, err error)
 	ListMyIdolCards(ctx context.Context, req *MyIdolCardsRequest, opts ...http.CallOption) (rsp *IdolCardPage, err error)
@@ -952,20 +438,10 @@ type GakumasPassportServiceHTTPClient interface {
 	ListMySupportCards(ctx context.Context, req *MySupportCardsRequest, opts ...http.CallOption) (rsp *SupportCardPage, err error)
 	// ListOngoingGashas 现在开放的卡池
 	ListOngoingGashas(ctx context.Context, req *MyRequest, opts ...http.CallOption) (rsp *GashaEntryPage, err error)
-	// RefillMyActionPoint 自助操作（目标为我绑定的游戏账号）
-	RefillMyActionPoint(ctx context.Context, req *SelfServiceRequest, opts ...http.CallOption) (rsp *MyChangesResponse, err error)
-	RenameMe(ctx context.Context, req *SelfServiceRenameRequest, opts ...http.CallOption) (rsp *MyRenameResponse, err error)
-	ResetMyPvpDaily(ctx context.Context, req *SelfServiceRequest, opts ...http.CallOption) (rsp *MyChangesResponse, err error)
-	ResetMySeminar(ctx context.Context, req *SelfServiceRequest, opts ...http.CallOption) (rsp *MySeminarResetResponse, err error)
-	RevokeMyGifts(ctx context.Context, req *SelfServiceGiftRevokeRequest, opts ...http.CallOption) (rsp *MyGiftRevokeResponse, err error)
-	SendMyGift(ctx context.Context, req *SelfServiceGiftRequest, opts ...http.CallOption) (rsp *MyGiftSendResponse, err error)
-	SetMyPassword(ctx context.Context, req *SelfServicePasswordRequest, opts ...http.CallOption) (rsp *MyPasswordResponse, err error)
-	SetMyPvpRate(ctx context.Context, req *SelfServiceRateRequest, opts ...http.CallOption) (rsp *MyChangesResponse, err error)
 	// SetMyRentalMemory 设为援助（资料展示并出借）的记忆，与游戏内的资料设置相同
 	SetMyRentalMemory(ctx context.Context, req *MyRentalMemoryRequest, opts ...http.CallOption) (rsp *RentalChange, err error)
 	// SetMyRentalSupportCard 设为援助（资料展示并出借）的支援卡，与游戏内的资料设置相同
 	SetMyRentalSupportCard(ctx context.Context, req *MyRentalSupportCardRequest, opts ...http.CallOption) (rsp *RentalChange, err error)
-	UnbanMe(ctx context.Context, req *SelfServiceRequest, opts ...http.CallOption) (rsp *MyBanResponse, err error)
 }
 
 type GakumasPassportServiceHTTPClientImpl struct {
@@ -974,84 +450,6 @@ type GakumasPassportServiceHTTPClientImpl struct {
 
 func NewGakumasPassportServiceHTTPClient(client *http.Client) GakumasPassportServiceHTTPClient {
 	return &GakumasPassportServiceHTTPClientImpl{client}
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) AddMyExp(ctx context.Context, in *SelfServiceExpRequest, opts ...http.CallOption) (*MyChangesResponse, error) {
-	var out MyChangesResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/exp-add"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceAddMyExp))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) AdjustMyItem(ctx context.Context, in *SelfServiceItemRequest, opts ...http.CallOption) (*MyChangesResponse, error) {
-	var out MyChangesResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/item-adjust"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceAdjustMyItem))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) AdjustMyJewel(ctx context.Context, in *SelfServiceJewelRequest, opts ...http.CallOption) (*MyChangesResponse, error) {
-	var out MyChangesResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/jewel-adjust"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceAdjustMyJewel))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) BanMe(ctx context.Context, in *SelfServiceBanRequest, opts ...http.CallOption) (*MyBanResponse, error) {
-	var out MyBanResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/ban"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceBanMe))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) ClearMySeminar(ctx context.Context, in *SelfServiceRequest, opts ...http.CallOption) (*MySeminarClearResponse, error) {
-	var out MySeminarClearResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/seminar-clear"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceClearMySeminar))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) ExportMyArchive(ctx context.Context, in *SelfServiceRequest, opts ...http.CallOption) (*MyArchiveExportResponse, error) {
-	var out MyArchiveExportResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/archive-export"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceExportMyArchive))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
 }
 
 // GetGame 游戏与已配置的玩法（不含服务端与资源版本）
@@ -1150,45 +548,6 @@ func (c *GakumasPassportServiceHTTPClientImpl) GetMySeminar(ctx context.Context,
 	return &out, nil
 }
 
-func (c *GakumasPassportServiceHTTPClientImpl) GrantMyIdolCards(ctx context.Context, in *SelfServiceGrantRequest, opts ...http.CallOption) (*MyIdolCardGrantResponse, error) {
-	var out MyIdolCardGrantResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/idol-card-grant-all"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceGrantMyIdolCards))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) GrantMySupportCards(ctx context.Context, in *SelfServiceGrantRequest, opts ...http.CallOption) (*MySupportCardGrantResponse, error) {
-	var out MySupportCardGrantResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/support-card-grant-all"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceGrantMySupportCards))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) KickMe(ctx context.Context, in *SelfServiceRequest, opts ...http.CallOption) (*MyKickResponse, error) {
-	var out MyKickResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/kick"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceKickMe))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 func (c *GakumasPassportServiceHTTPClientImpl) ListMyGashaDraws(ctx context.Context, in *MyGashaDrawsRequest, opts ...http.CallOption) (*GashaDrawPage, error) {
 	var out GashaDrawPage
 	pattern := "/api/v1/gakumas/games/{server_id}/gasha-draws"
@@ -1269,111 +628,6 @@ func (c *GakumasPassportServiceHTTPClientImpl) ListOngoingGashas(ctx context.Con
 	return &out, nil
 }
 
-// RefillMyActionPoint 自助操作（目标为我绑定的游戏账号）
-func (c *GakumasPassportServiceHTTPClientImpl) RefillMyActionPoint(ctx context.Context, in *SelfServiceRequest, opts ...http.CallOption) (*MyChangesResponse, error) {
-	var out MyChangesResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/action-point-refill"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceRefillMyActionPoint))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) RenameMe(ctx context.Context, in *SelfServiceRenameRequest, opts ...http.CallOption) (*MyRenameResponse, error) {
-	var out MyRenameResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/rename"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceRenameMe))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) ResetMyPvpDaily(ctx context.Context, in *SelfServiceRequest, opts ...http.CallOption) (*MyChangesResponse, error) {
-	var out MyChangesResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/pvp-reset-daily"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceResetMyPvpDaily))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) ResetMySeminar(ctx context.Context, in *SelfServiceRequest, opts ...http.CallOption) (*MySeminarResetResponse, error) {
-	var out MySeminarResetResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/seminar-reset"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceResetMySeminar))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) RevokeMyGifts(ctx context.Context, in *SelfServiceGiftRevokeRequest, opts ...http.CallOption) (*MyGiftRevokeResponse, error) {
-	var out MyGiftRevokeResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/gift-revoke"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceRevokeMyGifts))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) SendMyGift(ctx context.Context, in *SelfServiceGiftRequest, opts ...http.CallOption) (*MyGiftSendResponse, error) {
-	var out MyGiftSendResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/gift-send"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceSendMyGift))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) SetMyPassword(ctx context.Context, in *SelfServicePasswordRequest, opts ...http.CallOption) (*MyPasswordResponse, error) {
-	var out MyPasswordResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/password"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceSetMyPassword))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) SetMyPvpRate(ctx context.Context, in *SelfServiceRateRequest, opts ...http.CallOption) (*MyChangesResponse, error) {
-	var out MyChangesResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/pvp-rate"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceSetMyPvpRate))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // SetMyRentalMemory 设为援助（资料展示并出借）的记忆，与游戏内的资料设置相同
 func (c *GakumasPassportServiceHTTPClientImpl) SetMyRentalMemory(ctx context.Context, in *MyRentalMemoryRequest, opts ...http.CallOption) (*RentalChange, error) {
 	var out RentalChange
@@ -1394,19 +648,6 @@ func (c *GakumasPassportServiceHTTPClientImpl) SetMyRentalSupportCard(ctx contex
 	pattern := "/api/v1/gakumas/games/{server_id}/rental-support-card"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationGakumasPassportServiceSetMyRentalSupportCard))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasPassportServiceHTTPClientImpl) UnbanMe(ctx context.Context, in *SelfServiceRequest, opts ...http.CallOption) (*MyBanResponse, error) {
-	var out MyBanResponse
-	pattern := "/api/v1/gakumas/games/{server_id}/self-service/unban"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasPassportServiceUnbanMe))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

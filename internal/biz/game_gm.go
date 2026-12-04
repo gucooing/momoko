@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"sort"
 	"strings"
 	"time"
 
@@ -18,6 +17,7 @@ import (
 	"momoko/internal/data/ent/gen"
 	entschema "momoko/internal/data/ent/schema"
 	"momoko/pkg/mgp"
+	"momoko/pkg/mgp/games"
 	"momoko/pkg/response"
 )
 
@@ -47,15 +47,12 @@ type GmActor struct {
 	Platform string
 }
 
-// GmLink 绑定了通行证（passport_users）的游戏账号（GM 页面展示用）。
-type GmLink struct {
+// GmPassport 游戏账号属于的通行证（GM 页面展示用）：游戏在玩家条目里给出 passportUid，或游玩记录里缓存的 pid。
+type GmPassport struct {
 	PID            string
 	PassportUserID string
 	Username       string
 	Name           string
-	Method         string
-	Nickname       string
-	LinkedAt       time.Time
 }
 
 // GmExecutionFilter GM 记录筛选。
@@ -106,10 +103,14 @@ type GmRepo interface {
 	GetConfigRevision(ctx context.Context, id string) (*gen.GameConfigRevision, error)
 	LastPublished(ctx context.Context, serverID string) (map[string]*gen.GameConfigRevision, error)
 
-	LinksByPIDs(ctx context.Context, serverID string, pids []string) ([]*GmLink, error)
-	LinkedPIDs(ctx context.Context, serverID string) (map[string]struct{}, error)
-	// FindLinksByUser 按通行证用户名 / 昵称查找绑定。
-	FindLinksByUser(ctx context.Context, serverID, q string, limit int) ([]*GmLink, error)
+	// PassportUsers 通行证用户 id → 用户名与昵称（PID 为空）。
+	PassportUsers(ctx context.Context, ids []string) (map[string]*GmPassport, error)
+	// PassportsByPIDs 游玩记录里缓存的 pid 属于的通行证（客户端日志用）。
+	PassportsByPIDs(ctx context.Context, serverID string, pids []string) ([]*GmPassport, error)
+	// FindPassportPIDs 用户名或昵称匹配的通行证在这台服务器上的 pid（游玩记录里缓存的）。
+	FindPassportPIDs(ctx context.Context, serverID, q string, limit int) ([]string, error)
+	// PassportPlayerCount 用通行证进过这台服务器的玩家数。
+	PassportPlayerCount(ctx context.Context, serverID string) (int, error)
 }
 
 // GmUsecase GM 运营（管理端）的通用部分：操作执行与审计（GM 记录）、审批、玩家自助规则的设置、配置文档的草稿与版本、
@@ -151,13 +152,12 @@ func (uc *GmUsecase) AdminActor(ctx context.Context, userID, ip, platform string
 	return a
 }
 
-// Context 返回 GM 页面上下文，并记入「最近查看」。
+// Context 返回 GM 页面上下文。
 func (uc *GmUsecase) Context(ctx context.Context, userID, serverID string) (*v1.GetGmContextResponse, error) {
 	s, err := uc.servers.Get(ctx, serverID)
 	if err != nil {
 		return nil, err
 	}
-	uc.servers.TouchRecent(ctx, userID, serverID, GameRecentScopeAdmin)
 	out := &v1.GetGmContextResponse{
 		Server:   uc.servers.Brief(ctx, s),
 		Timezone: uc.servers.Location(s).String(),
@@ -172,63 +172,82 @@ func (uc *GmUsecase) Context(ctx context.Context, userID, serverID string) (*v1.
 			}
 		}
 	}
-	if linked, err := uc.repo.LinkedPIDs(ctx, serverID); err == nil {
-		out.LinkedAccounts = int32(len(linked))
+	if n, err := uc.repo.PassportPlayerCount(ctx, serverID); err == nil {
+		out.PassportPlayers = int32(n)
 	}
 	return out, nil
 }
 
-func gmLinkProto(l *GmLink) *v1.GmPlayerLink {
-	return &v1.GmPlayerLink{
-		Pid:            l.PID,
-		PassportUserId: l.PassportUserID,
-		Username:       l.Username,
-		Name:           l.Name,
-		Method:         l.Method,
-		LinkedAt:       timestamppb.New(l.LinkedAt),
+func gmPassportProto(p *GmPassport) *v1.GmPlayerPassport {
+	return &v1.GmPlayerPassport{
+		Pid:            p.PID,
+		PassportUserId: p.PassportUserID,
+		Username:       p.Username,
+		Name:           p.Name,
 	}
 }
 
-// Links 这些玩家绑定的通行证。
-func (uc *GmUsecase) Links(ctx context.Context, serverID string, pids []string) ([]*v1.GmPlayerLink, error) {
-	links, err := uc.repo.LinksByPIDs(ctx, serverID, pids)
+// GmPlayerRef 玩家条目里的 pid 与游戏给出的通行证用户 id。
+type GmPlayerRef struct {
+	PID         string
+	PassportUID string
+}
+
+// Passports 这些玩家属于的通行证（游戏在玩家条目里给出 passportUid；没有的不返回）。
+func (uc *GmUsecase) Passports(ctx context.Context, players []GmPlayerRef) ([]*v1.GmPlayerPassport, error) {
+	ids := make([]string, 0, len(players))
+	for _, p := range players {
+		if p.PassportUID != "" {
+			ids = append(ids, p.PassportUID)
+		}
+	}
+	out := []*v1.GmPlayerPassport{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	users, err := uc.repo.PassportUsers(ctx, ids)
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	out := make([]*v1.GmPlayerLink, 0, len(links))
-	for _, l := range links {
-		out = append(out, gmLinkProto(l))
+	for _, p := range players {
+		if p.PassportUID == "" {
+			continue
+		}
+		gp := &GmPassport{PID: p.PID, PassportUserID: p.PassportUID}
+		if u, ok := users[p.PassportUID]; ok {
+			gp.Username, gp.Name = u.Username, u.Name
+		}
+		out = append(out, gmPassportProto(gp))
 	}
 	return out, nil
 }
 
-// LinkedPIDs 已绑定通行证的全部玩家（按 pid 排序）。
-func (uc *GmUsecase) LinkedPIDs(ctx context.Context, serverID string) ([]string, error) {
-	linked, err := uc.repo.LinkedPIDs(ctx, serverID)
+// MissingPassportPIDs 用户名或昵称匹配 q 的通行证在这台服务器上的 pid 里，不在 have 中的那些（玩家列表第一页的关键字搜索补上）。
+func (uc *GmUsecase) MissingPassportPIDs(ctx context.Context, serverID, q string, have []string) ([]string, error) {
+	found, err := uc.FindPassportPIDs(ctx, serverID, q, 10)
 	if err != nil {
-		return nil, ErrSystem(err)
+		return nil, err
 	}
-	out := make([]string, 0, len(linked))
-	for pid := range linked {
-		out = append(out, pid)
+	seen := make(map[string]bool, len(have))
+	for _, pid := range have {
+		seen[pid] = true
 	}
-	sort.Strings(out)
-	return out, nil
-}
-
-// FindLinkedPIDs 按通行证用户名或昵称查找绑定的玩家。
-func (uc *GmUsecase) FindLinkedPIDs(ctx context.Context, serverID, q string, limit int) ([]string, error) {
-	links, err := uc.repo.FindLinksByUser(ctx, serverID, q, limit)
-	if err != nil {
-		return nil, ErrSystem(err)
-	}
-	out := make([]string, 0, len(links))
-	for _, l := range links {
-		if l.PID != "" {
-			out = append(out, l.PID)
+	var out []string
+	for _, pid := range found {
+		if !seen[pid] {
+			out = append(out, pid)
 		}
 	}
 	return out, nil
+}
+
+// FindPassportPIDs 按通行证用户名或昵称查找这台服务器上的玩家（游玩记录里缓存的 pid）。
+func (uc *GmUsecase) FindPassportPIDs(ctx context.Context, serverID, q string, limit int) ([]string, error) {
+	pids, err := uc.repo.FindPassportPIDs(ctx, serverID, q, limit)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	return pids, nil
 }
 
 // CountExecutions 涉及某玩家的 GM 记录数。
@@ -240,34 +259,8 @@ func (uc *GmUsecase) CountExecutions(ctx context.Context, serverID, pid string) 
 	return int32(n), nil
 }
 
-// 操作的风险等级：low 直接执行；medium 执行前预览；high 玩家自助时开启了两步验证需要验证码；
-// danger 管理员需要输入玩家昵称确认。
-const (
-	RiskLow    = "low"
-	RiskMedium = "medium"
-	RiskHigh   = "high"
-	RiskDanger = "danger"
-)
-
-// 操作目标：player 单个玩家；players 1–GmMaxTargets 个玩家；server 无目标。
-const (
-	TargetPlayer  = "player"
-	TargetPlayers = "players"
-	TargetServer  = "server"
-)
-
 // GmMaxTargets 一次操作最多的玩家数。
 const GmMaxTargets = 200
-
-// GmOperation 一个操作的权限信息：标题、分组、风险、目标与是否允许开放给玩家自助。
-type GmOperation struct {
-	ID          string
-	Title       string
-	Group       string
-	Risk        string
-	Target      string
-	SelfService bool
-}
 
 // GmExecutionInput 一次操作的输入。Params 为操作参数（记入 GM 记录，审批时重放）。
 type GmExecutionInput struct {
@@ -279,9 +272,6 @@ type GmExecutionInput struct {
 	Source  string
 }
 
-// GmCall 对一个目标调用游戏服务端（服务器操作 pid 为空），返回内容。
-type GmCall func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error)
-
 // GmTargetOutcome 操作对一个目标的结果：记录格式见 entschema.GmOutcome；Result 为调用返回的内容（失败时为空）。
 type GmTargetOutcome struct {
 	entschema.GmOutcome
@@ -289,11 +279,11 @@ type GmTargetOutcome struct {
 }
 
 // targetsValid 按操作的目标类型校验目标数量。
-func targetsValid(op *GmOperation, targets []string) bool {
+func targetsValid(op mgp.Operation, targets []string) bool {
 	switch op.Target {
-	case TargetServer:
+	case mgp.TargetServer:
 		return len(targets) == 0
-	case TargetPlayer:
+	case mgp.TargetPlayer:
 		return len(targets) == 1 && targets[0] != ""
 	default:
 		if len(targets) == 0 || len(targets) > GmMaxTargets {
@@ -310,7 +300,7 @@ func targetsValid(op *GmOperation, targets []string) bool {
 	}
 }
 
-func (uc *GmUsecase) newExecution(s *gen.GameServer, op *GmOperation, actor GmActor, in GmExecutionInput) *gen.GmExecution {
+func (uc *GmUsecase) newExecution(s *gen.GameServer, op mgp.Operation, actor GmActor, in GmExecutionInput) *gen.GmExecution {
 	params := in.Params
 	if len(params) == 0 {
 		params = json.RawMessage("{}")
@@ -344,32 +334,104 @@ func (uc *GmUsecase) newExecution(s *gen.GameServer, op *GmOperation, actor GmAc
 	}
 }
 
-// Execute 校验目标，写一条 GM 记录，再对每个目标调用 call（单个目标失败不影响其他目标）。
-// names 为目标当前的昵称（记录用）。
-func (uc *GmUsecase) Execute(ctx context.Context, actor GmActor, s *gen.GameServer, op *GmOperation, in GmExecutionInput, names map[string]string, call GmCall) (*gen.GmExecution, []GmTargetOutcome, error) {
-	if !targetsValid(op, in.Targets) {
+// gameOf 服务器所属游戏的 GM 适配与 MGP 客户端；Momoko 不认识这款游戏时为 ErrGmGameUnsupported。
+func (uc *GmUsecase) gameOf(s *gen.GameServer) (mgp.Game, *mgp.Client, error) {
+	g, ok := games.Of(s.Game)
+	if !ok {
+		return nil, nil, ErrGmGameUnsupported
+	}
+	c, err := uc.servers.Client(s)
+	if err != nil {
+		return nil, nil, err
+	}
+	return g, c, nil
+}
+
+// ServerClient 一台服务器的 MGP 客户端（各游戏自己的接口读数据用）：服务器必须运行 game 这款游戏。
+func (uc *GmUsecase) ServerClient(ctx context.Context, serverID, game string) (*gen.GameServer, *mgp.Client, error) {
+	s, c, err := uc.servers.ClientOf(ctx, serverID)
+	if err != nil {
+		return nil, nil, err
+	}
+	if s.Game != game {
+		return nil, nil, ErrGmGameUnsupported
+	}
+	return s, c, nil
+}
+
+// gmPrepared 准备好的一次操作：操作、按参数选好的调用与目标当前的昵称。
+type gmPrepared struct {
+	game  mgp.Game
+	op    mgp.Operation
+	call  mgp.OperationCall
+	names map[string]string
+}
+
+// prepare 准备服务器所属游戏的一次操作。
+func (uc *GmUsecase) prepare(ctx context.Context, s *gen.GameServer, command string, params json.RawMessage, pids []string) (*gmPrepared, error) {
+	g, c, err := uc.gameOf(s)
+	if err != nil {
+		return nil, err
+	}
+	op, ok := mgp.FindOperation(g.Operations(), command)
+	if !ok {
+		return nil, ErrGmCommandNotFound
+	}
+	call, err := g.Prepare(c, command, params)
+	if errors.Is(err, mgp.ErrUnknownOperation) {
+		return nil, ErrGmCommandNotFound
+	}
+	if err != nil {
+		return nil, ErrGmParams
+	}
+	names, err := g.Names(ctx, c, pids)
+	if err != nil {
+		return nil, GameMGPError(err)
+	}
+	return &gmPrepared{game: g, op: op, call: call, names: names}, nil
+}
+
+// Run 执行一个 GM 操作（GM 页面）：校验目标，写一条 GM 记录，再对每个目标调用游戏服务端（单个目标失败不影响其他目标）。
+func (uc *GmUsecase) Run(ctx context.Context, actor GmActor, serverID, command string, in GmExecutionInput) (*gen.GmExecution, []GmTargetOutcome, error) {
+	s, err := uc.servers.Get(ctx, serverID)
+	if err != nil {
+		return nil, nil, err
+	}
+	p, err := uc.prepare(ctx, s, command, in.Params, in.Targets)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !targetsValid(p.op, in.Targets) {
 		return nil, nil, ErrGmTargets
 	}
-	e := uc.newExecution(s, op, actor, in)
+	e := uc.newExecution(s, p.op, actor, in)
 	e.Status = "running"
-	e, err := uc.repo.CreateExecution(ctx, e)
-	if err != nil {
+	if e, err = uc.repo.CreateExecution(ctx, e); err != nil {
 		return nil, nil, ErrSystem(err)
 	}
-	e, outcomes := uc.run(ctx, op, e, names, call)
+	e, outcomes := uc.run(ctx, p.op, e, p.names, p.call)
+	if b, ok := p.game.(mgp.BackupRecorder); ok {
+		results := make([]proto.Message, 0, len(outcomes))
+		for _, o := range outcomes {
+			if o.Result != nil {
+				results = append(results, o.Result)
+			}
+		}
+		e = uc.SetBackupRef(ctx, e, b.BackupIDs(results))
+	}
 	return e, outcomes, nil
 }
 
 // run 逐个目标调用并把结果写回记录。幂等键为记录的 requestId（玩家操作再加上 pid），
 // 审批后重放与网络重试都不会让游戏服务端重复执行。
-func (uc *GmUsecase) run(ctx context.Context, op *GmOperation, e *gen.GmExecution, names map[string]string, call GmCall) (*gen.GmExecution, []GmTargetOutcome) {
+func (uc *GmUsecase) run(ctx context.Context, op mgp.Operation, e *gen.GmExecution, names map[string]string, call mgp.OperationCall) (*gen.GmExecution, []GmTargetOutcome) {
 	opt := mgp.OperationOptions{
 		Operator: e.ActorName,
 		DryRun:   e.DryRun,
 	}
 	start := time.Now()
 	targets := e.TargetPids
-	if op.Target == TargetServer {
+	if op.Target == mgp.TargetServer {
 		targets = []string{""}
 	}
 	outcomes := make([]GmTargetOutcome, 0, len(targets))
@@ -608,11 +670,8 @@ func (uc *GmUsecase) pendingOf(ctx context.Context, serverID, id string) (*gen.G
 	return e, nil
 }
 
-// GmReplay 按记录给出它的操作、按保存的参数调用游戏服务端的函数与目标当前的昵称。
-type GmReplay func(ctx context.Context, s *gen.GameServer, e *gen.GmExecution) (*GmOperation, GmCall, map[string]string, error)
-
-// Approve 批准玩家的申请并执行。
-func (uc *GmUsecase) Approve(ctx context.Context, reviewer GmActor, serverID, id, note string, replay GmReplay) (*v1.GmExecution, error) {
+// Approve 批准玩家的申请并按记录里保存的参数执行。
+func (uc *GmUsecase) Approve(ctx context.Context, reviewer GmActor, serverID, id, note string) (*v1.GmExecution, error) {
 	e, err := uc.pendingOf(ctx, serverID, id)
 	if err != nil {
 		return nil, err
@@ -621,7 +680,7 @@ func (uc *GmUsecase) Approve(ctx context.Context, reviewer GmActor, serverID, id
 	if err != nil {
 		return nil, err
 	}
-	op, call, names, err := replay(ctx, s, e)
+	p, err := uc.prepare(ctx, s, e.Command, json.RawMessage(e.Params), e.TargetPids)
 	if err != nil {
 		return nil, err
 	}
@@ -631,7 +690,7 @@ func (uc *GmUsecase) Approve(ctx context.Context, reviewer GmActor, serverID, id
 	if e, err = uc.repo.SaveExecution(ctx, e); err != nil {
 		return nil, ErrSystem(err)
 	}
-	e, _ = uc.run(ctx, op, e, names, call)
+	e, _ = uc.run(ctx, p.op, e, p.names, p.call)
 	return GmExecutionProto(e, true), nil
 }
 
@@ -654,22 +713,26 @@ func (uc *GmUsecase) Reject(ctx context.Context, reviewer GmActor, serverID, id,
 	return GmExecutionProto(e, true), nil
 }
 
-// SelfServicePolicies 玩家自助设置：只列出 ops 中允许开放给玩家自助的操作（没有设置的视为未开放）。
-func (uc *GmUsecase) SelfServicePolicies(ctx context.Context, serverID string, ops []GmOperation) ([]*v1.GmSelfServicePolicy, *gen.GameServer, error) {
+// SelfServicePolicies 玩家自助设置：只列出服务器所属游戏允许开放给玩家自助的操作（没有设置的视为未开放）。
+func (uc *GmUsecase) SelfServicePolicies(ctx context.Context, serverID string) ([]*v1.GmSelfServicePolicy, error) {
 	s, err := uc.servers.Get(ctx, serverID)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
+	}
+	g, ok := games.Of(s.Game)
+	if !ok {
+		return nil, ErrGmGameUnsupported
 	}
 	rows, err := uc.repo.ListSelfService(ctx, serverID)
 	if err != nil {
-		return nil, nil, ErrSystem(err)
+		return nil, ErrSystem(err)
 	}
 	byCmd := map[string]*gen.GmSelfService{}
 	for _, r := range rows {
 		byCmd[r.Command] = r
 	}
 	var out []*v1.GmSelfServicePolicy
-	for _, op := range ops {
+	for _, op := range g.Operations() {
 		if !op.SelfService {
 			continue
 		}
@@ -686,12 +749,12 @@ func (uc *GmUsecase) SelfServicePolicies(ctx context.Context, serverID string, o
 		}
 		out = append(out, p)
 	}
-	return out, s, nil
+	return out, nil
 }
 
 // UpdateSelfService 修改一个操作的玩家自助设置（立即生效）。
-func (uc *GmUsecase) UpdateSelfService(ctx context.Context, actor GmActor, req *v1.UpdateGmSelfServiceRequest, ops []GmOperation) (*v1.GmSelfServicePolicy, error) {
-	policies, _, err := uc.SelfServicePolicies(ctx, req.ServerId, ops)
+func (uc *GmUsecase) UpdateSelfService(ctx context.Context, actor GmActor, req *v1.UpdateGmSelfServiceRequest) (*v1.GmSelfServicePolicy, error) {
+	policies, err := uc.SelfServicePolicies(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}

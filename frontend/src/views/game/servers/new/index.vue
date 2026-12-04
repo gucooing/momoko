@@ -49,13 +49,11 @@
             :data-game="a.id"
             @click="chooseGame(a.id)"
           >
-            <span v-if="gameCover(a.id)" class="gsn__game-art">
-              <GameImage :src="gameCover(a.id)" alt="" eager />
-              <span v-if="game === a.id" class="gsn__game-check"><UIcon name="i-lucide-check" /></span>
-            </span>
-            <span v-else class="gsn__game-band"><span class="gsn__game-logo">{{ adapterName(a.id).charAt(0) }}</span></span>
             <span class="gsn__game-body">
-              <b>{{ adapterName(a.id) }}</b>
+              <b class="gsn__game-name">
+                {{ adapterName(a.id) }}
+                <UIcon v-if="game === a.id" name="i-lucide-circle-check" class="gsn__game-check" />
+              </b>
               <small>{{ t(`gameServers.list.adapterDriver.${a.gmDriver}`, a.gmDriver) }}</small>
               <span class="gsn__caps">
                 <span v-for="m in a.modes" :key="m" class="gsn__cap">{{ t(`gameServers.mode.${m}`) }}</span>
@@ -199,8 +197,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { gameCover } from '@/games'
-import GameImage from '@/components/game/GameImage.vue'
 import { createGameServer, detectGameServerDir, listGameAdapters, testGameServer } from '@/api/gameServer'
 import { getRequestErrorMessage } from '@/utils/request'
 import type { DetectGameServerDirResponse, GameAdapter, GameServerCheck, GameServerInfo } from '@/types/v1/game_server'
@@ -598,71 +594,23 @@ const reset = () => {
 .gsn__game {
   flex-direction: column;
 }
-.gsn__game-band {
-  position: relative;
-  display: block;
-  height: 84px;
-  background: var(--m-gSoft, var(--m-s2));
-}
-.gsn__game-logo {
-  position: absolute;
-  left: 14px;
-  bottom: -22px;
-  width: 52px;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 16px;
-  border: 1px solid var(--el-border-color-light);
-  background: var(--el-bg-color);
-  color: var(--m-gInk, var(--m-pInk));
-  font-family: var(--app-font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  box-shadow: 3px 3px 0 var(--m-g, var(--m-p));
-  transform: rotate(-4deg);
-}
-.gsn__game-art {
-  position: relative;
-  display: block;
-  aspect-ratio: 2 / 1;
-  background: var(--m-gSoft, var(--m-s2));
-  overflow: hidden;
-}
-.gsn__game-art :deep(img) {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-  transition: transform 0.3s ease;
-}
-.gsn__game:hover .gsn__game-art :deep(img) {
-  transform: scale(1.04);
-}
-.gsn__game-check {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--m-p);
-  color: var(--m-pOn);
-  box-shadow: 0 0 0 3px var(--el-bg-color);
-}
 .gsn__game-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 20px 16px 16px;
+  padding: 16px;
 }
-.gsn__game-art + .gsn__game-body {
-  padding-top: 14px;
+.gsn__game-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.gsn__game-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--m-pInk);
 }
 .gsn__game-body small,
 .gsn__mode-body small {
@@ -863,8 +811,7 @@ const reset = () => {
 }
 @media (prefers-reduced-motion: reduce) {
   .gsn-step-enter-active,
-  .gsn-step-leave-active,
-  .gsn__game-art :deep(img) {
+  .gsn-step-leave-active {
     transition: none;
   }
 }

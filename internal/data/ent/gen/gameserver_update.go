@@ -156,20 +156,6 @@ func (_u *GameServerUpdate) SetNillableOptions(v *string) *GameServerUpdate {
 	return _u
 }
 
-// SetCover sets the "cover" field.
-func (_u *GameServerUpdate) SetCover(v string) *GameServerUpdate {
-	_u.mutation.SetCover(v)
-	return _u
-}
-
-// SetNillableCover sets the "cover" field if the given value is not nil.
-func (_u *GameServerUpdate) SetNillableCover(v *string) *GameServerUpdate {
-	if v != nil {
-		_u.SetCover(*v)
-	}
-	return _u
-}
-
 // SetAppIcon sets the "app_icon" field.
 func (_u *GameServerUpdate) SetAppIcon(v string) *GameServerUpdate {
 	_u.mutation.SetAppIcon(v)
@@ -459,30 +445,16 @@ func (_u *GameServerUpdate) SetNillableTimezone(v *string) *GameServerUpdate {
 	return _u
 }
 
-// SetPassportVisibility sets the "passport_visibility" field.
-func (_u *GameServerUpdate) SetPassportVisibility(v gameserver.PassportVisibility) *GameServerUpdate {
-	_u.mutation.SetPassportVisibility(v)
+// SetPassportAccess sets the "passport_access" field.
+func (_u *GameServerUpdate) SetPassportAccess(v gameserver.PassportAccess) *GameServerUpdate {
+	_u.mutation.SetPassportAccess(v)
 	return _u
 }
 
-// SetNillablePassportVisibility sets the "passport_visibility" field if the given value is not nil.
-func (_u *GameServerUpdate) SetNillablePassportVisibility(v *gameserver.PassportVisibility) *GameServerUpdate {
+// SetNillablePassportAccess sets the "passport_access" field if the given value is not nil.
+func (_u *GameServerUpdate) SetNillablePassportAccess(v *gameserver.PassportAccess) *GameServerUpdate {
 	if v != nil {
-		_u.SetPassportVisibility(*v)
-	}
-	return _u
-}
-
-// SetPassportInviteCode sets the "passport_invite_code" field.
-func (_u *GameServerUpdate) SetPassportInviteCode(v string) *GameServerUpdate {
-	_u.mutation.SetPassportInviteCode(v)
-	return _u
-}
-
-// SetNillablePassportInviteCode sets the "passport_invite_code" field if the given value is not nil.
-func (_u *GameServerUpdate) SetNillablePassportInviteCode(v *string) *GameServerUpdate {
-	if v != nil {
-		_u.SetPassportInviteCode(*v)
+		_u.SetPassportAccess(*v)
 	}
 	return _u
 }
@@ -635,9 +607,9 @@ func (_u *GameServerUpdate) check() error {
 			return &ValidationError{Name: "mode", err: fmt.Errorf(`gen: validator failed for field "GameServer.mode": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.PassportVisibility(); ok {
-		if err := gameserver.PassportVisibilityValidator(v); err != nil {
-			return &ValidationError{Name: "passport_visibility", err: fmt.Errorf(`gen: validator failed for field "GameServer.passport_visibility": %w`, err)}
+	if v, ok := _u.mutation.PassportAccess(); ok {
+		if err := gameserver.PassportAccessValidator(v); err != nil {
+			return &ValidationError{Name: "passport_access", err: fmt.Errorf(`gen: validator failed for field "GameServer.passport_access": %w`, err)}
 		}
 	}
 	return nil
@@ -697,9 +669,6 @@ func (_u *GameServerUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.Options(); ok {
 		_spec.SetField(gameserver.FieldOptions, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.Cover(); ok {
-		_spec.SetField(gameserver.FieldCover, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.AppIcon(); ok {
 		_spec.SetField(gameserver.FieldAppIcon, field.TypeString, value)
@@ -773,11 +742,8 @@ func (_u *GameServerUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.Timezone(); ok {
 		_spec.SetField(gameserver.FieldTimezone, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.PassportVisibility(); ok {
-		_spec.SetField(gameserver.FieldPassportVisibility, field.TypeEnum, value)
-	}
-	if value, ok := _u.mutation.PassportInviteCode(); ok {
-		_spec.SetField(gameserver.FieldPassportInviteCode, field.TypeString, value)
+	if value, ok := _u.mutation.PassportAccess(); ok {
+		_spec.SetField(gameserver.FieldPassportAccess, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ClientSdkURL(); ok {
 		_spec.SetField(gameserver.FieldClientSdkURL, field.TypeString, value)
@@ -942,20 +908,6 @@ func (_u *GameServerUpdateOne) SetOptions(v string) *GameServerUpdateOne {
 func (_u *GameServerUpdateOne) SetNillableOptions(v *string) *GameServerUpdateOne {
 	if v != nil {
 		_u.SetOptions(*v)
-	}
-	return _u
-}
-
-// SetCover sets the "cover" field.
-func (_u *GameServerUpdateOne) SetCover(v string) *GameServerUpdateOne {
-	_u.mutation.SetCover(v)
-	return _u
-}
-
-// SetNillableCover sets the "cover" field if the given value is not nil.
-func (_u *GameServerUpdateOne) SetNillableCover(v *string) *GameServerUpdateOne {
-	if v != nil {
-		_u.SetCover(*v)
 	}
 	return _u
 }
@@ -1249,30 +1201,16 @@ func (_u *GameServerUpdateOne) SetNillableTimezone(v *string) *GameServerUpdateO
 	return _u
 }
 
-// SetPassportVisibility sets the "passport_visibility" field.
-func (_u *GameServerUpdateOne) SetPassportVisibility(v gameserver.PassportVisibility) *GameServerUpdateOne {
-	_u.mutation.SetPassportVisibility(v)
+// SetPassportAccess sets the "passport_access" field.
+func (_u *GameServerUpdateOne) SetPassportAccess(v gameserver.PassportAccess) *GameServerUpdateOne {
+	_u.mutation.SetPassportAccess(v)
 	return _u
 }
 
-// SetNillablePassportVisibility sets the "passport_visibility" field if the given value is not nil.
-func (_u *GameServerUpdateOne) SetNillablePassportVisibility(v *gameserver.PassportVisibility) *GameServerUpdateOne {
+// SetNillablePassportAccess sets the "passport_access" field if the given value is not nil.
+func (_u *GameServerUpdateOne) SetNillablePassportAccess(v *gameserver.PassportAccess) *GameServerUpdateOne {
 	if v != nil {
-		_u.SetPassportVisibility(*v)
-	}
-	return _u
-}
-
-// SetPassportInviteCode sets the "passport_invite_code" field.
-func (_u *GameServerUpdateOne) SetPassportInviteCode(v string) *GameServerUpdateOne {
-	_u.mutation.SetPassportInviteCode(v)
-	return _u
-}
-
-// SetNillablePassportInviteCode sets the "passport_invite_code" field if the given value is not nil.
-func (_u *GameServerUpdateOne) SetNillablePassportInviteCode(v *string) *GameServerUpdateOne {
-	if v != nil {
-		_u.SetPassportInviteCode(*v)
+		_u.SetPassportAccess(*v)
 	}
 	return _u
 }
@@ -1438,9 +1376,9 @@ func (_u *GameServerUpdateOne) check() error {
 			return &ValidationError{Name: "mode", err: fmt.Errorf(`gen: validator failed for field "GameServer.mode": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.PassportVisibility(); ok {
-		if err := gameserver.PassportVisibilityValidator(v); err != nil {
-			return &ValidationError{Name: "passport_visibility", err: fmt.Errorf(`gen: validator failed for field "GameServer.passport_visibility": %w`, err)}
+	if v, ok := _u.mutation.PassportAccess(); ok {
+		if err := gameserver.PassportAccessValidator(v); err != nil {
+			return &ValidationError{Name: "passport_access", err: fmt.Errorf(`gen: validator failed for field "GameServer.passport_access": %w`, err)}
 		}
 	}
 	return nil
@@ -1518,9 +1456,6 @@ func (_u *GameServerUpdateOne) sqlSave(ctx context.Context) (_node *GameServer, 
 	if value, ok := _u.mutation.Options(); ok {
 		_spec.SetField(gameserver.FieldOptions, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Cover(); ok {
-		_spec.SetField(gameserver.FieldCover, field.TypeString, value)
-	}
 	if value, ok := _u.mutation.AppIcon(); ok {
 		_spec.SetField(gameserver.FieldAppIcon, field.TypeString, value)
 	}
@@ -1593,11 +1528,8 @@ func (_u *GameServerUpdateOne) sqlSave(ctx context.Context) (_node *GameServer, 
 	if value, ok := _u.mutation.Timezone(); ok {
 		_spec.SetField(gameserver.FieldTimezone, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.PassportVisibility(); ok {
-		_spec.SetField(gameserver.FieldPassportVisibility, field.TypeEnum, value)
-	}
-	if value, ok := _u.mutation.PassportInviteCode(); ok {
-		_spec.SetField(gameserver.FieldPassportInviteCode, field.TypeString, value)
+	if value, ok := _u.mutation.PassportAccess(); ok {
+		_spec.SetField(gameserver.FieldPassportAccess, field.TypeEnum, value)
 	}
 	if value, ok := _u.mutation.ClientSdkURL(); ok {
 		_spec.SetField(gameserver.FieldClientSdkURL, field.TypeString, value)

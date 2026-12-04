@@ -25,6 +25,7 @@
               {{ t(`passportAdmin.settings.modes.${m}`) }}
             </button>
           </div>
+          <span class="pset__hint">{{ t(`passportAdmin.settings.modeHint.${form.registerMode}`) }}</span>
         </div>
         <p v-if="info && !info.emailConfigured" class="pset__warn">{{ t('passportAdmin.settings.emailMissing') }}</p>
         <div class="pset__row">
@@ -68,7 +69,7 @@ import { feedback } from '@/utils/feedback'
 import { notifyError } from '../shared'
 
 const props = defineProps<{ modelValue: boolean }>()
-const emit = defineEmits<{ 'update:modelValue': [value: boolean]; saved: [info: GetPassportSettingsResponse] }>()
+const emit = defineEmits<{ 'update:modelValue': [value: boolean]; saved: [] }>()
 
 const MODES = ['open', 'invite_only', 'closed']
 
@@ -119,15 +120,15 @@ watch(
 const save = async () => {
   saving.value = true
   try {
-    const res = await updatePassportSettings({
+    await updatePassportSettings({
       siteName: form.siteName.trim(),
       registerMode: form.registerMode,
       registerEmailVerification: form.registerEmailVerification,
       emailLoginEnabled: form.emailLoginEnabled,
       sessionDays: Number(form.sessionDays) || 30,
     })
-    fill(res.data)
-    emit('saved', res.data)
+    await load()
+    emit('saved')
     feedback.success(t('passportAdmin.settings.saved'))
   } catch (e) {
     notifyError(e)

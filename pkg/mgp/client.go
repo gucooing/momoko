@@ -77,8 +77,6 @@ func ResponseError(err error) error {
 
 // 各游戏 MGP 共用的错误码。
 const (
-	// CodeCredentialsInvalid 账号或密码错误。
-	CodeCredentialsInvalid = "CREDENTIALS_INVALID"
 	// CodePlayerNotFound 玩家不存在。
 	CodePlayerNotFound = "PLAYER_NOT_FOUND"
 )

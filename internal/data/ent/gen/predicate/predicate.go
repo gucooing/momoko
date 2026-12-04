@@ -57,20 +57,11 @@ type FrpTunnel func(*sql.Selector)
 // FrpTunnelStat is the predicate function for frptunnelstat builders.
 type FrpTunnelStat func(*sql.Selector)
 
-// GameAccountLink is the predicate function for gameaccountlink builders.
-type GameAccountLink func(*sql.Selector)
-
-// GameAccountUnlink is the predicate function for gameaccountunlink builders.
-type GameAccountUnlink func(*sql.Selector)
-
 // GameClientLog is the predicate function for gameclientlog builders.
 type GameClientLog func(*sql.Selector)
 
 // GameConfigRevision is the predicate function for gameconfigrevision builders.
 type GameConfigRevision func(*sql.Selector)
-
-// GameRecentServer is the predicate function for gamerecentserver builders.
-type GameRecentServer func(*sql.Selector)
 
 // GameServer is the predicate function for gameserver builders.
 type GameServer func(*sql.Selector)
@@ -126,6 +117,9 @@ type OIDCClient func(*sql.Selector)
 // OperationLog is the predicate function for operationlog builders.
 type OperationLog func(*sql.Selector)
 
+// PassportGrant is the predicate function for passportgrant builders.
+type PassportGrant func(*sql.Selector)
+
 // PassportInvite is the predicate function for passportinvite builders.
 type PassportInvite func(*sql.Selector)
 
@@ -134,6 +128,9 @@ type PassportLoginLog func(*sql.Selector)
 
 // PassportMessage is the predicate function for passportmessage builders.
 type PassportMessage func(*sql.Selector)
+
+// PassportPlay is the predicate function for passportplay builders.
+type PassportPlay func(*sql.Selector)
 
 // PassportSession is the predicate function for passportsession builders.
 type PassportSession func(*sql.Selector)

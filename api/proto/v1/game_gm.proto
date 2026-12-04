@@ -5,22 +5,33 @@ package v1;
 option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
+import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/game_common.proto";
 
-// GM 运营的通用部分（权限 game:gm）：服务器上下文、GM 记录与审批、玩家自助设置、玩家上传的客户端日志。
-// 各游戏特有的查询与操作（玩家数据、目录、配置文档、发奖等）由游戏模块的服务提供（学マス：GakumasGMService）。
+// GM 运营里各游戏共用的部分（权限 game:gm）：服务器上下文、执行 GM 操作、GM 记录与审批、玩家自助设置、配置文档、
+// 玩家上传的客户端日志。各游戏的操作与配置文档由 pkg/mgp/<游戏> 声明；各游戏的数据查询在各自的服务里
+// （学マス：GakumasGMService，蓝色星原：AzurPromiliaGMService）。
 service GameGMService {
-  // 搜索可运营的服务器（搜索 + 最近查看，最多 20 条）
+  // 搜索可运营的服务器（最多 20 条）
   rpc SearchGmServers(SearchGameServersRequest) returns (SearchGameServersResponse) {
     option (google.api.http) = {
       get: "/api/v1/game/gm/servers"
     };
   }
-  // GM 页面上下文：服务器摘要、待审批数、自助与绑定统计；同时记入「最近查看」
+  // GM 页面上下文：服务器摘要、待审批数、自助与使用统计
   rpc GetGmContext(GetGmContextRequest) returns (GetGmContextResponse) {
     option (google.api.http) = {
       get: "/api/v1/game/gm/{server_id}/context"
+    };
+  }
+
+  // 执行一个 GM 操作（操作 id 由服务器所属游戏定义）：写一条 GM 记录，逐个目标调用游戏服务端，单个目标失败不影响其他目标；
+  // 返回这条记录（含逐个目标的结果）
+  rpc RunGmOperation(RunGmOperationRequest) returns (GmExecution) {
+    option (google.api.http) = {
+      post: "/api/v1/game/gm/{server_id}/operations/{command}"
+      body: "*"
     };
   }
 
@@ -65,6 +76,52 @@ service GameGMService {
     };
   }
 
+  // 配置文档（游戏服务端的数据文件，服务器所属游戏提供时才有）：草稿与版本由 Momoko 保存，发布写回游戏服务端并热重载
+  rpc GetGmConfig(GmConfigRequest) returns (GetGmConfigResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/game/gm/{server_id}/config/{domain}"
+    };
+  }
+  rpc SaveGmConfigDraft(SaveGmConfigDraftRequest) returns (GmConfigDraft) {
+    option (google.api.http) = {
+      put: "/api/v1/game/gm/{server_id}/config/{domain}/draft"
+      body: "*"
+    };
+  }
+  rpc DiscardGmConfigDraft(GmConfigRequest) returns (DiscardGmConfigDraftResponse) {
+    option (google.api.http) = {
+      delete: "/api/v1/game/gm/{server_id}/config/{domain}/draft"
+    };
+  }
+  rpc ValidateGmConfig(ValidateGmConfigRequest) returns (ValidateGmConfigResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/game/gm/{server_id}/config/{domain}/validate"
+      body: "*"
+    };
+  }
+  rpc PublishGmConfig(PublishGmConfigRequest) returns (PublishGmConfigResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/game/gm/{server_id}/config/{domain}/publish"
+      body: "*"
+    };
+  }
+  rpc ListGmConfigRevisions(ListGmConfigRevisionsRequest) returns (ListGmConfigRevisionsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/game/gm/{server_id}/config/{domain}/revisions"
+    };
+  }
+  rpc GetGmConfigRevision(GmConfigRevisionRequest) returns (GmConfigRevision) {
+    option (google.api.http) = {
+      get: "/api/v1/game/gm/{server_id}/config/{domain}/revisions/{id}"
+    };
+  }
+  // 未发布的草稿：只读 Momoko 保存的草稿（不读游戏服务端，不含内容）
+  rpc ListGmConfigDrafts(GmServerRequest) returns (ListGmConfigDraftsResponse) {
+    option (google.api.http) = {
+      get: "/api/v1/game/gm/{server_id}/config-drafts"
+    };
+  }
+
   // 游戏客户端上传的错误日志（全部服务器，从新到旧，分页，不含日志内容）：按服务器、玩家、原因、上传时间筛选，
   // 关键字搜摘要、说明与设备；每个游戏账号只保留最新 5 份。GM 玩家详情的「客户端日志」是按服务器与玩家筛选的同一个列表
   rpc ListGmClientLogs(ListGmClientLogsRequest) returns (ListGmClientLogsResponse) {
@@ -86,6 +143,70 @@ service GameGMService {
   }
 }
 
+message GmServerRequest {
+  string server_id = 1;
+}
+
+message RunGmOperationRequest {
+  string server_id = 1;
+  // 操作 id（如 player.ban）
+  string command = 2;
+  // 目标玩家（作用于服务器的操作为空）
+  repeated string pids = 3;
+  // 操作参数（各操作自己的字段，记入 GM 记录，审批时按它重放）
+  google.protobuf.Struct params = 4;
+  // 试运行：不改变数据
+  bool dry_run = 5;
+  // 记录用的摘要（如奖励名称）
+  map<string, string> summary = 6;
+}
+
+message GmConfigRequest {
+  string server_id = 1;
+  string domain = 2;
+}
+
+message SaveGmConfigDraftRequest {
+  string server_id = 1;
+  string domain = 2;
+  string content = 3;
+  // 编辑所基于的服务端版本
+  string base_revision = 4;
+  string comment = 5;
+}
+
+message ValidateGmConfigRequest {
+  string server_id = 1;
+  string domain = 2;
+  string content = 3;
+}
+
+message PublishGmConfigRequest {
+  string server_id = 1;
+  string domain = 2;
+  // 空为发布草稿
+  string content = 3;
+  string base_revision = 4;
+  string comment = 5;
+}
+
+message ListGmConfigRevisionsRequest {
+  string server_id = 1;
+  string domain = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message GmConfigRevisionRequest {
+  string server_id = 1;
+  string domain = 2;
+  string id = 3;
+}
+
+message ListGmConfigDraftsResponse {
+  repeated GmConfigDomain items = 1;
+}
+
 message GetGmContextRequest {
   // 服务器 id
   string server_id = 1;
@@ -100,12 +221,12 @@ message GetGmContextResponse {
   int32 pending_approvals = 3;
   // 已开放的玩家自助操作数
   int32 self_service_enabled = 4;
-  // 已绑定通行证的游戏账号数
-  int32 linked_accounts = 5;
+  // 用通行证进过这台服务器的玩家数（签发过启动票据）
+  int32 passport_players = 5;
 }
 
-// 玩家绑定的通行证。
-message GmPlayerLink {
+// 游戏账号属于的通行证（游戏服务端在玩家条目里给出 passportUid）。
+message GmPlayerPassport {
   // 玩家 id
   string pid = 1;
   // 通行证用户 id（passport_users）
@@ -114,10 +235,6 @@ message GmPlayerLink {
   string username = 3;
   // 通行证昵称
   string name = 4;
-  // 绑定方式：password / code / create / admin / request
-  string method = 5;
-  // 绑定时间
-  google.protobuf.Timestamp linked_at = 6;
 }
 
 // 操作对一个对象的结果。
@@ -376,8 +493,8 @@ message GmClientLog {
   GameServerBrief server = 11;
   // 游戏账号（MGP pid）
   string player_id = 12;
-  // 绑定这个游戏账号的通行证（没有生效的绑定时为空）
-  GmPlayerLink link = 13;
+  // 这个游戏账号属于的通行证（Momoko 知道时；不知道为空）
+  GmPlayerPassport passport = 13;
 }
 
 message ListGmClientLogsRequest {

@@ -28,7 +28,7 @@
             <span class="pp-num gh__coin-v">{{ w.value }}</span>
           </span>
         </div>
-        <span class="pp-hint gh__wallet-hint">{{ t('game.home.walletHint', { server: ctx.data.value?.server?.name || '' }) }}</span>
+        <span class="pp-hint gh__wallet-hint">{{ t('game.home.walletHint', { server: ctx.data.value?.game?.server?.name || '' }) }}</span>
       </section>
     </div>
 

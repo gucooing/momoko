@@ -10,7 +10,6 @@ import (
 	context "context"
 	http "github.com/go-kratos/kratos/v2/transport/http"
 	binding "github.com/go-kratos/kratos/v2/transport/http/binding"
-	v1 "momoko/api/gen/v1"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -20,18 +19,15 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
-const OperationGakumasGMServiceAddExp = "/v1.gakumas.GakumasGMService/AddExp"
-const OperationGakumasGMServiceAdjustItem = "/v1.gakumas.GakumasGMService/AdjustItem"
-const OperationGakumasGMServiceAdjustJewel = "/v1.gakumas.GakumasGMService/AdjustJewel"
-const OperationGakumasGMServiceBackupArchive = "/v1.gakumas.GakumasGMService/BackupArchive"
-const OperationGakumasGMServiceBanPlayers = "/v1.gakumas.GakumasGMService/BanPlayers"
-const OperationGakumasGMServiceClearSeminar = "/v1.gakumas.GakumasGMService/ClearSeminar"
-const OperationGakumasGMServiceDiscardConfigDraft = "/v1.gakumas.GakumasGMService/DiscardConfigDraft"
-const OperationGakumasGMServiceExportArchive = "/v1.gakumas.GakumasGMService/ExportArchive"
-const OperationGakumasGMServiceGetConfig = "/v1.gakumas.GakumasGMService/GetConfig"
-const OperationGakumasGMServiceGetConfigRevision = "/v1.gakumas.GakumasGMService/GetConfigRevision"
+const OperationGakumasGMServiceCancelMail = "/v1.gakumas.GakumasGMService/CancelMail"
+const OperationGakumasGMServiceCreateGiftCodeBatch = "/v1.gakumas.GakumasGMService/CreateGiftCodeBatch"
+const OperationGakumasGMServiceDeleteMail = "/v1.gakumas.GakumasGMService/DeleteMail"
+const OperationGakumasGMServiceDisableGiftCodeBatch = "/v1.gakumas.GakumasGMService/DisableGiftCodeBatch"
+const OperationGakumasGMServiceDryRunMail = "/v1.gakumas.GakumasGMService/DryRunMail"
 const OperationGakumasGMServiceGetDashboard = "/v1.gakumas.GakumasGMService/GetDashboard"
 const OperationGakumasGMServiceGetGashaStats = "/v1.gakumas.GakumasGMService/GetGashaStats"
+const OperationGakumasGMServiceGetGiftCodeBatch = "/v1.gakumas.GakumasGMService/GetGiftCodeBatch"
+const OperationGakumasGMServiceGetMail = "/v1.gakumas.GakumasGMService/GetMail"
 const OperationGakumasGMServiceGetManifest = "/v1.gakumas.GakumasGMService/GetManifest"
 const OperationGakumasGMServiceGetMemoryPhoto = "/v1.gakumas.GakumasGMService/GetMemoryPhoto"
 const OperationGakumasGMServiceGetPlayer = "/v1.gakumas.GakumasGMService/GetPlayer"
@@ -43,11 +39,10 @@ const OperationGakumasGMServiceGetPvpRanking = "/v1.gakumas.GakumasGMService/Get
 const OperationGakumasGMServiceGetSeminarStats = "/v1.gakumas.GakumasGMService/GetSeminarStats"
 const OperationGakumasGMServiceGetStatus = "/v1.gakumas.GakumasGMService/GetStatus"
 const OperationGakumasGMServiceGetTowerRanking = "/v1.gakumas.GakumasGMService/GetTowerRanking"
-const OperationGakumasGMServiceGrantAllIdolCards = "/v1.gakumas.GakumasGMService/GrantAllIdolCards"
-const OperationGakumasGMServiceGrantAllSupportCards = "/v1.gakumas.GakumasGMService/GrantAllSupportCards"
-const OperationGakumasGMServiceKickPlayers = "/v1.gakumas.GakumasGMService/KickPlayers"
-const OperationGakumasGMServiceListConfigDrafts = "/v1.gakumas.GakumasGMService/ListConfigDrafts"
-const OperationGakumasGMServiceListConfigRevisions = "/v1.gakumas.GakumasGMService/ListConfigRevisions"
+const OperationGakumasGMServiceListGiftCodeBatches = "/v1.gakumas.GakumasGMService/ListGiftCodeBatches"
+const OperationGakumasGMServiceListGiftCodeRedeems = "/v1.gakumas.GakumasGMService/ListGiftCodeRedeems"
+const OperationGakumasGMServiceListGiftCodes = "/v1.gakumas.GakumasGMService/ListGiftCodes"
+const OperationGakumasGMServiceListMails = "/v1.gakumas.GakumasGMService/ListMails"
 const OperationGakumasGMServiceListPlayerBackups = "/v1.gakumas.GakumasGMService/ListPlayerBackups"
 const OperationGakumasGMServiceListPlayerGashaDraws = "/v1.gakumas.GakumasGMService/ListPlayerGashaDraws"
 const OperationGakumasGMServiceListPlayerGifts = "/v1.gakumas.GakumasGMService/ListPlayerGifts"
@@ -58,46 +53,29 @@ const OperationGakumasGMServiceListPlayerSessions = "/v1.gakumas.GakumasGMServic
 const OperationGakumasGMServiceListPlayerSupportCards = "/v1.gakumas.GakumasGMService/ListPlayerSupportCards"
 const OperationGakumasGMServiceListPlayers = "/v1.gakumas.GakumasGMService/ListPlayers"
 const OperationGakumasGMServiceListProduces = "/v1.gakumas.GakumasGMService/ListProduces"
-const OperationGakumasGMServicePublishConfig = "/v1.gakumas.GakumasGMService/PublishConfig"
-const OperationGakumasGMServiceRefillActionPoint = "/v1.gakumas.GakumasGMService/RefillActionPoint"
-const OperationGakumasGMServiceRenamePlayer = "/v1.gakumas.GakumasGMService/RenamePlayer"
-const OperationGakumasGMServiceResetPassword = "/v1.gakumas.GakumasGMService/ResetPassword"
-const OperationGakumasGMServiceResetPvpDaily = "/v1.gakumas.GakumasGMService/ResetPvpDaily"
-const OperationGakumasGMServiceResetSeminar = "/v1.gakumas.GakumasGMService/ResetSeminar"
-const OperationGakumasGMServiceRestoreArchive = "/v1.gakumas.GakumasGMService/RestoreArchive"
-const OperationGakumasGMServiceRevokeGifts = "/v1.gakumas.GakumasGMService/RevokeGifts"
-const OperationGakumasGMServiceSaveConfigDraft = "/v1.gakumas.GakumasGMService/SaveConfigDraft"
-const OperationGakumasGMServiceSendGift = "/v1.gakumas.GakumasGMService/SendGift"
-const OperationGakumasGMServiceSetMaintenance = "/v1.gakumas.GakumasGMService/SetMaintenance"
-const OperationGakumasGMServiceSetPvpRate = "/v1.gakumas.GakumasGMService/SetPvpRate"
-const OperationGakumasGMServiceSetRentalMemory = "/v1.gakumas.GakumasGMService/SetRentalMemory"
-const OperationGakumasGMServiceSetRentalSupportCard = "/v1.gakumas.GakumasGMService/SetRentalSupportCard"
-const OperationGakumasGMServiceUnbanPlayers = "/v1.gakumas.GakumasGMService/UnbanPlayers"
-const OperationGakumasGMServiceValidateConfig = "/v1.gakumas.GakumasGMService/ValidateConfig"
+const OperationGakumasGMServiceRevokeMail = "/v1.gakumas.GakumasGMService/RevokeMail"
+const OperationGakumasGMServiceSaveMail = "/v1.gakumas.GakumasGMService/SaveMail"
+const OperationGakumasGMServiceSendMail = "/v1.gakumas.GakumasGMService/SendMail"
+const OperationGakumasGMServiceUpdateGiftCodeBatch = "/v1.gakumas.GakumasGMService/UpdateGiftCodeBatch"
 
 type GakumasGMServiceHTTPServer interface {
-	// AddExp 增加制作人经验
-	AddExp(context.Context, *AddExpRequest) (*ChangesResponse, error)
-	// AdjustItem 调整金币与道具
-	AdjustItem(context.Context, *AdjustItemRequest) (*ChangesResponse, error)
-	// AdjustJewel 调整钻石（免费 / 付费）
-	AdjustJewel(context.Context, *AdjustJewelRequest) (*ChangesResponse, error)
-	// BackupArchive 备份当前存档
-	BackupArchive(context.Context, *BackupArchiveRequest) (*BackupResponse, error)
-	// BanPlayers 封禁（1–200 名玩家）
-	BanPlayers(context.Context, *BanPlayersRequest) (*BanResponse, error)
-	// ClearSeminar 研修：通关全部并发放奖励
-	ClearSeminar(context.Context, *PlayersOperationRequest) (*SeminarClearResponse, error)
-	DiscardConfigDraft(context.Context, *ConfigRequest) (*v1.DiscardGmConfigDraftResponse, error)
-	// ExportArchive 导出完整存档 JSON（不含礼物箱）
-	ExportArchive(context.Context, *PlayersOperationRequest) (*ArchiveExportResponse, error)
-	// GetConfig 数据文件（domain）：gasha 卡池、notice 公告、pvpRate 竞赛、home 主页活动、research 研究活动、
-	// storyEvent 剧情活动、loginBonus 登录奖励。草稿与版本由 Momoko 保存，发布写回服务端并热重载。
-	GetConfig(context.Context, *ConfigRequest) (*v1.GetGmConfigResponse, error)
-	GetConfigRevision(context.Context, *ConfigRevisionRequest) (*v1.GmConfigRevision, error)
+	// CancelMail 取消定时，回到草稿
+	CancelMail(context.Context, *CancelMailRequest) (*Mail, error)
+	// CreateGiftCodeBatch 新建批次（中风险，需填原因）
+	CreateGiftCodeBatch(context.Context, *CreateGiftCodeBatchRequest) (*GiftCodeBatch, error)
+	// DeleteMail 删除草稿
+	DeleteMail(context.Context, *DeleteMailRequest) (*DeleteMailResponse, error)
+	// DisableGiftCodeBatch 停用批次
+	DisableGiftCodeBatch(context.Context, *DisableGiftCodeBatchRequest) (*GiftCodeBatch, error)
+	// DryRunMail 试运行发送：返回现在匹配的人数（不投递，写进 GM 记录）
+	DryRunMail(context.Context, *DryRunMailRequest) (*DryRunMailResponse, error)
 	// GetDashboard 工作台
 	GetDashboard(context.Context, *GetDashboardRequest) (*Dashboard, error)
 	GetGashaStats(context.Context, *ServerRequest) (*GashaStatList, error)
+	// GetGiftCodeBatch 批次详情与最近兑换
+	GetGiftCodeBatch(context.Context, *GetGiftCodeBatchRequest) (*GetGiftCodeBatchResponse, error)
+	// GetMail 邮件详情
+	GetMail(context.Context, *GetMailRequest) (*Mail, error)
 	// GetManifest manifest：游戏、服务端版本与已配置的玩法
 	GetManifest(context.Context, *ServerRequest) (*Manifest, error)
 	// GetMemoryPhoto 记忆照片（记忆或培育记录编成记忆的 image_path）
@@ -115,15 +93,14 @@ type GakumasGMServiceHTTPServer interface {
 	// GetStatus 实时运行状态
 	GetStatus(context.Context, *ServerRequest) (*Status, error)
 	GetTowerRanking(context.Context, *TowerRankingRequest) (*TowerRankingPage, error)
-	// GrantAllIdolCards 全部偶像卡（含满潜能碎片）
-	GrantAllIdolCards(context.Context, *GrantAllRequest) (*IdolCardGrantResponse, error)
-	// GrantAllSupportCards 全部支援卡（满突破）
-	GrantAllSupportCards(context.Context, *GrantAllRequest) (*SupportCardGrantResponse, error)
-	// KickPlayers 强制下线（1–200 名玩家）
-	KickPlayers(context.Context, *PlayersOperationRequest) (*KickResponse, error)
-	// ListConfigDrafts 未发布的草稿：只读 Momoko 保存的草稿（不读服务端，不含内容）
-	ListConfigDrafts(context.Context, *ServerRequest) (*ListConfigDraftsResponse, error)
-	ListConfigRevisions(context.Context, *ConfigRevisionsRequest) (*v1.ListGmConfigRevisionsResponse, error)
+	// ListGiftCodeBatches 兑换码批次列表（含统计卡片的数据）
+	ListGiftCodeBatches(context.Context, *ListGiftCodeBatchesRequest) (*ListGiftCodeBatchesResponse, error)
+	// ListGiftCodeRedeems 兑换记录（可按批次与结果筛选，导出用）
+	ListGiftCodeRedeems(context.Context, *ListGiftCodeRedeemsRequest) (*ListGiftCodeRedeemsResponse, error)
+	// ListGiftCodes 一次性码列表（导出用）
+	ListGiftCodes(context.Context, *ListGiftCodesRequest) (*ListGiftCodesResponse, error)
+	// ListMails 邮件列表（含各组数量与本月投递完的邮件数）
+	ListMails(context.Context, *ListMailsRequest) (*ListMailsResponse, error)
 	ListPlayerBackups(context.Context, *PlayerRequest) (*BackupList, error)
 	ListPlayerGashaDraws(context.Context, *ListGashaDrawsRequest) (*GashaDrawPage, error)
 	ListPlayerGifts(context.Context, *ListGiftsRequest) (*GiftPage, error)
@@ -132,51 +109,30 @@ type GakumasGMServiceHTTPServer interface {
 	ListPlayerMemories(context.Context, *ListMemoriesRequest) (*MemoryPage, error)
 	ListPlayerSessions(context.Context, *PageRequest) (*SessionPage, error)
 	ListPlayerSupportCards(context.Context, *ListSupportCardsRequest) (*SupportCardPage, error)
-	// ListPlayers 玩家列表（含通行证绑定；filter=unlinked 为未绑定通行证）
+	// ListPlayers 玩家列表（含玩家属于的通行证）
 	ListPlayers(context.Context, *ListPlayersRequest) (*ListPlayersResponse, error)
 	ListProduces(context.Context, *ListProducesRequest) (*ProducePage, error)
-	PublishConfig(context.Context, *PublishConfigRequest) (*v1.PublishGmConfigResponse, error)
-	// RefillActionPoint 回满体力
-	RefillActionPoint(context.Context, *PlayersOperationRequest) (*ChangesResponse, error)
-	// RenamePlayer 改昵称
-	RenamePlayer(context.Context, *RenamePlayerRequest) (*RenameResponse, error)
-	// ResetPassword 重置登录密码
-	ResetPassword(context.Context, *ResetPasswordRequest) (*PasswordResponse, error)
-	// ResetPvpDaily 竞赛：重置今日次数
-	ResetPvpDaily(context.Context, *PlayersOperationRequest) (*ChangesResponse, error)
-	// ResetSeminar 研修：重置进度
-	ResetSeminar(context.Context, *PlayersOperationRequest) (*SeminarResetResponse, error)
-	// RestoreArchive 回档到备份
-	RestoreArchive(context.Context, *RestoreArchiveRequest) (*RestoreResponse, error)
-	// RevokeGifts 撤回未领取的礼物
-	RevokeGifts(context.Context, *RevokeGiftsRequest) (*GiftRevokeResponse, error)
-	SaveConfigDraft(context.Context, *SaveConfigDraftRequest) (*v1.GmConfigDraft, error)
-	// SendGift 发送到礼物箱（1–200 名玩家，逐个执行）
-	SendGift(context.Context, *SendGiftRequest) (*GiftSendResponse, error)
-	// SetMaintenance 维护模式与登录白名单
-	SetMaintenance(context.Context, *SetMaintenanceRequest) (*MaintenanceResponse, error)
-	// SetPvpRate 竞赛：调整 Rate
-	SetPvpRate(context.Context, *SetPvpRateRequest) (*ChangesResponse, error)
-	// SetRentalMemory 设为援助（资料展示并出借）的记忆
-	SetRentalMemory(context.Context, *SetRentalMemoryRequest) (*RentalResponse, error)
-	// SetRentalSupportCard 设为援助（资料展示并出借）的支援卡
-	SetRentalSupportCard(context.Context, *SetRentalSupportCardRequest) (*RentalResponse, error)
-	// UnbanPlayers 解封（1–200 名玩家）
-	UnbanPlayers(context.Context, *PlayersOperationRequest) (*BanResponse, error)
-	ValidateConfig(context.Context, *ValidateConfigRequest) (*v1.ValidateGmConfigResponse, error)
+	// RevokeMail 撤回：之后不再投递，并撤回尚未领取的礼物（在后台执行）
+	RevokeMail(context.Context, *RevokeMailRequest) (*Mail, error)
+	// SaveMail 保存草稿（id 由前端生成，没有这封邮件时新建），或修改还没开始投递的定时邮件
+	SaveMail(context.Context, *SaveMailRequest) (*Mail, error)
+	// SendMail 发送草稿：立即，或从 start_time 起定时投递
+	SendMail(context.Context, *SendMailRequest) (*Mail, error)
+	// UpdateGiftCodeBatch 编辑批次（名称、结束时间、次数、兑换入口；码、类型与奖励不能改）
+	UpdateGiftCodeBatch(context.Context, *UpdateGiftCodeBatchRequest) (*GiftCodeBatch, error)
 }
 
 func RegisterGakumasGMServiceHTTPServer(s *http.Server, srv GakumasGMServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/v1/gakumas/gm/{server_id}/manifest", _GakumasGMService_GetManifest0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/gm/{server_id}/status", _GakumasGMService_GetStatus0_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/manifest", _GakumasGMService_GetManifest1_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/status", _GakumasGMService_GetStatus1_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/dashboard", _GakumasGMService_GetDashboard0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/gm/{server_id}/players", _GakumasGMService_ListPlayers0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}", _GakumasGMService_GetPlayer0_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/players", _GakumasGMService_ListPlayers1_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}", _GakumasGMService_GetPlayer1_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/sessions", _GakumasGMService_ListPlayerSessions0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/idol-cards", _GakumasGMService_ListPlayerIdolCards0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/support-cards", _GakumasGMService_ListPlayerSupportCards0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/items", _GakumasGMService_ListPlayerItems0_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/items", _GakumasGMService_ListPlayerItems1_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/gifts", _GakumasGMService_ListPlayerGifts0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/gasha-draws", _GakumasGMService_ListPlayerGashaDraws0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/memories", _GakumasGMService_ListPlayerMemories0_HTTP_Handler(srv))
@@ -191,40 +147,24 @@ func RegisterGakumasGMServiceHTTPServer(s *http.Server, srv GakumasGMServiceHTTP
 	r.GET("/api/v1/gakumas/gm/{server_id}/pvp/ranking", _GakumasGMService_GetPvpRanking0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/seminar/stats", _GakumasGMService_GetSeminarStats0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/towers/{tower_id}/ranking", _GakumasGMService_GetTowerRanking0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/gifts", _GakumasGMService_SendGift0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/gifts/revoke", _GakumasGMService_RevokeGifts0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/idol-cards/grant-all", _GakumasGMService_GrantAllIdolCards0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/support-cards/grant-all", _GakumasGMService_GrantAllSupportCards0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/items/adjust", _GakumasGMService_AdjustItem0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/jewels/adjust", _GakumasGMService_AdjustJewel0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/action-point/refill", _GakumasGMService_RefillActionPoint0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/exp/add", _GakumasGMService_AddExp0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/kick", _GakumasGMService_KickPlayers0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/ban", _GakumasGMService_BanPlayers0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/unban", _GakumasGMService_UnbanPlayers0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/password", _GakumasGMService_ResetPassword1_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/name", _GakumasGMService_RenamePlayer0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/{pid}/rental-memory", _GakumasGMService_SetRentalMemory0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/{pid}/rental-support-card", _GakumasGMService_SetRentalSupportCard0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/pvp/rate", _GakumasGMService_SetPvpRate0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/pvp/reset-daily", _GakumasGMService_ResetPvpDaily0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/seminar/clear", _GakumasGMService_ClearSeminar0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/seminar/reset", _GakumasGMService_ResetSeminar0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/{pid}/backups", _GakumasGMService_BackupArchive0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/archive/export", _GakumasGMService_ExportArchive0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/players/{pid}/backups/{backup_id}/restore", _GakumasGMService_RestoreArchive0_HTTP_Handler(srv))
-	r.PUT("/api/v1/gakumas/gm/{server_id}/maintenance", _GakumasGMService_SetMaintenance0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/gm/{server_id}/config/{domain}", _GakumasGMService_GetConfig0_HTTP_Handler(srv))
-	r.PUT("/api/v1/gakumas/gm/{server_id}/config/{domain}/draft", _GakumasGMService_SaveConfigDraft0_HTTP_Handler(srv))
-	r.DELETE("/api/v1/gakumas/gm/{server_id}/config/{domain}/draft", _GakumasGMService_DiscardConfigDraft0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/config/{domain}/validate", _GakumasGMService_ValidateConfig0_HTTP_Handler(srv))
-	r.POST("/api/v1/gakumas/gm/{server_id}/config/{domain}/publish", _GakumasGMService_PublishConfig0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/gm/{server_id}/config/{domain}/revisions", _GakumasGMService_ListConfigRevisions0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/gm/{server_id}/config/{domain}/revisions/{id}", _GakumasGMService_GetConfigRevision0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/gm/{server_id}/config-drafts", _GakumasGMService_ListConfigDrafts0_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/mails", _GakumasGMService_ListMails1_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/mails/{id}", _GakumasGMService_GetMail1_HTTP_Handler(srv))
+	r.PUT("/api/v1/gakumas/gm/{server_id}/mails/{id}", _GakumasGMService_SaveMail0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/gakumas/gm/{server_id}/mails/{id}", _GakumasGMService_DeleteMail0_HTTP_Handler(srv))
+	r.POST("/api/v1/gakumas/gm/{server_id}/mails/{id}/dry-run", _GakumasGMService_DryRunMail0_HTTP_Handler(srv))
+	r.POST("/api/v1/gakumas/gm/{server_id}/mails/{id}/send", _GakumasGMService_SendMail0_HTTP_Handler(srv))
+	r.POST("/api/v1/gakumas/gm/{server_id}/mails/{id}/cancel", _GakumasGMService_CancelMail0_HTTP_Handler(srv))
+	r.POST("/api/v1/gakumas/gm/{server_id}/mails/{id}/revoke", _GakumasGMService_RevokeMail0_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/code-batches", _GakumasGMService_ListGiftCodeBatches0_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/code-batches/{id}", _GakumasGMService_GetGiftCodeBatch0_HTTP_Handler(srv))
+	r.POST("/api/v1/gakumas/gm/{server_id}/code-batches", _GakumasGMService_CreateGiftCodeBatch0_HTTP_Handler(srv))
+	r.PUT("/api/v1/gakumas/gm/{server_id}/code-batches/{id}", _GakumasGMService_UpdateGiftCodeBatch0_HTTP_Handler(srv))
+	r.POST("/api/v1/gakumas/gm/{server_id}/code-batches/{id}/disable", _GakumasGMService_DisableGiftCodeBatch0_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/code-batches/{batch_id}/codes", _GakumasGMService_ListGiftCodes0_HTTP_Handler(srv))
+	r.GET("/api/v1/gakumas/gm/{server_id}/code-redeems", _GakumasGMService_ListGiftCodeRedeems0_HTTP_Handler(srv))
 }
 
-func _GakumasGMService_GetManifest0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_GetManifest1_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ServerRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -246,7 +186,7 @@ func _GakumasGMService_GetManifest0_HTTP_Handler(srv GakumasGMServiceHTTPServer)
 	}
 }
 
-func _GakumasGMService_GetStatus0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_GetStatus1_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ServerRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -290,7 +230,7 @@ func _GakumasGMService_GetDashboard0_HTTP_Handler(srv GakumasGMServiceHTTPServer
 	}
 }
 
-func _GakumasGMService_ListPlayers0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_ListPlayers1_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListPlayersRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -312,7 +252,7 @@ func _GakumasGMService_ListPlayers0_HTTP_Handler(srv GakumasGMServiceHTTPServer)
 	}
 }
 
-func _GakumasGMService_GetPlayer0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_GetPlayer1_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in PlayerRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -400,7 +340,7 @@ func _GakumasGMService_ListPlayerSupportCards0_HTTP_Handler(srv GakumasGMService
 	}
 }
 
-func _GakumasGMService_ListPlayerItems0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_ListPlayerItems1_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListItemsRequest
 		if err := ctx.BindQuery(&in); err != nil {
@@ -730,9 +670,53 @@ func _GakumasGMService_GetTowerRanking0_HTTP_Handler(srv GakumasGMServiceHTTPSer
 	}
 }
 
-func _GakumasGMService_SendGift0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_ListMails1_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in SendGiftRequest
+		var in ListMailsRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGakumasGMServiceListMails)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListMails(ctx, req.(*ListMailsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListMailsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GakumasGMService_GetMail1_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetMailRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGakumasGMServiceGetMail)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetMail(ctx, req.(*GetMailRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*Mail)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GakumasGMService_SaveMail0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in SaveMailRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -742,22 +726,44 @@ func _GakumasGMService_SendGift0_HTTP_Handler(srv GakumasGMServiceHTTPServer) fu
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceSendGift)
+		http.SetOperation(ctx, OperationGakumasGMServiceSaveMail)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SendGift(ctx, req.(*SendGiftRequest))
+			return srv.SaveMail(ctx, req.(*SaveMailRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GiftSendResponse)
+		reply := out.(*Mail)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GakumasGMService_RevokeGifts0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_DeleteMail0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in RevokeGiftsRequest
+		var in DeleteMailRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGakumasGMServiceDeleteMail)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteMail(ctx, req.(*DeleteMailRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DeleteMailResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GakumasGMService_DryRunMail0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DryRunMailRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -767,22 +773,22 @@ func _GakumasGMService_RevokeGifts0_HTTP_Handler(srv GakumasGMServiceHTTPServer)
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceRevokeGifts)
+		http.SetOperation(ctx, OperationGakumasGMServiceDryRunMail)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RevokeGifts(ctx, req.(*RevokeGiftsRequest))
+			return srv.DryRunMail(ctx, req.(*DryRunMailRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GiftRevokeResponse)
+		reply := out.(*DryRunMailResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GakumasGMService_GrantAllIdolCards0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_SendMail0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GrantAllRequest
+		var in SendMailRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -792,22 +798,22 @@ func _GakumasGMService_GrantAllIdolCards0_HTTP_Handler(srv GakumasGMServiceHTTPS
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceGrantAllIdolCards)
+		http.SetOperation(ctx, OperationGakumasGMServiceSendMail)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GrantAllIdolCards(ctx, req.(*GrantAllRequest))
+			return srv.SendMail(ctx, req.(*SendMailRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*IdolCardGrantResponse)
+		reply := out.(*Mail)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GakumasGMService_GrantAllSupportCards0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_CancelMail0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GrantAllRequest
+		var in CancelMailRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -817,22 +823,22 @@ func _GakumasGMService_GrantAllSupportCards0_HTTP_Handler(srv GakumasGMServiceHT
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceGrantAllSupportCards)
+		http.SetOperation(ctx, OperationGakumasGMServiceCancelMail)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GrantAllSupportCards(ctx, req.(*GrantAllRequest))
+			return srv.CancelMail(ctx, req.(*CancelMailRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*SupportCardGrantResponse)
+		reply := out.(*Mail)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GakumasGMService_AdjustItem0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_RevokeMail0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in AdjustItemRequest
+		var in RevokeMailRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -842,22 +848,66 @@ func _GakumasGMService_AdjustItem0_HTTP_Handler(srv GakumasGMServiceHTTPServer) 
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceAdjustItem)
+		http.SetOperation(ctx, OperationGakumasGMServiceRevokeMail)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AdjustItem(ctx, req.(*AdjustItemRequest))
+			return srv.RevokeMail(ctx, req.(*RevokeMailRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ChangesResponse)
+		reply := out.(*Mail)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GakumasGMService_AdjustJewel0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_ListGiftCodeBatches0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in AdjustJewelRequest
+		var in ListGiftCodeBatchesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGakumasGMServiceListGiftCodeBatches)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListGiftCodeBatches(ctx, req.(*ListGiftCodeBatchesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListGiftCodeBatchesResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GakumasGMService_GetGiftCodeBatch0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in GetGiftCodeBatchRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationGakumasGMServiceGetGiftCodeBatch)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetGiftCodeBatch(ctx, req.(*GetGiftCodeBatchRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*GetGiftCodeBatchResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _GakumasGMService_CreateGiftCodeBatch0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in CreateGiftCodeBatchRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -867,22 +917,22 @@ func _GakumasGMService_AdjustJewel0_HTTP_Handler(srv GakumasGMServiceHTTPServer)
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceAdjustJewel)
+		http.SetOperation(ctx, OperationGakumasGMServiceCreateGiftCodeBatch)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AdjustJewel(ctx, req.(*AdjustJewelRequest))
+			return srv.CreateGiftCodeBatch(ctx, req.(*CreateGiftCodeBatchRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ChangesResponse)
+		reply := out.(*GiftCodeBatch)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GakumasGMService_RefillActionPoint0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_UpdateGiftCodeBatch0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in PlayersOperationRequest
+		var in UpdateGiftCodeBatchRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -892,22 +942,22 @@ func _GakumasGMService_RefillActionPoint0_HTTP_Handler(srv GakumasGMServiceHTTPS
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceRefillActionPoint)
+		http.SetOperation(ctx, OperationGakumasGMServiceUpdateGiftCodeBatch)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RefillActionPoint(ctx, req.(*PlayersOperationRequest))
+			return srv.UpdateGiftCodeBatch(ctx, req.(*UpdateGiftCodeBatchRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ChangesResponse)
+		reply := out.(*GiftCodeBatch)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GakumasGMService_AddExp0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_DisableGiftCodeBatch0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in AddExpRequest
+		var in DisableGiftCodeBatchRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -917,602 +967,81 @@ func _GakumasGMService_AddExp0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceAddExp)
+		http.SetOperation(ctx, OperationGakumasGMServiceDisableGiftCodeBatch)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.AddExp(ctx, req.(*AddExpRequest))
+			return srv.DisableGiftCodeBatch(ctx, req.(*DisableGiftCodeBatchRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ChangesResponse)
+		reply := out.(*GiftCodeBatch)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GakumasGMService_KickPlayers0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_ListGiftCodes0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in PlayersOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
+		var in ListGiftCodesRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceKickPlayers)
+		http.SetOperation(ctx, OperationGakumasGMServiceListGiftCodes)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.KickPlayers(ctx, req.(*PlayersOperationRequest))
+			return srv.ListGiftCodes(ctx, req.(*ListGiftCodesRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*KickResponse)
+		reply := out.(*ListGiftCodesResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GakumasGMService_BanPlayers0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
+func _GakumasGMService_ListGiftCodeRedeems0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in BanPlayersRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
+		var in ListGiftCodeRedeemsRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGakumasGMServiceBanPlayers)
+		http.SetOperation(ctx, OperationGakumasGMServiceListGiftCodeRedeems)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.BanPlayers(ctx, req.(*BanPlayersRequest))
+			return srv.ListGiftCodeRedeems(ctx, req.(*ListGiftCodeRedeemsRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*BanResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_UnbanPlayers0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PlayersOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceUnbanPlayers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UnbanPlayers(ctx, req.(*PlayersOperationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*BanResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_ResetPassword1_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ResetPasswordRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceResetPassword)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ResetPassword(ctx, req.(*ResetPasswordRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PasswordResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_RenamePlayer0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in RenamePlayerRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceRenamePlayer)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RenamePlayer(ctx, req.(*RenamePlayerRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*RenameResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_SetRentalMemory0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetRentalMemoryRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceSetRentalMemory)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetRentalMemory(ctx, req.(*SetRentalMemoryRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*RentalResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_SetRentalSupportCard0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetRentalSupportCardRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceSetRentalSupportCard)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetRentalSupportCard(ctx, req.(*SetRentalSupportCardRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*RentalResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_SetPvpRate0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetPvpRateRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceSetPvpRate)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetPvpRate(ctx, req.(*SetPvpRateRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ChangesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_ResetPvpDaily0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PlayersOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceResetPvpDaily)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ResetPvpDaily(ctx, req.(*PlayersOperationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ChangesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_ClearSeminar0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PlayersOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceClearSeminar)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ClearSeminar(ctx, req.(*PlayersOperationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SeminarClearResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_ResetSeminar0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PlayersOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceResetSeminar)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ResetSeminar(ctx, req.(*PlayersOperationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SeminarResetResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_BackupArchive0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in BackupArchiveRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceBackupArchive)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.BackupArchive(ctx, req.(*BackupArchiveRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*BackupResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_ExportArchive0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PlayersOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceExportArchive)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ExportArchive(ctx, req.(*PlayersOperationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ArchiveExportResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_RestoreArchive0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in RestoreArchiveRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceRestoreArchive)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RestoreArchive(ctx, req.(*RestoreArchiveRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*RestoreResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_SetMaintenance0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetMaintenanceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceSetMaintenance)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetMaintenance(ctx, req.(*SetMaintenanceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MaintenanceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_GetConfig0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ConfigRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceGetConfig)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetConfig(ctx, req.(*ConfigRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*v1.GetGmConfigResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_SaveConfigDraft0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SaveConfigDraftRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceSaveConfigDraft)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SaveConfigDraft(ctx, req.(*SaveConfigDraftRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*v1.GmConfigDraft)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_DiscardConfigDraft0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ConfigRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceDiscardConfigDraft)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DiscardConfigDraft(ctx, req.(*ConfigRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*v1.DiscardGmConfigDraftResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_ValidateConfig0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ValidateConfigRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceValidateConfig)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ValidateConfig(ctx, req.(*ValidateConfigRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*v1.ValidateGmConfigResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_PublishConfig0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PublishConfigRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServicePublishConfig)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PublishConfig(ctx, req.(*PublishConfigRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*v1.PublishGmConfigResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_ListConfigRevisions0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ConfigRevisionsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceListConfigRevisions)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListConfigRevisions(ctx, req.(*ConfigRevisionsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*v1.ListGmConfigRevisionsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_GetConfigRevision0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ConfigRevisionRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceGetConfigRevision)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetConfigRevision(ctx, req.(*ConfigRevisionRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*v1.GmConfigRevision)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_ListConfigDrafts0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ServerRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceListConfigDrafts)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListConfigDrafts(ctx, req.(*ServerRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListConfigDraftsResponse)
+		reply := out.(*ListGiftCodeRedeemsResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
 type GakumasGMServiceHTTPClient interface {
-	// AddExp 增加制作人经验
-	AddExp(ctx context.Context, req *AddExpRequest, opts ...http.CallOption) (rsp *ChangesResponse, err error)
-	// AdjustItem 调整金币与道具
-	AdjustItem(ctx context.Context, req *AdjustItemRequest, opts ...http.CallOption) (rsp *ChangesResponse, err error)
-	// AdjustJewel 调整钻石（免费 / 付费）
-	AdjustJewel(ctx context.Context, req *AdjustJewelRequest, opts ...http.CallOption) (rsp *ChangesResponse, err error)
-	// BackupArchive 备份当前存档
-	BackupArchive(ctx context.Context, req *BackupArchiveRequest, opts ...http.CallOption) (rsp *BackupResponse, err error)
-	// BanPlayers 封禁（1–200 名玩家）
-	BanPlayers(ctx context.Context, req *BanPlayersRequest, opts ...http.CallOption) (rsp *BanResponse, err error)
-	// ClearSeminar 研修：通关全部并发放奖励
-	ClearSeminar(ctx context.Context, req *PlayersOperationRequest, opts ...http.CallOption) (rsp *SeminarClearResponse, err error)
-	DiscardConfigDraft(ctx context.Context, req *ConfigRequest, opts ...http.CallOption) (rsp *v1.DiscardGmConfigDraftResponse, err error)
-	// ExportArchive 导出完整存档 JSON（不含礼物箱）
-	ExportArchive(ctx context.Context, req *PlayersOperationRequest, opts ...http.CallOption) (rsp *ArchiveExportResponse, err error)
-	// GetConfig 数据文件（domain）：gasha 卡池、notice 公告、pvpRate 竞赛、home 主页活动、research 研究活动、
-	// storyEvent 剧情活动、loginBonus 登录奖励。草稿与版本由 Momoko 保存，发布写回服务端并热重载。
-	GetConfig(ctx context.Context, req *ConfigRequest, opts ...http.CallOption) (rsp *v1.GetGmConfigResponse, err error)
-	GetConfigRevision(ctx context.Context, req *ConfigRevisionRequest, opts ...http.CallOption) (rsp *v1.GmConfigRevision, err error)
+	// CancelMail 取消定时，回到草稿
+	CancelMail(ctx context.Context, req *CancelMailRequest, opts ...http.CallOption) (rsp *Mail, err error)
+	// CreateGiftCodeBatch 新建批次（中风险，需填原因）
+	CreateGiftCodeBatch(ctx context.Context, req *CreateGiftCodeBatchRequest, opts ...http.CallOption) (rsp *GiftCodeBatch, err error)
+	// DeleteMail 删除草稿
+	DeleteMail(ctx context.Context, req *DeleteMailRequest, opts ...http.CallOption) (rsp *DeleteMailResponse, err error)
+	// DisableGiftCodeBatch 停用批次
+	DisableGiftCodeBatch(ctx context.Context, req *DisableGiftCodeBatchRequest, opts ...http.CallOption) (rsp *GiftCodeBatch, err error)
+	// DryRunMail 试运行发送：返回现在匹配的人数（不投递，写进 GM 记录）
+	DryRunMail(ctx context.Context, req *DryRunMailRequest, opts ...http.CallOption) (rsp *DryRunMailResponse, err error)
 	// GetDashboard 工作台
 	GetDashboard(ctx context.Context, req *GetDashboardRequest, opts ...http.CallOption) (rsp *Dashboard, err error)
 	GetGashaStats(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *GashaStatList, err error)
+	// GetGiftCodeBatch 批次详情与最近兑换
+	GetGiftCodeBatch(ctx context.Context, req *GetGiftCodeBatchRequest, opts ...http.CallOption) (rsp *GetGiftCodeBatchResponse, err error)
+	// GetMail 邮件详情
+	GetMail(ctx context.Context, req *GetMailRequest, opts ...http.CallOption) (rsp *Mail, err error)
 	// GetManifest manifest：游戏、服务端版本与已配置的玩法
 	GetManifest(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *Manifest, err error)
 	// GetMemoryPhoto 记忆照片（记忆或培育记录编成记忆的 image_path）
@@ -1530,15 +1059,14 @@ type GakumasGMServiceHTTPClient interface {
 	// GetStatus 实时运行状态
 	GetStatus(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *Status, err error)
 	GetTowerRanking(ctx context.Context, req *TowerRankingRequest, opts ...http.CallOption) (rsp *TowerRankingPage, err error)
-	// GrantAllIdolCards 全部偶像卡（含满潜能碎片）
-	GrantAllIdolCards(ctx context.Context, req *GrantAllRequest, opts ...http.CallOption) (rsp *IdolCardGrantResponse, err error)
-	// GrantAllSupportCards 全部支援卡（满突破）
-	GrantAllSupportCards(ctx context.Context, req *GrantAllRequest, opts ...http.CallOption) (rsp *SupportCardGrantResponse, err error)
-	// KickPlayers 强制下线（1–200 名玩家）
-	KickPlayers(ctx context.Context, req *PlayersOperationRequest, opts ...http.CallOption) (rsp *KickResponse, err error)
-	// ListConfigDrafts 未发布的草稿：只读 Momoko 保存的草稿（不读服务端，不含内容）
-	ListConfigDrafts(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *ListConfigDraftsResponse, err error)
-	ListConfigRevisions(ctx context.Context, req *ConfigRevisionsRequest, opts ...http.CallOption) (rsp *v1.ListGmConfigRevisionsResponse, err error)
+	// ListGiftCodeBatches 兑换码批次列表（含统计卡片的数据）
+	ListGiftCodeBatches(ctx context.Context, req *ListGiftCodeBatchesRequest, opts ...http.CallOption) (rsp *ListGiftCodeBatchesResponse, err error)
+	// ListGiftCodeRedeems 兑换记录（可按批次与结果筛选，导出用）
+	ListGiftCodeRedeems(ctx context.Context, req *ListGiftCodeRedeemsRequest, opts ...http.CallOption) (rsp *ListGiftCodeRedeemsResponse, err error)
+	// ListGiftCodes 一次性码列表（导出用）
+	ListGiftCodes(ctx context.Context, req *ListGiftCodesRequest, opts ...http.CallOption) (rsp *ListGiftCodesResponse, err error)
+	// ListMails 邮件列表（含各组数量与本月投递完的邮件数）
+	ListMails(ctx context.Context, req *ListMailsRequest, opts ...http.CallOption) (rsp *ListMailsResponse, err error)
 	ListPlayerBackups(ctx context.Context, req *PlayerRequest, opts ...http.CallOption) (rsp *BackupList, err error)
 	ListPlayerGashaDraws(ctx context.Context, req *ListGashaDrawsRequest, opts ...http.CallOption) (rsp *GashaDrawPage, err error)
 	ListPlayerGifts(ctx context.Context, req *ListGiftsRequest, opts ...http.CallOption) (rsp *GiftPage, err error)
@@ -1547,38 +1075,17 @@ type GakumasGMServiceHTTPClient interface {
 	ListPlayerMemories(ctx context.Context, req *ListMemoriesRequest, opts ...http.CallOption) (rsp *MemoryPage, err error)
 	ListPlayerSessions(ctx context.Context, req *PageRequest, opts ...http.CallOption) (rsp *SessionPage, err error)
 	ListPlayerSupportCards(ctx context.Context, req *ListSupportCardsRequest, opts ...http.CallOption) (rsp *SupportCardPage, err error)
-	// ListPlayers 玩家列表（含通行证绑定；filter=unlinked 为未绑定通行证）
+	// ListPlayers 玩家列表（含玩家属于的通行证）
 	ListPlayers(ctx context.Context, req *ListPlayersRequest, opts ...http.CallOption) (rsp *ListPlayersResponse, err error)
 	ListProduces(ctx context.Context, req *ListProducesRequest, opts ...http.CallOption) (rsp *ProducePage, err error)
-	PublishConfig(ctx context.Context, req *PublishConfigRequest, opts ...http.CallOption) (rsp *v1.PublishGmConfigResponse, err error)
-	// RefillActionPoint 回满体力
-	RefillActionPoint(ctx context.Context, req *PlayersOperationRequest, opts ...http.CallOption) (rsp *ChangesResponse, err error)
-	// RenamePlayer 改昵称
-	RenamePlayer(ctx context.Context, req *RenamePlayerRequest, opts ...http.CallOption) (rsp *RenameResponse, err error)
-	// ResetPassword 重置登录密码
-	ResetPassword(ctx context.Context, req *ResetPasswordRequest, opts ...http.CallOption) (rsp *PasswordResponse, err error)
-	// ResetPvpDaily 竞赛：重置今日次数
-	ResetPvpDaily(ctx context.Context, req *PlayersOperationRequest, opts ...http.CallOption) (rsp *ChangesResponse, err error)
-	// ResetSeminar 研修：重置进度
-	ResetSeminar(ctx context.Context, req *PlayersOperationRequest, opts ...http.CallOption) (rsp *SeminarResetResponse, err error)
-	// RestoreArchive 回档到备份
-	RestoreArchive(ctx context.Context, req *RestoreArchiveRequest, opts ...http.CallOption) (rsp *RestoreResponse, err error)
-	// RevokeGifts 撤回未领取的礼物
-	RevokeGifts(ctx context.Context, req *RevokeGiftsRequest, opts ...http.CallOption) (rsp *GiftRevokeResponse, err error)
-	SaveConfigDraft(ctx context.Context, req *SaveConfigDraftRequest, opts ...http.CallOption) (rsp *v1.GmConfigDraft, err error)
-	// SendGift 发送到礼物箱（1–200 名玩家，逐个执行）
-	SendGift(ctx context.Context, req *SendGiftRequest, opts ...http.CallOption) (rsp *GiftSendResponse, err error)
-	// SetMaintenance 维护模式与登录白名单
-	SetMaintenance(ctx context.Context, req *SetMaintenanceRequest, opts ...http.CallOption) (rsp *MaintenanceResponse, err error)
-	// SetPvpRate 竞赛：调整 Rate
-	SetPvpRate(ctx context.Context, req *SetPvpRateRequest, opts ...http.CallOption) (rsp *ChangesResponse, err error)
-	// SetRentalMemory 设为援助（资料展示并出借）的记忆
-	SetRentalMemory(ctx context.Context, req *SetRentalMemoryRequest, opts ...http.CallOption) (rsp *RentalResponse, err error)
-	// SetRentalSupportCard 设为援助（资料展示并出借）的支援卡
-	SetRentalSupportCard(ctx context.Context, req *SetRentalSupportCardRequest, opts ...http.CallOption) (rsp *RentalResponse, err error)
-	// UnbanPlayers 解封（1–200 名玩家）
-	UnbanPlayers(ctx context.Context, req *PlayersOperationRequest, opts ...http.CallOption) (rsp *BanResponse, err error)
-	ValidateConfig(ctx context.Context, req *ValidateConfigRequest, opts ...http.CallOption) (rsp *v1.ValidateGmConfigResponse, err error)
+	// RevokeMail 撤回：之后不再投递，并撤回尚未领取的礼物（在后台执行）
+	RevokeMail(ctx context.Context, req *RevokeMailRequest, opts ...http.CallOption) (rsp *Mail, err error)
+	// SaveMail 保存草稿（id 由前端生成，没有这封邮件时新建），或修改还没开始投递的定时邮件
+	SaveMail(ctx context.Context, req *SaveMailRequest, opts ...http.CallOption) (rsp *Mail, err error)
+	// SendMail 发送草稿：立即，或从 start_time 起定时投递
+	SendMail(ctx context.Context, req *SendMailRequest, opts ...http.CallOption) (rsp *Mail, err error)
+	// UpdateGiftCodeBatch 编辑批次（名称、结束时间、次数、兑换入口；码、类型与奖励不能改）
+	UpdateGiftCodeBatch(ctx context.Context, req *UpdateGiftCodeBatchRequest, opts ...http.CallOption) (rsp *GiftCodeBatch, err error)
 }
 
 type GakumasGMServiceHTTPClientImpl struct {
@@ -1589,12 +1096,12 @@ func NewGakumasGMServiceHTTPClient(client *http.Client) GakumasGMServiceHTTPClie
 	return &GakumasGMServiceHTTPClientImpl{client}
 }
 
-// AddExp 增加制作人经验
-func (c *GakumasGMServiceHTTPClientImpl) AddExp(ctx context.Context, in *AddExpRequest, opts ...http.CallOption) (*ChangesResponse, error) {
-	var out ChangesResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/exp/add"
+// CancelMail 取消定时，回到草稿
+func (c *GakumasGMServiceHTTPClientImpl) CancelMail(ctx context.Context, in *CancelMailRequest, opts ...http.CallOption) (*Mail, error) {
+	var out Mail
+	pattern := "/api/v1/gakumas/gm/{server_id}/mails/{id}/cancel"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceAddExp))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceCancelMail))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -1603,12 +1110,12 @@ func (c *GakumasGMServiceHTTPClientImpl) AddExp(ctx context.Context, in *AddExpR
 	return &out, nil
 }
 
-// AdjustItem 调整金币与道具
-func (c *GakumasGMServiceHTTPClientImpl) AdjustItem(ctx context.Context, in *AdjustItemRequest, opts ...http.CallOption) (*ChangesResponse, error) {
-	var out ChangesResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/items/adjust"
+// CreateGiftCodeBatch 新建批次（中风险，需填原因）
+func (c *GakumasGMServiceHTTPClientImpl) CreateGiftCodeBatch(ctx context.Context, in *CreateGiftCodeBatchRequest, opts ...http.CallOption) (*GiftCodeBatch, error) {
+	var out GiftCodeBatch
+	pattern := "/api/v1/gakumas/gm/{server_id}/code-batches"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceAdjustItem))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceCreateGiftCodeBatch))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -1617,67 +1124,12 @@ func (c *GakumasGMServiceHTTPClientImpl) AdjustItem(ctx context.Context, in *Adj
 	return &out, nil
 }
 
-// AdjustJewel 调整钻石（免费 / 付费）
-func (c *GakumasGMServiceHTTPClientImpl) AdjustJewel(ctx context.Context, in *AdjustJewelRequest, opts ...http.CallOption) (*ChangesResponse, error) {
-	var out ChangesResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/jewels/adjust"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceAdjustJewel))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// BackupArchive 备份当前存档
-func (c *GakumasGMServiceHTTPClientImpl) BackupArchive(ctx context.Context, in *BackupArchiveRequest, opts ...http.CallOption) (*BackupResponse, error) {
-	var out BackupResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/{pid}/backups"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceBackupArchive))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// BanPlayers 封禁（1–200 名玩家）
-func (c *GakumasGMServiceHTTPClientImpl) BanPlayers(ctx context.Context, in *BanPlayersRequest, opts ...http.CallOption) (*BanResponse, error) {
-	var out BanResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/ban"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceBanPlayers))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ClearSeminar 研修：通关全部并发放奖励
-func (c *GakumasGMServiceHTTPClientImpl) ClearSeminar(ctx context.Context, in *PlayersOperationRequest, opts ...http.CallOption) (*SeminarClearResponse, error) {
-	var out SeminarClearResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/seminar/clear"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceClearSeminar))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasGMServiceHTTPClientImpl) DiscardConfigDraft(ctx context.Context, in *ConfigRequest, opts ...http.CallOption) (*v1.DiscardGmConfigDraftResponse, error) {
-	var out v1.DiscardGmConfigDraftResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/config/{domain}/draft"
+// DeleteMail 删除草稿
+func (c *GakumasGMServiceHTTPClientImpl) DeleteMail(ctx context.Context, in *DeleteMailRequest, opts ...http.CallOption) (*DeleteMailResponse, error) {
+	var out DeleteMailResponse
+	pattern := "/api/v1/gakumas/gm/{server_id}/mails/{id}"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceDiscardConfigDraft))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceDeleteMail))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
@@ -1686,12 +1138,12 @@ func (c *GakumasGMServiceHTTPClientImpl) DiscardConfigDraft(ctx context.Context,
 	return &out, nil
 }
 
-// ExportArchive 导出完整存档 JSON（不含礼物箱）
-func (c *GakumasGMServiceHTTPClientImpl) ExportArchive(ctx context.Context, in *PlayersOperationRequest, opts ...http.CallOption) (*ArchiveExportResponse, error) {
-	var out ArchiveExportResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/archive/export"
+// DisableGiftCodeBatch 停用批次
+func (c *GakumasGMServiceHTTPClientImpl) DisableGiftCodeBatch(ctx context.Context, in *DisableGiftCodeBatchRequest, opts ...http.CallOption) (*GiftCodeBatch, error) {
+	var out GiftCodeBatch
+	pattern := "/api/v1/gakumas/gm/{server_id}/code-batches/{id}/disable"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceExportArchive))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceDisableGiftCodeBatch))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -1700,28 +1152,14 @@ func (c *GakumasGMServiceHTTPClientImpl) ExportArchive(ctx context.Context, in *
 	return &out, nil
 }
 
-// GetConfig 数据文件（domain）：gasha 卡池、notice 公告、pvpRate 竞赛、home 主页活动、research 研究活动、
-// storyEvent 剧情活动、loginBonus 登录奖励。草稿与版本由 Momoko 保存，发布写回服务端并热重载。
-func (c *GakumasGMServiceHTTPClientImpl) GetConfig(ctx context.Context, in *ConfigRequest, opts ...http.CallOption) (*v1.GetGmConfigResponse, error) {
-	var out v1.GetGmConfigResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/config/{domain}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceGetConfig))
+// DryRunMail 试运行发送：返回现在匹配的人数（不投递，写进 GM 记录）
+func (c *GakumasGMServiceHTTPClientImpl) DryRunMail(ctx context.Context, in *DryRunMailRequest, opts ...http.CallOption) (*DryRunMailResponse, error) {
+	var out DryRunMailResponse
+	pattern := "/api/v1/gakumas/gm/{server_id}/mails/{id}/dry-run"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationGakumasGMServiceDryRunMail))
 	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasGMServiceHTTPClientImpl) GetConfigRevision(ctx context.Context, in *ConfigRevisionRequest, opts ...http.CallOption) (*v1.GmConfigRevision, error) {
-	var out v1.GmConfigRevision
-	pattern := "/api/v1/gakumas/gm/{server_id}/config/{domain}/revisions/{id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceGetConfigRevision))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1747,6 +1185,34 @@ func (c *GakumasGMServiceHTTPClientImpl) GetGashaStats(ctx context.Context, in *
 	pattern := "/api/v1/gakumas/gm/{server_id}/gashas/stats"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationGakumasGMServiceGetGashaStats))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetGiftCodeBatch 批次详情与最近兑换
+func (c *GakumasGMServiceHTTPClientImpl) GetGiftCodeBatch(ctx context.Context, in *GetGiftCodeBatchRequest, opts ...http.CallOption) (*GetGiftCodeBatchResponse, error) {
+	var out GetGiftCodeBatchResponse
+	pattern := "/api/v1/gakumas/gm/{server_id}/code-batches/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationGakumasGMServiceGetGiftCodeBatch))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetMail 邮件详情
+func (c *GakumasGMServiceHTTPClientImpl) GetMail(ctx context.Context, in *GetMailRequest, opts ...http.CallOption) (*Mail, error) {
+	var out Mail
+	pattern := "/api/v1/gakumas/gm/{server_id}/mails/{id}"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationGakumasGMServiceGetMail))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -1904,54 +1370,12 @@ func (c *GakumasGMServiceHTTPClientImpl) GetTowerRanking(ctx context.Context, in
 	return &out, nil
 }
 
-// GrantAllIdolCards 全部偶像卡（含满潜能碎片）
-func (c *GakumasGMServiceHTTPClientImpl) GrantAllIdolCards(ctx context.Context, in *GrantAllRequest, opts ...http.CallOption) (*IdolCardGrantResponse, error) {
-	var out IdolCardGrantResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/idol-cards/grant-all"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceGrantAllIdolCards))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GrantAllSupportCards 全部支援卡（满突破）
-func (c *GakumasGMServiceHTTPClientImpl) GrantAllSupportCards(ctx context.Context, in *GrantAllRequest, opts ...http.CallOption) (*SupportCardGrantResponse, error) {
-	var out SupportCardGrantResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/support-cards/grant-all"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceGrantAllSupportCards))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// KickPlayers 强制下线（1–200 名玩家）
-func (c *GakumasGMServiceHTTPClientImpl) KickPlayers(ctx context.Context, in *PlayersOperationRequest, opts ...http.CallOption) (*KickResponse, error) {
-	var out KickResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/kick"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceKickPlayers))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListConfigDrafts 未发布的草稿：只读 Momoko 保存的草稿（不读服务端，不含内容）
-func (c *GakumasGMServiceHTTPClientImpl) ListConfigDrafts(ctx context.Context, in *ServerRequest, opts ...http.CallOption) (*ListConfigDraftsResponse, error) {
-	var out ListConfigDraftsResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/config-drafts"
+// ListGiftCodeBatches 兑换码批次列表（含统计卡片的数据）
+func (c *GakumasGMServiceHTTPClientImpl) ListGiftCodeBatches(ctx context.Context, in *ListGiftCodeBatchesRequest, opts ...http.CallOption) (*ListGiftCodeBatchesResponse, error) {
+	var out ListGiftCodeBatchesResponse
+	pattern := "/api/v1/gakumas/gm/{server_id}/code-batches"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceListConfigDrafts))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceListGiftCodeBatches))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -1960,11 +1384,40 @@ func (c *GakumasGMServiceHTTPClientImpl) ListConfigDrafts(ctx context.Context, i
 	return &out, nil
 }
 
-func (c *GakumasGMServiceHTTPClientImpl) ListConfigRevisions(ctx context.Context, in *ConfigRevisionsRequest, opts ...http.CallOption) (*v1.ListGmConfigRevisionsResponse, error) {
-	var out v1.ListGmConfigRevisionsResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/config/{domain}/revisions"
+// ListGiftCodeRedeems 兑换记录（可按批次与结果筛选，导出用）
+func (c *GakumasGMServiceHTTPClientImpl) ListGiftCodeRedeems(ctx context.Context, in *ListGiftCodeRedeemsRequest, opts ...http.CallOption) (*ListGiftCodeRedeemsResponse, error) {
+	var out ListGiftCodeRedeemsResponse
+	pattern := "/api/v1/gakumas/gm/{server_id}/code-redeems"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceListConfigRevisions))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceListGiftCodeRedeems))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListGiftCodes 一次性码列表（导出用）
+func (c *GakumasGMServiceHTTPClientImpl) ListGiftCodes(ctx context.Context, in *ListGiftCodesRequest, opts ...http.CallOption) (*ListGiftCodesResponse, error) {
+	var out ListGiftCodesResponse
+	pattern := "/api/v1/gakumas/gm/{server_id}/code-batches/{batch_id}/codes"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationGakumasGMServiceListGiftCodes))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListMails 邮件列表（含各组数量与本月投递完的邮件数）
+func (c *GakumasGMServiceHTTPClientImpl) ListMails(ctx context.Context, in *ListMailsRequest, opts ...http.CallOption) (*ListMailsResponse, error) {
+	var out ListMailsResponse
+	pattern := "/api/v1/gakumas/gm/{server_id}/mails"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationGakumasGMServiceListMails))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -2077,7 +1530,7 @@ func (c *GakumasGMServiceHTTPClientImpl) ListPlayerSupportCards(ctx context.Cont
 	return &out, nil
 }
 
-// ListPlayers 玩家列表（含通行证绑定；filter=unlinked 为未绑定通行证）
+// ListPlayers 玩家列表（含玩家属于的通行证）
 func (c *GakumasGMServiceHTTPClientImpl) ListPlayers(ctx context.Context, in *ListPlayersRequest, opts ...http.CallOption) (*ListPlayersResponse, error) {
 	var out ListPlayersResponse
 	pattern := "/api/v1/gakumas/gm/{server_id}/players"
@@ -2104,11 +1557,12 @@ func (c *GakumasGMServiceHTTPClientImpl) ListProduces(ctx context.Context, in *L
 	return &out, nil
 }
 
-func (c *GakumasGMServiceHTTPClientImpl) PublishConfig(ctx context.Context, in *PublishConfigRequest, opts ...http.CallOption) (*v1.PublishGmConfigResponse, error) {
-	var out v1.PublishGmConfigResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/config/{domain}/publish"
+// RevokeMail 撤回：之后不再投递，并撤回尚未领取的礼物（在后台执行）
+func (c *GakumasGMServiceHTTPClientImpl) RevokeMail(ctx context.Context, in *RevokeMailRequest, opts ...http.CallOption) (*Mail, error) {
+	var out Mail
+	pattern := "/api/v1/gakumas/gm/{server_id}/mails/{id}/revoke"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServicePublishConfig))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceRevokeMail))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -2117,109 +1571,12 @@ func (c *GakumasGMServiceHTTPClientImpl) PublishConfig(ctx context.Context, in *
 	return &out, nil
 }
 
-// RefillActionPoint 回满体力
-func (c *GakumasGMServiceHTTPClientImpl) RefillActionPoint(ctx context.Context, in *PlayersOperationRequest, opts ...http.CallOption) (*ChangesResponse, error) {
-	var out ChangesResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/action-point/refill"
+// SaveMail 保存草稿（id 由前端生成，没有这封邮件时新建），或修改还没开始投递的定时邮件
+func (c *GakumasGMServiceHTTPClientImpl) SaveMail(ctx context.Context, in *SaveMailRequest, opts ...http.CallOption) (*Mail, error) {
+	var out Mail
+	pattern := "/api/v1/gakumas/gm/{server_id}/mails/{id}"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceRefillActionPoint))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RenamePlayer 改昵称
-func (c *GakumasGMServiceHTTPClientImpl) RenamePlayer(ctx context.Context, in *RenamePlayerRequest, opts ...http.CallOption) (*RenameResponse, error) {
-	var out RenameResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/name"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceRenamePlayer))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ResetPassword 重置登录密码
-func (c *GakumasGMServiceHTTPClientImpl) ResetPassword(ctx context.Context, in *ResetPasswordRequest, opts ...http.CallOption) (*PasswordResponse, error) {
-	var out PasswordResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/password"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceResetPassword))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ResetPvpDaily 竞赛：重置今日次数
-func (c *GakumasGMServiceHTTPClientImpl) ResetPvpDaily(ctx context.Context, in *PlayersOperationRequest, opts ...http.CallOption) (*ChangesResponse, error) {
-	var out ChangesResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/pvp/reset-daily"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceResetPvpDaily))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ResetSeminar 研修：重置进度
-func (c *GakumasGMServiceHTTPClientImpl) ResetSeminar(ctx context.Context, in *PlayersOperationRequest, opts ...http.CallOption) (*SeminarResetResponse, error) {
-	var out SeminarResetResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/seminar/reset"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceResetSeminar))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RestoreArchive 回档到备份
-func (c *GakumasGMServiceHTTPClientImpl) RestoreArchive(ctx context.Context, in *RestoreArchiveRequest, opts ...http.CallOption) (*RestoreResponse, error) {
-	var out RestoreResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/{pid}/backups/{backup_id}/restore"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceRestoreArchive))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RevokeGifts 撤回未领取的礼物
-func (c *GakumasGMServiceHTTPClientImpl) RevokeGifts(ctx context.Context, in *RevokeGiftsRequest, opts ...http.CallOption) (*GiftRevokeResponse, error) {
-	var out GiftRevokeResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/gifts/revoke"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceRevokeGifts))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasGMServiceHTTPClientImpl) SaveConfigDraft(ctx context.Context, in *SaveConfigDraftRequest, opts ...http.CallOption) (*v1.GmConfigDraft, error) {
-	var out v1.GmConfigDraft
-	pattern := "/api/v1/gakumas/gm/{server_id}/config/{domain}/draft"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceSaveConfigDraft))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceSaveMail))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
@@ -2228,12 +1585,12 @@ func (c *GakumasGMServiceHTTPClientImpl) SaveConfigDraft(ctx context.Context, in
 	return &out, nil
 }
 
-// SendGift 发送到礼物箱（1–200 名玩家，逐个执行）
-func (c *GakumasGMServiceHTTPClientImpl) SendGift(ctx context.Context, in *SendGiftRequest, opts ...http.CallOption) (*GiftSendResponse, error) {
-	var out GiftSendResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/gifts"
+// SendMail 发送草稿：立即，或从 start_time 起定时投递
+func (c *GakumasGMServiceHTTPClientImpl) SendMail(ctx context.Context, in *SendMailRequest, opts ...http.CallOption) (*Mail, error) {
+	var out Mail
+	pattern := "/api/v1/gakumas/gm/{server_id}/mails/{id}/send"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceSendGift))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceSendMail))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -2242,83 +1599,14 @@ func (c *GakumasGMServiceHTTPClientImpl) SendGift(ctx context.Context, in *SendG
 	return &out, nil
 }
 
-// SetMaintenance 维护模式与登录白名单
-func (c *GakumasGMServiceHTTPClientImpl) SetMaintenance(ctx context.Context, in *SetMaintenanceRequest, opts ...http.CallOption) (*MaintenanceResponse, error) {
-	var out MaintenanceResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/maintenance"
+// UpdateGiftCodeBatch 编辑批次（名称、结束时间、次数、兑换入口；码、类型与奖励不能改）
+func (c *GakumasGMServiceHTTPClientImpl) UpdateGiftCodeBatch(ctx context.Context, in *UpdateGiftCodeBatchRequest, opts ...http.CallOption) (*GiftCodeBatch, error) {
+	var out GiftCodeBatch
+	pattern := "/api/v1/gakumas/gm/{server_id}/code-batches/{id}"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceSetMaintenance))
+	opts = append(opts, http.Operation(OperationGakumasGMServiceUpdateGiftCodeBatch))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetPvpRate 竞赛：调整 Rate
-func (c *GakumasGMServiceHTTPClientImpl) SetPvpRate(ctx context.Context, in *SetPvpRateRequest, opts ...http.CallOption) (*ChangesResponse, error) {
-	var out ChangesResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/pvp/rate"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceSetPvpRate))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetRentalMemory 设为援助（资料展示并出借）的记忆
-func (c *GakumasGMServiceHTTPClientImpl) SetRentalMemory(ctx context.Context, in *SetRentalMemoryRequest, opts ...http.CallOption) (*RentalResponse, error) {
-	var out RentalResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/{pid}/rental-memory"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceSetRentalMemory))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetRentalSupportCard 设为援助（资料展示并出借）的支援卡
-func (c *GakumasGMServiceHTTPClientImpl) SetRentalSupportCard(ctx context.Context, in *SetRentalSupportCardRequest, opts ...http.CallOption) (*RentalResponse, error) {
-	var out RentalResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/{pid}/rental-support-card"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceSetRentalSupportCard))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UnbanPlayers 解封（1–200 名玩家）
-func (c *GakumasGMServiceHTTPClientImpl) UnbanPlayers(ctx context.Context, in *PlayersOperationRequest, opts ...http.CallOption) (*BanResponse, error) {
-	var out BanResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/unban"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceUnbanPlayers))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasGMServiceHTTPClientImpl) ValidateConfig(ctx context.Context, in *ValidateConfigRequest, opts ...http.CallOption) (*v1.ValidateGmConfigResponse, error) {
-	var out v1.ValidateGmConfigResponse
-	pattern := "/api/v1/gakumas/gm/{server_id}/config/{domain}/validate"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceValidateConfig))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

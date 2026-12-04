@@ -1,19 +1,14 @@
-<!-- 游戏服务器卡片：封面（应用背景优先，视频鼠标移上去才播放；没有时用封面素材）+ 状态、游戏徽章与名称、接入方式 / 位置 / 标签、信息格（在线、版本、资源、MGP）、
+<!-- 游戏服务器卡片：上传的应用背景（视频鼠标移上去才播放；没有上传时是空白）+ 状态、上传的应用图标与名称、接入方式 / 位置 / 标签、信息格（在线、版本、资源、MGP）、
      底部能力徽章 + 小图标操作（GM 运营 / 控制台 / 设置 / 启停 / ⋯）。 -->
 <template>
   <article class="gs-card" :data-game="server.brief?.game || undefined">
     <RouterLink :to="detailTo('overview')" class="gs-card__cover" :aria-label="name">
-      <ServerBackground v-if="brief?.appBackground" :src="brief.appBackground" :alt="name" hover-play class="gs-card__img" />
-      <GameImage v-else-if="coverUrl" :src="coverUrl" :alt="name" class="gs-card__img" />
-      <span v-else class="gs-card__band" aria-hidden="true">{{ gameName }}</span>
+      <ServerBackground :src="brief?.appBackground" hover-play class="gs-card__img" />
       <StatusPill class="gs-card__pill" :variant="stateVariant(state)" :label="t(`gameServers.state.${state}`)" />
     </RouterLink>
     <div class="gs-card__body">
       <div class="gs-card__head">
-        <span class="gs-card__logo" :class="{ 'has-img': icon }" aria-hidden="true">
-          <img v-if="icon" :src="icon" alt="" loading="lazy" class="gs-card__logo-img" />
-          <template v-else>{{ initial }}</template>
-        </span>
+        <ServerIcon :src="brief?.appIcon" :size="28" aria-hidden="true" />
         <span class="gs-card__title">
           <RouterLink :to="detailTo('overview')" class="gs-card__name" :title="name">{{ name }}</RouterLink>
           <span class="gs-card__game">{{ gameName }}</span>
@@ -91,8 +86,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { gameAsset, gameCover, gameIcon } from '@/games'
 import ServerBackground from '@/components/game/ServerBackground.vue'
+import ServerIcon from '@/components/game/ServerIcon.vue'
 import type { ActionMenuItem } from '@/components/ui/ActionMenu.vue'
 import type { GameServerInfo } from '@/types/v1/game_server'
 import { resourceText, stateVariant, statusOf } from '../shared'
@@ -110,15 +105,6 @@ const running = computed(() => ['running', 'maintenance', 'starting', 'restartin
 const gameName = computed(() => {
   const key = `game.adapters.${brief.value?.game}`
   return brief.value?.gameName || (te(key) ? t(key) : t('game.unnamed'))
-})
-const initial = computed(() => (gameName.value || name.value || '?').trim().charAt(0).toUpperCase())
-// 上传的应用图标优先，没有时用游戏图标
-const icon = computed(() => brief.value?.appIcon || gameIcon(brief.value?.game || ''))
-// 没设封面时用游戏的默认封面（按服务器 ID 稳定地挑一张）
-const coverUrl = computed(() => {
-  const b = brief.value
-  if (!b) return ''
-  return b.cover ? gameAsset(b.game, b.cover) : gameCover(b.game, b.id)
 })
 const st = computed(() => statusOf(props.server))
 
@@ -188,18 +174,6 @@ const menu = computed<ActionMenuItem[]>(() => [
   object-fit: cover;
   object-position: 50% 30%;
 }
-.gs-card__band {
-  position: absolute;
-  inset: auto 0 14px 16px;
-  font-family: var(--app-font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--m-gInk, var(--m-ink2));
-  opacity: 0.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 .gs-card__pill {
   position: absolute;
   top: 10px;
@@ -218,31 +192,6 @@ const menu = computed<ActionMenuItem[]>(() => [
   gap: 10px;
   margin-top: -16px;
   position: relative;
-}
-.gs-card__logo.has-img {
-  overflow: hidden;
-}
-.gs-card__logo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.gs-card__logo {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 11px;
-  border: 1px solid var(--el-border-color-light);
-  background: var(--el-bg-color);
-  color: var(--m-gInk, var(--m-pInk));
-  font-family: var(--app-font-display);
-  font-size: 14px;
-  font-weight: 600;
-  transform: rotate(-4deg);
-  box-shadow: 2px 2px 0 var(--m-g, var(--m-p));
 }
 .gs-card__title {
   flex: 1;

@@ -1,6 +1,16 @@
 <!-- 工作台：今天的数字、近 14 天的新增与活跃、待处理、常用操作（只跳转）、最近 GM 操作。 -->
 <template>
   <div class="azh">
+    <PageHeader>
+      <template #title>{{ t('gmData.home.title') }}</template>
+      <template #description>
+        <span class="azh__status">
+          <span>{{ ctx.server.value?.name || '' }}</span>
+          <StatusPill v-if="status" variant="success" :label="t('gmData.home.running')" />
+          <span v-if="status?.version">{{ status.version }}</span>
+        </span>
+      </template>
+    </PageHeader>
     <MetricStrip :columns="5">
       <MetricItem :label="t('azurGm.home.online')" :value="num(status?.online)" icon="HOutline:SignalIcon" />
       <MetricItem :label="t('azurGm.home.onlinePeak')" :value="num(status?.onlinePeak)" icon="HOutline:ArrowTrendingUpIcon" />
@@ -75,7 +85,7 @@ import dayjs from 'dayjs'
 import { listGmExecutions } from '@/api/gameGm'
 import * as api from '@/api/azurpromilia'
 import type { GmExecution } from '@/types/v1/game_gm'
-import type { DailyStat } from '@/types/v1/azurpromilia/types'
+import type { DailyStat, Status } from '@/types/v1/azurpromilia/types'
 import { useGmContext } from '../context'
 import GmRiskPill from '../components/GmRiskPill.vue'
 import { errorMessage } from './shared'
@@ -83,7 +93,7 @@ import { errorMessage } from './shared'
 const { t } = useI18n()
 const router = useRouter()
 const ctx = useGmContext()
-const status = computed(() => ctx.azurStatus.value)
+const status = shallowRef<Status>()
 
 const num = (v: number | undefined) => (v === undefined ? '—' : new Intl.NumberFormat().format(v))
 
@@ -110,6 +120,11 @@ const health = computed(() => {
 
 const load = async () => {
   const serverId = ctx.serverId.value
+  // 实时状态读不到时指标显示「—」（服务器能连上才会进到这里，读失败只是这一刻的问题）
+  api.getStatus(serverId).then(
+    (s) => (status.value = s),
+    () => (status.value = undefined),
+  )
   try {
     days.value = (await api.getDailyStats({ serverId, days: 14 })).items
     trendError.value = ''
@@ -150,6 +165,12 @@ onActivated(() => {
 </script>
 
 <style scoped lang="scss">
+.azh__status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .azh {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,8 @@
 <!-- 列表工具条：状态胶囊（单选）+ 搜索框（输入即搜，防抖）+ 额外控件插槽。
-     替代表单式 FilterBar：v-model:status / v-model:keyword，变化后触发 search。 -->
+     替代表单式 FilterBar：v-model:status / v-model:keyword，变化后触发 search。
+     没有胶囊时搜索框放在最左边并撑满，右边跟着插槽里的控件，不留空白。 -->
 <template>
-  <div class="ltb">
+  <div class="ltb" :class="{ 'ltb--no-chips': !chips?.length }">
     <div v-if="chips?.length" class="ltb__chips" role="tablist" :aria-label="chipsLabel">
       <button
         v-for="opt in chips"
@@ -17,7 +18,7 @@
         <span v-if="opt.count != null" class="ltb__count m-num">{{ opt.count }}</span>
       </button>
     </div>
-    <span class="ltb__spacer" />
+    <span v-if="chips?.length" class="ltb__spacer" />
     <label v-if="searchable" class="ltb__search">
       <component :is="menuStore.iconComponents['HOutline:MagnifyingGlassIcon']" />
       <input
@@ -130,6 +131,9 @@ const pick = (value: T) => {
   background: var(--el-bg-color);
   color: var(--el-text-color-secondary);
   transition: border-color 0.15s;
+}
+.ltb--no-chips .ltb__search {
+  flex: 1 1 260px;
 }
 .ltb__search:focus-within {
   border-color: var(--m-p);

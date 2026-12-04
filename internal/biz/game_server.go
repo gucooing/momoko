@@ -65,12 +65,6 @@ const (
 	GameStateUnknown     = "unknown"
 )
 
-// 最近查看所在端。
-const (
-	GameRecentScopeAdmin    = "admin"
-	GameRecentScopePassport = "passport"
-)
-
 // GameProbe 一次 MGP 探测结果。
 type GameProbe struct {
 	OK        bool
@@ -93,12 +87,10 @@ type GameServerRepo interface {
 	Create(ctx context.Context, s *gen.GameServer) (*gen.GameServer, error)
 	// Update 写回可修改字段（名称、标签、封面、备注、接入方式、MGP 地址与密钥、托管信息、通行证可见性、客户端地址、时区）。
 	Update(ctx context.Context, s *gen.GameServer) (*gen.GameServer, error)
-	// Delete 删除服务器及 Momoko 侧的关联数据（绑定、自助设置、配置草稿、邮件、兑换码、最近查看、客户端日志）；GM 记录保留。
+	// Delete 删除服务器及 Momoko 侧的关联数据（使用权限、游玩记录、邀请、自助设置、配置草稿、邮件、兑换码、客户端日志）；GM 记录保留。
 	Delete(ctx context.Context, id string) error
 	SaveManifest(ctx context.Context, id, manifest string, at time.Time) error
 	SaveProbe(ctx context.Context, id string, p GameProbe) error
-	TouchRecent(ctx context.Context, userID, serverID, scope string) error
-	ListRecent(ctx context.Context, userID, scope string, limit int) ([]*gen.GameRecentServer, error)
 	AddHistory(ctx context.Context, h *gen.GameServerHistory) error
 	// FinishHistory 写回一条记录的结果（进行中 → 成功 / 失败 / 已回滚）。
 	FinishHistory(ctx context.Context, id, result, message string, params map[string]string) error
@@ -128,6 +120,8 @@ type GameServerUsecase struct {
 	log      *log.Helper
 	// hostedSync 托管服务器按服务端配置刷新接入信息（GameHostingUsecase 注册）
 	hostedSync func(ctx context.Context, s *gen.GameServer)
+	// passportAccessChanged 通行证使用权限改了之后调用（PassportAdminUsecase 注册：公开改成仅邀请时踢掉不能再用的人）
+	passportAccessChanged func(ctx context.Context, old string, s *gen.GameServer)
 
 	mu        sync.Mutex
 	clients   map[string]*gameClient
@@ -598,21 +592,21 @@ func (uc *GameServerUsecase) StateOf(s *gen.GameServer) string {
 // Brief 生成服务器摘要。
 func (uc *GameServerUsecase) Brief(ctx context.Context, s *gen.GameServer) *v1.GameServerBrief {
 	b := &v1.GameServerBrief{
-		Id:            s.ID,
-		Game:          s.Game,
-		Name:          s.Name,
-		Mode:          string(s.Mode),
-		Tags:          s.Tags,
-		State:         uc.StateOf(s),
-		Online:        -1,
-		Registered:    -1,
-		MgpOk:         s.ProbeOk && gameProbeFresh(s),
-		MgpLatencyMs:  int32(s.ProbeLatencyMs),
-		MgpConfigured: MGPConfigured(s),
-		Cover:         s.Cover,
-		NodeId:        s.NodeID,
-		AppIcon:       s.AppIcon,
-		AppBackground: s.AppBackground,
+		Id:             s.ID,
+		Game:           s.Game,
+		Name:           s.Name,
+		Mode:           string(s.Mode),
+		Tags:           s.Tags,
+		State:          uc.StateOf(s),
+		Online:         -1,
+		Registered:     -1,
+		MgpOk:          s.ProbeOk && gameProbeFresh(s),
+		MgpLatencyMs:   int32(s.ProbeLatencyMs),
+		MgpConfigured:  MGPConfigured(s),
+		NodeId:         s.NodeID,
+		AppIcon:        s.AppIcon,
+		AppBackground:  s.AppBackground,
+		PassportAccess: string(s.PassportAccess),
 	}
 	if b.Tags == nil {
 		b.Tags = []string{}
@@ -623,7 +617,7 @@ func (uc *GameServerUsecase) Brief(ctx context.Context, s *gen.GameServer) *v1.G
 		}
 	}
 	if m := cachedManifestOf(s); m != nil {
-		b.GameName, b.Icon, b.Theme = m.Game.Name, m.Game.Icon, m.Game.Theme
+		b.GameName, b.Theme = m.Game.Name, m.Game.Theme
 	}
 	if st := cachedStatusOf(s); st != nil && b.MgpOk {
 		b.Online, b.Registered = int32(st.Online), int32(st.Registered)
@@ -631,8 +625,8 @@ func (uc *GameServerUsecase) Brief(ctx context.Context, s *gen.GameServer) *v1.G
 	return b
 }
 
-// Search 搜索服务器（名称、标签、游戏），最多 limit 条；q 为空时同时返回最近查看。
-func (uc *GameServerUsecase) Search(ctx context.Context, userID, scope, q, game string, limit int, filter func(*gen.GameServer) bool) (*v1.SearchGameServersResponse, error) {
+// Search 搜索服务器（名称、标签、游戏），最多 limit 条。
+func (uc *GameServerUsecase) Search(ctx context.Context, q, game string, limit int, filter func(*gen.GameServer) bool) (*v1.SearchGameServersResponse, error) {
 	if limit <= 0 || limit > 20 {
 		limit = 20
 	}
@@ -641,14 +635,12 @@ func (uc *GameServerUsecase) Search(ctx context.Context, userID, scope, q, game 
 		return nil, err
 	}
 	q = strings.ToLower(strings.TrimSpace(q))
-	byID := make(map[string]*gen.GameServer, len(list))
 	out := &v1.SearchGameServersResponse{}
 	var matched []*gen.GameServer
 	for _, s := range list {
 		if filter != nil && !filter(s) {
 			continue
 		}
-		byID[s.ID] = s
 		out.Total++
 		if game != "" && s.Game != game {
 			continue
@@ -665,23 +657,11 @@ func (uc *GameServerUsecase) Search(ctx context.Context, userID, scope, q, game 
 		}
 		out.Items = append(out.Items, uc.Brief(ctx, s))
 	}
-	if q == "" && userID != "" {
-		recents, err := uc.repo.ListRecent(ctx, userID, scope, 5)
-		if err == nil {
-			for _, r := range recents {
-				if s, ok := byID[r.ServerID]; ok {
-					b := uc.Brief(ctx, s)
-					b.ViewedAt = timestamppb.New(r.ViewedAt)
-					out.Recent = append(out.Recent, b)
-				}
-			}
-		}
-	}
 	return out, nil
 }
 
 func gameServerMatches(s *gen.GameServer, q string) bool {
-	if strings.Contains(strings.ToLower(s.Name), q) || strings.Contains(strings.ToLower(s.Game), q) ||
+	if s.ID == q || strings.Contains(strings.ToLower(s.Name), q) || strings.Contains(strings.ToLower(s.Game), q) ||
 		strings.Contains(strings.ToLower(s.MgpEndpoint), q) {
 		return true
 	}
@@ -694,16 +674,6 @@ func gameServerMatches(s *gen.GameServer, q string) bool {
 		return true
 	}
 	return false
-}
-
-// TouchRecent 记入「最近查看」（失败不影响请求）。
-func (uc *GameServerUsecase) TouchRecent(ctx context.Context, userID, serverID, scope string) {
-	if userID == "" {
-		return
-	}
-	if err := uc.repo.TouchRecent(ctx, userID, serverID, scope); err != nil {
-		uc.log.Warnf("touch recent server: %v", err)
-	}
 }
 
 // JSONValue 把原始 JSON 转为 protobuf Value（透传给前端）。
@@ -725,24 +695,21 @@ func JSONValue(raw json.RawMessage) *structpb.Value {
 // Info 生成服务器详情。
 func (uc *GameServerUsecase) Info(ctx context.Context, s *gen.GameServer) *v1.GameServerInfo {
 	info := &v1.GameServerInfo{
-		Brief:              uc.Brief(ctx, s),
-		MgpEndpoint:        s.MgpEndpoint,
-		KeyId:              s.KeyID,
-		ProbeError:         s.ProbeError,
-		InstallDir:         s.InstallDir,
-		PassportVisibility: string(s.PassportVisibility),
-		PassportInviteCode: s.PassportInviteCode,
-		ClientSdkUrl:       clientURL(s, ClientEndpointSDK),
-		ClientGameUrl:      clientURL(s, ClientEndpointGame),
-		ClientResourceUrl:  clientURL(s, ClientEndpointResource),
-		AppIcon:            s.AppIcon,
-		AppBackground:      s.AppBackground,
-		ClientAppId:        derefString(s.ClientAppID),
-		Timezone:           s.Timezone,
-		Remark:             s.Remark,
-		Status:             JSONValue(json.RawMessage(s.Status)),
-		CreateTime:         timestamppb.New(s.CreateTime),
-		UpdateTime:         timestamppb.New(s.UpdateTime),
+		Brief:             uc.Brief(ctx, s),
+		MgpEndpoint:       s.MgpEndpoint,
+		KeyId:             s.KeyID,
+		ProbeError:        s.ProbeError,
+		InstallDir:        s.InstallDir,
+		PassportAccess:    string(s.PassportAccess),
+		ClientSdkUrl:      clientURL(s, ClientEndpointSDK),
+		ClientGameUrl:     clientURL(s, ClientEndpointGame),
+		ClientResourceUrl: clientURL(s, ClientEndpointResource),
+		ClientAppId:       derefString(s.ClientAppID),
+		Timezone:          s.Timezone,
+		Remark:            s.Remark,
+		Status:            JSONValue(json.RawMessage(s.Status)),
+		CreateTime:        timestamppb.New(s.CreateTime),
+		UpdateTime:        timestamppb.New(s.UpdateTime),
 	}
 	if s.KeyRotatedAt != nil {
 		info.KeyRotatedAt = timestamppb.New(*s.KeyRotatedAt)
@@ -921,7 +888,6 @@ func (uc *GameServerUsecase) CreateServer(ctx context.Context, req *v1.CreateGam
 		Name:   name,
 		Tags:   normalizeTags(req.Tags),
 		Mode:   gameServerMode(mode),
-		Cover:  req.Cover,
 		Remark: req.Remark,
 	}
 	if req.MgpEndpoint != "" || req.KeyId != "" || req.Secret != "" {
@@ -985,23 +951,22 @@ func (uc *GameServerUsecase) UpdateServer(ctx context.Context, req *v1.UpdateGam
 		s.Name = name
 	}
 	s.Tags = normalizeTags(req.Tags)
-	s.Cover, s.Remark = req.Cover, req.Remark
+	s.Remark = req.Remark
 	// 托管服务器的 MGP 地址与密钥由服务端配置决定（轮换密钥 / 专用设置），这里不改。
 	if s.Mode != entgameserver.ModeHosted {
 		if err := uc.applyMGP(s, req.MgpEndpoint, req.KeyId, req.Secret); err != nil {
 			return nil, err
 		}
 	}
-	switch req.PassportVisibility {
-	case "public", "invite", "hidden":
-		s.PassportVisibility = gameVisibility(req.PassportVisibility)
+	oldAccess := string(s.PassportAccess)
+	switch req.PassportAccess {
+	case PassportAccessPublic:
+		s.PassportAccess = entgameserver.PassportAccessPublic
+	case PassportAccessInvite:
+		s.PassportAccess = entgameserver.PassportAccessInvite
 	case "":
 	default:
 		return nil, ErrGameServerInvalid
-	}
-	s.PassportInviteCode = strings.TrimSpace(req.PassportInviteCode)
-	if s.PassportVisibility == "invite" && s.PassportInviteCode == "" {
-		s.PassportInviteCode = strings.ToUpper(strings.ReplaceAll(uuid.NewString(), "-", "")[:8])
 	}
 	if req.Timezone != "" {
 		if _, err := time.LoadLocation(req.Timezone); err != nil {
@@ -1021,7 +986,15 @@ func (uc *GameServerUsecase) UpdateServer(ctx context.Context, req *v1.UpdateGam
 		_, _ = uc.FetchManifest(ctx, updated)
 		_, _ = uc.probe(ctx, updated)
 	}
+	if oldAccess != string(updated.PassportAccess) && uc.passportAccessChanged != nil {
+		uc.passportAccessChanged(ctx, oldAccess, updated)
+	}
 	return updated, nil
+}
+
+// OnPassportAccessChanged 注册通行证使用权限改了之后的回调（PassportAdminUsecase）。
+func (uc *GameServerUsecase) OnPassportAccessChanged(fn func(ctx context.Context, old string, s *gen.GameServer)) {
+	uc.passportAccessChanged = fn
 }
 
 // applyClientURLs 保存游戏客户端连接用的地址：只保存这款游戏的客户端用到的（校验并归一化），用不到的清空。
