@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -24,7 +25,7 @@ import (
 //     gateway.tcp_listen 为空则不开 TCP；
 //   - app.Version：构建时用 -ldflags "-X blue_loli/app.Version=..." 注入的版本；
 //   - pkg/log：日志按模块写 <log.directory>/<app|gateway|game|sdk|packet>.log（slog JSONL）；
-//   - db：只有 SQLite（WAL）；运行中写入的只有数据库与日志，res（客户端导出资源）与 data（手写规则；
+//   - db：database.driver 为 sqlite（WAL，database.path）或 postgres（database.dsn，外部数据库不在备份范围内）；运行中写入的只有数据库与日志，res（客户端导出资源）与 data（手写规则；
 //     data/hotupdate 是本地 CDN 的官方热更新文件，只整套替换）随服务端版本更换，不在备份范围内。
 
 const (
@@ -127,8 +128,10 @@ func (a *azurpromiliaHosting) fillLayout(l *gameHostLayout, doc *jsondoc.Object)
 	l.ResDir = l.relPath(docString(doc, "resource_path", "res"))
 	l.LogDir = l.relPath(docString(doc, "log.directory", "log"))
 	l.LogFile = docBool(doc, "log.file", true)
-	l.DBDriver = "sqlite"
-	l.DBPath = l.relPath(docString(doc, "database.path", "azur.sqlite"))
+	l.DBDriver = docString(doc, "database.driver", "sqlite")
+	if l.DBDriver == "sqlite" {
+		l.DBPath = l.relPath(docString(doc, "database.path", "azur.sqlite"))
+	}
 	l.Probes = nil
 	for _, k := range azurListens {
 		if k.role != "mgp" && l.Listens[k.role] != "" {
@@ -202,12 +205,21 @@ func (a *azurpromiliaHosting) detect(ctx context.Context, dir, configFile string
 		return out, nil
 	}
 	a.fillLayout(l, doc)
-	db := map[string]string{"driver": "sqlite", "path": l.DBPath}
-	if st, err := os.Stat(l.DBPath); err == nil {
-		db["size"] = strconv.FormatInt(st.Size(), 10)
+	switch l.DBDriver {
+	case "sqlite":
+		db := map[string]string{"driver": "sqlite", "path": l.DBPath}
+		if st, err := os.Stat(l.DBPath); err == nil {
+			db["size"] = strconv.FormatInt(st.Size(), 10)
+			out.Checks = append(out.Checks, hostCheck("database", "ok", db, nil))
+		} else {
+			out.Checks = append(out.Checks, hostCheck("database", "warn", db, nil))
+		}
+	default:
+		db := map[string]string{"driver": l.DBDriver}
+		if u, err := url.Parse(docString(doc, "database.dsn", "")); err == nil && u.Host != "" {
+			db["host"] = u.Host
+		}
 		out.Checks = append(out.Checks, hostCheck("database", "ok", db, nil))
-	} else {
-		out.Checks = append(out.Checks, hostCheck("database", "warn", db, nil))
 	}
 	out.Checks = append(out.Checks, azurResourcesCheck(l.ResDir))
 	if n, err := countTopFiles(l.DataDir, ".json"); err == nil && n > 0 {
@@ -379,7 +391,9 @@ func (a *azurpromiliaHosting) settingsSchema() []*v1.GameSettingsSection {
 			gsField("mgp.request_days", "int", gsRange(1, 0)),
 		}},
 		{Key: "database", Fields: []*v1.GameSettingsField{
-			gsField("database.path", "path", gsRequired),
+			gsField("database.driver", "enum", gsOptions("sqlite", "postgres")),
+			gsField("database.path", "path"),
+			gsField("database.dsn", "secret"),
 			gsField("database.max_open_connections", "int", gsRange(2, 1024)),
 			gsField("database.max_idle_connections", "int", gsRange(1, 1024)),
 			gsField("database.busy_timeout_seconds", "int", gsRange(1, 3600)),
