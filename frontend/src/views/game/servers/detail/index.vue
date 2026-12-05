@@ -116,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import '@/games'
@@ -150,7 +150,8 @@ const router = useRouter()
 const fb = useFeedback()
 const accessible = useAccessibleRoutes()
 
-const id = computed(() => String(route.params.id || ''))
+// 页面缓存按路径区分，一个页面实例只对应一台服务器：编号在创建时取定，不跟随之后切到的其他页面的路由
+const id = String(route.params.id || '')
 const info = ref<GameServerInfo | null>(null)
 const adapter = ref<GameAdapter | null>(null)
 const loadError = ref('')
@@ -159,9 +160,9 @@ const recreating = ref(false)
 const now = ref(Date.now())
 
 const load = async (silent = false) => {
-  if (!id.value) return
+  if (!id) return
   try {
-    const { data } = await getGameServer(id.value)
+    const { data } = await getGameServer(id)
     info.value = data
     loadError.value = ''
     if (!adapter.value || adapter.value.id !== data.brief?.game) {
@@ -243,7 +244,7 @@ const tabView = computed(() => VIEWS[currentTab.value as keyof typeof VIEWS] ?? 
 const control = async (action: GameServerAction) => {
   acting.value = action
   try {
-    const { data } = await controlGameServer(id.value, action)
+    const { data } = await controlGameServer(id, action)
     info.value = data
     fb.success(t(action === 'start' ? 'gameServers.actions.started' : action === 'stop' ? 'gameServers.actions.stopping' : 'gameServers.actions.restarting'))
   } catch (e) {
@@ -259,7 +260,7 @@ const recreate = async () => {
   recreating.value = true
   try {
     const { data } = await updateGameServerHosting({
-      id: id.value,
+      id: id,
       autoStart: h.autoStart,
       autoRestart: h.autoRestart,
       resourceServer: h.resourceServer,
@@ -302,14 +303,14 @@ const onMenu = async (key: string) => {
       break
     case 'forceStop':
       try {
-        info.value = (await controlGameServer(id.value, 'stop', '', true)).data
+        info.value = (await controlGameServer(id, 'stop', '', true)).data
       } catch (e) {
         fb.error(getRequestErrorMessage(e, t('gameServers.common.failed')))
       }
       break
     case 'refresh':
       try {
-        info.value = (await refreshGameServer(id.value)).data
+        info.value = (await refreshGameServer(id)).data
         fb.success(t('gameServers.actions.refreshed'))
       } catch (e) {
         fb.error(getRequestErrorMessage(e, t('gameServers.common.failed')))
@@ -318,20 +319,29 @@ const onMenu = async (key: string) => {
   }
 }
 
-// 状态（进程、MGP、进行中的任务）定时刷新
+// 状态（进程、MGP、进行中的任务）只在页面处于前台时定时刷新；页面被缓存到后台时停下
 let timer: ReturnType<typeof setInterval> | undefined
-onMounted(() => {
-  load()
+const startTimer = () => {
+  if (timer) return
   timer = setInterval(() => {
     now.value = Date.now()
     if (document.visibilityState === 'visible') load(true)
   }, 5000)
-})
-onBeforeUnmount(() => clearInterval(timer))
-watch(id, () => {
-  info.value = null
+}
+const stopTimer = () => {
+  clearInterval(timer)
+  timer = undefined
+}
+onMounted(() => {
   load()
+  startTimer()
 })
+onActivated(() => {
+  if (info.value) load(true)
+  startTimer()
+})
+onDeactivated(stopTimer)
+onBeforeUnmount(stopTimer)
 </script>
 
 <style scoped lang="scss">

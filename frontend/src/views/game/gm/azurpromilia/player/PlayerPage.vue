@@ -214,8 +214,9 @@ const { t, te } = useI18n()
 const route = useRoute()
 const fb = useFeedback()
 
-const serverId = computed(() => String(route.params.serverId || ''))
-const pid = computed(() => String(route.params.pid || ''))
+// 页面缓存按路径区分，一个页面实例只对应一名玩家：编号在创建时取定，不跟随之后切到的其他页面的路由
+const serverId = String(route.params.serverId || '')
+const pid = String(route.params.pid || '')
 provideAzurContext(useGmServer())
 
 const tab = computed<Tab>(() => (TABS as readonly string[]).includes(String(route.query.tab)) ? (route.query.tab as Tab) : 'overview')
@@ -235,9 +236,9 @@ const banText = computed(() => {
 })
 
 const load = async () => {
-  if (!serverId.value || !pid.value) return
+  if (!serverId || !pid) return
   try {
-    detail.value = await api.getPlayer(serverId.value, pid.value)
+    detail.value = await api.getPlayer(serverId, pid)
     error.value = ''
   } catch (e) {
     error.value = errorMessage(e)
@@ -300,7 +301,7 @@ const currencyRows = computed(() => {
 const loadCurrencies = async () => {
   currenciesLoading.value = true
   try {
-    currencies.value = (await api.listPlayerCurrencies(serverId.value, pid.value)).items
+    currencies.value = (await api.listPlayerCurrencies(serverId, pid)).items
   } catch {
     currencies.value = []
   } finally {
@@ -331,7 +332,7 @@ const searchIds = async (which: SearchTab): Promise<number[] | null> => {
 const EMPTY_PAGE = { items: [], nextCursor: '', total: 0 }
 
 const list = useCursorPages<Row>(async (cursor) => {
-  const req = { serverId: serverId.value, pid: pid.value, cursor, limit: 20 }
+  const req = { serverId: serverId, pid: pid, cursor, limit: 20 }
   switch (tab.value) {
     case 'items': {
       const ids = await searchIds('items')
@@ -427,12 +428,12 @@ const list = useCursorPages<Row>(async (cursor) => {
     case 'logs': {
       const page = Number(cursor || 1)
       const { data } = await listGmExecutions({
-        serverId: serverId.value,
+        serverId: serverId,
         actorKind: '',
         status: '',
         risk: '',
         command: '',
-        pid: pid.value,
+        pid: pid,
         q: '',
         since: undefined,
         until: undefined,
@@ -517,7 +518,7 @@ const loadTab = () => {
   else if (tab.value !== 'overview') void list.reset()
 }
 
-watch([serverId, pid], () => void load().then(loadTab), { immediate: true })
+void load().then(loadTab)
 watch(tab, loadTab)
 
 const reload = () => {
@@ -567,7 +568,7 @@ const saveEdit = async () => {
   editing.value = true
   try {
     const change = [{ type: target.type, id: target.id, num: Math.abs(delta) }]
-    const e = await runGmOperation(serverId.value, 'item.adjust', {
+    const e = await runGmOperation(serverId, 'item.adjust', {
       pids: [who],
       params: { grant: delta > 0 ? change : [], take: delta < 0 ? change : [] },
     })
@@ -684,7 +685,7 @@ const saveHero = async () => {
   }
   heroSaving.value = true
   await finishSet(
-    () => runGmOperation(serverId.value, 'hero.set', { pids: [who], params: { seq: h.seq, edit } }),
+    () => runGmOperation(serverId, 'hero.set', { pids: [who], params: { seq: h.seq, edit } }),
     () => (heroOpen.value = false),
   )
   heroSaving.value = false
@@ -748,7 +749,7 @@ const savePet = async () => {
   }
   petSaving.value = true
   await finishSet(
-    () => runGmOperation(serverId.value, 'pet.set', { pids: [who], params: { guid: p.guid, edit } }),
+    () => runGmOperation(serverId, 'pet.set', { pids: [who], params: { guid: p.guid, edit } }),
     () => (petOpen.value = false),
   )
   petSaving.value = false

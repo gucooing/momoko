@@ -129,7 +129,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -164,7 +164,8 @@ const router = useRouter()
 const { date, dateTime, ago } = usePassportTime()
 const statusOf = usePassportStatus()
 
-const userId = computed(() => String(route.params.id || ''))
+// 页面缓存按路径区分，一个页面实例只对应一个账号：编号在创建时取定，不跟随之后切到的其他页面的路由
+const userId = String(route.params.id || '')
 const detail = ref<PassportUserDetail>()
 const error = ref('')
 const busy = ref('')
@@ -209,7 +210,7 @@ const moreActions = computed<ActionMenuItem[]>(() => [
 
 let seq = 0
 const load = async () => {
-  const id = userId.value
+  const id = userId
   if (!id) return
   const my = ++seq
   error.value = ''
@@ -220,15 +221,7 @@ const load = async () => {
     if (my === seq) error.value = getRequestErrorMessage(e)
   }
 }
-// 换了账号（页面保活，路由参数变了）时重新读
-watch(
-  userId,
-  () => {
-    detail.value = undefined
-    void load()
-  },
-  { immediate: true },
-)
+void load()
 
 /** 执行一个账号操作：成功后提示并重新读详情。 */
 const run = async (key: string, fn: () => Promise<unknown>, doneText: string) => {
@@ -249,17 +242,17 @@ const confirm = (title: string, content: string, confirmText: string, onConfirm:
 
 const confirmDisable = () =>
   confirm(t('passportAdmin.detail.disable'), t('passportAdmin.detail.disableConfirm', { name: displayName.value }), t('passportAdmin.detail.disable'), () =>
-    run('disable', () => disablePassportUser(userId.value), t('passportAdmin.detail.disableDone')),
+    run('disable', () => disablePassportUser(userId), t('passportAdmin.detail.disableDone')),
   )
 const confirmEnable = () =>
   confirm(t('passportAdmin.detail.enable'), t('passportAdmin.detail.enableConfirm', { name: displayName.value }), t('passportAdmin.detail.enable'), () =>
-    run('enable', () => enablePassportUser(userId.value), t('passportAdmin.detail.enableDone')),
+    run('enable', () => enablePassportUser(userId), t('passportAdmin.detail.enableDone')),
   )
 const confirmReset = () =>
   confirm(t('passportAdmin.detail.resetPassword'), t('passportAdmin.detail.resetConfirm', { name: displayName.value }), t('passportAdmin.detail.resetPassword'), async () => {
     busy.value = 'password'
     try {
-      tempPassword.value = (await resetPassportUserPassword(userId.value)).data.password
+      tempPassword.value = (await resetPassportUserPassword(userId)).data.password
       passwordOpen.value = true
       void load()
     } catch (e) {
@@ -276,7 +269,7 @@ const openEmail = () => {
 }
 const saveEmail = async () => {
   const email = emailForm.email.trim()
-  await run('email', () => setPassportUserEmail(userId.value, email, !!email && emailForm.verified), t('passportAdmin.detail.emailSaved'))
+  await run('email', () => setPassportUserEmail(userId, email, !!email && emailForm.verified), t('passportAdmin.detail.emailSaved'))
   emailOpen.value = false
 }
 
@@ -288,7 +281,7 @@ const onMore = (key: string) => {
   switch (key) {
     case 'totp':
       confirm(t('passportAdmin.detail.disableTotp'), t('passportAdmin.detail.disableTotpConfirm', { name: displayName.value }), t('passportAdmin.detail.disableTotp'), () =>
-        run('totp', () => disablePassportUserTotp(userId.value), t('passportAdmin.detail.disableTotpDone')),
+        run('totp', () => disablePassportUserTotp(userId), t('passportAdmin.detail.disableTotpDone')),
       )
       break
     case 'cancelDeletion':
@@ -296,14 +289,14 @@ const onMore = (key: string) => {
         t('passportAdmin.detail.cancelDeletion'),
         t('passportAdmin.detail.cancelDeletionConfirm', { name: displayName.value }),
         t('passportAdmin.detail.cancelDeletion'),
-        () => run('deletion', () => cancelPassportUserDeletion(userId.value), t('passportAdmin.detail.cancelDeletionDone')),
+        () => run('deletion', () => cancelPassportUserDeletion(userId), t('passportAdmin.detail.cancelDeletionDone')),
       )
       break
     case 'delete':
       confirm(t('passportAdmin.detail.delete'), t('passportAdmin.detail.deleteConfirm', { name: displayName.value }), t('passportAdmin.detail.delete'), async () => {
         busy.value = 'delete'
         try {
-          await deletePassportUser(userId.value)
+          await deletePassportUser(userId)
           feedback.success(t('passportAdmin.detail.deleteDone'))
           void router.replace('/game/passport')
         } catch (e) {
