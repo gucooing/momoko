@@ -1124,13 +1124,6 @@ onMounted(() => {
   loadOpTotal()
   if (autoRefresh.value) startTimer()
 })
-// 页面被缓存（切到同组其它标签）时暂停轮询；回来时静默刷新一次再继续
-onActivated(() => {
-  if (timer || !autoRefresh.value) return
-  void tick()
-  startTimer()
-})
-onDeactivated(stopTimer)
 onBeforeUnmount(stopTimer)
 </script>
 

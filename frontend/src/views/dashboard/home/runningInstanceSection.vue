@@ -73,9 +73,8 @@
 </template>
 
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
 import { stopInstanceRequest } from '@/api/instance'
-import { useDashboardHomeStore } from '@/stores/dashboard/home'
+import { useDashboardHome } from './useDashboardHome'
 import type { InstanceInfo } from '@/types/v1/instance'
 import { getRequestErrorMessage } from '@/utils/request'
 import { useFeedback } from '@/utils/feedback'
@@ -85,11 +84,9 @@ const TONES = ['p', 'a2', 'a', 'ok']
 
 const router = useRouter()
 const menuStore = useMenuStore()
-const dashboardHomeStore = useDashboardHomeStore()
 const { t } = useI18n()
 const fb = useFeedback()
-const { runningInstancesLoading, runningInstances, runningInstanceTotal } = storeToRefs(dashboardHomeStore)
-const { getRunningInstances } = dashboardHomeStore
+const { runningInstancesLoading, runningInstances, runningInstanceTotal, getRunningInstances } = useDashboardHome()
 
 const compact = computed(() => menuStore.isMobile)
 const shown = computed(() => runningInstances.value.slice(0, compact.value ? 3 : 5))

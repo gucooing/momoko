@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { MenuType, type MenuInfo } from '@/types/v1/system'
 import { translate as t } from '@/locales'
+import { pageKeyOf } from '@/router/pageKey'
 
 export interface TabItem {
   path: string
@@ -12,58 +13,9 @@ export interface TabItem {
   name?: string | symbol
 }
 
-/** 不算换页的地址参数 */
-const IN_PAGE_PARAMS = ['tab', 'view', 'session', 'workspace']
-
 export const useTabsStore = defineStore('tabs', () => {
   const tabs = ref<TabItem[]>([])
   const activePath = ref<string>('')
-  const routeRefreshKeys = ref<Record<string, number>>({})
-
-  // 页内标签参数 ?tab= 与标签里的子页参数 ?view=（如 GM 运营「操作与日志」的执行操作 / GM 记录 / 客户端日志）不算换页：
-  // 同一页面切换标签共用一个页面实例，不重建整页、不重新拉数据（见 config/pageGroups.ts）。
-  // Code 页的 ?session=（当前会话）和 ?workspace=（新会话预选的工作区）同理：换会话是页面自己的事。
-  const pageKeyOf = (fullPath: string) => {
-    const [pathAndQuery = '', hash = ''] = fullPath.split('#')
-    const [path = '', query = ''] = pathAndQuery.split('?')
-    const params = new URLSearchParams(query)
-    for (const key of IN_PAGE_PARAMS) params.delete(key)
-    const rest = params.toString()
-    return `${path}${rest ? `?${rest}` : ''}${hash ? `#${hash}` : ''}`
-  }
-
-  const getRouteRefreshKey = (fullPath: string) => routeRefreshKeys.value[pageKeyOf(fullPath)] || 0
-
-  const getRouteRenderKey = (fullPath: string) => `${pageKeyOf(fullPath)}::${getRouteRefreshKey(fullPath)}`
-
-  const refreshTab = (fullPath: string) => {
-    if (!fullPath) return
-    routeRefreshKeys.value[pageKeyOf(fullPath)] = getRouteRefreshKey(fullPath) + 1
-  }
-
-  const clearClosedTabRefreshKeys = () => {
-    const openedPaths = new Set(tabs.value.map((tab) => pageKeyOf(tab.fullPath)))
-    Object.keys(routeRefreshKeys.value).forEach((fullPath) => {
-      if (!openedPaths.has(fullPath)) {
-        delete routeRefreshKeys.value[fullPath]
-      }
-    })
-  }
-
-  const moveTab = (fullPath: string, targetIndex: number) => {
-    const fromIndex = tabs.value.findIndex((tab) => tab.fullPath === fullPath)
-    if (fromIndex === -1) return
-    if (!tabs.value[fromIndex]?.closable) return
-
-    const nextTabs = [...tabs.value]
-    const [movedTab] = nextTabs.splice(fromIndex, 1)
-    if (!movedTab) return
-
-    const fixedTabsCount = nextTabs.filter((tab) => !tab.closable).length
-    const nextIndex = Math.max(fixedTabsCount, Math.min(targetIndex, nextTabs.length))
-    nextTabs.splice(nextIndex, 0, movedTab)
-    tabs.value = nextTabs
-  }
 
   const findMenuByPath = (menus: MenuInfo[], path: string): MenuInfo | null => {
     for (const item of menus) {
@@ -79,7 +31,8 @@ export const useTabsStore = defineStore('tabs', () => {
   }
 
   const addTab = (route: RouteLocationNormalizedLoaded) => {
-    if (!route.meta?.keepAlive) return
+    // 只有声明了 meta.tab 的页面进标签栏（菜单页和外壳里的详情页）
+    if (!route.meta?.tab) return
 
     if (!tabs.value.some((tab) => tab.path === '/dashboard/home')) {
       const menuStore = useMenuStore()
@@ -96,7 +49,7 @@ export const useTabsStore = defineStore('tabs', () => {
       }
     }
 
-    // 同一页面不同 ?tab= 视为同一个标签，只更新地址
+    // 同一页面（只是页内参数不同，见 router/pageKey.ts）是同一个标签，只更新地址
     const existTab = tabs.value.find((tab) => pageKeyOf(tab.fullPath) === pageKeyOf(route.fullPath))
     if (existTab) {
       existTab.fullPath = route.fullPath
@@ -144,70 +97,18 @@ export const useTabsStore = defineStore('tabs', () => {
     if (tabs.value.length === 1) {
       tabs.value[0]!.closable = false
     }
-
-    clearClosedTabRefreshKeys()
-  }
-
-  const closeOtherTabs = (fullPath: string) => {
-    tabs.value = tabs.value.filter((tab) => tab.fullPath === fullPath || !tab.closable)
-    activePath.value = fullPath
-    clearClosedTabRefreshKeys()
-  }
-
-  const closeAllTabs = () => {
-    tabs.value = tabs.value.filter((tab) => !tab.closable)
-    if (tabs.value.length > 0) {
-      activePath.value = tabs.value[0]?.fullPath || ''
-    }
-    clearClosedTabRefreshKeys()
-  }
-
-  const closeLeftTabs = (fullPath: string) => {
-    const index = tabs.value.findIndex((tab) => tab.fullPath === fullPath)
-    if (index === -1) return
-
-    tabs.value = tabs.value.filter((tab, i) => i >= index || !tab.closable)
-    activePath.value = fullPath
-    clearClosedTabRefreshKeys()
-  }
-
-  const closeRightTabs = (fullPath: string) => {
-    const index = tabs.value.findIndex((tab) => tab.fullPath === fullPath)
-    if (index === -1) return
-
-    tabs.value = tabs.value.filter((tab, i) => i <= index || !tab.closable)
-    activePath.value = fullPath
-    clearClosedTabRefreshKeys()
-  }
-
-  const updateTabTitle = (fullPath: string, title: string) => {
-    const tab = tabs.value.find((t) => t.fullPath === fullPath)
-    if (tab) {
-      tab.title = title
-    }
   }
 
   const clearTabs = () => {
     tabs.value = []
     activePath.value = ''
-    routeRefreshKeys.value = {}
   }
 
   return {
     tabs,
     activePath,
-    routeRefreshKeys,
-    getRouteRefreshKey,
-    getRouteRenderKey,
-    refreshTab,
     addTab,
-    moveTab,
     removeTab,
-    closeOtherTabs,
-    closeAllTabs,
-    closeLeftTabs,
-    closeRightTabs,
-    updateTabTitle,
     clearTabs,
   }
 })

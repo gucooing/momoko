@@ -52,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TerminalConsole from '@/components/terminal/TerminalConsole.vue'
 import type { TerminalAction } from '@/components/terminal/TerminalShell.vue'
@@ -178,11 +178,7 @@ const switchRole = (r: string) => {
   connect()
 }
 
-// 标签页在 KeepAlive 里，首次挂载也会触发 onActivated：连接只在这里建立，避免挂载时连两次
-onActivated(() => {
-  if (!socket) connect()
-  term.value?.fit()
-})
+onMounted(connect)
 onBeforeUnmount(disconnect)
 </script>
 

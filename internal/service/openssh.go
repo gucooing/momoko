@@ -2,8 +2,9 @@ package service
 
 import (
 	"context"
+	"momoko/pkg/access"
+	"momoko/pkg/constant"
 
-	"github.com/go-kratos/kratos/v2/transport/http"
 	"golang.org/x/net/websocket"
 
 	v1 "momoko/api/gen/v1"
@@ -21,9 +22,12 @@ func NewOpenSSHService(uc *biz.OpenSSHUsecase) *OpenSSHService {
 	return &OpenSSHService{uc: uc}
 }
 
-func (o *OpenSSHService) RegisterWsServer(srv *http.Server) {
-	srv.Handle(biz.OpenSSHWSPath, websocket.Handler(o.RunSSHWsConn))
-	srv.Handle(biz.ShellWSPath, websocket.Handler(o.RunShellWsConn))
+// Routes 原始 HTTP 路由与它们的鉴权。
+func (o *OpenSSHService) Routes() []access.Route {
+	return []access.Route{
+		{Path: biz.OpenSSHWSPath, Rule: access.ForLogin(), Handler: websocket.Handler(o.RunSSHWsConn)},
+		{Path: biz.ShellWSPath, Rule: access.ForPermission(string(constant.Shell)), Handler: websocket.Handler(o.RunShellWsConn)},
+	}
 }
 
 func (o *OpenSSHService) GetSSHHosts(ctx context.Context, req *v1.GetSSHHostsRequest) (*v1.GetSSHHostsResponse, error) {

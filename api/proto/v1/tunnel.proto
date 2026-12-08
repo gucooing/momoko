@@ -6,17 +6,20 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // 内网穿透（frp）管理
 service TunnelManager {
   // 获取隧道列表
   rpc ListTunnels(ListTunnelsRequest) returns (ListTunnelsResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       get: "/api/v1/tunnel/tunnels"
     };
   }
   // 创建隧道
   rpc CreateTunnel(CreateTunnelRequest) returns (CreateTunnelResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       post: "/api/v1/tunnel/tunnels"
       body: "*"
@@ -24,12 +27,14 @@ service TunnelManager {
   }
   // 获取隧道详情
   rpc GetTunnel(GetTunnelRequest) returns (GetTunnelResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       get: "/api/v1/tunnel/tunnels/{id}"
     };
   }
   // 更新隧道
   rpc UpdateTunnel(UpdateTunnelRequest) returns (UpdateTunnelResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       put: "/api/v1/tunnel/tunnels/{id}"
       body: "*"
@@ -37,24 +42,28 @@ service TunnelManager {
   }
   // 删除隧道
   rpc DeleteTunnel(DeleteTunnelRequest) returns (DeleteTunnelResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       delete: "/api/v1/tunnel/tunnels/{id}"
     };
   }
   // 获取隧道统计信息（实时快照 + 指定时间范围内的时间序列）
   rpc GetTunnelStats(GetTunnelStatsRequest) returns (GetTunnelStatsResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       get: "/api/v1/tunnel/tunnels/{id}/stats"
     };
   }
   // 获取 frps 实例配置
   rpc GetFrpsConfig(GetFrpsConfigRequest) returns (GetFrpsConfigResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       get: "/api/v1/tunnel/frps-config"
     };
   }
   // 更新 frps 实例配置
   rpc UpdateFrpsConfig(UpdateFrpsConfigRequest) returns (UpdateFrpsConfigResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       put: "/api/v1/tunnel/frps-config"
       body: "*"
@@ -62,6 +71,7 @@ service TunnelManager {
   }
   // 按当前配置重启 frps
   rpc RestartFrps(RestartFrpsRequest) returns (RestartFrpsResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       post: "/api/v1/tunnel/frps-restart"
       body: "*"
@@ -69,12 +79,14 @@ service TunnelManager {
   }
   // 获取 frps 最近的运行日志（进程内环形缓冲，最多保留 1000 行）
   rpc GetFrpsLogs(GetFrpsLogsRequest) returns (GetFrpsLogsResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       get: "/api/v1/tunnel/frps-logs"
     };
   }
   // 重新生成隧道凭证（旧凭证立即失效，frpc 需换用新配置）
   rpc ResetTunnelCredential(ResetTunnelCredentialRequest) returns (ResetTunnelCredentialResponse) {
+    option (momoko.access) = {permission: "tunnel:manage"};
     option (google.api.http) = {
       post: "/api/v1/tunnel/tunnels/{id}/credential/reset"
       body: "*"

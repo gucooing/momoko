@@ -177,7 +177,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onActivated, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   disableGiftCodeBatch,
@@ -451,15 +451,7 @@ const exportCodes = async (b: GiftCodeBatch) => {
   }
 }
 
-let activatedOnce = false
 onMounted(() => void reload(1))
-onActivated(() => {
-  if (activatedOnce) {
-    void reload()
-    if (selectedId.value) void loadDetail(selectedId.value)
-  }
-  activatedOnce = true
-})
 </script>
 
 <style scoped>

@@ -47,7 +47,7 @@ export const operationTypeLabelKeys: Record<string, string> = {
   [OperationType.OperationTypeInstanceFileDelete]: 'system.operation.types.instanceFileDelete',
   [OperationType.OperationTypeInstanceFileCompress]: 'system.operation.types.instanceFileCompress',
   [OperationType.OperationTypeInstanceFileDecompress]: 'system.operation.types.instanceFileDecompress',
-  [OperationType.OperationTypeInstanceFileUploadPreSign]: 'system.operation.types.instanceFileUploadPreSign',
+  [OperationType.OperationTypeInstanceFileUpload]: 'system.operation.types.instanceFileUpload',
   [OperationType.OperationTypeInstanceFileEdit]: 'system.operation.types.instanceFileEdit',
   [OperationType.OperationTypeSSHHostCreate]: 'system.operation.types.sshHostCreate',
   [OperationType.OperationTypeSSHHostUpdate]: 'system.operation.types.sshHostUpdate',

@@ -138,9 +138,8 @@ export const formatDateTime = (value: unknown): string => {
   return parsed.isValid() ? parsed.format('YYYY-MM-DD HH:mm:ss') : '-'
 }
 
-// pre-sign 下载路径 → 可访问 URL（远程节点上下文中附加节点标识，由主控经隧道转发）。
-export const resolvePreSignedFileUrl = (downloadUrlPath?: string | null): string =>
-  withNodeQuery(resolveStaticResourceUrl(downloadUrlPath), downloadUrlPath || '')
+// 下载地址（/api/v1/downloads/{凭证}）→ 可访问 URL（远程节点上下文中附加节点标识，由主控经隧道转发）。
+export const resolveDownloadUrl = (url?: string | null): string => withNodeQuery(resolveStaticResourceUrl(url), url || '')
 
 // 触发浏览器下载（通过临时 a[download]）。
 export const downloadFileFromUrl = (url: string, fileName?: string): void => {

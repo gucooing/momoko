@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { listPayPrices } from '@/api/azurpromilia'
 import { runGmOperation } from '@/api/gameGm'
 import type { PayPrice } from '@/types/v1/azurpromilia/types'
@@ -58,6 +58,5 @@ const run = async (op: string, row: PayPriceRow, price: number) => {
   }
 }
 
-onActivated(load)
 void load()
 </script>

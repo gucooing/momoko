@@ -17,6 +17,7 @@ func (Role) Fields() []ent.Field {
 		field.String("description").NotEmpty().Comment("角色描述"),
 		field.Bool("is_builtin").Default(false).Comment("是否内置角色(不可修改)"),
 		field.Enum("status").Values("active", "inactive").Default("active").Comment("启用状态"),
+		field.Strings("permissions").Optional().Comment("角色直接持有的权限码：超级管理员为 *（全部权限）"),
 	}
 }
 

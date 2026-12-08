@@ -3,6 +3,7 @@ package biz
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -16,6 +17,7 @@ import (
 	"momoko/internal/data/ent/gen"
 	"momoko/internal/data/ent/gen/menu"
 	"momoko/internal/data/ent/gen/role"
+	"momoko/pkg/access"
 	"momoko/pkg/auth"
 	"momoko/pkg/cache"
 	"momoko/pkg/constant"
@@ -37,8 +39,12 @@ type SystemUsecase struct {
 	updater     *selfupdate.Updater
 }
 
+// AllPermissions 角色持有它即拥有全部权限（超级管理员）。
+const AllPermissions = "*"
+
 // 权限缓存
 type RoleOjb struct {
+	All         bool                              // 持有 *：全部菜单与权限
 	Menus       []*gen.Menu                       // 原始数据
 	Permissions map[constant.Permissions]struct{} // 权限快速获取数据
 }
@@ -154,6 +160,9 @@ func (s *SystemUsecase) Check(ctx context.Context, permissions constant.Permissi
 	r, err := s.GetRoleOjbByUserID(ctx, refreshAuth.UserID)
 	if err != nil {
 		return ErrNoPermission
+	}
+	if r.All {
+		return nil
 	}
 	if r.Permissions == nil {
 		return ErrNoPermission
@@ -349,18 +358,27 @@ func (s *SystemUsecase) GetRoleOjbByUserID(ctx context.Context, userID string) (
 		return nil, ErrUserNoRole
 	}
 	roleIDs := make([]string, 0, len(userInfo.Edges.Roles))
+	all := false
 	for _, r := range userInfo.Edges.Roles {
 		if r.Status == role.StatusActive {
 			roleIDs = append(roleIDs, r.ID)
+			all = all || slices.Contains(r.Permissions, AllPermissions)
 		}
 	}
 	sort.Strings(roleIDs)
 	add := func() (*RoleOjb, error) {
-		menuInfos, err := s.sys.GetMenusByRoleIds(ctx, roleIDs)
+		var menuInfos []*gen.Menu
+		var err error
+		if all {
+			menuInfos, err = s.sys.GetMenus(ctx)
+		} else {
+			menuInfos, err = s.sys.GetMenusByRoleIds(ctx, roleIDs)
+		}
 		if err != nil {
 			return nil, ErrSystem(err)
 		}
 		return &RoleOjb{
+			All:         all,
 			Menus:       menuInfos,
 			Permissions: toPermissions(menuInfos),
 		}, nil
@@ -379,6 +397,13 @@ func (s *SystemUsecase) GetMenusByUserID(ctx context.Context, userID string) ([]
 	}
 
 	menus, permissions := toMenuInfos(ojb.Menus)
+	if ojb.All {
+		for _, p := range access.Permissions() {
+			if !slices.Contains(permissions, p) {
+				permissions = append(permissions, p)
+			}
+		}
+	}
 	return menus, permissions, nil
 }
 

@@ -19,34 +19,34 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	InstanceManager_GetInstanceTypes_FullMethodName          = "/v1.InstanceManager/GetInstanceTypes"
-	InstanceManager_CreateInstanceType_FullMethodName        = "/v1.InstanceManager/CreateInstanceType"
-	InstanceManager_UpdateInstanceType_FullMethodName        = "/v1.InstanceManager/UpdateInstanceType"
-	InstanceManager_DelInstanceType_FullMethodName           = "/v1.InstanceManager/DelInstanceType"
-	InstanceManager_GetInstances_FullMethodName              = "/v1.InstanceManager/GetInstances"
-	InstanceManager_CreateInstance_FullMethodName            = "/v1.InstanceManager/CreateInstance"
-	InstanceManager_GetInstanceTags_FullMethodName           = "/v1.InstanceManager/GetInstanceTags"
-	InstanceManager_GetInstanceEvents_FullMethodName         = "/v1.InstanceManager/GetInstanceEvents"
-	InstanceManager_GetInstanceInfo_FullMethodName           = "/v1.InstanceManager/GetInstanceInfo"
-	InstanceManager_StartInstance_FullMethodName             = "/v1.InstanceManager/StartInstance"
-	InstanceManager_StopInstance_FullMethodName              = "/v1.InstanceManager/StopInstance"
-	InstanceManager_RestartInstance_FullMethodName           = "/v1.InstanceManager/RestartInstance"
-	InstanceManager_DelInstance_FullMethodName               = "/v1.InstanceManager/DelInstance"
-	InstanceManager_UpdateInstance_FullMethodName            = "/v1.InstanceManager/UpdateInstance"
-	InstanceManager_GetInstanceStats_FullMethodName          = "/v1.InstanceManager/GetInstanceStats"
-	InstanceManager_DelInstanceLog_FullMethodName            = "/v1.InstanceManager/DelInstanceLog"
-	InstanceManager_GetInstanceFileList_FullMethodName       = "/v1.InstanceManager/GetInstanceFileList"
-	InstanceManager_GetInstanceFileTree_FullMethodName       = "/v1.InstanceManager/GetInstanceFileTree"
-	InstanceManager_CreateInstanceFile_FullMethodName        = "/v1.InstanceManager/CreateInstanceFile"
-	InstanceManager_RenameInstanceFile_FullMethodName        = "/v1.InstanceManager/RenameInstanceFile"
-	InstanceManager_CopyInstanceFile_FullMethodName          = "/v1.InstanceManager/CopyInstanceFile"
-	InstanceManager_CutInstanceFile_FullMethodName           = "/v1.InstanceManager/CutInstanceFile"
-	InstanceManager_BatchDeleteInstanceFile_FullMethodName   = "/v1.InstanceManager/BatchDeleteInstanceFile"
-	InstanceManager_BatchCompressInstanceFile_FullMethodName = "/v1.InstanceManager/BatchCompressInstanceFile"
-	InstanceManager_UnzipInstanceFile_FullMethodName         = "/v1.InstanceManager/UnzipInstanceFile"
-	InstanceManager_EditInstanceFile_FullMethodName          = "/v1.InstanceManager/EditInstanceFile"
-	InstanceManager_InstanceFilePreSign_FullMethodName       = "/v1.InstanceManager/InstanceFilePreSign"
-	InstanceManager_InstanceFilePreSignUpload_FullMethodName = "/v1.InstanceManager/InstanceFilePreSignUpload"
+	InstanceManager_GetInstanceTypes_FullMethodName           = "/v1.InstanceManager/GetInstanceTypes"
+	InstanceManager_CreateInstanceType_FullMethodName         = "/v1.InstanceManager/CreateInstanceType"
+	InstanceManager_UpdateInstanceType_FullMethodName         = "/v1.InstanceManager/UpdateInstanceType"
+	InstanceManager_DelInstanceType_FullMethodName            = "/v1.InstanceManager/DelInstanceType"
+	InstanceManager_GetInstances_FullMethodName               = "/v1.InstanceManager/GetInstances"
+	InstanceManager_CreateInstance_FullMethodName             = "/v1.InstanceManager/CreateInstance"
+	InstanceManager_GetInstanceTags_FullMethodName            = "/v1.InstanceManager/GetInstanceTags"
+	InstanceManager_GetInstanceEvents_FullMethodName          = "/v1.InstanceManager/GetInstanceEvents"
+	InstanceManager_GetInstanceInfo_FullMethodName            = "/v1.InstanceManager/GetInstanceInfo"
+	InstanceManager_StartInstance_FullMethodName              = "/v1.InstanceManager/StartInstance"
+	InstanceManager_StopInstance_FullMethodName               = "/v1.InstanceManager/StopInstance"
+	InstanceManager_RestartInstance_FullMethodName            = "/v1.InstanceManager/RestartInstance"
+	InstanceManager_DelInstance_FullMethodName                = "/v1.InstanceManager/DelInstance"
+	InstanceManager_UpdateInstance_FullMethodName             = "/v1.InstanceManager/UpdateInstance"
+	InstanceManager_GetInstanceStats_FullMethodName           = "/v1.InstanceManager/GetInstanceStats"
+	InstanceManager_DelInstanceLog_FullMethodName             = "/v1.InstanceManager/DelInstanceLog"
+	InstanceManager_GetInstanceFileList_FullMethodName        = "/v1.InstanceManager/GetInstanceFileList"
+	InstanceManager_GetInstanceFileTree_FullMethodName        = "/v1.InstanceManager/GetInstanceFileTree"
+	InstanceManager_CreateInstanceFile_FullMethodName         = "/v1.InstanceManager/CreateInstanceFile"
+	InstanceManager_RenameInstanceFile_FullMethodName         = "/v1.InstanceManager/RenameInstanceFile"
+	InstanceManager_CopyInstanceFile_FullMethodName           = "/v1.InstanceManager/CopyInstanceFile"
+	InstanceManager_CutInstanceFile_FullMethodName            = "/v1.InstanceManager/CutInstanceFile"
+	InstanceManager_BatchDeleteInstanceFile_FullMethodName    = "/v1.InstanceManager/BatchDeleteInstanceFile"
+	InstanceManager_BatchCompressInstanceFile_FullMethodName  = "/v1.InstanceManager/BatchCompressInstanceFile"
+	InstanceManager_UnzipInstanceFile_FullMethodName          = "/v1.InstanceManager/UnzipInstanceFile"
+	InstanceManager_EditInstanceFile_FullMethodName           = "/v1.InstanceManager/EditInstanceFile"
+	InstanceManager_CreateInstanceFileDownload_FullMethodName = "/v1.InstanceManager/CreateInstanceFileDownload"
+	InstanceManager_CreateInstanceFileUpload_FullMethodName   = "/v1.InstanceManager/CreateInstanceFileUpload"
 )
 
 // InstanceManagerClient is the client API for InstanceManager service.
@@ -109,10 +109,10 @@ type InstanceManagerClient interface {
 	UnzipInstanceFile(ctx context.Context, in *UnzipInstanceFileRequest, opts ...grpc.CallOption) (*UnzipInstanceFileResponse, error)
 	// 编辑实例目录内文件
 	EditInstanceFile(ctx context.Context, in *EditInstanceFileRequest, opts ...grpc.CallOption) (*EditInstanceFileResponse, error)
-	// 实例目录内文件下载预签名
-	InstanceFilePreSign(ctx context.Context, in *InstanceFilePreSignRequest, opts ...grpc.CallOption) (*InstanceFilePreSignResponse, error)
-	// 实例目录内文件上传预签名
-	InstanceFilePreSignUpload(ctx context.Context, in *InstanceFilePreSignUploadRequest, opts ...grpc.CallOption) (*InstanceFilePreSignUploadResponse, error)
+	// 应用目录里的文件：登记一张下载凭证
+	CreateInstanceFileDownload(ctx context.Context, in *InstanceFileDownloadRequest, opts ...grpc.CallOption) (*FileDownload, error)
+	// 应用目录：开始或续传一次上传
+	CreateInstanceFileUpload(ctx context.Context, in *InstanceFileUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error)
 }
 
 type instanceManagerClient struct {
@@ -383,20 +383,20 @@ func (c *instanceManagerClient) EditInstanceFile(ctx context.Context, in *EditIn
 	return out, nil
 }
 
-func (c *instanceManagerClient) InstanceFilePreSign(ctx context.Context, in *InstanceFilePreSignRequest, opts ...grpc.CallOption) (*InstanceFilePreSignResponse, error) {
+func (c *instanceManagerClient) CreateInstanceFileDownload(ctx context.Context, in *InstanceFileDownloadRequest, opts ...grpc.CallOption) (*FileDownload, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InstanceFilePreSignResponse)
-	err := c.cc.Invoke(ctx, InstanceManager_InstanceFilePreSign_FullMethodName, in, out, cOpts...)
+	out := new(FileDownload)
+	err := c.cc.Invoke(ctx, InstanceManager_CreateInstanceFileDownload_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *instanceManagerClient) InstanceFilePreSignUpload(ctx context.Context, in *InstanceFilePreSignUploadRequest, opts ...grpc.CallOption) (*InstanceFilePreSignUploadResponse, error) {
+func (c *instanceManagerClient) CreateInstanceFileUpload(ctx context.Context, in *InstanceFileUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InstanceFilePreSignUploadResponse)
-	err := c.cc.Invoke(ctx, InstanceManager_InstanceFilePreSignUpload_FullMethodName, in, out, cOpts...)
+	out := new(UploadInfo)
+	err := c.cc.Invoke(ctx, InstanceManager_CreateInstanceFileUpload_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -463,10 +463,10 @@ type InstanceManagerServer interface {
 	UnzipInstanceFile(context.Context, *UnzipInstanceFileRequest) (*UnzipInstanceFileResponse, error)
 	// 编辑实例目录内文件
 	EditInstanceFile(context.Context, *EditInstanceFileRequest) (*EditInstanceFileResponse, error)
-	// 实例目录内文件下载预签名
-	InstanceFilePreSign(context.Context, *InstanceFilePreSignRequest) (*InstanceFilePreSignResponse, error)
-	// 实例目录内文件上传预签名
-	InstanceFilePreSignUpload(context.Context, *InstanceFilePreSignUploadRequest) (*InstanceFilePreSignUploadResponse, error)
+	// 应用目录里的文件：登记一张下载凭证
+	CreateInstanceFileDownload(context.Context, *InstanceFileDownloadRequest) (*FileDownload, error)
+	// 应用目录：开始或续传一次上传
+	CreateInstanceFileUpload(context.Context, *InstanceFileUploadRequest) (*UploadInfo, error)
 	mustEmbedUnimplementedInstanceManagerServer()
 }
 
@@ -555,11 +555,11 @@ func (UnimplementedInstanceManagerServer) UnzipInstanceFile(context.Context, *Un
 func (UnimplementedInstanceManagerServer) EditInstanceFile(context.Context, *EditInstanceFileRequest) (*EditInstanceFileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method EditInstanceFile not implemented")
 }
-func (UnimplementedInstanceManagerServer) InstanceFilePreSign(context.Context, *InstanceFilePreSignRequest) (*InstanceFilePreSignResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method InstanceFilePreSign not implemented")
+func (UnimplementedInstanceManagerServer) CreateInstanceFileDownload(context.Context, *InstanceFileDownloadRequest) (*FileDownload, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateInstanceFileDownload not implemented")
 }
-func (UnimplementedInstanceManagerServer) InstanceFilePreSignUpload(context.Context, *InstanceFilePreSignUploadRequest) (*InstanceFilePreSignUploadResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method InstanceFilePreSignUpload not implemented")
+func (UnimplementedInstanceManagerServer) CreateInstanceFileUpload(context.Context, *InstanceFileUploadRequest) (*UploadInfo, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateInstanceFileUpload not implemented")
 }
 func (UnimplementedInstanceManagerServer) mustEmbedUnimplementedInstanceManagerServer() {}
 func (UnimplementedInstanceManagerServer) testEmbeddedByValue()                         {}
@@ -1050,38 +1050,38 @@ func _InstanceManager_EditInstanceFile_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
-func _InstanceManager_InstanceFilePreSign_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(InstanceFilePreSignRequest)
+func _InstanceManager_CreateInstanceFileDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InstanceFileDownloadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(InstanceManagerServer).InstanceFilePreSign(ctx, in)
+		return srv.(InstanceManagerServer).CreateInstanceFileDownload(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: InstanceManager_InstanceFilePreSign_FullMethodName,
+		FullMethod: InstanceManager_CreateInstanceFileDownload_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(InstanceManagerServer).InstanceFilePreSign(ctx, req.(*InstanceFilePreSignRequest))
+		return srv.(InstanceManagerServer).CreateInstanceFileDownload(ctx, req.(*InstanceFileDownloadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _InstanceManager_InstanceFilePreSignUpload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(InstanceFilePreSignUploadRequest)
+func _InstanceManager_CreateInstanceFileUpload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InstanceFileUploadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(InstanceManagerServer).InstanceFilePreSignUpload(ctx, in)
+		return srv.(InstanceManagerServer).CreateInstanceFileUpload(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: InstanceManager_InstanceFilePreSignUpload_FullMethodName,
+		FullMethod: InstanceManager_CreateInstanceFileUpload_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(InstanceManagerServer).InstanceFilePreSignUpload(ctx, req.(*InstanceFilePreSignUploadRequest))
+		return srv.(InstanceManagerServer).CreateInstanceFileUpload(ctx, req.(*InstanceFileUploadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1198,12 +1198,12 @@ var InstanceManager_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _InstanceManager_EditInstanceFile_Handler,
 		},
 		{
-			MethodName: "InstanceFilePreSign",
-			Handler:    _InstanceManager_InstanceFilePreSign_Handler,
+			MethodName: "CreateInstanceFileDownload",
+			Handler:    _InstanceManager_CreateInstanceFileDownload_Handler,
 		},
 		{
-			MethodName: "InstanceFilePreSignUpload",
-			Handler:    _InstanceManager_InstanceFilePreSignUpload_Handler,
+			MethodName: "CreateInstanceFileUpload",
+			Handler:    _InstanceManager_CreateInstanceFileUpload_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -3,11 +3,9 @@
 package gen
 
 import (
-	"encoding/json"
 	"fmt"
 	"momoko/internal/data/ent/gen/fileshare"
 	"momoko/internal/data/ent/gen/user"
-	"momoko/internal/data/ent/schema/sharetype"
 	"strings"
 	"time"
 
@@ -27,14 +25,24 @@ type FileShare struct {
 	UpdateTime time.Time `json:"update_time,omitempty"`
 	// 创建者用户id
 	UserID string `json:"user_id,omitempty"`
+	// 分享的是文件还是文件夹
+	Kind fileshare.Kind `json:"kind,omitempty"`
+	// 文件来源id，空=本机
+	SourceID string `json:"source_id,omitempty"`
+	// 来源里的路径
+	Path string `json:"path,omitempty"`
 	// 展示名称
 	Name string `json:"name,omitempty"`
-	// 被分享的条目（可跨来源）：来源id + 来源内路径 + 缓存的名称/类型/大小/修改时间
-	Items []sharetype.Item `json:"items,omitempty"`
+	// 大小；文件夹为其下全部文件的总大小（统计不了为 0）
+	Size uint64 `json:"size,omitempty"`
+	// 文件数；文件为 1，文件夹统计不了为 -1
+	FileCount int64 `json:"file_count,omitempty"`
 	// 公开访问令牌
 	Token string `json:"token,omitempty"`
 	// 提取码，空=无需
 	Code string `json:"code,omitempty"`
+	// 直链：凭链接直接下载，不经分享页
+	Direct bool `json:"direct,omitempty"`
 	// 过期时间，空=永久
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 	// 下载次数上限，0=不限
@@ -74,13 +82,11 @@ func (*FileShare) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case fileshare.FieldItems:
-			values[i] = new([]byte)
-		case fileshare.FieldEnabled:
+		case fileshare.FieldDirect, fileshare.FieldEnabled:
 			values[i] = new(sql.NullBool)
-		case fileshare.FieldMaxDownloads, fileshare.FieldDownloadCount:
+		case fileshare.FieldSize, fileshare.FieldFileCount, fileshare.FieldMaxDownloads, fileshare.FieldDownloadCount:
 			values[i] = new(sql.NullInt64)
-		case fileshare.FieldID, fileshare.FieldUserID, fileshare.FieldName, fileshare.FieldToken, fileshare.FieldCode:
+		case fileshare.FieldID, fileshare.FieldUserID, fileshare.FieldKind, fileshare.FieldSourceID, fileshare.FieldPath, fileshare.FieldName, fileshare.FieldToken, fileshare.FieldCode:
 			values[i] = new(sql.NullString)
 		case fileshare.FieldCreateTime, fileshare.FieldUpdateTime, fileshare.FieldExpiresAt:
 			values[i] = new(sql.NullTime)
@@ -123,19 +129,41 @@ func (_m *FileShare) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.UserID = value.String
 			}
+		case fileshare.FieldKind:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field kind", values[i])
+			} else if value.Valid {
+				_m.Kind = fileshare.Kind(value.String)
+			}
+		case fileshare.FieldSourceID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source_id", values[i])
+			} else if value.Valid {
+				_m.SourceID = value.String
+			}
+		case fileshare.FieldPath:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field path", values[i])
+			} else if value.Valid {
+				_m.Path = value.String
+			}
 		case fileshare.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case fileshare.FieldItems:
-			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field items", values[i])
-			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.Items); err != nil {
-					return fmt.Errorf("unmarshal field items: %w", err)
-				}
+		case fileshare.FieldSize:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field size", values[i])
+			} else if value.Valid {
+				_m.Size = uint64(value.Int64)
+			}
+		case fileshare.FieldFileCount:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field file_count", values[i])
+			} else if value.Valid {
+				_m.FileCount = value.Int64
 			}
 		case fileshare.FieldToken:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -148,6 +176,12 @@ func (_m *FileShare) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field code", values[i])
 			} else if value.Valid {
 				_m.Code = value.String
+			}
+		case fileshare.FieldDirect:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field direct", values[i])
+			} else if value.Valid {
+				_m.Direct = value.Bool
 			}
 		case fileshare.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -224,17 +258,32 @@ func (_m *FileShare) String() string {
 	builder.WriteString("user_id=")
 	builder.WriteString(_m.UserID)
 	builder.WriteString(", ")
+	builder.WriteString("kind=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Kind))
+	builder.WriteString(", ")
+	builder.WriteString("source_id=")
+	builder.WriteString(_m.SourceID)
+	builder.WriteString(", ")
+	builder.WriteString("path=")
+	builder.WriteString(_m.Path)
+	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
 	builder.WriteString(", ")
-	builder.WriteString("items=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Items))
+	builder.WriteString("size=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Size))
+	builder.WriteString(", ")
+	builder.WriteString("file_count=")
+	builder.WriteString(fmt.Sprintf("%v", _m.FileCount))
 	builder.WriteString(", ")
 	builder.WriteString("token=")
 	builder.WriteString(_m.Token)
 	builder.WriteString(", ")
 	builder.WriteString("code=")
 	builder.WriteString(_m.Code)
+	builder.WriteString(", ")
+	builder.WriteString("direct=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Direct))
 	builder.WriteString(", ")
 	if v := _m.ExpiresAt; v != nil {
 		builder.WriteString("expires_at=")

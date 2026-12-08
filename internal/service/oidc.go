@@ -2,7 +2,9 @@ package service
 
 import (
 	"context"
+	"momoko/pkg/access"
 	"net/http"
+	stdhttp "net/http"
 
 	khttp "github.com/go-kratos/kratos/v2/transport/http"
 
@@ -22,14 +24,15 @@ func NewOIDCService(uc *biz.OIDCUsecase) *OIDCService {
 	return &OIDCService{uc: uc}
 }
 
-// RegisterOIDCServer 注册标准 OIDC 端点。
-// 这些端点必须返回协议原始 JSON，因此不通过 proto response encoder。
-func (s *OIDCService) RegisterOIDCServer(srv *khttp.Server) {
-	srv.HandleFunc("/.well-known/openid-configuration", s.discovery)
-	srv.HandleFunc("/api/v1/oidc/.well-known/openid-configuration", s.discovery)
-	srv.HandleFunc("/api/v1/oidc/jwks", s.jwks)
-	srv.HandleFunc("/api/v1/oidc/token", s.token)
-	srv.HandleFunc("/api/v1/oidc/userinfo", s.userinfo)
+// Routes OIDC 协议端点：发现、密钥、令牌与用户信息由协议自己鉴权，对 HTTP 层公开。
+func (s *OIDCService) Routes() []access.Route {
+	return []access.Route{
+		{Path: "/.well-known/openid-configuration", Rule: access.ForPublic(), Handler: stdhttp.HandlerFunc(s.discovery)},
+		{Path: "/api/v1/oidc/.well-known/openid-configuration", Rule: access.ForPublic(), Handler: stdhttp.HandlerFunc(s.discovery)},
+		{Path: "/api/v1/oidc/jwks", Rule: access.ForPublic(), Handler: stdhttp.HandlerFunc(s.jwks)},
+		{Path: "/api/v1/oidc/token", Rule: access.ForPublic(), Handler: stdhttp.HandlerFunc(s.token)},
+		{Path: "/api/v1/oidc/userinfo", Rule: access.ForPublic(), Handler: stdhttp.HandlerFunc(s.userinfo)},
+	}
 }
 
 func (s *OIDCService) OIDCConfig(ctx context.Context, _ *v1.OIDCConfigRequest) (*v1.OIDCConfigResponse, error) {

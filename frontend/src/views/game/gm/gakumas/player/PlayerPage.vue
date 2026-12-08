@@ -53,9 +53,7 @@
       </div>
     </template>
 
-    <KeepAlive>
-      <component :is="current.component" v-if="current" :key="current.id" />
-    </KeepAlive>
+    <component :is="current.component" v-if="current" :key="current.id" />
   </GmPlayerLayout>
 </template>
 
@@ -90,8 +88,7 @@ const router = useRouter()
 const menuStore = useMenuStore()
 const { num, date, pct } = useGmFormat()
 
-// 页面实例按路径缓存：服务器与玩家在这个实例里不会变
-const pagePath = route.path
+// 服务器与玩家编号在页面创建时取定：编号变了就是另一个页面，会重新创建
 const serverRef = ref(typeof route.params.serverId === 'string' ? route.params.serverId : '')
 const pid = ref(typeof route.params.pid === 'string' ? route.params.pid : '')
 
@@ -233,20 +230,13 @@ const tabs = computed<PlayerTab[]>(() => {
   return list
 })
 
-// 只在本页面可见时跟随地址里的 ?tab=（缓存的实例不跟着别的页面变）
-const wanted = ref(typeof route.query.tab === 'string' ? route.query.tab : '')
-watch(
-  () => [route.path, route.query.tab] as const,
-  ([path, tab]) => {
-    if (path === pagePath) wanted.value = typeof tab === 'string' ? tab : ''
-  },
-)
-const current = computed(() => tabs.value.find((tab) => tab.id === wanted.value) || tabs.value[0])
+// 当前标签跟随地址里的 ?tab=；换标签就新建那个标签的视图、重新读数据
+const current = computed(() => tabs.value.find((tab) => tab.id === route.query.tab) || tabs.value[0])
 const layoutTabs = computed<GmPlayerTab[]>(() => tabs.value.map((tab) => ({ key: tab.id, label: tab.title, count: tab.count })))
 
 const goto = (tab: string) => {
   if (tab === current.value?.id) return
-  void router.replace({ path: pagePath, query: { ...route.query, tab } })
+  void router.replace({ query: { ...route.query, tab } })
 }
 
 providePlayerPage({

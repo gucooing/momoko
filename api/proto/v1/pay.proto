@@ -8,25 +8,30 @@ import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/game_common.proto";
 import "v1/passport_admin.proto";
+import "momoko/access.proto";
 
 service PayUserService {
   rpc ListWalletTransactions(ListWalletTransactionsRequest) returns (ListWalletTransactionsResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/wallet/transactions"
     };
   }
   // 我的订单（全部状态），新的在前
   rpc ListMyPayOrders(ListMyPayOrdersRequest) returns (ListMyPayOrdersResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/wallet/orders"
     };
   }
   rpc GetCashierOrder(PayOrderNoRequest) returns (CashierOrder) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/pay/orders/{order_no}"
     };
   }
   rpc PayCashierOrder(PayOrderNoRequest) returns (CashierOrder) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/pay/orders/{order_no}/pay"
       body: "*"
@@ -36,17 +41,20 @@ service PayUserService {
 
 service PayMerchantService {
   rpc CreateMerchantPayOrder(CreateMerchantPayOrderRequest) returns (MerchantPayOrder) {
+    option (momoko.access) = {merchant: true};
     option (google.api.http) = {
       post: "/api/v1/pay/merchant/orders"
       body: "*"
     };
   }
   rpc GetMerchantPayOrder(MerchantPayOrderRequest) returns (MerchantPayOrder) {
+    option (momoko.access) = {merchant: true};
     option (google.api.http) = {
       get: "/api/v1/pay/merchant/orders/{merchant_order_no}"
     };
   }
   rpc CloseMerchantPayOrder(MerchantPayOrderRequest) returns (MerchantPayOrder) {
+    option (momoko.access) = {merchant: true};
     option (google.api.http) = {
       post: "/api/v1/pay/merchant/orders/{merchant_order_no}/close"
       body: "*"
@@ -57,6 +65,7 @@ service PayMerchantService {
 service PayAdminService {
   // 调整余额：勾选的用户（单个用户时只有一个），或符合筛选的全部用户；在一个事务里调整，扣减时任一用户余额不够就都不调整
   rpc AdjustPayWallets(AdjustPayWalletsRequest) returns (AdjustPayWalletsResponse) {
+    option (momoko.access) = {permission: "pay:wallet"};
     option (google.api.http) = {
       post: "/api/v1/pay/wallets/adjust"
       body: "*"
@@ -64,33 +73,39 @@ service PayAdminService {
   }
   // 钱包：通行证用户与余额
   rpc ListPayWallets(ListPayWalletsRequest) returns (ListPayWalletsResponse) {
+    option (momoko.access) = {permission: "pay:view"};
     option (google.api.http) = {
       get: "/api/v1/pay/wallets"
     };
   }
   rpc GetPayWallet(PayWalletRequest) returns (PayWallet) {
+    option (momoko.access) = {permission: "pay:view"};
     option (google.api.http) = {
       get: "/api/v1/pay/wallets/{user_id}"
     };
   }
   // 一个钱包的收支流水
   rpc ListPayTransactions(ListPayTransactionsRequest) returns (ListPayTransactionsResponse) {
+    option (momoko.access) = {permission: "pay:view"};
     option (google.api.http) = {
       get: "/api/v1/pay/transactions"
     };
   }
   rpc ListPayOrders(ListPayOrdersRequest) returns (ListPayOrdersResponse) {
+    option (momoko.access) = {permission: "pay:view"};
     option (google.api.http) = {
       get: "/api/v1/pay/orders"
     };
   }
   rpc RefundPayOrder(RefundPayOrderRequest) returns (PayEmpty) {
+    option (momoko.access) = {permission: "pay:order"};
     option (google.api.http) = {
       post: "/api/v1/pay/orders/{order_no}/refund"
       body: "*"
     };
   }
   rpc ClosePayOrder(PayOrderNoRequest) returns (PayEmpty) {
+    option (momoko.access) = {permission: "pay:order"};
     option (google.api.http) = {
       post: "/api/v1/pay/orders/{order_no}/close"
       body: "*"
@@ -98,6 +113,7 @@ service PayAdminService {
   }
   // 把一笔待支付的订单直接标记为已支付（不从余额扣款，记操作人），并通知商户
   rpc MarkPayOrderPaid(PayOrderNoRequest) returns (PayEmpty) {
+    option (momoko.access) = {permission: "pay:order"};
     option (google.api.http) = {
       post: "/api/v1/pay/orders/{order_no}/paid"
       body: "*"
@@ -105,6 +121,7 @@ service PayAdminService {
   }
   // 重新通知一笔已支付或已退款的订单
   rpc NotifyPayOrder(PayOrderNoRequest) returns (PayEmpty) {
+    option (momoko.access) = {permission: "pay:order"};
     option (google.api.http) = {
       post: "/api/v1/pay/orders/{order_no}/notify"
       body: "*"
@@ -112,6 +129,7 @@ service PayAdminService {
   }
   // 一键重新通知：通知还没送达的订单全部马上通知一次；merchant_id 不空时只通知这个商户的
   rpc NotifyUndeliveredPayOrders(NotifyUndeliveredPayOrdersRequest) returns (NotifyUndeliveredPayOrdersResponse) {
+    option (momoko.access) = {permission: "pay:order"};
     option (google.api.http) = {
       post: "/api/v1/pay/orders/notify"
       body: "*"
@@ -119,28 +137,33 @@ service PayAdminService {
   }
   // 新建游戏服务器商户时选服务器
   rpc SearchPayServers(SearchGameServersRequest) returns (SearchGameServersResponse) {
+    option (momoko.access) = {permission: "pay:view"};
     option (google.api.http) = {
       get: "/api/v1/pay/servers"
     };
   }
   // 一个商户（游戏服务器商户的 id 就是服务器 id）；不是商户时 merchant 为空
   rpc GetPayMerchant(PayMerchantIdRequest) returns (GetPayMerchantResponse) {
+    option (momoko.access) = {permission: "pay:view"};
     option (google.api.http) = {
       get: "/api/v1/pay/merchants/{id}"
     };
   }
   rpc ListPayMerchants(ListPayMerchantsRequest) returns (ListPayMerchantsResponse) {
+    option (momoko.access) = {permission: "pay:view"};
     option (google.api.http) = {
       get: "/api/v1/pay/merchants"
     };
   }
   rpc CreatePayMerchant(CreatePayMerchantRequest) returns (PayMerchantKey) {
+    option (momoko.access) = {permission: "pay:merchant"};
     option (google.api.http) = {
       post: "/api/v1/pay/merchants"
       body: "*"
     };
   }
   rpc UpdatePayMerchant(UpdatePayMerchantRequest) returns (PayEmpty) {
+    option (momoko.access) = {permission: "pay:merchant"};
     option (google.api.http) = {
       put: "/api/v1/pay/merchants/{id}"
       body: "*"
@@ -148,6 +171,7 @@ service PayAdminService {
   }
   // 换新密钥对：旧的商户私钥立即失效
   rpc ResetPayMerchantKey(PayMerchantIdRequest) returns (PayMerchantKey) {
+    option (momoko.access) = {permission: "pay:merchant"};
     option (google.api.http) = {
       post: "/api/v1/pay/merchants/{id}/key"
       body: "*"

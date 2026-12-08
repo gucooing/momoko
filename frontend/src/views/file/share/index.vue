@@ -40,6 +40,28 @@
       </div>
     </div>
 
+    <div class="shr-kinds" role="tablist" :aria-label="t('file.share.content')">
+      <button
+        v-for="tab in kindTabs"
+        :key="tab.value"
+        type="button"
+        role="tab"
+        class="shr-kinds__btn"
+        :class="{ 'is-on': kind === tab.value }"
+        :aria-selected="kind === tab.value"
+        @click="pickKind(tab.value)"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
+
+    <div v-if="site === ''" class="shr-nosite" role="status">
+      <UIcon name="i-lucide-link-2-off" />
+      <span>{{ t('file.share.noSite') }}</span>
+      <RouterLink v-if="canSetSite" :to="pageTabTo('settings', 'general')" class="shr-nosite__go">{{ t('file.share.goSettings') }}</RouterLink>
+      <span v-else>{{ t('file.share.askAdmin') }}</span>
+    </div>
+
     <ListToolbar
       v-model:status="status"
       v-model:keyword="keywords"
@@ -293,14 +315,15 @@ import {
   deleteShareRequest,
   updateShareRequest,
   shareLinkOf,
-  getShareQRCodeRequest,
+  shareQrCode,
 } from '@/api/share'
 import { listFileSourcesRequest } from '@/api/fileSource'
+import { getPublicLoginConfig } from '@/api/login'
 import { useAccessibleRoutes } from '@/composables/useAccessibleRoutes'
 import { pageTabTo } from '@/config/pageGroups'
 import FileSubNav from '@/views/file/components/FileSubNav.vue'
 import ShareFormDialog from '@/components/share/ShareFormDialog.vue'
-import type { ShareInfo, ShareItem, ShareStats } from '@/types/v1/file'
+import { ShareKind, type Share, type ShareStats } from '@/types/v1/file'
 import type { ActionMenuItem } from '@/components/ui/ActionMenu.vue'
 import type { ToolbarChip } from '@/components/ui/ListToolbar.vue'
 
@@ -315,10 +338,24 @@ const ROTS = ['-4deg', '3deg', '-2deg', '4deg']
 
 type ShareStatus = '' | 'active' | 'expired' | 'exhausted' | 'disabled'
 
-const items = ref<ShareInfo[]>([])
+const items = ref<Share[]>([])
+// 对外地址（常量接口）：分享链接按它拼，null 为还没读到
+const site = ref<string | null>(null)
+const canSetSite = computed(() => menuStore.hasButtonPermission('system_config:edit'))
 const loading = ref(false)
 const keywords = ref('')
 const status = ref<ShareStatus>('')
+const kind = ref<ShareKind>(ShareKind.SHARE_KIND_UNSPECIFIED)
+const kindTabs = computed(() => [
+  { value: ShareKind.SHARE_KIND_UNSPECIFIED, label: t('file.share.filterAll') },
+  { value: ShareKind.SHARE_KIND_FILE, label: t('file.share.kindFileShare') },
+  { value: ShareKind.SHARE_KIND_FOLDER, label: t('file.share.kindFolderShare') },
+])
+const pickKind = (value: ShareKind) => {
+  if (kind.value === value) return
+  kind.value = value
+  search()
+}
 const pagination = ref({ page: 1, pageSize: 20, total: 0 })
 const emptyStats = (): ShareStats => ({
   total: 0,
@@ -333,7 +370,7 @@ const emptyStats = (): ShareStats => ({
 const stats = ref<ShareStats>(emptyStats())
 
 const formOpen = ref(false)
-const editing = ref<ShareInfo | null>(null)
+const editing = ref<Share | null>(null)
 
 // 来源名（分享条目可跨来源）：本地磁盘 + 已配置来源。读取失败时只显示本地/类型。
 const sourceNames = ref<Record<string, string>>({})
@@ -347,22 +384,11 @@ const loadSources = async () => {
 }
 
 // ---- 展示 ----
-const itemsOf = (row: ShareInfo) => (row.items as ShareItem[] | undefined) || []
-const itemCount = (row: ShareInfo) => itemsOf(row).length
-const fullPaths = (row: ShareInfo) => itemsOf(row).map((i) => i.path).join('\n')
-const firstName = (row: ShareInfo) => {
-  const first = itemsOf(row)[0]
-  if (!first) return '—'
-  return first.name || getBaseName(first.path) || first.path
-}
-const sourceName = (row: ShareInfo) => {
-  const ids = Array.from(new Set(itemsOf(row).map((i) => i.sourceId || '')))
-  if (!ids.length) return t('file.share.localSource')
-  const names = ids.map((id) => (id ? sourceNames.value[id] || t('fileSource.title') : t('file.share.localSource')))
-  return names.join(' + ')
-}
-// 总大小：目录条目为其下文件的递归总大小（创建时统计并缓存）
-const totalSize = (row: ShareInfo) => itemsOf(row).reduce((sum, i) => sum + (Number(i.size) || 0), 0)
+const isFolder = (row: Share) => row.kind === ShareKind.SHARE_KIND_FOLDER
+const fullPaths = (row: Share) => row.path
+const firstName = (row: Share) => getBaseName(row.path) || row.path
+const sourceName = (row: Share) =>
+  row.sourceId ? sourceNames.value[row.sourceId] || t('fileSource.title') : t('file.share.localSource')
 const pad2 = (n: number) => String(n).padStart(2, '0')
 const shortDate = (value: unknown) => {
   const d = new Date(value as string)
@@ -370,63 +396,54 @@ const shortDate = (value: unknown) => {
   const md = `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`
   return d.getFullYear() === new Date().getFullYear() ? md : `${d.getFullYear()}-${md}`
 }
-const contentMeta = (row: ShareInfo) => {
+const contentMeta = (row: Share) => {
   const parts = [sourceName(row)]
-  const n = itemCount(row)
-  if (n > 1) parts.push(t('file.share.itemsCount', { count: n }))
-  const size = totalSize(row)
+  const size = Number(row.size) || 0
   if (size) parts.push(formatFileSize(size))
   parts.push(t('file.share.createdAt', { time: shortDate(row.createTime) }))
   return parts.join(' · ')
 }
-const visual = (row: ShareInfo): { icon: string; tone: string } => {
-  const list = itemsOf(row)
-  if (list.length > 1) return { icon: 'i-lucide-layers', tone: 'p' }
-  const first = list[0]
-  if (!first || first.isDir) return { icon: 'i-lucide-folder', tone: 'a' }
-  const kind = resolveFilePreviewKind(first.name || first.path)
+const visual = (row: Share): { icon: string; tone: string } => {
+  if (isFolder(row)) return { icon: 'i-lucide-folder', tone: 'a' }
+  const kind = resolveFilePreviewKind(row.path)
   if (kind === 'image') return { icon: 'i-lucide-image', tone: 'ok' }
   if (kind === 'video') return { icon: 'i-lucide-film', tone: 'p' }
   if (kind === 'audio') return { icon: 'i-lucide-music', tone: 'a2' }
-  if (/\.(zip|tar|gz|tgz|rar|7z)$/i.test(first.path)) return { icon: 'i-lucide-file-archive', tone: 'warn' }
+  if (/\.(zip|tar|gz|tgz|rar|7z)$/i.test(row.path)) return { icon: 'i-lucide-file-archive', tone: 'warn' }
   return { icon: 'i-lucide-file-text', tone: 'a2' }
 }
-const shortLink = (row: ShareInfo) => shareLinkOf(row).replace(/^https?:\/\//, '') || t('file.share.noSite')
-// 手机卡片底部类型标签：「文件夹 · 14 个文件 · 1.36 GB」/「压缩包 · 1.21 GB」/「3 项 · …」
+const shortLink = (row: Share) => shareLinkOf(row, site.value || '').replace(/^https?:\/\//, '') || t('file.share.noSite')
+// 手机卡片底部类型标签：「文件夹 · 14 个文件 · 1.36 GB」/「压缩包 · 1.21 GB」
 const KIND_KEY: Record<string, string> = {
   'i-lucide-folder': 'file.share.kindFolder',
-  'i-lucide-layers': 'file.share.kindMulti',
   'i-lucide-image': 'file.share.kindImage',
   'i-lucide-film': 'file.share.kindVideo',
   'i-lucide-music': 'file.share.kindAudio',
   'i-lucide-file-archive': 'file.share.kindArchive',
   'i-lucide-file-text': 'file.share.kindFile',
 }
-const kindTag = (row: ShareInfo) => {
-  const list = itemsOf(row)
-  const parts = [t(KIND_KEY[visual(row).icon] ?? 'file.share.kindFile', { count: list.length })]
-  const files = list.reduce((sum, i) => (sum >= 0 && Number(i.fileCount) >= 0 ? sum + Number(i.fileCount) : -1), 0)
-  const hasDir = list.some((i) => i.isDir)
-  if (hasDir && files > 0) parts.push(t('file.share.filesCount', { n: files }))
-  const size = list.reduce((sum, i) => sum + (Number(i.size) || 0), 0)
+const kindTag = (row: Share) => {
+  const parts = [t(KIND_KEY[visual(row).icon] ?? 'file.share.kindFile')]
+  if (isFolder(row) && Number(row.fileCount) > 0) parts.push(t('file.share.filesCount', { n: Number(row.fileCount) }))
+  const size = Number(row.size) || 0
   if (size) parts.push(formatFileSize(size))
   return parts.join(' · ')
 }
 
 // ---- 状态（与后端统计口径一致：停用 > 过期 > 次数用完 > 有效）----
-const isExpired = (row: ShareInfo) => !!row.expiresAt && new Date(row.expiresAt as unknown as string).getTime() <= Date.now()
-const isExhausted = (row: ShareInfo) =>
+const isExpired = (row: Share) => !!row.expiresAt && new Date(row.expiresAt as unknown as string).getTime() <= Date.now()
+const isExhausted = (row: Share) =>
   Number(row.maxDownloads) > 0 && Number(row.downloadCount) >= Number(row.maxDownloads)
-const statusOf = (row: ShareInfo): Exclude<ShareStatus, ''> => {
+const statusOf = (row: Share): Exclude<ShareStatus, ''> => {
   if (!row.enabled) return 'disabled'
   if (isExpired(row)) return 'expired'
   if (isExhausted(row)) return 'exhausted'
   return 'active'
 }
 type PillVariant = 'success' | 'warning' | 'neutral' | 'error'
-const statusVariant = (row: ShareInfo): PillVariant =>
+const statusVariant = (row: Share): PillVariant =>
   ({ active: 'success', expired: 'neutral', exhausted: 'warning', disabled: 'neutral' } as const)[statusOf(row)]
-const statusLabel = (row: ShareInfo) =>
+const statusLabel = (row: Share) =>
   ({
     active: t('file.share.statusValid'),
     expired: t('file.share.statusExpired'),
@@ -434,9 +451,9 @@ const statusLabel = (row: ShareInfo) =>
     disabled: t('file.share.statusDisabled'),
   })[statusOf(row)]
 
-const leftMs = (row: ShareInfo) =>
+const leftMs = (row: Share) =>
   row.expiresAt ? new Date(row.expiresAt as unknown as string).getTime() - Date.now() : Infinity
-const leftText = (row: ShareInfo) => {
+const leftText = (row: Share) => {
   const ms = leftMs(row)
   if (ms === Infinity) return t('file.share.forever')
   if (ms <= 0) return t('file.share.expiredLabel')
@@ -445,13 +462,13 @@ const leftText = (row: ShareInfo) => {
   if (hours < 48) return t('file.share.leftHours', { n: hours })
   return t('file.share.leftDays', { n: Math.floor(hours / 24) })
 }
-const leftTone = (row: ShareInfo) => {
+const leftTone = (row: Share) => {
   const ms = leftMs(row)
   if (ms <= 0) return 'bad'
   if (ms < 3 * 86400000) return 'warn'
   return 'dim'
 }
-const barStyle = (row: ShareInfo) => {
+const barStyle = (row: Share) => {
   const max = Number(row.maxDownloads) || 0
   if (!max) return { width: '100%', background: 'var(--m-line)' }
   const pct = Math.min(100, Math.round((Number(row.downloadCount || 0) / max) * 100))
@@ -488,6 +505,7 @@ const loadList = async () => {
       pageSize: pagination.value.pageSize,
       keywords: keywords.value.trim() || undefined,
       status: status.value || undefined,
+      kind: kind.value,
     })
     items.value = data?.items || []
     // int64 经 protobuf-JSON 可能为字符串，统一转 Number。
@@ -523,24 +541,24 @@ const openCreate = () => {
   editing.value = null
   formOpen.value = true
 }
-const openEdit = (row: ShareInfo) => {
+const openEdit = (row: Share) => {
   editing.value = row
   formOpen.value = true
 }
 
-// 全量覆盖可编辑字段的更新（items 为空=不改内容）。
-const patchShare = (row: ShareInfo, patch: Partial<Pick<ShareInfo, 'enabled' | 'expiresAt'>>) =>
+// 改分享的设置：其余设置原样带上。
+const patchShare = (row: Share, patch: Partial<Pick<Share, 'enabled' | 'expiresAt'>>) =>
   updateShareRequest({
     id: row.id,
     name: row.name,
     code: row.code,
+    direct: row.direct,
     expiresAt: 'expiresAt' in patch ? patch.expiresAt : row.expiresAt,
     maxDownloads: row.maxDownloads,
     enabled: 'enabled' in patch ? !!patch.enabled : row.enabled,
-    items: [],
   })
 
-const toggleEnabled = async (row: ShareInfo) => {
+const toggleEnabled = async (row: Share) => {
   try {
     await patchShare(row, { enabled: !row.enabled })
     loadList()
@@ -551,13 +569,13 @@ const toggleEnabled = async (row: ShareInfo) => {
 
 const copiedId = ref('')
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
-// 远程节点没设置对外地址时拼不出链接：提示去节点的系统设置里填写。
-const linkOrWarn = (row: ShareInfo) => {
-  const link = shareLinkOf(row)
+// 链接按对外地址拼；没设置时拼不出，提示去系统设置里填写。
+const linkOrWarn = (row: Share) => {
+  const link = shareLinkOf(row, site.value || '')
   if (!link) feedback.error(t('file.share.noSite'))
   return link
 }
-const copyLink = async (row: ShareInfo) => {
+const copyLink = async (row: Share) => {
   const link = linkOrWarn(row)
   if (!link) return
   try {
@@ -570,12 +588,12 @@ const copyLink = async (row: ShareInfo) => {
     feedback.error(t('file.share.copyFailed'))
   }
 }
-const openLink = (row: ShareInfo) => {
+const openLink = (row: Share) => {
   const link = linkOrWarn(row)
   if (link) window.open(link, '_blank', 'noopener')
 }
 
-const remove = (row: ShareInfo) => {
+const remove = (row: Share) => {
   Dialog.confirm({
     content: t('file.share.confirmDelete'),
     onConfirm: async () => {
@@ -587,7 +605,7 @@ const remove = (row: ShareInfo) => {
 }
 
 // 「⋯」：启停（停 红 / 启 绿 区分）、复制/打开链接、延长、选择
-const rowMenu = (row: ShareInfo, mobile = false): ActionMenuItem[] => [
+const rowMenu = (row: Share, mobile = false): ActionMenuItem[] => [
   {
     key: 'toggle',
     label: row.enabled ? t('file.share.disable') : t('file.share.enable'),
@@ -599,7 +617,7 @@ const rowMenu = (row: ShareInfo, mobile = false): ActionMenuItem[] => [
   { key: 'extend', label: t('file.share.extend7'), icon: 'i-lucide-calendar-plus', hidden: !row.expiresAt },
   { key: 'select', label: selected.value.has(row.id) ? t('fileManager.cancelSelect') : t('fileManager.select'), icon: 'i-lucide-square-check' },
 ]
-const onRowAction = (key: string, row: ShareInfo) => {
+const onRowAction = (key: string, row: Share) => {
   if (key === 'toggle') toggleEnabled(row)
   else if (key === 'copy') copyLink(row)
   else if (key === 'open') openLink(row)
@@ -608,18 +626,13 @@ const onRowAction = (key: string, row: ShareInfo) => {
 }
 
 // ---- 二维码 ----
-const qr = reactive({ open: false, src: '', link: '', name: '', code: '', row: null as ShareInfo | null })
-const openQr = async (row: ShareInfo) => {
-  Object.assign(qr, { open: true, src: '', link: shortLink(row), name: row.name || firstName(row), code: row.code, row })
-  try {
-    const res = await getShareQRCodeRequest(row.id)
-    if (qr.row === row) {
-      qr.src = res.src
-      qr.link = res.link.replace(/^https?:\/\//, '')
-    }
-  } catch {
-    /* interceptor */
-  }
+const qr = reactive({ open: false, src: '', link: '', name: '', code: '', row: null as Share | null })
+const openQr = async (row: Share) => {
+  const link = linkOrWarn(row)
+  if (!link) return
+  Object.assign(qr, { open: true, src: '', link: link.replace(/^https?:\/\//, ''), name: row.name || firstName(row), code: row.code, row })
+  const src = await shareQrCode(link)
+  if (qr.row === row) qr.src = src
 }
 const downloadQr = () => {
   if (!qr.src) return
@@ -651,7 +664,7 @@ const bulkActions = computed(() => [
   { key: 'delete', label: t('system.common.delete'), icon: 'i-lucide-trash-2', danger: true },
 ])
 const bulkBusy = ref(false)
-const runBulk = async (rows: ShareInfo[], fn: (row: ShareInfo) => Promise<unknown>) => {
+const runBulk = async (rows: Share[], fn: (row: Share) => Promise<unknown>) => {
   bulkBusy.value = true
   let done = 0
   try {
@@ -670,7 +683,7 @@ const runBulk = async (rows: ShareInfo[], fn: (row: ShareInfo) => Promise<unknow
   }
 }
 // 延长 7 天：在「当前过期时间与现在」较晚者基础上 +7 天；永久分享不变。
-const extendShares = (rows: ShareInfo[]) =>
+const extendShares = (rows: Share[]) =>
   runBulk(
     rows.filter((r) => !!r.expiresAt),
     (row) => {
@@ -682,7 +695,7 @@ const onBulk = async (key: string) => {
   const rows = selectedRows.value
   if (!rows.length) return
   if (key === 'copy') {
-    const links = rows.map(shareLinkOf)
+    const links = rows.map((row) => shareLinkOf(row, site.value || ''))
     if (links.some((l) => !l)) {
       feedback.error(t('file.share.noSite'))
       return
@@ -709,12 +722,52 @@ const onBulk = async (key: string) => {
 }
 
 onMounted(() => {
+  getPublicLoginConfig()
+    .then(({ data }) => (site.value = data?.externalUrl || ''))
+    .catch(() => (site.value = ''))
   loadSources()
   loadList()
 })
 </script>
 
 <style scoped lang="scss">
+.shr-nosite {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--m-warnSoft, var(--el-fill-color-light));
+  color: var(--el-text-color-primary);
+  font-size: 0.8125rem;
+}
+.shr-nosite__go {
+  color: var(--m-pInk);
+  font-weight: 600;
+}
+.shr-kinds {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.shr-kinds__btn {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1.5px solid var(--el-border-color-light);
+  border-radius: 999px;
+  background: var(--el-bg-color);
+  color: var(--el-text-color-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.shr-kinds__btn.is-on {
+  border-color: transparent;
+  background: var(--m-pSoft);
+  color: var(--m-pInk);
+}
 .shr {
   display: flex;
   flex-direction: column;

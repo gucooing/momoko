@@ -71,7 +71,7 @@ export const useNodeStore = defineStore('node', () => {
     }
   }
 
-  /** 切换节点：整页重载，确保在途上传、WebSocket、轮询与页面缓存全部重置。 */
+  /** 切换节点：整页重载，确保在途上传、WebSocket、轮询全部重置。 */
   const switchNode = (id: string) => {
     if ((id || '') === currentNodeId.value) return
     storeCurrentNodeId(id)

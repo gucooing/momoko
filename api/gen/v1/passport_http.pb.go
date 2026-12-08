@@ -68,6 +68,7 @@ const OperationPassportServiceSetPassportEmailLogin = "/v1.PassportService/SetPa
 const OperationPassportServiceSetupPassportTotp = "/v1.PassportService/SetupPassportTotp"
 const OperationPassportServiceStartPassportClientAuth = "/v1.PassportService/StartPassportClientAuth"
 const OperationPassportServiceUpdatePassportProfile = "/v1.PassportService/UpdatePassportProfile"
+const OperationPassportServiceUploadPassportClientLog = "/v1.PassportService/UploadPassportClientLog"
 
 type PassportServiceHTTPServer interface {
 	// AcceptPassportInvite 接受邀请，拿到这台服务器的使用权限（已经能用时直接成功、不占次数）
@@ -173,6 +174,9 @@ type PassportServiceHTTPServer interface {
 	StartPassportClientAuth(context.Context, *StartPassportClientAuthRequest) (*StartPassportClientAuthResponse, error)
 	// UpdatePassportProfile 修改资料（昵称、简介、语言、时区、游戏素材头像）
 	UpdatePassportProfile(context.Context, *UpdatePassportProfileRequest) (*PassportMe, error)
+	// UploadPassportClientLog 上传客户端运行日志：日志属于当前通行证用户；每个用户在每个游戏只保留最新 5 份，每小时最多 30 份。
+	// 请求体可以 gzip 压缩（Content-Encoding: gzip，压缩后不超过 8 MiB，解压后不超过 32 MiB）
+	UploadPassportClientLog(context.Context, *UploadPassportClientLogRequest) (*PassportClientLogReceipt, error)
 }
 
 func RegisterPassportServiceHTTPServer(s *http.Server, srv PassportServiceHTTPServer) {
@@ -226,6 +230,7 @@ func RegisterPassportServiceHTTPServer(s *http.Server, srv PassportServiceHTTPSe
 	r.GET("/api/v1/launch/servers", _PassportService_ListPassportLaunchServers0_HTTP_Handler(srv))
 	r.GET("/api/v1/launch/servers/{server_id}", _PassportService_GetPassportLaunchServer0_HTTP_Handler(srv))
 	r.POST("/api/v1/launch/servers/{server_id}/ticket", _PassportService_IssuePassportLaunchTicket0_HTTP_Handler(srv))
+	r.POST("/api/v1/client-logs", _PassportService_UploadPassportClientLog0_HTTP_Handler(srv))
 }
 
 func _PassportService_GetPassportConfig0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
@@ -1291,6 +1296,28 @@ func _PassportService_IssuePassportLaunchTicket0_HTTP_Handler(srv PassportServic
 	}
 }
 
+func _PassportService_UploadPassportClientLog0_HTTP_Handler(srv PassportServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in UploadPassportClientLogRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportServiceUploadPassportClientLog)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UploadPassportClientLog(ctx, req.(*UploadPassportClientLogRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportClientLogReceipt)
+		return ctx.Result(200, reply)
+	}
+}
+
 type PassportServiceHTTPClient interface {
 	// AcceptPassportInvite 接受邀请，拿到这台服务器的使用权限（已经能用时直接成功、不占次数）
 	AcceptPassportInvite(ctx context.Context, req *PassportInviteCodeRequest, opts ...http.CallOption) (rsp *PassportInviteInfo, err error)
@@ -1395,6 +1422,9 @@ type PassportServiceHTTPClient interface {
 	StartPassportClientAuth(ctx context.Context, req *StartPassportClientAuthRequest, opts ...http.CallOption) (rsp *StartPassportClientAuthResponse, err error)
 	// UpdatePassportProfile 修改资料（昵称、简介、语言、时区、游戏素材头像）
 	UpdatePassportProfile(ctx context.Context, req *UpdatePassportProfileRequest, opts ...http.CallOption) (rsp *PassportMe, err error)
+	// UploadPassportClientLog 上传客户端运行日志：日志属于当前通行证用户；每个用户在每个游戏只保留最新 5 份，每小时最多 30 份。
+	// 请求体可以 gzip 压缩（Content-Encoding: gzip，压缩后不超过 8 MiB，解压后不超过 32 MiB）
+	UploadPassportClientLog(ctx context.Context, req *UploadPassportClientLogRequest, opts ...http.CallOption) (rsp *PassportClientLogReceipt, err error)
 }
 
 type PassportServiceHTTPClientImpl struct {
@@ -2090,6 +2120,21 @@ func (c *PassportServiceHTTPClientImpl) UpdatePassportProfile(ctx context.Contex
 	opts = append(opts, http.Operation(OperationPassportServiceUpdatePassportProfile))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UploadPassportClientLog 上传客户端运行日志：日志属于当前通行证用户；每个用户在每个游戏只保留最新 5 份，每小时最多 30 份。
+// 请求体可以 gzip 压缩（Content-Encoding: gzip，压缩后不超过 8 MiB，解压后不超过 32 MiB）
+func (c *PassportServiceHTTPClientImpl) UploadPassportClientLog(ctx context.Context, in *UploadPassportClientLogRequest, opts ...http.CallOption) (*PassportClientLogReceipt, error) {
+	var out PassportClientLogReceipt
+	pattern := "/api/v1/client-logs"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPassportServiceUploadPassportClientLog))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

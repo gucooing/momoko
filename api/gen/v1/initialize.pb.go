@@ -10,6 +10,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -613,7 +614,7 @@ var File_v1_initialize_proto protoreflect.FileDescriptor
 
 const file_v1_initialize_proto_rawDesc = "" +
 	"\n" +
-	"\x13v1/initialize.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\"\xd8\x01\n" +
+	"\x13v1/initialize.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x13momoko/access.proto\"\xd8\x01\n" +
 	"\x18InitializeDatabaseConfig\x12$\n" +
 	"\x04type\x18\x01 \x01(\x0e2\x10.v1.DatabaseTypeR\x04type\x12\x1f\n" +
 	"\vsqlite_path\x18\x02 \x01(\tR\n" +
@@ -656,12 +657,12 @@ const file_v1_initialize_proto_rawDesc = "" +
 	"\x18DatabaseType_Unspecified\x10\x00\x12\x17\n" +
 	"\x13DatabaseType_SQLite\x10\x01\x12\x16\n" +
 	"\x12DatabaseType_MySQL\x10\x02\x12\x1b\n" +
-	"\x17DatabaseType_PostgreSQL\x10\x032\x9b\x03\n" +
+	"\x17DatabaseType_PostgreSQL\x10\x032\xae\x03\n" +
 	"\n" +
-	"Initialize\x12w\n" +
-	"\x10InitializeStatus\x12\x1b.v1.InitializeStatusRequest\x1a\x1c.v1.InitializeStatusResponse\"(\x82\xd3\xe4\x93\x02\"\x12 /api/v1/system/initialize/status\x12~\n" +
-	"\x11ConfirmInitialize\x12\x1c.v1.ConfirmInitializeRequest\x1a\x1d.v1.ConfirmInitializeResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/system/initialize/confirm\x12\x93\x01\n" +
-	"\x16TestInitializeDatabase\x12!.v1.TestInitializeDatabaseRequest\x1a\".v1.TestInitializeDatabaseResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/system/initialize/database/testB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"Initialize\x12}\n" +
+	"\x10InitializeStatus\x12\x1b.v1.InitializeStatusRequest\x1a\x1c.v1.InitializeStatusResponse\".\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02\"\x12 /api/v1/system/initialize/status\x12\x84\x01\n" +
+	"\x11ConfirmInitialize\x12\x1c.v1.ConfirmInitializeRequest\x1a\x1d.v1.ConfirmInitializeResponse\"2\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/system/initialize/confirm\x12\x99\x01\n" +
+	"\x16TestInitializeDatabase\x12!.v1.TestInitializeDatabaseRequest\x1a\".v1.TestInitializeDatabaseResponse\"8\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/system/initialize/database/testB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_initialize_proto_rawDescOnce sync.Once

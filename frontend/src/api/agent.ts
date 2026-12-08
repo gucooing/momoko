@@ -1,5 +1,6 @@
 // Agent（Code 与 Agent 设置）接口。会话里的对话事件走 WebSocket，见 views/agent/code/useAgentSocket.ts。
 import request from '@/utils/request'
+import type { UploadInfo } from '@/types/v1/file'
 import type {
   AgentAttachment,
   AgentMcpServer,
@@ -67,9 +68,8 @@ import type {
   GetAgentRuntimeModelLevelsResponse,
   SaveAgentFileResponse,
   SaveAgentNotifyChannelResponse,
-  PreSignAgentUploadResponse,
   SearchAgentFilesResponse,
-  SignAgentFilesResponse,
+  AgentFileDownloads,
   SetAgentRuntimeModeResponse,
   SetAgentRuntimeModelsResponse,
   SetAgentRuntimeProxyResponse,
@@ -96,7 +96,7 @@ export const AGENT_LOGIN_WS_PATH = '/api/v1/agent/login/ws'
 // 一轮可能要先启动 Agent 进程、恢复上下文，放宽超时。
 const SLOW = { timeout: 120000 }
 
-/** 随消息发的附件：图片和文件是传好的 uploadId（preSignAgentUpload），粘贴和选中的文字在 text 里 */
+/** 随消息发的附件：图片和文件是传好的 uploadId（createAgentUpload），粘贴和选中的文字在 text 里 */
 export type AgentAttachmentInput = Partial<AgentAttachment>
 
 // —— 选择器 / 概览 ——
@@ -267,13 +267,13 @@ export const moveAgentFile = (scope: AgentFileScope, from: string, to: string) =
   request.post('/agent/files/move', { ...scope, from, to })
 export const deleteAgentFiles = (scope: AgentFileScope, paths: string[]) =>
   request.post('/agent/files/delete', { ...scope, paths })
-/** 文件的签名下载链接（标准的 /api/v1/download/pre，原样字节）：paths 相对工作目录或者是绝对路径，
+/** 文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：paths 相对工作目录或者是绝对路径，
  *  uploads 时相对会话的附件目录（消息附件、工具调用产出的图片）。和 paths 一一对应，取不到的为空。 */
-export const signAgentFiles = (scope: AgentFileScope, paths: string[], uploads = false) =>
-  request.get<SignAgentFilesResponse>('/agent/files/sign', { params: { ...scope, paths, uploads: uploads || undefined } })
+export const createAgentFileDownloads = (scope: AgentFileScope, paths: string[], uploads = false) =>
+  request.post<AgentFileDownloads>('/agent/files/downloads', { ...scope, paths, uploads })
 /** 上传一个文件（消息附件、技能压缩包）：标准的分片上传，传完按 uploadId 用 */
-export const preSignAgentUpload = (data: { fileName: string; fileSize: number; hash: string }) =>
-  request.post<PreSignAgentUploadResponse>('/agent/uploads/pre-sign', data, { silent: true }) // 上传队列自己记错误
+export const createAgentUpload = (data: { fileName: string; fileSize: number; hash: string }) =>
+  request.post<UploadInfo>('/agent/uploads', data, { silent: true }) // 上传队列自己记错误
 /** HTML 预览的签名：iframe 按 /api/v1/public/agent/preview/{节点}/{签名}/{相对路径} 把目录当静态站点加载 */
 export const getAgentPreviewToken = (scope: AgentFileScope) =>
   request.get<GetAgentPreviewTokenResponse>('/agent/files/preview-token', { params: scope })
@@ -341,7 +341,7 @@ export const updateAgentSkill = (id: string, data: Partial<UpdateAgentSkillReque
 export const deleteAgentSkill = (id: string) => request.delete(`/agent/skills/${id}`)
 export const setAgentSkillEnabled = (id: string, enabled: boolean) =>
   request.post(`/agent/skills/${id}/enabled`, { enabled })
-/** zip 时 uploadId 是传好的压缩包（preSignAgentUpload） */
+/** zip 时 uploadId 是传好的压缩包（createAgentUpload） */
 export const importAgentSkill = (data: Partial<ImportAgentSkillRequest>) =>
   request.post<ImportAgentSkillResponse>('/agent/skills/import', data, SLOW)
 

@@ -21,9 +21,7 @@
         </button>
       </nav>
 
-      <KeepAlive>
-        <component :is="VIEWS[current.id]" v-if="current" :key="current.id" />
-      </KeepAlive>
+      <component :is="VIEWS[current.id]" v-if="current" :key="current.id" />
     </template>
   </div>
 </template>

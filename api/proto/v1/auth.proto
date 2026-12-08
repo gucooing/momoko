@@ -7,11 +7,13 @@ option go_package = "momoko/api/gen/v1;v1";
 import "google/api/annotations.proto";
 import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // 认证服务
 service AuthService {
   // 账号登录
   rpc Login(LoginRequest) returns (LoginResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       post: "/api/v1/auth/login"
       body: "*"
@@ -19,6 +21,7 @@ service AuthService {
   }
   // 注册
   rpc Register(RegisterRequest) returns (RegisterResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       post: "/api/v1/auth/register"
       body: "*"
@@ -26,6 +29,7 @@ service AuthService {
   }
   // 发送注册邮件验证码
   rpc SendRegisterEmailCode(SendRegisterEmailCodeRequest) returns (SendRegisterEmailCodeResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       post: "/api/v1/auth/register/email-code"
       body: "*"
@@ -33,6 +37,7 @@ service AuthService {
   }
   // 发送登录邮件验证码
   rpc SendLoginEmailCode(SendLoginEmailCodeRequest) returns (SendLoginEmailCodeResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       post: "/api/v1/auth/login/email-code"
       body: "*"
@@ -40,6 +45,7 @@ service AuthService {
   }
   // 发送重置密码邮件验证码
   rpc SendResetPasswordEmailCode(SendResetPasswordEmailCodeRequest) returns (SendResetPasswordEmailCodeResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       post: "/api/v1/auth/password/reset/email-code"
       body: "*"
@@ -47,6 +53,7 @@ service AuthService {
   }
   // 通过邮箱验证码重置密码（重置后该用户所有登录会话失效）
   rpc ResetPassword(ResetPasswordRequest) returns (ResetPasswordResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       post: "/api/v1/auth/password/reset"
       body: "*"
@@ -54,6 +61,7 @@ service AuthService {
   }
   // 刷新token
   rpc Refresh(RefreshRequest) returns (RefreshResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       post: "/api/v1/auth/refresh"
       body: "*"
@@ -61,12 +69,14 @@ service AuthService {
   }
   // 获取登录设备
   rpc Devices(DevicesRequest) returns (DevicesResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/auth/devices"
     };
   }
   // 更新密码
   rpc UpdatePassword(UpdatePasswordRequest) returns (UpdatePasswordResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       put: "/api/v1/auth/password"
       body: "*"
@@ -74,6 +84,7 @@ service AuthService {
   }
   // 退出登录
   rpc Logout(LogoutRequest) returns (LogoutResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/auth/logout"
       body: "*"
@@ -81,12 +92,14 @@ service AuthService {
   }
   // 我的消息列表（含未读数）
   rpc ListMessages(ListMessagesRequest) returns (ListMessagesResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/auth/messages"
     };
   }
   // 标记消息已读
   rpc ReadMessages(ReadMessagesRequest) returns (ReadMessagesResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/auth/messages/read"
       body: "*"
@@ -94,6 +107,7 @@ service AuthService {
   }
   // 删除消息
   rpc DeleteMessages(DeleteMessagesRequest) returns (DeleteMessagesResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/auth/messages/delete"
       body: "*"
@@ -101,6 +115,7 @@ service AuthService {
   }
   // 发布通知（推送给全部启用的用户，需 system_config:edit 权限）
   rpc PublishMessage(PublishMessageRequest) returns (PublishMessageResponse) {
+    option (momoko.access) = {permission: "system_config:edit"};
     option (google.api.http) = {
       post: "/api/v1/auth/messages/publish"
       body: "*"

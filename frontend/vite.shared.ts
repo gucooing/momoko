@@ -22,6 +22,8 @@ export const NUXT_UI_PREBUNDLE = [
   '@nuxt/ui > motion-v',
   '@nuxt/ui > embla-carousel-vue',
   '@nuxt/ui > colortranslator',
+  '@nuxt/ui > @unhead/vue',
+  '@nuxt/ui > @unhead/vue/client',
 ]
 
 const GAME_ASSET_TYPES: Record<string, string> = {

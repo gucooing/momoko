@@ -45,12 +45,11 @@ export interface FileCreateParams {
 }
 
 // 上传预签名的友好参数（id 由 client 补齐）。
-export interface FileUploadSignParams {
+export interface FileUploadParams {
   path: string
   fileName: string
   fileSize: number
   hash: string
-  partSize?: number
   // 系统级：上传目标来源（加入队列时冻结，避免排队期间切换来源导致传错地方）；缺省取 client 当前来源。
   sourceId?: string
 }
@@ -77,9 +76,10 @@ export interface FileClient {
   // 打开文本文件，返回解码文本（二进制时 isBinary=true）
   open(path: string): Promise<FileOpenResult>
   edit(path: string, content: string): Promise<void>
-  // 下载/预览预签名路径（配 resolvePreSignedFileUrl 使用）；inline=true 走内联预览
-  preSignDownload(path: string, inline?: boolean): Promise<string>
-  preSignUpload(params: FileUploadSignParams): Promise<UploadInfo>
+  // 登记下载凭证，返回可直接打开的地址；inline=true 在浏览器里预览
+  downloadUrl(path: string, inline?: boolean): Promise<string>
+  // 开始或续传一次上传
+  startUpload(params: FileUploadParams): Promise<UploadInfo>
 }
 
 // 文件选择器选中的文件/文件夹：自带来源 id（空=本地磁盘），支持在一次选择里跨来源累积。

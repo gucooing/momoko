@@ -504,7 +504,7 @@
           @close="preview = null"
           @edit="openEditor"
           @download="downloadOne"
-          @share="(row) => openShare([row])"
+          @share="openShare"
           @media="(row) => openMedia(row.path, row.name)"
         />
       </div>
@@ -572,18 +572,9 @@
 
     <FileMediaDialog v-model="media.open" :name="media.name" :kind="media.kind" :url="media.url" :download-url="media.url" />
 
-    <FileMoveDialog
-      v-model="transfer.open"
-      :client="client"
-      :mode="transfer.mode"
-      :count="transfer.rows.length"
-      :initial-path="currentPath"
-      :root-label="currentChip.name"
-      :confirming="transfer.pending"
-      @confirm="confirmTransfer"
-    />
-
+    <!-- 编辑器带 Monaco（几 MB）：打开时才加载，关掉就卸载 -->
     <FileEditor
+      v-if="editor.open"
       v-model="editor.open"
       :client="client"
       :path="editor.path"
@@ -593,7 +584,7 @@
       @deleted="afterMutation"
     />
 
-    <ShareFormDialog v-model="shareOpen" :items="shareItems" />
+    <ShareFormDialog v-model="shareOpen" :target="shareTarget" :target-is-dir="shareIsDir" />
 
     <!-- 删除确认 -->
     <FormDialog v-model="del.open" :title="t('fileManager.confirmDelete')" :width="420" :loading="del.pending" @confirm="confirmDelete">
@@ -629,7 +620,6 @@ import {
   isMediaFile,
   joinPath,
   resolveFilePreviewKind,
-  resolvePreSignedFileUrl,
   splitPathSegments,
   downloadFileFromUrl,
   copyTextToClipboard,
@@ -646,10 +636,10 @@ import FilePromptDialog from './FilePromptDialog.vue'
 import FileMediaDialog from './FileMediaDialog.vue'
 import FileUploadQueue from './FileUploadQueue.vue'
 import FilePreviewPanel from './FilePreviewPanel.vue'
-import FileMoveDialog from './FileMoveDialog.vue'
-import FileEditor from './FileEditor.vue'
 import { useFileUpload, type UploadEntry } from './useFileUpload'
 import ShareFormDialog from '@/components/share/ShareFormDialog.vue'
+
+const FileEditor = defineAsyncComponent(() => import('./FileEditor.vue'))
 
 const props = defineProps<{
   scope: FileScope
@@ -842,7 +832,8 @@ const media = reactive({
 
 const editor = reactive({ open: false, path: '' })
 const shareOpen = ref(false)
-const shareItems = ref<PickedFile[]>([])
+const shareTarget = ref<PickedFile | null>(null)
+const shareIsDir = ref(false)
 
 // ---- 选择 ----
 const selectedRows = computed(() =>
@@ -1214,8 +1205,7 @@ const openFileByName = (path: string, name: string, size: number) => {
 // ---- 媒体预览 ----
 const openMedia = async (path: string, name: string) => {
   try {
-    const downloadPath = await client.preSignDownload(path, true)
-    media.url = resolvePreSignedFileUrl(downloadPath)
+    media.url = await client.downloadUrl(path, true)
     media.name = name
     media.kind = (resolveFilePreviewKind(name) || 'image') as FilePreviewKind
     media.open = true
@@ -1374,8 +1364,7 @@ const deleteSelected = () => deleteRows(selectedRows.value)
 const downloadOne = async (row: FileEntryInfo) => {
   if (row.isDir) return
   try {
-    const downloadPath = await client.preSignDownload(row.path)
-    downloadFileFromUrl(resolvePreSignedFileUrl(downloadPath), row.name)
+    downloadFileFromUrl(await client.downloadUrl(row.path), row.name)
     fb.success(t('fileManager.downloadStarted', { name: row.name }))
   } catch (error) {
     notifyError(error, t('fileManager.downloadFailed'))
@@ -1389,19 +1378,6 @@ const downloadSelected = async () => {
   }
   for (const file of files) {
     await downloadOne(file)
-  }
-}
-const copyLink = async (row: FileEntryInfo) => {
-  if (row.isDir) {
-    fb.warning(t('fileManager.selectCopyLinkFile'))
-    return
-  }
-  try {
-    const downloadPath = await client.preSignDownload(row.path)
-    await copyTextToClipboard(resolvePreSignedFileUrl(downloadPath))
-    fb.success(t('fileManager.copiedTemporaryLink', { name: row.name }))
-  } catch (error) {
-    notifyError(error, t('fileManager.copyLinkFailed'))
   }
 }
 
@@ -1440,38 +1416,11 @@ const paste = async () => {
   }
 }
 
-// ---- 移动到… / 复制到…（选目标目录）----
-const transfer = reactive({ open: false, mode: 'move' as 'move' | 'copy', rows: [] as FileEntryInfo[], pending: false })
-const openTransfer = (mode: 'move' | 'copy', rows: FileEntryInfo[]) => {
-  if (!rows.length) {
-    fb.warning(mode === 'copy' ? t('fileManager.selectCopyTarget') : t('fileManager.selectCutTarget'))
-    return
-  }
-  Object.assign(transfer, { mode, rows, open: true })
-}
-const confirmTransfer = async (target: string) => {
-  transfer.pending = true
-  const pending = fb.add({ title: t('fileManager.pasteProcessing'), color: 'info', duration: 0 })
-  try {
-    const paths = transfer.rows.map((row) => row.path)
-    if (transfer.mode === 'copy') await client.copy(paths, target)
-    else await client.move(paths, target)
-    fb.success(transfer.mode === 'copy' ? t('fileManager.copyDone', { count: paths.length }) : t('fileManager.moveDone', { count: paths.length }))
-    transfer.open = false
-    if (transfer.mode === 'move' && preview.value && paths.includes(preview.value.path)) preview.value = null
-    afterMutation()
-  } catch (error) {
-    notifyError(error, t('fileManager.pasteFailed'))
-  } finally {
-    fb.remove(pending.id)
-    transfer.pending = false
-  }
-}
-
 // ---- 分享 ----
-const openShare = (rows: FileEntryInfo[]) => {
-  // 选中项按当前来源打包为分享条目（分享支持跨来源，此处均来自当前浏览来源）。
-  shareItems.value = rows.map((row) => ({ sourceId: currentSourceId.value, path: row.path }))
+// 一次分享一个文件或文件夹（当前浏览的来源）。
+const openShare = (row: FileEntryInfo) => {
+  shareTarget.value = { sourceId: currentSourceId.value, path: row.path }
+  shareIsDir.value = row.isDir
   shareOpen.value = true
 }
 
@@ -1483,20 +1432,18 @@ type BulkItem = { key: string; label: string; icon: string; danger?: boolean }
 const bulkActions = computed<BulkItem[]>(() => {
   const caps = currentCaps.value
   const list: BulkItem[] = [{ key: 'download', label: t('fileManager.download'), icon: 'i-lucide-download' }]
-  if (caps.copy) list.push({ key: 'copyTo', label: t('fileManager.copy'), icon: 'i-lucide-copy' })
-  if (caps.move) list.push({ key: 'moveTo', label: t('fileManager.move'), icon: 'i-lucide-folder-input' })
+  if (caps.copy) list.push({ key: 'copy', label: t('fileManager.copy'), icon: 'i-lucide-copy' })
+  if (caps.move) list.push({ key: 'cut', label: t('fileManager.cut'), icon: 'i-lucide-scissors' })
   if (caps.compress) list.push({ key: 'compress', label: t('fileManager.compress'), icon: 'i-lucide-archive' })
-  if (canShare.value) list.push({ key: 'share', label: t('fileManager.share'), icon: 'i-lucide-share-2' })
   list.push({ key: 'delete', label: t('fileManager.delete'), icon: 'i-lucide-trash-2', danger: true })
   return list
 })
 const onBulkAction = (key: string) => {
   const rows = selectedRows.value
   if (key === 'download') downloadSelected()
-  else if (key === 'copyTo') openTransfer('copy', rows)
-  else if (key === 'moveTo') openTransfer('move', rows)
+  else if (key === 'copy') setClipboard('copy', rows)
+  else if (key === 'cut') setClipboard('cut', rows)
   else if (key === 'compress') openCompress(rows)
-  else if (key === 'share') openShare(rows)
   else if (key === 'delete') deleteSelected()
 }
 
@@ -1508,10 +1455,7 @@ const rowActions = (row: FileEntryInfo): ActionMenuItem[] => {
   ]
   if (!row.isDir) actions.push({ key: 'download', label: t('fileManager.download'), icon: 'i-lucide-download' })
   if (!row.isDir) actions.push({ key: 'edit', label: t('fileManager.edit'), icon: 'i-lucide-file-pen', hidden: isMediaFile(row.name) })
-  if (!row.isDir) actions.push({ key: 'copyLink', label: t('fileManager.copyLink'), icon: 'i-lucide-link' })
-  if (caps.move) actions.push({ key: 'moveTo', label: t('fileManager.moveTo'), icon: 'i-lucide-folder-input' })
-  if (caps.copy) actions.push({ key: 'copyTo', label: t('fileManager.copyTo'), icon: 'i-lucide-folder-plus' })
-  if (caps.copy) actions.push({ key: 'copy', label: t('fileManager.copyToClipboard'), icon: 'i-lucide-copy' })
+  if (caps.copy) actions.push({ key: 'copy', label: t('fileManager.copy'), icon: 'i-lucide-copy' })
   if (caps.move) actions.push({ key: 'cut', label: t('fileManager.cut'), icon: 'i-lucide-scissors' })
   if (caps.compress) actions.push({ key: 'compress', label: t('fileManager.compressZip'), icon: 'i-lucide-archive' })
   if (caps.compress && !row.isDir && /\.(zip|tar|gz|tgz|rar|7z)$/i.test(row.name)) {
@@ -1529,14 +1473,11 @@ const onRowAction = (key: string, row: FileEntryInfo) => {
   if (key === 'rename') openRename(row)
   else if (key === 'download') downloadOne(row)
   else if (key === 'edit') openEditor(row)
-  else if (key === 'moveTo') openTransfer('move', [row])
-  else if (key === 'copyTo') openTransfer('copy', [row])
-  else if (key === 'copyLink') copyLink(row)
   else if (key === 'copy') setClipboard('copy', [row])
   else if (key === 'cut') setClipboard('cut', [row])
   else if (key === 'compress') openCompress([row])
   else if (key === 'unzip') openUnzip(row)
-  else if (key === 'share') openShare([row])
+  else if (key === 'share') openShare(row)
   else if (key === 'delete') deleteRows([row])
 }
 
@@ -1553,7 +1494,7 @@ const openSheet = (row: FileEntryInfo) => {
 }
 const SHEET_QUICK = ['download', 'share', 'rename']
 // 列表区前置的操作（其余按行菜单顺序）
-const SHEET_FIRST = ['moveTo', 'compress']
+const SHEET_FIRST = ['copy', 'cut']
 const sheetQuick = computed<ActionMenuItem[]>(() => {
   const row = sheet.row
   if (!row) return []
@@ -1698,12 +1639,7 @@ onMounted(() => {
   loadList()
 })
 
-// 切到指定来源（文件页被缓存时，从文件源页「浏览」带着 ?source= 回来用）。
-const switchSource = (id: string) => {
-  if (isSystemScope && id !== currentSourceId.value) onSourceChange(id)
-}
-
-defineExpose({ refresh, navigateTo, switchSource })
+defineExpose({ refresh, navigateTo })
 </script>
 
 <style scoped lang="scss">

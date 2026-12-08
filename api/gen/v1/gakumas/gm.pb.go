@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	v1 "momoko/api/gen/v1"
 	reflect "reflect"
 	sync "sync"
@@ -3861,7 +3862,7 @@ var File_v1_gakumas_gm_proto protoreflect.FileDescriptor
 const file_v1_gakumas_gm_proto_rawDesc = "" +
 	"\n" +
 	"\x13v1/gakumas/gm.proto\x12\n" +
-	"v1.gakumas\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14v1/game_common.proto\x1a\x10v1/game_gm.proto\x1a\x16v1/gakumas/types.proto\",\n" +
+	"v1.gakumas\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14v1/game_common.proto\x1a\x10v1/game_gm.proto\x1a\x16v1/gakumas/types.proto\x1a\x13momoko/access.proto\",\n" +
 	"\rServerRequest\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\">\n" +
 	"\rPlayerRequest\x12\x1b\n" +
@@ -4212,51 +4213,51 @@ const file_v1_gakumas_gm_proto_rawDesc = "" +
 	"\tpage_size\x18\x05 \x01(\x05R\bpageSize\"e\n" +
 	"\x1bListGiftCodeRedeemsResponse\x120\n" +
 	"\x05items\x18\x01 \x03(\v2\x1a.v1.gakumas.GiftCodeRedeemR\x05items\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total2\x9b)\n" +
-	"\x10GakumasGMService\x12o\n" +
-	"\vGetManifest\x12\x19.v1.gakumas.ServerRequest\x1a\x14.v1.gakumas.Manifest\"/\x82\xd3\xe4\x93\x02)\x12'/api/v1/gakumas/gm/{server_id}/manifest\x12i\n" +
-	"\tGetStatus\x12\x19.v1.gakumas.ServerRequest\x1a\x12.v1.gakumas.Status\"-\x82\xd3\xe4\x93\x02'\x12%/api/v1/gakumas/gm/{server_id}/status\x12x\n" +
-	"\fGetDashboard\x12\x1f.v1.gakumas.GetDashboardRequest\x1a\x15.v1.gakumas.Dashboard\"0\x82\xd3\xe4\x93\x02*\x12(/api/v1/gakumas/gm/{server_id}/dashboard\x12~\n" +
-	"\vListPlayers\x12\x1e.v1.gakumas.ListPlayersRequest\x1a\x1f.v1.gakumas.ListPlayersResponse\".\x82\xd3\xe4\x93\x02(\x12&/api/v1/gakumas/gm/{server_id}/players\x12{\n" +
-	"\tGetPlayer\x12\x19.v1.gakumas.PlayerRequest\x1a\x1d.v1.gakumas.GetPlayerResponse\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/gakumas/gm/{server_id}/players/{pid}\x12\x85\x01\n" +
-	"\x12ListPlayerSessions\x12\x17.v1.gakumas.PageRequest\x1a\x17.v1.gakumas.SessionPage\"=\x82\xd3\xe4\x93\x027\x125/api/v1/gakumas/gm/{server_id}/players/{pid}/sessions\x12\x92\x01\n" +
-	"\x13ListPlayerIdolCards\x12 .v1.gakumas.ListIdolCardsRequest\x1a\x18.v1.gakumas.IdolCardPage\"?\x82\xd3\xe4\x93\x029\x127/api/v1/gakumas/gm/{server_id}/players/{pid}/idol-cards\x12\x9e\x01\n" +
-	"\x16ListPlayerSupportCards\x12#.v1.gakumas.ListSupportCardsRequest\x1a\x1b.v1.gakumas.SupportCardPage\"B\x82\xd3\xe4\x93\x02<\x12:/api/v1/gakumas/gm/{server_id}/players/{pid}/support-cards\x12\x81\x01\n" +
-	"\x0fListPlayerItems\x12\x1c.v1.gakumas.ListItemsRequest\x1a\x14.v1.gakumas.ItemPage\":\x82\xd3\xe4\x93\x024\x122/api/v1/gakumas/gm/{server_id}/players/{pid}/items\x12\x81\x01\n" +
-	"\x0fListPlayerGifts\x12\x1c.v1.gakumas.ListGiftsRequest\x1a\x14.v1.gakumas.GiftPage\":\x82\xd3\xe4\x93\x024\x122/api/v1/gakumas/gm/{server_id}/players/{pid}/gifts\x12\x96\x01\n" +
-	"\x14ListPlayerGashaDraws\x12!.v1.gakumas.ListGashaDrawsRequest\x1a\x19.v1.gakumas.GashaDrawPage\"@\x82\xd3\xe4\x93\x02:\x128/api/v1/gakumas/gm/{server_id}/players/{pid}/gasha-draws\x12\x8c\x01\n" +
-	"\x12ListPlayerMemories\x12\x1f.v1.gakumas.ListMemoriesRequest\x1a\x16.v1.gakumas.MemoryPage\"=\x82\xd3\xe4\x93\x027\x125/api/v1/gakumas/gm/{server_id}/players/{pid}/memories\x12\x97\x01\n" +
-	"\x0fGetPlayerMemory\x12\x1f.v1.gakumas.PlayerMemoryRequest\x1a\x18.v1.gakumas.MemoryDetail\"I\x82\xd3\xe4\x93\x02C\x12A/api/v1/gakumas/gm/{server_id}/players/{pid}/memories/{memory_id}\x12~\n" +
-	"\x0eGetMemoryPhoto\x12\x1e.v1.gakumas.MemoryPhotoRequest\x1a\x17.v1.gakumas.MemoryPhoto\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/memory-photo\x12\x8d\x01\n" +
-	"\x14GetPlayerMeishiImage\x12\x19.v1.gakumas.PlayerRequest\x1a\x17.v1.gakumas.MeishiImage\"A\x82\xd3\xe4\x93\x02;\x129/api/v1/gakumas/gm/{server_id}/players/{pid}/meishi-image\x12z\n" +
-	"\fGetPlayerPvp\x12\x19.v1.gakumas.PlayerRequest\x1a\x15.v1.gakumas.PlayerPvp\"8\x82\xd3\xe4\x93\x022\x120/api/v1/gakumas/gm/{server_id}/players/{pid}/pvp\x12\x86\x01\n" +
-	"\x10GetPlayerSeminar\x12\x19.v1.gakumas.PlayerRequest\x1a\x19.v1.gakumas.PlayerSeminar\"<\x82\xd3\xe4\x93\x026\x124/api/v1/gakumas/gm/{server_id}/players/{pid}/seminar\x12\x84\x01\n" +
-	"\x11ListPlayerBackups\x12\x19.v1.gakumas.PlayerRequest\x1a\x16.v1.gakumas.BackupList\"<\x82\xd3\xe4\x93\x026\x124/api/v1/gakumas/gm/{server_id}/players/{pid}/backups\x12z\n" +
-	"\rGetGashaStats\x12\x19.v1.gakumas.ServerRequest\x1a\x19.v1.gakumas.GashaStatList\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/gashas/stats\x12w\n" +
-	"\rListPayPrices\x12\x19.v1.gakumas.ServerRequest\x1a\x18.v1.gakumas.PayPricePage\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/gakumas/gm/{server_id}/pay-prices\x12y\n" +
-	"\fListProduces\x12\x1f.v1.gakumas.ListProducesRequest\x1a\x17.v1.gakumas.ProducePage\"/\x82\xd3\xe4\x93\x02)\x12'/api/v1/gakumas/gm/{server_id}/produces\x12{\n" +
-	"\rGetPvpRanking\x12\x1a.v1.gakumas.RankingRequest\x1a\x1a.v1.gakumas.PvpRankingPage\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/gakumas/gm/{server_id}/pvp/ranking\x12\x7f\n" +
-	"\x0fGetSeminarStats\x12\x19.v1.gakumas.ServerRequest\x1a\x1b.v1.gakumas.SeminarStatList\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/gakumas/gm/{server_id}/seminar/stats\x12\x92\x01\n" +
-	"\x0fGetTowerRanking\x12\x1f.v1.gakumas.TowerRankingRequest\x1a\x1c.v1.gakumas.TowerRankingPage\"@\x82\xd3\xe4\x93\x02:\x128/api/v1/gakumas/gm/{server_id}/towers/{tower_id}/ranking\x12v\n" +
-	"\tListMails\x12\x1c.v1.gakumas.ListMailsRequest\x1a\x1d.v1.gakumas.ListMailsResponse\",\x82\xd3\xe4\x93\x02&\x12$/api/v1/gakumas/gm/{server_id}/mails\x12j\n" +
-	"\aGetMail\x12\x1a.v1.gakumas.GetMailRequest\x1a\x10.v1.gakumas.Mail\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/gakumas/gm/{server_id}/mails/{id}\x12o\n" +
-	"\bSaveMail\x12\x1b.v1.gakumas.SaveMailRequest\x1a\x10.v1.gakumas.Mail\"4\x82\xd3\xe4\x93\x02.:\x01*\x1a)/api/v1/gakumas/gm/{server_id}/mails/{id}\x12~\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total2\xa5-\n" +
+	"\x10GakumasGMService\x12|\n" +
+	"\vGetManifest\x12\x19.v1.gakumas.ServerRequest\x1a\x14.v1.gakumas.Manifest\"<\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02)\x12'/api/v1/gakumas/gm/{server_id}/manifest\x12v\n" +
+	"\tGetStatus\x12\x19.v1.gakumas.ServerRequest\x1a\x12.v1.gakumas.Status\":\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02'\x12%/api/v1/gakumas/gm/{server_id}/status\x12\x85\x01\n" +
+	"\fGetDashboard\x12\x1f.v1.gakumas.GetDashboardRequest\x1a\x15.v1.gakumas.Dashboard\"=\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02*\x12(/api/v1/gakumas/gm/{server_id}/dashboard\x12\x8b\x01\n" +
+	"\vListPlayers\x12\x1e.v1.gakumas.ListPlayersRequest\x1a\x1f.v1.gakumas.ListPlayersResponse\";\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02(\x12&/api/v1/gakumas/gm/{server_id}/players\x12\x88\x01\n" +
+	"\tGetPlayer\x12\x19.v1.gakumas.PlayerRequest\x1a\x1d.v1.gakumas.GetPlayerResponse\"A\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02.\x12,/api/v1/gakumas/gm/{server_id}/players/{pid}\x12\x92\x01\n" +
+	"\x12ListPlayerSessions\x12\x17.v1.gakumas.PageRequest\x1a\x17.v1.gakumas.SessionPage\"J\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x027\x125/api/v1/gakumas/gm/{server_id}/players/{pid}/sessions\x12\x9f\x01\n" +
+	"\x13ListPlayerIdolCards\x12 .v1.gakumas.ListIdolCardsRequest\x1a\x18.v1.gakumas.IdolCardPage\"L\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x029\x127/api/v1/gakumas/gm/{server_id}/players/{pid}/idol-cards\x12\xab\x01\n" +
+	"\x16ListPlayerSupportCards\x12#.v1.gakumas.ListSupportCardsRequest\x1a\x1b.v1.gakumas.SupportCardPage\"O\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02<\x12:/api/v1/gakumas/gm/{server_id}/players/{pid}/support-cards\x12\x8e\x01\n" +
+	"\x0fListPlayerItems\x12\x1c.v1.gakumas.ListItemsRequest\x1a\x14.v1.gakumas.ItemPage\"G\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x024\x122/api/v1/gakumas/gm/{server_id}/players/{pid}/items\x12\x8e\x01\n" +
+	"\x0fListPlayerGifts\x12\x1c.v1.gakumas.ListGiftsRequest\x1a\x14.v1.gakumas.GiftPage\"G\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x024\x122/api/v1/gakumas/gm/{server_id}/players/{pid}/gifts\x12\xa3\x01\n" +
+	"\x14ListPlayerGashaDraws\x12!.v1.gakumas.ListGashaDrawsRequest\x1a\x19.v1.gakumas.GashaDrawPage\"M\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02:\x128/api/v1/gakumas/gm/{server_id}/players/{pid}/gasha-draws\x12\x99\x01\n" +
+	"\x12ListPlayerMemories\x12\x1f.v1.gakumas.ListMemoriesRequest\x1a\x16.v1.gakumas.MemoryPage\"J\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x027\x125/api/v1/gakumas/gm/{server_id}/players/{pid}/memories\x12\xa4\x01\n" +
+	"\x0fGetPlayerMemory\x12\x1f.v1.gakumas.PlayerMemoryRequest\x1a\x18.v1.gakumas.MemoryDetail\"V\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02C\x12A/api/v1/gakumas/gm/{server_id}/players/{pid}/memories/{memory_id}\x12\x8b\x01\n" +
+	"\x0eGetMemoryPhoto\x12\x1e.v1.gakumas.MemoryPhotoRequest\x1a\x17.v1.gakumas.MemoryPhoto\"@\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/memory-photo\x12\x9a\x01\n" +
+	"\x14GetPlayerMeishiImage\x12\x19.v1.gakumas.PlayerRequest\x1a\x17.v1.gakumas.MeishiImage\"N\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02;\x129/api/v1/gakumas/gm/{server_id}/players/{pid}/meishi-image\x12\x87\x01\n" +
+	"\fGetPlayerPvp\x12\x19.v1.gakumas.PlayerRequest\x1a\x15.v1.gakumas.PlayerPvp\"E\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x022\x120/api/v1/gakumas/gm/{server_id}/players/{pid}/pvp\x12\x93\x01\n" +
+	"\x10GetPlayerSeminar\x12\x19.v1.gakumas.PlayerRequest\x1a\x19.v1.gakumas.PlayerSeminar\"I\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x026\x124/api/v1/gakumas/gm/{server_id}/players/{pid}/seminar\x12\x91\x01\n" +
+	"\x11ListPlayerBackups\x12\x19.v1.gakumas.PlayerRequest\x1a\x16.v1.gakumas.BackupList\"I\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x026\x124/api/v1/gakumas/gm/{server_id}/players/{pid}/backups\x12\x87\x01\n" +
+	"\rGetGashaStats\x12\x19.v1.gakumas.ServerRequest\x1a\x19.v1.gakumas.GashaStatList\"@\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/gashas/stats\x12\x84\x01\n" +
+	"\rListPayPrices\x12\x19.v1.gakumas.ServerRequest\x1a\x18.v1.gakumas.PayPricePage\">\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02+\x12)/api/v1/gakumas/gm/{server_id}/pay-prices\x12\x86\x01\n" +
+	"\fListProduces\x12\x1f.v1.gakumas.ListProducesRequest\x1a\x17.v1.gakumas.ProducePage\"<\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02)\x12'/api/v1/gakumas/gm/{server_id}/produces\x12\x88\x01\n" +
+	"\rGetPvpRanking\x12\x1a.v1.gakumas.RankingRequest\x1a\x1a.v1.gakumas.PvpRankingPage\"?\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02,\x12*/api/v1/gakumas/gm/{server_id}/pvp/ranking\x12\x8c\x01\n" +
+	"\x0fGetSeminarStats\x12\x19.v1.gakumas.ServerRequest\x1a\x1b.v1.gakumas.SeminarStatList\"A\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02.\x12,/api/v1/gakumas/gm/{server_id}/seminar/stats\x12\x9f\x01\n" +
+	"\x0fGetTowerRanking\x12\x1f.v1.gakumas.TowerRankingRequest\x1a\x1c.v1.gakumas.TowerRankingPage\"M\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02:\x128/api/v1/gakumas/gm/{server_id}/towers/{tower_id}/ranking\x12\x83\x01\n" +
+	"\tListMails\x12\x1c.v1.gakumas.ListMailsRequest\x1a\x1d.v1.gakumas.ListMailsResponse\"9\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02&\x12$/api/v1/gakumas/gm/{server_id}/mails\x12w\n" +
+	"\aGetMail\x12\x1a.v1.gakumas.GetMailRequest\x1a\x10.v1.gakumas.Mail\">\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02+\x12)/api/v1/gakumas/gm/{server_id}/mails/{id}\x12|\n" +
+	"\bSaveMail\x12\x1b.v1.gakumas.SaveMailRequest\x1a\x10.v1.gakumas.Mail\"A\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02.:\x01*\x1a)/api/v1/gakumas/gm/{server_id}/mails/{id}\x12\x8b\x01\n" +
 	"\n" +
-	"DeleteMail\x12\x1d.v1.gakumas.DeleteMailRequest\x1a\x1e.v1.gakumas.DeleteMailResponse\"1\x82\xd3\xe4\x93\x02+*)/api/v1/gakumas/gm/{server_id}/mails/{id}\x12\x89\x01\n" +
+	"DeleteMail\x12\x1d.v1.gakumas.DeleteMailRequest\x1a\x1e.v1.gakumas.DeleteMailResponse\">\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02+*)/api/v1/gakumas/gm/{server_id}/mails/{id}\x12\x96\x01\n" +
 	"\n" +
-	"DryRunMail\x12\x1d.v1.gakumas.DryRunMailRequest\x1a\x1e.v1.gakumas.DryRunMailResponse\"<\x82\xd3\xe4\x93\x026:\x01*\"1/api/v1/gakumas/gm/{server_id}/mails/{id}/dry-run\x12t\n" +
-	"\bSendMail\x12\x1b.v1.gakumas.SendMailRequest\x1a\x10.v1.gakumas.Mail\"9\x82\xd3\xe4\x93\x023:\x01*\"./api/v1/gakumas/gm/{server_id}/mails/{id}/send\x12z\n" +
+	"DryRunMail\x12\x1d.v1.gakumas.DryRunMailRequest\x1a\x1e.v1.gakumas.DryRunMailResponse\"I\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x026:\x01*\"1/api/v1/gakumas/gm/{server_id}/mails/{id}/dry-run\x12\x81\x01\n" +
+	"\bSendMail\x12\x1b.v1.gakumas.SendMailRequest\x1a\x10.v1.gakumas.Mail\"F\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x023:\x01*\"./api/v1/gakumas/gm/{server_id}/mails/{id}/send\x12\x87\x01\n" +
 	"\n" +
-	"CancelMail\x12\x1d.v1.gakumas.CancelMailRequest\x1a\x10.v1.gakumas.Mail\";\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/gakumas/gm/{server_id}/mails/{id}/cancel\x12z\n" +
+	"CancelMail\x12\x1d.v1.gakumas.CancelMailRequest\x1a\x10.v1.gakumas.Mail\"H\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/gakumas/gm/{server_id}/mails/{id}/cancel\x12\x87\x01\n" +
 	"\n" +
-	"RevokeMail\x12\x1d.v1.gakumas.RevokeMailRequest\x1a\x10.v1.gakumas.Mail\";\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/gakumas/gm/{server_id}/mails/{id}/revoke\x12\x9b\x01\n" +
-	"\x13ListGiftCodeBatches\x12&.v1.gakumas.ListGiftCodeBatchesRequest\x1a'.v1.gakumas.ListGiftCodeBatchesResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/code-batches\x12\x97\x01\n" +
-	"\x10GetGiftCodeBatch\x12#.v1.gakumas.GetGiftCodeBatchRequest\x1a$.v1.gakumas.GetGiftCodeBatchResponse\"8\x82\xd3\xe4\x93\x022\x120/api/v1/gakumas/gm/{server_id}/code-batches/{id}\x12\x90\x01\n" +
-	"\x13CreateGiftCodeBatch\x12&.v1.gakumas.CreateGiftCodeBatchRequest\x1a\x19.v1.gakumas.GiftCodeBatch\"6\x82\xd3\xe4\x93\x020:\x01*\"+/api/v1/gakumas/gm/{server_id}/code-batches\x12\x95\x01\n" +
-	"\x13UpdateGiftCodeBatch\x12&.v1.gakumas.UpdateGiftCodeBatchRequest\x1a\x19.v1.gakumas.GiftCodeBatch\";\x82\xd3\xe4\x93\x025:\x01*\x1a0/api/v1/gakumas/gm/{server_id}/code-batches/{id}\x12\x9f\x01\n" +
-	"\x14DisableGiftCodeBatch\x12'.v1.gakumas.DisableGiftCodeBatchRequest\x1a\x19.v1.gakumas.GiftCodeBatch\"C\x82\xd3\xe4\x93\x02=:\x01*\"8/api/v1/gakumas/gm/{server_id}/code-batches/{id}/disable\x12\x9a\x01\n" +
-	"\rListGiftCodes\x12 .v1.gakumas.ListGiftCodesRequest\x1a!.v1.gakumas.ListGiftCodesResponse\"D\x82\xd3\xe4\x93\x02>\x12</api/v1/gakumas/gm/{server_id}/code-batches/{batch_id}/codes\x12\x9b\x01\n" +
-	"\x13ListGiftCodeRedeems\x12&.v1.gakumas.ListGiftCodeRedeemsRequest\x1a'.v1.gakumas.ListGiftCodeRedeemsResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/code-redeemsB%Z#momoko/api/gen/v1/gakumas;gakumasv1b\x06proto3"
+	"RevokeMail\x12\x1d.v1.gakumas.RevokeMailRequest\x1a\x10.v1.gakumas.Mail\"H\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/gakumas/gm/{server_id}/mails/{id}/revoke\x12\xa8\x01\n" +
+	"\x13ListGiftCodeBatches\x12&.v1.gakumas.ListGiftCodeBatchesRequest\x1a'.v1.gakumas.ListGiftCodeBatchesResponse\"@\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/code-batches\x12\xa4\x01\n" +
+	"\x10GetGiftCodeBatch\x12#.v1.gakumas.GetGiftCodeBatchRequest\x1a$.v1.gakumas.GetGiftCodeBatchResponse\"E\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x022\x120/api/v1/gakumas/gm/{server_id}/code-batches/{id}\x12\x9d\x01\n" +
+	"\x13CreateGiftCodeBatch\x12&.v1.gakumas.CreateGiftCodeBatchRequest\x1a\x19.v1.gakumas.GiftCodeBatch\"C\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x020:\x01*\"+/api/v1/gakumas/gm/{server_id}/code-batches\x12\xa2\x01\n" +
+	"\x13UpdateGiftCodeBatch\x12&.v1.gakumas.UpdateGiftCodeBatchRequest\x1a\x19.v1.gakumas.GiftCodeBatch\"H\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x025:\x01*\x1a0/api/v1/gakumas/gm/{server_id}/code-batches/{id}\x12\xac\x01\n" +
+	"\x14DisableGiftCodeBatch\x12'.v1.gakumas.DisableGiftCodeBatchRequest\x1a\x19.v1.gakumas.GiftCodeBatch\"P\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02=:\x01*\"8/api/v1/gakumas/gm/{server_id}/code-batches/{id}/disable\x12\xa7\x01\n" +
+	"\rListGiftCodes\x12 .v1.gakumas.ListGiftCodesRequest\x1a!.v1.gakumas.ListGiftCodesResponse\"Q\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02>\x12</api/v1/gakumas/gm/{server_id}/code-batches/{batch_id}/codes\x12\xa8\x01\n" +
+	"\x13ListGiftCodeRedeems\x12&.v1.gakumas.ListGiftCodeRedeemsRequest\x1a'.v1.gakumas.ListGiftCodeRedeemsResponse\"@\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02-\x12+/api/v1/gakumas/gm/{server_id}/code-redeemsB%Z#momoko/api/gen/v1/gakumas;gakumasv1b\x06proto3"
 
 var (
 	file_v1_gakumas_gm_proto_rawDescOnce sync.Once

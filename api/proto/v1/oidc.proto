@@ -6,17 +6,20 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // OIDC 服务端管理与授权服务
 service OIDCService {
   // 获取 OIDC 服务端配置
   rpc OIDCConfig(OIDCConfigRequest) returns (OIDCConfigResponse) {
+    option (momoko.access) = {permission: "oidc:view"};
     option (google.api.http) = {
       get: "/api/v1/oidc/config"
     };
   }
   // 更新 OIDC 服务端配置
   rpc UpdateOIDCConfig(UpdateOIDCConfigRequest) returns (UpdateOIDCConfigResponse) {
+    option (momoko.access) = {permission: "oidc:edit"};
     option (google.api.http) = {
       put: "/api/v1/oidc/config"
       body: "*"
@@ -24,12 +27,14 @@ service OIDCService {
   }
   // 获取 OIDC 客户端列表
   rpc ListOIDCClients(ListOIDCClientsRequest) returns (ListOIDCClientsResponse) {
+    option (momoko.access) = {permission: "oidc:view"};
     option (google.api.http) = {
       get: "/api/v1/oidc/clients"
     };
   }
   // 创建 OIDC 客户端；创建后会返回完整 Client Secret
   rpc CreateOIDCClient(CreateOIDCClientRequest) returns (CreateOIDCClientResponse) {
+    option (momoko.access) = {permission: "oidc:edit"};
     option (google.api.http) = {
       post: "/api/v1/oidc/clients"
       body: "*"
@@ -37,6 +42,7 @@ service OIDCService {
   }
   // 更新 OIDC 客户端基础配置；不会修改 Client ID 和 Client Secret
   rpc UpdateOIDCClient(UpdateOIDCClientRequest) returns (UpdateOIDCClientResponse) {
+    option (momoko.access) = {permission: "oidc:edit"};
     option (google.api.http) = {
       put: "/api/v1/oidc/clients/{id}"
       body: "*"
@@ -44,12 +50,14 @@ service OIDCService {
   }
   // 删除 OIDC 客户端
   rpc DeleteOIDCClient(DeleteOIDCClientRequest) returns (DeleteOIDCClientResponse) {
+    option (momoko.access) = {permission: "oidc:edit"};
     option (google.api.http) = {
       delete: "/api/v1/oidc/clients/{id}"
     };
   }
   // 刷新 OIDC 客户端密钥；刷新后会返回新的完整 Client Secret
   rpc RefreshOIDCClientSecret(RefreshOIDCClientSecretRequest) returns (RefreshOIDCClientSecretResponse) {
+    option (momoko.access) = {permission: "oidc:edit"};
     option (google.api.http) = {
       post: "/api/v1/oidc/clients/{id}/secret"
       body: "*"
@@ -57,6 +65,7 @@ service OIDCService {
   }
   // 轮换 ID Token / Access Token 签名密钥（旧密钥签发的令牌立即失效）
   rpc RotateOIDCSigningKey(RotateOIDCSigningKeyRequest) returns (RotateOIDCSigningKeyResponse) {
+    option (momoko.access) = {permission: "oidc:edit"};
     option (google.api.http) = {
       post: "/api/v1/oidc/signing-key/rotate"
       body: "*"
@@ -64,6 +73,7 @@ service OIDCService {
   }
   // 获取 OIDC 授权页展示信息；只校验授权请求并返回客户端名称，不生成授权码
   rpc OIDCAuthorizationInfo(OIDCAuthorizationInfoRequest) returns (OIDCAuthorizationInfoResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/oidc/authorize-info"
       body: "*"
@@ -71,6 +81,7 @@ service OIDCService {
   }
   // 创建 OIDC 授权码；由前端授权确认页在用户已登录后调用
   rpc CreateOIDCAuthorizationCode(CreateOIDCAuthorizationCodeRequest) returns (CreateOIDCAuthorizationCodeResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/oidc/authorize-code"
       body: "*"

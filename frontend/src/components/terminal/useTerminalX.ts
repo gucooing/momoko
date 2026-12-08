@@ -7,6 +7,7 @@ import '@xterm/xterm/css/xterm.css'
 import type { TerminalThemeMode } from './useTerminalTheme'
 import { useThemeStore } from '@/stores/theme'
 import type { TermTokenKey } from '@/theme/palettes'
+import { clampFontSize, saveSharedFontSize, sharedFontSize } from './fontSize'
 
 const FONT_FAMILY =
   "'Cascadia Code', 'JetBrains Mono', 'Fira Code', 'Source Code Pro', Consolas, Menlo, Monaco, monospace"
@@ -93,30 +94,6 @@ export const terminalThemeFor = (mode: TerminalThemeMode, custom?: Partial<Recor
   return out
 }
 
-export const FONT_SIZE_MIN = 10
-export const FONT_SIZE_MAX = 22
-const FONT_SIZE_DEFAULT = 13
-const FONT_SIZE_STORAGE_KEY = 'momoko.terminalFontSize'
-
-const clampFontSize = (n: number) => Math.min(FONT_SIZE_MAX, Math.max(FONT_SIZE_MIN, Math.round(n)))
-
-const readStoredFontSize = (): number => {
-  try {
-    const raw = localStorage.getItem(FONT_SIZE_STORAGE_KEY)
-    if (!raw) return FONT_SIZE_DEFAULT
-    const n = Number(raw)
-    return Number.isFinite(n) ? clampFontSize(n) : FONT_SIZE_DEFAULT
-  } catch {
-    return FONT_SIZE_DEFAULT
-  }
-}
-
-// 模块级共享：两处终端页字号一致
-const sharedFontSize = ref(readStoredFontSize())
-
-/** 终端页共用的字号（悬浮终端还没设过自己的字号时从它开始） */
-export const sharedTerminalFontSize = () => sharedFontSize.value
-
 interface UseTerminalXOptions {
   /** 手动主题 ref（来自 useTerminalTheme） */
   theme: Readonly<Ref<TerminalThemeMode>>
@@ -160,14 +137,8 @@ export function useTerminalX(options: UseTerminalXOptions) {
 
   const applyFontSize = (size: number) => {
     const next = clampFontSize(size)
-    fontSize.value = next
-    if (!options.fontSizeRef) {
-      try {
-        localStorage.setItem(FONT_SIZE_STORAGE_KEY, String(next))
-      } catch {
-        /* ignore quota/private-mode */
-      }
-    }
+    if (options.fontSizeRef) fontSize.value = next
+    else saveSharedFontSize(next)
     if (terminal) {
       terminal.options.fontSize = next
       applyFit()

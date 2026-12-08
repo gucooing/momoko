@@ -16,7 +16,6 @@ import (
 	"momoko/internal/data/ent/gen/fileupload"
 	"momoko/internal/data/ent/gen/fileuploadchunk"
 	"momoko/internal/data/ent/gen/predicate"
-	"momoko/internal/data/ent/schema/sharetype"
 	"momoko/pkg/file"
 	"momoko/pkg/utils"
 )
@@ -148,20 +147,22 @@ func (f *fileRepo) SetUploadProviderRefIfEmpty(ctx context.Context, id, ref stri
 	return n > 0, err
 }
 
-// CreateShare 新建一条分享记录。items 为已探测/缓存好的被分享条目（可跨来源）。
-func (f *fileRepo) CreateShare(ctx context.Context, userID, token, name string, items []sharetype.Item, req *v1.CreateShareRequest) (*gen.FileShare, error) {
+func (f *fileRepo) CreateShare(ctx context.Context, rec biz.ShareRecord) (*gen.FileShare, error) {
 	builder := f.data.db.FileShare.Create().
 		SetID(uuid.NewString()).
-		SetUserID(userID).
-		SetName(name).
-		SetItems(items).
-		SetToken(token).
-		SetCode(req.Code).
-		SetMaxDownloads(req.MaxDownloads).
-		SetEnabled(req.Enabled)
-	if req.ExpiresAt != nil {
-		builder.SetExpiresAt(req.ExpiresAt.AsTime())
-	}
+		SetUserID(rec.UserID).
+		SetKind(fileshare.Kind(rec.Kind)).
+		SetSourceID(rec.SourceID).
+		SetPath(rec.Path).
+		SetName(rec.Name).
+		SetSize(rec.Size).
+		SetFileCount(rec.FileCount).
+		SetToken(rec.Token).
+		SetCode(rec.Code).
+		SetDirect(rec.Direct).
+		SetNillableExpiresAt(rec.ExpiresAt).
+		SetMaxDownloads(rec.MaxDownloads).
+		SetEnabled(rec.Enabled)
 	return builder.Save(ctx)
 }
 
@@ -188,8 +189,11 @@ func shareStatusPredicate(status string, now time.Time) predicate.FileShare {
 }
 
 // ListShares 分页返回某用户的分享（按创建时间倒序），支持名称/令牌/提取码关键字与状态筛选。
-func (f *fileRepo) ListShares(ctx context.Context, userID string, page, pageSize int64, keywords, status string) ([]*gen.FileShare, int64, error) {
+func (f *fileRepo) ListShares(ctx context.Context, userID string, page, pageSize int64, keywords, status, kind string) ([]*gen.FileShare, int64, error) {
 	query := f.data.db.FileShare.Query().Where(fileshare.UserIDEQ(userID))
+	if kind != "" {
+		query = query.Where(fileshare.KindEQ(fileshare.Kind(kind)))
+	}
 	if keywords != "" {
 		query = query.Where(fileshare.Or(
 			fileshare.NameContainsFold(keywords),
@@ -282,20 +286,16 @@ func (f *fileRepo) GetShareByToken(ctx context.Context, token string) (*gen.File
 	return f.data.db.FileShare.Query().Where(fileshare.TokenEQ(token)).WithUser().Only(ctx)
 }
 
-// UpdateShare 全量覆盖可编辑字段（仅限本人）。expires_at 为空表示清除（永久）。
-// items 非空时覆盖分享内容（已探测/缓存好，可跨来源）；为空表示不修改内容。
-func (f *fileRepo) UpdateShare(ctx context.Context, userID, name string, items []sharetype.Item, req *v1.UpdateShareRequest) (*gen.FileShare, error) {
-	builder := f.data.db.FileShare.UpdateOneID(req.Id).
+func (f *fileRepo) UpdateShare(ctx context.Context, userID, id string, set biz.ShareSettings) (*gen.FileShare, error) {
+	builder := f.data.db.FileShare.UpdateOneID(id).
 		Where(fileshare.UserIDEQ(userID)).
-		SetName(name).
-		SetCode(req.Code).
-		SetMaxDownloads(req.MaxDownloads).
-		SetEnabled(req.Enabled)
-	if len(items) > 0 {
-		builder.SetItems(items)
-	}
-	if req.ExpiresAt != nil {
-		builder.SetExpiresAt(req.ExpiresAt.AsTime())
+		SetName(set.Name).
+		SetCode(set.Code).
+		SetDirect(set.Direct).
+		SetMaxDownloads(set.MaxDownloads).
+		SetEnabled(set.Enabled)
+	if set.ExpiresAt != nil {
+		builder.SetExpiresAt(*set.ExpiresAt)
 	} else {
 		builder.ClearExpiresAt()
 	}
@@ -314,11 +314,6 @@ func (f *fileRepo) DeleteShare(ctx context.Context, userID, id string) error {
 		_, err = tx.FileShareDownload.Delete().Where(filesharedownload.ShareIDEQ(id)).Exec(ctx)
 		return err
 	})
-}
-
-// UpdateShareItems 回写分享条目缓存（旧记录补统计后使用），不改动其它字段与更新时间语义之外的内容。
-func (f *fileRepo) UpdateShareItems(ctx context.Context, id string, items []sharetype.Item) error {
-	return f.data.db.FileShare.UpdateOneID(id).SetItems(items).Exec(ctx)
 }
 
 // RecordShareDownload 记一次计数下载：下载次数 +1，并写一条下载记录（是否 302 直链）供统计。

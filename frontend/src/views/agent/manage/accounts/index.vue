@@ -170,12 +170,6 @@ onMounted(() => {
   void load()
   conn.start()
 })
-// 标签页在 KeepAlive 里：切回来时静默刷新一次（运行时标签里可能刚检测过，会话里可能发现登录失效了），标签上的数量一起刷新
-onActivated(() => {
-  conn.start()
-  if (loaded.value) void reload()
-})
-onDeactivated(() => conn.stop())
 </script>
 
 <style lang="scss">

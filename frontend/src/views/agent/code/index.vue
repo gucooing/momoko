@@ -323,7 +323,7 @@ import ChatLog from './ChatLog.vue'
 import Composer, { type DraftAttachment, type DraftSnippet, type Selection, type SendMode } from './Composer.vue'
 import FileTab from './FileTab.vue'
 import { onRightGripKey, resetRightWidth, rightStyle, rightWidth, startRightResize } from './rightWidth'
-import { dirtyFiles, dropFileState, isDirty, isUnder, movedPath, moveFileState, useTabKeys } from './fileState'
+import { clearFileState, dirtyFiles, dropFileState, isDirty, isUnder, movedPath, moveFileState, useTabKeys } from './fileState'
 import NewSession from './NewSession.vue'
 import RightPanel, { type RightTab } from './RightPanel.vue'
 import GitCommitView from './git/GitCommitView.vue'
@@ -342,9 +342,9 @@ const PAGE = '/agent/code'
 const { width } = useWindowSize()
 const isMobile = computed(() => width.value < 768)
 
-// 长连接：页面在（包括从缓存里切回来）就连着
+// 长连接：页面挂着就连着（卸载时 useAgentConn 自己断开）；打开的文件标签随页面一起没了
 onMounted(() => socket.start())
-onActivated(() => socket.start())
+onBeforeUnmount(clearFileState)
 
 // —— 两侧栏的开关（记住上次的） ——
 const persisted = (key: string, def: boolean) => {
@@ -406,52 +406,29 @@ const onSessionPush = (s: AgentSession) => {
 }
 const onGone = (id: string) => {
   sideSessions.value = sideSessions.value.filter((s) => s.id !== id)
-  if (id !== sessionId.value) return
-  // 人在别的页：不拉回来，只是忘掉它，下次回 Code 就是新会话页
-  if (route.path === PAGE) newSession('')
-  else {
-    remember('')
-    socket.open('')
-  }
+  if (id === sessionId.value) newSession('')
 }
 
-// Agent 配置在管理页（或别的页面、别人）改了：这一页开着就马上重读选项和会话栏，在后台就等切回来再读。
-let visible = true
-let configStale = false
+// Agent 配置被别人（或别的浏览器窗口）改了：马上重读选项和会话栏
 const configVersion = ref(0)
-const reloadConfig = useDebounceFn(() => {
-  configStale = false
+const onConfig = useDebounceFn(() => {
   configVersion.value += 1
   void loadOptions()
   void loadSidebar()
 }, 300)
-const onConfig = () => {
-  if (visible) void reloadConfig()
-  else configStale = true
-}
-onActivated(() => {
-  visible = true
-  if (configStale) void reloadConfig()
-})
-onDeactivated(() => {
-  visible = false
-})
 
 const socket = useAgentSocket({ onSession: onSessionPush, onGone, onConfig })
 
 // —— 当前会话 ——
 // 从别的页点回 Code、地址里没带会话时回到上次看的会话，它没了才是新会话页
 const { id: lastSession, remember } = useLastCodeSession()
-const sessionId = computed(() => {
-  if (route.path !== PAGE) return socket.sessionId.value
-  return String(route.query.session || (route.query.workspace ? '' : lastSession.value))
-})
+const sessionId = computed(() => String(route.query.session || (route.query.workspace ? '' : lastSession.value)))
 // 地址里补上回到的会话；打不开（被删了）就去新会话页
 let restored = ''
 watch(
   () => route.fullPath,
   () => {
-    if (route.path !== PAGE || route.query.session || route.query.workspace || !lastSession.value) return
+    if (route.query.session || route.query.workspace || !lastSession.value) return
     restored = lastSession.value
     void router.replace({ path: PAGE, query: { session: restored } })
   },
@@ -501,7 +478,7 @@ const onRemoved = (ids: string[]) => {
   if (ids.includes(sessionId.value)) newSession('')
 }
 
-// 每个会话自己的标签页（打开的文件、子 Agent），切回来还在
+// 每个会话自己的标签页（打开的文件、子 Agent）：在这一页里换到别的会话再换回来还在
 interface Tabs {
   files: string[]
   subs: string[]
@@ -533,8 +510,7 @@ const saveTabs = (id: string) => {
 watch(
   sessionId,
   (id, old) => {
-    if (route.path !== PAGE && old !== undefined) return
-    if (route.path === PAGE) remember(id)
+    remember(id)
     if (old) saveTabs(old)
     const saved = tabsBySession.get(id)
     openFiles.value = saved?.files ?? []

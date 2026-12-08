@@ -7,6 +7,7 @@ import '@/components/file/theme.css' // 文件模块自成体系的浅/暗设计
 import { APP_CONFIG } from '@/config/app.config' // 全局应用配置
 import { loadingFadeOut } from 'virtual:app-loading' // 全局loading
 import { permissionDirective } from '@/directives/permission' // 自定义权限指令
+import { prefetchDirective } from '@/directives/prefetch' // 页面入口预取页面代码
 import { MotionPlugin } from '@vueuse/motion' // Motion 动画插件
 import { createApp, nextTick } from 'vue'
 import { createPinia } from 'pinia'
@@ -59,6 +60,7 @@ const startApp = async () => {
 
   // 注册自定义指令
   app.directive('permission', permissionDirective)
+  app.directive('prefetch', prefetchDirective)
 
   // 保存应用上下文，供命令式渲染（如 utils/dialog.ts）复用插件（i18n 等）
   setAppContext(app._context)

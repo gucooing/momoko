@@ -7,11 +7,13 @@ option go_package = "momoko/api/gen/v1;v1";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/node.proto";
+import "momoko/access.proto";
 
 // Momoko MCP 的管理页。MCP 服务本身不在这里：它是原始路由 /api/v1/mcp，凭证用 API Key。
 service McpService {
   // 管理页要的数据：服务路径、工具和各自要的权限、当前用户能当凭证的 API Key
   rpc GetMcpOverview(GetMcpOverviewRequest) returns (GetMcpOverviewResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/mcp/overview"
     };

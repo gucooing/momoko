@@ -24,22 +24,21 @@ const OperationFileManagerBatchDeleteFileSystem = "/v1.FileManager/BatchDeleteFi
 const OperationFileManagerCancelFileUpload = "/v1.FileManager/CancelFileUpload"
 const OperationFileManagerCompleteFileUpload = "/v1.FileManager/CompleteFileUpload"
 const OperationFileManagerCopyFileSystem = "/v1.FileManager/CopyFileSystem"
+const OperationFileManagerCreateFileDownload = "/v1.FileManager/CreateFileDownload"
 const OperationFileManagerCreateFileSource = "/v1.FileManager/CreateFileSource"
 const OperationFileManagerCreateFileSystem = "/v1.FileManager/CreateFileSystem"
+const OperationFileManagerCreateFileUpload = "/v1.FileManager/CreateFileUpload"
 const OperationFileManagerCreateShare = "/v1.FileManager/CreateShare"
 const OperationFileManagerCreateShareSession = "/v1.FileManager/CreateShareSession"
 const OperationFileManagerCutFileSystem = "/v1.FileManager/CutFileSystem"
 const OperationFileManagerDeleteFileSource = "/v1.FileManager/DeleteFileSource"
 const OperationFileManagerDeleteShare = "/v1.FileManager/DeleteShare"
 const OperationFileManagerEditFileSystemFile = "/v1.FileManager/EditFileSystemFile"
-const OperationFileManagerFileSystemPreSign = "/v1.FileManager/FileSystemPreSign"
-const OperationFileManagerFileSystemPreSignUpload = "/v1.FileManager/FileSystemPreSignUpload"
 const OperationFileManagerGetFileSystemList = "/v1.FileManager/GetFileSystemList"
 const OperationFileManagerGetFileSystemTree = "/v1.FileManager/GetFileSystemTree"
 const OperationFileManagerGetFileTask = "/v1.FileManager/GetFileTask"
 const OperationFileManagerGetFileUploadStatus = "/v1.FileManager/GetFileUploadStatus"
 const OperationFileManagerGetShareMeta = "/v1.FileManager/GetShareMeta"
-const OperationFileManagerGetShareQRCode = "/v1.FileManager/GetShareQRCode"
 const OperationFileManagerListFileSources = "/v1.FileManager/ListFileSources"
 const OperationFileManagerListShareDir = "/v1.FileManager/ListShareDir"
 const OperationFileManagerListShares = "/v1.FileManager/ListShares"
@@ -60,26 +59,26 @@ type FileManagerHTTPServer interface {
 	CompleteFileUpload(context.Context, *CompleteFileUploadRequest) (*CompleteFileUploadResponse, error)
 	// CopyFileSystem 复制指定文件/文件夹(系统级)
 	CopyFileSystem(context.Context, *CopyFileSystemRequest) (*CopyFileSystemResponse, error)
+	// CreateFileDownload 登记一张下载凭证，返回下载地址（inline 为在浏览器里预览）
+	CreateFileDownload(context.Context, *CreateFileDownloadRequest) (*FileDownload, error)
 	// CreateFileSource 新增文件来源(系统级)
 	CreateFileSource(context.Context, *CreateFileSourceRequest) (*CreateFileSourceResponse, error)
 	// CreateFileSystem 创建指定文件/文件夹(系统级)
 	CreateFileSystem(context.Context, *CreateFileSystemRequest) (*CreateFileSystemResponse, error)
-	// CreateShare 创建分享(系统级)
-	CreateShare(context.Context, *CreateShareRequest) (*CreateShareResponse, error)
-	// CreateShareSession 公开：用 token(+提取码) 换取一次性会话签名，后续分享请求只带签名不带提取码
-	CreateShareSession(context.Context, *CreateShareSessionRequest) (*CreateShareSessionResponse, error)
+	// CreateFileUpload 开始或续传一次上传
+	CreateFileUpload(context.Context, *CreateFileUploadRequest) (*UploadInfo, error)
+	// CreateShare 分享一个文件或文件夹
+	CreateShare(context.Context, *CreateShareRequest) (*Share, error)
+	// CreateShareSession 分享页：凭提取码换一个访问会话，之后浏览与下载带会话
+	CreateShareSession(context.Context, *CreateShareSessionRequest) (*ShareSession, error)
 	// CutFileSystem 剪贴指定文件/文件夹(系统级)
 	CutFileSystem(context.Context, *CutFileSystemRequest) (*CutFileSystemResponse, error)
 	// DeleteFileSource 删除文件来源(系统级)
 	DeleteFileSource(context.Context, *DeleteFileSourceRequest) (*DeleteFileSourceResponse, error)
-	// DeleteShare 删除分享(系统级)
-	DeleteShare(context.Context, *DeleteShareRequest) (*DeleteShareResponse, error)
+	// DeleteShare 删除分享
+	DeleteShare(context.Context, *ShareRequest) (*DeleteShareResponse, error)
 	// EditFileSystemFile 编辑指定文件(系统级)
 	EditFileSystemFile(context.Context, *EditFileSystemFileRequest) (*EditFileSystemFileResponse, error)
-	// FileSystemPreSign 文件下载预签名(系统级)
-	FileSystemPreSign(context.Context, *FileSystemPreSignRequest) (*FileSystemPreSignResponse, error)
-	// FileSystemPreSignUpload 文件上传预签名(系统级)
-	FileSystemPreSignUpload(context.Context, *FileSystemPreSignUploadRequest) (*FileSystemPreSignUploadResponse, error)
 	// GetFileSystemList 获取整个系统指定路径的文件
 	GetFileSystemList(context.Context, *GetFileSystemListRequest) (*GetFileSystemListResponse, error)
 	// GetFileSystemTree 获取目录树(系统级，懒加载，返回指定目录的直接子项，供编辑器文件树使用)
@@ -88,15 +87,13 @@ type FileManagerHTTPServer interface {
 	GetFileTask(context.Context, *GetFileTaskRequest) (*GetFileTaskResponse, error)
 	// GetFileUploadStatus 获取上传状态
 	GetFileUploadStatus(context.Context, *GetFileUploadStatusRequest) (*GetFileUploadStatusResponse, error)
-	// GetShareMeta 公开：获取分享元信息（无需提取码）
-	GetShareMeta(context.Context, *GetShareMetaRequest) (*GetShareMetaResponse, error)
-	// GetShareQRCode 分享链接二维码(系统级)：返回公开链接的 PNG 二维码
-	GetShareQRCode(context.Context, *GetShareQRCodeRequest) (*GetShareQRCodeResponse, error)
+	// GetShareMeta 分享页：分享的基本信息（不需要提取码）
+	GetShareMeta(context.Context, *GetShareMetaRequest) (*ShareMeta, error)
 	// ListFileSources 文件来源列表(系统级)
 	ListFileSources(context.Context, *ListFileSourcesRequest) (*ListFileSourcesResponse, error)
-	// ListShareDir 公开：浏览分享目录（需会话签名）
+	// ListShareDir 分享页：浏览文件夹分享里的一层
 	ListShareDir(context.Context, *ListShareDirRequest) (*ListShareDirResponse, error)
-	// ListShares 分享列表(系统级)
+	// ListShares 我的分享
 	ListShares(context.Context, *ListSharesRequest) (*ListSharesResponse, error)
 	// RenameFileSystem 重命名指定文件/文件夹(系统级)
 	RenameFileSystem(context.Context, *RenameFileSystemRequest) (*RenameFileSystemResponse, error)
@@ -106,8 +103,8 @@ type FileManagerHTTPServer interface {
 	UnzipFileSystem(context.Context, *UnzipFileSystemRequest) (*UnzipFileSystemResponse, error)
 	// UpdateFileSource 更新文件来源(系统级)
 	UpdateFileSource(context.Context, *UpdateFileSourceRequest) (*UpdateFileSourceResponse, error)
-	// UpdateShare 更新分享(系统级)
-	UpdateShare(context.Context, *UpdateShareRequest) (*UpdateShareResponse, error)
+	// UpdateShare 修改分享的设置（分享的对象不变）
+	UpdateShare(context.Context, *UpdateShareRequest) (*Share, error)
 }
 
 func RegisterFileManagerHTTPServer(s *http.Server, srv FileManagerHTTPServer) {
@@ -123,19 +120,18 @@ func RegisterFileManagerHTTPServer(s *http.Server, srv FileManagerHTTPServer) {
 	r.POST("/api/v1/file/system/compress", _FileManager_BatchCompressFileSystem0_HTTP_Handler(srv))
 	r.POST("/api/v1/file/system/unzip", _FileManager_UnzipFileSystem0_HTTP_Handler(srv))
 	r.POST("/api/v1/file/system/edit/file", _FileManager_EditFileSystemFile0_HTTP_Handler(srv))
-	r.GET("/api/v1/file/system/file/pre-sign", _FileManager_FileSystemPreSign0_HTTP_Handler(srv))
-	r.GET("/api/v1/file/system/file/upload/pre-sign", _FileManager_FileSystemPreSignUpload0_HTTP_Handler(srv))
+	r.POST("/api/v1/file/downloads", _FileManager_CreateFileDownload0_HTTP_Handler(srv))
+	r.POST("/api/v1/file/uploads", _FileManager_CreateFileUpload0_HTTP_Handler(srv))
 	r.GET("/api/v1/file/upload/status", _FileManager_GetFileUploadStatus0_HTTP_Handler(srv))
 	r.POST("/api/v1/file/upload/complete", _FileManager_CompleteFileUpload0_HTTP_Handler(srv))
 	r.POST("/api/v1/file/upload/cancel", _FileManager_CancelFileUpload0_HTTP_Handler(srv))
-	r.POST("/api/v1/file/share/create", _FileManager_CreateShare0_HTTP_Handler(srv))
-	r.GET("/api/v1/file/share/list", _FileManager_ListShares0_HTTP_Handler(srv))
-	r.POST("/api/v1/file/share/update", _FileManager_UpdateShare0_HTTP_Handler(srv))
-	r.POST("/api/v1/file/share/delete", _FileManager_DeleteShare0_HTTP_Handler(srv))
-	r.GET("/api/v1/file/share/qrcode", _FileManager_GetShareQRCode0_HTTP_Handler(srv))
-	r.GET("/api/v1/public/share/meta", _FileManager_GetShareMeta0_HTTP_Handler(srv))
-	r.POST("/api/v1/public/share/list", _FileManager_ListShareDir0_HTTP_Handler(srv))
-	r.POST("/api/v1/public/share/session", _FileManager_CreateShareSession0_HTTP_Handler(srv))
+	r.POST("/api/v1/file/shares", _FileManager_CreateShare0_HTTP_Handler(srv))
+	r.GET("/api/v1/file/shares", _FileManager_ListShares0_HTTP_Handler(srv))
+	r.PUT("/api/v1/file/shares/{id}", _FileManager_UpdateShare0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/file/shares/{id}", _FileManager_DeleteShare0_HTTP_Handler(srv))
+	r.GET("/api/v1/public/shares/{token}", _FileManager_GetShareMeta0_HTTP_Handler(srv))
+	r.POST("/api/v1/public/shares/{token}/session", _FileManager_CreateShareSession0_HTTP_Handler(srv))
+	r.GET("/api/v1/public/shares/{token}/dir", _FileManager_ListShareDir0_HTTP_Handler(srv))
 	r.GET("/api/v1/file/source", _FileManager_ListFileSources0_HTTP_Handler(srv))
 	r.POST("/api/v1/file/source/create", _FileManager_CreateFileSource0_HTTP_Handler(srv))
 	r.POST("/api/v1/file/source/update", _FileManager_UpdateFileSource0_HTTP_Handler(srv))
@@ -379,40 +375,46 @@ func _FileManager_EditFileSystemFile0_HTTP_Handler(srv FileManagerHTTPServer) fu
 	}
 }
 
-func _FileManager_FileSystemPreSign0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
+func _FileManager_CreateFileDownload0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in FileSystemPreSignRequest
+		var in CreateFileDownloadRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationFileManagerFileSystemPreSign)
+		http.SetOperation(ctx, OperationFileManagerCreateFileDownload)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.FileSystemPreSign(ctx, req.(*FileSystemPreSignRequest))
+			return srv.CreateFileDownload(ctx, req.(*CreateFileDownloadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*FileSystemPreSignResponse)
+		reply := out.(*FileDownload)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _FileManager_FileSystemPreSignUpload0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
+func _FileManager_CreateFileUpload0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in FileSystemPreSignUploadRequest
+		var in CreateFileUploadRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationFileManagerFileSystemPreSignUpload)
+		http.SetOperation(ctx, OperationFileManagerCreateFileUpload)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.FileSystemPreSignUpload(ctx, req.(*FileSystemPreSignUploadRequest))
+			return srv.CreateFileUpload(ctx, req.(*CreateFileUploadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*FileSystemPreSignUploadResponse)
+		reply := out.(*UploadInfo)
 		return ctx.Result(200, reply)
 	}
 }
@@ -497,7 +499,7 @@ func _FileManager_CreateShare0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx 
 		if err != nil {
 			return err
 		}
-		reply := out.(*CreateShareResponse)
+		reply := out.(*Share)
 		return ctx.Result(200, reply)
 	}
 }
@@ -530,6 +532,9 @@ func _FileManager_UpdateShare0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx 
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
 		http.SetOperation(ctx, OperationFileManagerUpdateShare)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
 			return srv.UpdateShare(ctx, req.(*UpdateShareRequest))
@@ -538,23 +543,23 @@ func _FileManager_UpdateShare0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx 
 		if err != nil {
 			return err
 		}
-		reply := out.(*UpdateShareResponse)
+		reply := out.(*Share)
 		return ctx.Result(200, reply)
 	}
 }
 
 func _FileManager_DeleteShare0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in DeleteShareRequest
-		if err := ctx.Bind(&in); err != nil {
+		var in ShareRequest
+		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		if err := ctx.BindQuery(&in); err != nil {
+		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
 		http.SetOperation(ctx, OperationFileManagerDeleteShare)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteShare(ctx, req.(*DeleteShareRequest))
+			return srv.DeleteShare(ctx, req.(*ShareRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
@@ -565,29 +570,13 @@ func _FileManager_DeleteShare0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx 
 	}
 }
 
-func _FileManager_GetShareQRCode0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetShareQRCodeRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationFileManagerGetShareQRCode)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetShareQRCode(ctx, req.(*GetShareQRCodeRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetShareQRCodeResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _FileManager_GetShareMeta0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in GetShareMetaRequest
 		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
 		http.SetOperation(ctx, OperationFileManagerGetShareMeta)
@@ -598,29 +587,7 @@ func _FileManager_GetShareMeta0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetShareMetaResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _FileManager_ListShareDir0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListShareDirRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationFileManagerListShareDir)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListShareDir(ctx, req.(*ListShareDirRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListShareDirResponse)
+		reply := out.(*ShareMeta)
 		return ctx.Result(200, reply)
 	}
 }
@@ -634,6 +601,9 @@ func _FileManager_CreateShareSession0_HTTP_Handler(srv FileManagerHTTPServer) fu
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
 		http.SetOperation(ctx, OperationFileManagerCreateShareSession)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
 			return srv.CreateShareSession(ctx, req.(*CreateShareSessionRequest))
@@ -642,7 +612,29 @@ func _FileManager_CreateShareSession0_HTTP_Handler(srv FileManagerHTTPServer) fu
 		if err != nil {
 			return err
 		}
-		reply := out.(*CreateShareSessionResponse)
+		reply := out.(*ShareSession)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _FileManager_ListShareDir0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListShareDirRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationFileManagerListShareDir)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListShareDir(ctx, req.(*ListShareDirRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListShareDirResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -765,26 +757,26 @@ type FileManagerHTTPClient interface {
 	CompleteFileUpload(ctx context.Context, req *CompleteFileUploadRequest, opts ...http.CallOption) (rsp *CompleteFileUploadResponse, err error)
 	// CopyFileSystem 复制指定文件/文件夹(系统级)
 	CopyFileSystem(ctx context.Context, req *CopyFileSystemRequest, opts ...http.CallOption) (rsp *CopyFileSystemResponse, err error)
+	// CreateFileDownload 登记一张下载凭证，返回下载地址（inline 为在浏览器里预览）
+	CreateFileDownload(ctx context.Context, req *CreateFileDownloadRequest, opts ...http.CallOption) (rsp *FileDownload, err error)
 	// CreateFileSource 新增文件来源(系统级)
 	CreateFileSource(ctx context.Context, req *CreateFileSourceRequest, opts ...http.CallOption) (rsp *CreateFileSourceResponse, err error)
 	// CreateFileSystem 创建指定文件/文件夹(系统级)
 	CreateFileSystem(ctx context.Context, req *CreateFileSystemRequest, opts ...http.CallOption) (rsp *CreateFileSystemResponse, err error)
-	// CreateShare 创建分享(系统级)
-	CreateShare(ctx context.Context, req *CreateShareRequest, opts ...http.CallOption) (rsp *CreateShareResponse, err error)
-	// CreateShareSession 公开：用 token(+提取码) 换取一次性会话签名，后续分享请求只带签名不带提取码
-	CreateShareSession(ctx context.Context, req *CreateShareSessionRequest, opts ...http.CallOption) (rsp *CreateShareSessionResponse, err error)
+	// CreateFileUpload 开始或续传一次上传
+	CreateFileUpload(ctx context.Context, req *CreateFileUploadRequest, opts ...http.CallOption) (rsp *UploadInfo, err error)
+	// CreateShare 分享一个文件或文件夹
+	CreateShare(ctx context.Context, req *CreateShareRequest, opts ...http.CallOption) (rsp *Share, err error)
+	// CreateShareSession 分享页：凭提取码换一个访问会话，之后浏览与下载带会话
+	CreateShareSession(ctx context.Context, req *CreateShareSessionRequest, opts ...http.CallOption) (rsp *ShareSession, err error)
 	// CutFileSystem 剪贴指定文件/文件夹(系统级)
 	CutFileSystem(ctx context.Context, req *CutFileSystemRequest, opts ...http.CallOption) (rsp *CutFileSystemResponse, err error)
 	// DeleteFileSource 删除文件来源(系统级)
 	DeleteFileSource(ctx context.Context, req *DeleteFileSourceRequest, opts ...http.CallOption) (rsp *DeleteFileSourceResponse, err error)
-	// DeleteShare 删除分享(系统级)
-	DeleteShare(ctx context.Context, req *DeleteShareRequest, opts ...http.CallOption) (rsp *DeleteShareResponse, err error)
+	// DeleteShare 删除分享
+	DeleteShare(ctx context.Context, req *ShareRequest, opts ...http.CallOption) (rsp *DeleteShareResponse, err error)
 	// EditFileSystemFile 编辑指定文件(系统级)
 	EditFileSystemFile(ctx context.Context, req *EditFileSystemFileRequest, opts ...http.CallOption) (rsp *EditFileSystemFileResponse, err error)
-	// FileSystemPreSign 文件下载预签名(系统级)
-	FileSystemPreSign(ctx context.Context, req *FileSystemPreSignRequest, opts ...http.CallOption) (rsp *FileSystemPreSignResponse, err error)
-	// FileSystemPreSignUpload 文件上传预签名(系统级)
-	FileSystemPreSignUpload(ctx context.Context, req *FileSystemPreSignUploadRequest, opts ...http.CallOption) (rsp *FileSystemPreSignUploadResponse, err error)
 	// GetFileSystemList 获取整个系统指定路径的文件
 	GetFileSystemList(ctx context.Context, req *GetFileSystemListRequest, opts ...http.CallOption) (rsp *GetFileSystemListResponse, err error)
 	// GetFileSystemTree 获取目录树(系统级，懒加载，返回指定目录的直接子项，供编辑器文件树使用)
@@ -793,15 +785,13 @@ type FileManagerHTTPClient interface {
 	GetFileTask(ctx context.Context, req *GetFileTaskRequest, opts ...http.CallOption) (rsp *GetFileTaskResponse, err error)
 	// GetFileUploadStatus 获取上传状态
 	GetFileUploadStatus(ctx context.Context, req *GetFileUploadStatusRequest, opts ...http.CallOption) (rsp *GetFileUploadStatusResponse, err error)
-	// GetShareMeta 公开：获取分享元信息（无需提取码）
-	GetShareMeta(ctx context.Context, req *GetShareMetaRequest, opts ...http.CallOption) (rsp *GetShareMetaResponse, err error)
-	// GetShareQRCode 分享链接二维码(系统级)：返回公开链接的 PNG 二维码
-	GetShareQRCode(ctx context.Context, req *GetShareQRCodeRequest, opts ...http.CallOption) (rsp *GetShareQRCodeResponse, err error)
+	// GetShareMeta 分享页：分享的基本信息（不需要提取码）
+	GetShareMeta(ctx context.Context, req *GetShareMetaRequest, opts ...http.CallOption) (rsp *ShareMeta, err error)
 	// ListFileSources 文件来源列表(系统级)
 	ListFileSources(ctx context.Context, req *ListFileSourcesRequest, opts ...http.CallOption) (rsp *ListFileSourcesResponse, err error)
-	// ListShareDir 公开：浏览分享目录（需会话签名）
+	// ListShareDir 分享页：浏览文件夹分享里的一层
 	ListShareDir(ctx context.Context, req *ListShareDirRequest, opts ...http.CallOption) (rsp *ListShareDirResponse, err error)
-	// ListShares 分享列表(系统级)
+	// ListShares 我的分享
 	ListShares(ctx context.Context, req *ListSharesRequest, opts ...http.CallOption) (rsp *ListSharesResponse, err error)
 	// RenameFileSystem 重命名指定文件/文件夹(系统级)
 	RenameFileSystem(ctx context.Context, req *RenameFileSystemRequest, opts ...http.CallOption) (rsp *RenameFileSystemResponse, err error)
@@ -811,8 +801,8 @@ type FileManagerHTTPClient interface {
 	UnzipFileSystem(ctx context.Context, req *UnzipFileSystemRequest, opts ...http.CallOption) (rsp *UnzipFileSystemResponse, err error)
 	// UpdateFileSource 更新文件来源(系统级)
 	UpdateFileSource(ctx context.Context, req *UpdateFileSourceRequest, opts ...http.CallOption) (rsp *UpdateFileSourceResponse, err error)
-	// UpdateShare 更新分享(系统级)
-	UpdateShare(ctx context.Context, req *UpdateShareRequest, opts ...http.CallOption) (rsp *UpdateShareResponse, err error)
+	// UpdateShare 修改分享的设置（分享的对象不变）
+	UpdateShare(ctx context.Context, req *UpdateShareRequest, opts ...http.CallOption) (rsp *Share, err error)
 }
 
 type FileManagerHTTPClientImpl struct {
@@ -893,6 +883,20 @@ func (c *FileManagerHTTPClientImpl) CopyFileSystem(ctx context.Context, in *Copy
 	return &out, nil
 }
 
+// CreateFileDownload 登记一张下载凭证，返回下载地址（inline 为在浏览器里预览）
+func (c *FileManagerHTTPClientImpl) CreateFileDownload(ctx context.Context, in *CreateFileDownloadRequest, opts ...http.CallOption) (*FileDownload, error) {
+	var out FileDownload
+	pattern := "/api/v1/file/downloads"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationFileManagerCreateFileDownload))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // CreateFileSource 新增文件来源(系统级)
 func (c *FileManagerHTTPClientImpl) CreateFileSource(ctx context.Context, in *CreateFileSourceRequest, opts ...http.CallOption) (*CreateFileSourceResponse, error) {
 	var out CreateFileSourceResponse
@@ -921,10 +925,24 @@ func (c *FileManagerHTTPClientImpl) CreateFileSystem(ctx context.Context, in *Cr
 	return &out, nil
 }
 
-// CreateShare 创建分享(系统级)
-func (c *FileManagerHTTPClientImpl) CreateShare(ctx context.Context, in *CreateShareRequest, opts ...http.CallOption) (*CreateShareResponse, error) {
-	var out CreateShareResponse
-	pattern := "/api/v1/file/share/create"
+// CreateFileUpload 开始或续传一次上传
+func (c *FileManagerHTTPClientImpl) CreateFileUpload(ctx context.Context, in *CreateFileUploadRequest, opts ...http.CallOption) (*UploadInfo, error) {
+	var out UploadInfo
+	pattern := "/api/v1/file/uploads"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationFileManagerCreateFileUpload))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateShare 分享一个文件或文件夹
+func (c *FileManagerHTTPClientImpl) CreateShare(ctx context.Context, in *CreateShareRequest, opts ...http.CallOption) (*Share, error) {
+	var out Share
+	pattern := "/api/v1/file/shares"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationFileManagerCreateShare))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -935,10 +953,10 @@ func (c *FileManagerHTTPClientImpl) CreateShare(ctx context.Context, in *CreateS
 	return &out, nil
 }
 
-// CreateShareSession 公开：用 token(+提取码) 换取一次性会话签名，后续分享请求只带签名不带提取码
-func (c *FileManagerHTTPClientImpl) CreateShareSession(ctx context.Context, in *CreateShareSessionRequest, opts ...http.CallOption) (*CreateShareSessionResponse, error) {
-	var out CreateShareSessionResponse
-	pattern := "/api/v1/public/share/session"
+// CreateShareSession 分享页：凭提取码换一个访问会话，之后浏览与下载带会话
+func (c *FileManagerHTTPClientImpl) CreateShareSession(ctx context.Context, in *CreateShareSessionRequest, opts ...http.CallOption) (*ShareSession, error) {
+	var out ShareSession
+	pattern := "/api/v1/public/shares/{token}/session"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationFileManagerCreateShareSession))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -977,14 +995,14 @@ func (c *FileManagerHTTPClientImpl) DeleteFileSource(ctx context.Context, in *De
 	return &out, nil
 }
 
-// DeleteShare 删除分享(系统级)
-func (c *FileManagerHTTPClientImpl) DeleteShare(ctx context.Context, in *DeleteShareRequest, opts ...http.CallOption) (*DeleteShareResponse, error) {
+// DeleteShare 删除分享
+func (c *FileManagerHTTPClientImpl) DeleteShare(ctx context.Context, in *ShareRequest, opts ...http.CallOption) (*DeleteShareResponse, error) {
 	var out DeleteShareResponse
-	pattern := "/api/v1/file/share/delete"
-	path := binding.EncodeURL(pattern, in, false)
+	pattern := "/api/v1/file/shares/{id}"
+	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationFileManagerDeleteShare))
 	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -999,34 +1017,6 @@ func (c *FileManagerHTTPClientImpl) EditFileSystemFile(ctx context.Context, in *
 	opts = append(opts, http.Operation(OperationFileManagerEditFileSystemFile))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// FileSystemPreSign 文件下载预签名(系统级)
-func (c *FileManagerHTTPClientImpl) FileSystemPreSign(ctx context.Context, in *FileSystemPreSignRequest, opts ...http.CallOption) (*FileSystemPreSignResponse, error) {
-	var out FileSystemPreSignResponse
-	pattern := "/api/v1/file/system/file/pre-sign"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationFileManagerFileSystemPreSign))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// FileSystemPreSignUpload 文件上传预签名(系统级)
-func (c *FileManagerHTTPClientImpl) FileSystemPreSignUpload(ctx context.Context, in *FileSystemPreSignUploadRequest, opts ...http.CallOption) (*FileSystemPreSignUploadResponse, error) {
-	var out FileSystemPreSignUploadResponse
-	pattern := "/api/v1/file/system/file/upload/pre-sign"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationFileManagerFileSystemPreSignUpload))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1089,26 +1079,12 @@ func (c *FileManagerHTTPClientImpl) GetFileUploadStatus(ctx context.Context, in 
 	return &out, nil
 }
 
-// GetShareMeta 公开：获取分享元信息（无需提取码）
-func (c *FileManagerHTTPClientImpl) GetShareMeta(ctx context.Context, in *GetShareMetaRequest, opts ...http.CallOption) (*GetShareMetaResponse, error) {
-	var out GetShareMetaResponse
-	pattern := "/api/v1/public/share/meta"
+// GetShareMeta 分享页：分享的基本信息（不需要提取码）
+func (c *FileManagerHTTPClientImpl) GetShareMeta(ctx context.Context, in *GetShareMetaRequest, opts ...http.CallOption) (*ShareMeta, error) {
+	var out ShareMeta
+	pattern := "/api/v1/public/shares/{token}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationFileManagerGetShareMeta))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetShareQRCode 分享链接二维码(系统级)：返回公开链接的 PNG 二维码
-func (c *FileManagerHTTPClientImpl) GetShareQRCode(ctx context.Context, in *GetShareQRCodeRequest, opts ...http.CallOption) (*GetShareQRCodeResponse, error) {
-	var out GetShareQRCodeResponse
-	pattern := "/api/v1/file/share/qrcode"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationFileManagerGetShareQRCode))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -1131,24 +1107,24 @@ func (c *FileManagerHTTPClientImpl) ListFileSources(ctx context.Context, in *Lis
 	return &out, nil
 }
 
-// ListShareDir 公开：浏览分享目录（需会话签名）
+// ListShareDir 分享页：浏览文件夹分享里的一层
 func (c *FileManagerHTTPClientImpl) ListShareDir(ctx context.Context, in *ListShareDirRequest, opts ...http.CallOption) (*ListShareDirResponse, error) {
 	var out ListShareDirResponse
-	pattern := "/api/v1/public/share/list"
-	path := binding.EncodeURL(pattern, in, false)
+	pattern := "/api/v1/public/shares/{token}/dir"
+	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationFileManagerListShareDir))
 	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// ListShares 分享列表(系统级)
+// ListShares 我的分享
 func (c *FileManagerHTTPClientImpl) ListShares(ctx context.Context, in *ListSharesRequest, opts ...http.CallOption) (*ListSharesResponse, error) {
 	var out ListSharesResponse
-	pattern := "/api/v1/file/share/list"
+	pattern := "/api/v1/file/shares"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationFileManagerListShares))
 	opts = append(opts, http.PathTemplate(pattern))
@@ -1215,14 +1191,14 @@ func (c *FileManagerHTTPClientImpl) UpdateFileSource(ctx context.Context, in *Up
 	return &out, nil
 }
 
-// UpdateShare 更新分享(系统级)
-func (c *FileManagerHTTPClientImpl) UpdateShare(ctx context.Context, in *UpdateShareRequest, opts ...http.CallOption) (*UpdateShareResponse, error) {
-	var out UpdateShareResponse
-	pattern := "/api/v1/file/share/update"
+// UpdateShare 修改分享的设置（分享的对象不变）
+func (c *FileManagerHTTPClientImpl) UpdateShare(ctx context.Context, in *UpdateShareRequest, opts ...http.CallOption) (*Share, error) {
+	var out Share
+	pattern := "/api/v1/file/shares/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationFileManagerUpdateShare))
 	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

@@ -6,17 +6,20 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // 智商检测：定时向配置的 AI 接口发送检测提示词，并公开展示回复结果
 service IQCheckManager {
   // 获取检测提示词列表
   rpc ListIQCheckPrompts(ListIQCheckPromptsRequest) returns (ListIQCheckPromptsResponse) {
+    option (momoko.access) = {permission: "iqcheck:view"};
     option (google.api.http) = {
       get: "/api/v1/iqcheck/prompts"
     };
   }
   // 创建检测提示词
   rpc CreateIQCheckPrompt(CreateIQCheckPromptRequest) returns (CreateIQCheckPromptResponse) {
+    option (momoko.access) = {permission: "iqcheck:edit"};
     option (google.api.http) = {
       post: "/api/v1/iqcheck/prompts"
       body: "*"
@@ -24,6 +27,7 @@ service IQCheckManager {
   }
   // 更新检测提示词
   rpc UpdateIQCheckPrompt(UpdateIQCheckPromptRequest) returns (UpdateIQCheckPromptResponse) {
+    option (momoko.access) = {permission: "iqcheck:edit"};
     option (google.api.http) = {
       put: "/api/v1/iqcheck/prompts/{id}"
       body: "*"
@@ -31,18 +35,21 @@ service IQCheckManager {
   }
   // 删除检测提示词
   rpc DeleteIQCheckPrompt(DeleteIQCheckPromptRequest) returns (DeleteIQCheckPromptResponse) {
+    option (momoko.access) = {permission: "iqcheck:edit"};
     option (google.api.http) = {
       delete: "/api/v1/iqcheck/prompts/{id}"
     };
   }
   // 获取检测站点列表
   rpc ListIQCheckSites(ListIQCheckSitesRequest) returns (ListIQCheckSitesResponse) {
+    option (momoko.access) = {permission: "iqcheck:view"};
     option (google.api.http) = {
       get: "/api/v1/iqcheck/sites"
     };
   }
   // 创建检测站点；创建时生成公开页随机路径
   rpc CreateIQCheckSite(CreateIQCheckSiteRequest) returns (CreateIQCheckSiteResponse) {
+    option (momoko.access) = {permission: "iqcheck:edit"};
     option (google.api.http) = {
       post: "/api/v1/iqcheck/sites"
       body: "*"
@@ -50,6 +57,7 @@ service IQCheckManager {
   }
   // 更新检测站点；api_key 为空表示保留原值
   rpc UpdateIQCheckSite(UpdateIQCheckSiteRequest) returns (UpdateIQCheckSiteResponse) {
+    option (momoko.access) = {permission: "iqcheck:edit"};
     option (google.api.http) = {
       put: "/api/v1/iqcheck/sites/{id}"
       body: "*"
@@ -57,12 +65,14 @@ service IQCheckManager {
   }
   // 删除检测站点及其全部检测结果
   rpc DeleteIQCheckSite(DeleteIQCheckSiteRequest) returns (DeleteIQCheckSiteResponse) {
+    option (momoko.access) = {permission: "iqcheck:edit"};
     option (google.api.http) = {
       delete: "/api/v1/iqcheck/sites/{id}"
     };
   }
   // 按站点、API Key 和协议拉取上游模型列表，供勾选
   rpc FetchIQCheckModels(FetchIQCheckModelsRequest) returns (FetchIQCheckModelsResponse) {
+    option (momoko.access) = {permission: "iqcheck:edit"};
     option (google.api.http) = {
       post: "/api/v1/iqcheck/models"
       body: "*"
@@ -70,6 +80,7 @@ service IQCheckManager {
   }
   // 立即执行一轮检测：把全部启用的提示词逐个发给站点勾选的每个模型
   rpc TriggerIQCheck(TriggerIQCheckRequest) returns (TriggerIQCheckResponse) {
+    option (momoko.access) = {permission: "iqcheck:edit"};
     option (google.api.http) = {
       post: "/api/v1/iqcheck/sites/{id}/check"
       body: "*"
@@ -81,12 +92,14 @@ service IQCheckManager {
 service IQCheckPublic {
   // 获取公开页站点信息
   rpc PublicIQCheckSite(PublicIQCheckSiteRequest) returns (PublicIQCheckSiteResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       get: "/api/v1/public/iqcheck/{slug}"
     };
   }
   // 获取公开页检测结果，按时间倒序
   rpc PublicIQCheckResults(PublicIQCheckResultsRequest) returns (PublicIQCheckResultsResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       get: "/api/v1/public/iqcheck/{slug}/results"
     };

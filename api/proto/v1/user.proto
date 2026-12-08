@@ -8,17 +8,20 @@ import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/system.proto";
 import "v1/theme.proto";
+import "momoko/access.proto";
 
 // 用户服务
 service UserService {
   // 获取自己的信息
   rpc MeInfo(MeInfoRequest) returns (MeInfoResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/user/me"
     };
   }
   // 更新个人资料
   rpc UpdateMe(UpdateMeRequest) returns (UpdateMeResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       put: "/api/v1/auth/me"
       body: "*"
@@ -27,6 +30,7 @@ service UserService {
   // 申请上传头像：返回对象存储的预签名直传地址和上传凭证，浏览器把图片直接 PUT 到对象存储（不经过服务端）。
   // 头像只能这样上传，需在系统设置开启头像储存。
   rpc PresignMyAvatarUpload(PresignMyAvatarUploadRequest) returns (PresignMyAvatarUploadResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/user/me/avatar/presign"
       body: "*"
@@ -34,6 +38,7 @@ service UserService {
   }
   // 完成上传头像：凭证校验通过且对象已在对象存储里，才设为自己的头像（并删除旧头像）
   rpc CompleteMyAvatarUpload(CompleteMyAvatarUploadRequest) returns (CompleteMyAvatarUploadResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/user/me/avatar/complete"
       body: "*"
@@ -41,6 +46,7 @@ service UserService {
   }
   // 保存自己的外观偏好（跟随账号同步到所有设备；不记操作日志）
   rpc UpdateMyAppearance(UpdateMyAppearanceRequest) returns (UpdateMyAppearanceResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       put: "/api/v1/user/me/appearance"
       body: "*"
@@ -48,24 +54,28 @@ service UserService {
   }
   // 获取自己的登录日志
   rpc MyLoginLogs(MyLoginLogsRequest) returns (MyLoginLogsResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/user/me/login-logs"
     };
   }
   // 获取用户列表
   rpc ListUser(ListUserRequest) returns (ListUserResponse) {
+    option (momoko.access) = {permission: "user:view"};
     option (google.api.http) = {
       get: "/api/v1/user/list"
     };
   }
   // 获取用户详情
   rpc UserInfo(UserInfoRequest) returns (UserInfoResponse) {
+    option (momoko.access) = {permission: "user:view"};
     option (google.api.http) = {
       get: "/api/v1/user/{user_id}"
     };
   }
   // 添加用户
   rpc AddUser(AddUserRequest) returns (AddUserResponse) {
+    option (momoko.access) = {permission: "user:add"};
     option (google.api.http) = {
       post: "/api/v1/user/add"
       body: "*"
@@ -73,6 +83,7 @@ service UserService {
   }
   // 更新用户
   rpc EditUser(EditUserRequest) returns (EditUserResponse) {
+    option (momoko.access) = {permission: "user:edit"};
     option (google.api.http) = {
       put: "/api/v1/user/{user_id}"
       body: "*"
@@ -80,12 +91,14 @@ service UserService {
   }
   // 删除用户
   rpc DeleteUser(DeleteUserRequest) returns (DeleteUserResponse) {
+    option (momoko.access) = {permission: "user:delete"};
     option (google.api.http) = {
       delete: "/api/v1/user/del"
     };
   }
   // 批量修改用户状态 / 角色（内置超级管理员会被跳过）
   rpc BatchUpdateUser(BatchUpdateUserRequest) returns (BatchUpdateUserResponse) {
+    option (momoko.access) = {permission: "user:edit"};
     option (google.api.http) = {
       post: "/api/v1/user/batch"
       body: "*"
@@ -93,6 +106,7 @@ service UserService {
   }
   // 管理员重置用户密码（重置后该用户所有会话下线）
   rpc ResetUserPassword(ResetUserPasswordRequest) returns (ResetUserPasswordResponse) {
+    option (momoko.access) = {permission: "user:edit"};
     option (google.api.http) = {
       put: "/api/v1/user/{user_id}/password"
       body: "*"

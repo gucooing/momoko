@@ -4,14 +4,13 @@ export default {
   'zh-CN': {
     clientLogs: {
       title: '客户端日志',
-      description: '这台服务器的玩家的游戏客户端出错时上传的日志；每个游戏账号保留最新 {n} 份',
+      description: '玩家在这台服务器上用通行证上传的游戏客户端错误日志；每个通行证账号在每个游戏保留最新 {n} 份',
       count: '共 {n} 份',
-      playerHint: '玩家的游戏客户端出错时上传的日志，每个游戏账号保留最新 {n} 份',
+      playerHint: '这个玩家绑定的通行证上传的日志，每个通行证账号在每个游戏保留最新 {n} 份',
       filter: {
         search: '搜索摘要、说明或设备',
         reasons: '上传原因',
         reasonAll: '全部',
-        pid: '玩家 ID',
         since: '上传时间从',
         until: '到',
         clear: '清除筛选',
@@ -21,9 +20,10 @@ export default {
       emptyFiltered: '没有符合筛选的日志',
       emptyFilteredDesc: '换个服务器、原因或时间范围试试',
       emptyPlayer: '这个玩家还没有上传过客户端日志',
+      noPassport: '这个玩家没有绑定通行证，所以没有客户端日志',
       col: {
         time: '时间',
-        player: '玩家',
+        user: '通行证',
         reason: '原因',
         summary: '摘要',
         deviceVersion: '设备 / 版本',
@@ -36,7 +36,7 @@ export default {
         copySummary: '复制摘要',
         download: '下载 .log',
         delete: '删除',
-        player: '打开玩家详情',
+        user: '打开通行证账号',
       },
       copyAll: '复制全部',
       copied: '已复制',
@@ -58,7 +58,6 @@ export default {
       },
       facts: {
         server: '服务器',
-        player: '玩家 ID',
         passport: '通行证',
         reason: '原因',
         device: '设备',
@@ -80,14 +79,13 @@ export default {
   'zh-HK': {
     clientLogs: {
       title: '客戶端日誌',
-      description: '這台伺服器的玩家的遊戲客戶端出錯時上傳的日誌；每個遊戲帳戶保留最新 {n} 份',
+      description: '玩家在這台伺服器上用通行證上傳的遊戲客戶端錯誤日誌；每個通行證帳戶在每個遊戲保留最新 {n} 份',
       count: '共 {n} 份',
-      playerHint: '玩家的遊戲客戶端出錯時上傳的日誌，每個遊戲帳戶保留最新 {n} 份',
+      playerHint: '這個玩家綁定的通行證上傳的日誌，每個通行證帳戶在每個遊戲保留最新 {n} 份',
       filter: {
         search: '搜尋摘要、說明或裝置',
         reasons: '上傳原因',
         reasonAll: '全部',
-        pid: '玩家 ID',
         since: '上傳時間由',
         until: '至',
         clear: '清除篩選',
@@ -97,9 +95,10 @@ export default {
       emptyFiltered: '沒有符合篩選的日誌',
       emptyFilteredDesc: '試試換個伺服器、原因或時間範圍',
       emptyPlayer: '這個玩家尚未上傳過客戶端日誌',
+      noPassport: '這個玩家沒有綁定通行證，所以沒有客戶端日誌',
       col: {
         time: '時間',
-        player: '玩家',
+        user: '通行證',
         reason: '原因',
         summary: '摘要',
         deviceVersion: '裝置 / 版本',
@@ -112,7 +111,7 @@ export default {
         copySummary: '複製摘要',
         download: '下載 .log',
         delete: '刪除',
-        player: '開啟玩家詳情',
+        user: '開啟通行證帳戶',
       },
       copyAll: '複製全部',
       copied: '已複製',
@@ -134,7 +133,6 @@ export default {
       },
       facts: {
         server: '伺服器',
-        player: '玩家 ID',
         passport: '通行證',
         reason: '原因',
         device: '裝置',
@@ -156,14 +154,13 @@ export default {
   'en-US': {
     clientLogs: {
       title: 'Client logs',
-      description: 'Logs uploaded by game clients on this server when something goes wrong. The latest {n} are kept per game account',
+      description: 'Game client error logs players uploaded with their passport on this server. The latest {n} are kept per passport account and game',
       count: '{n} logs',
-      playerHint: 'Logs uploaded by this player game client when something goes wrong. The latest {n} are kept per game account',
+      playerHint: 'Logs uploaded by the passport this player is linked to. The latest {n} are kept per passport account and game',
       filter: {
         search: 'Search summary, note or device',
         reasons: 'Upload reason',
         reasonAll: 'All',
-        pid: 'Player ID',
         since: 'Uploaded from',
         until: 'to',
         clear: 'Clear filters',
@@ -173,9 +170,10 @@ export default {
       emptyFiltered: 'No logs match the filters',
       emptyFilteredDesc: 'Try another server, reason or time range',
       emptyPlayer: 'This player has not uploaded any client logs',
+      noPassport: 'This player is not linked to a passport, so there are no client logs',
       col: {
         time: 'Time',
-        player: 'Player',
+        user: 'Passport',
         reason: 'Reason',
         summary: 'Summary',
         deviceVersion: 'Device / version',
@@ -188,7 +186,7 @@ export default {
         copySummary: 'Copy summary',
         download: 'Download .log',
         delete: 'Delete',
-        player: 'Open player details',
+        user: 'Open passport account',
       },
       copyAll: 'Copy all',
       copied: 'Copied',
@@ -210,7 +208,6 @@ export default {
       },
       facts: {
         server: 'Server',
-        player: 'Player ID',
         passport: 'Passport',
         reason: 'Reason',
         device: 'Device',

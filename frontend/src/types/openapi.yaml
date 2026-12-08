@@ -62,6 +62,27 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.DeleteAgentFilesResponse'
+    /api/v1/agent/files/downloads:
+        post:
+            tags:
+                - AgentService
+            description: |-
+                会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
+                 回复里引用的本机图片、文件页预览的文件都从这里取
+            operationId: AgentService_CreateAgentFileDownloads
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.AgentFileDownloadsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.AgentFileDownloads'
     /api/v1/agent/files/mkdir:
         post:
             tags:
@@ -169,43 +190,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.SearchAgentFilesResponse'
-    /api/v1/agent/files/sign:
-        get:
-            tags:
-                - AgentService
-            description: |-
-                会话或工作区里文件的签名下载链接（标准的 /api/v1/download/pre，原样字节）：消息附件、工具调用产出的图片、
-                 回复里引用的本机图片、文件页预览的文件都从这里取
-            operationId: AgentService_SignAgentFiles
-            parameters:
-                - name: sessionId
-                  in: query
-                  description: 会话的文件；新会话页还没有会话时给工作区
-                  schema:
-                    type: string
-                - name: workspaceId
-                  in: query
-                  schema:
-                    type: string
-                - name: paths
-                  in: query
-                  description: 相对工作目录（新会话页是工作区目录）的路径，或者绝对路径（要在会话目录、工作目录、附加目录里）
-                  schema:
-                    type: array
-                    items:
-                        type: string
-                - name: uploads
-                  in: query
-                  description: paths 相对会话的附件目录：消息附件、工具调用产出的图片（事件里记的 file）
-                  schema:
-                    type: boolean
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.SignAgentFilesResponse'
     /api/v1/agent/mcp:
         get:
             tags:
@@ -1972,17 +1956,17 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.SetAgentSkillEnabledResponse'
-    /api/v1/agent/uploads/pre-sign:
+    /api/v1/agent/uploads:
         post:
             tags:
                 - AgentService
             description: 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-            operationId: AgentService_PreSignAgentUpload
+            operationId: AgentService_CreateAgentUpload
             requestBody:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/v1.PreSignAgentUploadRequest'
+                            $ref: '#/components/schemas/v1.AgentUploadRequest'
                 required: true
             responses:
                 "200":
@@ -1990,7 +1974,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.PreSignAgentUploadResponse'
+                                $ref: '#/components/schemas/v1.UploadInfo'
     /api/v1/agent/users:
         get:
             tags:
@@ -3266,6 +3250,27 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.azurpromilia.Status'
+    /api/v1/client-logs:
+        post:
+            tags:
+                - PassportService
+            description: |-
+                上传客户端运行日志：日志属于当前通行证用户；每个用户在每个游戏只保留最新 5 份，每小时最多 30 份。
+                 请求体可以 gzip 压缩（Content-Encoding: gzip，压缩后不超过 8 MiB，解压后不超过 32 MiB）
+            operationId: PassportService_UploadPassportClientLog
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.UploadPassportClientLogRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PassportClientLogReceipt'
     /api/v1/config:
         get:
             tags:
@@ -4260,17 +4265,17 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.CancelDockerTaskResponse'
-    /api/v1/file/share/create:
+    /api/v1/file/downloads:
         post:
             tags:
                 - FileManager
-            description: 创建分享(系统级)
-            operationId: FileManager_CreateShare
+            description: 登记一张下载凭证，返回下载地址（inline 为在浏览器里预览）
+            operationId: FileManager_CreateFileDownload
             requestBody:
                 content:
                     application/json:
                         schema:
-                            $ref: '#/components/schemas/v1.CreateShareRequest'
+                            $ref: '#/components/schemas/v1.CreateFileDownloadRequest'
                 required: true
             responses:
                 "200":
@@ -4278,31 +4283,12 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.CreateShareResponse'
-    /api/v1/file/share/delete:
-        post:
-            tags:
-                - FileManager
-            description: 删除分享(系统级)
-            operationId: FileManager_DeleteShare
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/v1.DeleteShareRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.DeleteShareResponse'
-    /api/v1/file/share/list:
+                                $ref: '#/components/schemas/v1.FileDownload'
+    /api/v1/file/shares:
         get:
             tags:
                 - FileManager
-            description: 分享列表(系统级)
+            description: 我的分享
             operationId: FileManager_ListShares
             parameters:
                 - name: page
@@ -4317,14 +4303,20 @@ paths:
                     type: string
                 - name: keywords
                   in: query
-                  description: 搜索关键字（名称/令牌/提取码）
+                  description: 搜索名称、令牌或提取码
                   schema:
                     type: string
                 - name: status
                   in: query
-                  description: 状态筛选：active=有效 expired=已过期 exhausted=次数用完 disabled=已停用，空=全部
+                  description: 状态：active 有效、expired 已过期、exhausted 次数用完、disabled 已停用，空为全部
                   schema:
                     type: string
+                - name: kind
+                  in: query
+                  description: 只看文件或文件夹分享，未指定为全部
+                  schema:
+                    type: integer
+                    format: enum
             responses:
                 "200":
                     description: OK
@@ -4332,36 +4324,37 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.ListSharesResponse'
-    /api/v1/file/share/qrcode:
-        get:
+        post:
             tags:
                 - FileManager
-            description: 分享链接二维码(系统级)：返回公开链接的 PNG 二维码
-            operationId: FileManager_GetShareQRCode
-            parameters:
-                - name: id
-                  in: query
-                  description: 分享 id
-                  schema:
-                    type: string
-                - name: origin
-                  in: query
-                  description: 访问面板所用的站点源（如 https://momoko.example.com）：没设置对外地址时用它拼出公开链接
-                  schema:
-                    type: string
+            description: 分享一个文件或文件夹
+            operationId: FileManager_CreateShare
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.CreateShareRequest'
+                required: true
             responses:
                 "200":
                     description: OK
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.GetShareQRCodeResponse'
-    /api/v1/file/share/update:
-        post:
+                                $ref: '#/components/schemas/v1.Share'
+    /api/v1/file/shares/{id}:
+        put:
             tags:
                 - FileManager
-            description: 更新分享(系统级)
+            description: 修改分享的设置（分享的对象不变）
             operationId: FileManager_UpdateShare
+            parameters:
+                - name: id
+                  in: path
+                  description: 分享 id
+                  required: true
+                  schema:
+                    type: string
             requestBody:
                 content:
                     application/json:
@@ -4374,7 +4367,26 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.UpdateShareResponse'
+                                $ref: '#/components/schemas/v1.Share'
+        delete:
+            tags:
+                - FileManager
+            description: 删除分享
+            operationId: FileManager_DeleteShare
+            parameters:
+                - name: id
+                  in: path
+                  description: 分享 id
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.DeleteShareResponse'
     /api/v1/file/source:
         get:
             tags:
@@ -4644,79 +4656,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.EditFileSystemFileResponse'
-    /api/v1/file/system/file/pre-sign:
-        get:
-            tags:
-                - FileManager
-            description: 文件下载预签名(系统级)
-            operationId: FileManager_FileSystemPreSign
-            parameters:
-                - name: path
-                  in: query
-                  description: 路径
-                  schema:
-                    type: string
-                - name: sourceId
-                  in: query
-                  description: 文件来源id，空=本地磁盘
-                  schema:
-                    type: string
-                - name: inline
-                  in: query
-                  description: 是否内联预览（true=inline 预览，false=attachment 下载）
-                  schema:
-                    type: boolean
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.FileSystemPreSignResponse'
-    /api/v1/file/system/file/upload/pre-sign:
-        get:
-            tags:
-                - FileManager
-            description: 文件上传预签名(系统级)
-            operationId: FileManager_FileSystemPreSignUpload
-            parameters:
-                - name: path
-                  in: query
-                  description: 文件路径
-                  schema:
-                    type: string
-                - name: fileName
-                  in: query
-                  description: 文件名称
-                  schema:
-                    type: string
-                - name: fileSize
-                  in: query
-                  description: 文件总大小（字节）
-                  schema:
-                    type: string
-                - name: hash
-                  in: query
-                  description: 快速hash
-                  schema:
-                    type: string
-                - name: partSize
-                  in: query
-                  description: 分片大小（字节），不传时由服务端自动决定
-                  schema:
-                    type: string
-                - name: sourceId
-                  in: query
-                  description: 文件来源id，空=本地磁盘
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.FileSystemPreSignUploadResponse'
     /api/v1/file/system/rename:
         post:
             tags:
@@ -4856,6 +4795,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.GetFileUploadStatusResponse'
+    /api/v1/file/uploads:
+        post:
+            tags:
+                - FileManager
+            description: 开始或续传一次上传
+            operationId: FileManager_CreateFileUpload
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.CreateFileUploadRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.UploadInfo'
     /api/v1/gakumas/games/{serverId}/game:
         get:
             tags:
@@ -6566,18 +6524,23 @@ paths:
             tags:
                 - GameGMService
             description: |-
-                游戏客户端上传的错误日志（全部服务器，从新到旧，分页，不含日志内容）：按服务器、玩家、原因、上传时间筛选，
-                 关键字搜摘要、说明与设备；每个游戏账号只保留最新 5 份。GM 玩家详情的「客户端日志」是按服务器与玩家筛选的同一个列表
+                客户端上传的运行日志（从新到旧，分页，不含日志内容）：按游戏、服务器、通行证用户、原因、上传时间筛选，
+                 关键字搜摘要、说明与设备；每个通行证用户在每个游戏只保留最新 5 份。GM 玩家详情按玩家的通行证列出同一个列表
             operationId: GameGMService_ListGmClientLogs
             parameters:
-                - name: serverId
+                - name: game
                   in: query
-                  description: 服务器 id（空为全部服务器）
+                  description: 游戏（空为全部游戏）
                   schema:
                     type: string
-                - name: pid
+                - name: serverId
                   in: query
-                  description: 玩家 pid（空为全部玩家）
+                  description: 服务器 id（空为全部）
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  description: 通行证用户 id（空为全部用户）
                   schema:
                     type: string
                 - name: reason
@@ -8113,8 +8076,8 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.DeleteGameServerBackupResponse'
-    /api/v1/game/servers/{id}/backups/{backupId}/download:
-        get:
+    /api/v1/game/servers/{id}/backups/{backupId}/downloads:
+        post:
             tags:
                 - GameServerService
             description: 下载备份（预签名下载地址）
@@ -8130,13 +8093,19 @@ paths:
                   required: true
                   schema:
                     type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.DownloadGameServerBackupRequest'
+                required: true
             responses:
                 "200":
                     description: OK
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.DownloadGameServerBackupResponse'
+                                $ref: '#/components/schemas/v1.FileDownload'
     /api/v1/game/servers/{id}/backups/{backupId}/restore:
         post:
             tags:
@@ -8520,6 +8489,31 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.BatchDeleteInstanceFileResponse'
+    /api/v1/game/servers/{id}/files/downloads:
+        post:
+            tags:
+                - GameServerService
+            operationId: GameServerService_CreateGameServerFileDownload
+            parameters:
+                - name: id
+                  in: path
+                  description: 应用（或游戏服务器）id
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.InstanceFileDownloadRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.FileDownload'
     /api/v1/game/servers/{id}/files/edit:
         post:
             tags:
@@ -8545,30 +8539,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.EditInstanceFileResponse'
-    /api/v1/game/servers/{id}/files/pre-sign:
-        get:
-            tags:
-                - GameServerService
-            operationId: GameServerService_GameServerFilePreSign
-            parameters:
-                - name: id
-                  in: path
-                  description: 实例id
-                  required: true
-                  schema:
-                    type: string
-                - name: path
-                  in: query
-                  description: 文件相对路径
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.InstanceFilePreSignResponse'
     /api/v1/game/servers/{id}/files/rename:
         post:
             tags:
@@ -8643,50 +8613,31 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.UnzipInstanceFileResponse'
-    /api/v1/game/servers/{id}/files/upload/pre-sign:
-        get:
+    /api/v1/game/servers/{id}/files/uploads:
+        post:
             tags:
                 - GameServerService
-            operationId: GameServerService_GameServerFilePreSignUpload
+            operationId: GameServerService_CreateGameServerFileUpload
             parameters:
                 - name: id
                   in: path
-                  description: 实例id
+                  description: 应用（或游戏服务器）id
                   required: true
                   schema:
                     type: string
-                - name: path
-                  in: query
-                  description: 上传目录相对路径
-                  schema:
-                    type: string
-                - name: fileName
-                  in: query
-                  description: 文件名称
-                  schema:
-                    type: string
-                - name: fileSize
-                  in: query
-                  description: 文件总大小（字节）
-                  schema:
-                    type: string
-                - name: hash
-                  in: query
-                  description: 快速hash
-                  schema:
-                    type: string
-                - name: partSize
-                  in: query
-                  description: 分片大小（字节），不传时由服务端自动决定
-                  schema:
-                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.InstanceFileUploadRequest'
+                required: true
             responses:
                 "200":
                     description: OK
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.InstanceFilePreSignUploadResponse'
+                                $ref: '#/components/schemas/v1.UploadInfo'
     /api/v1/game/servers/{id}/history:
         get:
             tags:
@@ -9498,6 +9449,32 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.BatchDeleteInstanceFileResponse'
+    /api/v1/instance/file/downloads/{id}:
+        post:
+            tags:
+                - InstanceManager
+            description: 应用目录里的文件：登记一张下载凭证
+            operationId: InstanceManager_CreateInstanceFileDownload
+            parameters:
+                - name: id
+                  in: path
+                  description: 应用（或游戏服务器）id
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.InstanceFileDownloadRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.FileDownload'
     /api/v1/instance/file/edit/{id}:
         post:
             tags:
@@ -9524,31 +9501,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.EditInstanceFileResponse'
-    /api/v1/instance/file/pre-sign/{id}:
-        get:
-            tags:
-                - InstanceManager
-            description: 实例目录内文件下载预签名
-            operationId: InstanceManager_InstanceFilePreSign
-            parameters:
-                - name: id
-                  in: path
-                  description: 实例id
-                  required: true
-                  schema:
-                    type: string
-                - name: path
-                  in: query
-                  description: 文件相对路径
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.InstanceFilePreSignResponse'
     /api/v1/instance/file/rename/{id}:
         post:
             tags:
@@ -9626,51 +9578,32 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.UnzipInstanceFileResponse'
-    /api/v1/instance/file/upload/pre-sign/{id}:
-        get:
+    /api/v1/instance/file/uploads/{id}:
+        post:
             tags:
                 - InstanceManager
-            description: 实例目录内文件上传预签名
-            operationId: InstanceManager_InstanceFilePreSignUpload
+            description: 应用目录：开始或续传一次上传
+            operationId: InstanceManager_CreateInstanceFileUpload
             parameters:
                 - name: id
                   in: path
-                  description: 实例id
+                  description: 应用（或游戏服务器）id
                   required: true
                   schema:
                     type: string
-                - name: path
-                  in: query
-                  description: 上传目录相对路径
-                  schema:
-                    type: string
-                - name: fileName
-                  in: query
-                  description: 文件名称
-                  schema:
-                    type: string
-                - name: fileSize
-                  in: query
-                  description: 文件总大小（字节）
-                  schema:
-                    type: string
-                - name: hash
-                  in: query
-                  description: 快速hash
-                  schema:
-                    type: string
-                - name: partSize
-                  in: query
-                  description: 分片大小（字节），不传时由服务端自动决定
-                  schema:
-                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.InstanceFileUploadRequest'
+                required: true
             responses:
                 "200":
                     description: OK
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.InstanceFilePreSignUploadResponse'
+                                $ref: '#/components/schemas/v1.UploadInfo'
     /api/v1/instance/file/{id}:
         get:
             tags:
@@ -12439,35 +12372,17 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.PublicIQCheckResultsResponse'
-    /api/v1/public/share/list:
-        post:
-            tags:
-                - FileManager
-            description: 公开：浏览分享目录（需会话签名）
-            operationId: FileManager_ListShareDir
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/v1.ListShareDirRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.ListShareDirResponse'
-    /api/v1/public/share/meta:
+    /api/v1/public/shares/{token}:
         get:
             tags:
                 - FileManager
-            description: 公开：获取分享元信息（无需提取码）
+            description: 分享页：分享的基本信息（不需要提取码）
             operationId: FileManager_GetShareMeta
             parameters:
                 - name: token
-                  in: query
+                  in: path
                   description: 公开访问令牌
+                  required: true
                   schema:
                     type: string
             responses:
@@ -12476,13 +12391,50 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.GetShareMetaResponse'
-    /api/v1/public/share/session:
+                                $ref: '#/components/schemas/v1.ShareMeta'
+    /api/v1/public/shares/{token}/dir:
+        get:
+            tags:
+                - FileManager
+            description: 分享页：浏览文件夹分享里的一层
+            operationId: FileManager_ListShareDir
+            parameters:
+                - name: token
+                  in: path
+                  description: 公开访问令牌
+                  required: true
+                  schema:
+                    type: string
+                - name: session
+                  in: query
+                  description: 访问会话（CreateShareSession 换来的）
+                  schema:
+                    type: string
+                - name: subPath
+                  in: query
+                  description: 分享根下的相对路径，空为根
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListShareDirResponse'
+    /api/v1/public/shares/{token}/session:
         post:
             tags:
                 - FileManager
-            description: 公开：用 token(+提取码) 换取一次性会话签名，后续分享请求只带签名不带提取码
+            description: 分享页：凭提取码换一个访问会话，之后浏览与下载带会话
             operationId: FileManager_CreateShareSession
+            parameters:
+                - name: token
+                  in: path
+                  description: 公开访问令牌
+                  required: true
+                  schema:
+                    type: string
             requestBody:
                 content:
                     application/json:
@@ -12495,7 +12447,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.CreateShareSessionResponse'
+                                $ref: '#/components/schemas/v1.ShareSession'
     /api/v1/public/site-theme:
         get:
             tags:
@@ -14494,7 +14446,7 @@ components:
                     description: paste 的原文；snippet 选中的文字
                 uploadId:
                     type: string
-                    description: image / file：上传（PreSignAgentUpload）的 id
+                    description: image / file：上传（CreateAgentUpload）的 id
             description: 附件：图片和文件随消息上传，工作区里的文件用路径引用
         v1.AgentBalance:
             type: object
@@ -14568,6 +14520,30 @@ components:
                     type: boolean
                 content:
                     type: string
+        v1.AgentFileDownloads:
+            type: object
+            properties:
+                urls:
+                    type: array
+                    items:
+                        type: string
+                    description: 下载地址（在浏览器里打开），和 paths 一一对应；文件不在或不在能访问的目录里为空
+        v1.AgentFileDownloadsRequest:
+            type: object
+            properties:
+                sessionId:
+                    type: string
+                    description: 会话的文件；新会话页还没有会话时给工作区
+                workspaceId:
+                    type: string
+                paths:
+                    type: array
+                    items:
+                        type: string
+                    description: 相对工作目录（新会话页是工作区目录）的路径，或者绝对路径（要在会话目录、工作目录、附加目录里）
+                uploads:
+                    type: boolean
+                    description: paths 相对会话的附件目录：消息附件、工具调用产出的图片（事件里记的 file）
         v1.AgentFileEntry:
             type: object
             properties:
@@ -15383,6 +15359,16 @@ components:
                 binary:
                     type: boolean
                     description: 不是文本，只保留不编辑
+        v1.AgentUploadRequest:
+            type: object
+            properties:
+                fileName:
+                    type: string
+                fileSize:
+                    type: string
+                hash:
+                    type: string
+                    description: 文件指纹（和文件管理的上传一样算）：同一个文件续传、已经传完的直接用
         v1.AgentUsage:
             type: object
             properties:
@@ -16319,6 +16305,19 @@ components:
                     type: string
                     description: 网络ID
             description: 创建网络响应
+        v1.CreateFileDownloadRequest:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                    description: 文件来源 id，空为本机
+                path:
+                    type: string
+                    description: 来源里的路径
+                inline:
+                    type: boolean
+                    description: 在浏览器里预览（inline），否则作为附件下载
+            description: 登记下载凭证
         v1.CreateFileSourceRequest:
             type: object
             properties:
@@ -16362,6 +16361,25 @@ components:
             type: object
             properties: {}
             description: 批量创建系统文件响应
+        v1.CreateFileUploadRequest:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                    description: 文件来源 id，空为本机
+                path:
+                    type: string
+                    description: 上传到的目录
+                fileName:
+                    type: string
+                    description: 文件名称
+                fileSize:
+                    type: string
+                    description: 文件总大小（字节）
+                hash:
+                    type: string
+                    description: 快速 hash（同一文件续传用）
+            description: 开始或续传一次上传
         v1.CreateGameServerBackupRequest:
             type: object
             properties:
@@ -16835,36 +16853,32 @@ components:
         v1.CreateShareRequest:
             type: object
             properties:
-                items:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/v1.ShareItem'
-                    description: 要分享的条目（可跨来源；仅需填 source_id + path，名称/类型/大小由服务端探测）
+                sourceId:
+                    type: string
+                    description: 文件来源 id，空为本机
+                path:
+                    type: string
+                    description: 来源里的路径
                 name:
                     type: string
-                    description: 展示名称，空=首个条目名
+                    description: 展示名称，空为文件或文件夹的名字
                 code:
                     type: string
-                    description: 提取码，空=公开
+                    description: 提取码，空为不需要
+                direct:
+                    type: boolean
+                    description: 直链
                 expiresAt:
                     type: string
-                    description: 过期时间，空=永久
+                    description: 过期时间，空为永久
                     format: date-time
                 maxDownloads:
                     type: string
-                    description: 下载次数上限，0=不限
+                    description: 下载次数上限，0 为不限
                 enabled:
                     type: boolean
                     description: 是否启用
-            description: 创建分享请求
-        v1.CreateShareResponse:
-            type: object
-            properties:
-                info:
-                    allOf:
-                        - $ref: '#/components/schemas/v1.ShareInfo'
-                    description: 分享信息
-            description: 创建分享响应
+            description: 分享一个文件或文件夹
         v1.CreateShareSessionRequest:
             type: object
             properties:
@@ -16873,32 +16887,8 @@ components:
                     description: 公开访问令牌
                 code:
                     type: string
-                    description: 提取码（如分享设置了）
-            description: 换取分享会话签名请求（公开）
-        v1.CreateShareSessionResponse:
-            type: object
-            properties:
-                sign:
-                    type: string
-                    description: 会话签名；为空表示需要先通过验证（见 need_code/message）
-                expiresAt:
-                    type: string
-                    description: 签名过期时间（限时分享下不晚于分享过期时间）
-                    format: date-time
-                needCode:
-                    type: boolean
-                    description: 是否需要提取码（未提供或错误）
-                message:
-                    type: string
-                    description: 失败原因（已关闭/已过期/次数用尽/提取码错误等）
-                attemptsLeft:
-                    type: string
-                    description: 提取码剩余可尝试次数（仅提取码错误时有意义）
-                lockedUntil:
-                    type: string
-                    description: 连续输错被锁定时的解锁时间
-                    format: date-time
-            description: 换取分享会话签名响应（公开）
+                    description: 提取码（分享设了的话）
+            description: 换访问会话
         v1.CreateThemeRequest:
             type: object
             properties:
@@ -17158,17 +17148,10 @@ components:
         v1.DeleteSSHHostResponse:
             type: object
             properties: {}
-        v1.DeleteShareRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                    description: 分享 id
-            description: 删除分享请求
         v1.DeleteShareResponse:
             type: object
             properties: {}
-            description: 删除分享响应
+            description: 删除分享
         v1.DeleteThemeResponse:
             type: object
             properties: {}
@@ -18767,10 +18750,12 @@ components:
                 download:
                     $ref: '#/components/schemas/v1.DownloadInfo'
             description: 操作后的下载
-        v1.DownloadGameServerBackupResponse:
+        v1.DownloadGameServerBackupRequest:
             type: object
             properties:
-                downloadUrlPath:
+                id:
+                    type: string
+                backupId:
                     type: string
         v1.DownloadInfo:
             type: object
@@ -19168,6 +19153,17 @@ components:
                     type: string
                     description: 所在磁盘可用容量，字节
             description: 目录信息
+        v1.FileDownload:
+            type: object
+            properties:
+                url:
+                    type: string
+                    description: 下载地址（/api/v1/downloads/{凭证}），凭证过期前可用
+                expiresAt:
+                    type: string
+                    description: 凭证过期时间
+                    format: date-time
+            description: 下载凭证
         v1.FileEntryInfo:
             type: object
             properties:
@@ -19366,21 +19362,6 @@ components:
                     type: string
                     description: 总容量（字节；来源有配额/容量时有值，0=未知或不限）
             description: 文件来源连通性测试结果
-        v1.FileSystemPreSignResponse:
-            type: object
-            properties:
-                downloadUrlPath:
-                    type: string
-                    description: 下载路径
-            description: 文件下载预签名响应
-        v1.FileSystemPreSignUploadResponse:
-            type: object
-            properties:
-                info:
-                    allOf:
-                        - $ref: '#/components/schemas/v1.UploadInfo'
-                    description: 信息
-            description: 文件上传预签名(系统级)响应
         v1.FileTaskInfo:
             type: object
             properties:
@@ -21068,73 +21049,6 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/v1.SSHHostStats'
                     description: 全部可访问主机的统计（不受筛选影响）
-        v1.GetShareMetaResponse:
-            type: object
-            properties:
-                name:
-                    type: string
-                    description: 展示名称
-                needCode:
-                    type: boolean
-                    description: 是否需要提取码
-                expiresAt:
-                    type: string
-                    description: 过期时间，空=永久
-                    format: date-time
-                maxDownloads:
-                    type: string
-                    description: 下载次数上限，0=不限
-                downloadCount:
-                    type: string
-                    description: 已下载次数
-                available:
-                    type: boolean
-                    description: 当前是否可用（启用/未过期/未超次数）
-                ownerName:
-                    type: string
-                    description: 分享者昵称（公开展示）
-                ownerAvatar:
-                    type: string
-                    description: 分享者头像（公开展示）
-                fileCount:
-                    type: string
-                    description: 分享内文件总数（含文件夹内，递归统计）
-                dirCount:
-                    type: string
-                    description: 顶层文件夹数
-                totalSize:
-                    type: string
-                    description: 分享内全部文件的总大小（含文件夹内，递归统计）
-                createTime:
-                    type: string
-                    description: 分享创建时间
-                    format: date-time
-                lockedUntil:
-                    type: string
-                    description: 提取码连续输错被锁定时的解锁时间（未锁定为空）
-                    format: date-time
-                codeLength:
-                    type: integer
-                    description: 提取码位数（需要提取码时有值，便于提示访问者）
-                    format: int32
-                itemCount:
-                    type: string
-                    description: 顶层条目数（被分享的文件/文件夹个数）
-                directDownload:
-                    type: boolean
-                    description: 是否全部条目都由存储端直接下发（来源开启 302 直链且支持预签名）
-            description: 获取分享元信息响应（公开，不含提取码本身）
-        v1.GetShareQRCodeResponse:
-            type: object
-            properties:
-                png:
-                    type: string
-                    description: PNG 图片（JSON 中为 base64）
-                    format: bytes
-                link:
-                    type: string
-                    description: 二维码内容：公开访问链接
-            description: 分享二维码响应
         v1.GetSiteThemeResponse:
             type: object
             properties:
@@ -21179,9 +21093,20 @@ components:
             properties:
                 id:
                     type: string
+                game:
+                    type: string
+                    description: 游戏（适配器 id）
+                user:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.GmClientLogUser'
+                    description: 上传日志的通行证用户（已注销的用户只有 id）
+                server:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.GameServerBrief'
+                    description: 上传时客户端所在的服务器（还没选服务器时为空；服务器已删除时只有 id）
                 reason:
                     type: string
-                    description: 上传原因：exception 异常 / crash 崩溃 / fatal 致命错误（客户端自动上传）/ manual 玩家手动上传
+                    description: 上传原因：exception 异常 / crash 崩溃 / fatal 初始化失败（客户端自动上传）/ manual 玩家手动上传
                 summary:
                     type: string
                     description: 摘要
@@ -21209,18 +21134,19 @@ components:
                 content:
                     type: string
                     description: 日志原文（只在单份日志接口返回）
-                server:
-                    allOf:
-                        - $ref: '#/components/schemas/v1.GameServerBrief'
-                    description: 服务器摘要（名称、游戏；服务器已删除时只有 id）
-                playerId:
+            description: 客户端上传的一份运行日志。
+        v1.GmClientLogUser:
+            type: object
+            properties:
+                id:
                     type: string
-                    description: 游戏账号（MGP pid）
-                passport:
-                    allOf:
-                        - $ref: '#/components/schemas/v1.GmPlayerPassport'
-                    description: 这个游戏账号属于的通行证（Momoko 知道时；不知道为空）
-            description: 游戏客户端上传的一份错误日志。
+                username:
+                    type: string
+                    description: 通行证用户名
+                name:
+                    type: string
+                    description: 通行证昵称
+            description: 上传日志的通行证用户。
         v1.GmConfigDomain:
             type: object
             properties:
@@ -21766,7 +21692,7 @@ components:
                         type: string
                 uploadId:
                     type: string
-                    description: zip：上传（PreSignAgentUpload）的 id
+                    description: zip：上传（CreateAgentUpload）的 id
         v1.ImportAgentSkillResponse:
             type: object
             properties:
@@ -21922,21 +21848,35 @@ components:
                     type: string
                     description: 失败原因
             description: 应用事件
-        v1.InstanceFilePreSignResponse:
+        v1.InstanceFileDownloadRequest:
             type: object
             properties:
-                downloadUrlPath:
+                id:
                     type: string
-                    description: 下载路径
-            description: 实例文件下载预签名响应
-        v1.InstanceFilePreSignUploadResponse:
+                    description: 应用（或游戏服务器）id
+                path:
+                    type: string
+                    description: 文件相对路径
+            description: 目录里一个文件的下载凭证
+        v1.InstanceFileUploadRequest:
             type: object
             properties:
-                info:
-                    allOf:
-                        - $ref: '#/components/schemas/v1.UploadInfo'
-                    description: 上传信息
-            description: 实例文件上传预签名响应
+                id:
+                    type: string
+                    description: 应用（或游戏服务器）id
+                path:
+                    type: string
+                    description: 上传目录相对路径
+                fileName:
+                    type: string
+                    description: 文件名称
+                fileSize:
+                    type: string
+                    description: 文件总大小（字节）
+                hash:
+                    type: string
+                    description: 快速 hash（同一文件续传用）
+            description: 开始或续传一次上传
         v1.InstanceInfo:
             type: object
             properties:
@@ -22917,19 +22857,6 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/v1.PortForwardOverview'
                     description: 概览（当前用户全部规则，不受筛选影响）
-        v1.ListShareDirRequest:
-            type: object
-            properties:
-                token:
-                    type: string
-                    description: 公开访问令牌
-                sign:
-                    type: string
-                    description: 会话签名（由 CreateShareSession 换取，替代逐次携带提取码）
-                subPath:
-                    type: string
-                    description: 分享根下的相对子路径，空=根
-            description: 浏览分享目录请求（公开，需会话签名）
         v1.ListShareDirResponse:
             type: object
             properties:
@@ -22937,18 +22864,18 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/v1.ShareEntry'
-                    description: 条目列表
+                    description: 条目
                 subPath:
                     type: string
-                    description: 当前子路径
-            description: 浏览分享目录响应
+                    description: 当前相对路径
+            description: 浏览文件夹分享里的一层
         v1.ListSharesResponse:
             type: object
             properties:
                 items:
                     type: array
                     items:
-                        $ref: '#/components/schemas/v1.ShareInfo'
+                        $ref: '#/components/schemas/v1.Share'
                     description: 列表
                 page:
                     type: string
@@ -22963,7 +22890,7 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/v1.ShareStats'
                     description: 统计
-            description: 分享列表响应
+            description: 我的分享
         v1.ListTasksResponse:
             type: object
             properties:
@@ -23107,6 +23034,9 @@ components:
                 gameAssetUrl:
                     type: string
                     description: 游戏素材地址；空表示没设置
+                externalUrl:
+                    type: string
+                    description: 对外地址（系统设置 · 常规）：前端拼分享链接等用；空表示没设置
             description: 获取登录配置响应（公开接口，登录页使用）
         v1.LoginDevice:
             type: object
@@ -24326,6 +24256,14 @@ components:
                 serverId:
                     type: string
                     description: 授权时玩家选的服务器（只在请求要玩家选服务器时用）
+        v1.PassportClientLogReceipt:
+            type: object
+            properties:
+                id:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
         v1.PassportClientToken:
             type: object
             properties:
@@ -25369,21 +25307,6 @@ components:
                     type: string
                     description: 累计出站流量(字节)
             description: 端口转发时间序列采样点
-        v1.PreSignAgentUploadRequest:
-            type: object
-            properties:
-                fileName:
-                    type: string
-                fileSize:
-                    type: string
-                hash:
-                    type: string
-                    description: 文件指纹（和文件管理的上传一样算）：同一个文件续传、已经传完的直接用
-        v1.PreSignAgentUploadResponse:
-            type: object
-            properties:
-                info:
-                    $ref: '#/components/schemas/v1.UploadInfo'
         v1.PresignGameServerAppMediaRequest:
             type: object
             properties:
@@ -26784,6 +26707,62 @@ components:
                 qrCode:
                     type: string
                     description: 二维码（data:image/png;base64,…）
+        v1.Share:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 分享 id
+                kind:
+                    type: integer
+                    description: 分享的是文件还是文件夹
+                    format: enum
+                name:
+                    type: string
+                    description: 展示名称
+                sourceId:
+                    type: string
+                    description: 文件来源 id，空为本机
+                path:
+                    type: string
+                    description: 来源里的路径
+                size:
+                    type: string
+                    description: 大小（字节）；文件夹为其下全部文件的总大小
+                fileCount:
+                    type: string
+                    description: 文件数；文件夹为其下全部文件数，文件为 1
+                token:
+                    type: string
+                    description: 公开访问令牌
+                code:
+                    type: string
+                    description: 提取码，空为不需要
+                direct:
+                    type: boolean
+                    description: 直链：凭链接直接下载，不经分享页（不能和提取码同时用）
+                expiresAt:
+                    type: string
+                    description: 过期时间，空为永久
+                    format: date-time
+                maxDownloads:
+                    type: string
+                    description: 下载次数上限，0 为不限
+                downloadCount:
+                    type: string
+                    description: 已下载次数
+                enabled:
+                    type: boolean
+                    description: 是否启用
+                createTime:
+                    type: string
+                    description: 创建时间
+                    format: date-time
+                updateTime:
+                    type: string
+                    description: 更新时间
+                    format: date-time
+            description: 分享（创建者看到的，含提取码）
         v1.ShareEntry:
             type: object
             properties:
@@ -26802,80 +26781,68 @@ components:
                     format: date-time
                 relPath:
                     type: string
-                    description: 相对分享根的路径（用于继续浏览/下载）
+                    description: 相对分享根的路径（用于继续浏览、下载）
                 childCount:
                     type: string
                     description: 目录的直接子项数（来源可统计时有值）
-            description: 分享目录条目
-        v1.ShareInfo:
+            description: 分享里的一个条目
+        v1.ShareMeta:
             type: object
             properties:
-                id:
-                    type: string
-                    description: 分享 id
+                kind:
+                    type: integer
+                    description: 分享的是文件还是文件夹
+                    format: enum
                 name:
                     type: string
                     description: 展示名称
-                items:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/v1.ShareItem'
-                    description: 被分享的条目（可跨来源，含来源 id）
-                token:
-                    type: string
-                    description: 公开访问令牌
-                code:
-                    type: string
-                    description: 提取码，空=无需
+                needCode:
+                    type: boolean
+                    description: 是否需要提取码
+                codeLength:
+                    type: integer
+                    description: 提取码位数（需要提取码时有值）
+                    format: int32
                 expiresAt:
                     type: string
-                    description: 过期时间，空=永久
+                    description: 过期时间，空为永久
                     format: date-time
                 maxDownloads:
                     type: string
-                    description: 下载次数上限，0=不限
+                    description: 下载次数上限，0 为不限
                 downloadCount:
                     type: string
                     description: 已下载次数
-                enabled:
+                available:
                     type: boolean
-                    description: 是否启用
+                    description: 现在能不能用（启用、未过期、未用完）
+                ownerName:
+                    type: string
+                    description: 分享者昵称
+                ownerAvatar:
+                    type: string
+                    description: 分享者头像
+                size:
+                    type: string
+                    description: 大小（字节）；文件夹为其下全部文件的总大小
+                fileCount:
+                    type: string
+                    description: 文件数
                 createTime:
                     type: string
                     description: 创建时间
                     format: date-time
-                updateTime:
+                lockedUntil:
                     type: string
-                    description: 更新时间
+                    description: 提取码连续输错被锁定时的解锁时间（未锁定为空）
                     format: date-time
-                link:
-                    type: string
-                    description: 公开访问链接：按系统设置 · 对外地址拼出；没设置对外地址时为空（本机由前端按当前站点拼）
-            description: 分享信息（仅创建者可见的管理视图，含提取码）
-        v1.ShareItem:
-            type: object
-            properties:
-                sourceId:
-                    type: string
-                    description: 文件来源id，空=本地磁盘
-                path:
-                    type: string
-                    description: 来源内真实路径
-                name:
-                    type: string
-                    description: 展示名（缓存；创建/更新时服务端填充，请求时可留空）
-                isDir:
+                sourceRedirect:
                     type: boolean
-                    description: 是否目录（缓存；请求时可留空）
-                size:
-                    type: string
-                    description: 大小（缓存，字节；目录为其下全部文件的递归总大小；请求时可留空）
-                fileCount:
-                    type: string
-                    description: 包含的文件数（缓存；目录为递归统计，文件恒为 1；请求时可留空）
-            description: |-
-                分享条目（可跨来源）。请求时仅需填 source_id + path，名称/类型/大小由服务端创建时 Stat 探测并缓存；
-                 管理视图（ShareInfo）中回传全部字段（含来源 id）。公开访问端另用 ShareEntry，不含来源信息。
+                    description: 下载由存储来源直接下发（来源开了 302）
+                direct:
+                    type: boolean
+                    description: 开了直链
+            description: 分享的基本信息（不含提取码）
         v1.ShareSSHHostRequest:
             type: object
             properties:
@@ -26894,6 +26861,30 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/v1.SSHHostInfo'
                     description: SSH 服务端详情
+        v1.ShareSession:
+            type: object
+            properties:
+                session:
+                    type: string
+                    description: 会话；为空表示还不能访问（见 need_code、message）
+                expiresAt:
+                    type: string
+                    description: 会话过期时间（限时分享下不晚于分享过期时间）
+                    format: date-time
+                needCode:
+                    type: boolean
+                    description: 需要提取码（没给或给错）
+                message:
+                    type: string
+                    description: 不能访问的原因（已关闭、已过期、次数用尽、提取码错误等）
+                attemptsLeft:
+                    type: string
+                    description: 提取码还能试几次（提取码错误时有意义）
+                lockedUntil:
+                    type: string
+                    description: 连续输错被锁定时的解锁时间
+                    format: date-time
+            description: 访问会话
         v1.ShareStats:
             type: object
             properties:
@@ -26920,16 +26911,8 @@ components:
                     description: 本月下载次数（自然月，含打包下载）
                 monthRedirectDownloads:
                     type: string
-                    description: 本月下载中经 302 直链由存储端直接下发的次数
-            description: 分享统计（当前用户全部分享，不受筛选/分页影响）
-        v1.SignAgentFilesResponse:
-            type: object
-            properties:
-                urls:
-                    type: array
-                    items:
-                        type: string
-                    description: 和 paths 一一对应；文件不在或不在能访问的目录里为空
+                    description: 本月下载中由存储来源直接下发（302）的次数
+            description: 分享统计（我的全部分享，不受筛选和分页影响）
         v1.SiteConfig:
             type: object
             properties:
@@ -29580,31 +29563,21 @@ components:
                     description: 展示名称
                 code:
                     type: string
-                    description: 提取码，空=公开
+                    description: 提取码，空为不需要
+                direct:
+                    type: boolean
+                    description: 直链
                 expiresAt:
                     type: string
-                    description: 过期时间，空=永久
+                    description: 过期时间，空为永久
                     format: date-time
                 maxDownloads:
                     type: string
-                    description: 下载次数上限，0=不限
+                    description: 下载次数上限，0 为不限
                 enabled:
                     type: boolean
                     description: 是否启用
-                items:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/v1.ShareItem'
-                    description: 新的分享内容（可跨来源；仅需填 source_id + path），空=不修改
-            description: 更新分享请求（全量覆盖可编辑字段）
-        v1.UpdateShareResponse:
-            type: object
-            properties:
-                info:
-                    allOf:
-                        - $ref: '#/components/schemas/v1.ShareInfo'
-                    description: 分享信息
-            description: 更新分享响应
+            description: 修改分享的设置
         v1.UpdateSiteConfigRequest:
             type: object
             properties:
@@ -29816,21 +29789,51 @@ components:
                     description: 是否已取消上传
                 expiredAt:
                     type: string
-                    description: 预签名过期时间
+                    description: 上传会话过期时间
                     format: date-time
                 partUrls:
                     type: object
                     additionalProperties:
                         type: string
                     description: |-
-                        各分片的上传 URL（partNumber→URL）。本地/FTP/WebDAV 指向 momoko 签名端点，OSS 指向来源预签名直链。
-                         前端对每片 PUT part_urls[n]，来源透明、一套代码。
+                        各分片的上传地址（分片序号→地址）。本机、FTP、WebDAV 为 momoko 的 /api/v1/uploads/{上传}/{分片}（要登录），
+                         OSS 为来源自己的预签名地址。前端对每片 PUT 到这里。
                 skipVerify:
                     type: boolean
                     description: |-
                         分片直传到来源（OSS）：查一次状态也要请求来源（按次计费），PUT 全部成功后直接收尾，不查状态补传；
                          缺片由收尾报错，重试时按已传分片续传
             description: 上传信息
+        v1.UploadPassportClientLogRequest:
+            type: object
+            properties:
+                game:
+                    type: string
+                    description: 游戏（适配器 id，如 gakumas、azurpromilia）
+                serverId:
+                    type: string
+                    description: 客户端所在的服务器（还没选服务器时为空）
+                reason:
+                    type: string
+                    description: 上传原因：exception 异常 / crash 崩溃 / fatal 初始化失败（客户端自动上传）/ manual 玩家手动上传
+                summary:
+                    type: string
+                    description: 摘要（最多 512 字）
+                note:
+                    type: string
+                    description: 玩家填写的说明（最多 500 字）
+                device:
+                    type: string
+                    description: 设备（最多 200 字）
+                clientVersion:
+                    type: string
+                    description: 客户端版本（最多 64 字）
+                occurredAt:
+                    type: string
+                    description: 客户端记录日志的时间（Unix 毫秒，0 为上传时间）
+                content:
+                    type: string
+                    description: 日志原文
         v1.UploadThemeAssetRequest:
             type: object
             properties:

@@ -10,6 +10,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	_ "momoko/api/gen/momoko"
 	_ "momoko/api/gen/v1"
 	reflect "reflect"
 	sync "sync"
@@ -779,7 +780,7 @@ var File_v1_gakumas_passport_proto protoreflect.FileDescriptor
 const file_v1_gakumas_passport_proto_rawDesc = "" +
 	"\n" +
 	"\x19v1/gakumas/passport.proto\x12\n" +
-	"v1.gakumas\x1a\x1cgoogle/api/annotations.proto\x1a\x14v1/game_common.proto\x1a\x16v1/gakumas/types.proto\"(\n" +
+	"v1.gakumas\x1a\x1cgoogle/api/annotations.proto\x1a\x14v1/game_common.proto\x1a\x16v1/gakumas/types.proto\x1a\x13momoko/access.proto\"(\n" +
 	"\tMyRequest\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\"\xdc\x01\n" +
 	"\x11MyMemoriesRequest\x12\x1b\n" +
@@ -834,23 +835,23 @@ const file_v1_gakumas_passport_proto_rawDesc = "" +
 	"\n" +
 	"PlayerGame\x12,\n" +
 	"\x04game\x18\x01 \x01(\v2\x18.v1.gakumas.ManifestGameR\x04game\x12'\n" +
-	"\x05modes\x18\x02 \x01(\v2\x11.v1.gakumas.ModesR\x05modes2\x97\x0f\n" +
-	"\x16GakumasPassportService\x12h\n" +
-	"\aGetGame\x12\x15.v1.gakumas.MyRequest\x1a\x16.v1.gakumas.PlayerGame\".\x82\xd3\xe4\x93\x02(\x12&/api/v1/gakumas/games/{server_id}/game\x12p\n" +
-	"\vGetMyPlayer\x12\x15.v1.gakumas.MyRequest\x1a\x18.v1.gakumas.PlayerDetail\"0\x82\xd3\xe4\x93\x02*\x12(/api/v1/gakumas/games/{server_id}/player\x12\x81\x01\n" +
-	"\x0fListMyIdolCards\x12\x1e.v1.gakumas.MyIdolCardsRequest\x1a\x18.v1.gakumas.IdolCardPage\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/gakumas/games/{server_id}/idol-cards\x12\x8d\x01\n" +
-	"\x12ListMySupportCards\x12!.v1.gakumas.MySupportCardsRequest\x1a\x1b.v1.gakumas.SupportCardPage\"7\x82\xd3\xe4\x93\x021\x12//api/v1/gakumas/games/{server_id}/support-cards\x12p\n" +
-	"\vListMyGifts\x12\x1a.v1.gakumas.MyGiftsRequest\x1a\x14.v1.gakumas.GiftPage\"/\x82\xd3\xe4\x93\x02)\x12'/api/v1/gakumas/games/{server_id}/gifts\x12\x85\x01\n" +
-	"\x10ListMyGashaDraws\x12\x1f.v1.gakumas.MyGashaDrawsRequest\x1a\x19.v1.gakumas.GashaDrawPage\"5\x82\xd3\xe4\x93\x02/\x12-/api/v1/gakumas/games/{server_id}/gasha-draws\x12{\n" +
-	"\x0eListMyMemories\x12\x1d.v1.gakumas.MyMemoriesRequest\x1a\x16.v1.gakumas.MemoryPage\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/gakumas/games/{server_id}/memories\x12\x84\x01\n" +
-	"\vGetMyMemory\x12\x1b.v1.gakumas.MyMemoryRequest\x1a\x18.v1.gakumas.MemoryDetail\">\x82\xd3\xe4\x93\x028\x126/api/v1/gakumas/games/{server_id}/memories/{memory_id}\x12\x83\x01\n" +
-	"\x0eGetMemoryPhoto\x12 .v1.gakumas.MyMemoryPhotoRequest\x1a\x17.v1.gakumas.MemoryPhoto\"6\x82\xd3\xe4\x93\x020\x12./api/v1/gakumas/games/{server_id}/memory-photo\x12\x8c\x01\n" +
-	"\x11SetMyRentalMemory\x12!.v1.gakumas.MyRentalMemoryRequest\x1a\x18.v1.gakumas.RentalChange\":\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/gakumas/games/{server_id}/rental-memory\x12\x9c\x01\n" +
-	"\x16SetMyRentalSupportCard\x12&.v1.gakumas.MyRentalSupportCardRequest\x1a\x18.v1.gakumas.RentalChange\"@\x82\xd3\xe4\x93\x02::\x01*\"5/api/v1/gakumas/games/{server_id}/rental-support-card\x12z\n" +
-	"\x10GetMyMeishiImage\x12\x15.v1.gakumas.MyRequest\x1a\x17.v1.gakumas.MeishiImage\"6\x82\xd3\xe4\x93\x020\x12./api/v1/gakumas/games/{server_id}/meishi-image\x12g\n" +
-	"\bGetMyPvp\x12\x15.v1.gakumas.MyRequest\x1a\x15.v1.gakumas.PlayerPvp\"-\x82\xd3\xe4\x93\x02'\x12%/api/v1/gakumas/games/{server_id}/pvp\x12s\n" +
-	"\fGetMySeminar\x12\x15.v1.gakumas.MyRequest\x1a\x19.v1.gakumas.PlayerSeminar\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/gakumas/games/{server_id}/seminar\x12\x80\x01\n" +
-	"\x11ListOngoingGashas\x12\x15.v1.gakumas.MyRequest\x1a\x1a.v1.gakumas.GashaEntryPage\"8\x82\xd3\xe4\x93\x022\x120/api/v1/gakumas/games/{server_id}/gashas/ongoingB%Z#momoko/api/gen/v1/gakumas;gakumasv1b\x06proto3"
+	"\x05modes\x18\x02 \x01(\v2\x11.v1.gakumas.ModesR\x05modes2\xf3\x0f\n" +
+	"\x16GakumasPassportService\x12n\n" +
+	"\aGetGame\x12\x15.v1.gakumas.MyRequest\x1a\x16.v1.gakumas.PlayerGame\"4\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02(\x12&/api/v1/gakumas/games/{server_id}/game\x12v\n" +
+	"\vGetMyPlayer\x12\x15.v1.gakumas.MyRequest\x1a\x18.v1.gakumas.PlayerDetail\"6\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02*\x12(/api/v1/gakumas/games/{server_id}/player\x12\x87\x01\n" +
+	"\x0fListMyIdolCards\x12\x1e.v1.gakumas.MyIdolCardsRequest\x1a\x18.v1.gakumas.IdolCardPage\":\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02.\x12,/api/v1/gakumas/games/{server_id}/idol-cards\x12\x93\x01\n" +
+	"\x12ListMySupportCards\x12!.v1.gakumas.MySupportCardsRequest\x1a\x1b.v1.gakumas.SupportCardPage\"=\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x021\x12//api/v1/gakumas/games/{server_id}/support-cards\x12v\n" +
+	"\vListMyGifts\x12\x1a.v1.gakumas.MyGiftsRequest\x1a\x14.v1.gakumas.GiftPage\"5\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02)\x12'/api/v1/gakumas/games/{server_id}/gifts\x12\x8b\x01\n" +
+	"\x10ListMyGashaDraws\x12\x1f.v1.gakumas.MyGashaDrawsRequest\x1a\x19.v1.gakumas.GashaDrawPage\";\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02/\x12-/api/v1/gakumas/games/{server_id}/gasha-draws\x12\x81\x01\n" +
+	"\x0eListMyMemories\x12\x1d.v1.gakumas.MyMemoriesRequest\x1a\x16.v1.gakumas.MemoryPage\"8\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02,\x12*/api/v1/gakumas/games/{server_id}/memories\x12\x8a\x01\n" +
+	"\vGetMyMemory\x12\x1b.v1.gakumas.MyMemoryRequest\x1a\x18.v1.gakumas.MemoryDetail\"D\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x028\x126/api/v1/gakumas/games/{server_id}/memories/{memory_id}\x12\x89\x01\n" +
+	"\x0eGetMemoryPhoto\x12 .v1.gakumas.MyMemoryPhotoRequest\x1a\x17.v1.gakumas.MemoryPhoto\"<\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x020\x12./api/v1/gakumas/games/{server_id}/memory-photo\x12\x92\x01\n" +
+	"\x11SetMyRentalMemory\x12!.v1.gakumas.MyRentalMemoryRequest\x1a\x18.v1.gakumas.RentalChange\"@\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/gakumas/games/{server_id}/rental-memory\x12\xa2\x01\n" +
+	"\x16SetMyRentalSupportCard\x12&.v1.gakumas.MyRentalSupportCardRequest\x1a\x18.v1.gakumas.RentalChange\"F\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02::\x01*\"5/api/v1/gakumas/games/{server_id}/rental-support-card\x12\x80\x01\n" +
+	"\x10GetMyMeishiImage\x12\x15.v1.gakumas.MyRequest\x1a\x17.v1.gakumas.MeishiImage\"<\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x020\x12./api/v1/gakumas/games/{server_id}/meishi-image\x12m\n" +
+	"\bGetMyPvp\x12\x15.v1.gakumas.MyRequest\x1a\x15.v1.gakumas.PlayerPvp\"3\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02'\x12%/api/v1/gakumas/games/{server_id}/pvp\x12y\n" +
+	"\fGetMySeminar\x12\x15.v1.gakumas.MyRequest\x1a\x19.v1.gakumas.PlayerSeminar\"7\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02+\x12)/api/v1/gakumas/games/{server_id}/seminar\x12\x86\x01\n" +
+	"\x11ListOngoingGashas\x12\x15.v1.gakumas.MyRequest\x1a\x1a.v1.gakumas.GashaEntryPage\">\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x022\x120/api/v1/gakumas/games/{server_id}/gashas/ongoingB%Z#momoko/api/gen/v1/gakumas;gakumasv1b\x06proto3"
 
 var (
 	file_v1_gakumas_passport_proto_rawDescOnce sync.Once

@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
   createGameServerBackup,
@@ -94,7 +94,7 @@ import {
   updateGameServerBackupPolicy,
 } from '@/api/gameServer'
 import { getRequestErrorMessage } from '@/utils/request'
-import { downloadFileFromUrl, resolvePreSignedFileUrl } from '@/utils/file'
+import { downloadFileFromUrl, resolveDownloadUrl } from '@/utils/file'
 import type { GameAdapter, GameServerBackupInfo, GameServerInfo, GameServerTask, ListGameServerBackupsResponse } from '@/types/v1/game_server'
 import { fmtBytes, fmtTime } from '../../shared'
 import TaskPanel from './TaskPanel.vue'
@@ -184,7 +184,7 @@ const savePolicy = async () => {
 const download = async (b: GameServerBackupInfo) => {
   try {
     const { data: res } = await downloadGameServerBackup(id.value, b.id)
-    downloadFileFromUrl(resolvePreSignedFileUrl(res.downloadUrlPath), b.fileName)
+    downloadFileFromUrl(resolveDownloadUrl(res.url), b.fileName)
   } catch (e) {
     fb.error(getRequestErrorMessage(e, t('gameServers.common.failed')))
   }
@@ -227,8 +227,7 @@ const remove = async () => {
   }
 }
 
-// 标签页在 KeepAlive 里，首次挂载也会触发 onActivated：只在这里加载，避免挂载时请求两次
-onActivated(load)
+onMounted(load)
 </script>
 
 <style scoped lang="scss">

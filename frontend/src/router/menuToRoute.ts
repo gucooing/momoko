@@ -28,7 +28,7 @@ export const menuToRoute = (menuList: MenuInfo[]) => {
           title: menu.title,
           id: menu.id,
           parentId: menu.parentId,
-          keepAlive: true,
+          tab: true,
         },
       })
     }

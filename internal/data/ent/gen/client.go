@@ -20,6 +20,7 @@ import (
 	"momoko/internal/data/ent/gen/agentsession"
 	"momoko/internal/data/ent/gen/agentskill"
 	"momoko/internal/data/ent/gen/agentworkspace"
+	"momoko/internal/data/ent/gen/clientlog"
 	"momoko/internal/data/ent/gen/emailtemplate"
 	"momoko/internal/data/ent/gen/fileshare"
 	"momoko/internal/data/ent/gen/filesharedownload"
@@ -28,7 +29,6 @@ import (
 	"momoko/internal/data/ent/gen/fileuploadchunk"
 	"momoko/internal/data/ent/gen/frptunnel"
 	"momoko/internal/data/ent/gen/frptunnelstat"
-	"momoko/internal/data/ent/gen/gameclientlog"
 	"momoko/internal/data/ent/gen/gameconfigrevision"
 	"momoko/internal/data/ent/gen/gameserver"
 	"momoko/internal/data/ent/gen/gameserverbackup"
@@ -103,6 +103,8 @@ type Client struct {
 	AgentSkill *AgentSkillClient
 	// AgentWorkspace is the client for interacting with the AgentWorkspace builders.
 	AgentWorkspace *AgentWorkspaceClient
+	// ClientLog is the client for interacting with the ClientLog builders.
+	ClientLog *ClientLogClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
 	EmailTemplate *EmailTemplateClient
 	// FileShare is the client for interacting with the FileShare builders.
@@ -119,8 +121,6 @@ type Client struct {
 	FrpTunnel *FrpTunnelClient
 	// FrpTunnelStat is the client for interacting with the FrpTunnelStat builders.
 	FrpTunnelStat *FrpTunnelStatClient
-	// GameClientLog is the client for interacting with the GameClientLog builders.
-	GameClientLog *GameClientLogClient
 	// GameConfigRevision is the client for interacting with the GameConfigRevision builders.
 	GameConfigRevision *GameConfigRevisionClient
 	// GameServer is the client for interacting with the GameServer builders.
@@ -225,6 +225,7 @@ func (c *Client) init() {
 	c.AgentSession = NewAgentSessionClient(c.config)
 	c.AgentSkill = NewAgentSkillClient(c.config)
 	c.AgentWorkspace = NewAgentWorkspaceClient(c.config)
+	c.ClientLog = NewClientLogClient(c.config)
 	c.EmailTemplate = NewEmailTemplateClient(c.config)
 	c.FileShare = NewFileShareClient(c.config)
 	c.FileShareDownload = NewFileShareDownloadClient(c.config)
@@ -233,7 +234,6 @@ func (c *Client) init() {
 	c.FileUploadChunk = NewFileUploadChunkClient(c.config)
 	c.FrpTunnel = NewFrpTunnelClient(c.config)
 	c.FrpTunnelStat = NewFrpTunnelStatClient(c.config)
-	c.GameClientLog = NewGameClientLogClient(c.config)
 	c.GameConfigRevision = NewGameConfigRevisionClient(c.config)
 	c.GameServer = NewGameServerClient(c.config)
 	c.GameServerBackup = NewGameServerBackupClient(c.config)
@@ -377,6 +377,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AgentSession:       NewAgentSessionClient(cfg),
 		AgentSkill:         NewAgentSkillClient(cfg),
 		AgentWorkspace:     NewAgentWorkspaceClient(cfg),
+		ClientLog:          NewClientLogClient(cfg),
 		EmailTemplate:      NewEmailTemplateClient(cfg),
 		FileShare:          NewFileShareClient(cfg),
 		FileShareDownload:  NewFileShareDownloadClient(cfg),
@@ -385,7 +386,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		FileUploadChunk:    NewFileUploadChunkClient(cfg),
 		FrpTunnel:          NewFrpTunnelClient(cfg),
 		FrpTunnelStat:      NewFrpTunnelStatClient(cfg),
-		GameClientLog:      NewGameClientLogClient(cfg),
 		GameConfigRevision: NewGameConfigRevisionClient(cfg),
 		GameServer:         NewGameServerClient(cfg),
 		GameServerBackup:   NewGameServerBackupClient(cfg),
@@ -456,6 +456,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AgentSession:       NewAgentSessionClient(cfg),
 		AgentSkill:         NewAgentSkillClient(cfg),
 		AgentWorkspace:     NewAgentWorkspaceClient(cfg),
+		ClientLog:          NewClientLogClient(cfg),
 		EmailTemplate:      NewEmailTemplateClient(cfg),
 		FileShare:          NewFileShareClient(cfg),
 		FileShareDownload:  NewFileShareDownloadClient(cfg),
@@ -464,7 +465,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		FileUploadChunk:    NewFileUploadChunkClient(cfg),
 		FrpTunnel:          NewFrpTunnelClient(cfg),
 		FrpTunnelStat:      NewFrpTunnelStatClient(cfg),
-		GameClientLog:      NewGameClientLogClient(cfg),
 		GameConfigRevision: NewGameConfigRevisionClient(cfg),
 		GameServer:         NewGameServerClient(cfg),
 		GameServerBackup:   NewGameServerBackupClient(cfg),
@@ -538,8 +538,8 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.AgentEvent, c.AgentMcpServer, c.AgentNotify, c.AgentProvider, c.AgentRuntime,
 		c.AgentRuntimeModel, c.AgentSession, c.AgentSkill, c.AgentWorkspace,
-		c.EmailTemplate, c.FileShare, c.FileShareDownload, c.FileSource, c.FileUpload,
-		c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat, c.GameClientLog,
+		c.ClientLog, c.EmailTemplate, c.FileShare, c.FileShareDownload, c.FileSource,
+		c.FileUpload, c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat,
 		c.GameConfigRevision, c.GameServer, c.GameServerBackup, c.GameServerHistory,
 		c.GiftCode, c.GiftCodeBatch, c.GiftCodeRedeem, c.GmExecution, c.GmSelfService,
 		c.IQCheckPrompt, c.IQCheckResult, c.IQCheckSite, c.Instance, c.InstanceType,
@@ -560,8 +560,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.AgentEvent, c.AgentMcpServer, c.AgentNotify, c.AgentProvider, c.AgentRuntime,
 		c.AgentRuntimeModel, c.AgentSession, c.AgentSkill, c.AgentWorkspace,
-		c.EmailTemplate, c.FileShare, c.FileShareDownload, c.FileSource, c.FileUpload,
-		c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat, c.GameClientLog,
+		c.ClientLog, c.EmailTemplate, c.FileShare, c.FileShareDownload, c.FileSource,
+		c.FileUpload, c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat,
 		c.GameConfigRevision, c.GameServer, c.GameServerBackup, c.GameServerHistory,
 		c.GiftCode, c.GiftCodeBatch, c.GiftCodeRedeem, c.GmExecution, c.GmSelfService,
 		c.IQCheckPrompt, c.IQCheckResult, c.IQCheckSite, c.Instance, c.InstanceType,
@@ -597,6 +597,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AgentSkill.mutate(ctx, m)
 	case *AgentWorkspaceMutation:
 		return c.AgentWorkspace.mutate(ctx, m)
+	case *ClientLogMutation:
+		return c.ClientLog.mutate(ctx, m)
 	case *EmailTemplateMutation:
 		return c.EmailTemplate.mutate(ctx, m)
 	case *FileShareMutation:
@@ -613,8 +615,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.FrpTunnel.mutate(ctx, m)
 	case *FrpTunnelStatMutation:
 		return c.FrpTunnelStat.mutate(ctx, m)
-	case *GameClientLogMutation:
-		return c.GameClientLog.mutate(ctx, m)
 	case *GameConfigRevisionMutation:
 		return c.GameConfigRevision.mutate(ctx, m)
 	case *GameServerMutation:
@@ -1901,6 +1901,139 @@ func (c *AgentWorkspaceClient) mutate(ctx context.Context, m *AgentWorkspaceMuta
 	}
 }
 
+// ClientLogClient is a client for the ClientLog schema.
+type ClientLogClient struct {
+	config
+}
+
+// NewClientLogClient returns a client for the ClientLog from the given config.
+func NewClientLogClient(c config) *ClientLogClient {
+	return &ClientLogClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `clientlog.Hooks(f(g(h())))`.
+func (c *ClientLogClient) Use(hooks ...Hook) {
+	c.hooks.ClientLog = append(c.hooks.ClientLog, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `clientlog.Intercept(f(g(h())))`.
+func (c *ClientLogClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ClientLog = append(c.inters.ClientLog, interceptors...)
+}
+
+// Create returns a builder for creating a ClientLog entity.
+func (c *ClientLogClient) Create() *ClientLogCreate {
+	mutation := newClientLogMutation(c.config, OpCreate)
+	return &ClientLogCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ClientLog entities.
+func (c *ClientLogClient) CreateBulk(builders ...*ClientLogCreate) *ClientLogCreateBulk {
+	return &ClientLogCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ClientLogClient) MapCreateBulk(slice any, setFunc func(*ClientLogCreate, int)) *ClientLogCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ClientLogCreateBulk{err: fmt.Errorf("calling to ClientLogClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ClientLogCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ClientLogCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ClientLog.
+func (c *ClientLogClient) Update() *ClientLogUpdate {
+	mutation := newClientLogMutation(c.config, OpUpdate)
+	return &ClientLogUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ClientLogClient) UpdateOne(_m *ClientLog) *ClientLogUpdateOne {
+	mutation := newClientLogMutation(c.config, OpUpdateOne, withClientLog(_m))
+	return &ClientLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ClientLogClient) UpdateOneID(id string) *ClientLogUpdateOne {
+	mutation := newClientLogMutation(c.config, OpUpdateOne, withClientLogID(id))
+	return &ClientLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ClientLog.
+func (c *ClientLogClient) Delete() *ClientLogDelete {
+	mutation := newClientLogMutation(c.config, OpDelete)
+	return &ClientLogDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ClientLogClient) DeleteOne(_m *ClientLog) *ClientLogDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ClientLogClient) DeleteOneID(id string) *ClientLogDeleteOne {
+	builder := c.Delete().Where(clientlog.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ClientLogDeleteOne{builder}
+}
+
+// Query returns a query builder for ClientLog.
+func (c *ClientLogClient) Query() *ClientLogQuery {
+	return &ClientLogQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeClientLog},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ClientLog entity by its id.
+func (c *ClientLogClient) Get(ctx context.Context, id string) (*ClientLog, error) {
+	return c.Query().Where(clientlog.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ClientLogClient) GetX(ctx context.Context, id string) *ClientLog {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *ClientLogClient) Hooks() []Hook {
+	return c.hooks.ClientLog
+}
+
+// Interceptors returns the client interceptors.
+func (c *ClientLogClient) Interceptors() []Interceptor {
+	return c.inters.ClientLog
+}
+
+func (c *ClientLogClient) mutate(ctx context.Context, m *ClientLogMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ClientLogCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ClientLogUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ClientLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ClientLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("gen: unknown ClientLog mutation op: %q", m.Op())
+	}
+}
+
 // EmailTemplateClient is a client for the EmailTemplate schema.
 type EmailTemplateClient struct {
 	config
@@ -3058,139 +3191,6 @@ func (c *FrpTunnelStatClient) mutate(ctx context.Context, m *FrpTunnelStatMutati
 		return (&FrpTunnelStatDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("gen: unknown FrpTunnelStat mutation op: %q", m.Op())
-	}
-}
-
-// GameClientLogClient is a client for the GameClientLog schema.
-type GameClientLogClient struct {
-	config
-}
-
-// NewGameClientLogClient returns a client for the GameClientLog from the given config.
-func NewGameClientLogClient(c config) *GameClientLogClient {
-	return &GameClientLogClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `gameclientlog.Hooks(f(g(h())))`.
-func (c *GameClientLogClient) Use(hooks ...Hook) {
-	c.hooks.GameClientLog = append(c.hooks.GameClientLog, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `gameclientlog.Intercept(f(g(h())))`.
-func (c *GameClientLogClient) Intercept(interceptors ...Interceptor) {
-	c.inters.GameClientLog = append(c.inters.GameClientLog, interceptors...)
-}
-
-// Create returns a builder for creating a GameClientLog entity.
-func (c *GameClientLogClient) Create() *GameClientLogCreate {
-	mutation := newGameClientLogMutation(c.config, OpCreate)
-	return &GameClientLogCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of GameClientLog entities.
-func (c *GameClientLogClient) CreateBulk(builders ...*GameClientLogCreate) *GameClientLogCreateBulk {
-	return &GameClientLogCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *GameClientLogClient) MapCreateBulk(slice any, setFunc func(*GameClientLogCreate, int)) *GameClientLogCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &GameClientLogCreateBulk{err: fmt.Errorf("calling to GameClientLogClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*GameClientLogCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &GameClientLogCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for GameClientLog.
-func (c *GameClientLogClient) Update() *GameClientLogUpdate {
-	mutation := newGameClientLogMutation(c.config, OpUpdate)
-	return &GameClientLogUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *GameClientLogClient) UpdateOne(_m *GameClientLog) *GameClientLogUpdateOne {
-	mutation := newGameClientLogMutation(c.config, OpUpdateOne, withGameClientLog(_m))
-	return &GameClientLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *GameClientLogClient) UpdateOneID(id string) *GameClientLogUpdateOne {
-	mutation := newGameClientLogMutation(c.config, OpUpdateOne, withGameClientLogID(id))
-	return &GameClientLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for GameClientLog.
-func (c *GameClientLogClient) Delete() *GameClientLogDelete {
-	mutation := newGameClientLogMutation(c.config, OpDelete)
-	return &GameClientLogDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *GameClientLogClient) DeleteOne(_m *GameClientLog) *GameClientLogDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *GameClientLogClient) DeleteOneID(id string) *GameClientLogDeleteOne {
-	builder := c.Delete().Where(gameclientlog.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &GameClientLogDeleteOne{builder}
-}
-
-// Query returns a query builder for GameClientLog.
-func (c *GameClientLogClient) Query() *GameClientLogQuery {
-	return &GameClientLogQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeGameClientLog},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a GameClientLog entity by its id.
-func (c *GameClientLogClient) Get(ctx context.Context, id string) (*GameClientLog, error) {
-	return c.Query().Where(gameclientlog.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *GameClientLogClient) GetX(ctx context.Context, id string) *GameClientLog {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *GameClientLogClient) Hooks() []Hook {
-	return c.hooks.GameClientLog
-}
-
-// Interceptors returns the client interceptors.
-func (c *GameClientLogClient) Interceptors() []Interceptor {
-	return c.inters.GameClientLog
-}
-
-func (c *GameClientLogClient) mutate(ctx context.Context, m *GameClientLogMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&GameClientLogCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&GameClientLogUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&GameClientLogUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&GameClientLogDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("gen: unknown GameClientLog mutation op: %q", m.Op())
 	}
 }
 
@@ -9056,9 +9056,9 @@ func (c *WalletTransactionClient) mutate(ctx context.Context, m *WalletTransacti
 type (
 	hooks struct {
 		AgentEvent, AgentMcpServer, AgentNotify, AgentProvider, AgentRuntime,
-		AgentRuntimeModel, AgentSession, AgentSkill, AgentWorkspace, EmailTemplate,
-		FileShare, FileShareDownload, FileSource, FileUpload, FileUploadChunk,
-		FrpTunnel, FrpTunnelStat, GameClientLog, GameConfigRevision, GameServer,
+		AgentRuntimeModel, AgentSession, AgentSkill, AgentWorkspace, ClientLog,
+		EmailTemplate, FileShare, FileShareDownload, FileSource, FileUpload,
+		FileUploadChunk, FrpTunnel, FrpTunnelStat, GameConfigRevision, GameServer,
 		GameServerBackup, GameServerHistory, GiftCode, GiftCodeBatch, GiftCodeRedeem,
 		GmExecution, GmSelfService, IQCheckPrompt, IQCheckResult, IQCheckSite,
 		Instance, InstanceType, Menu, MonitorSample, Node, OIDCClient, OperationLog,
@@ -9070,9 +9070,9 @@ type (
 	}
 	inters struct {
 		AgentEvent, AgentMcpServer, AgentNotify, AgentProvider, AgentRuntime,
-		AgentRuntimeModel, AgentSession, AgentSkill, AgentWorkspace, EmailTemplate,
-		FileShare, FileShareDownload, FileSource, FileUpload, FileUploadChunk,
-		FrpTunnel, FrpTunnelStat, GameClientLog, GameConfigRevision, GameServer,
+		AgentRuntimeModel, AgentSession, AgentSkill, AgentWorkspace, ClientLog,
+		EmailTemplate, FileShare, FileShareDownload, FileSource, FileUpload,
+		FileUploadChunk, FrpTunnel, FrpTunnelStat, GameConfigRevision, GameServer,
 		GameServerBackup, GameServerHistory, GiftCode, GiftCodeBatch, GiftCodeRedeem,
 		GmExecution, GmSelfService, IQCheckPrompt, IQCheckResult, IQCheckSite,
 		Instance, InstanceType, Menu, MonitorSample, Node, OIDCClient, OperationLog,

@@ -1,9 +1,9 @@
 // 顶栏「终端」悬浮窗的状态（模块级，挂在外壳上，切换页面不丢）：
 // 窗口开着 / 最小化、终端标签（本机 shell 或 SSH 主机）、当前标签、窗口位置与大小、外观（这两样记在 localStorage）。
 // 关闭窗口 = 清空全部标签，终端组件卸载即断开连接，和刷新网页一样。
-import { onActivated, onBeforeUnmount, onDeactivated, reactive, watch } from 'vue'
+import { onBeforeUnmount, reactive, watch } from 'vue'
 import type { ConsoleSocketStatus } from '@/stores/instance/types'
-import { FONT_SIZE_MAX, FONT_SIZE_MIN, sharedTerminalFontSize } from '@/components/terminal/useTerminalX'
+import { FONT_SIZE_MAX, FONT_SIZE_MIN, sharedFontSize } from '@/components/terminal/fontSize'
 
 /** 本机终端、SSH，或者 Agent 官方账户的登录终端（在服务器上跑那一系的登录命令） */
 export type DockTabKind = 'local' | 'ssh' | 'login'
@@ -92,7 +92,7 @@ export const LOOK_OPACITY_MIN = 0.3
 const LOOK_KEY = 'momoko.termDock.look'
 
 // 字号从其他终端页现在用的开始，原来调过字号的人打开悬浮终端不会变
-const defaultLook = (): DockLook => ({ opacity: 1, blur: true, fontSize: sharedTerminalFontSize() })
+const defaultLook = (): DockLook => ({ opacity: 1, blur: true, fontSize: sharedFontSize.value })
 
 const fitLook = (l: DockLook): DockLook => ({
   opacity: clamp(Math.round(l.opacity * 100) / 100, LOOK_OPACITY_MIN, 1),
@@ -209,28 +209,21 @@ export const removeTab = (key: string) => {
 }
 
 // —— Agent Code 页当前会话的运行目录（工作区目录、工作树目录或临时目录），给「在当前会话的目录打开」用 ——
-// 只在 Code 页在前台、开着会话时有值；切到别的页（KeepAlive 停用）或卸载就清掉。
+// 只在 Code 页开着、有会话时有值；离开 Code 页（页面卸载）就清掉。
 export const sessionDir = reactive({ cwd: '', name: '' })
 
 /** Code 页调用：把当前会话的目录交给悬浮终端 */
 export const useDockSessionDir = (get: () => { cwd: string; workspaceName: string } | null | undefined) => {
-  let shown = true
-  const sync = () => {
-    const s = shown ? get() : null
-    sessionDir.cwd = s?.cwd || ''
-    sessionDir.name = s?.workspaceName || ''
-  }
-  watch([() => get()?.cwd, () => get()?.workspaceName], sync, { immediate: true })
-  onActivated(() => {
-    shown = true
-    sync()
-  })
-  onDeactivated(() => {
-    shown = false
-    sync()
-  })
+  watch(
+    [() => get()?.cwd, () => get()?.workspaceName],
+    ([cwd, name]) => {
+      sessionDir.cwd = cwd || ''
+      sessionDir.name = name || ''
+    },
+    { immediate: true },
+  )
   onBeforeUnmount(() => {
-    shown = false
-    sync()
+    sessionDir.cwd = ''
+    sessionDir.name = ''
   })
 }

@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"momoko/internal/data/ent/gen/fileshare"
 	"momoko/internal/data/ent/gen/user"
-	"momoko/internal/data/ent/schema/sharetype"
 	"time"
 
 	"entgo.io/ent/dialect"
@@ -59,15 +58,63 @@ func (_c *FileShareCreate) SetUserID(v string) *FileShareCreate {
 	return _c
 }
 
+// SetKind sets the "kind" field.
+func (_c *FileShareCreate) SetKind(v fileshare.Kind) *FileShareCreate {
+	_c.mutation.SetKind(v)
+	return _c
+}
+
+// SetSourceID sets the "source_id" field.
+func (_c *FileShareCreate) SetSourceID(v string) *FileShareCreate {
+	_c.mutation.SetSourceID(v)
+	return _c
+}
+
+// SetNillableSourceID sets the "source_id" field if the given value is not nil.
+func (_c *FileShareCreate) SetNillableSourceID(v *string) *FileShareCreate {
+	if v != nil {
+		_c.SetSourceID(*v)
+	}
+	return _c
+}
+
+// SetPath sets the "path" field.
+func (_c *FileShareCreate) SetPath(v string) *FileShareCreate {
+	_c.mutation.SetPath(v)
+	return _c
+}
+
 // SetName sets the "name" field.
 func (_c *FileShareCreate) SetName(v string) *FileShareCreate {
 	_c.mutation.SetName(v)
 	return _c
 }
 
-// SetItems sets the "items" field.
-func (_c *FileShareCreate) SetItems(v []sharetype.Item) *FileShareCreate {
-	_c.mutation.SetItems(v)
+// SetSize sets the "size" field.
+func (_c *FileShareCreate) SetSize(v uint64) *FileShareCreate {
+	_c.mutation.SetSize(v)
+	return _c
+}
+
+// SetNillableSize sets the "size" field if the given value is not nil.
+func (_c *FileShareCreate) SetNillableSize(v *uint64) *FileShareCreate {
+	if v != nil {
+		_c.SetSize(*v)
+	}
+	return _c
+}
+
+// SetFileCount sets the "file_count" field.
+func (_c *FileShareCreate) SetFileCount(v int64) *FileShareCreate {
+	_c.mutation.SetFileCount(v)
+	return _c
+}
+
+// SetNillableFileCount sets the "file_count" field if the given value is not nil.
+func (_c *FileShareCreate) SetNillableFileCount(v *int64) *FileShareCreate {
+	if v != nil {
+		_c.SetFileCount(*v)
+	}
 	return _c
 }
 
@@ -87,6 +134,20 @@ func (_c *FileShareCreate) SetCode(v string) *FileShareCreate {
 func (_c *FileShareCreate) SetNillableCode(v *string) *FileShareCreate {
 	if v != nil {
 		_c.SetCode(*v)
+	}
+	return _c
+}
+
+// SetDirect sets the "direct" field.
+func (_c *FileShareCreate) SetDirect(v bool) *FileShareCreate {
+	_c.mutation.SetDirect(v)
+	return _c
+}
+
+// SetNillableDirect sets the "direct" field if the given value is not nil.
+func (_c *FileShareCreate) SetNillableDirect(v *bool) *FileShareCreate {
+	if v != nil {
+		_c.SetDirect(*v)
 	}
 	return _c
 }
@@ -201,9 +262,25 @@ func (_c *FileShareCreate) defaults() {
 		v := fileshare.DefaultUpdateTime()
 		_c.mutation.SetUpdateTime(v)
 	}
+	if _, ok := _c.mutation.SourceID(); !ok {
+		v := fileshare.DefaultSourceID
+		_c.mutation.SetSourceID(v)
+	}
+	if _, ok := _c.mutation.Size(); !ok {
+		v := fileshare.DefaultSize
+		_c.mutation.SetSize(v)
+	}
+	if _, ok := _c.mutation.FileCount(); !ok {
+		v := fileshare.DefaultFileCount
+		_c.mutation.SetFileCount(v)
+	}
 	if _, ok := _c.mutation.Code(); !ok {
 		v := fileshare.DefaultCode
 		_c.mutation.SetCode(v)
+	}
+	if _, ok := _c.mutation.Direct(); !ok {
+		v := fileshare.DefaultDirect
+		_c.mutation.SetDirect(v)
 	}
 	if _, ok := _c.mutation.MaxDownloads(); !ok {
 		v := fileshare.DefaultMaxDownloads
@@ -230,17 +307,37 @@ func (_c *FileShareCreate) check() error {
 	if _, ok := _c.mutation.UserID(); !ok {
 		return &ValidationError{Name: "user_id", err: errors.New(`gen: missing required field "FileShare.user_id"`)}
 	}
+	if _, ok := _c.mutation.Kind(); !ok {
+		return &ValidationError{Name: "kind", err: errors.New(`gen: missing required field "FileShare.kind"`)}
+	}
+	if v, ok := _c.mutation.Kind(); ok {
+		if err := fileshare.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`gen: validator failed for field "FileShare.kind": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.SourceID(); !ok {
+		return &ValidationError{Name: "source_id", err: errors.New(`gen: missing required field "FileShare.source_id"`)}
+	}
+	if _, ok := _c.mutation.Path(); !ok {
+		return &ValidationError{Name: "path", err: errors.New(`gen: missing required field "FileShare.path"`)}
+	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`gen: missing required field "FileShare.name"`)}
 	}
-	if _, ok := _c.mutation.Items(); !ok {
-		return &ValidationError{Name: "items", err: errors.New(`gen: missing required field "FileShare.items"`)}
+	if _, ok := _c.mutation.Size(); !ok {
+		return &ValidationError{Name: "size", err: errors.New(`gen: missing required field "FileShare.size"`)}
+	}
+	if _, ok := _c.mutation.FileCount(); !ok {
+		return &ValidationError{Name: "file_count", err: errors.New(`gen: missing required field "FileShare.file_count"`)}
 	}
 	if _, ok := _c.mutation.Token(); !ok {
 		return &ValidationError{Name: "token", err: errors.New(`gen: missing required field "FileShare.token"`)}
 	}
 	if _, ok := _c.mutation.Code(); !ok {
 		return &ValidationError{Name: "code", err: errors.New(`gen: missing required field "FileShare.code"`)}
+	}
+	if _, ok := _c.mutation.Direct(); !ok {
+		return &ValidationError{Name: "direct", err: errors.New(`gen: missing required field "FileShare.direct"`)}
 	}
 	if _, ok := _c.mutation.MaxDownloads(); !ok {
 		return &ValidationError{Name: "max_downloads", err: errors.New(`gen: missing required field "FileShare.max_downloads"`)}
@@ -298,13 +395,29 @@ func (_c *FileShareCreate) createSpec() (*FileShare, *sqlgraph.CreateSpec) {
 		_spec.SetField(fileshare.FieldUpdateTime, field.TypeTime, value)
 		_node.UpdateTime = value
 	}
+	if value, ok := _c.mutation.Kind(); ok {
+		_spec.SetField(fileshare.FieldKind, field.TypeEnum, value)
+		_node.Kind = value
+	}
+	if value, ok := _c.mutation.SourceID(); ok {
+		_spec.SetField(fileshare.FieldSourceID, field.TypeString, value)
+		_node.SourceID = value
+	}
+	if value, ok := _c.mutation.Path(); ok {
+		_spec.SetField(fileshare.FieldPath, field.TypeString, value)
+		_node.Path = value
+	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(fileshare.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
-	if value, ok := _c.mutation.Items(); ok {
-		_spec.SetField(fileshare.FieldItems, field.TypeJSON, value)
-		_node.Items = value
+	if value, ok := _c.mutation.Size(); ok {
+		_spec.SetField(fileshare.FieldSize, field.TypeUint64, value)
+		_node.Size = value
+	}
+	if value, ok := _c.mutation.FileCount(); ok {
+		_spec.SetField(fileshare.FieldFileCount, field.TypeInt64, value)
+		_node.FileCount = value
 	}
 	if value, ok := _c.mutation.Token(); ok {
 		_spec.SetField(fileshare.FieldToken, field.TypeString, value)
@@ -313,6 +426,10 @@ func (_c *FileShareCreate) createSpec() (*FileShare, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Code(); ok {
 		_spec.SetField(fileshare.FieldCode, field.TypeString, value)
 		_node.Code = value
+	}
+	if value, ok := _c.mutation.Direct(); ok {
+		_spec.SetField(fileshare.FieldDirect, field.TypeBool, value)
+		_node.Direct = value
 	}
 	if value, ok := _c.mutation.ExpiresAt(); ok {
 		_spec.SetField(fileshare.FieldExpiresAt, field.TypeTime, value)
@@ -423,6 +540,42 @@ func (u *FileShareUpsert) UpdateUserID() *FileShareUpsert {
 	return u
 }
 
+// SetKind sets the "kind" field.
+func (u *FileShareUpsert) SetKind(v fileshare.Kind) *FileShareUpsert {
+	u.Set(fileshare.FieldKind, v)
+	return u
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *FileShareUpsert) UpdateKind() *FileShareUpsert {
+	u.SetExcluded(fileshare.FieldKind)
+	return u
+}
+
+// SetSourceID sets the "source_id" field.
+func (u *FileShareUpsert) SetSourceID(v string) *FileShareUpsert {
+	u.Set(fileshare.FieldSourceID, v)
+	return u
+}
+
+// UpdateSourceID sets the "source_id" field to the value that was provided on create.
+func (u *FileShareUpsert) UpdateSourceID() *FileShareUpsert {
+	u.SetExcluded(fileshare.FieldSourceID)
+	return u
+}
+
+// SetPath sets the "path" field.
+func (u *FileShareUpsert) SetPath(v string) *FileShareUpsert {
+	u.Set(fileshare.FieldPath, v)
+	return u
+}
+
+// UpdatePath sets the "path" field to the value that was provided on create.
+func (u *FileShareUpsert) UpdatePath() *FileShareUpsert {
+	u.SetExcluded(fileshare.FieldPath)
+	return u
+}
+
 // SetName sets the "name" field.
 func (u *FileShareUpsert) SetName(v string) *FileShareUpsert {
 	u.Set(fileshare.FieldName, v)
@@ -435,15 +588,39 @@ func (u *FileShareUpsert) UpdateName() *FileShareUpsert {
 	return u
 }
 
-// SetItems sets the "items" field.
-func (u *FileShareUpsert) SetItems(v []sharetype.Item) *FileShareUpsert {
-	u.Set(fileshare.FieldItems, v)
+// SetSize sets the "size" field.
+func (u *FileShareUpsert) SetSize(v uint64) *FileShareUpsert {
+	u.Set(fileshare.FieldSize, v)
 	return u
 }
 
-// UpdateItems sets the "items" field to the value that was provided on create.
-func (u *FileShareUpsert) UpdateItems() *FileShareUpsert {
-	u.SetExcluded(fileshare.FieldItems)
+// UpdateSize sets the "size" field to the value that was provided on create.
+func (u *FileShareUpsert) UpdateSize() *FileShareUpsert {
+	u.SetExcluded(fileshare.FieldSize)
+	return u
+}
+
+// AddSize adds v to the "size" field.
+func (u *FileShareUpsert) AddSize(v uint64) *FileShareUpsert {
+	u.Add(fileshare.FieldSize, v)
+	return u
+}
+
+// SetFileCount sets the "file_count" field.
+func (u *FileShareUpsert) SetFileCount(v int64) *FileShareUpsert {
+	u.Set(fileshare.FieldFileCount, v)
+	return u
+}
+
+// UpdateFileCount sets the "file_count" field to the value that was provided on create.
+func (u *FileShareUpsert) UpdateFileCount() *FileShareUpsert {
+	u.SetExcluded(fileshare.FieldFileCount)
+	return u
+}
+
+// AddFileCount adds v to the "file_count" field.
+func (u *FileShareUpsert) AddFileCount(v int64) *FileShareUpsert {
+	u.Add(fileshare.FieldFileCount, v)
 	return u
 }
 
@@ -468,6 +645,18 @@ func (u *FileShareUpsert) SetCode(v string) *FileShareUpsert {
 // UpdateCode sets the "code" field to the value that was provided on create.
 func (u *FileShareUpsert) UpdateCode() *FileShareUpsert {
 	u.SetExcluded(fileshare.FieldCode)
+	return u
+}
+
+// SetDirect sets the "direct" field.
+func (u *FileShareUpsert) SetDirect(v bool) *FileShareUpsert {
+	u.Set(fileshare.FieldDirect, v)
+	return u
+}
+
+// UpdateDirect sets the "direct" field to the value that was provided on create.
+func (u *FileShareUpsert) UpdateDirect() *FileShareUpsert {
+	u.SetExcluded(fileshare.FieldDirect)
 	return u
 }
 
@@ -616,6 +805,48 @@ func (u *FileShareUpsertOne) UpdateUserID() *FileShareUpsertOne {
 	})
 }
 
+// SetKind sets the "kind" field.
+func (u *FileShareUpsertOne) SetKind(v fileshare.Kind) *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetKind(v)
+	})
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *FileShareUpsertOne) UpdateKind() *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateKind()
+	})
+}
+
+// SetSourceID sets the "source_id" field.
+func (u *FileShareUpsertOne) SetSourceID(v string) *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetSourceID(v)
+	})
+}
+
+// UpdateSourceID sets the "source_id" field to the value that was provided on create.
+func (u *FileShareUpsertOne) UpdateSourceID() *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateSourceID()
+	})
+}
+
+// SetPath sets the "path" field.
+func (u *FileShareUpsertOne) SetPath(v string) *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetPath(v)
+	})
+}
+
+// UpdatePath sets the "path" field to the value that was provided on create.
+func (u *FileShareUpsertOne) UpdatePath() *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdatePath()
+	})
+}
+
 // SetName sets the "name" field.
 func (u *FileShareUpsertOne) SetName(v string) *FileShareUpsertOne {
 	return u.Update(func(s *FileShareUpsert) {
@@ -630,17 +861,45 @@ func (u *FileShareUpsertOne) UpdateName() *FileShareUpsertOne {
 	})
 }
 
-// SetItems sets the "items" field.
-func (u *FileShareUpsertOne) SetItems(v []sharetype.Item) *FileShareUpsertOne {
+// SetSize sets the "size" field.
+func (u *FileShareUpsertOne) SetSize(v uint64) *FileShareUpsertOne {
 	return u.Update(func(s *FileShareUpsert) {
-		s.SetItems(v)
+		s.SetSize(v)
 	})
 }
 
-// UpdateItems sets the "items" field to the value that was provided on create.
-func (u *FileShareUpsertOne) UpdateItems() *FileShareUpsertOne {
+// AddSize adds v to the "size" field.
+func (u *FileShareUpsertOne) AddSize(v uint64) *FileShareUpsertOne {
 	return u.Update(func(s *FileShareUpsert) {
-		s.UpdateItems()
+		s.AddSize(v)
+	})
+}
+
+// UpdateSize sets the "size" field to the value that was provided on create.
+func (u *FileShareUpsertOne) UpdateSize() *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateSize()
+	})
+}
+
+// SetFileCount sets the "file_count" field.
+func (u *FileShareUpsertOne) SetFileCount(v int64) *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetFileCount(v)
+	})
+}
+
+// AddFileCount adds v to the "file_count" field.
+func (u *FileShareUpsertOne) AddFileCount(v int64) *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.AddFileCount(v)
+	})
+}
+
+// UpdateFileCount sets the "file_count" field to the value that was provided on create.
+func (u *FileShareUpsertOne) UpdateFileCount() *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateFileCount()
 	})
 }
 
@@ -669,6 +928,20 @@ func (u *FileShareUpsertOne) SetCode(v string) *FileShareUpsertOne {
 func (u *FileShareUpsertOne) UpdateCode() *FileShareUpsertOne {
 	return u.Update(func(s *FileShareUpsert) {
 		s.UpdateCode()
+	})
+}
+
+// SetDirect sets the "direct" field.
+func (u *FileShareUpsertOne) SetDirect(v bool) *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetDirect(v)
+	})
+}
+
+// UpdateDirect sets the "direct" field to the value that was provided on create.
+func (u *FileShareUpsertOne) UpdateDirect() *FileShareUpsertOne {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateDirect()
 	})
 }
 
@@ -995,6 +1268,48 @@ func (u *FileShareUpsertBulk) UpdateUserID() *FileShareUpsertBulk {
 	})
 }
 
+// SetKind sets the "kind" field.
+func (u *FileShareUpsertBulk) SetKind(v fileshare.Kind) *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetKind(v)
+	})
+}
+
+// UpdateKind sets the "kind" field to the value that was provided on create.
+func (u *FileShareUpsertBulk) UpdateKind() *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateKind()
+	})
+}
+
+// SetSourceID sets the "source_id" field.
+func (u *FileShareUpsertBulk) SetSourceID(v string) *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetSourceID(v)
+	})
+}
+
+// UpdateSourceID sets the "source_id" field to the value that was provided on create.
+func (u *FileShareUpsertBulk) UpdateSourceID() *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateSourceID()
+	})
+}
+
+// SetPath sets the "path" field.
+func (u *FileShareUpsertBulk) SetPath(v string) *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetPath(v)
+	})
+}
+
+// UpdatePath sets the "path" field to the value that was provided on create.
+func (u *FileShareUpsertBulk) UpdatePath() *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdatePath()
+	})
+}
+
 // SetName sets the "name" field.
 func (u *FileShareUpsertBulk) SetName(v string) *FileShareUpsertBulk {
 	return u.Update(func(s *FileShareUpsert) {
@@ -1009,17 +1324,45 @@ func (u *FileShareUpsertBulk) UpdateName() *FileShareUpsertBulk {
 	})
 }
 
-// SetItems sets the "items" field.
-func (u *FileShareUpsertBulk) SetItems(v []sharetype.Item) *FileShareUpsertBulk {
+// SetSize sets the "size" field.
+func (u *FileShareUpsertBulk) SetSize(v uint64) *FileShareUpsertBulk {
 	return u.Update(func(s *FileShareUpsert) {
-		s.SetItems(v)
+		s.SetSize(v)
 	})
 }
 
-// UpdateItems sets the "items" field to the value that was provided on create.
-func (u *FileShareUpsertBulk) UpdateItems() *FileShareUpsertBulk {
+// AddSize adds v to the "size" field.
+func (u *FileShareUpsertBulk) AddSize(v uint64) *FileShareUpsertBulk {
 	return u.Update(func(s *FileShareUpsert) {
-		s.UpdateItems()
+		s.AddSize(v)
+	})
+}
+
+// UpdateSize sets the "size" field to the value that was provided on create.
+func (u *FileShareUpsertBulk) UpdateSize() *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateSize()
+	})
+}
+
+// SetFileCount sets the "file_count" field.
+func (u *FileShareUpsertBulk) SetFileCount(v int64) *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetFileCount(v)
+	})
+}
+
+// AddFileCount adds v to the "file_count" field.
+func (u *FileShareUpsertBulk) AddFileCount(v int64) *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.AddFileCount(v)
+	})
+}
+
+// UpdateFileCount sets the "file_count" field to the value that was provided on create.
+func (u *FileShareUpsertBulk) UpdateFileCount() *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateFileCount()
 	})
 }
 
@@ -1048,6 +1391,20 @@ func (u *FileShareUpsertBulk) SetCode(v string) *FileShareUpsertBulk {
 func (u *FileShareUpsertBulk) UpdateCode() *FileShareUpsertBulk {
 	return u.Update(func(s *FileShareUpsert) {
 		s.UpdateCode()
+	})
+}
+
+// SetDirect sets the "direct" field.
+func (u *FileShareUpsertBulk) SetDirect(v bool) *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.SetDirect(v)
+	})
+}
+
+// UpdateDirect sets the "direct" field to the value that was provided on create.
+func (u *FileShareUpsertBulk) UpdateDirect() *FileShareUpsertBulk {
+	return u.Update(func(s *FileShareUpsert) {
+		s.UpdateDirect()
 	})
 }
 

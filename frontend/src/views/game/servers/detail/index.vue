@@ -104,9 +104,7 @@
         </RouterLink>
       </nav>
 
-      <KeepAlive>
-        <component :is="tabView" :key="`${id}:${currentTab}`" :server="info" :adapter="adapter" @changed="load(true)" />
-      </KeepAlive>
+      <component :is="tabView" :key="currentTab" :server="info" :adapter="adapter" @changed="load(true)" />
     </template>
 
     <ServerEditDialog v-model="editOpen" :server="info" @saved="load(true)" />
@@ -116,7 +114,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import '@/games'
@@ -150,7 +148,7 @@ const router = useRouter()
 const fb = useFeedback()
 const accessible = useAccessibleRoutes()
 
-// 页面缓存按路径区分，一个页面实例只对应一台服务器：编号在创建时取定，不跟随之后切到的其他页面的路由
+// 服务器编号在页面创建时取定：编号变了就是另一个页面，会重新创建
 const id = String(route.params.id || '')
 const info = ref<GameServerInfo | null>(null)
 const adapter = ref<GameAdapter | null>(null)
@@ -319,7 +317,7 @@ const onMenu = async (key: string) => {
   }
 }
 
-// 状态（进程、MGP、进行中的任务）只在页面处于前台时定时刷新；页面被缓存到后台时停下
+// 状态（进程、MGP、进行中的任务）每 5 秒刷新一次（浏览器标签在后台时跳过），离开页面就停
 let timer: ReturnType<typeof setInterval> | undefined
 const startTimer = () => {
   if (timer) return
@@ -336,11 +334,6 @@ onMounted(() => {
   load()
   startTimer()
 })
-onActivated(() => {
-  if (info.value) load(true)
-  startTimer()
-})
-onDeactivated(stopTimer)
 onBeforeUnmount(stopTimer)
 </script>
 

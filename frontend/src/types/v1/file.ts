@@ -8,6 +8,17 @@
 
 export const protobufPackage = "v1";
 
+/** 分享的对象 */
+export enum ShareKind {
+  /** SHARE_KIND_UNSPECIFIED - 未指定 */
+  SHARE_KIND_UNSPECIFIED = "SHARE_KIND_UNSPECIFIED",
+  /** SHARE_KIND_FILE - 一个文件 */
+  SHARE_KIND_FILE = "SHARE_KIND_FILE",
+  /** SHARE_KIND_FOLDER - 一个文件夹 */
+  SHARE_KIND_FOLDER = "SHARE_KIND_FOLDER",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
 /** 文件排序字段 */
 export enum FileSortField {
   /** FILE_SORT_FIELD_UNSPECIFIED - 未指定 */
@@ -36,42 +47,33 @@ export enum FileTaskStatus {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
-/**
- * 分享条目（可跨来源）。请求时仅需填 source_id + path，名称/类型/大小由服务端创建时 Stat 探测并缓存；
- * 管理视图（ShareInfo）中回传全部字段（含来源 id）。公开访问端另用 ShareEntry，不含来源信息。
- */
-export interface ShareItem {
-  /** 文件来源id，空=本地磁盘 */
-  sourceId: string;
-  /** 来源内真实路径 */
-  path: string;
-  /** 展示名（缓存；创建/更新时服务端填充，请求时可留空） */
-  name: string;
-  /** 是否目录（缓存；请求时可留空） */
-  isDir: boolean;
-  /** 大小（缓存，字节；目录为其下全部文件的递归总大小；请求时可留空） */
-  size: number;
-  /** 包含的文件数（缓存；目录为递归统计，文件恒为 1；请求时可留空） */
-  fileCount: number;
-}
-
-/** 分享信息（仅创建者可见的管理视图，含提取码） */
-export interface ShareInfo {
+/** 分享（创建者看到的，含提取码） */
+export interface Share {
   /** 分享 id */
   id: string;
+  /** 分享的是文件还是文件夹 */
+  kind: ShareKind;
   /** 展示名称 */
   name: string;
-  /** 被分享的条目（可跨来源，含来源 id） */
-  items: ShareItem[];
+  /** 文件来源 id，空为本机 */
+  sourceId: string;
+  /** 来源里的路径 */
+  path: string;
+  /** 大小（字节）；文件夹为其下全部文件的总大小 */
+  size: number;
+  /** 文件数；文件夹为其下全部文件数，文件为 1 */
+  fileCount: number;
   /** 公开访问令牌 */
   token: string;
-  /** 提取码，空=无需 */
+  /** 提取码，空为不需要 */
   code: string;
-  /** 过期时间，空=永久 */
+  /** 直链：凭链接直接下载，不经分享页（不能和提取码同时用） */
+  direct: boolean;
+  /** 过期时间，空为永久 */
   expiresAt:
     | Date
     | undefined;
-  /** 下载次数上限，0=不限 */
+  /** 下载次数上限，0 为不限 */
   maxDownloads: number;
   /** 已下载次数 */
   downloadCount: number;
@@ -82,52 +84,50 @@ export interface ShareInfo {
     | Date
     | undefined;
   /** 更新时间 */
-  updateTime:
-    | Date
-    | undefined;
-  /** 公开访问链接：按系统设置 · 对外地址拼出；没设置对外地址时为空（本机由前端按当前站点拼） */
-  link: string;
+  updateTime: Date | undefined;
 }
 
-/** 创建分享请求 */
+/** 分享一个文件或文件夹 */
 export interface CreateShareRequest {
-  /** 要分享的条目（可跨来源；仅需填 source_id + path，名称/类型/大小由服务端探测） */
-  items: ShareItem[];
-  /** 展示名称，空=首个条目名 */
+  /** 文件来源 id，空为本机 */
+  sourceId: string;
+  /** 来源里的路径 */
+  path: string;
+  /** 展示名称，空为文件或文件夹的名字 */
   name: string;
-  /** 提取码，空=公开 */
+  /** 提取码，空为不需要 */
   code: string;
-  /** 过期时间，空=永久 */
+  /** 直链 */
+  direct: boolean;
+  /** 过期时间，空为永久 */
   expiresAt:
     | Date
     | undefined;
-  /** 下载次数上限，0=不限 */
+  /** 下载次数上限，0 为不限 */
   maxDownloads: number;
   /** 是否启用 */
   enabled: boolean;
 }
 
-/** 创建分享响应 */
-export interface CreateShareResponse {
-  /** 分享信息 */
-  info: ShareInfo | undefined;
-}
-
-/** 分享列表请求 */
+/** 我的分享 */
 export interface ListSharesRequest {
   /** 页码 */
   page: number;
   /** 每页数量 */
   pageSize: number;
-  /** 搜索关键字（名称/令牌/提取码） */
+  /** 搜索名称、令牌或提取码 */
   keywords?:
     | string
     | undefined;
-  /** 状态筛选：active=有效 expired=已过期 exhausted=次数用完 disabled=已停用，空=全部 */
-  status?: string | undefined;
+  /** 状态：active 有效、expired 已过期、exhausted 次数用完、disabled 已停用，空为全部 */
+  status?:
+    | string
+    | undefined;
+  /** 只看文件或文件夹分享，未指定为全部 */
+  kind: ShareKind;
 }
 
-/** 分享统计（当前用户全部分享，不受筛选/分页影响） */
+/** 分享统计（我的全部分享，不受筛选和分页影响） */
 export interface ShareStats {
   /** 分享总数 */
   total: number;
@@ -143,14 +143,14 @@ export interface ShareStats {
   expiringSoon: number;
   /** 本月下载次数（自然月，含打包下载） */
   monthDownloads: number;
-  /** 本月下载中经 302 直链由存储端直接下发的次数 */
+  /** 本月下载中由存储来源直接下发（302）的次数 */
   monthRedirectDownloads: number;
 }
 
-/** 分享列表响应 */
+/** 我的分享 */
 export interface ListSharesResponse {
   /** 列表 */
-  items: ShareInfo[];
+  items: Share[];
   /** 当前页码 */
   page: number;
   /** 每页数量 */
@@ -161,91 +161,71 @@ export interface ListSharesResponse {
   stats: ShareStats | undefined;
 }
 
-/** 更新分享请求（全量覆盖可编辑字段） */
+/** 修改分享的设置 */
 export interface UpdateShareRequest {
   /** 分享 id */
   id: string;
   /** 展示名称 */
   name: string;
-  /** 提取码，空=公开 */
+  /** 提取码，空为不需要 */
   code: string;
-  /** 过期时间，空=永久 */
+  /** 直链 */
+  direct: boolean;
+  /** 过期时间，空为永久 */
   expiresAt:
     | Date
     | undefined;
-  /** 下载次数上限，0=不限 */
+  /** 下载次数上限，0 为不限 */
   maxDownloads: number;
   /** 是否启用 */
   enabled: boolean;
-  /** 新的分享内容（可跨来源；仅需填 source_id + path），空=不修改 */
-  items: ShareItem[];
 }
 
-/** 更新分享响应 */
-export interface UpdateShareResponse {
-  /** 分享信息 */
-  info: ShareInfo | undefined;
-}
-
-/** 删除分享请求 */
-export interface DeleteShareRequest {
+/** 指定一个分享 */
+export interface ShareRequest {
   /** 分享 id */
   id: string;
 }
 
-/** 删除分享响应 */
+/** 删除分享 */
 export interface DeleteShareResponse {
 }
 
-/** 分享二维码请求 */
-export interface GetShareQRCodeRequest {
-  /** 分享 id */
-  id: string;
-  /** 访问面板所用的站点源（如 https://momoko.example.com）：没设置对外地址时用它拼出公开链接 */
-  origin: string;
-}
-
-/** 分享二维码响应 */
-export interface GetShareQRCodeResponse {
-  /** PNG 图片（JSON 中为 base64） */
-  png: Uint8Array;
-  /** 二维码内容：公开访问链接 */
-  link: string;
-}
-
-/** 获取分享元信息请求（公开） */
+/** 分享的基本信息 */
 export interface GetShareMetaRequest {
   /** 公开访问令牌 */
   token: string;
 }
 
-/** 获取分享元信息响应（公开，不含提取码本身） */
-export interface GetShareMetaResponse {
+/** 分享的基本信息（不含提取码） */
+export interface ShareMeta {
+  /** 分享的是文件还是文件夹 */
+  kind: ShareKind;
   /** 展示名称 */
   name: string;
   /** 是否需要提取码 */
   needCode: boolean;
-  /** 过期时间，空=永久 */
+  /** 提取码位数（需要提取码时有值） */
+  codeLength: number;
+  /** 过期时间，空为永久 */
   expiresAt:
     | Date
     | undefined;
-  /** 下载次数上限，0=不限 */
+  /** 下载次数上限，0 为不限 */
   maxDownloads: number;
   /** 已下载次数 */
   downloadCount: number;
-  /** 当前是否可用（启用/未过期/未超次数） */
+  /** 现在能不能用（启用、未过期、未用完） */
   available: boolean;
-  /** 分享者昵称（公开展示） */
+  /** 分享者昵称 */
   ownerName: string;
-  /** 分享者头像（公开展示） */
+  /** 分享者头像 */
   ownerAvatar: string;
-  /** 分享内文件总数（含文件夹内，递归统计） */
+  /** 大小（字节）；文件夹为其下全部文件的总大小 */
+  size: number;
+  /** 文件数 */
   fileCount: number;
-  /** 顶层文件夹数 */
-  dirCount: number;
-  /** 分享内全部文件的总大小（含文件夹内，递归统计） */
-  totalSize: number;
-  /** 分享创建时间 */
+  /** 创建时间 */
   createTime:
     | Date
     | undefined;
@@ -253,25 +233,23 @@ export interface GetShareMetaResponse {
   lockedUntil:
     | Date
     | undefined;
-  /** 提取码位数（需要提取码时有值，便于提示访问者） */
-  codeLength: number;
-  /** 顶层条目数（被分享的文件/文件夹个数） */
-  itemCount: number;
-  /** 是否全部条目都由存储端直接下发（来源开启 302 直链且支持预签名） */
-  directDownload: boolean;
+  /** 下载由存储来源直接下发（来源开了 302） */
+  sourceRedirect: boolean;
+  /** 开了直链 */
+  direct: boolean;
 }
 
-/** 浏览分享目录请求（公开，需会话签名） */
+/** 浏览文件夹分享里的一层 */
 export interface ListShareDirRequest {
   /** 公开访问令牌 */
   token: string;
-  /** 会话签名（由 CreateShareSession 换取，替代逐次携带提取码） */
-  sign: string;
-  /** 分享根下的相对子路径，空=根 */
+  /** 访问会话（CreateShareSession 换来的） */
+  session: string;
+  /** 分享根下的相对路径，空为根 */
   subPath: string;
 }
 
-/** 分享目录条目 */
+/** 分享里的一个条目 */
 export interface ShareEntry {
   /** 名称 */
   name: string;
@@ -283,41 +261,41 @@ export interface ShareEntry {
   updateTime:
     | Date
     | undefined;
-  /** 相对分享根的路径（用于继续浏览/下载） */
+  /** 相对分享根的路径（用于继续浏览、下载） */
   relPath: string;
   /** 目录的直接子项数（来源可统计时有值） */
   childCount?: number | undefined;
 }
 
-/** 浏览分享目录响应 */
+/** 浏览文件夹分享里的一层 */
 export interface ListShareDirResponse {
-  /** 条目列表 */
+  /** 条目 */
   items: ShareEntry[];
-  /** 当前子路径 */
+  /** 当前相对路径 */
   subPath: string;
 }
 
-/** 换取分享会话签名请求（公开） */
+/** 换访问会话 */
 export interface CreateShareSessionRequest {
   /** 公开访问令牌 */
   token: string;
-  /** 提取码（如分享设置了） */
+  /** 提取码（分享设了的话） */
   code: string;
 }
 
-/** 换取分享会话签名响应（公开） */
-export interface CreateShareSessionResponse {
-  /** 会话签名；为空表示需要先通过验证（见 need_code/message） */
-  sign: string;
-  /** 签名过期时间（限时分享下不晚于分享过期时间） */
+/** 访问会话 */
+export interface ShareSession {
+  /** 会话；为空表示还不能访问（见 need_code、message） */
+  session: string;
+  /** 会话过期时间（限时分享下不晚于分享过期时间） */
   expiresAt:
     | Date
     | undefined;
-  /** 是否需要提取码（未提供或错误） */
+  /** 需要提取码（没给或给错） */
   needCode: boolean;
-  /** 失败原因（已关闭/已过期/次数用尽/提取码错误等） */
+  /** 不能访问的原因（已关闭、已过期、次数用尽、提取码错误等） */
   message: string;
-  /** 提取码剩余可尝试次数（仅提取码错误时有意义） */
+  /** 提取码还能试几次（提取码错误时有意义） */
   attemptsLeft: number;
   /** 连续输错被锁定时的解锁时间 */
   lockedUntil: Date | undefined;
@@ -839,44 +817,36 @@ export interface EditFileSystemFileRequest {
 export interface EditFileSystemFileResponse {
 }
 
-/** 文件下载预签名请求 */
-export interface FileSystemPreSignRequest {
-  /** 路径 */
-  path: string;
-  /** 文件来源id，空=本地磁盘 */
+/** 登记下载凭证 */
+export interface CreateFileDownloadRequest {
+  /** 文件来源 id，空为本机 */
   sourceId: string;
-  /** 是否内联预览（true=inline 预览，false=attachment 下载） */
+  /** 来源里的路径 */
+  path: string;
+  /** 在浏览器里预览（inline），否则作为附件下载 */
   inline: boolean;
 }
 
-/** 文件下载预签名响应 */
-export interface FileSystemPreSignResponse {
-  /** 下载路径 */
-  downloadUrlPath: string;
+/** 下载凭证 */
+export interface FileDownload {
+  /** 下载地址（/api/v1/downloads/{凭证}），凭证过期前可用 */
+  url: string;
+  /** 凭证过期时间 */
+  expiresAt: Date | undefined;
 }
 
-/** 文件上传预签名(系统级)请求 */
-export interface FileSystemPreSignUploadRequest {
-  /** 文件路径 */
+/** 开始或续传一次上传 */
+export interface CreateFileUploadRequest {
+  /** 文件来源 id，空为本机 */
+  sourceId: string;
+  /** 上传到的目录 */
   path: string;
   /** 文件名称 */
   fileName: string;
   /** 文件总大小（字节） */
   fileSize: number;
-  /** 快速hash */
+  /** 快速 hash（同一文件续传用） */
   hash: string;
-  /** 分片大小（字节），不传时由服务端自动决定 */
-  partSize?:
-    | number
-    | undefined;
-  /** 文件来源id，空=本地磁盘 */
-  sourceId: string;
-}
-
-/** 文件上传预签名(系统级)响应 */
-export interface FileSystemPreSignUploadResponse {
-  /** 信息 */
-  info: UploadInfo | undefined;
 }
 
 /** 获取上传状态请求 */
@@ -929,13 +899,13 @@ export interface UploadInfo {
   completed: boolean;
   /** 是否已取消上传 */
   cancel: boolean;
-  /** 预签名过期时间 */
+  /** 上传会话过期时间 */
   expiredAt:
     | Date
     | undefined;
   /**
-   * 各分片的上传 URL（partNumber→URL）。本地/FTP/WebDAV 指向 momoko 签名端点，OSS 指向来源预签名直链。
-   * 前端对每片 PUT part_urls[n]，来源透明、一套代码。
+   * 各分片的上传地址（分片序号→地址）。本机、FTP、WebDAV 为 momoko 的 /api/v1/uploads/{上传}/{分片}（要登录），
+   * OSS 为来源自己的预签名地址。前端对每片 PUT 到这里。
    */
   partUrls: { [key: number]: string };
   /**

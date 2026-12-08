@@ -6,23 +6,27 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // 文件管理
 service FileManager {
   // 获取整个系统指定路径的文件
   rpc GetFileSystemList(GetFileSystemListRequest) returns (GetFileSystemListResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       get: "/api/v1/file/system"
     };
   }
   // 获取目录树(系统级，懒加载，返回指定目录的直接子项，供编辑器文件树使用)
   rpc GetFileSystemTree(GetFileSystemTreeRequest) returns (GetFileSystemTreeResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       get: "/api/v1/file/system/tree"
     };
   }
   // 批量删除指定文件/文件夹(系统级)
   rpc BatchDeleteFileSystem(BatchDeleteFileSystemRequest) returns (BatchDeleteFileSystemResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       post: "/api/v1/file/system/deletes"
       body: "*"
@@ -30,6 +34,7 @@ service FileManager {
   }
   // 创建指定文件/文件夹(系统级)
   rpc CreateFileSystem(CreateFileSystemRequest) returns (CreateFileSystemResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       post: "/api/v1/file/system/create"
       body: "*"
@@ -37,6 +42,7 @@ service FileManager {
   }
   // 重命名指定文件/文件夹(系统级)
   rpc RenameFileSystem(RenameFileSystemRequest) returns (RenameFileSystemResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       post: "/api/v1/file/system/rename"
       body: "*"
@@ -44,6 +50,7 @@ service FileManager {
   }
   // 复制指定文件/文件夹(系统级)
   rpc CopyFileSystem(CopyFileSystemRequest) returns (CopyFileSystemResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       post: "/api/v1/file/system/copy"
       body: "*"
@@ -51,6 +58,7 @@ service FileManager {
   }
   // 剪贴指定文件/文件夹(系统级)
   rpc CutFileSystem(CutFileSystemRequest) returns (CutFileSystemResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       post: "/api/v1/file/system/cut"
       body: "*"
@@ -58,12 +66,14 @@ service FileManager {
   }
   // 获取文件任务状态
   rpc GetFileTask(GetFileTaskRequest) returns (GetFileTaskResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       get: "/api/v1/file/task/{task_id}"
     };
   }
   // 压缩指定文件/文件夹(系统级)
   rpc BatchCompressFileSystem(BatchCompressFileSystemRequest) returns (BatchCompressFileSystemResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       post: "/api/v1/file/system/compress"
       body: "*"
@@ -71,6 +81,7 @@ service FileManager {
   }
   // 解压指定压缩包(系统级)
   rpc UnzipFileSystem(UnzipFileSystemRequest) returns (UnzipFileSystemResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       post: "/api/v1/file/system/unzip"
       body: "*"
@@ -78,31 +89,38 @@ service FileManager {
   }
   // 编辑指定文件(系统级)
   rpc EditFileSystemFile(EditFileSystemFileRequest) returns (EditFileSystemFileResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       post: "/api/v1/file/system/edit/file"
       body: "*"
     };
   }
-  // 文件下载预签名(系统级)
-  rpc FileSystemPreSign(FileSystemPreSignRequest) returns (FileSystemPreSignResponse) {
+  // 登记一张下载凭证，返回下载地址（inline 为在浏览器里预览）
+  rpc CreateFileDownload(CreateFileDownloadRequest) returns (FileDownload) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
-      get: "/api/v1/file/system/file/pre-sign"
+      post: "/api/v1/file/downloads"
+      body: "*"
     };
   }
-  // 文件上传预签名(系统级)
-  rpc FileSystemPreSignUpload(FileSystemPreSignUploadRequest) returns (FileSystemPreSignUploadResponse) {
+  // 开始或续传一次上传
+  rpc CreateFileUpload(CreateFileUploadRequest) returns (UploadInfo) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
-      get: "/api/v1/file/system/file/upload/pre-sign"
+      post: "/api/v1/file/uploads"
+      body: "*"
     };
   }
   // 获取上传状态
   rpc GetFileUploadStatus(GetFileUploadStatusRequest) returns (GetFileUploadStatusResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/file/upload/status"
     };
   }
   // 上传完成合并分片
   rpc CompleteFileUpload(CompleteFileUploadRequest) returns (CompleteFileUploadResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/file/upload/complete"
       body: "*"
@@ -110,73 +128,74 @@ service FileManager {
   }
   // 取消文件上传
   rpc CancelFileUpload(CancelFileUploadRequest) returns (CancelFileUploadResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/file/upload/cancel"
       body: "*"
     };
   }
-  // 创建分享(系统级)
-  rpc CreateShare(CreateShareRequest) returns (CreateShareResponse) {
+  // 分享一个文件或文件夹
+  rpc CreateShare(CreateShareRequest) returns (Share) {
+    option (momoko.access) = {permission: "file:share"};
     option (google.api.http) = {
-      post: "/api/v1/file/share/create"
+      post: "/api/v1/file/shares"
       body: "*"
     };
   }
-  // 分享列表(系统级)
+  // 我的分享
   rpc ListShares(ListSharesRequest) returns (ListSharesResponse) {
+    option (momoko.access) = {permission: "file:share"};
     option (google.api.http) = {
-      get: "/api/v1/file/share/list"
+      get: "/api/v1/file/shares"
     };
   }
-  // 更新分享(系统级)
-  rpc UpdateShare(UpdateShareRequest) returns (UpdateShareResponse) {
+  // 修改分享的设置（分享的对象不变）
+  rpc UpdateShare(UpdateShareRequest) returns (Share) {
+    option (momoko.access) = {permission: "file:share"};
     option (google.api.http) = {
-      post: "/api/v1/file/share/update"
+      put: "/api/v1/file/shares/{id}"
       body: "*"
     };
   }
-  // 删除分享(系统级)
-  rpc DeleteShare(DeleteShareRequest) returns (DeleteShareResponse) {
+  // 删除分享
+  rpc DeleteShare(ShareRequest) returns (DeleteShareResponse) {
+    option (momoko.access) = {permission: "file:share"};
     option (google.api.http) = {
-      post: "/api/v1/file/share/delete"
+      delete: "/api/v1/file/shares/{id}"
+    };
+  }
+  // 分享页：分享的基本信息（不需要提取码）
+  rpc GetShareMeta(GetShareMetaRequest) returns (ShareMeta) {
+    option (momoko.access) = {public: true};
+    option (google.api.http) = {
+      get: "/api/v1/public/shares/{token}"
+    };
+  }
+  // 分享页：凭提取码换一个访问会话，之后浏览与下载带会话
+  rpc CreateShareSession(CreateShareSessionRequest) returns (ShareSession) {
+    option (momoko.access) = {public: true};
+    option (google.api.http) = {
+      post: "/api/v1/public/shares/{token}/session"
       body: "*"
     };
   }
-  // 分享链接二维码(系统级)：返回公开链接的 PNG 二维码
-  rpc GetShareQRCode(GetShareQRCodeRequest) returns (GetShareQRCodeResponse) {
-    option (google.api.http) = {
-      get: "/api/v1/file/share/qrcode"
-    };
-  }
-  // 公开：获取分享元信息（无需提取码）
-  rpc GetShareMeta(GetShareMetaRequest) returns (GetShareMetaResponse) {
-    option (google.api.http) = {
-      get: "/api/v1/public/share/meta"
-    };
-  }
-  // 公开：浏览分享目录（需会话签名）
+  // 分享页：浏览文件夹分享里的一层
   rpc ListShareDir(ListShareDirRequest) returns (ListShareDirResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
-      post: "/api/v1/public/share/list"
-      body: "*"
+      get: "/api/v1/public/shares/{token}/dir"
     };
   }
-  // 公开：用 token(+提取码) 换取一次性会话签名，后续分享请求只带签名不带提取码
-  rpc CreateShareSession(CreateShareSessionRequest) returns (CreateShareSessionResponse) {
-    option (google.api.http) = {
-      post: "/api/v1/public/share/session"
-      body: "*"
-    };
-  }
-
   // 文件来源列表(系统级)
   rpc ListFileSources(ListFileSourcesRequest) returns (ListFileSourcesResponse) {
+    option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
       get: "/api/v1/file/source"
     };
   }
   // 新增文件来源(系统级)
   rpc CreateFileSource(CreateFileSourceRequest) returns (CreateFileSourceResponse) {
+    option (momoko.access) = {permission: "file:source"};
     option (google.api.http) = {
       post: "/api/v1/file/source/create"
       body: "*"
@@ -184,6 +203,7 @@ service FileManager {
   }
   // 更新文件来源(系统级)
   rpc UpdateFileSource(UpdateFileSourceRequest) returns (UpdateFileSourceResponse) {
+    option (momoko.access) = {permission: "file:source"};
     option (google.api.http) = {
       post: "/api/v1/file/source/update"
       body: "*"
@@ -191,6 +211,7 @@ service FileManager {
   }
   // 删除文件来源(系统级)
   rpc DeleteFileSource(DeleteFileSourceRequest) returns (DeleteFileSourceResponse) {
+    option (momoko.access) = {permission: "file:source"};
     option (google.api.http) = {
       post: "/api/v1/file/source/delete"
       body: "*"
@@ -198,6 +219,7 @@ service FileManager {
   }
   // 测试文件来源连通性(系统级)
   rpc TestFileSource(TestFileSourceRequest) returns (TestFileSourceResponse) {
+    option (momoko.access) = {permission: "file:source"};
     option (google.api.http) = {
       post: "/api/v1/file/source/test"
       body: "*"
@@ -205,86 +227,87 @@ service FileManager {
   }
 }
 
-// 分享条目（可跨来源）。请求时仅需填 source_id + path，名称/类型/大小由服务端创建时 Stat 探测并缓存；
-// 管理视图（ShareInfo）中回传全部字段（含来源 id）。公开访问端另用 ShareEntry，不含来源信息。
-message ShareItem {
-  // 文件来源id，空=本地磁盘
-  string source_id = 1;
-  // 来源内真实路径
-  string path = 2;
-  // 展示名（缓存；创建/更新时服务端填充，请求时可留空）
-  string name = 3;
-  // 是否目录（缓存；请求时可留空）
-  bool is_dir = 4;
-  // 大小（缓存，字节；目录为其下全部文件的递归总大小；请求时可留空）
-  uint64 size = 5;
-  // 包含的文件数（缓存；目录为递归统计，文件恒为 1；请求时可留空）
-  int64 file_count = 6;
+// 分享的对象
+enum ShareKind {
+  // 未指定
+  SHARE_KIND_UNSPECIFIED = 0;
+  // 一个文件
+  SHARE_KIND_FILE = 1;
+  // 一个文件夹
+  SHARE_KIND_FOLDER = 2;
 }
 
-// 分享信息（仅创建者可见的管理视图，含提取码）
-message ShareInfo {
+// 分享（创建者看到的，含提取码）
+message Share {
   // 分享 id
   string id = 1;
+  // 分享的是文件还是文件夹
+  ShareKind kind = 2;
   // 展示名称
-  string name = 2;
-  // 被分享的条目（可跨来源，含来源 id）
-  repeated ShareItem items = 3;
+  string name = 3;
+  // 文件来源 id，空为本机
+  string source_id = 4;
+  // 来源里的路径
+  string path = 5;
+  // 大小（字节）；文件夹为其下全部文件的总大小
+  uint64 size = 6;
+  // 文件数；文件夹为其下全部文件数，文件为 1
+  int64 file_count = 7;
   // 公开访问令牌
-  string token = 4;
-  // 提取码，空=无需
-  string code = 5;
-  // 过期时间，空=永久
-  google.protobuf.Timestamp expires_at = 6;
-  // 下载次数上限，0=不限
-  int64 max_downloads = 7;
+  string token = 8;
+  // 提取码，空为不需要
+  string code = 9;
+  // 直链：凭链接直接下载，不经分享页（不能和提取码同时用）
+  bool direct = 10;
+  // 过期时间，空为永久
+  google.protobuf.Timestamp expires_at = 11;
+  // 下载次数上限，0 为不限
+  int64 max_downloads = 12;
   // 已下载次数
-  int64 download_count = 8;
+  int64 download_count = 13;
   // 是否启用
-  bool enabled = 9;
+  bool enabled = 14;
   // 创建时间
-  google.protobuf.Timestamp create_time = 10;
+  google.protobuf.Timestamp create_time = 15;
   // 更新时间
-  google.protobuf.Timestamp update_time = 11;
-  // 公开访问链接：按系统设置 · 对外地址拼出；没设置对外地址时为空（本机由前端按当前站点拼）
-  string link = 12;
+  google.protobuf.Timestamp update_time = 16;
 }
 
-// 创建分享请求
+// 分享一个文件或文件夹
 message CreateShareRequest {
-  // 要分享的条目（可跨来源；仅需填 source_id + path，名称/类型/大小由服务端探测）
-  repeated ShareItem items = 1;
-  // 展示名称，空=首个条目名
-  string name = 2;
-  // 提取码，空=公开
-  string code = 3;
-  // 过期时间，空=永久
-  google.protobuf.Timestamp expires_at = 4;
-  // 下载次数上限，0=不限
-  int64 max_downloads = 5;
+  // 文件来源 id，空为本机
+  string source_id = 1;
+  // 来源里的路径
+  string path = 2;
+  // 展示名称，空为文件或文件夹的名字
+  string name = 3;
+  // 提取码，空为不需要
+  string code = 4;
+  // 直链
+  bool direct = 5;
+  // 过期时间，空为永久
+  google.protobuf.Timestamp expires_at = 6;
+  // 下载次数上限，0 为不限
+  int64 max_downloads = 7;
   // 是否启用
-  bool enabled = 6;
+  bool enabled = 8;
 }
 
-// 创建分享响应
-message CreateShareResponse {
-  // 分享信息
-  ShareInfo info = 1;
-}
-
-// 分享列表请求
+// 我的分享
 message ListSharesRequest {
   // 页码
   int64 page = 1;
   // 每页数量
   int64 page_size = 2;
-  // 搜索关键字（名称/令牌/提取码）
+  // 搜索名称、令牌或提取码
   optional string keywords = 3;
-  // 状态筛选：active=有效 expired=已过期 exhausted=次数用完 disabled=已停用，空=全部
+  // 状态：active 有效、expired 已过期、exhausted 次数用完、disabled 已停用，空为全部
   optional string status = 4;
+  // 只看文件或文件夹分享，未指定为全部
+  ShareKind kind = 5;
 }
 
-// 分享统计（当前用户全部分享，不受筛选/分页影响）
+// 分享统计（我的全部分享，不受筛选和分页影响）
 message ShareStats {
   // 分享总数
   int64 total = 1;
@@ -300,14 +323,14 @@ message ShareStats {
   int64 expiring_soon = 6;
   // 本月下载次数（自然月，含打包下载）
   int64 month_downloads = 7;
-  // 本月下载中经 302 直链由存储端直接下发的次数
+  // 本月下载中由存储来源直接下发（302）的次数
   int64 month_redirect_downloads = 8;
 }
 
-// 分享列表响应
+// 我的分享
 message ListSharesResponse {
   // 列表
-  repeated ShareInfo items = 1;
+  repeated Share items = 1;
   // 当前页码
   int64 page = 2;
   // 每页数量
@@ -318,108 +341,86 @@ message ListSharesResponse {
   ShareStats stats = 5;
 }
 
-// 更新分享请求（全量覆盖可编辑字段）
+// 修改分享的设置
 message UpdateShareRequest {
   // 分享 id
   string id = 1;
   // 展示名称
   string name = 2;
-  // 提取码，空=公开
+  // 提取码，空为不需要
   string code = 3;
-  // 过期时间，空=永久
-  google.protobuf.Timestamp expires_at = 4;
-  // 下载次数上限，0=不限
-  int64 max_downloads = 5;
+  // 直链
+  bool direct = 4;
+  // 过期时间，空为永久
+  google.protobuf.Timestamp expires_at = 5;
+  // 下载次数上限，0 为不限
+  int64 max_downloads = 6;
   // 是否启用
-  bool enabled = 6;
-  // 新的分享内容（可跨来源；仅需填 source_id + path），空=不修改
-  repeated ShareItem items = 7;
+  bool enabled = 7;
 }
 
-// 更新分享响应
-message UpdateShareResponse {
-  // 分享信息
-  ShareInfo info = 1;
-}
-
-// 删除分享请求
-message DeleteShareRequest {
+// 指定一个分享
+message ShareRequest {
   // 分享 id
   string id = 1;
 }
 
-// 删除分享响应
+// 删除分享
 message DeleteShareResponse {}
 
-// 分享二维码请求
-message GetShareQRCodeRequest {
-  // 分享 id
-  string id = 1;
-  // 访问面板所用的站点源（如 https://momoko.example.com）：没设置对外地址时用它拼出公开链接
-  string origin = 2;
-}
-
-// 分享二维码响应
-message GetShareQRCodeResponse {
-  // PNG 图片（JSON 中为 base64）
-  bytes png = 1;
-  // 二维码内容：公开访问链接
-  string link = 2;
-}
-
-// 获取分享元信息请求（公开）
+// 分享的基本信息
 message GetShareMetaRequest {
   // 公开访问令牌
   string token = 1;
 }
 
-// 获取分享元信息响应（公开，不含提取码本身）
-message GetShareMetaResponse {
+// 分享的基本信息（不含提取码）
+message ShareMeta {
+  // 分享的是文件还是文件夹
+  ShareKind kind = 1;
   // 展示名称
-  string name = 1;
+  string name = 2;
   // 是否需要提取码
-  bool need_code = 2;
-  // 过期时间，空=永久
-  google.protobuf.Timestamp expires_at = 3;
-  // 下载次数上限，0=不限
-  int64 max_downloads = 4;
+  bool need_code = 3;
+  // 提取码位数（需要提取码时有值）
+  int32 code_length = 4;
+  // 过期时间，空为永久
+  google.protobuf.Timestamp expires_at = 5;
+  // 下载次数上限，0 为不限
+  int64 max_downloads = 6;
   // 已下载次数
-  int64 download_count = 5;
-  // 当前是否可用（启用/未过期/未超次数）
-  bool available = 6;
-  // 分享者昵称（公开展示）
-  string owner_name = 7;
-  // 分享者头像（公开展示）
-  string owner_avatar = 8;
-  // 分享内文件总数（含文件夹内，递归统计）
-  int64 file_count = 9;
-  // 顶层文件夹数
-  int64 dir_count = 10;
-  // 分享内全部文件的总大小（含文件夹内，递归统计）
-  uint64 total_size = 11;
-  // 分享创建时间
-  google.protobuf.Timestamp create_time = 12;
+  int64 download_count = 7;
+  // 现在能不能用（启用、未过期、未用完）
+  bool available = 8;
+  // 分享者昵称
+  string owner_name = 9;
+  // 分享者头像
+  string owner_avatar = 10;
+  // 大小（字节）；文件夹为其下全部文件的总大小
+  uint64 size = 11;
+  // 文件数
+  int64 file_count = 12;
+  // 创建时间
+  google.protobuf.Timestamp create_time = 13;
   // 提取码连续输错被锁定时的解锁时间（未锁定为空）
-  google.protobuf.Timestamp locked_until = 13;
-  // 提取码位数（需要提取码时有值，便于提示访问者）
-  int32 code_length = 14;
-  // 顶层条目数（被分享的文件/文件夹个数）
-  int64 item_count = 15;
-  // 是否全部条目都由存储端直接下发（来源开启 302 直链且支持预签名）
-  bool direct_download = 16;
+  google.protobuf.Timestamp locked_until = 14;
+  // 下载由存储来源直接下发（来源开了 302）
+  bool source_redirect = 15;
+  // 开了直链
+  bool direct = 16;
 }
 
-// 浏览分享目录请求（公开，需会话签名）
+// 浏览文件夹分享里的一层
 message ListShareDirRequest {
   // 公开访问令牌
   string token = 1;
-  // 会话签名（由 CreateShareSession 换取，替代逐次携带提取码）
-  string sign = 2;
-  // 分享根下的相对子路径，空=根
+  // 访问会话（CreateShareSession 换来的）
+  string session = 2;
+  // 分享根下的相对路径，空为根
   string sub_path = 3;
 }
 
-// 分享目录条目
+// 分享里的一个条目
 message ShareEntry {
   // 名称
   string name = 1;
@@ -429,39 +430,39 @@ message ShareEntry {
   uint64 size = 3;
   // 修改时间
   google.protobuf.Timestamp update_time = 4;
-  // 相对分享根的路径（用于继续浏览/下载）
+  // 相对分享根的路径（用于继续浏览、下载）
   string rel_path = 5;
   // 目录的直接子项数（来源可统计时有值）
   optional int64 child_count = 6;
 }
 
-// 浏览分享目录响应
+// 浏览文件夹分享里的一层
 message ListShareDirResponse {
-  // 条目列表
+  // 条目
   repeated ShareEntry items = 1;
-  // 当前子路径
+  // 当前相对路径
   string sub_path = 2;
 }
 
-// 换取分享会话签名请求（公开）
+// 换访问会话
 message CreateShareSessionRequest {
   // 公开访问令牌
   string token = 1;
-  // 提取码（如分享设置了）
+  // 提取码（分享设了的话）
   string code = 2;
 }
 
-// 换取分享会话签名响应（公开）
-message CreateShareSessionResponse {
-  // 会话签名；为空表示需要先通过验证（见 need_code/message）
-  string sign = 1;
-  // 签名过期时间（限时分享下不晚于分享过期时间）
+// 访问会话
+message ShareSession {
+  // 会话；为空表示还不能访问（见 need_code、message）
+  string session = 1;
+  // 会话过期时间（限时分享下不晚于分享过期时间）
   google.protobuf.Timestamp expires_at = 2;
-  // 是否需要提取码（未提供或错误）
+  // 需要提取码（没给或给错）
   bool need_code = 3;
-  // 失败原因（已关闭/已过期/次数用尽/提取码错误等）
+  // 不能访问的原因（已关闭、已过期、次数用尽、提取码错误等）
   string message = 4;
-  // 提取码剩余可尝试次数（仅提取码错误时有意义）
+  // 提取码还能试几次（提取码错误时有意义）
   int64 attempts_left = 5;
   // 连续输错被锁定时的解锁时间
   google.protobuf.Timestamp locked_until = 6;
@@ -970,42 +971,36 @@ message EditFileSystemFileRequest {
 // 编辑系统文件响应
 message EditFileSystemFileResponse {}
 
-// 文件下载预签名请求
-message FileSystemPreSignRequest {
-  // 路径
-  string path = 1;
-  // 文件来源id，空=本地磁盘
-  string source_id = 2;
-  // 是否内联预览（true=inline 预览，false=attachment 下载）
+// 登记下载凭证
+message CreateFileDownloadRequest {
+  // 文件来源 id，空为本机
+  string source_id = 1;
+  // 来源里的路径
+  string path = 2;
+  // 在浏览器里预览（inline），否则作为附件下载
   bool inline = 3;
 }
 
-// 文件下载预签名响应
-message FileSystemPreSignResponse {
-  // 下载路径
-  string download_url_path =1;
+// 下载凭证
+message FileDownload {
+  // 下载地址（/api/v1/downloads/{凭证}），凭证过期前可用
+  string url = 1;
+  // 凭证过期时间
+  google.protobuf.Timestamp expires_at = 2;
 }
 
-// 文件上传预签名(系统级)请求
-message FileSystemPreSignUploadRequest {
-  // 文件路径
-  string path = 1;
+// 开始或续传一次上传
+message CreateFileUploadRequest {
+  // 文件来源 id，空为本机
+  string source_id = 1;
+  // 上传到的目录
+  string path = 2;
   // 文件名称
-  string file_name = 2;
+  string file_name = 3;
   // 文件总大小（字节）
-  uint64 file_size = 3;
-  // 快速hash
-  string hash = 4;
-  // 分片大小（字节），不传时由服务端自动决定
-  optional uint64 part_size = 5;
-  // 文件来源id，空=本地磁盘
-  string source_id = 6;
-}
-
-// 文件上传预签名(系统级)响应
-message FileSystemPreSignUploadResponse {
-  // 信息
-  UploadInfo info = 1;
+  uint64 file_size = 4;
+  // 快速 hash（同一文件续传用）
+  string hash = 5;
 }
 
 // 获取上传状态请求
@@ -1057,10 +1052,10 @@ message UploadInfo {
   bool completed = 7;
   // 是否已取消上传
   bool cancel = 8;
-  // 预签名过期时间
+  // 上传会话过期时间
   google.protobuf.Timestamp expired_at = 9;
-  // 各分片的上传 URL（partNumber→URL）。本地/FTP/WebDAV 指向 momoko 签名端点，OSS 指向来源预签名直链。
-  // 前端对每片 PUT part_urls[n]，来源透明、一套代码。
+  // 各分片的上传地址（分片序号→地址）。本机、FTP、WebDAV 为 momoko 的 /api/v1/uploads/{上传}/{分片}（要登录），
+  // OSS 为来源自己的预签名地址。前端对每片 PUT 到这里。
   map<uint64, string> part_urls = 10;
   // 分片直传到来源（OSS）：查一次状态也要请求来源（按次计费），PUT 全部成功后直接收尾，不查状态补传；
   // 缺片由收尾报错，重试时按已传分片续传

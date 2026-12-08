@@ -4,30 +4,31 @@ import (
 	"context"
 	stdhttp "net/http"
 
-	khttp "github.com/go-kratos/kratos/v2/transport/http"
-
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/biz"
+	"momoko/pkg/access"
 	"momoko/pkg/auth"
-	"momoko/pkg/pre"
-	"momoko/pkg/response"
 )
 
 type FileService struct {
 	v1.UnimplementedFileManagerServer
 
-	uc *biz.FileUsecase
+	uc        *biz.FileUsecase
+	downloads *biz.Downloads
 }
 
-func (f *FileService) RegisterDownloadServer(srv *khttp.Server) {
-	srv.HandleFunc(biz.PreFileDownload, f.preFileDownload)
-	srv.HandleFunc(biz.PreFileUpload, f.preFileUpload)
-	// 公开分享下载：/api/v1/public/ 前缀免 JWT（见 internal/server/token.go），由业务层自校验令牌/提取码。
-	srv.HandleFunc(biz.ShareDownloadPath, f.shareDownload)
+// Routes 原始 HTTP 路由与它们的鉴权：下载凭登记过的凭证，分片上传要登录（只能传自己的上传会话），
+// 分享下载凭分享（开了直链，或带着分享页换来的访问会话）。
+func (f *FileService) Routes() []access.Route {
+	return []access.Route{
+		{Path: biz.DownloadPrefix, Prefix: true, Rule: access.ForTicket(f.downloads.Identify), Handler: stdhttp.HandlerFunc(f.uc.ServeDownload)},
+		{Path: biz.UploadPrefix, Prefix: true, Rule: access.ForLogin(), Handler: stdhttp.HandlerFunc(f.uc.ServeUploadPart)},
+		{Path: biz.SharePrefix, Prefix: true, Rule: access.ForTicket(f.uc.IdentifyShare), Handler: stdhttp.HandlerFunc(f.uc.ServeShare)},
+	}
 }
 
-func NewFileService(uc *biz.FileUsecase) *FileService {
-	return &FileService{uc: uc}
+func NewFileService(uc *biz.FileUsecase, downloads *biz.Downloads) *FileService {
+	return &FileService{uc: uc, downloads: downloads}
 }
 
 func (f *FileService) GetFileSystemList(ctx context.Context, req *v1.GetFileSystemListRequest) (*v1.GetFileSystemListResponse, error) {
@@ -90,31 +91,20 @@ func (f *FileService) EditFileSystemFile(ctx context.Context, req *v1.EditFileSy
 	return f.uc.EditFileSystemFile(ctx, req)
 }
 
-func (f *FileService) FileSystemPreSign(ctx context.Context, req *v1.FileSystemPreSignRequest) (*v1.FileSystemPreSignResponse, error) {
-	authCtx, ok := auth.FromContext(ctx)
+func (f *FileService) CreateFileDownload(ctx context.Context, req *v1.CreateFileDownloadRequest) (*v1.FileDownload, error) {
+	who, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-	url, err := f.uc.FileSystemPreSign(ctx, authCtx.UserID, req)
-	if err != nil {
-		return nil, err
-	}
-
-	return &v1.FileSystemPreSignResponse{DownloadUrlPath: url}, nil
+	return f.uc.CreateFileDownload(ctx, who.UserID, req)
 }
 
-func (f *FileService) FileSystemPreSignUpload(ctx context.Context, req *v1.FileSystemPreSignUploadRequest) (*v1.FileSystemPreSignUploadResponse, error) {
-	authCtx, ok := auth.FromContext(ctx)
+func (f *FileService) CreateFileUpload(ctx context.Context, req *v1.CreateFileUploadRequest) (*v1.UploadInfo, error) {
+	who, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-
-	info, err := f.uc.FileSystemPreSignUpload(ctx, authCtx.UserID, req)
-	if err != nil {
-		return nil, err
-	}
-
-	return &v1.FileSystemPreSignUploadResponse{Info: info}, nil
+	return f.uc.CreateFileUpload(ctx, who.UserID, req)
 }
 
 func (f *FileService) GetFileUploadStatus(ctx context.Context, req *v1.GetFileUploadStatusRequest) (*v1.GetFileUploadStatusResponse, error) {
@@ -155,68 +145,49 @@ func (f *FileService) CancelFileUpload(ctx context.Context, req *v1.CancelFileUp
 	return &v1.CancelFileUploadResponse{}, nil
 }
 
-func (f *FileService) CreateShare(ctx context.Context, req *v1.CreateShareRequest) (*v1.CreateShareResponse, error) {
-	authCtx, ok := auth.FromContext(ctx)
+func (f *FileService) CreateShare(ctx context.Context, req *v1.CreateShareRequest) (*v1.Share, error) {
+	who, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-	info, err := f.uc.CreateShare(ctx, authCtx.UserID, req)
-	if err != nil {
-		return nil, err
-	}
-	return &v1.CreateShareResponse{Info: info}, nil
+	return f.uc.CreateShare(ctx, who.UserID, req)
 }
 
 func (f *FileService) ListShares(ctx context.Context, req *v1.ListSharesRequest) (*v1.ListSharesResponse, error) {
-	authCtx, ok := auth.FromContext(ctx)
+	who, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-	return f.uc.ListShares(ctx, authCtx.UserID, req)
+	return f.uc.ListShares(ctx, who.UserID, req)
 }
 
-func (f *FileService) UpdateShare(ctx context.Context, req *v1.UpdateShareRequest) (*v1.UpdateShareResponse, error) {
-	authCtx, ok := auth.FromContext(ctx)
+func (f *FileService) UpdateShare(ctx context.Context, req *v1.UpdateShareRequest) (*v1.Share, error) {
+	who, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-	info, err := f.uc.UpdateShare(ctx, authCtx.UserID, req)
-	if err != nil {
-		return nil, err
-	}
-	return &v1.UpdateShareResponse{Info: info}, nil
+	return f.uc.UpdateShare(ctx, who.UserID, req)
 }
 
-func (f *FileService) DeleteShare(ctx context.Context, req *v1.DeleteShareRequest) (*v1.DeleteShareResponse, error) {
-	authCtx, ok := auth.FromContext(ctx)
+func (f *FileService) DeleteShare(ctx context.Context, req *v1.ShareRequest) (*v1.DeleteShareResponse, error) {
+	who, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-	if err := f.uc.DeleteShare(ctx, authCtx.UserID, req.Id); err != nil {
+	if err := f.uc.DeleteShare(ctx, who.UserID, req.Id); err != nil {
 		return nil, err
 	}
 	return &v1.DeleteShareResponse{}, nil
 }
 
-// GetShareMeta 公开接口：无需登录（/api/v1/public/ 前缀免鉴权），仅返回引导用的元信息。
-func (f *FileService) GetShareQRCode(ctx context.Context, req *v1.GetShareQRCodeRequest) (*v1.GetShareQRCodeResponse, error) {
-	authCtx, ok := auth.FromContext(ctx)
-	if !ok {
-		return nil, biz.ErrTokenInvalid
-	}
-	return f.uc.GetShareQRCode(ctx, authCtx.UserID, req)
-}
-
-func (f *FileService) GetShareMeta(ctx context.Context, req *v1.GetShareMetaRequest) (*v1.GetShareMetaResponse, error) {
+func (f *FileService) GetShareMeta(ctx context.Context, req *v1.GetShareMetaRequest) (*v1.ShareMeta, error) {
 	return f.uc.GetShareMeta(ctx, req.Token)
 }
 
-// CreateShareSession 公开接口：用 token(+提取码) 换取一次性会话签名。
-func (f *FileService) CreateShareSession(ctx context.Context, req *v1.CreateShareSessionRequest) (*v1.CreateShareSessionResponse, error) {
+func (f *FileService) CreateShareSession(ctx context.Context, req *v1.CreateShareSessionRequest) (*v1.ShareSession, error) {
 	return f.uc.CreateShareSession(ctx, req.Token, req.Code)
 }
 
-// ListShareDir 公开接口：无需登录，由会话签名校验。
 func (f *FileService) ListShareDir(ctx context.Context, req *v1.ListShareDirRequest) (*v1.ListShareDirResponse, error) {
 	return f.uc.ListShareDir(ctx, req)
 }
@@ -265,32 +236,4 @@ func (f *FileService) TestFileSource(ctx context.Context, req *v1.TestFileSource
 		return nil, biz.ErrTokenInvalid
 	}
 	return f.uc.TestFileSource(ctx, req)
-}
-
-func (f *FileService) shareDownload(w khttp.ResponseWriter, r *khttp.Request) {
-	f.uc.ShareDownload(w, r)
-}
-
-func (f *FileService) preFileDownload(w khttp.ResponseWriter, r *khttp.Request) {
-	info, err := pre.Verify(r.URL.Query().Get("sign"))
-	if err != nil {
-		w.WriteHeader(stdhttp.StatusBadRequest)
-		return
-	}
-	f.uc.FileServe(r.Context(), info, w, r)
-}
-
-func (f *FileService) preFileUpload(w khttp.ResponseWriter, r *khttp.Request) {
-	info, err := pre.Verify(r.URL.Query().Get("sign"))
-	if err != nil {
-		response.WriteError(w, r, err)
-		return
-	}
-
-	err = f.uc.PreFileUpload(w, r, info)
-	if err != nil {
-		response.WriteError(w, r, err)
-		return
-	}
-	response.Write(w, r, []byte("ok"))
 }

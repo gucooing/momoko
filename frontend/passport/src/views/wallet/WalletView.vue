@@ -1,4 +1,4 @@
-<!-- 钱包：上面是余额，下面是订单 / 收支明细两个表格（?tab= 切换，各自只在打开时读一次）。 -->
+<!-- 钱包：上面是余额，下面是订单 / 收支明细两个表格（?tab= 切换，切到哪个就新建哪个、重新读）。 -->
 <template>
   <div class="wl">
     <h1 class="pp-title wl__title">{{ t('nav.wallet') }}</h1>
@@ -25,9 +25,7 @@
       </button>
     </nav>
 
-    <KeepAlive>
-      <component :is="current" />
-    </KeepAlive>
+    <component :is="current" />
   </div>
 </template>
 

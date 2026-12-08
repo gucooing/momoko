@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"momoko/pkg/access"
 	nethttp "net/http"
 	"strings"
 	"sync"
 	"time"
 
-	khttp "github.com/go-kratos/kratos/v2/transport/http"
 	"golang.org/x/net/websocket"
 
 	v1 "momoko/api/gen/v1"
@@ -26,11 +26,10 @@ type GameServerService struct {
 
 	uc      *biz.GameServerUsecase
 	hosting *biz.GameHostingUsecase
-	system  *biz.SystemUsecase
 }
 
-func NewGameServerService(uc *biz.GameServerUsecase, hosting *biz.GameHostingUsecase, system *biz.SystemUsecase) *GameServerService {
-	return &GameServerService{uc: uc, hosting: hosting, system: system}
+func NewGameServerService(uc *biz.GameServerUsecase, hosting *biz.GameHostingUsecase) *GameServerService {
+	return &GameServerService{uc: uc, hosting: hosting}
 }
 
 func (s *GameServerService) info(ctx context.Context, id string) (*v1.GameServerInfo, error) {
@@ -277,12 +276,8 @@ func (s *GameServerService) RestoreGameServerBackup(ctx context.Context, req *v1
 	return &v1.GameServerTaskResponse{TaskId: id}, nil
 }
 
-func (s *GameServerService) DownloadGameServerBackup(ctx context.Context, req *v1.DownloadGameServerBackupRequest) (*v1.DownloadGameServerBackupResponse, error) {
-	path, err := s.hosting.DownloadBackup(ctx, req)
-	if err != nil {
-		return nil, err
-	}
-	return &v1.DownloadGameServerBackupResponse{DownloadUrlPath: path}, nil
+func (s *GameServerService) DownloadGameServerBackup(ctx context.Context, req *v1.DownloadGameServerBackupRequest) (*v1.FileDownload, error) {
+	return s.hosting.DownloadBackup(ctx, req)
 }
 
 func (s *GameServerService) UpdateGameServerBackupPolicy(ctx context.Context, req *v1.UpdateGameServerBackupPolicyRequest) (*v1.GameServerBackupPolicy, error) {
@@ -341,24 +336,22 @@ func (s *GameServerService) EditGameServerFile(ctx context.Context, req *v1.Edit
 	return s.hosting.EditFile(ctx, req)
 }
 
-func (s *GameServerService) GameServerFilePreSign(ctx context.Context, req *v1.InstanceFilePreSignRequest) (*v1.InstanceFilePreSignResponse, error) {
-	return s.hosting.FilePreSign(ctx, req)
+func (s *GameServerService) CreateGameServerFileDownload(ctx context.Context, req *v1.InstanceFileDownloadRequest) (*v1.FileDownload, error) {
+	return s.hosting.CreateFileDownload(ctx, req)
 }
 
-func (s *GameServerService) GameServerFilePreSignUpload(ctx context.Context, req *v1.InstanceFilePreSignUploadRequest) (*v1.InstanceFilePreSignUploadResponse, error) {
-	info, err := s.hosting.FilePreSignUpload(ctx, req)
-	if err != nil {
-		return nil, err
-	}
-	return &v1.InstanceFilePreSignUploadResponse{Info: info}, nil
+func (s *GameServerService) CreateGameServerFileUpload(ctx context.Context, req *v1.InstanceFileUploadRequest) (*v1.UploadInfo, error) {
+	return s.hosting.CreateFileUpload(ctx, req)
 }
 
 // ---- 原始路由：控制台 WebSocket 与实时动态 SSE ----
 
-// RegisterRawRoutes 注册托管控制台（权限由 authz 的 wsRoutePermissions 校验）与实时动态（handler 内校验 game:server）。
-func (s *GameServerService) RegisterRawRoutes(srv *khttp.Server) {
-	srv.Handle(biz.GameServerConsoleWsPath, websocket.Handler(s.runConsole))
-	srv.HandlePrefix(biz.GameServerEventsPrefix, nethttp.HandlerFunc(s.serveEvents))
+// Routes 原始 HTTP 路由与它们的鉴权。
+func (s *GameServerService) Routes() []access.Route {
+	return []access.Route{
+		{Path: biz.GameServerConsoleWsPath, Rule: access.ForPermission(string(constant.GameServer)), Handler: websocket.Handler(s.runConsole)},
+		{Path: biz.GameServerEventsPrefix, Prefix: true, Rule: access.ForPermission(string(constant.GameServer)), Handler: nethttp.HandlerFunc(s.serveEvents)},
+	}
 }
 
 func (s *GameServerService) runConsole(conn *websocket.Conn) {
@@ -381,14 +374,6 @@ func (s *GameServerService) runConsole(conn *websocket.Conn) {
 // serveEvents 转发游戏服务端的 MGP /events（会话、抽卡、培育、GM 指令、配置发布…）。
 func (s *GameServerService) serveEvents(w nethttp.ResponseWriter, r *nethttp.Request) {
 	ctx := r.Context()
-	if _, ok := auth.FromContext(ctx); !ok {
-		response.WriteError(w, r, biz.ErrTokenInvalid)
-		return
-	}
-	if err := s.system.Check(ctx, constant.GameServer); err != nil {
-		response.WriteError(w, r, err)
-		return
-	}
 	serverID := strings.Trim(strings.TrimPrefix(r.URL.Path, biz.GameServerEventsPrefix), "/")
 	_, client, err := s.uc.ClientOf(ctx, serverID)
 	if err != nil {

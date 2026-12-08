@@ -93,6 +93,12 @@ func (_c *RoleCreate) SetNillableStatus(v *role.Status) *RoleCreate {
 	return _c
 }
 
+// SetPermissions sets the "permissions" field.
+func (_c *RoleCreate) SetPermissions(v []string) *RoleCreate {
+	_c.mutation.SetPermissions(v)
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *RoleCreate) SetID(v string) *RoleCreate {
 	_c.mutation.SetID(v)
@@ -282,6 +288,10 @@ func (_c *RoleCreate) createSpec() (*Role, *sqlgraph.CreateSpec) {
 		_spec.SetField(role.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
 	}
+	if value, ok := _c.mutation.Permissions(); ok {
+		_spec.SetField(role.FieldPermissions, field.TypeJSON, value)
+		_node.Permissions = value
+	}
 	if nodes := _c.mutation.MenusIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -426,6 +436,24 @@ func (u *RoleUpsert) UpdateStatus() *RoleUpsert {
 	return u
 }
 
+// SetPermissions sets the "permissions" field.
+func (u *RoleUpsert) SetPermissions(v []string) *RoleUpsert {
+	u.Set(role.FieldPermissions, v)
+	return u
+}
+
+// UpdatePermissions sets the "permissions" field to the value that was provided on create.
+func (u *RoleUpsert) UpdatePermissions() *RoleUpsert {
+	u.SetExcluded(role.FieldPermissions)
+	return u
+}
+
+// ClearPermissions clears the value of the "permissions" field.
+func (u *RoleUpsert) ClearPermissions() *RoleUpsert {
+	u.SetNull(role.FieldPermissions)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -544,6 +572,27 @@ func (u *RoleUpsertOne) SetStatus(v role.Status) *RoleUpsertOne {
 func (u *RoleUpsertOne) UpdateStatus() *RoleUpsertOne {
 	return u.Update(func(s *RoleUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetPermissions sets the "permissions" field.
+func (u *RoleUpsertOne) SetPermissions(v []string) *RoleUpsertOne {
+	return u.Update(func(s *RoleUpsert) {
+		s.SetPermissions(v)
+	})
+}
+
+// UpdatePermissions sets the "permissions" field to the value that was provided on create.
+func (u *RoleUpsertOne) UpdatePermissions() *RoleUpsertOne {
+	return u.Update(func(s *RoleUpsert) {
+		s.UpdatePermissions()
+	})
+}
+
+// ClearPermissions clears the value of the "permissions" field.
+func (u *RoleUpsertOne) ClearPermissions() *RoleUpsertOne {
+	return u.Update(func(s *RoleUpsert) {
+		s.ClearPermissions()
 	})
 }
 
@@ -832,6 +881,27 @@ func (u *RoleUpsertBulk) SetStatus(v role.Status) *RoleUpsertBulk {
 func (u *RoleUpsertBulk) UpdateStatus() *RoleUpsertBulk {
 	return u.Update(func(s *RoleUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetPermissions sets the "permissions" field.
+func (u *RoleUpsertBulk) SetPermissions(v []string) *RoleUpsertBulk {
+	return u.Update(func(s *RoleUpsert) {
+		s.SetPermissions(v)
+	})
+}
+
+// UpdatePermissions sets the "permissions" field to the value that was provided on create.
+func (u *RoleUpsertBulk) UpdatePermissions() *RoleUpsertBulk {
+	return u.Update(func(s *RoleUpsert) {
+		s.UpdatePermissions()
+	})
+}
+
+// ClearPermissions clears the value of the "permissions" field.
+func (u *RoleUpsertBulk) ClearPermissions() *RoleUpsertBulk {
+	return u.Update(func(s *RoleUpsert) {
+		s.ClearPermissions()
 	})
 }
 

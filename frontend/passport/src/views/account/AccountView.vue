@@ -1,4 +1,4 @@
-<!-- 账号与安全：个人资料、登录与安全、登录设备、玩过的游戏、注销（?tab= 切换）。 -->
+<!-- 账号与安全：个人资料、登录与安全、登录设备、玩过的游戏、注销（?tab= 切换，换到的分区重新创建、重新读）。 -->
 <template>
   <div class="acc">
     <nav class="acc__nav" :class="ui.isMobile ? 'pp-scroll-x' : 'pp-card'" :aria-label="t('nav.account')">
@@ -16,9 +16,7 @@
       </button>
     </nav>
     <main class="acc__main">
-      <KeepAlive>
-        <component :is="current" />
-      </KeepAlive>
+      <component :is="current" />
     </main>
   </div>
 </template>

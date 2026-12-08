@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -2394,7 +2395,7 @@ var File_v1_passport_admin_proto protoreflect.FileDescriptor
 
 const file_v1_passport_admin_proto_rawDesc = "" +
 	"\n" +
-	"\x17v1/passport_admin.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14v1/game_common.proto\"\x14\n" +
+	"\x17v1/passport_admin.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14v1/game_common.proto\x1a\x13momoko/access.proto\"\x14\n" +
 	"\x12PassportAdminEmpty\" \n" +
 	"\x0ePassportUserId\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"F\n" +
@@ -2595,34 +2596,34 @@ const file_v1_passport_admin_proto_rawDesc = "" +
 	"listenAddr\x12!\n" +
 	"\fpassport_url\x18\x04 \x01(\tR\vpassportUrl\x12)\n" +
 	"\x10email_configured\x18\x05 \x01(\bR\x0femailConfigured\x122\n" +
-	"\x15avatar_upload_enabled\x18\x06 \x01(\bR\x13avatarUploadEnabled2\xb2\x1a\n" +
-	"\x14PassportAdminService\x12u\n" +
-	"\x11ListPassportUsers\x12\x1c.v1.ListPassportUsersRequest\x1a\x1d.v1.ListPassportUsersResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/game/passport/users\x12g\n" +
-	"\x0fGetPassportUser\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportUserDetail\"(\x82\xd3\xe4\x93\x02\"\x12 /api/v1/game/passport/users/{id}\x12v\n" +
-	"\x13DisablePassportUser\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"3\x82\xd3\xe4\x93\x02-:\x01*\"(/api/v1/game/passport/users/{id}/disable\x12t\n" +
-	"\x12EnablePassportUser\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/game/passport/users/{id}/enable\x12\x92\x01\n" +
-	"\x19ResetPassportUserPassword\x12\x12.v1.PassportUserId\x1a%.v1.ResetPassportUserPasswordResponse\":\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/game/passport/users/{id}/password/reset\x12\x82\x01\n" +
-	"\x14SetPassportUserEmail\x12\x1f.v1.SetPassportUserEmailRequest\x1a\x16.v1.PassportAdminEmpty\"1\x82\xd3\xe4\x93\x02+:\x01*\x1a&/api/v1/game/passport/users/{id}/email\x12t\n" +
-	"\x17DisablePassportUserTotp\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"-\x82\xd3\xe4\x93\x02'*%/api/v1/game/passport/users/{id}/totp\x12{\n" +
-	"\x1aCancelPassportUserDeletion\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"1\x82\xd3\xe4\x93\x02+*)/api/v1/game/passport/users/{id}/deletion\x12j\n" +
-	"\x12DeletePassportUser\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"(\x82\xd3\xe4\x93\x02\"* /api/v1/game/passport/users/{id}\x12\x87\x01\n" +
-	"\x18ListPassportUserSessions\x12\x12.v1.PassportUserId\x1a$.v1.ListPassportUserSessionsResponse\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/game/passport/users/{id}/sessions\x12{\n" +
-	"\x1aRevokePassportUserSessions\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"1\x82\xd3\xe4\x93\x02+*)/api/v1/game/passport/users/{id}/sessions\x12\x8e\x01\n" +
-	"\x19RevokePassportUserSession\x12\x19.v1.PassportUserSessionId\x1a\x16.v1.PassportAdminEmpty\">\x82\xd3\xe4\x93\x028*6/api/v1/game/passport/users/{id}/sessions/{session_id}\x12\x9d\x01\n" +
-	"\x19ListPassportUserLoginLogs\x12$.v1.ListPassportUserLoginLogsRequest\x1a%.v1.ListPassportUserLoginLogsResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/game/passport/users/{id}/login-logs\x12~\n" +
-	"\x15ListPassportUserGames\x12\x12.v1.PassportUserId\x1a!.v1.ListPassportUserGamesResponse\".\x82\xd3\xe4\x93\x02(\x12&/api/v1/game/passport/users/{id}/games\x12\x8e\x01\n" +
-	"\x13AddPassportUserGame\x12\x1b.v1.PassportUserGameRequest\x1a\x16.v1.PassportAdminEmpty\"B\x82\xd3\xe4\x93\x02<:\x01*\x1a7/api/v1/game/passport/users/{user_id}/games/{server_id}\x12\x8e\x01\n" +
-	"\x16RemovePassportUserGame\x12\x1b.v1.PassportUserGameRequest\x1a\x16.v1.PassportAdminEmpty\"?\x82\xd3\xe4\x93\x029*7/api/v1/game/passport/users/{user_id}/games/{server_id}\x12}\n" +
-	"\x13ListPassportInvites\x12\x1e.v1.ListPassportInvitesRequest\x1a\x1f.v1.ListPassportInvitesResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/game/passport/invites\x12i\n" +
-	"\x11GetPassportInvite\x12\x14.v1.PassportInviteId\x1a\x12.v1.PassportInvite\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/game/passport/invites/{id}\x12\x83\x01\n" +
-	"\x16ListPassportInviteUses\x12\x14.v1.PassportInviteId\x1a\".v1.ListPassportInviteUsesResponse\"/\x82\xd3\xe4\x93\x02)\x12'/api/v1/game/passport/invites/{id}/uses\x12\x86\x01\n" +
-	"\x15CreatePassportInvites\x12 .v1.CreatePassportInvitesRequest\x1a!.v1.CreatePassportInvitesResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/game/passport/invites\x12z\n" +
-	"\x14RevokePassportInvite\x12\x14.v1.PassportInviteId\x1a\x16.v1.PassportAdminEmpty\"4\x82\xd3\xe4\x93\x02.:\x01*\")/api/v1/game/passport/invites/{id}/revoke\x12v\n" +
-	"\x12SendPassportInvite\x12\x14.v1.PassportInviteId\x1a\x16.v1.PassportAdminEmpty\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/game/passport/invites/{id}/send\x12\xa3\x01\n" +
-	"\x19ListPassportServerMembers\x12$.v1.ListPassportServerMembersRequest\x1a%.v1.ListPassportServerMembersResponse\"9\x82\xd3\xe4\x93\x023\x121/api/v1/game/passport/servers/{server_id}/members\x12{\n" +
-	"\x15SearchPassportServers\x12\x1c.v1.SearchGameServersRequest\x1a\x1d.v1.SearchGameServersResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/game/passport/servers\x12v\n" +
-	"\x13GetPassportSettings\x12\x16.v1.PassportAdminEmpty\x1a\x1f.v1.GetPassportSettingsResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/game/passport/settings\x12q\n" +
-	"\x16UpdatePassportSettings\x12\x14.v1.PassportSettings\x1a\x16.v1.PassportAdminEmpty\")\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/api/v1/game/passport/settingsB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x15avatar_upload_enabled\x18\x06 \x01(\bR\x13avatarUploadEnabled2\xad\x1e\n" +
+	"\x14PassportAdminService\x12\x88\x01\n" +
+	"\x11ListPassportUsers\x12\x1c.v1.ListPassportUsersRequest\x1a\x1d.v1.ListPassportUsersResponse\"6\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/game/passport/users\x12z\n" +
+	"\x0fGetPassportUser\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportUserDetail\";\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02\"\x12 /api/v1/game/passport/users/{id}\x12\x89\x01\n" +
+	"\x13DisablePassportUser\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"F\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02-:\x01*\"(/api/v1/game/passport/users/{id}/disable\x12\x87\x01\n" +
+	"\x12EnablePassportUser\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"E\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/game/passport/users/{id}/enable\x12\xa5\x01\n" +
+	"\x19ResetPassportUserPassword\x12\x12.v1.PassportUserId\x1a%.v1.ResetPassportUserPasswordResponse\"M\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/game/passport/users/{id}/password/reset\x12\x95\x01\n" +
+	"\x14SetPassportUserEmail\x12\x1f.v1.SetPassportUserEmailRequest\x1a\x16.v1.PassportAdminEmpty\"D\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02+:\x01*\x1a&/api/v1/game/passport/users/{id}/email\x12\x87\x01\n" +
+	"\x17DisablePassportUserTotp\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"@\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02'*%/api/v1/game/passport/users/{id}/totp\x12\x8e\x01\n" +
+	"\x1aCancelPassportUserDeletion\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"D\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02+*)/api/v1/game/passport/users/{id}/deletion\x12}\n" +
+	"\x12DeletePassportUser\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\";\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02\"* /api/v1/game/passport/users/{id}\x12\x9a\x01\n" +
+	"\x18ListPassportUserSessions\x12\x12.v1.PassportUserId\x1a$.v1.ListPassportUserSessionsResponse\"D\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02+\x12)/api/v1/game/passport/users/{id}/sessions\x12\x8e\x01\n" +
+	"\x1aRevokePassportUserSessions\x12\x12.v1.PassportUserId\x1a\x16.v1.PassportAdminEmpty\"D\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02+*)/api/v1/game/passport/users/{id}/sessions\x12\xa1\x01\n" +
+	"\x19RevokePassportUserSession\x12\x19.v1.PassportUserSessionId\x1a\x16.v1.PassportAdminEmpty\"Q\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x028*6/api/v1/game/passport/users/{id}/sessions/{session_id}\x12\xb0\x01\n" +
+	"\x19ListPassportUserLoginLogs\x12$.v1.ListPassportUserLoginLogsRequest\x1a%.v1.ListPassportUserLoginLogsResponse\"F\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02-\x12+/api/v1/game/passport/users/{id}/login-logs\x12\x91\x01\n" +
+	"\x15ListPassportUserGames\x12\x12.v1.PassportUserId\x1a!.v1.ListPassportUserGamesResponse\"A\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02(\x12&/api/v1/game/passport/users/{id}/games\x12\xa1\x01\n" +
+	"\x13AddPassportUserGame\x12\x1b.v1.PassportUserGameRequest\x1a\x16.v1.PassportAdminEmpty\"U\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02<:\x01*\x1a7/api/v1/game/passport/users/{user_id}/games/{server_id}\x12\xa1\x01\n" +
+	"\x16RemovePassportUserGame\x12\x1b.v1.PassportUserGameRequest\x1a\x16.v1.PassportAdminEmpty\"R\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x029*7/api/v1/game/passport/users/{user_id}/games/{server_id}\x12\x90\x01\n" +
+	"\x13ListPassportInvites\x12\x1e.v1.ListPassportInvitesRequest\x1a\x1f.v1.ListPassportInvitesResponse\"8\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/game/passport/invites\x12|\n" +
+	"\x11GetPassportInvite\x12\x14.v1.PassportInviteId\x1a\x12.v1.PassportInvite\"=\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02$\x12\"/api/v1/game/passport/invites/{id}\x12\x96\x01\n" +
+	"\x16ListPassportInviteUses\x12\x14.v1.PassportInviteId\x1a\".v1.ListPassportInviteUsesResponse\"B\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02)\x12'/api/v1/game/passport/invites/{id}/uses\x12\x99\x01\n" +
+	"\x15CreatePassportInvites\x12 .v1.CreatePassportInvitesRequest\x1a!.v1.CreatePassportInvitesResponse\";\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/game/passport/invites\x12\x8d\x01\n" +
+	"\x14RevokePassportInvite\x12\x14.v1.PassportInviteId\x1a\x16.v1.PassportAdminEmpty\"G\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02.:\x01*\")/api/v1/game/passport/invites/{id}/revoke\x12\x89\x01\n" +
+	"\x12SendPassportInvite\x12\x14.v1.PassportInviteId\x1a\x16.v1.PassportAdminEmpty\"E\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/game/passport/invites/{id}/send\x12\xb6\x01\n" +
+	"\x19ListPassportServerMembers\x12$.v1.ListPassportServerMembersRequest\x1a%.v1.ListPassportServerMembersResponse\"L\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x023\x121/api/v1/game/passport/servers/{server_id}/members\x12\x8e\x01\n" +
+	"\x15SearchPassportServers\x12\x1c.v1.SearchGameServersRequest\x1a\x1d.v1.SearchGameServersResponse\"8\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/game/passport/servers\x12\x89\x01\n" +
+	"\x13GetPassportSettings\x12\x16.v1.PassportAdminEmpty\x1a\x1f.v1.GetPassportSettingsResponse\"9\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/game/passport/settings\x12\x84\x01\n" +
+	"\x16UpdatePassportSettings\x12\x14.v1.PassportSettings\x1a\x16.v1.PassportAdminEmpty\"<\xca\xf3\x18\x0f\x1a\rgame:passport\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/api/v1/game/passport/settingsB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_passport_admin_proto_rawDescOnce sync.Once

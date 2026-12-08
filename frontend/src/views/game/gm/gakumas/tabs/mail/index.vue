@@ -80,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getMail, listMails } from '@/api/gakumas'
 import type { Mail } from '@/types/v1/gakumas/gm'
@@ -303,19 +303,11 @@ const syncPoll = () => {
 }
 watch(busy, syncPoll)
 
-let activatedOnce = false
 onMounted(() => void reload(1))
-onActivated(() => {
-  active = true
-  if (activatedOnce) void reload()
-  activatedOnce = true
-  syncPoll()
-})
-onDeactivated(() => {
+onBeforeUnmount(() => {
   active = false
   stopPoll()
 })
-onBeforeUnmount(stopPoll)
 </script>
 
 <style scoped>

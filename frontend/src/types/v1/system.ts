@@ -206,8 +206,8 @@ export enum OperationType {
   OperationTypeInstanceFileCompress = "OperationTypeInstanceFileCompress",
   /** OperationTypeInstanceFileDecompress - 实例文件解压 */
   OperationTypeInstanceFileDecompress = "OperationTypeInstanceFileDecompress",
-  /** OperationTypeInstanceFileUploadPreSign - 实例文件上传签名 */
-  OperationTypeInstanceFileUploadPreSign = "OperationTypeInstanceFileUploadPreSign",
+  /** OperationTypeInstanceFileUpload - 应用文件上传 */
+  OperationTypeInstanceFileUpload = "OperationTypeInstanceFileUpload",
   /** OperationTypeInstanceFileEdit - 实例文件编辑 */
   OperationTypeInstanceFileEdit = "OperationTypeInstanceFileEdit",
   /** OperationTypeSSHHostCreate - SSH连接新增 */
@@ -858,6 +858,8 @@ export interface LoginConfigResponse {
   mailEnabled: boolean;
   /** 游戏素材地址；空表示没设置 */
   gameAssetUrl: string;
+  /** 对外地址（系统设置 · 常规）：前端拼分享链接等用；空表示没设置 */
+  externalUrl: string;
 }
 
 /** 更新登录配置请求 */

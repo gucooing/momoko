@@ -13,7 +13,6 @@ import type {
   FileSortField,
   FileTaskInfo,
   FileTreeNode,
-  UploadInfo,
 } from "./file";
 
 export const protobufPackage = "v1";
@@ -736,23 +735,17 @@ export interface EditInstanceFileRequest {
 export interface EditInstanceFileResponse {
 }
 
-/** 实例文件下载预签名请求 */
-export interface InstanceFilePreSignRequest {
-  /** 实例id */
+/** 目录里一个文件的下载凭证 */
+export interface InstanceFileDownloadRequest {
+  /** 应用（或游戏服务器）id */
   id: string;
   /** 文件相对路径 */
   path: string;
 }
 
-/** 实例文件下载预签名响应 */
-export interface InstanceFilePreSignResponse {
-  /** 下载路径 */
-  downloadUrlPath: string;
-}
-
-/** 实例文件上传预签名请求 */
-export interface InstanceFilePreSignUploadRequest {
-  /** 实例id */
+/** 开始或续传一次上传 */
+export interface InstanceFileUploadRequest {
+  /** 应用（或游戏服务器）id */
   id: string;
   /** 上传目录相对路径 */
   path: string;
@@ -760,14 +753,6 @@ export interface InstanceFilePreSignUploadRequest {
   fileName: string;
   /** 文件总大小（字节） */
   fileSize: number;
-  /** 快速hash */
+  /** 快速 hash（同一文件续传用） */
   hash: string;
-  /** 分片大小（字节），不传时由服务端自动决定 */
-  partSize?: number | undefined;
-}
-
-/** 实例文件上传预签名响应 */
-export interface InstanceFilePreSignUploadResponse {
-  /** 上传信息 */
-  info: UploadInfo | undefined;
 }

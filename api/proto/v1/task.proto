@@ -6,24 +6,28 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // 任务管理：通用任务管理器（pkg/task）的统一对外面板，可见可操作全部任务
 // （文件复制/剪切/远端上传收尾、上传 GC、Docker 拉取/重建、常驻任务等）。
 service TaskManager {
   // 列出任务（跨用户 + 系统任务），带状态统计与类型统计；列表项不带日志
   rpc ListTasks(ListTasksRequest) returns (ListTasksResponse) {
+    option (momoko.access) = {permission: "task:manage"};
     option (google.api.http) = {
       get: "/api/v1/tasks"
     };
   }
   // 获取单个任务（带步骤与完整日志）
   rpc GetTask(GetTaskRequest) returns (GetTaskResponse) {
+    option (momoko.access) = {permission: "task:manage"};
     option (google.api.http) = {
       get: "/api/v1/tasks/{id}"
     };
   }
   // 取消若干运行中的任务（记录取消人）
   rpc CancelTasks(TaskIdsRequest) returns (TaskBatchResponse) {
+    option (momoko.access) = {permission: "task:manage"};
     option (google.api.http) = {
       post: "/api/v1/tasks/cancel"
       body: "*"
@@ -31,6 +35,7 @@ service TaskManager {
   }
   // 重试若干已结束的任务（按工厂重建重投）
   rpc RetryTasks(TaskIdsRequest) returns (TaskBatchResponse) {
+    option (momoko.access) = {permission: "task:manage"};
     option (google.api.http) = {
       post: "/api/v1/tasks/retry"
       body: "*"
@@ -38,6 +43,7 @@ service TaskManager {
   }
   // 删除若干已结束的任务记录
   rpc DeleteTasks(TaskIdsRequest) returns (TaskBatchResponse) {
+    option (momoko.access) = {permission: "task:manage"};
     option (google.api.http) = {
       post: "/api/v1/tasks/delete"
       body: "*"
@@ -45,6 +51,7 @@ service TaskManager {
   }
   // 批量清理已结束的任务记录（成功/失败/已取消）
   rpc ClearTasks(ClearTasksRequest) returns (ClearTasksResponse) {
+    option (momoko.access) = {permission: "task:manage"};
     option (google.api.http) = {
       post: "/api/v1/tasks/clear"
       body: "*"

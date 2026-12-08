@@ -1,8 +1,8 @@
-// 会话（新会话页还没有会话时是工作区）里的文件给页面用：一律是 Momoko 标准的签名下载链接（/api/v1/download/pre），
+// 会话（新会话页还没有会话时是工作区）里的文件给页面用：一律是 Momoko 的下载地址（/api/v1/downloads/{凭证}），
 // 浏览器直接取原样字节，图片用 <img src>，要内容的 fetch 它。不经 JSON、不转 base64。
 // 同一拍里要的链接合成一次请求（一个会话里的十张图只签一次）；签好的按「范围 + 路径」记着，快过期了再签。
-import { signAgentFiles, type AgentFileScope } from '@/api/agent'
-import { resolvePreSignedFileUrl } from '@/utils/file'
+import { createAgentFileDownloads, type AgentFileScope } from '@/api/agent'
+import { resolveDownloadUrl } from '@/utils/file'
 
 /** 后端签 12 小时，提前一小时换新的 */
 const FRESH_MS = 11 * 3600 * 1000
@@ -32,19 +32,19 @@ const flush = () => {
   for (const list of groups.values()) {
     const first = list[0]
     if (!first) continue
-    signAgentFiles(
+    createAgentFileDownloads(
       first.scope,
       list.map((w) => w.path),
       first.uploads,
     ).then(
-      ({ data }) => list.forEach((w, i) => w.done(data.urls?.[i] ? resolvePreSignedFileUrl(data.urls[i]) : '')),
+      ({ data }) => list.forEach((w, i) => w.done(data.urls?.[i] ? resolveDownloadUrl(data.urls[i]) : '')),
       (e) => list.forEach((w) => w.fail(e)),
     )
   }
 }
 
 /**
- * 一个文件的签名链接；文件不在、不在能访问的目录里为空字符串。
+ * 一个文件的下载地址；文件不在、不在能访问的目录里为空字符串。
  * path 相对工作目录或者是绝对路径；uploads 时相对会话的附件目录（消息附件、工具调用产出的图片）。
  */
 export const fileLink = (scope: AgentFileScope, path: string, uploads = false): Promise<string> => {

@@ -11,8 +11,8 @@ import type {
   BatchCompressFileSystemResponse,
   UnzipFileSystemResponse,
   EditFileSystemFileResponse,
-  FileSystemPreSignResponse,
-  FileSystemPreSignUploadResponse,
+  FileDownload,
+  UploadInfo,
   GetFileUploadStatusResponse,
   CompleteFileUploadResponse,
   CancelFileUploadResponse,
@@ -65,21 +65,13 @@ export const unzipFileSystem = (path: string, targetPath?: string, sourceId = ''
 export const editFileSystemFile = (path: string, content: string, sourceId = '') =>
   request.post<EditFileSystemFileResponse>('/file/system/edit/file', { path, content, sourceId })
 
-// 下载/预览预签名（inline=true 走内联预览）
-export const fileSystemPreSign = (path: string, sourceId = '', inline = false) =>
-  request.get<FileSystemPreSignResponse>('/file/system/file/pre-sign', {
-    params: { path, sourceId, inline },
-  })
+// 登记下载凭证（inline=true 在浏览器里预览）
+export const createFileDownload = (path: string, sourceId = '', inline = false) =>
+  request.post<FileDownload>('/file/downloads', { path, sourceId, inline })
 
-// 上传预签名（分片）
-export const fileSystemPreSignUpload = (params: {
-  path: string
-  fileName: string
-  fileSize: number
-  hash: string
-  partSize?: number
-  sourceId?: string
-}) => request.get<FileSystemPreSignUploadResponse>('/file/system/file/upload/pre-sign', { params, silent: true })
+// 开始或续传一次上传（分片）
+export const createFileUpload = (data: { path: string; fileName: string; fileSize: number; hash: string; sourceId?: string }) =>
+  request.post<UploadInfo>('/file/uploads', data, { silent: true })
 
 // 上传队列用的接口都不弹提示（silent）：出错记在队列的条目上，一批传完由队列汇总提示一次，
 // 上传整个文件夹时不会每个文件弹一条。

@@ -305,6 +305,55 @@ var (
 			},
 		},
 	}
+	// ClientLogsColumns holds the columns for the "client_logs" table.
+	ClientLogsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "user_id", Type: field.TypeString},
+		{Name: "game", Type: field.TypeString},
+		{Name: "server_id", Type: field.TypeString, Default: ""},
+		{Name: "reason", Type: field.TypeString},
+		{Name: "summary", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "note", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "device", Type: field.TypeString, Default: ""},
+		{Name: "client_version", Type: field.TypeString, Default: ""},
+		{Name: "size", Type: field.TypeInt, Default: 0},
+		{Name: "content", Type: field.TypeBytes, SchemaType: map[string]string{"mysql": "longblob"}},
+		{Name: "occurred_at", Type: field.TypeTime},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// ClientLogsTable holds the schema information for the "client_logs" table.
+	ClientLogsTable = &schema.Table{
+		Name:       "client_logs",
+		Columns:    ClientLogsColumns,
+		PrimaryKey: []*schema.Column{ClientLogsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "clientlog_user_id_game_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ClientLogsColumns[1], ClientLogsColumns[2], ClientLogsColumns[12]},
+			},
+			{
+				Name:    "clientlog_game_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ClientLogsColumns[2], ClientLogsColumns[12]},
+			},
+			{
+				Name:    "clientlog_server_id_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ClientLogsColumns[3], ClientLogsColumns[12]},
+			},
+			{
+				Name:    "clientlog_reason_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ClientLogsColumns[4], ClientLogsColumns[12]},
+			},
+			{
+				Name:    "clientlog_created_at",
+				Unique:  false,
+				Columns: []*schema.Column{ClientLogsColumns[12]},
+			},
+		},
+	}
 	// EmailTemplatesColumns holds the columns for the "email_templates" table.
 	EmailTemplatesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -325,10 +374,15 @@ var (
 		{Name: "id", Type: field.TypeString, Unique: true},
 		{Name: "create_time", Type: field.TypeTime},
 		{Name: "update_time", Type: field.TypeTime},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"file", "folder"}},
+		{Name: "source_id", Type: field.TypeString, Default: ""},
+		{Name: "path", Type: field.TypeString},
 		{Name: "name", Type: field.TypeString},
-		{Name: "items", Type: field.TypeJSON},
+		{Name: "size", Type: field.TypeUint64, Default: 0},
+		{Name: "file_count", Type: field.TypeInt64, Default: 0},
 		{Name: "token", Type: field.TypeString, Unique: true},
 		{Name: "code", Type: field.TypeString, Default: ""},
+		{Name: "direct", Type: field.TypeBool, Default: false},
 		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "max_downloads", Type: field.TypeInt64, Default: 0},
 		{Name: "download_count", Type: field.TypeInt64, Default: 0},
@@ -343,16 +397,16 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "file_shares_users_user",
-				Columns:    []*schema.Column{FileSharesColumns[11]},
+				Columns:    []*schema.Column{FileSharesColumns[16]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
-				Name:    "fileshare_user_id",
+				Name:    "fileshare_user_id_kind",
 				Unique:  false,
-				Columns: []*schema.Column{FileSharesColumns[11]},
+				Columns: []*schema.Column{FileSharesColumns[16], FileSharesColumns[3]},
 			},
 		},
 	}
@@ -567,49 +621,6 @@ var (
 				Name:    "frptunnelstat_sample_time",
 				Unique:  false,
 				Columns: []*schema.Column{FrpTunnelStatsColumns[2]},
-			},
-		},
-	}
-	// GameClientLogsColumns holds the columns for the "game_client_logs" table.
-	GameClientLogsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Unique: true},
-		{Name: "server_id", Type: field.TypeString},
-		{Name: "player_id", Type: field.TypeString},
-		{Name: "reason", Type: field.TypeString, Default: ""},
-		{Name: "summary", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "note", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "device", Type: field.TypeString, Default: ""},
-		{Name: "client_version", Type: field.TypeString, Default: ""},
-		{Name: "size", Type: field.TypeInt, Default: 0},
-		{Name: "content", Type: field.TypeBytes, SchemaType: map[string]string{"mysql": "longblob"}},
-		{Name: "occurred_at", Type: field.TypeTime},
-		{Name: "created_at", Type: field.TypeTime},
-	}
-	// GameClientLogsTable holds the schema information for the "game_client_logs" table.
-	GameClientLogsTable = &schema.Table{
-		Name:       "game_client_logs",
-		Columns:    GameClientLogsColumns,
-		PrimaryKey: []*schema.Column{GameClientLogsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "gameclientlog_server_id_player_id_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameClientLogsColumns[1], GameClientLogsColumns[2], GameClientLogsColumns[11]},
-			},
-			{
-				Name:    "gameclientlog_server_id_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameClientLogsColumns[1], GameClientLogsColumns[11]},
-			},
-			{
-				Name:    "gameclientlog_reason_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameClientLogsColumns[3], GameClientLogsColumns[11]},
-			},
-			{
-				Name:    "gameclientlog_created_at",
-				Unique:  false,
-				Columns: []*schema.Column{GameClientLogsColumns[11]},
 			},
 		},
 	}
@@ -1722,6 +1733,7 @@ var (
 		{Name: "description", Type: field.TypeString},
 		{Name: "is_builtin", Type: field.TypeBool, Default: false},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"active", "inactive"}, Default: "active"},
+		{Name: "permissions", Type: field.TypeJSON, Nullable: true},
 	}
 	// RolesTable holds the schema information for the "roles" table.
 	RolesTable = &schema.Table{
@@ -2190,6 +2202,7 @@ var (
 		AgentSessionsTable,
 		AgentSkillsTable,
 		AgentWorkspacesTable,
+		ClientLogsTable,
 		EmailTemplatesTable,
 		FileSharesTable,
 		FileShareDownloadsTable,
@@ -2198,7 +2211,6 @@ var (
 		FileUploadChunksTable,
 		FrpTunnelsTable,
 		FrpTunnelStatsTable,
-		GameClientLogsTable,
 		GameConfigRevisionsTable,
 		GameServersTable,
 		GameServerBackupsTable,

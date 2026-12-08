@@ -25,7 +25,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CommandLineIcon, ComputerDesktopIcon, DevicePhoneMobileIcon, DeviceTabletIcon } from '@heroicons/vue/24/outline'
 import PButton from '@passport/components/PButton.vue'
@@ -71,9 +71,6 @@ const load = async () => {
   }
 }
 onMounted(load)
-onActivated(() => {
-  if (loaded.value) void load()
-})
 
 const revoke = async (id: string) => {
   busyId.value = id

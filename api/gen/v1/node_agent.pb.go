@@ -9,6 +9,7 @@ package v1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -151,15 +152,15 @@ var File_v1_node_agent_proto protoreflect.FileDescriptor
 
 const file_v1_node_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x13v1/node_agent.proto\x12\x02v1\x1a\rv1/node.proto\"\x12\n" +
+	"\x13v1/node_agent.proto\x12\x02v1\x1a\rv1/node.proto\x1a\x13momoko/access.proto\"\x12\n" +
 	"\x10AgentInfoRequest\";\n" +
 	"\x11AgentInfoResponse\x12&\n" +
 	"\x04info\x18\x01 \x01(\v2\x12.v1.NodeRemoteInfoR\x04info\"\"\n" +
 	"\fTunnelPacket\x12\x12\n" +
-	"\x04data\x18\x01 \x01(\fR\x04data2w\n" +
-	"\tNodeAgent\x128\n" +
-	"\tAgentInfo\x12\x14.v1.AgentInfoRequest\x1a\x15.v1.AgentInfoResponse\x120\n" +
-	"\x06Tunnel\x12\x10.v1.TunnelPacket\x1a\x10.v1.TunnelPacket(\x010\x01B\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x04data\x18\x01 \x01(\fR\x04data2\x87\x01\n" +
+	"\tNodeAgent\x12@\n" +
+	"\tAgentInfo\x12\x14.v1.AgentInfoRequest\x1a\x15.v1.AgentInfoResponse\"\x06\xca\xf3\x18\x02(\x01\x128\n" +
+	"\x06Tunnel\x12\x10.v1.TunnelPacket\x1a\x10.v1.TunnelPacket\"\x06\xca\xf3\x18\x02(\x01(\x010\x01B\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_node_agent_proto_rawDescOnce sync.Once

@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -1735,7 +1736,7 @@ var File_v1_oidc_proto protoreflect.FileDescriptor
 
 const file_v1_oidc_proto_rawDesc = "" +
 	"\n" +
-	"\rv1/oidc.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xda\x02\n" +
+	"\rv1/oidc.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"\xda\x02\n" +
 	"\n" +
 	"OIDCConfig\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1d\n" +
@@ -1862,19 +1863,20 @@ const file_v1_oidc_proto_rawDesc = "" +
 	"\x0ecode_challenge\x18\a \x01(\tR\rcodeChallenge\x122\n" +
 	"\x15code_challenge_method\x18\b \x01(\tR\x13codeChallengeMethod\"H\n" +
 	"#CreateOIDCAuthorizationCodeResponse\x12!\n" +
-	"\fredirect_url\x18\x01 \x01(\tR\vredirectUrl2\xd1\t\n" +
-	"\vOIDCService\x12X\n" +
+	"\fredirect_url\x18\x01 \x01(\tR\vredirectUrl2\xd6\n" +
 	"\n" +
-	"OIDCConfig\x12\x15.v1.OIDCConfigRequest\x1a\x16.v1.OIDCConfigResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/oidc/config\x12m\n" +
-	"\x10UpdateOIDCConfig\x12\x1b.v1.UpdateOIDCConfigRequest\x1a\x1c.v1.UpdateOIDCConfigResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\x1a\x13/api/v1/oidc/config\x12h\n" +
-	"\x0fListOIDCClients\x12\x1a.v1.ListOIDCClientsRequest\x1a\x1b.v1.ListOIDCClientsResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/oidc/clients\x12n\n" +
-	"\x10CreateOIDCClient\x12\x1b.v1.CreateOIDCClientRequest\x1a\x1c.v1.CreateOIDCClientResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/oidc/clients\x12s\n" +
-	"\x10UpdateOIDCClient\x12\x1b.v1.UpdateOIDCClientRequest\x1a\x1c.v1.UpdateOIDCClientResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/api/v1/oidc/clients/{id}\x12p\n" +
-	"\x10DeleteOIDCClient\x12\x1b.v1.DeleteOIDCClientRequest\x1a\x1c.v1.DeleteOIDCClientResponse\"!\x82\xd3\xe4\x93\x02\x1b*\x19/api/v1/oidc/clients/{id}\x12\x8f\x01\n" +
-	"\x17RefreshOIDCClientSecret\x12\".v1.RefreshOIDCClientSecretRequest\x1a#.v1.RefreshOIDCClientSecretResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/oidc/clients/{id}/secret\x12\x85\x01\n" +
-	"\x14RotateOIDCSigningKey\x12\x1f.v1.RotateOIDCSigningKeyRequest\x1a .v1.RotateOIDCSigningKeyResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/oidc/signing-key/rotate\x12\x84\x01\n" +
-	"\x15OIDCAuthorizationInfo\x12 .v1.OIDCAuthorizationInfoRequest\x1a!.v1.OIDCAuthorizationInfoResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/oidc/authorize-info\x12\x96\x01\n" +
-	"\x1bCreateOIDCAuthorizationCode\x12&.v1.CreateOIDCAuthorizationCodeRequest\x1a'.v1.CreateOIDCAuthorizationCodeResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/oidc/authorize-codeB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\vOIDCService\x12g\n" +
+	"\n" +
+	"OIDCConfig\x12\x15.v1.OIDCConfigRequest\x1a\x16.v1.OIDCConfigResponse\"*\xca\xf3\x18\v\x1a\toidc:view\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/oidc/config\x12|\n" +
+	"\x10UpdateOIDCConfig\x12\x1b.v1.UpdateOIDCConfigRequest\x1a\x1c.v1.UpdateOIDCConfigResponse\"-\xca\xf3\x18\v\x1a\toidc:edit\x82\xd3\xe4\x93\x02\x18:\x01*\x1a\x13/api/v1/oidc/config\x12w\n" +
+	"\x0fListOIDCClients\x12\x1a.v1.ListOIDCClientsRequest\x1a\x1b.v1.ListOIDCClientsResponse\"+\xca\xf3\x18\v\x1a\toidc:view\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/oidc/clients\x12}\n" +
+	"\x10CreateOIDCClient\x12\x1b.v1.CreateOIDCClientRequest\x1a\x1c.v1.CreateOIDCClientResponse\".\xca\xf3\x18\v\x1a\toidc:edit\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/oidc/clients\x12\x82\x01\n" +
+	"\x10UpdateOIDCClient\x12\x1b.v1.UpdateOIDCClientRequest\x1a\x1c.v1.UpdateOIDCClientResponse\"3\xca\xf3\x18\v\x1a\toidc:edit\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/api/v1/oidc/clients/{id}\x12\x7f\n" +
+	"\x10DeleteOIDCClient\x12\x1b.v1.DeleteOIDCClientRequest\x1a\x1c.v1.DeleteOIDCClientResponse\"0\xca\xf3\x18\v\x1a\toidc:edit\x82\xd3\xe4\x93\x02\x1b*\x19/api/v1/oidc/clients/{id}\x12\x9e\x01\n" +
+	"\x17RefreshOIDCClientSecret\x12\".v1.RefreshOIDCClientSecretRequest\x1a#.v1.RefreshOIDCClientSecretResponse\":\xca\xf3\x18\v\x1a\toidc:edit\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/oidc/clients/{id}/secret\x12\x94\x01\n" +
+	"\x14RotateOIDCSigningKey\x12\x1f.v1.RotateOIDCSigningKeyRequest\x1a .v1.RotateOIDCSigningKeyResponse\"9\xca\xf3\x18\v\x1a\toidc:edit\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/oidc/signing-key/rotate\x12\x8a\x01\n" +
+	"\x15OIDCAuthorizationInfo\x12 .v1.OIDCAuthorizationInfoRequest\x1a!.v1.OIDCAuthorizationInfoResponse\",\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/oidc/authorize-info\x12\x9c\x01\n" +
+	"\x1bCreateOIDCAuthorizationCode\x12&.v1.CreateOIDCAuthorizationCodeRequest\x1a'.v1.CreateOIDCAuthorizationCodeResponse\",\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/oidc/authorize-codeB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_oidc_proto_rawDescOnce sync.Once

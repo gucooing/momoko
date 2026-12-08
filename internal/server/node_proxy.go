@@ -29,7 +29,7 @@ import (
 const (
 	// NodeHeader 前端在远程节点上下文中为每个请求携带的目标节点 id。
 	NodeHeader = "X-Momoko-Node"
-	// NodeQueryKey 浏览器无法设置请求头的场景（WebSocket、预签名链接）改用该查询参数。
+	// NodeQueryKey 浏览器无法设置请求头的场景（WebSocket、下载链接）改用该查询参数。
 	NodeQueryKey = "momokoNode"
 	// LocalNodeID 表示主控本机。
 	LocalNodeID = "local"
@@ -172,8 +172,8 @@ func (p *NodeProxy) operator(ctx context.Context) string {
 	return name
 }
 
-// Filter 经隧道转发原始 HTTP 路径（WebSocket 终端、预签名上传/下载）。
-// 需放在身份验证 filter 之后：WebSocket 已完成主控登录态与本机 RBAC 校验；预签名路径由节点验签自授权。
+// Filter 经隧道转发原始 HTTP 路径（WebSocket 终端、上传分片、下载）。
+// 需放在身份验证 filter 之后：其余路径要主控登录态；下载地址由节点认凭证。
 func (p *NodeProxy) Filter() khttp.FilterFunc {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -194,7 +194,7 @@ func (p *NodeProxy) Filter() khttp.FilterFunc {
 				next.ServeHTTP(w, r)
 				return
 			}
-			if !isPresignedPath(r.URL.Path) {
+			if !isTicketPath(r.URL.Path) {
 				if _, ok := auth.FromContext(r.Context()); !ok {
 					response.WriteError(w, r, ErrTokenInvalid)
 					return

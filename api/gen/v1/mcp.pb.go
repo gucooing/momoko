@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -289,7 +290,7 @@ var File_v1_mcp_proto protoreflect.FileDescriptor
 
 const file_v1_mcp_proto_rawDesc = "" +
 	"\n" +
-	"\fv1/mcp.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\rv1/node.proto\"\x17\n" +
+	"\fv1/mcp.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\rv1/node.proto\x1a\x13momoko/access.proto\"\x17\n" +
 	"\x15GetMcpOverviewRequest\"=\n" +
 	"\aMcpTool\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1e\n" +
@@ -310,10 +311,10 @@ const file_v1_mcp_proto_rawDesc = "" +
 	"\x16GetMcpOverviewResponse\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12!\n" +
 	"\x05tools\x18\x02 \x03(\v2\v.v1.McpToolR\x05tools\x123\n" +
-	"\vcredentials\x18\x03 \x03(\v2\x11.v1.McpCredentialR\vcredentials2s\n" +
+	"\vcredentials\x18\x03 \x03(\v2\x11.v1.McpCredentialR\vcredentials2y\n" +
 	"\n" +
-	"McpService\x12e\n" +
-	"\x0eGetMcpOverview\x12\x19.v1.GetMcpOverviewRequest\x1a\x1a.v1.GetMcpOverviewResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/mcp/overviewB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"McpService\x12k\n" +
+	"\x0eGetMcpOverview\x12\x19.v1.GetMcpOverviewRequest\x1a\x1a.v1.GetMcpOverviewResponse\"\"\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/mcp/overviewB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_mcp_proto_rawDescOnce sync.Once

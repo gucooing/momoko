@@ -8,8 +8,6 @@ import (
 	"fmt"
 	"math"
 	"momoko/pkg/file"
-	"momoko/pkg/pre"
-	"momoko/pkg/utils"
 	"os"
 	"path/filepath"
 	"sort"
@@ -48,10 +46,11 @@ const maxRuntimeEvents = 20
 const secretMask = "******"
 
 type InstanceUsecase struct {
-	repo     InstanceRepo
-	fileRepo FileRepo
-	tasks    *task.Manager
-	instance *servercore.ServerManager
+	repo      InstanceRepo
+	fileRepo  FileRepo
+	downloads *Downloads
+	tasks     *task.Manager
+	instance  *servercore.ServerManager
 
 	mu      sync.RWMutex
 	secrets map[string][]string            // 实例id -> 需要在输出里打码的密钥值
@@ -81,9 +80,10 @@ type InstanceRepo interface {
 	ListInstanceOperationLogs(ctx context.Context, instanceID string, limit int) ([]*gen.OperationLog, error)
 }
 
-func NewInstanceUsecase(repo InstanceRepo, fileRepo FileRepo, tasks *task.Manager) (*InstanceUsecase, func(), error) {
+func NewInstanceUsecase(repo InstanceRepo, fileRepo FileRepo, downloads *Downloads, tasks *task.Manager) (*InstanceUsecase, func(), error) {
 	usecase := &InstanceUsecase{
-		repo:     repo,
+		repo:      repo,
+		downloads: downloads,
 		// 应用经托管进程运行：在线更新时面板重启，运行中的应用不停，新面板起来后接回
 		instance: servercore.NewServerManager(servercore.WithHost(instanceHostDir)),
 		fileRepo: fileRepo,
@@ -798,7 +798,7 @@ func toInstanceEvent(log *gen.OperationLog) *v1.InstanceEvent {
 		v1.OperationType_OperationTypeInstanceFileDelete,
 		v1.OperationType_OperationTypeInstanceFileCompress,
 		v1.OperationType_OperationTypeInstanceFileDecompress,
-		v1.OperationType_OperationTypeInstanceFileUploadPreSign,
+		v1.OperationType_OperationTypeInstanceFileUpload,
 		v1.OperationType_OperationTypeInstanceFileEdit:
 		kind = v1.InstanceEventKind_INSTANCE_EVENT_KIND_FILE
 	default:
@@ -1225,7 +1225,8 @@ func (i *InstanceUsecase) EditFile(ctx context.Context, userID string, req *v1.E
 	return &v1.EditInstanceFileResponse{}, nil
 }
 
-func (i *InstanceUsecase) FilePreSign(ctx context.Context, userID string, req *v1.InstanceFilePreSignRequest) (*v1.InstanceFilePreSignResponse, error) {
+// CreateFileDownload 应用目录里一个文件的下载凭证。
+func (i *InstanceUsecase) CreateFileDownload(ctx context.Context, userID string, req *v1.InstanceFileDownloadRequest) (*v1.FileDownload, error) {
 	_, basePath, err := i.instanceStore(ctx, userID, req.Id)
 	if err != nil {
 		return nil, err
@@ -1237,15 +1238,11 @@ func (i *InstanceUsecase) FilePreSign(ctx context.Context, userID string, req *v
 	if info, err := os.Stat(realPath); err != nil || info.IsDir() {
 		return nil, ErrFileNotExist
 	}
-	preInfo := pre.NewFileSignInfo(utils.GenerateRandomString(10), realPath, userID, 24*time.Hour)
-	sign, err := preInfo.Sign()
-	if err != nil {
-		return nil, ErrSign
-	}
-	return &v1.InstanceFilePreSignResponse{DownloadUrlPath: fmt.Sprintf("%s?sign=%s", PreFileDownload, sign)}, nil
+	return i.downloads.Issue(userID, Download{Path: realPath})
 }
 
-func (i *InstanceUsecase) FilePreSignUpload(ctx context.Context, userID string, req *v1.InstanceFilePreSignUploadRequest) (*v1.UploadInfo, error) {
+// CreateFileUpload 开始或续传应用目录里的一次上传。
+func (i *InstanceUsecase) CreateFileUpload(ctx context.Context, userID string, req *v1.InstanceFileUploadRequest) (*v1.UploadInfo, error) {
 	if req.FileSize > math.MaxInt64 {
 		return nil, ErrUploadRequestInvalid
 	}
@@ -1269,7 +1266,7 @@ func (i *InstanceUsecase) FilePreSignUpload(ctx context.Context, userID string, 
 	if err != nil {
 		return nil, err
 	}
-	// 盲调用：实例文件为本地来源，store 在接口内填充 momoko 签名分片地址。
+	// 盲调用：实例文件为本地来源，store 在接口内填充 momoko 上的分片地址。
 	if err := store.PrepareUpload(ctx, u); err != nil {
 		return nil, ErrSystem(err)
 	}

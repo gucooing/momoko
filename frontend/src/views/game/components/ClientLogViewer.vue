@@ -17,10 +17,6 @@
           <dd>{{ clientLogServer(log) }}</dd>
         </div>
         <div>
-          <dt>{{ t('clientLogs.facts.player') }}</dt>
-          <dd class="m-mono">{{ log.playerId || '—' }}</dd>
-        </div>
-        <div>
           <dt>{{ t('clientLogs.facts.passport') }}</dt>
           <dd>{{ clientLogPassport(log) || t('clientLogs.noLink') }}</dd>
         </div>

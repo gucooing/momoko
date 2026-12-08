@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { listPassportUsers } from '@/api/passportAdmin'
@@ -161,12 +161,6 @@ const router = useRouter()
 const open = (id: string) => void router.push(passportUserPath(id))
 
 onMounted(load)
-// 从账号详情页回来时重新读（那边可能改了账号）
-let mounted = false
-onActivated(() => {
-  if (mounted) void load()
-  mounted = true
-})
 </script>
 
 <style scoped>

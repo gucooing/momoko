@@ -6,23 +6,27 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // Docker管理
 service DockerManager {
   // 获取Docker连接状态
   rpc DockerStatus(DockerStatusRequest) returns (DockerStatusResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/status"
     };
   }
   // 获取Docker配置
   rpc GetDockerConfig(GetDockerConfigRequest) returns (GetDockerConfigResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/config"
     };
   }
   // 更新Docker配置
   rpc UpdateDockerConfig(UpdateDockerConfigRequest) returns (UpdateDockerConfigResponse) {
+    option (momoko.access) = {permission: "docker_config:edit"};
     option (google.api.http) = {
       put: "/api/v1/docker/config"
       body: "*"
@@ -30,6 +34,7 @@ service DockerManager {
   }
   // 验证仓库凭据（通过引擎登录仓库）；已保存的同地址凭据会同步记录验证结果
   rpc TestDockerRegistryAuth(TestDockerRegistryAuthRequest) returns (TestDockerRegistryAuthResponse) {
+    option (momoko.access) = {permission: "docker_config:edit"};
     option (google.api.http) = {
       post: "/api/v1/docker/registry-auth/test"
       body: "*"
@@ -37,6 +42,7 @@ service DockerManager {
   }
   // 测试Docker配置
   rpc TestDockerConfig(TestDockerConfigRequest) returns (TestDockerConfigResponse) {
+    option (momoko.access) = {permission: "docker_config:edit"};
     option (google.api.http) = {
       post: "/api/v1/docker/config/test"
       body: "*"
@@ -44,12 +50,14 @@ service DockerManager {
   }
   // 获取Docker任务列表
   rpc ListDockerTasks(ListDockerTasksRequest) returns (ListDockerTasksResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/tasks"
     };
   }
   // 取消进行中的Docker任务（如拉取镜像）
   rpc CancelDockerTask(CancelDockerTaskRequest) returns (CancelDockerTaskResponse) {
+    option (momoko.access) = {permission: "docker_image:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/tasks/{id}/cancel"
       body: "*"
@@ -57,18 +65,21 @@ service DockerManager {
   }
   // 获取容器列表
   rpc ListDockerContainers(ListDockerContainersRequest) returns (ListDockerContainersResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/containers"
     };
   }
   // 批量获取容器资源占用（CPU / 内存），列表页异步补齐
   rpc ListDockerContainerUsage(ListDockerContainerUsageRequest) returns (ListDockerContainerUsageResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/container-usage"
     };
   }
   // 解析 docker compose 文件为容器创建参数（创建容器页「从 Compose 导入」）
   rpc ParseDockerCompose(ParseDockerComposeRequest) returns (ParseDockerComposeResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       post: "/api/v1/docker/compose/parse"
       body: "*"
@@ -76,18 +87,21 @@ service DockerManager {
   }
   // 获取容器详情
   rpc GetDockerContainer(GetDockerContainerRequest) returns (GetDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/containers/{id}"
     };
   }
   // 获取容器统计
   rpc GetDockerContainerStats(GetDockerContainerStatsRequest) returns (GetDockerContainerStatsResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/containers/{id}/stats"
     };
   }
   // 创建容器
   rpc CreateDockerContainer(CreateDockerContainerRequest) returns (CreateDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/containers"
       body: "*"
@@ -95,6 +109,7 @@ service DockerManager {
   }
   // 更新容器可变配置
   rpc UpdateDockerContainer(UpdateDockerContainerRequest) returns (UpdateDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       put: "/api/v1/docker/containers/{id}"
       body: "*"
@@ -102,6 +117,7 @@ service DockerManager {
   }
   // 重建容器
   rpc RecreateDockerContainer(RecreateDockerContainerRequest) returns (RecreateDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/containers/{id}/recreate"
       body: "*"
@@ -109,6 +125,7 @@ service DockerManager {
   }
   // 启动容器
   rpc StartDockerContainer(StartDockerContainerRequest) returns (StartDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/containers/{id}/start"
       body: "*"
@@ -116,6 +133,7 @@ service DockerManager {
   }
   // 停止容器
   rpc StopDockerContainer(StopDockerContainerRequest) returns (StopDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/containers/{id}/stop"
       body: "*"
@@ -123,6 +141,7 @@ service DockerManager {
   }
   // 重启容器
   rpc RestartDockerContainer(RestartDockerContainerRequest) returns (RestartDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/containers/{id}/restart"
       body: "*"
@@ -130,6 +149,7 @@ service DockerManager {
   }
   // 强制停止容器
   rpc KillDockerContainer(KillDockerContainerRequest) returns (KillDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/containers/{id}/kill"
       body: "*"
@@ -137,6 +157,7 @@ service DockerManager {
   }
   // 暂停容器
   rpc PauseDockerContainer(PauseDockerContainerRequest) returns (PauseDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/containers/{id}/pause"
       body: "*"
@@ -144,6 +165,7 @@ service DockerManager {
   }
   // 恢复容器
   rpc UnpauseDockerContainer(UnpauseDockerContainerRequest) returns (UnpauseDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/containers/{id}/unpause"
       body: "*"
@@ -151,6 +173,7 @@ service DockerManager {
   }
   // 重命名容器
   rpc RenameDockerContainer(RenameDockerContainerRequest) returns (RenameDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/containers/{id}/rename"
       body: "*"
@@ -158,24 +181,28 @@ service DockerManager {
   }
   // 删除容器
   rpc DeleteDockerContainer(DeleteDockerContainerRequest) returns (DeleteDockerContainerResponse) {
+    option (momoko.access) = {permission: "docker_container:manage"};
     option (google.api.http) = {
       delete: "/api/v1/docker/containers/{id}"
     };
   }
   // 获取镜像列表
   rpc ListDockerImages(ListDockerImagesRequest) returns (ListDockerImagesResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/images"
     };
   }
   // 获取镜像详情
   rpc GetDockerImage(GetDockerImageRequest) returns (GetDockerImageResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/images/{id}"
     };
   }
   // 拉取镜像
   rpc PullDockerImage(PullDockerImageRequest) returns (PullDockerImageResponse) {
+    option (momoko.access) = {permission: "docker_image:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/images/pull"
       body: "*"
@@ -183,6 +210,7 @@ service DockerManager {
   }
   // 更新镜像标签
   rpc UpdateDockerImageTags(UpdateDockerImageTagsRequest) returns (UpdateDockerImageTagsResponse) {
+    option (momoko.access) = {permission: "docker_image:manage"};
     option (google.api.http) = {
       put: "/api/v1/docker/images/{image_id}/tags"
       body: "*"
@@ -190,6 +218,7 @@ service DockerManager {
   }
   // 给镜像打标签
   rpc TagDockerImage(TagDockerImageRequest) returns (TagDockerImageResponse) {
+    option (momoko.access) = {permission: "docker_image:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/images/{id}/tag"
       body: "*"
@@ -197,18 +226,21 @@ service DockerManager {
   }
   // 删除镜像
   rpc DeleteDockerImage(DeleteDockerImageRequest) returns (DeleteDockerImageResponse) {
+    option (momoko.access) = {permission: "docker_image:manage"};
     option (google.api.http) = {
       delete: "/api/v1/docker/images/{id}"
     };
   }
   // 获取镜像历史
   rpc ImageHistory(ImageHistoryRequest) returns (ImageHistoryResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/images/{id}/history"
     };
   }
   // 清理镜像（默认只清理悬空镜像）
   rpc PruneDockerImages(PruneDockerImagesRequest) returns (PruneDockerImagesResponse) {
+    option (momoko.access) = {permission: "docker_image:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/image-prune"
       body: "*"
@@ -216,6 +248,7 @@ service DockerManager {
   }
   // 搜索镜像仓库（Docker Hub）
   rpc SearchDockerImages(SearchDockerImagesRequest) returns (SearchDockerImagesResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/image-search"
     };
@@ -223,18 +256,21 @@ service DockerManager {
 
   // 获取网络列表
   rpc ListDockerNetworks(ListDockerNetworksRequest) returns (ListDockerNetworksResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/networks"
     };
   }
   // 获取网络详情
   rpc GetDockerNetwork(GetDockerNetworkRequest) returns (GetDockerNetworkResponse) {
+    option (momoko.access) = {permission: "docker:view"};
     option (google.api.http) = {
       get: "/api/v1/docker/networks/{id}"
     };
   }
   // 创建网络
   rpc CreateDockerNetwork(CreateDockerNetworkRequest) returns (CreateDockerNetworkResponse) {
+    option (momoko.access) = {permission: "docker_network:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/networks"
       body: "*"
@@ -242,6 +278,7 @@ service DockerManager {
   }
   // 更新网络
   rpc UpdateDockerNetwork(UpdateDockerNetworkRequest) returns (UpdateDockerNetworkResponse) {
+    option (momoko.access) = {permission: "docker_network:manage"};
     option (google.api.http) = {
       put: "/api/v1/docker/networks/{id}"
       body: "*"
@@ -249,6 +286,7 @@ service DockerManager {
   }
   // 重建网络
   rpc RecreateDockerNetwork(RecreateDockerNetworkRequest) returns (RecreateDockerNetworkResponse) {
+    option (momoko.access) = {permission: "docker_network:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/networks/{id}/recreate"
       body: "*"
@@ -256,12 +294,14 @@ service DockerManager {
   }
   // 删除网络
   rpc DeleteDockerNetwork(DeleteDockerNetworkRequest) returns (DeleteDockerNetworkResponse) {
+    option (momoko.access) = {permission: "docker_network:manage"};
     option (google.api.http) = {
       delete: "/api/v1/docker/networks/{id}"
     };
   }
   // 连接容器到网络
   rpc ConnectDockerNetwork(ConnectDockerNetworkRequest) returns (ConnectDockerNetworkResponse) {
+    option (momoko.access) = {permission: "docker_network:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/networks/{network_id}/connect"
       body: "*"
@@ -269,6 +309,7 @@ service DockerManager {
   }
   // 断开容器网络
   rpc DisconnectDockerNetwork(DisconnectDockerNetworkRequest) returns (DisconnectDockerNetworkResponse) {
+    option (momoko.access) = {permission: "docker_network:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/networks/{network_id}/disconnect"
       body: "*"
@@ -276,6 +317,7 @@ service DockerManager {
   }
   // 清理未使用的网络
   rpc PruneDockerNetworks(PruneDockerNetworksRequest) returns (PruneDockerNetworksResponse) {
+    option (momoko.access) = {permission: "docker_network:manage"};
     option (google.api.http) = {
       post: "/api/v1/docker/network-prune"
       body: "*"

@@ -1,5 +1,5 @@
 <!-- GM 页面的页内标签（/game/gm/:serverId?tab=…）：所有游戏共用同一个标签条与切换方式，游戏只给出有哪些标签。
-     标签一行放不下时横向滑动（竖向滚轮换成横向，当前标签自动滚进可见区域）；视图按需加载并保活。
+     标签一行放不下时横向滑动（竖向滚轮换成横向，当前标签自动滚进可见区域）；视图按需加载，切换标签就新建这个标签的视图、重新读数据。
      游戏服务端的数据还没读完时显示占位，读不到时显示原因。 -->
 <template>
   <div class="gmt">
@@ -20,9 +20,7 @@
     </nav>
     <div v-if="loading" class="gmt__loading" aria-busy="true" />
     <EmptyState v-else-if="error" icon="HOutline:SignalSlashIcon" :title="error.title" :description="error.description" />
-    <KeepAlive v-else-if="current">
-      <component :is="current.view" :key="current.key" />
-    </KeepAlive>
+    <component :is="current.view" v-else-if="current" :key="current.key" />
   </div>
 </template>
 

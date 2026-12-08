@@ -25,11 +25,13 @@ const OperationAgentServiceBrowseAgentWorkspace = "/v1.AgentService/BrowseAgentW
 const OperationAgentServiceCancelAgentSession = "/v1.AgentService/CancelAgentSession"
 const OperationAgentServiceCommitAgentGit = "/v1.AgentService/CommitAgentGit"
 const OperationAgentServiceCreateAgentDir = "/v1.AgentService/CreateAgentDir"
+const OperationAgentServiceCreateAgentFileDownloads = "/v1.AgentService/CreateAgentFileDownloads"
 const OperationAgentServiceCreateAgentMcpServer = "/v1.AgentService/CreateAgentMcpServer"
 const OperationAgentServiceCreateAgentProvider = "/v1.AgentService/CreateAgentProvider"
 const OperationAgentServiceCreateAgentRuntime = "/v1.AgentService/CreateAgentRuntime"
 const OperationAgentServiceCreateAgentSession = "/v1.AgentService/CreateAgentSession"
 const OperationAgentServiceCreateAgentSkill = "/v1.AgentService/CreateAgentSkill"
+const OperationAgentServiceCreateAgentUpload = "/v1.AgentService/CreateAgentUpload"
 const OperationAgentServiceCreateAgentWorkspace = "/v1.AgentService/CreateAgentWorkspace"
 const OperationAgentServiceDeleteAgentFiles = "/v1.AgentService/DeleteAgentFiles"
 const OperationAgentServiceDeleteAgentMcpServer = "/v1.AgentService/DeleteAgentMcpServer"
@@ -77,7 +79,6 @@ const OperationAgentServiceListAgentSkills = "/v1.AgentService/ListAgentSkills"
 const OperationAgentServiceListAgentUsers = "/v1.AgentService/ListAgentUsers"
 const OperationAgentServiceListAgentWorkspaces = "/v1.AgentService/ListAgentWorkspaces"
 const OperationAgentServiceMoveAgentFile = "/v1.AgentService/MoveAgentFile"
-const OperationAgentServicePreSignAgentUpload = "/v1.AgentService/PreSignAgentUpload"
 const OperationAgentServicePromptAgentSession = "/v1.AgentService/PromptAgentSession"
 const OperationAgentServicePurgeAgentSessions = "/v1.AgentService/PurgeAgentSessions"
 const OperationAgentServiceReadAgentSessionFile = "/v1.AgentService/ReadAgentSessionFile"
@@ -97,7 +98,6 @@ const OperationAgentServiceSetAgentRuntimeModels = "/v1.AgentService/SetAgentRun
 const OperationAgentServiceSetAgentRuntimeProxy = "/v1.AgentService/SetAgentRuntimeProxy"
 const OperationAgentServiceSetAgentSessionOption = "/v1.AgentService/SetAgentSessionOption"
 const OperationAgentServiceSetAgentSkillEnabled = "/v1.AgentService/SetAgentSkillEnabled"
-const OperationAgentServiceSignAgentFiles = "/v1.AgentService/SignAgentFiles"
 const OperationAgentServiceStopAgentSessionItem = "/v1.AgentService/StopAgentSessionItem"
 const OperationAgentServiceSyncAgentGit = "/v1.AgentService/SyncAgentGit"
 const OperationAgentServiceTestAgentNotifyChannel = "/v1.AgentService/TestAgentNotifyChannel"
@@ -129,6 +129,9 @@ type AgentServiceHTTPServer interface {
 	CommitAgentGit(context.Context, *CommitAgentGitRequest) (*CommitAgentGitResponse, error)
 	// CreateAgentDir 新建文件夹
 	CreateAgentDir(context.Context, *CreateAgentDirRequest) (*CreateAgentDirResponse, error)
+	// CreateAgentFileDownloads 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
+	// 回复里引用的本机图片、文件页预览的文件都从这里取
+	CreateAgentFileDownloads(context.Context, *AgentFileDownloadsRequest) (*AgentFileDownloads, error)
 	CreateAgentMcpServer(context.Context, *CreateAgentMcpServerRequest) (*CreateAgentMcpServerResponse, error)
 	// CreateAgentProvider 第三方接口
 	CreateAgentProvider(context.Context, *CreateAgentProviderRequest) (*CreateAgentProviderResponse, error)
@@ -137,6 +140,8 @@ type AgentServiceHTTPServer interface {
 	// CreateAgentSession 新建会话并发出第一条消息
 	CreateAgentSession(context.Context, *CreateAgentSessionRequest) (*CreateAgentSessionResponse, error)
 	CreateAgentSkill(context.Context, *CreateAgentSkillRequest) (*CreateAgentSkillResponse, error)
+	// CreateAgentUpload 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
+	CreateAgentUpload(context.Context, *AgentUploadRequest) (*UploadInfo, error)
 	CreateAgentWorkspace(context.Context, *CreateAgentWorkspaceRequest) (*CreateAgentWorkspaceResponse, error)
 	// DeleteAgentFiles 删除文件或文件夹（整个删掉，不进回收站）
 	DeleteAgentFiles(context.Context, *DeleteAgentFilesRequest) (*DeleteAgentFilesResponse, error)
@@ -226,8 +231,6 @@ type AgentServiceHTTPServer interface {
 	ListAgentWorkspaces(context.Context, *ListAgentWorkspacesRequest) (*ListAgentWorkspacesResponse, error)
 	// MoveAgentFile 改名或挪到另一个文件夹
 	MoveAgentFile(context.Context, *MoveAgentFileRequest) (*MoveAgentFileResponse, error)
-	// PreSignAgentUpload 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-	PreSignAgentUpload(context.Context, *PreSignAgentUploadRequest) (*PreSignAgentUploadResponse, error)
 	// PromptAgentSession 发一条消息，开始新的一轮；立刻返回，后续靠 WebSocket
 	PromptAgentSession(context.Context, *PromptAgentSessionRequest) (*PromptAgentSessionResponse, error)
 	// PurgeAgentSessions 删除全部归档会话
@@ -264,9 +267,6 @@ type AgentServiceHTTPServer interface {
 	// SetAgentSessionOption 切换权限模式 / 模型 / 推理强度
 	SetAgentSessionOption(context.Context, *SetAgentSessionOptionRequest) (*SetAgentSessionOptionResponse, error)
 	SetAgentSkillEnabled(context.Context, *SetAgentSkillEnabledRequest) (*SetAgentSkillEnabledResponse, error)
-	// SignAgentFiles 会话或工作区里文件的签名下载链接（标准的 /api/v1/download/pre，原样字节）：消息附件、工具调用产出的图片、
-	// 回复里引用的本机图片、文件页预览的文件都从这里取
-	SignAgentFiles(context.Context, *SignAgentFilesRequest) (*SignAgentFilesResponse, error)
 	// StopAgentSessionItem 只停一项（ACP v2，它声明了能单独停时）：一个工具调用，或者一个子 Agent
 	StopAgentSessionItem(context.Context, *StopAgentSessionItemRequest) (*StopAgentSessionItemResponse, error)
 	// SyncAgentGit 获取、拉取、推送
@@ -341,8 +341,8 @@ func RegisterAgentServiceHTTPServer(s *http.Server, srv AgentServiceHTTPServer) 
 	r.POST("/api/v1/agent/sessions/{id}/git/init", _AgentService_InitAgentGitRepo0_HTTP_Handler(srv))
 	r.GET("/api/v1/agent/sessions/{id}/files", _AgentService_ListAgentSessionFiles0_HTTP_Handler(srv))
 	r.GET("/api/v1/agent/sessions/{id}/file", _AgentService_ReadAgentSessionFile0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/files/sign", _AgentService_SignAgentFiles0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/uploads/pre-sign", _AgentService_PreSignAgentUpload0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/files/downloads", _AgentService_CreateAgentFileDownloads0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/uploads", _AgentService_CreateAgentUpload0_HTTP_Handler(srv))
 	r.GET("/api/v1/agent/files/search", _AgentService_SearchAgentFiles0_HTTP_Handler(srv))
 	r.POST("/api/v1/agent/files/save", _AgentService_SaveAgentFile0_HTTP_Handler(srv))
 	r.POST("/api/v1/agent/files/mkdir", _AgentService_CreateAgentDir0_HTTP_Handler(srv))
@@ -1327,43 +1327,46 @@ func _AgentService_ReadAgentSessionFile0_HTTP_Handler(srv AgentServiceHTTPServer
 	}
 }
 
-func _AgentService_SignAgentFiles0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_CreateAgentFileDownloads0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in SignAgentFilesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSignAgentFiles)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SignAgentFiles(ctx, req.(*SignAgentFilesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SignAgentFilesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_PreSignAgentUpload0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PreSignAgentUploadRequest
+		var in AgentFileDownloadsRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServicePreSignAgentUpload)
+		http.SetOperation(ctx, OperationAgentServiceCreateAgentFileDownloads)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PreSignAgentUpload(ctx, req.(*PreSignAgentUploadRequest))
+			return srv.CreateAgentFileDownloads(ctx, req.(*AgentFileDownloadsRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*PreSignAgentUploadResponse)
+		reply := out.(*AgentFileDownloads)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AgentService_CreateAgentUpload0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in AgentUploadRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceCreateAgentUpload)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.CreateAgentUpload(ctx, req.(*AgentUploadRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*UploadInfo)
 		return ctx.Result(200, reply)
 	}
 }
@@ -2566,6 +2569,9 @@ type AgentServiceHTTPClient interface {
 	CommitAgentGit(ctx context.Context, req *CommitAgentGitRequest, opts ...http.CallOption) (rsp *CommitAgentGitResponse, err error)
 	// CreateAgentDir 新建文件夹
 	CreateAgentDir(ctx context.Context, req *CreateAgentDirRequest, opts ...http.CallOption) (rsp *CreateAgentDirResponse, err error)
+	// CreateAgentFileDownloads 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
+	// 回复里引用的本机图片、文件页预览的文件都从这里取
+	CreateAgentFileDownloads(ctx context.Context, req *AgentFileDownloadsRequest, opts ...http.CallOption) (rsp *AgentFileDownloads, err error)
 	CreateAgentMcpServer(ctx context.Context, req *CreateAgentMcpServerRequest, opts ...http.CallOption) (rsp *CreateAgentMcpServerResponse, err error)
 	// CreateAgentProvider 第三方接口
 	CreateAgentProvider(ctx context.Context, req *CreateAgentProviderRequest, opts ...http.CallOption) (rsp *CreateAgentProviderResponse, err error)
@@ -2574,6 +2580,8 @@ type AgentServiceHTTPClient interface {
 	// CreateAgentSession 新建会话并发出第一条消息
 	CreateAgentSession(ctx context.Context, req *CreateAgentSessionRequest, opts ...http.CallOption) (rsp *CreateAgentSessionResponse, err error)
 	CreateAgentSkill(ctx context.Context, req *CreateAgentSkillRequest, opts ...http.CallOption) (rsp *CreateAgentSkillResponse, err error)
+	// CreateAgentUpload 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
+	CreateAgentUpload(ctx context.Context, req *AgentUploadRequest, opts ...http.CallOption) (rsp *UploadInfo, err error)
 	CreateAgentWorkspace(ctx context.Context, req *CreateAgentWorkspaceRequest, opts ...http.CallOption) (rsp *CreateAgentWorkspaceResponse, err error)
 	// DeleteAgentFiles 删除文件或文件夹（整个删掉，不进回收站）
 	DeleteAgentFiles(ctx context.Context, req *DeleteAgentFilesRequest, opts ...http.CallOption) (rsp *DeleteAgentFilesResponse, err error)
@@ -2663,8 +2671,6 @@ type AgentServiceHTTPClient interface {
 	ListAgentWorkspaces(ctx context.Context, req *ListAgentWorkspacesRequest, opts ...http.CallOption) (rsp *ListAgentWorkspacesResponse, err error)
 	// MoveAgentFile 改名或挪到另一个文件夹
 	MoveAgentFile(ctx context.Context, req *MoveAgentFileRequest, opts ...http.CallOption) (rsp *MoveAgentFileResponse, err error)
-	// PreSignAgentUpload 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-	PreSignAgentUpload(ctx context.Context, req *PreSignAgentUploadRequest, opts ...http.CallOption) (rsp *PreSignAgentUploadResponse, err error)
 	// PromptAgentSession 发一条消息，开始新的一轮；立刻返回，后续靠 WebSocket
 	PromptAgentSession(ctx context.Context, req *PromptAgentSessionRequest, opts ...http.CallOption) (rsp *PromptAgentSessionResponse, err error)
 	// PurgeAgentSessions 删除全部归档会话
@@ -2701,9 +2707,6 @@ type AgentServiceHTTPClient interface {
 	// SetAgentSessionOption 切换权限模式 / 模型 / 推理强度
 	SetAgentSessionOption(ctx context.Context, req *SetAgentSessionOptionRequest, opts ...http.CallOption) (rsp *SetAgentSessionOptionResponse, err error)
 	SetAgentSkillEnabled(ctx context.Context, req *SetAgentSkillEnabledRequest, opts ...http.CallOption) (rsp *SetAgentSkillEnabledResponse, err error)
-	// SignAgentFiles 会话或工作区里文件的签名下载链接（标准的 /api/v1/download/pre，原样字节）：消息附件、工具调用产出的图片、
-	// 回复里引用的本机图片、文件页预览的文件都从这里取
-	SignAgentFiles(ctx context.Context, req *SignAgentFilesRequest, opts ...http.CallOption) (rsp *SignAgentFilesResponse, err error)
 	// StopAgentSessionItem 只停一项（ACP v2，它声明了能单独停时）：一个工具调用，或者一个子 Agent
 	StopAgentSessionItem(ctx context.Context, req *StopAgentSessionItemRequest, opts ...http.CallOption) (rsp *StopAgentSessionItemResponse, err error)
 	// SyncAgentGit 获取、拉取、推送
@@ -2828,6 +2831,21 @@ func (c *AgentServiceHTTPClientImpl) CreateAgentDir(ctx context.Context, in *Cre
 	return &out, nil
 }
 
+// CreateAgentFileDownloads 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
+// 回复里引用的本机图片、文件页预览的文件都从这里取
+func (c *AgentServiceHTTPClientImpl) CreateAgentFileDownloads(ctx context.Context, in *AgentFileDownloadsRequest, opts ...http.CallOption) (*AgentFileDownloads, error) {
+	var out AgentFileDownloads
+	pattern := "/api/v1/agent/files/downloads"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentFileDownloads))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *AgentServiceHTTPClientImpl) CreateAgentMcpServer(ctx context.Context, in *CreateAgentMcpServerRequest, opts ...http.CallOption) (*CreateAgentMcpServerResponse, error) {
 	var out CreateAgentMcpServerResponse
 	pattern := "/api/v1/agent/mcp"
@@ -2888,6 +2906,20 @@ func (c *AgentServiceHTTPClientImpl) CreateAgentSkill(ctx context.Context, in *C
 	pattern := "/api/v1/agent/skills"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentSkill))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateAgentUpload 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
+func (c *AgentServiceHTTPClientImpl) CreateAgentUpload(ctx context.Context, in *AgentUploadRequest, opts ...http.CallOption) (*UploadInfo, error) {
+	var out UploadInfo
+	pattern := "/api/v1/agent/uploads"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentUpload))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3549,20 +3581,6 @@ func (c *AgentServiceHTTPClientImpl) MoveAgentFile(ctx context.Context, in *Move
 	return &out, nil
 }
 
-// PreSignAgentUpload 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-func (c *AgentServiceHTTPClientImpl) PreSignAgentUpload(ctx context.Context, in *PreSignAgentUploadRequest, opts ...http.CallOption) (*PreSignAgentUploadResponse, error) {
-	var out PreSignAgentUploadResponse
-	pattern := "/api/v1/agent/uploads/pre-sign"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServicePreSignAgentUpload))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // PromptAgentSession 发一条消息，开始新的一轮；立刻返回，后续靠 WebSocket
 func (c *AgentServiceHTTPClientImpl) PromptAgentSession(ctx context.Context, in *PromptAgentSessionRequest, opts ...http.CallOption) (*PromptAgentSessionResponse, error) {
 	var out PromptAgentSessionResponse
@@ -3821,21 +3839,6 @@ func (c *AgentServiceHTTPClientImpl) SetAgentSkillEnabled(ctx context.Context, i
 	opts = append(opts, http.Operation(OperationAgentServiceSetAgentSkillEnabled))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SignAgentFiles 会话或工作区里文件的签名下载链接（标准的 /api/v1/download/pre，原样字节）：消息附件、工具调用产出的图片、
-// 回复里引用的本机图片、文件页预览的文件都从这里取
-func (c *AgentServiceHTTPClientImpl) SignAgentFiles(ctx context.Context, in *SignAgentFilesRequest, opts ...http.CallOption) (*SignAgentFilesResponse, error) {
-	var out SignAgentFilesResponse
-	pattern := "/api/v1/agent/files/sign"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceSignAgentFiles))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

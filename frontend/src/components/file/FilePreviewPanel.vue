@@ -112,7 +112,6 @@ import {
   formatFileSize,
   isFileTooLargeForEditor,
   resolveFilePreviewKind,
-  resolvePreSignedFileUrl,
 } from '@/utils/file'
 import type { FileEntryInfo } from '@/types/v1/file'
 import type { FileClient } from './types'
@@ -196,8 +195,8 @@ const load = async () => {
   if (kind === 'image') {
     mode.value = 'image'
     try {
-      const path = await props.client.preSignDownload(row.path, true)
-      if (id === seq) url.value = resolvePreSignedFileUrl(path)
+      const link = await props.client.downloadUrl(row.path, true)
+      if (id === seq) url.value = link
     } catch {
       if (id === seq) mode.value = 'none'
     }

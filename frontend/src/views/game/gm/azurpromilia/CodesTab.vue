@@ -135,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import * as api from '@/api/azurpromilia'
 import { runGmOperation } from '@/api/gameGm'
@@ -366,7 +366,6 @@ const exportAll = async () => {
 }
 
 void pages.reset()
-onActivated(() => void pages.load())
 </script>
 
 <style scoped lang="scss">

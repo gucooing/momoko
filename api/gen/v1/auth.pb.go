@@ -12,6 +12,7 @@ import (
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -1845,7 +1846,7 @@ var File_v1_auth_proto protoreflect.FileDescriptor
 
 const file_v1_auth_proto_rawDesc = "" +
 	"\n" +
-	"\rv1/auth.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd1\x01\n" +
+	"\rv1/auth.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"\xd1\x01\n" +
 	"\fLoginRequest\x12\x1a\n" +
 	"\bpassword\x18\x01 \x01(\tR\bpassword\x12\x1c\n" +
 	"\busername\x18\x02 \x01(\tH\x00R\busername\x12\x16\n" +
@@ -1973,22 +1974,22 @@ const file_v1_auth_proto_rawDesc = "" +
 	"\x16PublishMessageResponse\x12\x1e\n" +
 	"\n" +
 	"recipients\x18\x01 \x01(\x03R\n" +
-	"recipients2\xe1\v\n" +
-	"\vAuthService\x12K\n" +
-	"\x05Login\x12\x10.v1.LoginRequest\x1a\x11.v1.LoginResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/v1/auth/login\x12W\n" +
-	"\bRegister\x12\x13.v1.RegisterRequest\x1a\x14.v1.RegisterResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/auth/register\x12\x89\x01\n" +
-	"\x15SendRegisterEmailCode\x12 .v1.SendRegisterEmailCodeRequest\x1a!.v1.SendRegisterEmailCodeResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/auth/register/email-code\x12}\n" +
-	"\x12SendLoginEmailCode\x12\x1d.v1.SendLoginEmailCodeRequest\x1a\x1e.v1.SendLoginEmailCodeResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/auth/login/email-code\x12\x9e\x01\n" +
-	"\x1aSendResetPasswordEmailCode\x12%.v1.SendResetPasswordEmailCodeRequest\x1a&.v1.SendResetPasswordEmailCodeResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/auth/password/reset/email-code\x12l\n" +
-	"\rResetPassword\x12\x18.v1.ResetPasswordRequest\x1a\x19.v1.ResetPasswordResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/auth/password/reset\x12S\n" +
-	"\aRefresh\x12\x12.v1.RefreshRequest\x1a\x13.v1.RefreshResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/auth/refresh\x12P\n" +
-	"\aDevices\x12\x12.v1.DevicesRequest\x1a\x13.v1.DevicesResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/auth/devices\x12i\n" +
-	"\x0eUpdatePassword\x12\x19.v1.UpdatePasswordRequest\x1a\x1a.v1.UpdatePasswordResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/api/v1/auth/password\x12O\n" +
-	"\x06Logout\x12\x11.v1.LogoutRequest\x1a\x12.v1.LogoutResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/auth/logout\x12`\n" +
-	"\fListMessages\x12\x17.v1.ListMessagesRequest\x1a\x18.v1.ListMessagesResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/auth/messages\x12h\n" +
-	"\fReadMessages\x12\x17.v1.ReadMessagesRequest\x1a\x18.v1.ReadMessagesResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/auth/messages/read\x12p\n" +
-	"\x0eDeleteMessages\x12\x19.v1.DeleteMessagesRequest\x1a\x1a.v1.DeleteMessagesResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/auth/messages/delete\x12q\n" +
-	"\x0ePublishMessage\x12\x19.v1.PublishMessageRequest\x1a\x1a.v1.PublishMessageResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/auth/messages/publishB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"recipients2\xc9\f\n" +
+	"\vAuthService\x12Q\n" +
+	"\x05Login\x12\x10.v1.LoginRequest\x1a\x11.v1.LoginResponse\"#\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/v1/auth/login\x12]\n" +
+	"\bRegister\x12\x13.v1.RegisterRequest\x1a\x14.v1.RegisterResponse\"&\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/auth/register\x12\x8f\x01\n" +
+	"\x15SendRegisterEmailCode\x12 .v1.SendRegisterEmailCodeRequest\x1a!.v1.SendRegisterEmailCodeResponse\"1\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/auth/register/email-code\x12\x83\x01\n" +
+	"\x12SendLoginEmailCode\x12\x1d.v1.SendLoginEmailCodeRequest\x1a\x1e.v1.SendLoginEmailCodeResponse\".\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/auth/login/email-code\x12\xa4\x01\n" +
+	"\x1aSendResetPasswordEmailCode\x12%.v1.SendResetPasswordEmailCodeRequest\x1a&.v1.SendResetPasswordEmailCodeResponse\"7\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/auth/password/reset/email-code\x12r\n" +
+	"\rResetPassword\x12\x18.v1.ResetPasswordRequest\x1a\x19.v1.ResetPasswordResponse\",\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/auth/password/reset\x12Y\n" +
+	"\aRefresh\x12\x12.v1.RefreshRequest\x1a\x13.v1.RefreshResponse\"%\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/auth/refresh\x12V\n" +
+	"\aDevices\x12\x12.v1.DevicesRequest\x1a\x13.v1.DevicesResponse\"\"\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/auth/devices\x12o\n" +
+	"\x0eUpdatePassword\x12\x19.v1.UpdatePasswordRequest\x1a\x1a.v1.UpdatePasswordResponse\"&\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/api/v1/auth/password\x12U\n" +
+	"\x06Logout\x12\x11.v1.LogoutRequest\x1a\x12.v1.LogoutResponse\"$\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/auth/logout\x12f\n" +
+	"\fListMessages\x12\x17.v1.ListMessagesRequest\x1a\x18.v1.ListMessagesResponse\"#\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/auth/messages\x12n\n" +
+	"\fReadMessages\x12\x17.v1.ReadMessagesRequest\x1a\x18.v1.ReadMessagesResponse\"+\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/auth/messages/read\x12v\n" +
+	"\x0eDeleteMessages\x12\x19.v1.DeleteMessagesRequest\x1a\x1a.v1.DeleteMessagesResponse\"-\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/auth/messages/delete\x12\x89\x01\n" +
+	"\x0ePublishMessage\x12\x19.v1.PublishMessageRequest\x1a\x1a.v1.PublishMessageResponse\"@\xca\xf3\x18\x14\x1a\x12system_config:edit\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/auth/messages/publishB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_auth_proto_rawDescOnce sync.Once

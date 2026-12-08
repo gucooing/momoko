@@ -9,20 +9,24 @@ import "google/protobuf/timestamp.proto";
 import "v1/game_common.proto";
 import "v1/game_gm.proto";
 import "v1/gakumas/types.proto";
+import "momoko/access.proto";
 
 // 学マス GM 运营的数据查询（权限 game:gm）：每个查询对应游戏服务端 MGP 的一个接口，筛选与分页由服务端完成。
 // 改动数据的 GM 操作统一经 GameGMService.RunGmOperation 执行（操作见 pkg/mgp/gakumas），配置文档经 GameGMService 的配置接口。
 service GakumasGMService {
   // manifest：游戏、服务端版本与已配置的玩法
   rpc GetManifest(ServerRequest) returns (Manifest) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/manifest"};
   }
   // 实时运行状态
   rpc GetStatus(ServerRequest) returns (Status) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/status"};
   }
   // 工作台
   rpc GetDashboard(GetDashboardRequest) returns (Dashboard) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/dashboard"};
   }
 
@@ -30,73 +34,94 @@ service GakumasGMService {
 
   // 玩家列表（含玩家属于的通行证）
   rpc ListPlayers(ListPlayersRequest) returns (ListPlayersResponse) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players"};
   }
   // 玩家条目、概览、登录次数、通行证绑定与 GM 记录数
   rpc GetPlayer(PlayerRequest) returns (GetPlayerResponse) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}"};
   }
   rpc ListPlayerSessions(PageRequest) returns (SessionPage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/sessions"};
   }
   rpc ListPlayerIdolCards(ListIdolCardsRequest) returns (IdolCardPage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/idol-cards"};
   }
   rpc ListPlayerSupportCards(ListSupportCardsRequest) returns (SupportCardPage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/support-cards"};
   }
   rpc ListPlayerItems(ListItemsRequest) returns (ItemPage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/items"};
   }
   rpc ListPlayerGifts(ListGiftsRequest) returns (GiftPage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/gifts"};
   }
   rpc ListPlayerGashaDraws(ListGashaDrawsRequest) returns (GashaDrawPage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/gasha-draws"};
   }
   rpc ListPlayerMemories(ListMemoriesRequest) returns (MemoryPage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/memories"};
   }
   // 一条记忆的详情与培育记录
   rpc GetPlayerMemory(PlayerMemoryRequest) returns (MemoryDetail) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/memories/{memory_id}"};
   }
   // 记忆照片（记忆或培育记录编成记忆的 image_path）
   rpc GetMemoryPhoto(MemoryPhotoRequest) returns (MemoryPhoto) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/memory-photo"};
   }
   // 资料名片的图片（没有图片时 404 MEISHI_IMAGE_NOT_FOUND）
   rpc GetPlayerMeishiImage(PlayerRequest) returns (MeishiImage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/meishi-image"};
   }
   rpc GetPlayerPvp(PlayerRequest) returns (PlayerPvp) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/pvp"};
   }
   rpc GetPlayerSeminar(PlayerRequest) returns (PlayerSeminar) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/seminar"};
   }
   rpc ListPlayerBackups(PlayerRequest) returns (BackupList) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/backups"};
   }
 
   // ---------------- 全服 ----------------
 
   rpc GetGashaStats(ServerRequest) returns (GashaStatList) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/gashas/stats"};
   }
   rpc ListPayPrices(ServerRequest) returns (PayPricePage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/pay-prices"};
   }
   rpc ListProduces(ListProducesRequest) returns (ProducePage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/produces"};
   }
   rpc GetPvpRanking(RankingRequest) returns (PvpRankingPage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/pvp/ranking"};
   }
   rpc GetSeminarStats(ServerRequest) returns (SeminarStatList) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/seminar/stats"};
   }
   rpc GetTowerRanking(TowerRankingRequest) returns (TowerRankingPage) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/towers/{tower_id}/ranking"};
   }
 
@@ -104,18 +129,21 @@ service GakumasGMService {
 
   // 邮件列表（含各组数量与本月投递完的邮件数）
   rpc ListMails(ListMailsRequest) returns (ListMailsResponse) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       get: "/api/v1/gakumas/gm/{server_id}/mails"
     };
   }
   // 邮件详情
   rpc GetMail(GetMailRequest) returns (Mail) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       get: "/api/v1/gakumas/gm/{server_id}/mails/{id}"
     };
   }
   // 保存草稿（id 由前端生成，没有这封邮件时新建），或修改还没开始投递的定时邮件
   rpc SaveMail(SaveMailRequest) returns (Mail) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       put: "/api/v1/gakumas/gm/{server_id}/mails/{id}"
       body: "*"
@@ -123,12 +151,14 @@ service GakumasGMService {
   }
   // 删除草稿
   rpc DeleteMail(DeleteMailRequest) returns (DeleteMailResponse) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       delete: "/api/v1/gakumas/gm/{server_id}/mails/{id}"
     };
   }
   // 试运行发送：返回现在匹配的人数（不投递，写进 GM 记录）
   rpc DryRunMail(DryRunMailRequest) returns (DryRunMailResponse) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       post: "/api/v1/gakumas/gm/{server_id}/mails/{id}/dry-run"
       body: "*"
@@ -136,6 +166,7 @@ service GakumasGMService {
   }
   // 发送草稿：立即，或从 start_time 起定时投递
   rpc SendMail(SendMailRequest) returns (Mail) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       post: "/api/v1/gakumas/gm/{server_id}/mails/{id}/send"
       body: "*"
@@ -143,6 +174,7 @@ service GakumasGMService {
   }
   // 取消定时，回到草稿
   rpc CancelMail(CancelMailRequest) returns (Mail) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       post: "/api/v1/gakumas/gm/{server_id}/mails/{id}/cancel"
       body: "*"
@@ -150,6 +182,7 @@ service GakumasGMService {
   }
   // 撤回：之后不再投递，并撤回尚未领取的礼物（在后台执行）
   rpc RevokeMail(RevokeMailRequest) returns (Mail) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       post: "/api/v1/gakumas/gm/{server_id}/mails/{id}/revoke"
       body: "*"
@@ -160,18 +193,21 @@ service GakumasGMService {
 
   // 兑换码批次列表（含统计卡片的数据）
   rpc ListGiftCodeBatches(ListGiftCodeBatchesRequest) returns (ListGiftCodeBatchesResponse) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       get: "/api/v1/gakumas/gm/{server_id}/code-batches"
     };
   }
   // 批次详情与最近兑换
   rpc GetGiftCodeBatch(GetGiftCodeBatchRequest) returns (GetGiftCodeBatchResponse) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       get: "/api/v1/gakumas/gm/{server_id}/code-batches/{id}"
     };
   }
   // 新建批次（中风险，需填原因）
   rpc CreateGiftCodeBatch(CreateGiftCodeBatchRequest) returns (GiftCodeBatch) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       post: "/api/v1/gakumas/gm/{server_id}/code-batches"
       body: "*"
@@ -179,6 +215,7 @@ service GakumasGMService {
   }
   // 编辑批次（名称、结束时间、次数、兑换入口；码、类型与奖励不能改）
   rpc UpdateGiftCodeBatch(UpdateGiftCodeBatchRequest) returns (GiftCodeBatch) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       put: "/api/v1/gakumas/gm/{server_id}/code-batches/{id}"
       body: "*"
@@ -186,6 +223,7 @@ service GakumasGMService {
   }
   // 停用批次
   rpc DisableGiftCodeBatch(DisableGiftCodeBatchRequest) returns (GiftCodeBatch) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       post: "/api/v1/gakumas/gm/{server_id}/code-batches/{id}/disable"
       body: "*"
@@ -193,12 +231,14 @@ service GakumasGMService {
   }
   // 一次性码列表（导出用）
   rpc ListGiftCodes(ListGiftCodesRequest) returns (ListGiftCodesResponse) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       get: "/api/v1/gakumas/gm/{server_id}/code-batches/{batch_id}/codes"
     };
   }
   // 兑换记录（可按批次与结果筛选，导出用）
   rpc ListGiftCodeRedeems(ListGiftCodeRedeemsRequest) returns (ListGiftCodeRedeemsResponse) {
+    option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {
       get: "/api/v1/gakumas/gm/{server_id}/code-redeems"
     };

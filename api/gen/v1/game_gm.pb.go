@@ -12,6 +12,7 @@ import (
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	structpb "google.golang.org/protobuf/types/known/structpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -2507,34 +2508,34 @@ func (x *ListGmConfigRevisionsResponse) GetTotal() int32 {
 	return 0
 }
 
-// 游戏客户端上传的一份错误日志。
+// 客户端上传的一份运行日志。
 type GmClientLog struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 上传原因：exception 异常 / crash 崩溃 / fatal 致命错误（客户端自动上传）/ manual 玩家手动上传
-	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// 游戏（适配器 id）
+	Game string `protobuf:"bytes,2,opt,name=game,proto3" json:"game,omitempty"`
+	// 上传日志的通行证用户（已注销的用户只有 id）
+	User *GmClientLogUser `protobuf:"bytes,3,opt,name=user,proto3" json:"user,omitempty"`
+	// 上传时客户端所在的服务器（还没选服务器时为空；服务器已删除时只有 id）
+	Server *GameServerBrief `protobuf:"bytes,4,opt,name=server,proto3" json:"server,omitempty"`
+	// 上传原因：exception 异常 / crash 崩溃 / fatal 初始化失败（客户端自动上传）/ manual 玩家手动上传
+	Reason string `protobuf:"bytes,5,opt,name=reason,proto3" json:"reason,omitempty"`
 	// 摘要
-	Summary string `protobuf:"bytes,3,opt,name=summary,proto3" json:"summary,omitempty"`
+	Summary string `protobuf:"bytes,6,opt,name=summary,proto3" json:"summary,omitempty"`
 	// 玩家填写的说明
-	Note string `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`
+	Note string `protobuf:"bytes,7,opt,name=note,proto3" json:"note,omitempty"`
 	// 设备
-	Device string `protobuf:"bytes,5,opt,name=device,proto3" json:"device,omitempty"`
+	Device string `protobuf:"bytes,8,opt,name=device,proto3" json:"device,omitempty"`
 	// 客户端版本
-	ClientVersion string `protobuf:"bytes,6,opt,name=client_version,json=clientVersion,proto3" json:"client_version,omitempty"`
+	ClientVersion string `protobuf:"bytes,9,opt,name=client_version,json=clientVersion,proto3" json:"client_version,omitempty"`
 	// 日志原文大小（字节，未压缩）
-	Size int32 `protobuf:"varint,7,opt,name=size,proto3" json:"size,omitempty"`
+	Size int32 `protobuf:"varint,10,opt,name=size,proto3" json:"size,omitempty"`
 	// 客户端记录日志的时间
-	OccurredAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
+	OccurredAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=occurred_at,json=occurredAt,proto3" json:"occurred_at,omitempty"`
 	// 上传时间
-	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// 日志原文（只在单份日志接口返回）
-	Content string `protobuf:"bytes,10,opt,name=content,proto3" json:"content,omitempty"`
-	// 服务器摘要（名称、游戏；服务器已删除时只有 id）
-	Server *GameServerBrief `protobuf:"bytes,11,opt,name=server,proto3" json:"server,omitempty"`
-	// 游戏账号（MGP pid）
-	PlayerId string `protobuf:"bytes,12,opt,name=player_id,json=playerId,proto3" json:"player_id,omitempty"`
-	// 这个游戏账号属于的通行证（Momoko 知道时；不知道为空）
-	Passport      *GmPlayerPassport `protobuf:"bytes,13,opt,name=passport,proto3" json:"passport,omitempty"`
+	Content       string `protobuf:"bytes,13,opt,name=content,proto3" json:"content,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2574,6 +2575,27 @@ func (x *GmClientLog) GetId() string {
 		return x.Id
 	}
 	return ""
+}
+
+func (x *GmClientLog) GetGame() string {
+	if x != nil {
+		return x.Game
+	}
+	return ""
+}
+
+func (x *GmClientLog) GetUser() *GmClientLogUser {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+func (x *GmClientLog) GetServer() *GameServerBrief {
+	if x != nil {
+		return x.Server
+	}
+	return nil
 }
 
 func (x *GmClientLog) GetReason() string {
@@ -2639,49 +2661,93 @@ func (x *GmClientLog) GetContent() string {
 	return ""
 }
 
-func (x *GmClientLog) GetServer() *GameServerBrief {
-	if x != nil {
-		return x.Server
-	}
-	return nil
+// 上传日志的通行证用户。
+type GmClientLogUser struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// 通行证用户名
+	Username string `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
+	// 通行证昵称
+	Name          string `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GmClientLog) GetPlayerId() string {
+func (x *GmClientLogUser) Reset() {
+	*x = GmClientLogUser{}
+	mi := &file_v1_game_gm_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GmClientLogUser) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GmClientLogUser) ProtoMessage() {}
+
+func (x *GmClientLogUser) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_game_gm_proto_msgTypes[32]
 	if x != nil {
-		return x.PlayerId
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GmClientLogUser.ProtoReflect.Descriptor instead.
+func (*GmClientLogUser) Descriptor() ([]byte, []int) {
+	return file_v1_game_gm_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *GmClientLogUser) GetId() string {
+	if x != nil {
+		return x.Id
 	}
 	return ""
 }
 
-func (x *GmClientLog) GetPassport() *GmPlayerPassport {
+func (x *GmClientLogUser) GetUsername() string {
 	if x != nil {
-		return x.Passport
+		return x.Username
 	}
-	return nil
+	return ""
+}
+
+func (x *GmClientLogUser) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
 }
 
 type ListGmClientLogsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 服务器 id（空为全部服务器）
-	ServerId string `protobuf:"bytes,1,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
-	// 玩家 pid（空为全部玩家）
-	Pid string `protobuf:"bytes,2,opt,name=pid,proto3" json:"pid,omitempty"`
+	// 游戏（空为全部游戏）
+	Game string `protobuf:"bytes,1,opt,name=game,proto3" json:"game,omitempty"`
+	// 服务器 id（空为全部）
+	ServerId string `protobuf:"bytes,2,opt,name=server_id,json=serverId,proto3" json:"server_id,omitempty"`
+	// 通行证用户 id（空为全部用户）
+	UserId string `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	// 上传原因（空为全部）
-	Reason string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	Reason string `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"`
 	// 上传时间范围
-	Since *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=since,proto3" json:"since,omitempty"`
-	Until *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=until,proto3" json:"until,omitempty"`
+	Since *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=since,proto3" json:"since,omitempty"`
+	Until *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=until,proto3" json:"until,omitempty"`
 	// 关键字：摘要、说明、设备
-	Q             string `protobuf:"bytes,6,opt,name=q,proto3" json:"q,omitempty"`
-	Page          int32  `protobuf:"varint,7,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize      int32  `protobuf:"varint,8,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Q             string `protobuf:"bytes,7,opt,name=q,proto3" json:"q,omitempty"`
+	Page          int32  `protobuf:"varint,8,opt,name=page,proto3" json:"page,omitempty"`
+	PageSize      int32  `protobuf:"varint,9,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListGmClientLogsRequest) Reset() {
 	*x = ListGmClientLogsRequest{}
-	mi := &file_v1_game_gm_proto_msgTypes[32]
+	mi := &file_v1_game_gm_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2693,7 +2759,7 @@ func (x *ListGmClientLogsRequest) String() string {
 func (*ListGmClientLogsRequest) ProtoMessage() {}
 
 func (x *ListGmClientLogsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_gm_proto_msgTypes[32]
+	mi := &file_v1_game_gm_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2706,7 +2772,14 @@ func (x *ListGmClientLogsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGmClientLogsRequest.ProtoReflect.Descriptor instead.
 func (*ListGmClientLogsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_gm_proto_rawDescGZIP(), []int{32}
+	return file_v1_game_gm_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *ListGmClientLogsRequest) GetGame() string {
+	if x != nil {
+		return x.Game
+	}
+	return ""
 }
 
 func (x *ListGmClientLogsRequest) GetServerId() string {
@@ -2716,9 +2789,9 @@ func (x *ListGmClientLogsRequest) GetServerId() string {
 	return ""
 }
 
-func (x *ListGmClientLogsRequest) GetPid() string {
+func (x *ListGmClientLogsRequest) GetUserId() string {
 	if x != nil {
-		return x.Pid
+		return x.UserId
 	}
 	return ""
 }
@@ -2776,7 +2849,7 @@ type ListGmClientLogsResponse struct {
 
 func (x *ListGmClientLogsResponse) Reset() {
 	*x = ListGmClientLogsResponse{}
-	mi := &file_v1_game_gm_proto_msgTypes[33]
+	mi := &file_v1_game_gm_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2788,7 +2861,7 @@ func (x *ListGmClientLogsResponse) String() string {
 func (*ListGmClientLogsResponse) ProtoMessage() {}
 
 func (x *ListGmClientLogsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_gm_proto_msgTypes[33]
+	mi := &file_v1_game_gm_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2801,7 +2874,7 @@ func (x *ListGmClientLogsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListGmClientLogsResponse.ProtoReflect.Descriptor instead.
 func (*ListGmClientLogsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_gm_proto_rawDescGZIP(), []int{33}
+	return file_v1_game_gm_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ListGmClientLogsResponse) GetItems() []*GmClientLog {
@@ -2827,7 +2900,7 @@ type GmClientLogRequest struct {
 
 func (x *GmClientLogRequest) Reset() {
 	*x = GmClientLogRequest{}
-	mi := &file_v1_game_gm_proto_msgTypes[34]
+	mi := &file_v1_game_gm_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2839,7 +2912,7 @@ func (x *GmClientLogRequest) String() string {
 func (*GmClientLogRequest) ProtoMessage() {}
 
 func (x *GmClientLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_gm_proto_msgTypes[34]
+	mi := &file_v1_game_gm_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2852,7 +2925,7 @@ func (x *GmClientLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GmClientLogRequest.ProtoReflect.Descriptor instead.
 func (*GmClientLogRequest) Descriptor() ([]byte, []int) {
-	return file_v1_game_gm_proto_rawDescGZIP(), []int{34}
+	return file_v1_game_gm_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GmClientLogRequest) GetId() string {
@@ -2870,7 +2943,7 @@ type DeleteGmClientLogResponse struct {
 
 func (x *DeleteGmClientLogResponse) Reset() {
 	*x = DeleteGmClientLogResponse{}
-	mi := &file_v1_game_gm_proto_msgTypes[35]
+	mi := &file_v1_game_gm_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2882,7 +2955,7 @@ func (x *DeleteGmClientLogResponse) String() string {
 func (*DeleteGmClientLogResponse) ProtoMessage() {}
 
 func (x *DeleteGmClientLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_game_gm_proto_msgTypes[35]
+	mi := &file_v1_game_gm_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2895,14 +2968,14 @@ func (x *DeleteGmClientLogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteGmClientLogResponse.ProtoReflect.Descriptor instead.
 func (*DeleteGmClientLogResponse) Descriptor() ([]byte, []int) {
-	return file_v1_game_gm_proto_rawDescGZIP(), []int{35}
+	return file_v1_game_gm_proto_rawDescGZIP(), []int{36}
 }
 
 var File_v1_game_gm_proto protoreflect.FileDescriptor
 
 const file_v1_game_gm_proto_rawDesc = "" +
 	"\n" +
-	"\x10v1/game_gm.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14v1/game_common.proto\".\n" +
+	"\x10v1/game_gm.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14v1/game_common.proto\x1a\x13momoko/access.proto\".\n" +
 	"\x0fGmServerRequest\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\"\xaa\x02\n" +
 	"\x15RunGmOperationRequest\x12\x1b\n" +
@@ -3131,60 +3204,65 @@ const file_v1_game_gm_proto_rawDesc = "" +
 	"\acontent\x18\f \x01(\tR\acontent\"a\n" +
 	"\x1dListGmConfigRevisionsResponse\x12*\n" +
 	"\x05items\x18\x01 \x03(\v2\x14.v1.GmConfigRevisionR\x05items\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x05R\x05total\"\xc4\x03\n" +
+	"\x05total\x18\x02 \x01(\x05R\x05total\"\xb2\x03\n" +
 	"\vGmClientLog\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x18\n" +
-	"\asummary\x18\x03 \x01(\tR\asummary\x12\x12\n" +
-	"\x04note\x18\x04 \x01(\tR\x04note\x12\x16\n" +
-	"\x06device\x18\x05 \x01(\tR\x06device\x12%\n" +
-	"\x0eclient_version\x18\x06 \x01(\tR\rclientVersion\x12\x12\n" +
-	"\x04size\x18\a \x01(\x05R\x04size\x12;\n" +
-	"\voccurred_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04game\x18\x02 \x01(\tR\x04game\x12'\n" +
+	"\x04user\x18\x03 \x01(\v2\x13.v1.GmClientLogUserR\x04user\x12+\n" +
+	"\x06server\x18\x04 \x01(\v2\x13.v1.GameServerBriefR\x06server\x12\x16\n" +
+	"\x06reason\x18\x05 \x01(\tR\x06reason\x12\x18\n" +
+	"\asummary\x18\x06 \x01(\tR\asummary\x12\x12\n" +
+	"\x04note\x18\a \x01(\tR\x04note\x12\x16\n" +
+	"\x06device\x18\b \x01(\tR\x06device\x12%\n" +
+	"\x0eclient_version\x18\t \x01(\tR\rclientVersion\x12\x12\n" +
+	"\x04size\x18\n" +
+	" \x01(\x05R\x04size\x12;\n" +
+	"\voccurred_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"occurredAt\x129\n" +
 	"\n" +
-	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x18\n" +
-	"\acontent\x18\n" +
-	" \x01(\tR\acontent\x12+\n" +
-	"\x06server\x18\v \x01(\v2\x13.v1.GameServerBriefR\x06server\x12\x1b\n" +
-	"\tplayer_id\x18\f \x01(\tR\bplayerId\x120\n" +
-	"\bpassport\x18\r \x01(\v2\x14.v1.GmPlayerPassportR\bpassport\"\x83\x02\n" +
-	"\x17ListGmClientLogsRequest\x12\x1b\n" +
-	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\x10\n" +
-	"\x03pid\x18\x02 \x01(\tR\x03pid\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\x120\n" +
-	"\x05since\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\x120\n" +
-	"\x05until\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x05until\x12\f\n" +
-	"\x01q\x18\x06 \x01(\tR\x01q\x12\x12\n" +
-	"\x04page\x18\a \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\b \x01(\x05R\bpageSize\"W\n" +
+	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x18\n" +
+	"\acontent\x18\r \x01(\tR\acontent\"Q\n" +
+	"\x0fGmClientLogUser\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
+	"\busername\x18\x02 \x01(\tR\busername\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"\x9e\x02\n" +
+	"\x17ListGmClientLogsRequest\x12\x12\n" +
+	"\x04game\x18\x01 \x01(\tR\x04game\x12\x1b\n" +
+	"\tserver_id\x18\x02 \x01(\tR\bserverId\x12\x17\n" +
+	"\auser_id\x18\x03 \x01(\tR\x06userId\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x120\n" +
+	"\x05since\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x05since\x120\n" +
+	"\x05until\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x05until\x12\f\n" +
+	"\x01q\x18\a \x01(\tR\x01q\x12\x12\n" +
+	"\x04page\x18\b \x01(\x05R\x04page\x12\x1b\n" +
+	"\tpage_size\x18\t \x01(\x05R\bpageSize\"W\n" +
 	"\x18ListGmClientLogsResponse\x12%\n" +
 	"\x05items\x18\x01 \x03(\v2\x0f.v1.GmClientLogR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x05R\x05total\"$\n" +
 	"\x12GmClientLogRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x1b\n" +
-	"\x19DeleteGmClientLogResponse2\x8e\x14\n" +
-	"\rGameGMService\x12o\n" +
-	"\x0fSearchGmServers\x12\x1c.v1.SearchGameServersRequest\x1a\x1d.v1.SearchGameServersResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/game/gm/servers\x12n\n" +
-	"\fGetGmContext\x12\x17.v1.GetGmContextRequest\x1a\x18.v1.GetGmContextResponse\"+\x82\xd3\xe4\x93\x02%\x12#/api/v1/game/gm/{server_id}/context\x12y\n" +
-	"\x0eRunGmOperation\x12\x19.v1.RunGmOperationRequest\x1a\x0f.v1.GmExecution\";\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/game/gm/{server_id}/operations/{command}\x12}\n" +
-	"\x10ListGmExecutions\x12\x1b.v1.ListGmExecutionsRequest\x1a\x1c.v1.ListGmExecutionsResponse\".\x82\xd3\xe4\x93\x02(\x12&/api/v1/game/gm/{server_id}/executions\x12q\n" +
-	"\x0eGetGmExecution\x12\x19.v1.GetGmExecutionRequest\x1a\x0f.v1.GmExecution\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/game/gm/{server_id}/executions/{id}\x12\x84\x01\n" +
-	"\x12ApproveGmExecution\x12\x1d.v1.ApproveGmExecutionRequest\x1a\x0f.v1.GmExecution\">\x82\xd3\xe4\x93\x028:\x01*\"3/api/v1/game/gm/{server_id}/executions/{id}/approve\x12\x81\x01\n" +
-	"\x11RejectGmExecution\x12\x1c.v1.RejectGmExecutionRequest\x1a\x0f.v1.GmExecution\"=\x82\xd3\xe4\x93\x027:\x01*\"2/api/v1/game/gm/{server_id}/executions/{id}/reject\x12\x82\x01\n" +
-	"\x11ListGmSelfService\x12\x1c.v1.ListGmSelfServiceRequest\x1a\x1d.v1.ListGmSelfServiceResponse\"0\x82\xd3\xe4\x93\x02*\x12(/api/v1/game/gm/{server_id}/self-service\x12\x8d\x01\n" +
-	"\x13UpdateGmSelfService\x12\x1e.v1.UpdateGmSelfServiceRequest\x1a\x17.v1.GmSelfServicePolicy\"=\x82\xd3\xe4\x93\x027:\x01*\x1a2/api/v1/game/gm/{server_id}/self-service/{command}\x12p\n" +
-	"\vGetGmConfig\x12\x13.v1.GmConfigRequest\x1a\x17.v1.GetGmConfigResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/game/gm/{server_id}/config/{domain}\x12\x82\x01\n" +
-	"\x11SaveGmConfigDraft\x12\x1c.v1.SaveGmConfigDraftRequest\x1a\x11.v1.GmConfigDraft\"<\x82\xd3\xe4\x93\x026:\x01*\x1a1/api/v1/game/gm/{server_id}/config/{domain}/draft\x12\x88\x01\n" +
-	"\x14DiscardGmConfigDraft\x12\x13.v1.GmConfigRequest\x1a .v1.DiscardGmConfigDraftResponse\"9\x82\xd3\xe4\x93\x023*1/api/v1/game/gm/{server_id}/config/{domain}/draft\x12\x8e\x01\n" +
-	"\x10ValidateGmConfig\x12\x1b.v1.ValidateGmConfigRequest\x1a\x1c.v1.ValidateGmConfigResponse\"?\x82\xd3\xe4\x93\x029:\x01*\"4/api/v1/game/gm/{server_id}/config/{domain}/validate\x12\x8a\x01\n" +
-	"\x0fPublishGmConfig\x12\x1a.v1.PublishGmConfigRequest\x1a\x1b.v1.PublishGmConfigResponse\">\x82\xd3\xe4\x93\x028:\x01*\"3/api/v1/game/gm/{server_id}/config/{domain}/publish\x12\x9b\x01\n" +
-	"\x15ListGmConfigRevisions\x12 .v1.ListGmConfigRevisionsRequest\x1a!.v1.ListGmConfigRevisionsResponse\"=\x82\xd3\xe4\x93\x027\x125/api/v1/game/gm/{server_id}/config/{domain}/revisions\x12\x8c\x01\n" +
-	"\x13GetGmConfigRevision\x12\x1b.v1.GmConfigRevisionRequest\x1a\x14.v1.GmConfigRevision\"B\x82\xd3\xe4\x93\x02<\x12:/api/v1/game/gm/{server_id}/config/{domain}/revisions/{id}\x12|\n" +
-	"\x12ListGmConfigDrafts\x12\x13.v1.GmServerRequest\x1a\x1e.v1.ListGmConfigDraftsResponse\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/game/gm/{server_id}/config-drafts\x12o\n" +
-	"\x10ListGmClientLogs\x12\x1b.v1.ListGmClientLogsRequest\x1a\x1c.v1.ListGmClientLogsResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/game/client-logs\x12`\n" +
-	"\x0eGetGmClientLog\x12\x16.v1.GmClientLogRequest\x1a\x0f.v1.GmClientLog\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/game/client-logs/{id}\x12q\n" +
-	"\x11DeleteGmClientLog\x12\x16.v1.GmClientLogRequest\x1a\x1d.v1.DeleteGmClientLogResponse\"%\x82\xd3\xe4\x93\x02\x1f*\x1d/api/v1/game/client-logs/{id}B\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x19DeleteGmClientLogResponse2\x95\x16\n" +
+	"\rGameGMService\x12|\n" +
+	"\x0fSearchGmServers\x12\x1c.v1.SearchGameServersRequest\x1a\x1d.v1.SearchGameServersResponse\",\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/game/gm/servers\x12{\n" +
+	"\fGetGmContext\x12\x17.v1.GetGmContextRequest\x1a\x18.v1.GetGmContextResponse\"8\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02%\x12#/api/v1/game/gm/{server_id}/context\x12\x86\x01\n" +
+	"\x0eRunGmOperation\x12\x19.v1.RunGmOperationRequest\x1a\x0f.v1.GmExecution\"H\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/game/gm/{server_id}/operations/{command}\x12\x8a\x01\n" +
+	"\x10ListGmExecutions\x12\x1b.v1.ListGmExecutionsRequest\x1a\x1c.v1.ListGmExecutionsResponse\";\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02(\x12&/api/v1/game/gm/{server_id}/executions\x12~\n" +
+	"\x0eGetGmExecution\x12\x19.v1.GetGmExecutionRequest\x1a\x0f.v1.GmExecution\"@\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02-\x12+/api/v1/game/gm/{server_id}/executions/{id}\x12\x91\x01\n" +
+	"\x12ApproveGmExecution\x12\x1d.v1.ApproveGmExecutionRequest\x1a\x0f.v1.GmExecution\"K\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x028:\x01*\"3/api/v1/game/gm/{server_id}/executions/{id}/approve\x12\x8e\x01\n" +
+	"\x11RejectGmExecution\x12\x1c.v1.RejectGmExecutionRequest\x1a\x0f.v1.GmExecution\"J\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x027:\x01*\"2/api/v1/game/gm/{server_id}/executions/{id}/reject\x12\x8f\x01\n" +
+	"\x11ListGmSelfService\x12\x1c.v1.ListGmSelfServiceRequest\x1a\x1d.v1.ListGmSelfServiceResponse\"=\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02*\x12(/api/v1/game/gm/{server_id}/self-service\x12\x9a\x01\n" +
+	"\x13UpdateGmSelfService\x12\x1e.v1.UpdateGmSelfServiceRequest\x1a\x17.v1.GmSelfServicePolicy\"J\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x027:\x01*\x1a2/api/v1/game/gm/{server_id}/self-service/{command}\x12}\n" +
+	"\vGetGmConfig\x12\x13.v1.GmConfigRequest\x1a\x17.v1.GetGmConfigResponse\"@\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02-\x12+/api/v1/game/gm/{server_id}/config/{domain}\x12\x8f\x01\n" +
+	"\x11SaveGmConfigDraft\x12\x1c.v1.SaveGmConfigDraftRequest\x1a\x11.v1.GmConfigDraft\"I\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x026:\x01*\x1a1/api/v1/game/gm/{server_id}/config/{domain}/draft\x12\x95\x01\n" +
+	"\x14DiscardGmConfigDraft\x12\x13.v1.GmConfigRequest\x1a .v1.DiscardGmConfigDraftResponse\"F\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x023*1/api/v1/game/gm/{server_id}/config/{domain}/draft\x12\x9b\x01\n" +
+	"\x10ValidateGmConfig\x12\x1b.v1.ValidateGmConfigRequest\x1a\x1c.v1.ValidateGmConfigResponse\"L\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x029:\x01*\"4/api/v1/game/gm/{server_id}/config/{domain}/validate\x12\x97\x01\n" +
+	"\x0fPublishGmConfig\x12\x1a.v1.PublishGmConfigRequest\x1a\x1b.v1.PublishGmConfigResponse\"K\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x028:\x01*\"3/api/v1/game/gm/{server_id}/config/{domain}/publish\x12\xa8\x01\n" +
+	"\x15ListGmConfigRevisions\x12 .v1.ListGmConfigRevisionsRequest\x1a!.v1.ListGmConfigRevisionsResponse\"J\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x027\x125/api/v1/game/gm/{server_id}/config/{domain}/revisions\x12\x99\x01\n" +
+	"\x13GetGmConfigRevision\x12\x1b.v1.GmConfigRevisionRequest\x1a\x14.v1.GmConfigRevision\"O\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02<\x12:/api/v1/game/gm/{server_id}/config/{domain}/revisions/{id}\x12\x89\x01\n" +
+	"\x12ListGmConfigDrafts\x12\x13.v1.GmServerRequest\x1a\x1e.v1.ListGmConfigDraftsResponse\">\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02+\x12)/api/v1/game/gm/{server_id}/config-drafts\x12|\n" +
+	"\x10ListGmClientLogs\x12\x1b.v1.ListGmClientLogsRequest\x1a\x1c.v1.ListGmClientLogsResponse\"-\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/game/client-logs\x12m\n" +
+	"\x0eGetGmClientLog\x12\x16.v1.GmClientLogRequest\x1a\x0f.v1.GmClientLog\"2\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/game/client-logs/{id}\x12~\n" +
+	"\x11DeleteGmClientLog\x12\x16.v1.GmClientLogRequest\x1a\x1d.v1.DeleteGmClientLogResponse\"2\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02\x1f*\x1d/api/v1/game/client-logs/{id}B\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_game_gm_proto_rawDescOnce sync.Once
@@ -3198,7 +3276,7 @@ func file_v1_game_gm_proto_rawDescGZIP() []byte {
 	return file_v1_game_gm_proto_rawDescData
 }
 
-var file_v1_game_gm_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
+var file_v1_game_gm_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
 var file_v1_game_gm_proto_goTypes = []any{
 	(*GmServerRequest)(nil),               // 0: v1.GmServerRequest
 	(*RunGmOperationRequest)(nil),         // 1: v1.RunGmOperationRequest
@@ -3232,53 +3310,54 @@ var file_v1_game_gm_proto_goTypes = []any{
 	(*GmConfigRevision)(nil),              // 29: v1.GmConfigRevision
 	(*ListGmConfigRevisionsResponse)(nil), // 30: v1.ListGmConfigRevisionsResponse
 	(*GmClientLog)(nil),                   // 31: v1.GmClientLog
-	(*ListGmClientLogsRequest)(nil),       // 32: v1.ListGmClientLogsRequest
-	(*ListGmClientLogsResponse)(nil),      // 33: v1.ListGmClientLogsResponse
-	(*GmClientLogRequest)(nil),            // 34: v1.GmClientLogRequest
-	(*DeleteGmClientLogResponse)(nil),     // 35: v1.DeleteGmClientLogResponse
-	nil,                                   // 36: v1.RunGmOperationRequest.SummaryEntry
-	nil,                                   // 37: v1.GmExecution.SummaryEntry
-	nil,                                   // 38: v1.ListGmExecutionsResponse.CountsEntry
-	(*structpb.Struct)(nil),               // 39: google.protobuf.Struct
-	(*GameServerBrief)(nil),               // 40: v1.GameServerBrief
-	(*GameTarget)(nil),                    // 41: v1.GameTarget
-	(*timestamppb.Timestamp)(nil),         // 42: google.protobuf.Timestamp
-	(*SearchGameServersRequest)(nil),      // 43: v1.SearchGameServersRequest
-	(*SearchGameServersResponse)(nil),     // 44: v1.SearchGameServersResponse
+	(*GmClientLogUser)(nil),               // 32: v1.GmClientLogUser
+	(*ListGmClientLogsRequest)(nil),       // 33: v1.ListGmClientLogsRequest
+	(*ListGmClientLogsResponse)(nil),      // 34: v1.ListGmClientLogsResponse
+	(*GmClientLogRequest)(nil),            // 35: v1.GmClientLogRequest
+	(*DeleteGmClientLogResponse)(nil),     // 36: v1.DeleteGmClientLogResponse
+	nil,                                   // 37: v1.RunGmOperationRequest.SummaryEntry
+	nil,                                   // 38: v1.GmExecution.SummaryEntry
+	nil,                                   // 39: v1.ListGmExecutionsResponse.CountsEntry
+	(*structpb.Struct)(nil),               // 40: google.protobuf.Struct
+	(*GameServerBrief)(nil),               // 41: v1.GameServerBrief
+	(*GameTarget)(nil),                    // 42: v1.GameTarget
+	(*timestamppb.Timestamp)(nil),         // 43: google.protobuf.Timestamp
+	(*SearchGameServersRequest)(nil),      // 44: v1.SearchGameServersRequest
+	(*SearchGameServersResponse)(nil),     // 45: v1.SearchGameServersResponse
 }
 var file_v1_game_gm_proto_depIdxs = []int32{
-	39, // 0: v1.RunGmOperationRequest.params:type_name -> google.protobuf.Struct
-	36, // 1: v1.RunGmOperationRequest.summary:type_name -> v1.RunGmOperationRequest.SummaryEntry
+	40, // 0: v1.RunGmOperationRequest.params:type_name -> google.protobuf.Struct
+	37, // 1: v1.RunGmOperationRequest.summary:type_name -> v1.RunGmOperationRequest.SummaryEntry
 	24, // 2: v1.ListGmConfigDraftsResponse.items:type_name -> v1.GmConfigDomain
-	40, // 3: v1.GetGmContextResponse.server:type_name -> v1.GameServerBrief
-	41, // 4: v1.GmExecution.targets:type_name -> v1.GameTarget
-	37, // 5: v1.GmExecution.summary:type_name -> v1.GmExecution.SummaryEntry
+	41, // 3: v1.GetGmContextResponse.server:type_name -> v1.GameServerBrief
+	42, // 4: v1.GmExecution.targets:type_name -> v1.GameTarget
+	38, // 5: v1.GmExecution.summary:type_name -> v1.GmExecution.SummaryEntry
 	12, // 6: v1.GmExecution.results:type_name -> v1.GmExecutionResult
-	42, // 7: v1.GmExecution.reviewed_at:type_name -> google.protobuf.Timestamp
-	42, // 8: v1.GmExecution.create_time:type_name -> google.protobuf.Timestamp
-	42, // 9: v1.GmExecution.finished_at:type_name -> google.protobuf.Timestamp
-	42, // 10: v1.ListGmExecutionsRequest.since:type_name -> google.protobuf.Timestamp
-	42, // 11: v1.ListGmExecutionsRequest.until:type_name -> google.protobuf.Timestamp
+	43, // 7: v1.GmExecution.reviewed_at:type_name -> google.protobuf.Timestamp
+	43, // 8: v1.GmExecution.create_time:type_name -> google.protobuf.Timestamp
+	43, // 9: v1.GmExecution.finished_at:type_name -> google.protobuf.Timestamp
+	43, // 10: v1.ListGmExecutionsRequest.since:type_name -> google.protobuf.Timestamp
+	43, // 11: v1.ListGmExecutionsRequest.until:type_name -> google.protobuf.Timestamp
 	13, // 12: v1.ListGmExecutionsResponse.items:type_name -> v1.GmExecution
-	38, // 13: v1.ListGmExecutionsResponse.counts:type_name -> v1.ListGmExecutionsResponse.CountsEntry
+	39, // 13: v1.ListGmExecutionsResponse.counts:type_name -> v1.ListGmExecutionsResponse.CountsEntry
 	13, // 14: v1.ListGmExecutionsResponse.pending:type_name -> v1.GmExecution
-	42, // 15: v1.GmSelfServicePolicy.update_time:type_name -> google.protobuf.Timestamp
+	43, // 15: v1.GmSelfServicePolicy.update_time:type_name -> google.protobuf.Timestamp
 	19, // 16: v1.ListGmSelfServiceResponse.items:type_name -> v1.GmSelfServicePolicy
-	42, // 17: v1.GmConfigDraft.update_time:type_name -> google.protobuf.Timestamp
+	43, // 17: v1.GmConfigDraft.update_time:type_name -> google.protobuf.Timestamp
 	23, // 18: v1.GmConfigDomain.draft:type_name -> v1.GmConfigDraft
-	42, // 19: v1.GmConfigDomain.last_published_at:type_name -> google.protobuf.Timestamp
+	43, // 19: v1.GmConfigDomain.last_published_at:type_name -> google.protobuf.Timestamp
 	24, // 20: v1.GetGmConfigResponse.domain:type_name -> v1.GmConfigDomain
-	42, // 21: v1.GmConfigRevision.published_at:type_name -> google.protobuf.Timestamp
-	42, // 22: v1.GmConfigRevision.create_time:type_name -> google.protobuf.Timestamp
+	43, // 21: v1.GmConfigRevision.published_at:type_name -> google.protobuf.Timestamp
+	43, // 22: v1.GmConfigRevision.create_time:type_name -> google.protobuf.Timestamp
 	29, // 23: v1.ListGmConfigRevisionsResponse.items:type_name -> v1.GmConfigRevision
-	42, // 24: v1.GmClientLog.occurred_at:type_name -> google.protobuf.Timestamp
-	42, // 25: v1.GmClientLog.created_at:type_name -> google.protobuf.Timestamp
-	40, // 26: v1.GmClientLog.server:type_name -> v1.GameServerBrief
-	11, // 27: v1.GmClientLog.passport:type_name -> v1.GmPlayerPassport
-	42, // 28: v1.ListGmClientLogsRequest.since:type_name -> google.protobuf.Timestamp
-	42, // 29: v1.ListGmClientLogsRequest.until:type_name -> google.protobuf.Timestamp
+	32, // 24: v1.GmClientLog.user:type_name -> v1.GmClientLogUser
+	41, // 25: v1.GmClientLog.server:type_name -> v1.GameServerBrief
+	43, // 26: v1.GmClientLog.occurred_at:type_name -> google.protobuf.Timestamp
+	43, // 27: v1.GmClientLog.created_at:type_name -> google.protobuf.Timestamp
+	43, // 28: v1.ListGmClientLogsRequest.since:type_name -> google.protobuf.Timestamp
+	43, // 29: v1.ListGmClientLogsRequest.until:type_name -> google.protobuf.Timestamp
 	31, // 30: v1.ListGmClientLogsResponse.items:type_name -> v1.GmClientLog
-	43, // 31: v1.GameGMService.SearchGmServers:input_type -> v1.SearchGameServersRequest
+	44, // 31: v1.GameGMService.SearchGmServers:input_type -> v1.SearchGameServersRequest
 	9,  // 32: v1.GameGMService.GetGmContext:input_type -> v1.GetGmContextRequest
 	1,  // 33: v1.GameGMService.RunGmOperation:input_type -> v1.RunGmOperationRequest
 	14, // 34: v1.GameGMService.ListGmExecutions:input_type -> v1.ListGmExecutionsRequest
@@ -3295,10 +3374,10 @@ var file_v1_game_gm_proto_depIdxs = []int32{
 	6,  // 45: v1.GameGMService.ListGmConfigRevisions:input_type -> v1.ListGmConfigRevisionsRequest
 	7,  // 46: v1.GameGMService.GetGmConfigRevision:input_type -> v1.GmConfigRevisionRequest
 	0,  // 47: v1.GameGMService.ListGmConfigDrafts:input_type -> v1.GmServerRequest
-	32, // 48: v1.GameGMService.ListGmClientLogs:input_type -> v1.ListGmClientLogsRequest
-	34, // 49: v1.GameGMService.GetGmClientLog:input_type -> v1.GmClientLogRequest
-	34, // 50: v1.GameGMService.DeleteGmClientLog:input_type -> v1.GmClientLogRequest
-	44, // 51: v1.GameGMService.SearchGmServers:output_type -> v1.SearchGameServersResponse
+	33, // 48: v1.GameGMService.ListGmClientLogs:input_type -> v1.ListGmClientLogsRequest
+	35, // 49: v1.GameGMService.GetGmClientLog:input_type -> v1.GmClientLogRequest
+	35, // 50: v1.GameGMService.DeleteGmClientLog:input_type -> v1.GmClientLogRequest
+	45, // 51: v1.GameGMService.SearchGmServers:output_type -> v1.SearchGameServersResponse
 	10, // 52: v1.GameGMService.GetGmContext:output_type -> v1.GetGmContextResponse
 	13, // 53: v1.GameGMService.RunGmOperation:output_type -> v1.GmExecution
 	15, // 54: v1.GameGMService.ListGmExecutions:output_type -> v1.ListGmExecutionsResponse
@@ -3315,9 +3394,9 @@ var file_v1_game_gm_proto_depIdxs = []int32{
 	30, // 65: v1.GameGMService.ListGmConfigRevisions:output_type -> v1.ListGmConfigRevisionsResponse
 	29, // 66: v1.GameGMService.GetGmConfigRevision:output_type -> v1.GmConfigRevision
 	8,  // 67: v1.GameGMService.ListGmConfigDrafts:output_type -> v1.ListGmConfigDraftsResponse
-	33, // 68: v1.GameGMService.ListGmClientLogs:output_type -> v1.ListGmClientLogsResponse
+	34, // 68: v1.GameGMService.ListGmClientLogs:output_type -> v1.ListGmClientLogsResponse
 	31, // 69: v1.GameGMService.GetGmClientLog:output_type -> v1.GmClientLog
-	35, // 70: v1.GameGMService.DeleteGmClientLog:output_type -> v1.DeleteGmClientLogResponse
+	36, // 70: v1.GameGMService.DeleteGmClientLog:output_type -> v1.DeleteGmClientLogResponse
 	51, // [51:71] is the sub-list for method output_type
 	31, // [31:51] is the sub-list for method input_type
 	31, // [31:31] is the sub-list for extension type_name
@@ -3337,7 +3416,7 @@ func file_v1_game_gm_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_game_gm_proto_rawDesc), len(file_v1_game_gm_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   39,
+			NumMessages:   40,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

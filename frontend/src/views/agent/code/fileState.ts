@@ -1,6 +1,6 @@
 // 打开的文件标签共用的状态。文件标签切走时 FileTab 会卸下：没保存的改动、光标和滚动位置、源码 / 预览先存在这里，切回来接着用；
 // 标签栏靠 dirtyFiles 显示「没保存」的圆点。文件在树里改名、挪位置、删除时跟着换键或丢掉。
-// 键是「范围 + 路径」：范围是会话 id，新会话页是 ws:工作区 id。只在这个页面的内存里，刷新页面就没了。
+// 键是「范围 + 路径」：范围是会话 id，新会话页是 ws:工作区 id。只活在 Code 页里：页面卸载时 clearFileState 全部清掉。
 import type { AgentModTime } from '@/api/agent'
 
 export type FileMode = 'source' | 'split' | 'preview'
@@ -88,6 +88,12 @@ export const dropFileState = (scope: string, paths: string[]) => {
     for (const key of [...map.keys()]) if (hit(key)) map.delete(key)
   }
   for (const key of [...dirtyFiles]) if (hit(key)) dirtyFiles.delete(key)
+}
+
+/** Code 页卸载：打开的文件标签随页面一起没了，它们的状态也清掉 */
+export const clearFileState = () => {
+  for (const map of [live, drafts, views, modes] as Map<string, unknown>[]) map.clear()
+  dirtyFiles.clear()
 }
 
 /**

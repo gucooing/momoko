@@ -24,6 +24,8 @@ const OperationInstanceManagerBatchDeleteInstanceFile = "/v1.InstanceManager/Bat
 const OperationInstanceManagerCopyInstanceFile = "/v1.InstanceManager/CopyInstanceFile"
 const OperationInstanceManagerCreateInstance = "/v1.InstanceManager/CreateInstance"
 const OperationInstanceManagerCreateInstanceFile = "/v1.InstanceManager/CreateInstanceFile"
+const OperationInstanceManagerCreateInstanceFileDownload = "/v1.InstanceManager/CreateInstanceFileDownload"
+const OperationInstanceManagerCreateInstanceFileUpload = "/v1.InstanceManager/CreateInstanceFileUpload"
 const OperationInstanceManagerCreateInstanceType = "/v1.InstanceManager/CreateInstanceType"
 const OperationInstanceManagerCutInstanceFile = "/v1.InstanceManager/CutInstanceFile"
 const OperationInstanceManagerDelInstance = "/v1.InstanceManager/DelInstance"
@@ -38,8 +40,6 @@ const OperationInstanceManagerGetInstanceStats = "/v1.InstanceManager/GetInstanc
 const OperationInstanceManagerGetInstanceTags = "/v1.InstanceManager/GetInstanceTags"
 const OperationInstanceManagerGetInstanceTypes = "/v1.InstanceManager/GetInstanceTypes"
 const OperationInstanceManagerGetInstances = "/v1.InstanceManager/GetInstances"
-const OperationInstanceManagerInstanceFilePreSign = "/v1.InstanceManager/InstanceFilePreSign"
-const OperationInstanceManagerInstanceFilePreSignUpload = "/v1.InstanceManager/InstanceFilePreSignUpload"
 const OperationInstanceManagerRenameInstanceFile = "/v1.InstanceManager/RenameInstanceFile"
 const OperationInstanceManagerRestartInstance = "/v1.InstanceManager/RestartInstance"
 const OperationInstanceManagerStartInstance = "/v1.InstanceManager/StartInstance"
@@ -59,6 +59,10 @@ type InstanceManagerHTTPServer interface {
 	CreateInstance(context.Context, *CreateInstanceRequest) (*CreateInstanceResponse, error)
 	// CreateInstanceFile 创建实例目录内文件/文件夹
 	CreateInstanceFile(context.Context, *CreateInstanceFileRequest) (*CreateInstanceFileResponse, error)
+	// CreateInstanceFileDownload 应用目录里的文件：登记一张下载凭证
+	CreateInstanceFileDownload(context.Context, *InstanceFileDownloadRequest) (*FileDownload, error)
+	// CreateInstanceFileUpload 应用目录：开始或续传一次上传
+	CreateInstanceFileUpload(context.Context, *InstanceFileUploadRequest) (*UploadInfo, error)
 	// CreateInstanceType 创建实例类型
 	CreateInstanceType(context.Context, *CreateInstanceTypeRequest) (*CreateInstanceTypeResponse, error)
 	// CutInstanceFile 剪贴实例目录内文件/文件夹
@@ -89,10 +93,6 @@ type InstanceManagerHTTPServer interface {
 	// GetInstances 实例管理
 	// 获取实例列表
 	GetInstances(context.Context, *GetInstancesRequest) (*GetInstancesResponse, error)
-	// InstanceFilePreSign 实例目录内文件下载预签名
-	InstanceFilePreSign(context.Context, *InstanceFilePreSignRequest) (*InstanceFilePreSignResponse, error)
-	// InstanceFilePreSignUpload 实例目录内文件上传预签名
-	InstanceFilePreSignUpload(context.Context, *InstanceFilePreSignUploadRequest) (*InstanceFilePreSignUploadResponse, error)
 	// RenameInstanceFile 重命名实例目录内文件/文件夹
 	RenameInstanceFile(context.Context, *RenameInstanceFileRequest) (*RenameInstanceFileResponse, error)
 	// RestartInstance 重启实例
@@ -137,8 +137,8 @@ func RegisterInstanceManagerHTTPServer(s *http.Server, srv InstanceManagerHTTPSe
 	r.POST("/api/v1/instance/file/compress/{id}", _InstanceManager_BatchCompressInstanceFile0_HTTP_Handler(srv))
 	r.POST("/api/v1/instance/file/unzip/{id}", _InstanceManager_UnzipInstanceFile0_HTTP_Handler(srv))
 	r.POST("/api/v1/instance/file/edit/{id}", _InstanceManager_EditInstanceFile0_HTTP_Handler(srv))
-	r.GET("/api/v1/instance/file/pre-sign/{id}", _InstanceManager_InstanceFilePreSign0_HTTP_Handler(srv))
-	r.GET("/api/v1/instance/file/upload/pre-sign/{id}", _InstanceManager_InstanceFilePreSignUpload0_HTTP_Handler(srv))
+	r.POST("/api/v1/instance/file/downloads/{id}", _InstanceManager_CreateInstanceFileDownload0_HTTP_Handler(srv))
+	r.POST("/api/v1/instance/file/uploads/{id}", _InstanceManager_CreateInstanceFileUpload0_HTTP_Handler(srv))
 }
 
 func _InstanceManager_GetInstanceTypes0_HTTP_Handler(srv InstanceManagerHTTPServer) func(ctx http.Context) error {
@@ -743,46 +743,52 @@ func _InstanceManager_EditInstanceFile0_HTTP_Handler(srv InstanceManagerHTTPServ
 	}
 }
 
-func _InstanceManager_InstanceFilePreSign0_HTTP_Handler(srv InstanceManagerHTTPServer) func(ctx http.Context) error {
+func _InstanceManager_CreateInstanceFileDownload0_HTTP_Handler(srv InstanceManagerHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in InstanceFilePreSignRequest
+		var in InstanceFileDownloadRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationInstanceManagerInstanceFilePreSign)
+		http.SetOperation(ctx, OperationInstanceManagerCreateInstanceFileDownload)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.InstanceFilePreSign(ctx, req.(*InstanceFilePreSignRequest))
+			return srv.CreateInstanceFileDownload(ctx, req.(*InstanceFileDownloadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*InstanceFilePreSignResponse)
+		reply := out.(*FileDownload)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _InstanceManager_InstanceFilePreSignUpload0_HTTP_Handler(srv InstanceManagerHTTPServer) func(ctx http.Context) error {
+func _InstanceManager_CreateInstanceFileUpload0_HTTP_Handler(srv InstanceManagerHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in InstanceFilePreSignUploadRequest
+		var in InstanceFileUploadRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationInstanceManagerInstanceFilePreSignUpload)
+		http.SetOperation(ctx, OperationInstanceManagerCreateInstanceFileUpload)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.InstanceFilePreSignUpload(ctx, req.(*InstanceFilePreSignUploadRequest))
+			return srv.CreateInstanceFileUpload(ctx, req.(*InstanceFileUploadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*InstanceFilePreSignUploadResponse)
+		reply := out.(*UploadInfo)
 		return ctx.Result(200, reply)
 	}
 }
@@ -798,6 +804,10 @@ type InstanceManagerHTTPClient interface {
 	CreateInstance(ctx context.Context, req *CreateInstanceRequest, opts ...http.CallOption) (rsp *CreateInstanceResponse, err error)
 	// CreateInstanceFile 创建实例目录内文件/文件夹
 	CreateInstanceFile(ctx context.Context, req *CreateInstanceFileRequest, opts ...http.CallOption) (rsp *CreateInstanceFileResponse, err error)
+	// CreateInstanceFileDownload 应用目录里的文件：登记一张下载凭证
+	CreateInstanceFileDownload(ctx context.Context, req *InstanceFileDownloadRequest, opts ...http.CallOption) (rsp *FileDownload, err error)
+	// CreateInstanceFileUpload 应用目录：开始或续传一次上传
+	CreateInstanceFileUpload(ctx context.Context, req *InstanceFileUploadRequest, opts ...http.CallOption) (rsp *UploadInfo, err error)
 	// CreateInstanceType 创建实例类型
 	CreateInstanceType(ctx context.Context, req *CreateInstanceTypeRequest, opts ...http.CallOption) (rsp *CreateInstanceTypeResponse, err error)
 	// CutInstanceFile 剪贴实例目录内文件/文件夹
@@ -828,10 +838,6 @@ type InstanceManagerHTTPClient interface {
 	// GetInstances 实例管理
 	// 获取实例列表
 	GetInstances(ctx context.Context, req *GetInstancesRequest, opts ...http.CallOption) (rsp *GetInstancesResponse, err error)
-	// InstanceFilePreSign 实例目录内文件下载预签名
-	InstanceFilePreSign(ctx context.Context, req *InstanceFilePreSignRequest, opts ...http.CallOption) (rsp *InstanceFilePreSignResponse, err error)
-	// InstanceFilePreSignUpload 实例目录内文件上传预签名
-	InstanceFilePreSignUpload(ctx context.Context, req *InstanceFilePreSignUploadRequest, opts ...http.CallOption) (rsp *InstanceFilePreSignUploadResponse, err error)
 	// RenameInstanceFile 重命名实例目录内文件/文件夹
 	RenameInstanceFile(ctx context.Context, req *RenameInstanceFileRequest, opts ...http.CallOption) (rsp *RenameInstanceFileResponse, err error)
 	// RestartInstance 重启实例
@@ -918,6 +924,34 @@ func (c *InstanceManagerHTTPClientImpl) CreateInstanceFile(ctx context.Context, 
 	pattern := "/api/v1/instance/file/create/{id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationInstanceManagerCreateInstanceFile))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateInstanceFileDownload 应用目录里的文件：登记一张下载凭证
+func (c *InstanceManagerHTTPClientImpl) CreateInstanceFileDownload(ctx context.Context, in *InstanceFileDownloadRequest, opts ...http.CallOption) (*FileDownload, error) {
+	var out FileDownload
+	pattern := "/api/v1/instance/file/downloads/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationInstanceManagerCreateInstanceFileDownload))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateInstanceFileUpload 应用目录：开始或续传一次上传
+func (c *InstanceManagerHTTPClientImpl) CreateInstanceFileUpload(ctx context.Context, in *InstanceFileUploadRequest, opts ...http.CallOption) (*UploadInfo, error) {
+	var out UploadInfo
+	pattern := "/api/v1/instance/file/uploads/{id}"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationInstanceManagerCreateInstanceFileUpload))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -1116,34 +1150,6 @@ func (c *InstanceManagerHTTPClientImpl) GetInstances(ctx context.Context, in *Ge
 	pattern := "/api/v1/instance"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationInstanceManagerGetInstances))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// InstanceFilePreSign 实例目录内文件下载预签名
-func (c *InstanceManagerHTTPClientImpl) InstanceFilePreSign(ctx context.Context, in *InstanceFilePreSignRequest, opts ...http.CallOption) (*InstanceFilePreSignResponse, error) {
-	var out InstanceFilePreSignResponse
-	pattern := "/api/v1/instance/file/pre-sign/{id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationInstanceManagerInstanceFilePreSign))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// InstanceFilePreSignUpload 实例目录内文件上传预签名
-func (c *InstanceManagerHTTPClientImpl) InstanceFilePreSignUpload(ctx context.Context, in *InstanceFilePreSignUploadRequest, opts ...http.CallOption) (*InstanceFilePreSignUploadResponse, error) {
-	var out InstanceFilePreSignUploadResponse
-	pattern := "/api/v1/instance/file/upload/pre-sign/{id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationInstanceManagerInstanceFilePreSignUpload))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

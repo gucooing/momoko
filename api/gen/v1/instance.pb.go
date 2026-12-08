@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -4177,10 +4178,10 @@ func (*EditInstanceFileResponse) Descriptor() ([]byte, []int) {
 	return file_v1_instance_proto_rawDescGZIP(), []int{62}
 }
 
-// 实例文件下载预签名请求
-type InstanceFilePreSignRequest struct {
+// 目录里一个文件的下载凭证
+type InstanceFileDownloadRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 实例id
+	// 应用（或游戏服务器）id
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// 文件相对路径
 	Path          string `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
@@ -4188,20 +4189,20 @@ type InstanceFilePreSignRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *InstanceFilePreSignRequest) Reset() {
-	*x = InstanceFilePreSignRequest{}
+func (x *InstanceFileDownloadRequest) Reset() {
+	*x = InstanceFileDownloadRequest{}
 	mi := &file_v1_instance_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *InstanceFilePreSignRequest) String() string {
+func (x *InstanceFileDownloadRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*InstanceFilePreSignRequest) ProtoMessage() {}
+func (*InstanceFileDownloadRequest) ProtoMessage() {}
 
-func (x *InstanceFilePreSignRequest) ProtoReflect() protoreflect.Message {
+func (x *InstanceFileDownloadRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_v1_instance_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -4213,75 +4214,29 @@ func (x *InstanceFilePreSignRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use InstanceFilePreSignRequest.ProtoReflect.Descriptor instead.
-func (*InstanceFilePreSignRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use InstanceFileDownloadRequest.ProtoReflect.Descriptor instead.
+func (*InstanceFileDownloadRequest) Descriptor() ([]byte, []int) {
 	return file_v1_instance_proto_rawDescGZIP(), []int{63}
 }
 
-func (x *InstanceFilePreSignRequest) GetId() string {
+func (x *InstanceFileDownloadRequest) GetId() string {
 	if x != nil {
 		return x.Id
 	}
 	return ""
 }
 
-func (x *InstanceFilePreSignRequest) GetPath() string {
+func (x *InstanceFileDownloadRequest) GetPath() string {
 	if x != nil {
 		return x.Path
 	}
 	return ""
 }
 
-// 实例文件下载预签名响应
-type InstanceFilePreSignResponse struct {
+// 开始或续传一次上传
+type InstanceFileUploadRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 下载路径
-	DownloadUrlPath string `protobuf:"bytes,1,opt,name=download_url_path,json=downloadUrlPath,proto3" json:"download_url_path,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
-}
-
-func (x *InstanceFilePreSignResponse) Reset() {
-	*x = InstanceFilePreSignResponse{}
-	mi := &file_v1_instance_proto_msgTypes[64]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InstanceFilePreSignResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InstanceFilePreSignResponse) ProtoMessage() {}
-
-func (x *InstanceFilePreSignResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_instance_proto_msgTypes[64]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use InstanceFilePreSignResponse.ProtoReflect.Descriptor instead.
-func (*InstanceFilePreSignResponse) Descriptor() ([]byte, []int) {
-	return file_v1_instance_proto_rawDescGZIP(), []int{64}
-}
-
-func (x *InstanceFilePreSignResponse) GetDownloadUrlPath() string {
-	if x != nil {
-		return x.DownloadUrlPath
-	}
-	return ""
-}
-
-// 实例文件上传预签名请求
-type InstanceFilePreSignUploadRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 实例id
+	// 应用（或游戏服务器）id
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// 上传目录相对路径
 	Path string `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
@@ -4289,29 +4244,27 @@ type InstanceFilePreSignUploadRequest struct {
 	FileName string `protobuf:"bytes,3,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
 	// 文件总大小（字节）
 	FileSize uint64 `protobuf:"varint,4,opt,name=file_size,json=fileSize,proto3" json:"file_size,omitempty"`
-	// 快速hash
-	Hash string `protobuf:"bytes,5,opt,name=hash,proto3" json:"hash,omitempty"`
-	// 分片大小（字节），不传时由服务端自动决定
-	PartSize      *uint64 `protobuf:"varint,6,opt,name=part_size,json=partSize,proto3,oneof" json:"part_size,omitempty"`
+	// 快速 hash（同一文件续传用）
+	Hash          string `protobuf:"bytes,5,opt,name=hash,proto3" json:"hash,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *InstanceFilePreSignUploadRequest) Reset() {
-	*x = InstanceFilePreSignUploadRequest{}
-	mi := &file_v1_instance_proto_msgTypes[65]
+func (x *InstanceFileUploadRequest) Reset() {
+	*x = InstanceFileUploadRequest{}
+	mi := &file_v1_instance_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *InstanceFilePreSignUploadRequest) String() string {
+func (x *InstanceFileUploadRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*InstanceFilePreSignUploadRequest) ProtoMessage() {}
+func (*InstanceFileUploadRequest) ProtoMessage() {}
 
-func (x *InstanceFilePreSignUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_instance_proto_msgTypes[65]
+func (x *InstanceFileUploadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_instance_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4322,104 +4275,51 @@ func (x *InstanceFilePreSignUploadRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use InstanceFilePreSignUploadRequest.ProtoReflect.Descriptor instead.
-func (*InstanceFilePreSignUploadRequest) Descriptor() ([]byte, []int) {
-	return file_v1_instance_proto_rawDescGZIP(), []int{65}
+// Deprecated: Use InstanceFileUploadRequest.ProtoReflect.Descriptor instead.
+func (*InstanceFileUploadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_instance_proto_rawDescGZIP(), []int{64}
 }
 
-func (x *InstanceFilePreSignUploadRequest) GetId() string {
+func (x *InstanceFileUploadRequest) GetId() string {
 	if x != nil {
 		return x.Id
 	}
 	return ""
 }
 
-func (x *InstanceFilePreSignUploadRequest) GetPath() string {
+func (x *InstanceFileUploadRequest) GetPath() string {
 	if x != nil {
 		return x.Path
 	}
 	return ""
 }
 
-func (x *InstanceFilePreSignUploadRequest) GetFileName() string {
+func (x *InstanceFileUploadRequest) GetFileName() string {
 	if x != nil {
 		return x.FileName
 	}
 	return ""
 }
 
-func (x *InstanceFilePreSignUploadRequest) GetFileSize() uint64 {
+func (x *InstanceFileUploadRequest) GetFileSize() uint64 {
 	if x != nil {
 		return x.FileSize
 	}
 	return 0
 }
 
-func (x *InstanceFilePreSignUploadRequest) GetHash() string {
+func (x *InstanceFileUploadRequest) GetHash() string {
 	if x != nil {
 		return x.Hash
 	}
 	return ""
 }
 
-func (x *InstanceFilePreSignUploadRequest) GetPartSize() uint64 {
-	if x != nil && x.PartSize != nil {
-		return *x.PartSize
-	}
-	return 0
-}
-
-// 实例文件上传预签名响应
-type InstanceFilePreSignUploadResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 上传信息
-	Info          *UploadInfo `protobuf:"bytes,1,opt,name=info,proto3" json:"info,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *InstanceFilePreSignUploadResponse) Reset() {
-	*x = InstanceFilePreSignUploadResponse{}
-	mi := &file_v1_instance_proto_msgTypes[66]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InstanceFilePreSignUploadResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InstanceFilePreSignUploadResponse) ProtoMessage() {}
-
-func (x *InstanceFilePreSignUploadResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_instance_proto_msgTypes[66]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use InstanceFilePreSignUploadResponse.ProtoReflect.Descriptor instead.
-func (*InstanceFilePreSignUploadResponse) Descriptor() ([]byte, []int) {
-	return file_v1_instance_proto_rawDescGZIP(), []int{66}
-}
-
-func (x *InstanceFilePreSignUploadResponse) GetInfo() *UploadInfo {
-	if x != nil {
-		return x.Info
-	}
-	return nil
-}
-
 var File_v1_instance_proto protoreflect.FileDescriptor
 
 const file_v1_instance_proto_rawDesc = "" +
 	"\n" +
-	"\x11v1/instance.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\rv1/file.proto\"\x19\n" +
+	"\x11v1/instance.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\rv1/file.proto\x1a\x13momoko/access.proto\"\x19\n" +
 	"\x17GetInstanceTypesRequest\"F\n" +
 	"\x18GetInstanceTypesResponse\x12*\n" +
 	"\x05types\x18\x01 \x03(\v2\x14.v1.InstanceTypeInfoR\x05types\"\xf0\x01\n" +
@@ -4719,23 +4619,16 @@ const file_v1_instance_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x18\n" +
 	"\acontent\x18\x03 \x01(\fR\acontent\"\x1a\n" +
-	"\x18EditInstanceFileResponse\"@\n" +
-	"\x1aInstanceFilePreSignRequest\x12\x0e\n" +
+	"\x18EditInstanceFileResponse\"A\n" +
+	"\x1bInstanceFileDownloadRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\"I\n" +
-	"\x1bInstanceFilePreSignResponse\x12*\n" +
-	"\x11download_url_path\x18\x01 \x01(\tR\x0fdownloadUrlPath\"\xc4\x01\n" +
-	" InstanceFilePreSignUploadRequest\x12\x0e\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\"\x8d\x01\n" +
+	"\x19InstanceFileUploadRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x1b\n" +
 	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
 	"\tfile_size\x18\x04 \x01(\x04R\bfileSize\x12\x12\n" +
-	"\x04hash\x18\x05 \x01(\tR\x04hash\x12 \n" +
-	"\tpart_size\x18\x06 \x01(\x04H\x00R\bpartSize\x88\x01\x01B\f\n" +
-	"\n" +
-	"_part_size\"G\n" +
-	"!InstanceFilePreSignUploadResponse\x12\"\n" +
-	"\x04info\x18\x01 \x01(\v2\x0e.v1.UploadInfoR\x04info*\xf7\x03\n" +
+	"\x04hash\x18\x05 \x01(\tR\x04hash*\xf7\x03\n" +
 	"\x11InstanceEventKind\x12#\n" +
 	"\x1fINSTANCE_EVENT_KIND_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aINSTANCE_EVENT_KIND_CREATE\x10\x01\x12\x1d\n" +
@@ -4756,36 +4649,36 @@ const file_v1_instance_proto_rawDesc = "" +
 	"\x1bINSTANCE_STATUS_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17INSTANCE_STATUS_STOPPED\x10\x01\x12\x1b\n" +
 	"\x17INSTANCE_STATUS_RUNNING\x10\x02\x12\x1f\n" +
-	"\x1bINSTANCE_STATUS_MAINTENANCE\x10\x032\xee\x1a\n" +
-	"\x0fInstanceManager\x12l\n" +
-	"\x10GetInstanceTypes\x12\x1b.v1.GetInstanceTypesRequest\x1a\x1c.v1.GetInstanceTypesResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/instance/type\x12u\n" +
-	"\x12CreateInstanceType\x12\x1d.v1.CreateInstanceTypeRequest\x1a\x1e.v1.CreateInstanceTypeResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/instance/type\x12z\n" +
-	"\x12UpdateInstanceType\x12\x1d.v1.UpdateInstanceTypeRequest\x1a\x1e.v1.UpdateInstanceTypeResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/instance/type/{id}\x12n\n" +
-	"\x0fDelInstanceType\x12\x1a.v1.DelInstanceTypeRequest\x1a\x1b.v1.DelInstanceTypeResponse\"\"\x82\xd3\xe4\x93\x02\x1c*\x1a/api/v1/instance/type/{id}\x12[\n" +
-	"\fGetInstances\x12\x17.v1.GetInstancesRequest\x1a\x18.v1.GetInstancesResponse\"\x18\x82\xd3\xe4\x93\x02\x12\x12\x10/api/v1/instance\x12d\n" +
-	"\x0eCreateInstance\x12\x19.v1.CreateInstanceRequest\x1a\x1a.v1.CreateInstanceResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/api/v1/instance\x12i\n" +
-	"\x0fGetInstanceTags\x12\x1a.v1.GetInstanceTagsRequest\x1a\x1b.v1.GetInstanceTagsResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/instance/tags\x12v\n" +
-	"\x11GetInstanceEvents\x12\x1c.v1.GetInstanceEventsRequest\x1a\x1d.v1.GetInstanceEventsResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/instance/events/{id}\x12i\n" +
-	"\x0fGetInstanceInfo\x12\x1a.v1.GetInstanceInfoRequest\x1a\x1b.v1.GetInstanceInfoResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/instance/{id}\x12u\n" +
-	"\rStartInstance\x12\x18.v1.StartInstanceRequest\x1a\x19.v1.StartInstanceResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/instance/instance/start/{id}\x12q\n" +
-	"\fStopInstance\x12\x17.v1.StopInstanceRequest\x1a\x18.v1.StopInstanceResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/instance/instance/stop/{id}\x12}\n" +
-	"\x0fRestartInstance\x12\x1a.v1.RestartInstanceRequest\x1a\x1b.v1.RestartInstanceResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/instance/instance/restart/{id}\x12j\n" +
-	"\vDelInstance\x12\x16.v1.DelInstanceRequest\x1a\x17.v1.DelInstanceResponse\"*\x82\xd3\xe4\x93\x02$*\"/api/v1/instance/instance/del/{id}\x12r\n" +
-	"\x0eUpdateInstance\x12\x19.v1.UpdateInstanceRequest\x1a\x1a.v1.UpdateInstanceResponse\")\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/api/v1/instance/instance/{id}\x12r\n" +
-	"\x10GetInstanceStats\x12\x1b.v1.GetInstanceStatsRequest\x1a\x1c.v1.GetInstanceStatsResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/instance/stats/{id}\x12w\n" +
-	"\x0eDelInstanceLog\x12\x19.v1.DelInstanceLogRequest\x1a\x1a.v1.DelInstanceLogResponse\".\x82\xd3\xe4\x93\x02(*&/api/v1/instance/instance/del/log/{id}\x12z\n" +
-	"\x13GetInstanceFileList\x12\x1e.v1.GetInstanceFileListRequest\x1a\x1f.v1.GetInstanceFileListResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/instance/file/{id}\x12\x7f\n" +
-	"\x13GetInstanceFileTree\x12\x1e.v1.GetInstanceFileTreeRequest\x1a\x1f.v1.GetInstanceFileTreeResponse\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/v1/instance/file/tree/{id}\x12\x81\x01\n" +
-	"\x12CreateInstanceFile\x12\x1d.v1.CreateInstanceFileRequest\x1a\x1e.v1.CreateInstanceFileResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/instance/file/create/{id}\x12\x81\x01\n" +
-	"\x12RenameInstanceFile\x12\x1d.v1.RenameInstanceFileRequest\x1a\x1e.v1.RenameInstanceFileResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/instance/file/rename/{id}\x12y\n" +
-	"\x10CopyInstanceFile\x12\x1b.v1.CopyInstanceFileRequest\x1a\x1c.v1.CopyInstanceFileResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/instance/file/copy/{id}\x12u\n" +
-	"\x0fCutInstanceFile\x12\x1a.v1.CutInstanceFileRequest\x1a\x1b.v1.CutInstanceFileResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/instance/file/cut/{id}\x12\x91\x01\n" +
-	"\x17BatchDeleteInstanceFile\x12\".v1.BatchDeleteInstanceFileRequest\x1a#.v1.BatchDeleteInstanceFileResponse\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/instance/file/deletes/{id}\x12\x98\x01\n" +
-	"\x19BatchCompressInstanceFile\x12$.v1.BatchCompressInstanceFileRequest\x1a%.v1.BatchCompressInstanceFileResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/instance/file/compress/{id}\x12}\n" +
-	"\x11UnzipInstanceFile\x12\x1c.v1.UnzipInstanceFileRequest\x1a\x1d.v1.UnzipInstanceFileResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/instance/file/unzip/{id}\x12y\n" +
-	"\x10EditInstanceFile\x12\x1b.v1.EditInstanceFileRequest\x1a\x1c.v1.EditInstanceFileResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/instance/file/edit/{id}\x12\x83\x01\n" +
-	"\x13InstanceFilePreSign\x12\x1e.v1.InstanceFilePreSignRequest\x1a\x1f.v1.InstanceFilePreSignResponse\"+\x82\xd3\xe4\x93\x02%\x12#/api/v1/instance/file/pre-sign/{id}\x12\x9c\x01\n" +
-	"\x19InstanceFilePreSignUpload\x12$.v1.InstanceFilePreSignUploadRequest\x1a%.v1.InstanceFilePreSignUploadResponse\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/instance/file/upload/pre-sign/{id}B\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x1bINSTANCE_STATUS_MAINTENANCE\x10\x032\xa4\x1f\n" +
+	"\x0fInstanceManager\x12\x81\x01\n" +
+	"\x10GetInstanceTypes\x12\x1b.v1.GetInstanceTypesRequest\x1a\x1c.v1.GetInstanceTypesResponse\"2\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/instance/type\x12\x8a\x01\n" +
+	"\x12CreateInstanceType\x12\x1d.v1.CreateInstanceTypeRequest\x1a\x1e.v1.CreateInstanceTypeResponse\"5\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/instance/type\x12\x8f\x01\n" +
+	"\x12UpdateInstanceType\x12\x1d.v1.UpdateInstanceTypeRequest\x1a\x1e.v1.UpdateInstanceTypeResponse\":\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/instance/type/{id}\x12\x83\x01\n" +
+	"\x0fDelInstanceType\x12\x1a.v1.DelInstanceTypeRequest\x1a\x1b.v1.DelInstanceTypeResponse\"7\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x1c*\x1a/api/v1/instance/type/{id}\x12p\n" +
+	"\fGetInstances\x12\x17.v1.GetInstancesRequest\x1a\x18.v1.GetInstancesResponse\"-\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x12\x12\x10/api/v1/instance\x12y\n" +
+	"\x0eCreateInstance\x12\x19.v1.CreateInstanceRequest\x1a\x1a.v1.CreateInstanceResponse\"0\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/api/v1/instance\x12~\n" +
+	"\x0fGetInstanceTags\x12\x1a.v1.GetInstanceTagsRequest\x1a\x1b.v1.GetInstanceTagsResponse\"2\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/instance/tags\x12\x8b\x01\n" +
+	"\x11GetInstanceEvents\x12\x1c.v1.GetInstanceEventsRequest\x1a\x1d.v1.GetInstanceEventsResponse\"9\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/instance/events/{id}\x12~\n" +
+	"\x0fGetInstanceInfo\x12\x1a.v1.GetInstanceInfoRequest\x1a\x1b.v1.GetInstanceInfoResponse\"2\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/instance/{id}\x12\x8a\x01\n" +
+	"\rStartInstance\x12\x18.v1.StartInstanceRequest\x1a\x19.v1.StartInstanceResponse\"D\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/instance/instance/start/{id}\x12\x86\x01\n" +
+	"\fStopInstance\x12\x17.v1.StopInstanceRequest\x1a\x18.v1.StopInstanceResponse\"C\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/instance/instance/stop/{id}\x12\x92\x01\n" +
+	"\x0fRestartInstance\x12\x1a.v1.RestartInstanceRequest\x1a\x1b.v1.RestartInstanceResponse\"F\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/instance/instance/restart/{id}\x12\x7f\n" +
+	"\vDelInstance\x12\x16.v1.DelInstanceRequest\x1a\x17.v1.DelInstanceResponse\"?\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02$*\"/api/v1/instance/instance/del/{id}\x12\x87\x01\n" +
+	"\x0eUpdateInstance\x12\x19.v1.UpdateInstanceRequest\x1a\x1a.v1.UpdateInstanceResponse\">\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/api/v1/instance/instance/{id}\x12\x87\x01\n" +
+	"\x10GetInstanceStats\x12\x1b.v1.GetInstanceStatsRequest\x1a\x1c.v1.GetInstanceStatsResponse\"8\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/instance/stats/{id}\x12\x8c\x01\n" +
+	"\x0eDelInstanceLog\x12\x19.v1.DelInstanceLogRequest\x1a\x1a.v1.DelInstanceLogResponse\"C\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02(*&/api/v1/instance/instance/del/log/{id}\x12\x8f\x01\n" +
+	"\x13GetInstanceFileList\x12\x1e.v1.GetInstanceFileListRequest\x1a\x1f.v1.GetInstanceFileListResponse\"7\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/instance/file/{id}\x12\x94\x01\n" +
+	"\x13GetInstanceFileTree\x12\x1e.v1.GetInstanceFileTreeRequest\x1a\x1f.v1.GetInstanceFileTreeResponse\"<\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02!\x12\x1f/api/v1/instance/file/tree/{id}\x12\x96\x01\n" +
+	"\x12CreateInstanceFile\x12\x1d.v1.CreateInstanceFileRequest\x1a\x1e.v1.CreateInstanceFileResponse\"A\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/instance/file/create/{id}\x12\x96\x01\n" +
+	"\x12RenameInstanceFile\x12\x1d.v1.RenameInstanceFileRequest\x1a\x1e.v1.RenameInstanceFileResponse\"A\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/instance/file/rename/{id}\x12\x8e\x01\n" +
+	"\x10CopyInstanceFile\x12\x1b.v1.CopyInstanceFileRequest\x1a\x1c.v1.CopyInstanceFileResponse\"?\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/instance/file/copy/{id}\x12\x8a\x01\n" +
+	"\x0fCutInstanceFile\x12\x1a.v1.CutInstanceFileRequest\x1a\x1b.v1.CutInstanceFileResponse\">\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/instance/file/cut/{id}\x12\xa6\x01\n" +
+	"\x17BatchDeleteInstanceFile\x12\".v1.BatchDeleteInstanceFileRequest\x1a#.v1.BatchDeleteInstanceFileResponse\"B\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/instance/file/deletes/{id}\x12\xad\x01\n" +
+	"\x19BatchCompressInstanceFile\x12$.v1.BatchCompressInstanceFileRequest\x1a%.v1.BatchCompressInstanceFileResponse\"C\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/instance/file/compress/{id}\x12\x92\x01\n" +
+	"\x11UnzipInstanceFile\x12\x1c.v1.UnzipInstanceFileRequest\x1a\x1d.v1.UnzipInstanceFileResponse\"@\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/instance/file/unzip/{id}\x12\x8e\x01\n" +
+	"\x10EditInstanceFile\x12\x1b.v1.EditInstanceFileRequest\x1a\x1c.v1.EditInstanceFileResponse\"?\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/instance/file/edit/{id}\x12\x95\x01\n" +
+	"\x1aCreateInstanceFileDownload\x12\x1f.v1.InstanceFileDownloadRequest\x1a\x10.v1.FileDownload\"D\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/instance/file/downloads/{id}\x12\x8d\x01\n" +
+	"\x18CreateInstanceFileUpload\x12\x1d.v1.InstanceFileUploadRequest\x1a\x0e.v1.UploadInfo\"B\xca\xf3\x18\x11\x1a\x0finstance:manage\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/instance/file/uploads/{id}B\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_instance_proto_rawDescOnce sync.Once
@@ -4800,7 +4693,7 @@ func file_v1_instance_proto_rawDescGZIP() []byte {
 }
 
 var file_v1_instance_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_v1_instance_proto_msgTypes = make([]protoimpl.MessageInfo, 67)
+var file_v1_instance_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
 var file_v1_instance_proto_goTypes = []any{
 	(InstanceEventKind)(0),                    // 0: v1.InstanceEventKind
 	(InstanceStatus)(0),                       // 1: v1.InstanceStatus
@@ -4867,19 +4760,18 @@ var file_v1_instance_proto_goTypes = []any{
 	(*UnzipInstanceFileResponse)(nil),         // 62: v1.UnzipInstanceFileResponse
 	(*EditInstanceFileRequest)(nil),           // 63: v1.EditInstanceFileRequest
 	(*EditInstanceFileResponse)(nil),          // 64: v1.EditInstanceFileResponse
-	(*InstanceFilePreSignRequest)(nil),        // 65: v1.InstanceFilePreSignRequest
-	(*InstanceFilePreSignResponse)(nil),       // 66: v1.InstanceFilePreSignResponse
-	(*InstanceFilePreSignUploadRequest)(nil),  // 67: v1.InstanceFilePreSignUploadRequest
-	(*InstanceFilePreSignUploadResponse)(nil), // 68: v1.InstanceFilePreSignUploadResponse
-	(*timestamppb.Timestamp)(nil),             // 69: google.protobuf.Timestamp
-	(FileSortField)(0),                        // 70: v1.FileSortField
-	(*FileDirectoryInfo)(nil),                 // 71: v1.FileDirectoryInfo
-	(*FileEntryInfo)(nil),                     // 72: v1.FileEntryInfo
-	(*FileTreeNode)(nil),                      // 73: v1.FileTreeNode
-	(*FileCreateItem)(nil),                    // 74: v1.FileCreateItem
-	(*FileTaskInfo)(nil),                      // 75: v1.FileTaskInfo
-	(*FileOperationResult)(nil),               // 76: v1.FileOperationResult
-	(*UploadInfo)(nil),                        // 77: v1.UploadInfo
+	(*InstanceFileDownloadRequest)(nil),       // 65: v1.InstanceFileDownloadRequest
+	(*InstanceFileUploadRequest)(nil),         // 66: v1.InstanceFileUploadRequest
+	(*timestamppb.Timestamp)(nil),             // 67: google.protobuf.Timestamp
+	(FileSortField)(0),                        // 68: v1.FileSortField
+	(*FileDirectoryInfo)(nil),                 // 69: v1.FileDirectoryInfo
+	(*FileEntryInfo)(nil),                     // 70: v1.FileEntryInfo
+	(*FileTreeNode)(nil),                      // 71: v1.FileTreeNode
+	(*FileCreateItem)(nil),                    // 72: v1.FileCreateItem
+	(*FileTaskInfo)(nil),                      // 73: v1.FileTaskInfo
+	(*FileOperationResult)(nil),               // 74: v1.FileOperationResult
+	(*FileDownload)(nil),                      // 75: v1.FileDownload
+	(*UploadInfo)(nil),                        // 76: v1.UploadInfo
 }
 var file_v1_instance_proto_depIdxs = []int32{
 	11, // 0: v1.GetInstanceTypesResponse.types:type_name -> v1.InstanceTypeInfo
@@ -4887,8 +4779,8 @@ var file_v1_instance_proto_depIdxs = []int32{
 	7,  // 2: v1.UpdateInstanceTypeRequest.quick_commands:type_name -> v1.InstanceQuickCommands
 	11, // 3: v1.UpdateInstanceTypeResponse.type:type_name -> v1.InstanceTypeInfo
 	12, // 4: v1.InstanceTypeInfo.apps:type_name -> v1.InstanceTypeApp
-	69, // 5: v1.InstanceTypeInfo.create_time:type_name -> google.protobuf.Timestamp
-	69, // 6: v1.InstanceTypeInfo.update_time:type_name -> google.protobuf.Timestamp
+	67, // 5: v1.InstanceTypeInfo.create_time:type_name -> google.protobuf.Timestamp
+	67, // 6: v1.InstanceTypeInfo.update_time:type_name -> google.protobuf.Timestamp
 	1,  // 7: v1.InstanceTypeApp.status:type_name -> v1.InstanceStatus
 	1,  // 8: v1.GetInstancesRequest.status:type_name -> v1.InstanceStatus
 	42, // 9: v1.GetInstancesResponse.infos:type_name -> v1.InstanceInfo
@@ -4896,7 +4788,7 @@ var file_v1_instance_proto_depIdxs = []int32{
 	16, // 11: v1.InstanceEnvList.items:type_name -> v1.InstanceEnvVar
 	19, // 12: v1.GetInstanceTagsResponse.tags:type_name -> v1.InstanceTag
 	0,  // 13: v1.InstanceEvent.kind:type_name -> v1.InstanceEventKind
-	69, // 14: v1.InstanceEvent.time:type_name -> google.protobuf.Timestamp
+	67, // 14: v1.InstanceEvent.time:type_name -> google.protobuf.Timestamp
 	22, // 15: v1.GetInstanceEventsResponse.events:type_name -> v1.InstanceEvent
 	16, // 16: v1.CreateInstanceRequest.env:type_name -> v1.InstanceEnvVar
 	42, // 17: v1.CreateInstanceResponse.info:type_name -> v1.InstanceInfo
@@ -4905,84 +4797,83 @@ var file_v1_instance_proto_depIdxs = []int32{
 	17, // 20: v1.UpdateInstanceRequest.env:type_name -> v1.InstanceEnvList
 	42, // 21: v1.UpdateInstanceResponse.info:type_name -> v1.InstanceInfo
 	1,  // 22: v1.InstanceInfo.status:type_name -> v1.InstanceStatus
-	69, // 23: v1.InstanceInfo.start_time:type_name -> google.protobuf.Timestamp
-	69, // 24: v1.InstanceInfo.create_time:type_name -> google.protobuf.Timestamp
+	67, // 23: v1.InstanceInfo.start_time:type_name -> google.protobuf.Timestamp
+	67, // 24: v1.InstanceInfo.create_time:type_name -> google.protobuf.Timestamp
 	16, // 25: v1.InstanceInfo.env:type_name -> v1.InstanceEnvVar
-	69, // 26: v1.InstanceInfo.update_time:type_name -> google.protobuf.Timestamp
-	69, // 27: v1.InstanceInfo.stop_time:type_name -> google.protobuf.Timestamp
-	69, // 28: v1.InstanceInfo.maintenance_time:type_name -> google.protobuf.Timestamp
-	69, // 29: v1.GetInstanceStatsResponse.disk_scan_time:type_name -> google.protobuf.Timestamp
-	69, // 30: v1.GetInstanceStatsResponse.start_time:type_name -> google.protobuf.Timestamp
-	70, // 31: v1.GetInstanceFileListRequest.sort_field:type_name -> v1.FileSortField
-	71, // 32: v1.GetInstanceFileListResponse.directory:type_name -> v1.FileDirectoryInfo
-	72, // 33: v1.GetInstanceFileListResponse.items:type_name -> v1.FileEntryInfo
-	73, // 34: v1.GetInstanceFileTreeResponse.nodes:type_name -> v1.FileTreeNode
-	74, // 35: v1.CreateInstanceFileRequest.info:type_name -> v1.FileCreateItem
-	75, // 36: v1.CopyInstanceFileResponse.task:type_name -> v1.FileTaskInfo
-	75, // 37: v1.CutInstanceFileResponse.task:type_name -> v1.FileTaskInfo
-	76, // 38: v1.BatchDeleteInstanceFileResponse.items:type_name -> v1.FileOperationResult
-	77, // 39: v1.InstanceFilePreSignUploadResponse.info:type_name -> v1.UploadInfo
-	2,  // 40: v1.InstanceManager.GetInstanceTypes:input_type -> v1.GetInstanceTypesRequest
-	4,  // 41: v1.InstanceManager.CreateInstanceType:input_type -> v1.CreateInstanceTypeRequest
-	6,  // 42: v1.InstanceManager.UpdateInstanceType:input_type -> v1.UpdateInstanceTypeRequest
-	9,  // 43: v1.InstanceManager.DelInstanceType:input_type -> v1.DelInstanceTypeRequest
-	13, // 44: v1.InstanceManager.GetInstances:input_type -> v1.GetInstancesRequest
-	24, // 45: v1.InstanceManager.CreateInstance:input_type -> v1.CreateInstanceRequest
-	18, // 46: v1.InstanceManager.GetInstanceTags:input_type -> v1.GetInstanceTagsRequest
-	21, // 47: v1.InstanceManager.GetInstanceEvents:input_type -> v1.GetInstanceEventsRequest
-	26, // 48: v1.InstanceManager.GetInstanceInfo:input_type -> v1.GetInstanceInfoRequest
-	30, // 49: v1.InstanceManager.StartInstance:input_type -> v1.StartInstanceRequest
-	32, // 50: v1.InstanceManager.StopInstance:input_type -> v1.StopInstanceRequest
-	34, // 51: v1.InstanceManager.RestartInstance:input_type -> v1.RestartInstanceRequest
-	36, // 52: v1.InstanceManager.DelInstance:input_type -> v1.DelInstanceRequest
-	38, // 53: v1.InstanceManager.UpdateInstance:input_type -> v1.UpdateInstanceRequest
-	43, // 54: v1.InstanceManager.GetInstanceStats:input_type -> v1.GetInstanceStatsRequest
-	40, // 55: v1.InstanceManager.DelInstanceLog:input_type -> v1.DelInstanceLogRequest
-	45, // 56: v1.InstanceManager.GetInstanceFileList:input_type -> v1.GetInstanceFileListRequest
-	47, // 57: v1.InstanceManager.GetInstanceFileTree:input_type -> v1.GetInstanceFileTreeRequest
-	49, // 58: v1.InstanceManager.CreateInstanceFile:input_type -> v1.CreateInstanceFileRequest
-	51, // 59: v1.InstanceManager.RenameInstanceFile:input_type -> v1.RenameInstanceFileRequest
-	53, // 60: v1.InstanceManager.CopyInstanceFile:input_type -> v1.CopyInstanceFileRequest
-	55, // 61: v1.InstanceManager.CutInstanceFile:input_type -> v1.CutInstanceFileRequest
-	57, // 62: v1.InstanceManager.BatchDeleteInstanceFile:input_type -> v1.BatchDeleteInstanceFileRequest
-	59, // 63: v1.InstanceManager.BatchCompressInstanceFile:input_type -> v1.BatchCompressInstanceFileRequest
-	61, // 64: v1.InstanceManager.UnzipInstanceFile:input_type -> v1.UnzipInstanceFileRequest
-	63, // 65: v1.InstanceManager.EditInstanceFile:input_type -> v1.EditInstanceFileRequest
-	65, // 66: v1.InstanceManager.InstanceFilePreSign:input_type -> v1.InstanceFilePreSignRequest
-	67, // 67: v1.InstanceManager.InstanceFilePreSignUpload:input_type -> v1.InstanceFilePreSignUploadRequest
-	3,  // 68: v1.InstanceManager.GetInstanceTypes:output_type -> v1.GetInstanceTypesResponse
-	5,  // 69: v1.InstanceManager.CreateInstanceType:output_type -> v1.CreateInstanceTypeResponse
-	8,  // 70: v1.InstanceManager.UpdateInstanceType:output_type -> v1.UpdateInstanceTypeResponse
-	10, // 71: v1.InstanceManager.DelInstanceType:output_type -> v1.DelInstanceTypeResponse
-	14, // 72: v1.InstanceManager.GetInstances:output_type -> v1.GetInstancesResponse
-	25, // 73: v1.InstanceManager.CreateInstance:output_type -> v1.CreateInstanceResponse
-	20, // 74: v1.InstanceManager.GetInstanceTags:output_type -> v1.GetInstanceTagsResponse
-	23, // 75: v1.InstanceManager.GetInstanceEvents:output_type -> v1.GetInstanceEventsResponse
-	27, // 76: v1.InstanceManager.GetInstanceInfo:output_type -> v1.GetInstanceInfoResponse
-	31, // 77: v1.InstanceManager.StartInstance:output_type -> v1.StartInstanceResponse
-	33, // 78: v1.InstanceManager.StopInstance:output_type -> v1.StopInstanceResponse
-	35, // 79: v1.InstanceManager.RestartInstance:output_type -> v1.RestartInstanceResponse
-	37, // 80: v1.InstanceManager.DelInstance:output_type -> v1.DelInstanceResponse
-	39, // 81: v1.InstanceManager.UpdateInstance:output_type -> v1.UpdateInstanceResponse
-	44, // 82: v1.InstanceManager.GetInstanceStats:output_type -> v1.GetInstanceStatsResponse
-	41, // 83: v1.InstanceManager.DelInstanceLog:output_type -> v1.DelInstanceLogResponse
-	46, // 84: v1.InstanceManager.GetInstanceFileList:output_type -> v1.GetInstanceFileListResponse
-	48, // 85: v1.InstanceManager.GetInstanceFileTree:output_type -> v1.GetInstanceFileTreeResponse
-	50, // 86: v1.InstanceManager.CreateInstanceFile:output_type -> v1.CreateInstanceFileResponse
-	52, // 87: v1.InstanceManager.RenameInstanceFile:output_type -> v1.RenameInstanceFileResponse
-	54, // 88: v1.InstanceManager.CopyInstanceFile:output_type -> v1.CopyInstanceFileResponse
-	56, // 89: v1.InstanceManager.CutInstanceFile:output_type -> v1.CutInstanceFileResponse
-	58, // 90: v1.InstanceManager.BatchDeleteInstanceFile:output_type -> v1.BatchDeleteInstanceFileResponse
-	60, // 91: v1.InstanceManager.BatchCompressInstanceFile:output_type -> v1.BatchCompressInstanceFileResponse
-	62, // 92: v1.InstanceManager.UnzipInstanceFile:output_type -> v1.UnzipInstanceFileResponse
-	64, // 93: v1.InstanceManager.EditInstanceFile:output_type -> v1.EditInstanceFileResponse
-	66, // 94: v1.InstanceManager.InstanceFilePreSign:output_type -> v1.InstanceFilePreSignResponse
-	68, // 95: v1.InstanceManager.InstanceFilePreSignUpload:output_type -> v1.InstanceFilePreSignUploadResponse
-	68, // [68:96] is the sub-list for method output_type
-	40, // [40:68] is the sub-list for method input_type
-	40, // [40:40] is the sub-list for extension type_name
-	40, // [40:40] is the sub-list for extension extendee
-	0,  // [0:40] is the sub-list for field type_name
+	67, // 26: v1.InstanceInfo.update_time:type_name -> google.protobuf.Timestamp
+	67, // 27: v1.InstanceInfo.stop_time:type_name -> google.protobuf.Timestamp
+	67, // 28: v1.InstanceInfo.maintenance_time:type_name -> google.protobuf.Timestamp
+	67, // 29: v1.GetInstanceStatsResponse.disk_scan_time:type_name -> google.protobuf.Timestamp
+	67, // 30: v1.GetInstanceStatsResponse.start_time:type_name -> google.protobuf.Timestamp
+	68, // 31: v1.GetInstanceFileListRequest.sort_field:type_name -> v1.FileSortField
+	69, // 32: v1.GetInstanceFileListResponse.directory:type_name -> v1.FileDirectoryInfo
+	70, // 33: v1.GetInstanceFileListResponse.items:type_name -> v1.FileEntryInfo
+	71, // 34: v1.GetInstanceFileTreeResponse.nodes:type_name -> v1.FileTreeNode
+	72, // 35: v1.CreateInstanceFileRequest.info:type_name -> v1.FileCreateItem
+	73, // 36: v1.CopyInstanceFileResponse.task:type_name -> v1.FileTaskInfo
+	73, // 37: v1.CutInstanceFileResponse.task:type_name -> v1.FileTaskInfo
+	74, // 38: v1.BatchDeleteInstanceFileResponse.items:type_name -> v1.FileOperationResult
+	2,  // 39: v1.InstanceManager.GetInstanceTypes:input_type -> v1.GetInstanceTypesRequest
+	4,  // 40: v1.InstanceManager.CreateInstanceType:input_type -> v1.CreateInstanceTypeRequest
+	6,  // 41: v1.InstanceManager.UpdateInstanceType:input_type -> v1.UpdateInstanceTypeRequest
+	9,  // 42: v1.InstanceManager.DelInstanceType:input_type -> v1.DelInstanceTypeRequest
+	13, // 43: v1.InstanceManager.GetInstances:input_type -> v1.GetInstancesRequest
+	24, // 44: v1.InstanceManager.CreateInstance:input_type -> v1.CreateInstanceRequest
+	18, // 45: v1.InstanceManager.GetInstanceTags:input_type -> v1.GetInstanceTagsRequest
+	21, // 46: v1.InstanceManager.GetInstanceEvents:input_type -> v1.GetInstanceEventsRequest
+	26, // 47: v1.InstanceManager.GetInstanceInfo:input_type -> v1.GetInstanceInfoRequest
+	30, // 48: v1.InstanceManager.StartInstance:input_type -> v1.StartInstanceRequest
+	32, // 49: v1.InstanceManager.StopInstance:input_type -> v1.StopInstanceRequest
+	34, // 50: v1.InstanceManager.RestartInstance:input_type -> v1.RestartInstanceRequest
+	36, // 51: v1.InstanceManager.DelInstance:input_type -> v1.DelInstanceRequest
+	38, // 52: v1.InstanceManager.UpdateInstance:input_type -> v1.UpdateInstanceRequest
+	43, // 53: v1.InstanceManager.GetInstanceStats:input_type -> v1.GetInstanceStatsRequest
+	40, // 54: v1.InstanceManager.DelInstanceLog:input_type -> v1.DelInstanceLogRequest
+	45, // 55: v1.InstanceManager.GetInstanceFileList:input_type -> v1.GetInstanceFileListRequest
+	47, // 56: v1.InstanceManager.GetInstanceFileTree:input_type -> v1.GetInstanceFileTreeRequest
+	49, // 57: v1.InstanceManager.CreateInstanceFile:input_type -> v1.CreateInstanceFileRequest
+	51, // 58: v1.InstanceManager.RenameInstanceFile:input_type -> v1.RenameInstanceFileRequest
+	53, // 59: v1.InstanceManager.CopyInstanceFile:input_type -> v1.CopyInstanceFileRequest
+	55, // 60: v1.InstanceManager.CutInstanceFile:input_type -> v1.CutInstanceFileRequest
+	57, // 61: v1.InstanceManager.BatchDeleteInstanceFile:input_type -> v1.BatchDeleteInstanceFileRequest
+	59, // 62: v1.InstanceManager.BatchCompressInstanceFile:input_type -> v1.BatchCompressInstanceFileRequest
+	61, // 63: v1.InstanceManager.UnzipInstanceFile:input_type -> v1.UnzipInstanceFileRequest
+	63, // 64: v1.InstanceManager.EditInstanceFile:input_type -> v1.EditInstanceFileRequest
+	65, // 65: v1.InstanceManager.CreateInstanceFileDownload:input_type -> v1.InstanceFileDownloadRequest
+	66, // 66: v1.InstanceManager.CreateInstanceFileUpload:input_type -> v1.InstanceFileUploadRequest
+	3,  // 67: v1.InstanceManager.GetInstanceTypes:output_type -> v1.GetInstanceTypesResponse
+	5,  // 68: v1.InstanceManager.CreateInstanceType:output_type -> v1.CreateInstanceTypeResponse
+	8,  // 69: v1.InstanceManager.UpdateInstanceType:output_type -> v1.UpdateInstanceTypeResponse
+	10, // 70: v1.InstanceManager.DelInstanceType:output_type -> v1.DelInstanceTypeResponse
+	14, // 71: v1.InstanceManager.GetInstances:output_type -> v1.GetInstancesResponse
+	25, // 72: v1.InstanceManager.CreateInstance:output_type -> v1.CreateInstanceResponse
+	20, // 73: v1.InstanceManager.GetInstanceTags:output_type -> v1.GetInstanceTagsResponse
+	23, // 74: v1.InstanceManager.GetInstanceEvents:output_type -> v1.GetInstanceEventsResponse
+	27, // 75: v1.InstanceManager.GetInstanceInfo:output_type -> v1.GetInstanceInfoResponse
+	31, // 76: v1.InstanceManager.StartInstance:output_type -> v1.StartInstanceResponse
+	33, // 77: v1.InstanceManager.StopInstance:output_type -> v1.StopInstanceResponse
+	35, // 78: v1.InstanceManager.RestartInstance:output_type -> v1.RestartInstanceResponse
+	37, // 79: v1.InstanceManager.DelInstance:output_type -> v1.DelInstanceResponse
+	39, // 80: v1.InstanceManager.UpdateInstance:output_type -> v1.UpdateInstanceResponse
+	44, // 81: v1.InstanceManager.GetInstanceStats:output_type -> v1.GetInstanceStatsResponse
+	41, // 82: v1.InstanceManager.DelInstanceLog:output_type -> v1.DelInstanceLogResponse
+	46, // 83: v1.InstanceManager.GetInstanceFileList:output_type -> v1.GetInstanceFileListResponse
+	48, // 84: v1.InstanceManager.GetInstanceFileTree:output_type -> v1.GetInstanceFileTreeResponse
+	50, // 85: v1.InstanceManager.CreateInstanceFile:output_type -> v1.CreateInstanceFileResponse
+	52, // 86: v1.InstanceManager.RenameInstanceFile:output_type -> v1.RenameInstanceFileResponse
+	54, // 87: v1.InstanceManager.CopyInstanceFile:output_type -> v1.CopyInstanceFileResponse
+	56, // 88: v1.InstanceManager.CutInstanceFile:output_type -> v1.CutInstanceFileResponse
+	58, // 89: v1.InstanceManager.BatchDeleteInstanceFile:output_type -> v1.BatchDeleteInstanceFileResponse
+	60, // 90: v1.InstanceManager.BatchCompressInstanceFile:output_type -> v1.BatchCompressInstanceFileResponse
+	62, // 91: v1.InstanceManager.UnzipInstanceFile:output_type -> v1.UnzipInstanceFileResponse
+	64, // 92: v1.InstanceManager.EditInstanceFile:output_type -> v1.EditInstanceFileResponse
+	75, // 93: v1.InstanceManager.CreateInstanceFileDownload:output_type -> v1.FileDownload
+	76, // 94: v1.InstanceManager.CreateInstanceFileUpload:output_type -> v1.UploadInfo
+	67, // [67:95] is the sub-list for method output_type
+	39, // [39:67] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_v1_instance_proto_init() }
@@ -4998,14 +4889,13 @@ func file_v1_instance_proto_init() {
 	file_v1_instance_proto_msgTypes[43].OneofWrappers = []any{}
 	file_v1_instance_proto_msgTypes[57].OneofWrappers = []any{}
 	file_v1_instance_proto_msgTypes[59].OneofWrappers = []any{}
-	file_v1_instance_proto_msgTypes[65].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_instance_proto_rawDesc), len(file_v1_instance_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   67,
+			NumMessages:   65,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -9,6 +9,7 @@ import (
 
 	"momoko/internal/conf"
 	"momoko/internal/service"
+	"momoko/pkg/access"
 	"momoko/pkg/response"
 	"momoko/pkg/themeasset"
 
@@ -47,19 +48,23 @@ func NewHTTPServer(c *conf.Server,
 	payApi *service.PayAdminService,
 	agentApi *service.AgentService,
 	mcpApi *service.McpService,
-) *http.Server {
+) (*http.Server, error) {
+	if err := access.Check("v1"); err != nil {
+		return nil, err
+	}
+	guard := authorization.Guard()
 	var opts = []http.ServerOption{
 		http.Filter(
 			corsMiddleware(),
-			themeAssets.Filter(),       // 主题资源（背景图 / 字体，公开）
-			distMiddleware(),           // 前端资源
-			authorization.Middleware(), // 身份验证
-			nodeProxy.Filter(),         // 远程节点：WebSocket / 预签名上传下载经 gRPC 隧道转发
+			themeAssets.Filter(),     // 主题资源（背景图 / 字体，公开）
+			distMiddleware(),         // 前端资源
+			authorization.Identify(), // 认出后台账号（是否需要登录由接口声明决定）
+			nodeProxy.Filter(),       // 远程节点：WebSocket / 预签名上传下载经 gRPC 隧道转发
 		),
 		http.Middleware(
 			operationLog.Middleware(),
 			recovery.Recovery(),
-			authorization.PermissionMiddleware(), // 功能级越权防护（按操作所需权限）
+			guard.Middleware(), // 按接口声明的鉴权执行
 			Middleware(),
 			nodeProxy.Middleware(), // 远程节点：一元接口按操作名经 gRPC 转发
 		),
@@ -108,18 +113,17 @@ func NewHTTPServer(c *conf.Server,
 	v1.RegisterAgentServiceHTTPServer(srv, agentApi)
 	v1.RegisterAgentPublicHTTPServer(srv, agentApi)
 	v1.RegisterMcpServiceHTTPServer(srv, mcpApi)
-	gameGMApi.RegisterEventsServer(srv)
-	gameServerApi.RegisterRawRoutes(srv)
-	oidcApi.RegisterOIDCServer(srv)
-	instanceApi.RegisterWsServer(srv)
-	openSSHApi.RegisterWsServer(srv)
-	fileApi.RegisterDownloadServer(srv)
-	dockerApi.RegisterWsServer(srv)
-	agentApi.RegisterRawRoutes(srv)
-	mcpApi.RegisterRawRoutes(srv)
-	systemApi.RegisterUpdateRoutes(srv)
-
-	return srv
+	guard.Mount(srv, gameGMApi.Routes()...)
+	guard.Mount(srv, gameServerApi.Routes()...)
+	guard.Mount(srv, oidcApi.Routes()...)
+	guard.Mount(srv, instanceApi.Routes()...)
+	guard.Mount(srv, openSSHApi.Routes()...)
+	guard.Mount(srv, fileApi.Routes()...)
+	guard.Mount(srv, dockerApi.Routes()...)
+	guard.Mount(srv, agentApi.Routes()...)
+	guard.Mount(srv, mcpApi.Routes()...)
+	guard.Mount(srv, systemApi.Routes()...)
+	return srv, nil
 }
 
 func NewInitializeHTTPServer(c *conf.Server, initializeApi *service.InitializeService) *http.Server {

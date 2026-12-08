@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -1858,7 +1859,7 @@ var File_v1_network_proto protoreflect.FileDescriptor
 
 const file_v1_network_proto_rawDesc = "" +
 	"\n" +
-	"\x10v1/network.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9e\x02\n" +
+	"\x10v1/network.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"\x9e\x02\n" +
 	"\x17ListPortForwardsRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x03R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x03R\bpageSize\x12\x1f\n" +
@@ -2028,16 +2029,16 @@ const file_v1_network_proto_rawDesc = "" +
 	"\x0fPortForwardType\x12!\n" +
 	"\x1dPORT_FORWARD_TYPE_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15PORT_FORWARD_TYPE_TCP\x10\x01\x12\x19\n" +
-	"\x15PORT_FORWARD_TYPE_UDP\x10\x022\xd5\b\n" +
-	"\x0eNetworkManager\x12t\n" +
-	"\x10ListPortForwards\x12\x1b.v1.ListPortForwardsRequest\x1a\x1c.v1.ListPortForwardsResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/network/port-forwards\x12z\n" +
-	"\x11CreatePortForward\x12\x1c.v1.CreatePortForwardRequest\x1a\x1d.v1.CreatePortForwardResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/network/port-forwards\x12s\n" +
-	"\x0eGetPortForward\x12\x19.v1.GetPortForwardRequest\x1a\x1a.v1.GetPortForwardResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/network/port-forwards/{id}\x12\x7f\n" +
-	"\x11UpdatePortForward\x12\x1c.v1.UpdatePortForwardRequest\x1a\x1d.v1.UpdatePortForwardResponse\"-\x82\xd3\xe4\x93\x02':\x01*\x1a\"/api/v1/network/port-forwards/{id}\x12|\n" +
-	"\x11DeletePortForward\x12\x1c.v1.DeletePortForwardRequest\x1a\x1d.v1.DeletePortForwardResponse\"*\x82\xd3\xe4\x93\x02$*\"/api/v1/network/port-forwards/{id}\x12\x88\x01\n" +
-	"\x13GetPortForwardStats\x12\x1e.v1.GetPortForwardStatsRequest\x1a\x1f.v1.GetPortForwardStatsResponse\"0\x82\xd3\xe4\x93\x02*\x12(/api/v1/network/port-forwards/{id}/stats\x12\xaf\x01\n" +
-	"\x1bClosePortForwardConnections\x12&.v1.ClosePortForwardConnectionsRequest\x1a'.v1.ClosePortForwardConnectionsResponse\"?\x82\xd3\xe4\x93\x029:\x01*\"4/api/v1/network/port-forwards/{id}/connections/close\x12\x9f\x01\n" +
-	"\x17ResetPortForwardTraffic\x12\".v1.ResetPortForwardTrafficRequest\x1a#.v1.ResetPortForwardTrafficResponse\";\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/network/port-forwards/{id}/traffic/resetB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x15PORT_FORWARD_TYPE_UDP\x10\x022\xfa\t\n" +
+	"\x0eNetworkManager\x12\x88\x01\n" +
+	"\x10ListPortForwards\x12\x1b.v1.ListPortForwardsRequest\x1a\x1c.v1.ListPortForwardsResponse\"9\xca\xf3\x18\x10\x1a\x0enetwork:manage\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/network/port-forwards\x12\x8e\x01\n" +
+	"\x11CreatePortForward\x12\x1c.v1.CreatePortForwardRequest\x1a\x1d.v1.CreatePortForwardResponse\"<\xca\xf3\x18\x10\x1a\x0enetwork:manage\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/network/port-forwards\x12\x87\x01\n" +
+	"\x0eGetPortForward\x12\x19.v1.GetPortForwardRequest\x1a\x1a.v1.GetPortForwardResponse\">\xca\xf3\x18\x10\x1a\x0enetwork:manage\x82\xd3\xe4\x93\x02$\x12\"/api/v1/network/port-forwards/{id}\x12\x93\x01\n" +
+	"\x11UpdatePortForward\x12\x1c.v1.UpdatePortForwardRequest\x1a\x1d.v1.UpdatePortForwardResponse\"A\xca\xf3\x18\x10\x1a\x0enetwork:manage\x82\xd3\xe4\x93\x02':\x01*\x1a\"/api/v1/network/port-forwards/{id}\x12\x90\x01\n" +
+	"\x11DeletePortForward\x12\x1c.v1.DeletePortForwardRequest\x1a\x1d.v1.DeletePortForwardResponse\">\xca\xf3\x18\x10\x1a\x0enetwork:manage\x82\xd3\xe4\x93\x02$*\"/api/v1/network/port-forwards/{id}\x12\x9c\x01\n" +
+	"\x13GetPortForwardStats\x12\x1e.v1.GetPortForwardStatsRequest\x1a\x1f.v1.GetPortForwardStatsResponse\"D\xca\xf3\x18\x10\x1a\x0enetwork:manage\x82\xd3\xe4\x93\x02*\x12(/api/v1/network/port-forwards/{id}/stats\x12\xc3\x01\n" +
+	"\x1bClosePortForwardConnections\x12&.v1.ClosePortForwardConnectionsRequest\x1a'.v1.ClosePortForwardConnectionsResponse\"S\xca\xf3\x18\x10\x1a\x0enetwork:manage\x82\xd3\xe4\x93\x029:\x01*\"4/api/v1/network/port-forwards/{id}/connections/close\x12\xb3\x01\n" +
+	"\x17ResetPortForwardTraffic\x12\".v1.ResetPortForwardTrafficRequest\x1a#.v1.ResetPortForwardTrafficResponse\"O\xca\xf3\x18\x10\x1a\x0enetwork:manage\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/network/port-forwards/{id}/traffic/resetB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_network_proto_rawDescOnce sync.Once

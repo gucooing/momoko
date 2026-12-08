@@ -10,6 +10,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	_ "momoko/api/gen/momoko"
 	v1 "momoko/api/gen/v1"
 	reflect "reflect"
 	sync "sync"
@@ -751,7 +752,7 @@ var File_v1_azurpromilia_gm_proto protoreflect.FileDescriptor
 
 const file_v1_azurpromilia_gm_proto_rawDesc = "" +
 	"\n" +
-	"\x18v1/azurpromilia/gm.proto\x12\x0fv1.azurpromilia\x1a\x1cgoogle/api/annotations.proto\x1a\x10v1/game_gm.proto\x1a\x1bv1/azurpromilia/types.proto\",\n" +
+	"\x18v1/azurpromilia/gm.proto\x12\x0fv1.azurpromilia\x1a\x1cgoogle/api/annotations.proto\x1a\x10v1/game_gm.proto\x1a\x1bv1/azurpromilia/types.proto\x1a\x13momoko/access.proto\",\n" +
 	"\rServerRequest\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\"D\n" +
 	"\x11DailyStatsRequest\x12\x1b\n" +
@@ -803,26 +804,26 @@ const file_v1_azurpromilia_gm_proto_rawDesc = "" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x16\n" +
 	"\x06cursor\x18\x03 \x01(\tR\x06cursor\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\x05R\x05limit2\xde\x13\n" +
-	"\x15AzurPromiliaGMService\x12~\n" +
-	"\vGetManifest\x12\x1e.v1.azurpromilia.ServerRequest\x1a\x19.v1.azurpromilia.Manifest\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/azurpromilia/gm/{server_id}/manifest\x12x\n" +
-	"\tGetStatus\x12\x1e.v1.azurpromilia.ServerRequest\x1a\x17.v1.azurpromilia.Status\"2\x82\xd3\xe4\x93\x02,\x12*/api/v1/azurpromilia/gm/{server_id}/status\x12\x89\x01\n" +
-	"\rGetDailyStats\x12\".v1.azurpromilia.DailyStatsRequest\x1a\x1b.v1.azurpromilia.DailyStats\"7\x82\xd3\xe4\x93\x021\x12//api/v1/azurpromilia/gm/{server_id}/stats/daily\x12\x8d\x01\n" +
-	"\vListPlayers\x12#.v1.azurpromilia.ListPlayersRequest\x1a$.v1.azurpromilia.ListPlayersResponse\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/azurpromilia/gm/{server_id}/players\x12\x8a\x01\n" +
-	"\tGetPlayer\x12\x1e.v1.azurpromilia.PlayerRequest\x1a\".v1.azurpromilia.GetPlayerResponse\"9\x82\xd3\xe4\x93\x023\x121/api/v1/azurpromilia/gm/{server_id}/players/{pid}\x12\x8e\x01\n" +
-	"\x10ListPlayerLogins\x12\x1c.v1.azurpromilia.PageRequest\x1a\x1a.v1.azurpromilia.LoginPage\"@\x82\xd3\xe4\x93\x02:\x128/api/v1/azurpromilia/gm/{server_id}/players/{pid}/logins\x12\x90\x01\n" +
-	"\x0fListPlayerItems\x12!.v1.azurpromilia.ListByIDsRequest\x1a\x19.v1.azurpromilia.ItemPage\"?\x82\xd3\xe4\x93\x029\x127/api/v1/azurpromilia/gm/{server_id}/players/{pid}/items\x12\x97\x01\n" +
-	"\x14ListPlayerCurrencies\x12\x1e.v1.azurpromilia.PlayerRequest\x1a\x19.v1.azurpromilia.ItemPage\"D\x82\xd3\xe4\x93\x02>\x12</api/v1/azurpromilia/gm/{server_id}/players/{pid}/currencies\x12\x92\x01\n" +
-	"\x10ListPlayerHeroes\x12!.v1.azurpromilia.ListByIDsRequest\x1a\x19.v1.azurpromilia.HeroPage\"@\x82\xd3\xe4\x93\x02:\x128/api/v1/azurpromilia/gm/{server_id}/players/{pid}/heroes\x12\x8d\x01\n" +
-	"\x0eListPlayerPets\x12!.v1.azurpromilia.ListByIDsRequest\x1a\x18.v1.azurpromilia.PetPage\">\x82\xd3\xe4\x93\x028\x126/api/v1/azurpromilia/gm/{server_id}/players/{pid}/pets\x12\x8b\x01\n" +
-	"\x0fListPlayerMails\x12\x1c.v1.azurpromilia.PageRequest\x1a\x19.v1.azurpromilia.MailPage\"?\x82\xd3\xe4\x93\x029\x127/api/v1/azurpromilia/gm/{server_id}/players/{pid}/mails\x12}\n" +
-	"\tListMails\x12 .v1.azurpromilia.ListPageRequest\x1a\x1b.v1.azurpromilia.GmMailPage\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/azurpromilia/gm/{server_id}/mails\x12v\n" +
-	"\aGetMail\x12\x1a.v1.azurpromilia.IDRequest\x1a\x17.v1.azurpromilia.GmMail\"6\x82\xd3\xe4\x93\x020\x12./api/v1/azurpromilia/gm/{server_id}/mails/{id}\x12\x86\x01\n" +
-	"\x0fListCodeBatches\x12 .v1.azurpromilia.ListPageRequest\x1a\x1e.v1.azurpromilia.CodeBatchPage\"1\x82\xd3\xe4\x93\x02+\x12)/api/v1/azurpromilia/gm/{server_id}/codes\x12~\n" +
-	"\fGetCodeBatch\x12\x1a.v1.azurpromilia.IDRequest\x1a\x1a.v1.azurpromilia.CodeBatch\"6\x82\xd3\xe4\x93\x020\x12./api/v1/azurpromilia/gm/{server_id}/codes/{id}\x12\x89\x01\n" +
-	"\x0eListBatchCodes\x12\x1e.v1.azurpromilia.IDPageRequest\x1a\x19.v1.azurpromilia.CodePage\"<\x82\xd3\xe4\x93\x026\x124/api/v1/azurpromilia/gm/{server_id}/codes/{id}/codes\x12\x9b\x01\n" +
-	"\x14ListBatchRedemptions\x12\x1e.v1.azurpromilia.IDPageRequest\x1a\x1f.v1.azurpromilia.RedemptionPage\"B\x82\xd3\xe4\x93\x02<\x12:/api/v1/azurpromilia/gm/{server_id}/codes/{id}/redemptions\x12\x86\x01\n" +
-	"\rListPayPrices\x12\x1e.v1.azurpromilia.ServerRequest\x1a\x1d.v1.azurpromilia.PayPricePage\"6\x82\xd3\xe4\x93\x020\x12./api/v1/azurpromilia/gm/{server_id}/pay-pricesB/Z-momoko/api/gen/v1/azurpromilia;azurpromiliav1b\x06proto3"
+	"\x05limit\x18\x04 \x01(\x05R\x05limit2\xcd\x15\n" +
+	"\x15AzurPromiliaGMService\x12\x8b\x01\n" +
+	"\vGetManifest\x12\x1e.v1.azurpromilia.ServerRequest\x1a\x19.v1.azurpromilia.Manifest\"A\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02.\x12,/api/v1/azurpromilia/gm/{server_id}/manifest\x12\x85\x01\n" +
+	"\tGetStatus\x12\x1e.v1.azurpromilia.ServerRequest\x1a\x17.v1.azurpromilia.Status\"?\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02,\x12*/api/v1/azurpromilia/gm/{server_id}/status\x12\x96\x01\n" +
+	"\rGetDailyStats\x12\".v1.azurpromilia.DailyStatsRequest\x1a\x1b.v1.azurpromilia.DailyStats\"D\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x021\x12//api/v1/azurpromilia/gm/{server_id}/stats/daily\x12\x9a\x01\n" +
+	"\vListPlayers\x12#.v1.azurpromilia.ListPlayersRequest\x1a$.v1.azurpromilia.ListPlayersResponse\"@\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02-\x12+/api/v1/azurpromilia/gm/{server_id}/players\x12\x97\x01\n" +
+	"\tGetPlayer\x12\x1e.v1.azurpromilia.PlayerRequest\x1a\".v1.azurpromilia.GetPlayerResponse\"F\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x023\x121/api/v1/azurpromilia/gm/{server_id}/players/{pid}\x12\x9b\x01\n" +
+	"\x10ListPlayerLogins\x12\x1c.v1.azurpromilia.PageRequest\x1a\x1a.v1.azurpromilia.LoginPage\"M\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02:\x128/api/v1/azurpromilia/gm/{server_id}/players/{pid}/logins\x12\x9d\x01\n" +
+	"\x0fListPlayerItems\x12!.v1.azurpromilia.ListByIDsRequest\x1a\x19.v1.azurpromilia.ItemPage\"L\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x029\x127/api/v1/azurpromilia/gm/{server_id}/players/{pid}/items\x12\xa4\x01\n" +
+	"\x14ListPlayerCurrencies\x12\x1e.v1.azurpromilia.PlayerRequest\x1a\x19.v1.azurpromilia.ItemPage\"Q\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02>\x12</api/v1/azurpromilia/gm/{server_id}/players/{pid}/currencies\x12\x9f\x01\n" +
+	"\x10ListPlayerHeroes\x12!.v1.azurpromilia.ListByIDsRequest\x1a\x19.v1.azurpromilia.HeroPage\"M\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02:\x128/api/v1/azurpromilia/gm/{server_id}/players/{pid}/heroes\x12\x9a\x01\n" +
+	"\x0eListPlayerPets\x12!.v1.azurpromilia.ListByIDsRequest\x1a\x18.v1.azurpromilia.PetPage\"K\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x028\x126/api/v1/azurpromilia/gm/{server_id}/players/{pid}/pets\x12\x98\x01\n" +
+	"\x0fListPlayerMails\x12\x1c.v1.azurpromilia.PageRequest\x1a\x19.v1.azurpromilia.MailPage\"L\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x029\x127/api/v1/azurpromilia/gm/{server_id}/players/{pid}/mails\x12\x8a\x01\n" +
+	"\tListMails\x12 .v1.azurpromilia.ListPageRequest\x1a\x1b.v1.azurpromilia.GmMailPage\">\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02+\x12)/api/v1/azurpromilia/gm/{server_id}/mails\x12\x83\x01\n" +
+	"\aGetMail\x12\x1a.v1.azurpromilia.IDRequest\x1a\x17.v1.azurpromilia.GmMail\"C\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x020\x12./api/v1/azurpromilia/gm/{server_id}/mails/{id}\x12\x93\x01\n" +
+	"\x0fListCodeBatches\x12 .v1.azurpromilia.ListPageRequest\x1a\x1e.v1.azurpromilia.CodeBatchPage\">\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02+\x12)/api/v1/azurpromilia/gm/{server_id}/codes\x12\x8b\x01\n" +
+	"\fGetCodeBatch\x12\x1a.v1.azurpromilia.IDRequest\x1a\x1a.v1.azurpromilia.CodeBatch\"C\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x020\x12./api/v1/azurpromilia/gm/{server_id}/codes/{id}\x12\x96\x01\n" +
+	"\x0eListBatchCodes\x12\x1e.v1.azurpromilia.IDPageRequest\x1a\x19.v1.azurpromilia.CodePage\"I\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x026\x124/api/v1/azurpromilia/gm/{server_id}/codes/{id}/codes\x12\xa8\x01\n" +
+	"\x14ListBatchRedemptions\x12\x1e.v1.azurpromilia.IDPageRequest\x1a\x1f.v1.azurpromilia.RedemptionPage\"O\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x02<\x12:/api/v1/azurpromilia/gm/{server_id}/codes/{id}/redemptions\x12\x93\x01\n" +
+	"\rListPayPrices\x12\x1e.v1.azurpromilia.ServerRequest\x1a\x1d.v1.azurpromilia.PayPricePage\"C\xca\xf3\x18\t\x1a\agame:gm\x82\xd3\xe4\x93\x020\x12./api/v1/azurpromilia/gm/{server_id}/pay-pricesB/Z-momoko/api/gen/v1/azurpromilia;azurpromiliav1b\x06proto3"
 
 var (
 	file_v1_azurpromilia_gm_proto_rawDescOnce sync.Once

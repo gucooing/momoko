@@ -7,18 +7,21 @@ option go_package = "momoko/api/gen/v1;v1";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/file.proto";
+import "momoko/access.proto";
 
 // 应用管理
 service InstanceManager {
   // 实例类型管理
   // 获取实例类型
   rpc GetInstanceTypes(GetInstanceTypesRequest) returns (GetInstanceTypesResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       get: "/api/v1/instance/type"
     };
   }
   // 创建实例类型
   rpc CreateInstanceType(CreateInstanceTypeRequest) returns (CreateInstanceTypeResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/type"
       body: "*"
@@ -26,6 +29,7 @@ service InstanceManager {
   }
   // 更新实例类型
   rpc UpdateInstanceType(UpdateInstanceTypeRequest) returns (UpdateInstanceTypeResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       put: "/api/v1/instance/type/{id}"
       body: "*"
@@ -33,6 +37,7 @@ service InstanceManager {
   }
   // 删除实例类型(在用的应用变为未分类)
   rpc DelInstanceType(DelInstanceTypeRequest) returns (DelInstanceTypeResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       delete: "/api/v1/instance/type/{id}"
     };
@@ -41,12 +46,14 @@ service InstanceManager {
   // 实例管理
   // 获取实例列表
   rpc GetInstances(GetInstancesRequest) returns (GetInstancesResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       get: "/api/v1/instance"
     };
   }
   // 创建实例
   rpc CreateInstance(CreateInstanceRequest) returns (CreateInstanceResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance"
       body: "*"
@@ -54,24 +61,28 @@ service InstanceManager {
   }
   // 获取全部应用用过的标签(按使用次数排序)
   rpc GetInstanceTags(GetInstanceTagsRequest) returns (GetInstanceTagsResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       get: "/api/v1/instance/tags"
     };
   }
   // 获取应用最近事件(操作记录 + 进程退出/自动重启)
   rpc GetInstanceEvents(GetInstanceEventsRequest) returns (GetInstanceEventsResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       get: "/api/v1/instance/events/{id}"
     };
   }
   // 获取实例详情
   rpc GetInstanceInfo(GetInstanceInfoRequest) returns (GetInstanceInfoResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       get: "/api/v1/instance/{id}"
     };
   }
   // 启动实例
   rpc StartInstance(StartInstanceRequest) returns (StartInstanceResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/instance/start/{id}"
       body: "*"
@@ -79,6 +90,7 @@ service InstanceManager {
   }
   // 停止实例
   rpc StopInstance(StopInstanceRequest) returns (StopInstanceResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/instance/stop/{id}"
       body: "*"
@@ -86,6 +98,7 @@ service InstanceManager {
   }
   // 重启实例
   rpc RestartInstance(RestartInstanceRequest) returns (RestartInstanceResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/instance/restart/{id}"
       body: "*"
@@ -93,12 +106,14 @@ service InstanceManager {
   }
   // 删除实例
   rpc DelInstance(DelInstanceRequest) returns (DelInstanceResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       delete: "/api/v1/instance/instance/del/{id}"
     };
   }
   // 更新实例
   rpc UpdateInstance(UpdateInstanceRequest) returns (UpdateInstanceResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       put: "/api/v1/instance/instance/{id}"
       body: "*"
@@ -106,12 +121,14 @@ service InstanceManager {
   }
   // 获取实例资源占用(CPU/内存/进程/磁盘)
   rpc GetInstanceStats(GetInstanceStatsRequest) returns (GetInstanceStatsResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       get: "/api/v1/instance/stats/{id}"
     };
   }
   // 清空终端日志
   rpc DelInstanceLog(DelInstanceLogRequest) returns (DelInstanceLogResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       delete: "/api/v1/instance/instance/del/log/{id}"
     };
@@ -119,18 +136,21 @@ service InstanceManager {
 
   // 获取实例目录文件列表
   rpc GetInstanceFileList(GetInstanceFileListRequest) returns (GetInstanceFileListResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       get: "/api/v1/instance/file/{id}"
     };
   }
   // 获取实例目录树(懒加载，供编辑器文件树使用)
   rpc GetInstanceFileTree(GetInstanceFileTreeRequest) returns (GetInstanceFileTreeResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       get: "/api/v1/instance/file/tree/{id}"
     };
   }
   // 创建实例目录内文件/文件夹
   rpc CreateInstanceFile(CreateInstanceFileRequest) returns (CreateInstanceFileResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/file/create/{id}"
       body: "*"
@@ -138,6 +158,7 @@ service InstanceManager {
   }
   // 重命名实例目录内文件/文件夹
   rpc RenameInstanceFile(RenameInstanceFileRequest) returns (RenameInstanceFileResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/file/rename/{id}"
       body: "*"
@@ -145,6 +166,7 @@ service InstanceManager {
   }
   // 复制实例目录内文件/文件夹
   rpc CopyInstanceFile(CopyInstanceFileRequest) returns (CopyInstanceFileResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/file/copy/{id}"
       body: "*"
@@ -152,6 +174,7 @@ service InstanceManager {
   }
   // 剪贴实例目录内文件/文件夹
   rpc CutInstanceFile(CutInstanceFileRequest) returns (CutInstanceFileResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/file/cut/{id}"
       body: "*"
@@ -159,6 +182,7 @@ service InstanceManager {
   }
   // 批量删除实例目录内文件/文件夹
   rpc BatchDeleteInstanceFile(BatchDeleteInstanceFileRequest) returns (BatchDeleteInstanceFileResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/file/deletes/{id}"
       body: "*"
@@ -166,6 +190,7 @@ service InstanceManager {
   }
   // 压缩实例目录内文件/文件夹
   rpc BatchCompressInstanceFile(BatchCompressInstanceFileRequest) returns (BatchCompressInstanceFileResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/file/compress/{id}"
       body: "*"
@@ -173,6 +198,7 @@ service InstanceManager {
   }
   // 解压实例目录内压缩包
   rpc UnzipInstanceFile(UnzipInstanceFileRequest) returns (UnzipInstanceFileResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/file/unzip/{id}"
       body: "*"
@@ -180,21 +206,26 @@ service InstanceManager {
   }
   // 编辑实例目录内文件
   rpc EditInstanceFile(EditInstanceFileRequest) returns (EditInstanceFileResponse) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
       post: "/api/v1/instance/file/edit/{id}"
       body: "*"
     };
   }
-  // 实例目录内文件下载预签名
-  rpc InstanceFilePreSign(InstanceFilePreSignRequest) returns (InstanceFilePreSignResponse) {
+  // 应用目录里的文件：登记一张下载凭证
+  rpc CreateInstanceFileDownload(InstanceFileDownloadRequest) returns (FileDownload) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
-      get: "/api/v1/instance/file/pre-sign/{id}"
+      post: "/api/v1/instance/file/downloads/{id}"
+      body: "*"
     };
   }
-  // 实例目录内文件上传预签名
-  rpc InstanceFilePreSignUpload(InstanceFilePreSignUploadRequest) returns (InstanceFilePreSignUploadResponse) {
+  // 应用目录：开始或续传一次上传
+  rpc CreateInstanceFileUpload(InstanceFileUploadRequest) returns (UploadInfo) {
+    option (momoko.access) = {permission: "instance:manage"};
     option (google.api.http) = {
-      get: "/api/v1/instance/file/upload/pre-sign/{id}"
+      post: "/api/v1/instance/file/uploads/{id}"
+      body: "*"
     };
   }
 }
@@ -848,23 +879,17 @@ message EditInstanceFileRequest {
 // 编辑实例文件响应
 message EditInstanceFileResponse {}
 
-// 实例文件下载预签名请求
-message InstanceFilePreSignRequest {
-  // 实例id
+// 目录里一个文件的下载凭证
+message InstanceFileDownloadRequest {
+  // 应用（或游戏服务器）id
   string id = 1;
   // 文件相对路径
   string path = 2;
 }
 
-// 实例文件下载预签名响应
-message InstanceFilePreSignResponse {
-  // 下载路径
-  string download_url_path = 1;
-}
-
-// 实例文件上传预签名请求
-message InstanceFilePreSignUploadRequest {
-  // 实例id
+// 开始或续传一次上传
+message InstanceFileUploadRequest {
+  // 应用（或游戏服务器）id
   string id = 1;
   // 上传目录相对路径
   string path = 2;
@@ -872,14 +897,6 @@ message InstanceFilePreSignUploadRequest {
   string file_name = 3;
   // 文件总大小（字节）
   uint64 file_size = 4;
-  // 快速hash
+  // 快速 hash（同一文件续传用）
   string hash = 5;
-  // 分片大小（字节），不传时由服务端自动决定
-  optional uint64 part_size = 6;
-}
-
-// 实例文件上传预签名响应
-message InstanceFilePreSignUploadResponse {
-  // 上传信息
-  UploadInfo info = 1;
 }

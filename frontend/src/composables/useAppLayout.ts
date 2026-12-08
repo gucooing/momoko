@@ -1,4 +1,4 @@
-import { ref, onMounted, onBeforeUnmount, onActivated, onDeactivated } from 'vue'
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 
 /**
  * 内容区布局声明。
@@ -12,16 +12,12 @@ const contentFullBleed = ref(false)
 // AppContent 读取：内容区是否全出血。
 export const useContentFullBleed = () => contentFullBleed
 
-// 页面调用：挂载/激活即全出血，卸载/失活还原（内容区有 keep-alive，页面切走时只是失活）。
+// 页面调用：挂载时全出血，卸载时还原。
 export const useFullBleed = () => {
-  const on = () => {
+  onMounted(() => {
     contentFullBleed.value = true
-  }
-  const off = () => {
+  })
+  onBeforeUnmount(() => {
     contentFullBleed.value = false
-  }
-  onMounted(on)
-  onActivated(on)
-  onDeactivated(off)
-  onBeforeUnmount(off)
+  })
 }

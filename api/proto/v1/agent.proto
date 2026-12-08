@@ -7,6 +7,7 @@ option go_package = "momoko/api/gen/v1;v1";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/file.proto";
+import "momoko/access.proto";
 
 // Agent：Momoko 作为 ACP（Agent Client Protocol）客户端，在服务器上启动并控制 Claude Code、Codex 等 Agent。
 // 会话里的对话事件走 WebSocket（/api/v1/agent/ws），这里只有一元接口；发起一轮的接口立刻返回。
@@ -14,381 +15,477 @@ service AgentService {
   // —— 选择器 ——
   // 新会话 / 会话里 / 工作区默认值用的选项：每个 Agent 的供应商、模型、推理强度和权限模式
   rpc GetAgentOptions(GetAgentOptionsRequest) returns (GetAgentOptionsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/options" };
   }
   // 各管理标签的数量：自己的会话、工作区、MCP、技能，加上大家共用的供应商、运行时、通知
   rpc GetAgentOverview(GetAgentOverviewRequest) returns (GetAgentOverviewResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/overview" };
   }
 
   // —— 会话 ——
   // 会话栏：我的未归档会话，按工作区分层
   rpc GetAgentSidebar(GetAgentSidebarRequest) returns (GetAgentSidebarResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sidebar" };
   }
   // 会话列表（管理页）：状态筛选、标题搜索、分页，都在 SQL 里完成；只有自己的，all 为 true 时是所有人的（Agent 管理页）
   rpc ListAgentSessions(ListAgentSessionsRequest) returns (ListAgentSessionsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions" };
   }
   // 新建会话并发出第一条消息
   rpc CreateAgentSession(CreateAgentSessionRequest) returns (CreateAgentSessionResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions" body: "*" };
   }
   rpc GetAgentSession(GetAgentSessionRequest) returns (GetAgentSessionResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}" };
   }
   // 会话的 Agent 进程（命令、进程号、内存、已运行），展开看时才读
   rpc GetAgentSessionProcess(GetAgentSessionProcessRequest) returns (GetAgentSessionProcessResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}/process" };
   }
   // 发一条消息，开始新的一轮；立刻返回，后续靠 WebSocket
   rpc PromptAgentSession(PromptAgentSessionRequest) returns (PromptAgentSessionResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/prompt" body: "*" };
   }
   // 停止当前这一轮
   rpc CancelAgentSession(CancelAgentSessionRequest) returns (CancelAgentSessionResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/cancel" body: "*" };
   }
   // 撤回一条排着队的消息（还没发出去的）
   rpc DeleteAgentQueuedPrompt(DeleteAgentQueuedPromptRequest) returns (DeleteAgentQueuedPromptResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { delete: "/api/v1/agent/sessions/{id}/queue/{queue_id}" };
   }
   // 排着队的一条马上发：能插进正在跑的一轮就插进去（ACP v2）；插不进去的停下这一轮，让它作为下一轮发出
   rpc SendAgentQueuedPrompt(SendAgentQueuedPromptRequest) returns (SendAgentQueuedPromptResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/queue/{queue_id}/send" body: "*" };
   }
   // 只停一项（ACP v2，它声明了能单独停时）：一个工具调用，或者一个子 Agent
   rpc StopAgentSessionItem(StopAgentSessionItemRequest) returns (StopAgentSessionItemResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/stop-item" body: "*" };
   }
   // 回答批准卡片
   rpc ResolveAgentPermission(ResolveAgentPermissionRequest) returns (ResolveAgentPermissionResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/permission" body: "*" };
   }
   // 切换权限模式 / 模型 / 推理强度
   rpc SetAgentSessionOption(SetAgentSessionOptionRequest) returns (SetAgentSessionOptionResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/option" body: "*" };
   }
   rpc RenameAgentSession(RenameAgentSessionRequest) returns (RenameAgentSessionResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/rename" body: "*" };
   }
   // 复刻对话；worktree 为 true 时放到自动命名的新工作树里
   rpc ForkAgentSession(ForkAgentSessionRequest) returns (ForkAgentSessionResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/fork" body: "*" };
   }
   // 把复刻出来的会话移到外层
   rpc DetachAgentSession(DetachAgentSessionRequest) returns (DetachAgentSessionResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/detach" body: "*" };
   }
   // 归档 / 取消归档（还在运行或等待批准的不能归档）
   rpc ArchiveAgentSessions(ArchiveAgentSessionsRequest) returns (ArchiveAgentSessionsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/archive" body: "*" };
   }
   rpc DeleteAgentSessions(DeleteAgentSessionsRequest) returns (DeleteAgentSessionsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/delete" body: "*" };
   }
   // 删除全部归档会话
   rpc PurgeAgentSessions(PurgeAgentSessionsRequest) returns (PurgeAgentSessionsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/purge" body: "*" };
   }
   // 导出记录：返回会话的全部事件，由页面排版成 Markdown 下载
   rpc ExportAgentSessions(ExportAgentSessionsRequest) returns (ExportAgentSessionsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/export" body: "*" };
   }
   // —— 右侧「Git」：会话目录本身是仓库，或者它下面几层里的几个仓库 ——
   // repo 是仓库相对会话目录的路径（会话目录本身为空），文件路径都相对仓库。
   // 每个仓库的状态：分支、上游和领先落后、进行中的合并 / 变基、暂存的 / 没暂存的 / 冲突的文件
   rpc GetAgentGitStatus(GetAgentGitStatusRequest) returns (GetAgentGitStatusResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}/git/status" };
   }
   // 一个文件的 diff：工作区的、暂存区的、冲突的、某次提交里的、某个储藏里的；head 是整个仓库相对 HEAD 的补丁（复制用）
   rpc GetAgentGitDiff(GetAgentGitDiffRequest) returns (GetAgentGitDiffResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}/git/diff" };
   }
   // 文件：暂存、取消暂存、撤销工作区的改动、冲突里采用当前 / 传入、标记已解决、加进 .gitignore
   rpc UpdateAgentGitFiles(UpdateAgentGitFilesRequest) returns (UpdateAgentGitFilesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/files" body: "*" };
   }
   // 按行（或整段）暂存、取消暂存、撤销
   rpc ApplyAgentGitLines(ApplyAgentGitLinesRequest) returns (ApplyAgentGitLinesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/lines" body: "*" };
   }
   // 提交
   rpc CommitAgentGit(CommitAgentGitRequest) returns (CommitAgentGitResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/commit" body: "*" };
   }
   // 让会话的 Agent 写提交说明：在同一个 Agent 进程里另开一个一次性会话，不进对话
   rpc GenerateAgentGitMessage(GenerateAgentGitMessageRequest) returns (GenerateAgentGitMessageResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/message" body: "*" };
   }
   // 当前分支重置到某个提交（撤销上一次提交是软重置到 HEAD~1）
   rpc ResetAgentGit(ResetAgentGitRequest) returns (ResetAgentGitResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/reset" body: "*" };
   }
   // 分支、远程分支、标签、远程仓库
   rpc ListAgentGitRefs(ListAgentGitRefsRequest) returns (ListAgentGitRefsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}/git/refs" };
   }
   // 分支和标签：切换、新建、改名、删除（本地 / 远程）、合并到当前、把当前变基到；新建、删除、推送标签
   rpc UpdateAgentGitRef(UpdateAgentGitRefRequest) returns (UpdateAgentGitRefResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/ref" body: "*" };
   }
   // 获取、拉取、推送
   rpc SyncAgentGit(SyncAgentGitRequest) returns (SyncAgentGitResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/sync" body: "*" };
   }
   // 远程仓库：添加、改地址、改名、删除
   rpc UpdateAgentGitRemote(UpdateAgentGitRemoteRequest) returns (UpdateAgentGitRemoteResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/remote" body: "*" };
   }
   rpc ListAgentGitStashes(ListAgentGitStashesRequest) returns (ListAgentGitStashesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}/git/stashes" };
   }
   // 储藏：存、应用、弹出、删除
   rpc UpdateAgentGitStash(UpdateAgentGitStashRequest) returns (UpdateAgentGitStashResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/stash" body: "*" };
   }
   // 拣选、还原一个提交；进行中的合并 / 变基 / 拣选 / 还原：继续、跳过、中止
   rpc RunAgentGitOperation(RunAgentGitOperationRequest) returns (RunAgentGitOperationResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/operation" body: "*" };
   }
   // 提交历史（分页、搜说明、只看某个文件）
   rpc ListAgentGitLog(ListAgentGitLogRequest) returns (ListAgentGitLogResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}/git/log" };
   }
   // 一个提交（或储藏）的详情：完整说明、作者、改了哪些文件
   rpc GetAgentGitCommit(GetAgentGitCommitRequest) returns (GetAgentGitCommitResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}/git/commits/{hash}" };
   }
   // 在会话目录（或它下面的某个目录）初始化仓库
   rpc InitAgentGitRepo(InitAgentGitRepoRequest) returns (InitAgentGitRepoResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/sessions/{id}/git/init" body: "*" };
   }
   // 右侧「文件」：按目录懒加载
   rpc ListAgentSessionFiles(ListAgentSessionFilesRequest) returns (ListAgentSessionFilesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}/files" };
   }
   // 打开文件（只读）
   rpc ReadAgentSessionFile(ReadAgentSessionFileRequest) returns (ReadAgentSessionFileResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/sessions/{id}/file" };
   }
-  // 会话或工作区里文件的签名下载链接（标准的 /api/v1/download/pre，原样字节）：消息附件、工具调用产出的图片、
+  // 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
   // 回复里引用的本机图片、文件页预览的文件都从这里取
-  rpc SignAgentFiles(SignAgentFilesRequest) returns (SignAgentFilesResponse) {
-    option (google.api.http) = { get: "/api/v1/agent/files/sign" };
+  rpc CreateAgentFileDownloads(AgentFileDownloadsRequest) returns (AgentFileDownloads) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = { post: "/api/v1/agent/files/downloads" body: "*" };
   }
   // 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-  rpc PreSignAgentUpload(PreSignAgentUploadRequest) returns (PreSignAgentUploadResponse) {
-    option (google.api.http) = { post: "/api/v1/agent/uploads/pre-sign" body: "*" };
+  rpc CreateAgentUpload(AgentUploadRequest) returns (UploadInfo) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = { post: "/api/v1/agent/uploads" body: "*" };
   }
   // @ 引用文件：按文件名搜索会话目录（新会话还没有会话时按工作区搜）
   rpc SearchAgentFiles(SearchAgentFilesRequest) returns (SearchAgentFilesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/files/search" };
   }
   // —— 文件树里的编辑：有会话按会话目录，新会话页还没有会话时按工作区（和 @ 搜索一样给 session_id 或 workspace_id）——
   // 保存文本文件：编辑后保存，或者新建一个文件
   rpc SaveAgentFile(SaveAgentFileRequest) returns (SaveAgentFileResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/files/save" body: "*" };
   }
   // 新建文件夹
   rpc CreateAgentDir(CreateAgentDirRequest) returns (CreateAgentDirResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/files/mkdir" body: "*" };
   }
   // 改名或挪到另一个文件夹
   rpc MoveAgentFile(MoveAgentFileRequest) returns (MoveAgentFileResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/files/move" body: "*" };
   }
   // 删除文件或文件夹（整个删掉，不进回收站）
   rpc DeleteAgentFiles(DeleteAgentFilesRequest) returns (DeleteAgentFilesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/files/delete" body: "*" };
   }
   // HTML 预览的签名：iframe 按 /api/v1/public/agent/preview/{节点}/{签名}/{相对路径} 把目录当静态站点加载
   rpc GetAgentPreviewToken(GetAgentPreviewTokenRequest) returns (GetAgentPreviewTokenResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/files/preview-token" };
   }
 
   // —— 工作区 ——
   rpc ListAgentWorkspaces(ListAgentWorkspacesRequest) returns (ListAgentWorkspacesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/workspaces" };
   }
   rpc CreateAgentWorkspace(CreateAgentWorkspaceRequest) returns (CreateAgentWorkspaceResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/workspaces" body: "*" };
   }
   rpc UpdateAgentWorkspace(UpdateAgentWorkspaceRequest) returns (UpdateAgentWorkspaceResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { put: "/api/v1/agent/workspaces/{id}" body: "*" };
   }
   // 移除工作区：只删记录，目录里的文件不动
   rpc DeleteAgentWorkspace(DeleteAgentWorkspaceRequest) returns (DeleteAgentWorkspaceResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { delete: "/api/v1/agent/workspaces/{id}" };
   }
   // 「浏览」：列出服务器上某个目录下的子目录
   rpc ListAgentDirs(ListAgentDirsRequest) returns (ListAgentDirsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/dirs" };
   }
   // 「查看文件」：只读地列出工作区里的目录和文件
   rpc BrowseAgentWorkspace(BrowseAgentWorkspaceRequest) returns (BrowseAgentWorkspaceResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/workspaces/{id}/browse" };
   }
   // 新会话页里打开工作区的文件（只读，和会话里打开文件一样的返回）
   rpc ReadAgentWorkspaceFile(ReadAgentWorkspaceFileRequest) returns (ReadAgentSessionFileResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/workspaces/{id}/file" };
   }
   // 项目指令文件（AGENTS.md / CLAUDE.md）；按目录读，新建工作区时目录还没有记录
   rpc GetAgentDocs(GetAgentDocsRequest) returns (GetAgentDocsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/docs" };
   }
 
   // —— 模型供应商（第三方接口）：每个人自己的，加上管理员共享给他的 ——
   rpc ListAgentProviders(ListAgentProvidersRequest) returns (ListAgentProvidersResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/providers" };
   }
   // 第三方接口
   rpc CreateAgentProvider(CreateAgentProviderRequest) returns (CreateAgentProviderResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/providers" body: "*" };
   }
   rpc UpdateAgentProvider(UpdateAgentProviderRequest) returns (UpdateAgentProviderResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { put: "/api/v1/agent/providers/{id}" body: "*" };
   }
   rpc DeleteAgentProvider(DeleteAgentProviderRequest) returns (DeleteAgentProviderResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { delete: "/api/v1/agent/providers/{id}" };
   }
   // 测试：用主模型发一条消息，供应商给的每种协议各发一次。有草稿测草稿（地址、密钥留空且有 id 时用已保存的），否则测已保存的
   rpc TestAgentProvider(TestAgentProviderRequest) returns (TestAgentProviderResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/providers/test" body: "*" };
   }
   // 获取可用模型
   rpc FetchAgentProviderModels(FetchAgentProviderModelsRequest) returns (FetchAgentProviderModelsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/providers/models" body: "*" };
   }
   // 账户余额：只有能查余额的供应商类型（AgentVendor.balance）才有
   rpc GetAgentProviderBalance(GetAgentProviderBalanceRequest) returns (GetAgentProviderBalanceResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/providers/{id}/balance" };
   }
 
   // —— MCP ——
   rpc ListAgentMcpServers(ListAgentMcpServersRequest) returns (ListAgentMcpServersResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/mcp" };
   }
   rpc CreateAgentMcpServer(CreateAgentMcpServerRequest) returns (CreateAgentMcpServerResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/mcp" body: "*" };
   }
   rpc UpdateAgentMcpServer(UpdateAgentMcpServerRequest) returns (UpdateAgentMcpServerResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { put: "/api/v1/agent/mcp/{id}" body: "*" };
   }
   rpc DeleteAgentMcpServer(DeleteAgentMcpServerRequest) returns (DeleteAgentMcpServerResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { delete: "/api/v1/agent/mcp/{id}" };
   }
   // 新会话默认开启的开关
   rpc SetAgentMcpDefault(SetAgentMcpDefaultRequest) returns (SetAgentMcpDefaultResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/mcp/{id}/default" body: "*" };
   }
   // 粘贴 mcpServers JSON 导入
   rpc ImportAgentMcpServers(ImportAgentMcpServersRequest) returns (ImportAgentMcpServersResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/mcp/import" body: "*" };
   }
 
   // —— 技能 ——
   rpc ListAgentSkills(ListAgentSkillsRequest) returns (ListAgentSkillsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/skills" };
   }
   rpc GetAgentSkill(GetAgentSkillRequest) returns (GetAgentSkillResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/skills/{id}" };
   }
   rpc CreateAgentSkill(CreateAgentSkillRequest) returns (CreateAgentSkillResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/skills" body: "*" };
   }
   rpc UpdateAgentSkill(UpdateAgentSkillRequest) returns (UpdateAgentSkillResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { put: "/api/v1/agent/skills/{id}" body: "*" };
   }
   rpc DeleteAgentSkill(DeleteAgentSkillRequest) returns (DeleteAgentSkillResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { delete: "/api/v1/agent/skills/{id}" };
   }
   rpc SetAgentSkillEnabled(SetAgentSkillEnabledRequest) returns (SetAgentSkillEnabledResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/skills/{id}/enabled" body: "*" };
   }
   // 导入：上传的压缩包、压缩包链接、Git 地址、服务器上已有的目录
   rpc ImportAgentSkill(ImportAgentSkillRequest) returns (ImportAgentSkillResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/skills/import" body: "*" };
   }
 
   // Agent 管理页给共享的 MCP、技能选人用：所有用户的名称（要有 agent:admin）
   rpc ListAgentUsers(ListAgentUsersRequest) returns (ListAgentUsersResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/users" };
   }
 
   // —— 运行时 ——
   rpc ListAgentRuntimes(ListAgentRuntimesRequest) returns (ListAgentRuntimesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/runtimes" };
   }
   // 安装方式：Momoko 下载并更新 / 用服务器上已有的命令
   rpc SetAgentRuntimeMode(SetAgentRuntimeModeRequest) returns (SetAgentRuntimeModeResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { post: "/api/v1/agent/runtimes/{id}/mode" body: "*" };
   }
   // 重新检测
   rpc DetectAgentRuntime(DetectAgentRuntimeRequest) returns (DetectAgentRuntimeResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { post: "/api/v1/agent/runtimes/{id}/detect" body: "*" };
   }
   // 服务器上的登录：给检查时读到的模型设推理等级、最长上下文和最长输出
   rpc SetAgentRuntimeModels(SetAgentRuntimeModelsRequest) returns (SetAgentRuntimeModelsResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { post: "/api/v1/agent/runtimes/{id}/models" body: "*" };
   }
   // 服务器上的登录：开一个会话切到这个模型，读 Agent 给它的推理等级（不保存，页面填进表单）
   rpc GetAgentRuntimeModelLevels(GetAgentRuntimeModelLevelsRequest) returns (GetAgentRuntimeModelLevelsResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { get: "/api/v1/agent/runtimes/{id}/levels" };
   }
   // 检查更新；由 Momoko 下载的会直接更新到最新版本
   rpc UpdateAgentRuntime(UpdateAgentRuntimeRequest) returns (UpdateAgentRuntimeResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { post: "/api/v1/agent/runtimes/{id}/update" body: "*" };
   }
   // 添加其它 ACP Agent
   rpc CreateAgentRuntime(CreateAgentRuntimeRequest) returns (CreateAgentRuntimeResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { post: "/api/v1/agent/runtimes" body: "*" };
   }
   rpc DeleteAgentRuntime(DeleteAgentRuntimeRequest) returns (DeleteAgentRuntimeResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { delete: "/api/v1/agent/runtimes/{id}" };
   }
   // 同时运行的进程上限、空闲后结束进程
   rpc UpdateAgentRunSettings(UpdateAgentRunSettingsRequest) returns (UpdateAgentRunSettingsResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { post: "/api/v1/agent/runtimes/settings" body: "*" };
   }
   // 服务器上的登录走的代理（只有 Linux 能配）：检查、会话、登录终端、下载和更新都经它，别的路都断掉
   rpc SetAgentRuntimeProxy(SetAgentRuntimeProxyRequest) returns (SetAgentRuntimeProxyResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { post: "/api/v1/agent/runtimes/{id}/proxy" body: "*" };
   }
   // 试一下代理：在沙箱里经它请求要用的那一家（官方账户是 Agent 的官方地址，第三方接口是接口地址）
   rpc TestAgentProxy(TestAgentProxyRequest) returns (TestAgentProxyResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/proxy/test" body: "*" };
   }
   // 沙箱用的 sing-box：没下载时下载最新版本，下载过时更新到最新版本（只有 Linux）
   rpc UpdateAgentSandbox(UpdateAgentSandboxRequest) returns (UpdateAgentSandboxResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
     option (google.api.http) = { post: "/api/v1/agent/sandbox/update" body: "*" };
   }
 
   // —— 通知：每个人自己的 ——
   rpc GetAgentNotify(GetAgentNotifyRequest) returns (GetAgentNotifyResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/notify" };
   }
   // 三个时机开关
   rpc UpdateAgentNotifyEvents(UpdateAgentNotifyEventsRequest) returns (UpdateAgentNotifyEventsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/notify/events" body: "*" };
   }
   // 保存某种通知方式的配置，保存后自动启用
   rpc SaveAgentNotifyChannel(SaveAgentNotifyChannelRequest) returns (SaveAgentNotifyChannelResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/notify/channel" body: "*" };
   }
   rpc SetAgentNotifyChannelEnabled(SetAgentNotifyChannelEnabledRequest) returns (SetAgentNotifyChannelEnabledResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/notify/channel/enabled" body: "*" };
   }
   // 移除某种通知方式的配置
   rpc DeleteAgentNotifyChannel(DeleteAgentNotifyChannelRequest) returns (DeleteAgentNotifyChannelResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/notify/channel/delete" body: "*" };
   }
   // 所有人的通知设置（Agent 管理页，要有 agent:admin）：只列设置过通知方式的人，密钥只给脱敏值
   rpc ListAgentNotify(ListAgentNotifyRequest) returns (ListAgentNotifyResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { get: "/api/v1/agent/notify/all" };
   }
   // 发一条测试；fields 为空时用已保存的配置
   rpc TestAgentNotifyChannel(TestAgentNotifyChannelRequest) returns (TestAgentNotifyChannelResponse) {
+    option (momoko.access) = {permission: "agent:use"};
     option (google.api.http) = { post: "/api/v1/agent/notify/channel/test" body: "*" };
   }
 }
@@ -396,9 +493,11 @@ service AgentService {
 // 通知消息里的批准链接打开的公开页：凭一次性令牌查看和回答，不需要登录
 service AgentPublic {
   rpc PublicAgentApproval(PublicAgentApprovalRequest) returns (PublicAgentApprovalResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = { get: "/api/v1/public/agent/approval/{token}" };
   }
   rpc PublicResolveAgentApproval(PublicResolveAgentApprovalRequest) returns (PublicResolveAgentApprovalResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = { post: "/api/v1/public/agent/approval/{token}" body: "*" };
   }
 }
@@ -661,7 +760,7 @@ message AgentAttachment {
   string path = 5;
   // paste 的原文；snippet 选中的文字
   string text = 6;
-  // image / file：上传（PreSignAgentUpload）的 id
+  // image / file：上传（CreateAgentUpload）的 id
   string upload_id = 7;
 }
 
@@ -1175,7 +1274,7 @@ message ReadAgentSessionFileResponse {
   int64 mod_time = 6;
 }
 
-message SignAgentFilesRequest {
+message AgentFileDownloadsRequest {
   // 会话的文件；新会话页还没有会话时给工作区
   string session_id = 1;
   string workspace_id = 2;
@@ -1184,19 +1283,16 @@ message SignAgentFilesRequest {
   // paths 相对会话的附件目录：消息附件、工具调用产出的图片（事件里记的 file）
   bool uploads = 4;
 }
-message SignAgentFilesResponse {
-  // 和 paths 一一对应；文件不在或不在能访问的目录里为空
+message AgentFileDownloads {
+  // 下载地址（在浏览器里打开），和 paths 一一对应；文件不在或不在能访问的目录里为空
   repeated string urls = 1;
 }
 
-message PreSignAgentUploadRequest {
+message AgentUploadRequest {
   string file_name = 1;
   int64 file_size = 2;
   // 文件指纹（和文件管理的上传一样算）：同一个文件续传、已经传完的直接用
   string hash = 3;
-}
-message PreSignAgentUploadResponse {
-  UploadInfo info = 1;
 }
 
 message SearchAgentFilesRequest {
@@ -1735,7 +1831,7 @@ message ImportAgentSkillRequest {
   // 导入成共享的（Agent 管理页，要有 agent:admin）：all | users；空是导入成自己的
   string share = 4;
   repeated string share_user_ids = 5;
-  // zip：上传（PreSignAgentUpload）的 id
+  // zip：上传（CreateAgentUpload）的 id
   string upload_id = 6;
 }
 message ImportAgentSkillResponse {

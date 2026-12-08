@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -615,8 +616,8 @@ const (
 	OperationType_OperationTypeInstanceFileCompress OperationType = 43
 	// 实例文件解压
 	OperationType_OperationTypeInstanceFileDecompress OperationType = 44
-	// 实例文件上传签名
-	OperationType_OperationTypeInstanceFileUploadPreSign OperationType = 45
+	// 应用文件上传
+	OperationType_OperationTypeInstanceFileUpload OperationType = 45
 	// 实例文件编辑
 	OperationType_OperationTypeInstanceFileEdit OperationType = 63
 	// SSH连接新增
@@ -816,7 +817,7 @@ var (
 		42:  "OperationTypeInstanceFileDelete",
 		43:  "OperationTypeInstanceFileCompress",
 		44:  "OperationTypeInstanceFileDecompress",
-		45:  "OperationTypeInstanceFileUploadPreSign",
+		45:  "OperationTypeInstanceFileUpload",
 		63:  "OperationTypeInstanceFileEdit",
 		46:  "OperationTypeSSHHostCreate",
 		47:  "OperationTypeSSHHostUpdate",
@@ -942,7 +943,7 @@ var (
 		"OperationTypeInstanceFileDelete":                42,
 		"OperationTypeInstanceFileCompress":              43,
 		"OperationTypeInstanceFileDecompress":            44,
-		"OperationTypeInstanceFileUploadPreSign":         45,
+		"OperationTypeInstanceFileUpload":                45,
 		"OperationTypeInstanceFileEdit":                  63,
 		"OperationTypeSSHHostCreate":                     46,
 		"OperationTypeSSHHostUpdate":                     47,
@@ -4079,7 +4080,9 @@ type LoginConfigResponse struct {
 	// 邮件服务是否已启用：关闭时邮箱验证码登录、注册邮箱验证与找回密码都无法发信
 	MailEnabled bool `protobuf:"varint,4,opt,name=mail_enabled,json=mailEnabled,proto3" json:"mail_enabled,omitempty"`
 	// 游戏素材地址；空表示没设置
-	GameAssetUrl  string `protobuf:"bytes,5,opt,name=game_asset_url,json=gameAssetUrl,proto3" json:"game_asset_url,omitempty"`
+	GameAssetUrl string `protobuf:"bytes,5,opt,name=game_asset_url,json=gameAssetUrl,proto3" json:"game_asset_url,omitempty"`
+	// 对外地址（系统设置 · 常规）：前端拼分享链接等用；空表示没设置
+	ExternalUrl   string `protobuf:"bytes,6,opt,name=external_url,json=externalUrl,proto3" json:"external_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4145,6 +4148,13 @@ func (x *LoginConfigResponse) GetMailEnabled() bool {
 func (x *LoginConfigResponse) GetGameAssetUrl() string {
 	if x != nil {
 		return x.GameAssetUrl
+	}
+	return ""
+}
+
+func (x *LoginConfigResponse) GetExternalUrl() string {
+	if x != nil {
+		return x.ExternalUrl
 	}
 	return ""
 }
@@ -8637,7 +8647,7 @@ var File_v1_system_proto protoreflect.FileDescriptor
 
 const file_v1_system_proto_rawDesc = "" +
 	"\n" +
-	"\x0fv1/system.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x16\n" +
+	"\x0fv1/system.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"\x16\n" +
 	"\x14MePermissionsRequest\"\x86\x01\n" +
 	"\x15MePermissionsResponse\x12 \n" +
 	"\vpermissions\x18\x01 \x03(\tR\vpermissions\x12\"\n" +
@@ -8855,13 +8865,14 @@ const file_v1_system_proto_rawDesc = "" +
 	"\x16refresh_token_ttl_days\x18\x06 \x01(\x05R\x13refreshTokenTtlDays\x12+\n" +
 	"\x11lockout_threshold\x18\a \x01(\x05R\x10lockoutThreshold\x12'\n" +
 	"\x0flockout_minutes\x18\b \x01(\x05R\x0elockoutMinutes\"\x14\n" +
-	"\x12LoginConfigRequest\"\xcf\x01\n" +
+	"\x12LoginConfigRequest\"\xf2\x01\n" +
 	"\x13LoginConfigResponse\x12'\n" +
 	"\x06config\x18\x01 \x01(\v2\x0f.v1.LoginConfigR\x06config\x12\x1b\n" +
 	"\tsite_name\x18\x02 \x01(\tR\bsiteName\x12)\n" +
 	"\x10default_language\x18\x03 \x01(\tR\x0fdefaultLanguage\x12!\n" +
 	"\fmail_enabled\x18\x04 \x01(\bR\vmailEnabled\x12$\n" +
-	"\x0egame_asset_url\x18\x05 \x01(\tR\fgameAssetUrl\"\xc0\x03\n" +
+	"\x0egame_asset_url\x18\x05 \x01(\tR\fgameAssetUrl\x12!\n" +
+	"\fexternal_url\x18\x06 \x01(\tR\vexternalUrl\"\xc0\x03\n" +
 	"\x18UpdateLoginConfigRequest\x12)\n" +
 	"\x10register_enabled\x18\x01 \x01(\bR\x0fregisterEnabled\x124\n" +
 	"\x16username_login_enabled\x18\x02 \x01(\bR\x14usernameLoginEnabled\x12.\n" +
@@ -9302,7 +9313,7 @@ const file_v1_system_proto_rawDesc = "" +
 	"\x1fEmailTemplateType_PassportLogin\x10\x04\x12+\n" +
 	"'EmailTemplateType_PassportResetPassword\x10\x05\x12)\n" +
 	"%EmailTemplateType_PassportChangeEmail\x10\x06\x12(\n" +
-	"$EmailTemplateType_PassportGameInvite\x10\a*\xeb\"\n" +
+	"$EmailTemplateType_PassportGameInvite\x10\a*\xe4\"\n" +
 	"\rOperationType\x12\x1e\n" +
 	"\x1aOperationTypeUncategorized\x10\x00\x12\x1a\n" +
 	"\x16OperationTypeAuthLogin\x10\x01\x12\x1b\n" +
@@ -9346,8 +9357,8 @@ const file_v1_system_proto_rawDesc = "" +
 	"\x1dOperationTypeInstanceFileMove\x10)\x12#\n" +
 	"\x1fOperationTypeInstanceFileDelete\x10*\x12%\n" +
 	"!OperationTypeInstanceFileCompress\x10+\x12'\n" +
-	"#OperationTypeInstanceFileDecompress\x10,\x12*\n" +
-	"&OperationTypeInstanceFileUploadPreSign\x10-\x12!\n" +
+	"#OperationTypeInstanceFileDecompress\x10,\x12#\n" +
+	"\x1fOperationTypeInstanceFileUpload\x10-\x12!\n" +
 	"\x1dOperationTypeInstanceFileEdit\x10?\x12\x1e\n" +
 	"\x1aOperationTypeSSHHostCreate\x10.\x12\x1e\n" +
 	"\x1aOperationTypeSSHHostUpdate\x10/\x12\x1e\n" +
@@ -9428,49 +9439,51 @@ const file_v1_system_proto_rawDesc = "" +
 	" OperationTypePayMerchantKeyReset\x10\xb0\x01\x12&\n" +
 	"!OperationTypeGameServerPayConnect\x10\xb1\x01\x12+\n" +
 	"&OperationTypePayOrderNotifyUndelivered\x10\xb2\x01\x12\"\n" +
-	"\x1dOperationTypePayOrderMarkPaid\x10\xb3\x012\x97#\n" +
-	"\x06System\x12d\n" +
-	"\rMePermissions\x12\x18.v1.MePermissionsRequest\x1a\x19.v1.MePermissionsResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/permissions/me\x12c\n" +
-	"\vCheckUpdate\x12\x16.v1.CheckUpdateRequest\x1a\x17.v1.CheckUpdateResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/system/update/check\x12g\n" +
-	"\fUpdateStatus\x12\x17.v1.UpdateStatusRequest\x1a\x18.v1.UpdateStatusResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/system/update/status\x12f\n" +
-	"\vStartUpdate\x12\x16.v1.StartUpdateRequest\x1a\x17.v1.StartUpdateResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/system/update/start\x12f\n" +
-	"\vApplyUpdate\x12\x16.v1.ApplyUpdateRequest\x1a\x17.v1.ApplyUpdateResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/system/update/apply\x12j\n" +
-	"\fCancelUpdate\x12\x17.v1.CancelUpdateRequest\x1a\x18.v1.CancelUpdateResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/system/update/cancel\x12f\n" +
-	"\rListDownloads\x12\x18.v1.ListDownloadsRequest\x1a\x19.v1.ListDownloadsResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/system/downloads\x12v\n" +
-	"\rPauseDownload\x12\x19.v1.DownloadActionRequest\x1a\x1a.v1.DownloadActionResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/system/downloads/{id}/pause\x12x\n" +
-	"\x0eResumeDownload\x12\x19.v1.DownloadActionRequest\x1a\x1a.v1.DownloadActionResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/system/downloads/{id}/resume\x12x\n" +
-	"\x0eCancelDownload\x12\x19.v1.DownloadActionRequest\x1a\x1a.v1.DownloadActionResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/system/downloads/{id}/cancel\x12n\n" +
-	"\x0eRemoveDownload\x12\x19.v1.DownloadActionRequest\x1a\x1a.v1.RemoveDownloadResponse\"%\x82\xd3\xe4\x93\x02\x1f*\x1d/api/v1/system/downloads/{id}\x12r\n" +
-	"\x0eClearDownloads\x12\x19.v1.ClearDownloadsRequest\x1a\x1a.v1.ClearDownloadsResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/system/downloads/clear\x12p\n" +
-	"\x10AdminPermissions\x12\x1b.v1.AdminPermissionsRequest\x1a\x1c.v1.AdminPermissionsResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/permissions/admin\x12\x86\x01\n" +
-	"\x14AdminPermissionsInfo\x12\x1f.v1.AdminPermissionsInfoRequest\x1a .v1.AdminPermissionsInfoResponse\"+\x82\xd3\xe4\x93\x02%\x12#/api/v1/permissions/admin/{menu_id}\x12\x80\x01\n" +
-	"\x13AdminAddPermissions\x12\x1e.v1.AdminAddPermissionsRequest\x1a\x1f.v1.AdminAddPermissionsResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/permissions/admin/add\x12\x89\x01\n" +
-	"\x14AdminEditPermissions\x12\x1f.v1.AdminEditPermissionsRequest\x1a .v1.AdminEditPermissionsResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/permissions/admin/{menu_id}\x12\x8c\x01\n" +
-	"\x16AdminDeletePermissions\x12!.v1.AdminDeletePermissionsRequest\x1a\".v1.AdminDeletePermissionsResponse\"+\x82\xd3\xe4\x93\x02%*#/api/v1/permissions/admin/{menu_id}\x12W\n" +
+	"\x1dOperationTypePayOrderMarkPaid\x10\xb3\x012\xa3(\n" +
+	"\x06System\x12j\n" +
+	"\rMePermissions\x12\x18.v1.MePermissionsRequest\x1a\x19.v1.MePermissionsResponse\"$\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/permissions/me\x12v\n" +
+	"\vCheckUpdate\x12\x16.v1.CheckUpdateRequest\x1a\x17.v1.CheckUpdateResponse\"6\xca\xf3\x18\x0f\x1a\rsystem:update\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/system/update/check\x12z\n" +
+	"\fUpdateStatus\x12\x17.v1.UpdateStatusRequest\x1a\x18.v1.UpdateStatusResponse\"7\xca\xf3\x18\x0f\x1a\rsystem:update\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/system/update/status\x12y\n" +
+	"\vStartUpdate\x12\x16.v1.StartUpdateRequest\x1a\x17.v1.StartUpdateResponse\"9\xca\xf3\x18\x0f\x1a\rsystem:update\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/system/update/start\x12y\n" +
+	"\vApplyUpdate\x12\x16.v1.ApplyUpdateRequest\x1a\x17.v1.ApplyUpdateResponse\"9\xca\xf3\x18\x0f\x1a\rsystem:update\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/system/update/apply\x12}\n" +
+	"\fCancelUpdate\x12\x17.v1.CancelUpdateRequest\x1a\x18.v1.CancelUpdateResponse\":\xca\xf3\x18\x0f\x1a\rsystem:update\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/system/update/cancel\x12l\n" +
+	"\rListDownloads\x12\x18.v1.ListDownloadsRequest\x1a\x19.v1.ListDownloadsResponse\"&\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/system/downloads\x12|\n" +
+	"\rPauseDownload\x12\x19.v1.DownloadActionRequest\x1a\x1a.v1.DownloadActionResponse\"4\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/system/downloads/{id}/pause\x12~\n" +
+	"\x0eResumeDownload\x12\x19.v1.DownloadActionRequest\x1a\x1a.v1.DownloadActionResponse\"5\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/system/downloads/{id}/resume\x12~\n" +
+	"\x0eCancelDownload\x12\x19.v1.DownloadActionRequest\x1a\x1a.v1.DownloadActionResponse\"5\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/system/downloads/{id}/cancel\x12t\n" +
+	"\x0eRemoveDownload\x12\x19.v1.DownloadActionRequest\x1a\x1a.v1.RemoveDownloadResponse\"+\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1f*\x1d/api/v1/system/downloads/{id}\x12x\n" +
+	"\x0eClearDownloads\x12\x19.v1.ClearDownloadsRequest\x1a\x1a.v1.ClearDownloadsResponse\"/\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/system/downloads/clear\x12\x7f\n" +
+	"\x10AdminPermissions\x12\x1b.v1.AdminPermissionsRequest\x1a\x1c.v1.AdminPermissionsResponse\"0\xca\xf3\x18\v\x1a\tmenu:view\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/permissions/admin\x12\x95\x01\n" +
+	"\x14AdminPermissionsInfo\x12\x1f.v1.AdminPermissionsInfoRequest\x1a .v1.AdminPermissionsInfoResponse\":\xca\xf3\x18\v\x1a\tmenu:view\x82\xd3\xe4\x93\x02%\x12#/api/v1/permissions/admin/{menu_id}\x12\x8e\x01\n" +
+	"\x13AdminAddPermissions\x12\x1e.v1.AdminAddPermissionsRequest\x1a\x1f.v1.AdminAddPermissionsResponse\"6\xca\xf3\x18\n" +
+	"\x1a\bmenu:add\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/permissions/admin/add\x12\x98\x01\n" +
+	"\x14AdminEditPermissions\x12\x1f.v1.AdminEditPermissionsRequest\x1a .v1.AdminEditPermissionsResponse\"=\xca\xf3\x18\v\x1a\tmenu:edit\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/permissions/admin/{menu_id}\x12\x9d\x01\n" +
+	"\x16AdminDeletePermissions\x12!.v1.AdminDeletePermissionsRequest\x1a\".v1.AdminDeletePermissionsResponse\"<\xca\xf3\x18\r\x1a\vmenu:delete\x82\xd3\xe4\x93\x02%*#/api/v1/permissions/admin/{menu_id}\x12f\n" +
 	"\n" +
-	"AdminRoles\x12\x15.v1.AdminRolesRequest\x1a\x16.v1.AdminRolesResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/role/admin\x12^\n" +
-	"\tAdminRole\x12\x14.v1.AdminRoleRequest\x1a\x15.v1.AdminRoleResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/role/admin/{role_id}\x12d\n" +
-	"\fAdminAddRole\x12\x17.v1.AdminAddRoleRequest\x1a\x18.v1.AdminAddRoleResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/v1/role/admin/add\x12m\n" +
-	"\rAdminEditRole\x12\x18.v1.AdminEditRoleRequest\x1a\x19.v1.AdminEditRoleResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/role/admin/{role_id}\x12j\n" +
-	"\x0fAdminDeleteRole\x12\x1a.v1.AdminDeleteRoleRequest\x1a\x1b.v1.AdminDeleteRoleResponse\"\x1e\x82\xd3\xe4\x93\x02\x18*\x16/api/v1/role/admin/del\x12c\n" +
-	"\vLoginConfig\x12\x16.v1.LoginConfigRequest\x1a\x17.v1.LoginConfigResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/system/login-config\x12x\n" +
-	"\x11UpdateLoginConfig\x12\x1c.v1.UpdateLoginConfigRequest\x1a\x1d.v1.UpdateLoginConfigResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/api/v1/system/login-config\x12_\n" +
+	"AdminRoles\x12\x15.v1.AdminRolesRequest\x1a\x16.v1.AdminRolesResponse\")\xca\xf3\x18\v\x1a\trole:view\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/role/admin\x12m\n" +
+	"\tAdminRole\x12\x14.v1.AdminRoleRequest\x1a\x15.v1.AdminRoleResponse\"3\xca\xf3\x18\v\x1a\trole:view\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/role/admin/{role_id}\x12r\n" +
+	"\fAdminAddRole\x12\x17.v1.AdminAddRoleRequest\x1a\x18.v1.AdminAddRoleResponse\"/\xca\xf3\x18\n" +
+	"\x1a\brole:add\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/v1/role/admin/add\x12|\n" +
+	"\rAdminEditRole\x12\x18.v1.AdminEditRoleRequest\x1a\x19.v1.AdminEditRoleResponse\"6\xca\xf3\x18\v\x1a\trole:edit\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/role/admin/{role_id}\x12{\n" +
+	"\x0fAdminDeleteRole\x12\x1a.v1.AdminDeleteRoleRequest\x1a\x1b.v1.AdminDeleteRoleResponse\"/\xca\xf3\x18\r\x1a\vrole:delete\x82\xd3\xe4\x93\x02\x18*\x16/api/v1/role/admin/del\x12i\n" +
+	"\vLoginConfig\x12\x16.v1.LoginConfigRequest\x1a\x17.v1.LoginConfigResponse\")\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/system/login-config\x12\x90\x01\n" +
+	"\x11UpdateLoginConfig\x12\x1c.v1.UpdateLoginConfigRequest\x1a\x1d.v1.UpdateLoginConfigResponse\">\xca\xf3\x18\x14\x1a\x12system_config:edit\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/api/v1/system/login-config\x12w\n" +
 	"\n" +
-	"SiteConfig\x12\x15.v1.SiteConfigRequest\x1a\x16.v1.SiteConfigResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/system/site-config\x12t\n" +
-	"\x10UpdateSiteConfig\x12\x1b.v1.UpdateSiteConfigRequest\x1a\x1c.v1.UpdateSiteConfigResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/system/site-config\x12c\n" +
-	"\vEmailConfig\x12\x16.v1.EmailConfigRequest\x1a\x17.v1.EmailConfigResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/system/email-config\x12x\n" +
-	"\x11UpdateEmailConfig\x12\x1c.v1.UpdateEmailConfigRequest\x1a\x1d.v1.UpdateEmailConfigResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/api/v1/system/email-config\x12\x80\x01\n" +
-	"\x13UpdateEmailTemplate\x12\x1e.v1.UpdateEmailTemplateRequest\x1a\x1f.v1.UpdateEmailTemplateResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\x1a\x1d/api/v1/system/email-template\x12k\n" +
-	"\rEmailTemplate\x12\x18.v1.EmailTemplateRequest\x1a\x19.v1.EmailTemplateResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/system/email-template\x12{\n" +
-	"\x12ListEmailTemplates\x12\x1d.v1.ListEmailTemplatesRequest\x1a\x1e.v1.ListEmailTemplatesResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/system/email-templates\x12w\n" +
-	"\x0fTestEmailConfig\x12\x1a.v1.TestEmailConfigRequest\x1a\x1b.v1.TestEmailConfigResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/system/email-config/test\x12k\n" +
-	"\rStorageConfig\x12\x18.v1.StorageConfigRequest\x1a\x19.v1.StorageConfigResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/system/storage-config\x12\x80\x01\n" +
-	"\x13UpdateStorageConfig\x12\x1e.v1.UpdateStorageConfigRequest\x1a\x1f.v1.UpdateStorageConfigResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\x1a\x1d/api/v1/system/storage-config\x12h\n" +
-	"\x0eSystemOverview\x12\x19.v1.SystemOverviewRequest\x1a\x1a.v1.SystemOverviewResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/system/overview\x12`\n" +
-	"\fSystemStatus\x12\x17.v1.SystemStatusRequest\x1a\x18.v1.SystemStatusResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/system/status\x12w\n" +
-	"\x11ListOperationLogs\x12\x1c.v1.ListOperationLogsRequest\x1a\x1d.v1.ListOperationLogsResponse\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/system/operation-logs\x12}\n" +
-	"\x11OperationLogStats\x12\x1c.v1.OperationLogStatsRequest\x1a\x1d.v1.OperationLogStatsResponse\"+\x82\xd3\xe4\x93\x02%\x12#/api/v1/system/operation-logs/stats\x12\xa2\x01\n" +
-	"\x1bUpdateOperationLogRetention\x12&.v1.UpdateOperationLogRetentionRequest\x1a'.v1.UpdateOperationLogRetentionResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\x1a'/api/v1/system/operation-logs/retentionB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"SiteConfig\x12\x15.v1.SiteConfigRequest\x1a\x16.v1.SiteConfigResponse\":\xca\xf3\x18\x14\x1a\x12system_config:view\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/system/site-config\x12\x8c\x01\n" +
+	"\x10UpdateSiteConfig\x12\x1b.v1.UpdateSiteConfigRequest\x1a\x1c.v1.UpdateSiteConfigResponse\"=\xca\xf3\x18\x14\x1a\x12system_config:edit\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/system/site-config\x12{\n" +
+	"\vEmailConfig\x12\x16.v1.EmailConfigRequest\x1a\x17.v1.EmailConfigResponse\";\xca\xf3\x18\x14\x1a\x12system_config:view\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/system/email-config\x12\x90\x01\n" +
+	"\x11UpdateEmailConfig\x12\x1c.v1.UpdateEmailConfigRequest\x1a\x1d.v1.UpdateEmailConfigResponse\">\xca\xf3\x18\x14\x1a\x12system_config:edit\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/api/v1/system/email-config\x12\x98\x01\n" +
+	"\x13UpdateEmailTemplate\x12\x1e.v1.UpdateEmailTemplateRequest\x1a\x1f.v1.UpdateEmailTemplateResponse\"@\xca\xf3\x18\x14\x1a\x12system_config:edit\x82\xd3\xe4\x93\x02\":\x01*\x1a\x1d/api/v1/system/email-template\x12\x83\x01\n" +
+	"\rEmailTemplate\x12\x18.v1.EmailTemplateRequest\x1a\x19.v1.EmailTemplateResponse\"=\xca\xf3\x18\x14\x1a\x12system_config:view\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/system/email-template\x12\x93\x01\n" +
+	"\x12ListEmailTemplates\x12\x1d.v1.ListEmailTemplatesRequest\x1a\x1e.v1.ListEmailTemplatesResponse\">\xca\xf3\x18\x14\x1a\x12system_config:view\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/system/email-templates\x12\x8f\x01\n" +
+	"\x0fTestEmailConfig\x12\x1a.v1.TestEmailConfigRequest\x1a\x1b.v1.TestEmailConfigResponse\"C\xca\xf3\x18\x14\x1a\x12system_config:edit\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/system/email-config/test\x12\x83\x01\n" +
+	"\rStorageConfig\x12\x18.v1.StorageConfigRequest\x1a\x19.v1.StorageConfigResponse\"=\xca\xf3\x18\x14\x1a\x12system_config:view\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/system/storage-config\x12\x98\x01\n" +
+	"\x13UpdateStorageConfig\x12\x1e.v1.UpdateStorageConfigRequest\x1a\x1f.v1.UpdateStorageConfigResponse\"@\xca\xf3\x18\x14\x1a\x12system_config:edit\x82\xd3\xe4\x93\x02\":\x01*\x1a\x1d/api/v1/system/storage-config\x12n\n" +
+	"\x0eSystemOverview\x12\x19.v1.SystemOverviewRequest\x1a\x1a.v1.SystemOverviewResponse\"%\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/system/overview\x12f\n" +
+	"\fSystemStatus\x12\x17.v1.SystemStatusRequest\x1a\x18.v1.SystemStatusResponse\"#\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/system/status\x12\x8f\x01\n" +
+	"\x11ListOperationLogs\x12\x1c.v1.ListOperationLogsRequest\x1a\x1d.v1.ListOperationLogsResponse\"=\xca\xf3\x18\x14\x1a\x12system_config:view\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/system/operation-logs\x12\x95\x01\n" +
+	"\x11OperationLogStats\x12\x1c.v1.OperationLogStatsRequest\x1a\x1d.v1.OperationLogStatsResponse\"C\xca\xf3\x18\x14\x1a\x12system_config:view\x82\xd3\xe4\x93\x02%\x12#/api/v1/system/operation-logs/stats\x12\xba\x01\n" +
+	"\x1bUpdateOperationLogRetention\x12&.v1.UpdateOperationLogRetentionRequest\x1a'.v1.UpdateOperationLogRetentionResponse\"J\xca\xf3\x18\x14\x1a\x12system_config:edit\x82\xd3\xe4\x93\x02,:\x01*\x1a'/api/v1/system/operation-logs/retentionB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_system_proto_rawDescOnce sync.Once

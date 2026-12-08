@@ -5,13 +5,15 @@ import (
 	"encoding/json"
 	"io"
 	"mime"
+	"momoko/pkg/access"
+	"momoko/pkg/constant"
 	nethttp "net/http"
+	stdhttp "net/http"
 	"regexp"
 	"strconv"
 	"sync"
 
 	containertypes "github.com/docker/docker/api/types/container"
-	"github.com/go-kratos/kratos/v2/transport/http"
 	"golang.org/x/net/websocket"
 
 	v1 "momoko/api/gen/v1"
@@ -29,12 +31,15 @@ func NewDockerService(uc *biz.DockerUsecase) *DockerService {
 	return &DockerService{uc: uc}
 }
 
-func (d *DockerService) RegisterWsServer(srv *http.Server) {
-	srv.Handle(biz.DockerContainerLogsWSPath, websocket.Handler(d.RunContainerLogsWsConn))
-	srv.Handle(biz.DockerContainerExecWSPath, websocket.Handler(d.RunContainerExecWsConn))
-	srv.Handle(biz.DockerTaskWSPath, websocket.Handler(d.RunTaskWsConn))
-	srv.HandleFunc(biz.DockerImageExportPath, d.ExportImages)
-	srv.HandleFunc(biz.DockerImageImportPath, d.ImportImages)
+// Routes 原始 HTTP 路由与它们的鉴权。
+func (d *DockerService) Routes() []access.Route {
+	return []access.Route{
+		{Path: biz.DockerContainerLogsWSPath, Rule: access.ForPermission(string(constant.DockerView)), Handler: websocket.Handler(d.RunContainerLogsWsConn)},
+		{Path: biz.DockerContainerExecWSPath, Rule: access.ForPermission(string(constant.DockerContainerManage)), Handler: websocket.Handler(d.RunContainerExecWsConn)},
+		{Path: biz.DockerTaskWSPath, Rule: access.ForPermission(string(constant.DockerView)), Handler: websocket.Handler(d.RunTaskWsConn)},
+		{Path: biz.DockerImageExportPath, Rule: access.ForPermission(string(constant.DockerImageManage)), Handler: stdhttp.HandlerFunc(d.ExportImages)},
+		{Path: biz.DockerImageImportPath, Rule: access.ForPermission(string(constant.DockerImageManage)), Handler: stdhttp.HandlerFunc(d.ImportImages)},
+	}
 }
 
 var exportNameRe = regexp.MustCompile(`[^a-zA-Z0-9._-]+`)

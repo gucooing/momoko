@@ -80,9 +80,29 @@ func UserID(v string) predicate.FileShare {
 	return predicate.FileShare(sql.FieldEQ(FieldUserID, v))
 }
 
+// SourceID applies equality check predicate on the "source_id" field. It's identical to SourceIDEQ.
+func SourceID(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldSourceID, v))
+}
+
+// Path applies equality check predicate on the "path" field. It's identical to PathEQ.
+func Path(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldPath, v))
+}
+
 // Name applies equality check predicate on the "name" field. It's identical to NameEQ.
 func Name(v string) predicate.FileShare {
 	return predicate.FileShare(sql.FieldEQ(FieldName, v))
+}
+
+// Size applies equality check predicate on the "size" field. It's identical to SizeEQ.
+func Size(v uint64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldSize, v))
+}
+
+// FileCount applies equality check predicate on the "file_count" field. It's identical to FileCountEQ.
+func FileCount(v int64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldFileCount, v))
 }
 
 // Token applies equality check predicate on the "token" field. It's identical to TokenEQ.
@@ -93,6 +113,11 @@ func Token(v string) predicate.FileShare {
 // Code applies equality check predicate on the "code" field. It's identical to CodeEQ.
 func Code(v string) predicate.FileShare {
 	return predicate.FileShare(sql.FieldEQ(FieldCode, v))
+}
+
+// Direct applies equality check predicate on the "direct" field. It's identical to DirectEQ.
+func Direct(v bool) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldDirect, v))
 }
 
 // ExpiresAt applies equality check predicate on the "expires_at" field. It's identical to ExpiresAtEQ.
@@ -260,6 +285,156 @@ func UserIDContainsFold(v string) predicate.FileShare {
 	return predicate.FileShare(sql.FieldContainsFold(FieldUserID, v))
 }
 
+// KindEQ applies the EQ predicate on the "kind" field.
+func KindEQ(v Kind) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldKind, v))
+}
+
+// KindNEQ applies the NEQ predicate on the "kind" field.
+func KindNEQ(v Kind) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNEQ(FieldKind, v))
+}
+
+// KindIn applies the In predicate on the "kind" field.
+func KindIn(vs ...Kind) predicate.FileShare {
+	return predicate.FileShare(sql.FieldIn(FieldKind, vs...))
+}
+
+// KindNotIn applies the NotIn predicate on the "kind" field.
+func KindNotIn(vs ...Kind) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNotIn(FieldKind, vs...))
+}
+
+// SourceIDEQ applies the EQ predicate on the "source_id" field.
+func SourceIDEQ(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldSourceID, v))
+}
+
+// SourceIDNEQ applies the NEQ predicate on the "source_id" field.
+func SourceIDNEQ(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNEQ(FieldSourceID, v))
+}
+
+// SourceIDIn applies the In predicate on the "source_id" field.
+func SourceIDIn(vs ...string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldIn(FieldSourceID, vs...))
+}
+
+// SourceIDNotIn applies the NotIn predicate on the "source_id" field.
+func SourceIDNotIn(vs ...string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNotIn(FieldSourceID, vs...))
+}
+
+// SourceIDGT applies the GT predicate on the "source_id" field.
+func SourceIDGT(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldGT(FieldSourceID, v))
+}
+
+// SourceIDGTE applies the GTE predicate on the "source_id" field.
+func SourceIDGTE(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldGTE(FieldSourceID, v))
+}
+
+// SourceIDLT applies the LT predicate on the "source_id" field.
+func SourceIDLT(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldLT(FieldSourceID, v))
+}
+
+// SourceIDLTE applies the LTE predicate on the "source_id" field.
+func SourceIDLTE(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldLTE(FieldSourceID, v))
+}
+
+// SourceIDContains applies the Contains predicate on the "source_id" field.
+func SourceIDContains(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldContains(FieldSourceID, v))
+}
+
+// SourceIDHasPrefix applies the HasPrefix predicate on the "source_id" field.
+func SourceIDHasPrefix(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldHasPrefix(FieldSourceID, v))
+}
+
+// SourceIDHasSuffix applies the HasSuffix predicate on the "source_id" field.
+func SourceIDHasSuffix(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldHasSuffix(FieldSourceID, v))
+}
+
+// SourceIDEqualFold applies the EqualFold predicate on the "source_id" field.
+func SourceIDEqualFold(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEqualFold(FieldSourceID, v))
+}
+
+// SourceIDContainsFold applies the ContainsFold predicate on the "source_id" field.
+func SourceIDContainsFold(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldContainsFold(FieldSourceID, v))
+}
+
+// PathEQ applies the EQ predicate on the "path" field.
+func PathEQ(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldPath, v))
+}
+
+// PathNEQ applies the NEQ predicate on the "path" field.
+func PathNEQ(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNEQ(FieldPath, v))
+}
+
+// PathIn applies the In predicate on the "path" field.
+func PathIn(vs ...string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldIn(FieldPath, vs...))
+}
+
+// PathNotIn applies the NotIn predicate on the "path" field.
+func PathNotIn(vs ...string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNotIn(FieldPath, vs...))
+}
+
+// PathGT applies the GT predicate on the "path" field.
+func PathGT(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldGT(FieldPath, v))
+}
+
+// PathGTE applies the GTE predicate on the "path" field.
+func PathGTE(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldGTE(FieldPath, v))
+}
+
+// PathLT applies the LT predicate on the "path" field.
+func PathLT(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldLT(FieldPath, v))
+}
+
+// PathLTE applies the LTE predicate on the "path" field.
+func PathLTE(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldLTE(FieldPath, v))
+}
+
+// PathContains applies the Contains predicate on the "path" field.
+func PathContains(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldContains(FieldPath, v))
+}
+
+// PathHasPrefix applies the HasPrefix predicate on the "path" field.
+func PathHasPrefix(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldHasPrefix(FieldPath, v))
+}
+
+// PathHasSuffix applies the HasSuffix predicate on the "path" field.
+func PathHasSuffix(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldHasSuffix(FieldPath, v))
+}
+
+// PathEqualFold applies the EqualFold predicate on the "path" field.
+func PathEqualFold(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEqualFold(FieldPath, v))
+}
+
+// PathContainsFold applies the ContainsFold predicate on the "path" field.
+func PathContainsFold(v string) predicate.FileShare {
+	return predicate.FileShare(sql.FieldContainsFold(FieldPath, v))
+}
+
 // NameEQ applies the EQ predicate on the "name" field.
 func NameEQ(v string) predicate.FileShare {
 	return predicate.FileShare(sql.FieldEQ(FieldName, v))
@@ -323,6 +498,86 @@ func NameEqualFold(v string) predicate.FileShare {
 // NameContainsFold applies the ContainsFold predicate on the "name" field.
 func NameContainsFold(v string) predicate.FileShare {
 	return predicate.FileShare(sql.FieldContainsFold(FieldName, v))
+}
+
+// SizeEQ applies the EQ predicate on the "size" field.
+func SizeEQ(v uint64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldSize, v))
+}
+
+// SizeNEQ applies the NEQ predicate on the "size" field.
+func SizeNEQ(v uint64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNEQ(FieldSize, v))
+}
+
+// SizeIn applies the In predicate on the "size" field.
+func SizeIn(vs ...uint64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldIn(FieldSize, vs...))
+}
+
+// SizeNotIn applies the NotIn predicate on the "size" field.
+func SizeNotIn(vs ...uint64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNotIn(FieldSize, vs...))
+}
+
+// SizeGT applies the GT predicate on the "size" field.
+func SizeGT(v uint64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldGT(FieldSize, v))
+}
+
+// SizeGTE applies the GTE predicate on the "size" field.
+func SizeGTE(v uint64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldGTE(FieldSize, v))
+}
+
+// SizeLT applies the LT predicate on the "size" field.
+func SizeLT(v uint64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldLT(FieldSize, v))
+}
+
+// SizeLTE applies the LTE predicate on the "size" field.
+func SizeLTE(v uint64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldLTE(FieldSize, v))
+}
+
+// FileCountEQ applies the EQ predicate on the "file_count" field.
+func FileCountEQ(v int64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldFileCount, v))
+}
+
+// FileCountNEQ applies the NEQ predicate on the "file_count" field.
+func FileCountNEQ(v int64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNEQ(FieldFileCount, v))
+}
+
+// FileCountIn applies the In predicate on the "file_count" field.
+func FileCountIn(vs ...int64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldIn(FieldFileCount, vs...))
+}
+
+// FileCountNotIn applies the NotIn predicate on the "file_count" field.
+func FileCountNotIn(vs ...int64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNotIn(FieldFileCount, vs...))
+}
+
+// FileCountGT applies the GT predicate on the "file_count" field.
+func FileCountGT(v int64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldGT(FieldFileCount, v))
+}
+
+// FileCountGTE applies the GTE predicate on the "file_count" field.
+func FileCountGTE(v int64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldGTE(FieldFileCount, v))
+}
+
+// FileCountLT applies the LT predicate on the "file_count" field.
+func FileCountLT(v int64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldLT(FieldFileCount, v))
+}
+
+// FileCountLTE applies the LTE predicate on the "file_count" field.
+func FileCountLTE(v int64) predicate.FileShare {
+	return predicate.FileShare(sql.FieldLTE(FieldFileCount, v))
 }
 
 // TokenEQ applies the EQ predicate on the "token" field.
@@ -453,6 +708,16 @@ func CodeEqualFold(v string) predicate.FileShare {
 // CodeContainsFold applies the ContainsFold predicate on the "code" field.
 func CodeContainsFold(v string) predicate.FileShare {
 	return predicate.FileShare(sql.FieldContainsFold(FieldCode, v))
+}
+
+// DirectEQ applies the EQ predicate on the "direct" field.
+func DirectEQ(v bool) predicate.FileShare {
+	return predicate.FileShare(sql.FieldEQ(FieldDirect, v))
+}
+
+// DirectNEQ applies the NEQ predicate on the "direct" field.
+func DirectNEQ(v bool) predicate.FileShare {
+	return predicate.FileShare(sql.FieldNEQ(FieldDirect, v))
 }
 
 // ExpiresAtEQ applies the EQ predicate on the "expires_at" field.

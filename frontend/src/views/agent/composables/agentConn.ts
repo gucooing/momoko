@@ -1,5 +1,5 @@
-// Agent 页面和后端之间的那一条 WebSocket：Code 页和管理页（都在 KeepAlive 里）共用，有人用时连着、
-// 都不用了就断开；断线自动重连（1、2、4… 秒，最多 10 秒），重连后让各自补上自己的订阅。
+// Agent 页面和后端之间的那一条 WebSocket：用它的页面（Code 页、会话和官方账户标签）挂着就连着，
+// 页面都卸载了就断开；断线自动重连（1、2、4… 秒，最多 10 秒），重连后让各自补上自己的订阅。
 import { AGENT_WS_PATH } from '@/api/agent'
 import { buildBackendWebSocketUrl } from '@/utils/websocket'
 

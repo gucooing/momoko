@@ -5,7 +5,6 @@
 // source: v1/agent.proto
 
 /* eslint-disable */
-import type { UploadInfo } from "./file";
 
 export const protobufPackage = "v1";
 
@@ -275,7 +274,7 @@ export interface AgentAttachment {
   path: string;
   /** paste 的原文；snippet 选中的文字 */
   text: string;
-  /** image / file：上传（PreSignAgentUpload）的 id */
+  /** image / file：上传（CreateAgentUpload）的 id */
   uploadId: string;
 }
 
@@ -856,7 +855,7 @@ export interface ReadAgentSessionFileResponse {
   modTime: number;
 }
 
-export interface SignAgentFilesRequest {
+export interface AgentFileDownloadsRequest {
   /** 会话的文件；新会话页还没有会话时给工作区 */
   sessionId: string;
   workspaceId: string;
@@ -866,20 +865,16 @@ export interface SignAgentFilesRequest {
   uploads: boolean;
 }
 
-export interface SignAgentFilesResponse {
-  /** 和 paths 一一对应；文件不在或不在能访问的目录里为空 */
+export interface AgentFileDownloads {
+  /** 下载地址（在浏览器里打开），和 paths 一一对应；文件不在或不在能访问的目录里为空 */
   urls: string[];
 }
 
-export interface PreSignAgentUploadRequest {
+export interface AgentUploadRequest {
   fileName: string;
   fileSize: number;
   /** 文件指纹（和文件管理的上传一样算）：同一个文件续传、已经传完的直接用 */
   hash: string;
-}
-
-export interface PreSignAgentUploadResponse {
-  info: UploadInfo | undefined;
 }
 
 export interface SearchAgentFilesRequest {
@@ -1473,7 +1468,7 @@ export interface ImportAgentSkillRequest {
   /** 导入成共享的（Agent 管理页，要有 agent:admin）：all | users；空是导入成自己的 */
   share: string;
   shareUserIds: string[];
-  /** zip：上传（PreSignAgentUpload）的 id */
+  /** zip：上传（CreateAgentUpload）的 id */
   uploadId: string;
 }
 

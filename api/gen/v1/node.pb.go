@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -2236,7 +2237,7 @@ var File_v1_node_proto protoreflect.FileDescriptor
 
 const file_v1_node_proto_rawDesc = "" +
 	"\n" +
-	"\rv1/node.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb2\x01\n" +
+	"\rv1/node.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"\xb2\x01\n" +
 	"\x13CreateAPIKeyRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12>\n" +
 	"\n" +
@@ -2434,24 +2435,25 @@ const file_v1_node_proto_rawDesc = "" +
 	"\x11NodeState_Unknown\x10\x00\x12\x14\n" +
 	"\x10NodeState_Online\x10\x01\x12\x15\n" +
 	"\x11NodeState_Offline\x10\x02\x12\x1a\n" +
-	"\x16NodeState_Unauthorized\x10\x032\xb8\t\n" +
-	"\vNodeService\x12b\n" +
-	"\fCreateAPIKey\x12\x17.v1.CreateAPIKeyRequest\x1a\x18.v1.CreateAPIKeyResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/node/api-key\x12\\\n" +
-	"\vListAPIKeys\x12\x16.v1.ListAPIKeysRequest\x1a\x17.v1.ListAPIKeysResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/node/api-key\x12f\n" +
+	"\x16NodeState_Unauthorized\x10\x032\xbe\n" +
 	"\n" +
-	"CopyAPIKey\x12\x15.v1.CopyAPIKeyRequest\x1a\x16.v1.CopyAPIKeyResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/node/api-key/{id}/copy\x12g\n" +
-	"\fUpdateAPIKey\x12\x17.v1.UpdateAPIKeyRequest\x1a\x18.v1.UpdateAPIKeyResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/api/v1/node/api-key/{id}\x12r\n" +
-	"\rRefreshAPIKey\x12\x18.v1.RefreshAPIKeyRequest\x1a\x19.v1.RefreshAPIKeyResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/node/api-key/{id}/refresh\x12d\n" +
-	"\fDeleteAPIKey\x12\x17.v1.DeleteAPIKeyRequest\x1a\x18.v1.DeleteAPIKeyResponse\"!\x82\xd3\xe4\x93\x02\x1b*\x19/api/v1/node/api-key/{id}\x12T\n" +
-	"\tListNodes\x12\x14.v1.ListNodesRequest\x1a\x15.v1.ListNodesResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/node/nodes\x12Z\n" +
+	"\vNodeService\x12h\n" +
+	"\fCreateAPIKey\x12\x17.v1.CreateAPIKeyRequest\x1a\x18.v1.CreateAPIKeyResponse\"%\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/node/api-key\x12b\n" +
+	"\vListAPIKeys\x12\x16.v1.ListAPIKeysRequest\x1a\x17.v1.ListAPIKeysResponse\"\"\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/node/api-key\x12l\n" +
 	"\n" +
-	"CreateNode\x12\x15.v1.CreateNodeRequest\x1a\x16.v1.CreateNodeResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/v1/node/nodes\x12_\n" +
+	"CopyAPIKey\x12\x15.v1.CopyAPIKeyRequest\x1a\x16.v1.CopyAPIKeyResponse\"/\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/node/api-key/{id}/copy\x12m\n" +
+	"\fUpdateAPIKey\x12\x17.v1.UpdateAPIKeyRequest\x1a\x18.v1.UpdateAPIKeyResponse\"*\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/api/v1/node/api-key/{id}\x12x\n" +
+	"\rRefreshAPIKey\x12\x18.v1.RefreshAPIKeyRequest\x1a\x19.v1.RefreshAPIKeyResponse\"2\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/node/api-key/{id}/refresh\x12j\n" +
+	"\fDeleteAPIKey\x12\x17.v1.DeleteAPIKeyRequest\x1a\x18.v1.DeleteAPIKeyResponse\"'\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1b*\x19/api/v1/node/api-key/{id}\x12c\n" +
+	"\tListNodes\x12\x14.v1.ListNodesRequest\x1a\x15.v1.ListNodesResponse\")\xca\xf3\x18\v\x1a\tnode:view\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/node/nodes\x12k\n" +
 	"\n" +
-	"UpdateNode\x12\x15.v1.UpdateNodeRequest\x1a\x16.v1.UpdateNodeResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\x1a\x17/api/v1/node/nodes/{id}\x12\\\n" +
+	"CreateNode\x12\x15.v1.CreateNodeRequest\x1a\x16.v1.CreateNodeResponse\".\xca\xf3\x18\r\x1a\vnode:manage\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/v1/node/nodes\x12p\n" +
 	"\n" +
-	"DeleteNode\x12\x15.v1.DeleteNodeRequest\x1a\x16.v1.DeleteNodeResponse\"\x1f\x82\xd3\xe4\x93\x02\x19*\x17/api/v1/node/nodes/{id}\x12Y\n" +
-	"\bTestNode\x12\x13.v1.TestNodeRequest\x1a\x14.v1.TestNodeResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/v1/node/nodes/test\x12p\n" +
-	"\x0eGetNodeContext\x12\x19.v1.GetNodeContextRequest\x1a\x1a.v1.GetNodeContextResponse\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/v1/node/nodes/{id}/contextB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"UpdateNode\x12\x15.v1.UpdateNodeRequest\x1a\x16.v1.UpdateNodeResponse\"3\xca\xf3\x18\r\x1a\vnode:manage\x82\xd3\xe4\x93\x02\x1c:\x01*\x1a\x17/api/v1/node/nodes/{id}\x12m\n" +
+	"\n" +
+	"DeleteNode\x12\x15.v1.DeleteNodeRequest\x1a\x16.v1.DeleteNodeResponse\"0\xca\xf3\x18\r\x1a\vnode:manage\x82\xd3\xe4\x93\x02\x19*\x17/api/v1/node/nodes/{id}\x12j\n" +
+	"\bTestNode\x12\x13.v1.TestNodeRequest\x1a\x14.v1.TestNodeResponse\"3\xca\xf3\x18\r\x1a\vnode:manage\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/v1/node/nodes/test\x12\x7f\n" +
+	"\x0eGetNodeContext\x12\x19.v1.GetNodeContextRequest\x1a\x1a.v1.GetNodeContextResponse\"6\xca\xf3\x18\v\x1a\tnode:view\x82\xd3\xe4\x93\x02!\x12\x1f/api/v1/node/nodes/{id}/contextB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_node_proto_rawDescOnce sync.Once

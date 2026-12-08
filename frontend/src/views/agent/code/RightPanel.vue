@@ -171,8 +171,8 @@
       </template>
     </div>
 
-    <!-- 文件：第一次打开后一直留着（切走再回来展开的文件夹还在） -->
-    <div v-if="filesSeen" v-show="tab === 'files'" class="agc-right__body">
+    <!-- 文件：切到这个标签时新建文件树，从会话目录读起 -->
+    <div v-if="tab === 'files'" class="agc-right__body">
       <FileTree
         ref="treeRef"
         :scope="{ sessionId: session.id }"
@@ -252,16 +252,13 @@ const { t } = useI18n()
 const router = useRouter()
 
 // —— Git ——
-// 状态放在这里（不放在 Git 标签里）：切到别的标签再回来，提交说明、选中的仓库和视图都还在；标签上的数字也一直有。
+// 状态放在这里（不放在 Git 标签里）：没提交的提交说明、选中的仓库和视图跟着会话，标签上的数字一直显示；
+// 改动列表每次切到 Git 标签都重新读。
 const git = createGitStore({
   sessionId: () => props.session.id,
   onChanged: () => {
-    // 文件树、打开的文件跟着变（撤销、切换分支、拉取……）
-    treeStale = true
-    if (tab.value === 'files') {
-      treeStale = false
-      void reloadTree()
-    }
+    // 文件树（开着的话）、打开的文件跟着变（撤销、切换分支、拉取……）
+    void reloadTree()
     emit('gitChanged')
   },
   openFile: (path) => emit('openFile', path),
@@ -297,7 +294,6 @@ watch(git.repos, () => {
 })
 
 // —— 文件 ——
-const filesSeen = ref(false)
 const treeRef = ref<InstanceType<typeof FileTree> | null>(null)
 const reloadTree = async () => {
   await treeRef.value?.reload()
@@ -555,20 +551,10 @@ const loadProcess = async () => {
 }
 
 // —— 刷新时机 ——
-// Git 和文件都要跑 git，只在对应的标签开着时读：别的标签开着时一轮结束只记下「过期了」，切过去再读。
-let gitStale = true
-let treeStale = true
+// Git 和文件都要跑 git，只读开着的那个标签：切到哪个标签就读哪个（文件树挂上时自己读），
+// 开着的标签在换了会话、一轮对话结束时重读。
 const refresh = () => {
-  if (tab.value === 'git' && gitStale) {
-    gitStale = false
-    void git.load()
-  }
-  if (tab.value === 'files') {
-    // 第一次打开时文件树自己会读；之后一轮结束过才重读
-    if (!filesSeen.value) filesSeen.value = true
-    else if (treeStale) void reloadTree()
-    treeStale = false
-  }
+  if (tab.value === 'git') void git.load()
   if (tab.value === 'info') void loadProcess()
 }
 watch(
@@ -578,9 +564,6 @@ watch(
     pendingFocus = ''
     taskOpen.clear()
     proc.value = null
-    // 换了会话文件树自己会重读
-    gitStale = true
-    treeStale = false
     refresh()
   },
   { immediate: true },
@@ -589,8 +572,8 @@ watch(tab, refresh)
 watch(
   () => props.tick,
   () => {
-    gitStale = treeStale = true
     refresh()
+    void reloadTree()
   },
 )
 watch(

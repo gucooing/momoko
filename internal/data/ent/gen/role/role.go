@@ -27,6 +27,8 @@ const (
 	FieldIsBuiltin = "is_builtin"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
+	// FieldPermissions holds the string denoting the permissions field in the database.
+	FieldPermissions = "permissions"
 	// EdgeMenus holds the string denoting the menus edge name in mutations.
 	EdgeMenus = "menus"
 	// EdgeUsers holds the string denoting the users edge name in mutations.
@@ -54,6 +56,7 @@ var Columns = []string{
 	FieldDescription,
 	FieldIsBuiltin,
 	FieldStatus,
+	FieldPermissions,
 }
 
 var (

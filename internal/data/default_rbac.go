@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"momoko/internal/biz"
 	"momoko/internal/data/ent/gen"
 	entmenu "momoko/internal/data/ent/gen/menu"
 	entrole "momoko/internal/data/ent/gen/role"
@@ -25,14 +26,6 @@ type defaultMenu struct {
 	ParentID   *string
 }
 
-// builtinMenuGrant 内置菜单结构调整时的角色权限迁移项。
-type builtinMenuGrant struct {
-	Target           string
-	Source           string
-	LegacyPath       string
-	LegacyPermission string // 可选：路径未变时用旧权限码识别旧结构
-}
-
 type defaultRole struct {
 	ID          string
 	Name        string
@@ -40,6 +33,7 @@ type defaultRole struct {
 	Description string
 	IsBuiltin   bool
 	Status      entrole.Status
+	Permissions []string
 }
 
 type defaultUser struct {
@@ -55,10 +49,9 @@ type defaultUser struct {
 }
 
 var (
-	builtinAdminUserID          = "admin_1"
-	adminPermissionRoleID       = "role_1"
-	noPermissionRoleID          = "role_2"
-	builtinRoleWithMenuPermsIDs = []string{"role_1"}
+	builtinAdminUserID    = "admin_1"
+	adminPermissionRoleID = "role_1"
+	noPermissionRoleID    = "role_2"
 	// 内置菜单与原型导航一一对应：同一页面里的标签（如 Docker 的容器/镜像/网络/连接配置）是这一个菜单下的
 	// 「按钮」权限项，页面用 ?tab= 切换；按钮的权限码同时决定标签是否可见与对应接口能否调用。
 	// 内置菜单由代码定义，启动时同步结构、标题、图标与排序（保留启用状态）。
@@ -162,30 +155,6 @@ var (
 		newDefaultMenu("menu_12_7", entmenu.TypeMenu, "/system/mcp", "Momoko MCP", "HOutline:LinkIcon", new("menu_12"), 4, "", entmenu.StatusActive),
 	}
 
-	// 旧版菜单（每个子页一个菜单）合并成单页后，把原先拥有子页菜单的自定义角色迁移到新结构：
-	// 拥有 source 的角色补上 target。只在 source 仍是旧结构（legacyPath 菜单）时执行一次。
-	builtinMenuGrants = []builtinMenuGrant{
-		{Target: "menu_3_1_button_0", Source: "menu_3_1", LegacyPath: "/file/index"},
-		{Target: "menu_3_1", Source: "menu_3_2", LegacyPath: "/file/share"},
-		{Target: "menu_3_1", Source: "menu_3_3", LegacyPath: "/file/source"},
-		{Target: "menu_5_1", Source: "menu_5_2", LegacyPath: "/docker/image"},
-		{Target: "menu_5_1", Source: "menu_5_3", LegacyPath: "/docker/network"},
-		{Target: "menu_5_1", Source: "menu_5_5", LegacyPath: "/docker/config"},
-		{Target: "menu_6", Source: "menu_8_1", LegacyPath: "/iqcheck/prompt"},
-		{Target: "menu_8_1", Source: "menu_8_2", LegacyPath: "/iqcheck/site"},
-		{Target: "menu_6", Source: "menu_8_2", LegacyPath: "/iqcheck/site"},
-		{Target: "menu_12", Source: "menu_4_2", LegacyPath: "/node/list"},
-		{Target: "menu_4_2_button_1", Source: "menu_4_2", LegacyPath: "/node/list"},
-		{Target: "menu_12", Source: "menu_4_1", LegacyPath: "/node/key"},
-		{Target: "menu_4_2", Source: "menu_4_1", LegacyPath: "/node/key"},
-		{Target: "menu_12_1", Source: "menu_12_2", LegacyPath: "/system/role"},
-		{Target: "menu_12_1", Source: "menu_12_3", LegacyPath: "/system/menu"},
-		{Target: "menu_12_6_button_0", Source: "menu_12_6", LegacyPath: "/system/task"},
-		{Target: "menu_12_6", Source: "menu_12_4", LegacyPath: "/system/operation"},
-		{Target: "menu_12_5_button_0", Source: "menu_12_5", LegacyPath: "/system/settings", LegacyPermission: string(constant.SystemConfigView)},
-		// Agent 设置（以前叫 Agent 管理）以前整页要 agent:manage：原来有这一页的角色补上「管理运行时和官方账户」（页面本身改成 agent:use）
-		{Target: "menu_14_2_button_0", Source: "menu_14_2", LegacyPath: "/agent/manage", LegacyPermission: string(constant.AgentManage)},
-	}
 	builtinDefaultRoles = []defaultRole{
 		{
 			ID:          adminPermissionRoleID,
@@ -194,6 +163,7 @@ var (
 			Description: "拥有系统所有权限，可管理所有功能",
 			IsBuiltin:   true,
 			Status:      entrole.StatusActive,
+			Permissions: []string{biz.AllPermissions},
 		},
 		{
 			ID:          noPermissionRoleID,
@@ -243,11 +213,6 @@ func syncDefaultRBACWithUsers(ctx context.Context, client *gen.Client, users []*
 		}
 		roleIDs[role.ID] = struct{}{}
 	}
-	for _, roleID := range builtinRoleWithMenuPermsIDs {
-		if _, ok := roleIDs[roleID]; !ok {
-			return fmt.Errorf("builtin role for menu perms not found: %s", roleID)
-		}
-	}
 	userIDs := make(map[string]struct{}, len(users))
 	for _, user := range users {
 		if _, ok := userIDs[user.ID]; ok {
@@ -273,26 +238,7 @@ func syncDefaultRBACWithUsers(ctx context.Context, client *gen.Client, users []*
 		return err
 	}
 
-	// 1. 识别需要迁移的旧结构（在菜单被改写之前判断）
-	pendingGrants := make([]builtinMenuGrant, 0, len(builtinMenuGrants))
-	for _, g := range builtinMenuGrants {
-		src, err := tx.Menu.Get(ctx, g.Source)
-		if gen.IsNotFound(err) {
-			continue
-		}
-		if err != nil {
-			return rollback(fmt.Errorf("load builtin menu %s failed: %w", g.Source, err))
-		}
-		if src.Path != g.LegacyPath {
-			continue
-		}
-		if g.LegacyPermission != "" && src.Permission != g.LegacyPermission {
-			continue
-		}
-		pendingGrants = append(pendingGrants, g)
-	}
-
-	// 2. 写入/同步内置菜单（结构、标题、图标、排序以代码为准，保留启用状态）。
+	// 1. 写入/同步内置菜单（结构、标题、图标、排序以代码为准，保留启用状态）。
 	//    先写父级再写子级（列表本身按父在前排列），保证改挂父级时父级已存在。
 	for _, item := range builtinDefaultMenus {
 		builder := tx.Menu.Create().
@@ -330,25 +276,7 @@ func syncDefaultRBACWithUsers(ctx context.Context, client *gen.Client, users []*
 		}
 	}
 
-	// 3. 旧结构的自定义角色补上新结构对应的菜单
-	for _, g := range pendingGrants {
-		roleIDs, err := tx.Role.Query().
-			Where(
-				entrole.HasMenusWith(entmenu.ID(g.Source)),
-				entrole.Not(entrole.HasMenusWith(entmenu.ID(g.Target))),
-			).
-			IDs(ctx)
-		if err != nil {
-			return rollback(fmt.Errorf("query roles for menu grant %s failed: %w", g.Target, err))
-		}
-		for _, roleID := range roleIDs {
-			if err := tx.Role.UpdateOneID(roleID).AddMenuIDs(g.Target).Exec(ctx); err != nil {
-				return rollback(fmt.Errorf("grant menu %s to role %s failed: %w", g.Target, roleID, err))
-			}
-		}
-	}
-
-	// 4. 删除已不在内置列表里的旧内置菜单（子级已在第 2 步改挂到新父级）
+	// 2. 删除已不在内置列表里的旧内置菜单（子级已在第 1 步改挂到新父级）
 	obsoleteBuiltinMenus := tx.Menu.Delete().
 		Where(entmenu.IsSystemEQ(true))
 	if len(builtinMenuIDs) > 0 {
@@ -365,7 +293,8 @@ func syncDefaultRBACWithUsers(ctx context.Context, client *gen.Client, users []*
 			SetName(item.Name).
 			SetDescription(item.Description).
 			SetIsBuiltin(item.IsBuiltin).
-			SetStatus(item.Status)
+			SetStatus(item.Status).
+			SetPermissions(item.Permissions)
 		roleBuilders = append(roleBuilders, builder)
 	}
 	if len(roleBuilders) > 0 {
@@ -374,15 +303,6 @@ func syncDefaultRBACWithUsers(ctx context.Context, client *gen.Client, users []*
 			UpdateNewValues().
 			Exec(ctx); err != nil {
 			return rollback(fmt.Errorf("upsert builtin roles failed: %w", err))
-		}
-	}
-
-	if len(builtinRoleWithMenuPermsIDs) > 0 && len(builtinMenuIDs) > 0 {
-		if err := tx.Role.Update().
-			Where(entrole.IDIn(builtinRoleWithMenuPermsIDs...)).
-			AddMenuIDs(builtinMenuIDs...).
-			Exec(ctx); err != nil {
-			return rollback(fmt.Errorf("sync builtin role menus failed: %w", err))
 		}
 	}
 

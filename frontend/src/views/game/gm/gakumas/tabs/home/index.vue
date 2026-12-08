@@ -129,7 +129,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
@@ -220,17 +220,10 @@ const stopTimer = () => {
   if (timer) clearInterval(timer)
   timer = undefined
 }
-let mountedOnce = false
 onMounted(() => {
   void load()
   startTimer()
 })
-onActivated(() => {
-  if (mountedOnce) void load()
-  mountedOnce = true
-  startTimer()
-})
-onDeactivated(stopTimer)
 onBeforeUnmount(stopTimer)
 
 // ---------- 链接 ----------

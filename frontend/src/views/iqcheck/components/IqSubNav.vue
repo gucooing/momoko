@@ -16,6 +16,7 @@
       class="iq-seg__tab"
       :class="{ 'is-on': current?.key === tab.key }"
       :aria-selected="current?.key === tab.key"
+      v-prefetch="pageTabTo('iqcheck', tab.key)"
     >
       {{ t(tab.labelKey) }}
       <span v-if="counts[tab.key] != null" class="iq-seg__n m-num">{{ counts[tab.key] }}</span>

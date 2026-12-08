@@ -166,10 +166,6 @@ const load = async () => {
 /** 数量变了：列表和标签上的数字一起刷新 */
 const reloadAll = () => Promise.all([load(), refresh()])
 onMounted(load)
-// 标签页是 keep-alive 的：再切回来时悄悄刷新一次（会话里的 /install-mcp 也会往这里加服务器）
-onActivated(() => {
-  if (loaded.value) void load()
-})
 
 const rows = computed(() =>
   servers.value.map((s) => {

@@ -143,10 +143,6 @@ const doRemove = async () => {
 }
 
 onMounted(load)
-// 标签页在 KeepAlive 里：切回来时静默刷新一次
-onActivated(() => {
-  if (loaded.value) void load()
-})
 </script>
 
 <style lang="scss">

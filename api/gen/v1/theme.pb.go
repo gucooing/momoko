@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -2470,7 +2471,7 @@ var File_v1_theme_proto protoreflect.FileDescriptor
 
 const file_v1_theme_proto_rawDesc = "" +
 	"\n" +
-	"\x0ev1/theme.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9f\x05\n" +
+	"\x0ev1/theme.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"\x9f\x05\n" +
 	"\fThemeContent\x12\x12\n" +
 	"\x04base\x18\x01 \x01(\tR\x04base\x12D\n" +
 	"\ftokens_light\x18\x02 \x03(\v2!.v1.ThemeContent.TokensLightEntryR\vtokensLight\x12A\n" +
@@ -2694,22 +2695,21 @@ const file_v1_theme_proto_rawDesc = "" +
 	"\x04name\x18\x03 \x01(\tR\x04name\x12*\n" +
 	"\acontent\x18\x04 \x01(\v2\x10.v1.ThemeContentR\acontent\";\n" +
 	"\x14SetSiteThemeResponse\x12#\n" +
-	"\x05theme\x18\x01 \x01(\v2\r.v1.SiteThemeR\x05theme2\xbb\n" +
+	"\x05theme\x18\x01 \x01(\v2\r.v1.SiteThemeR\x05theme2\x97\v\n" +
+	"\fThemeService\x12a\n" +
 	"\n" +
-	"\fThemeService\x12[\n" +
-	"\n" +
-	"ListThemes\x12\x15.v1.ListThemesRequest\x1a\x16.v1.ListThemesResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/user/me/themes\x12Z\n" +
-	"\bGetTheme\x12\x13.v1.GetThemeRequest\x1a\x14.v1.GetThemeResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/user/me/themes/{id}\x12a\n" +
-	"\vCreateTheme\x12\x16.v1.CreateThemeRequest\x1a\x17.v1.CreateThemeResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/v1/user/me/themes\x12f\n" +
-	"\vUpdateTheme\x12\x16.v1.UpdateThemeRequest\x1a\x17.v1.UpdateThemeResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/api/v1/user/me/themes/{id}\x12c\n" +
-	"\vDeleteTheme\x12\x16.v1.DeleteThemeRequest\x1a\x17.v1.DeleteThemeResponse\"#\x82\xd3\xe4\x93\x02\x1d*\x1b/api/v1/user/me/themes/{id}\x12y\n" +
-	"\x0eDuplicateTheme\x12\x19.v1.DuplicateThemeRequest\x1a\x1a.v1.DuplicateThemeResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/user/me/themes/{id}/duplicate\x12v\n" +
-	"\x10UploadThemeAsset\x12\x1b.v1.UploadThemeAssetRequest\x1a\x1c.v1.UploadThemeAssetResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/user/me/theme-assets\x12\x81\x01\n" +
-	"\x13InspectThemePackage\x12\x1e.v1.InspectThemePackageRequest\x1a\x1f.v1.InspectThemePackageResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/user/me/themes/inspect\x12}\n" +
-	"\x12ImportThemePackage\x12\x1d.v1.ImportThemePackageRequest\x1a\x1e.v1.ImportThemePackageResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/user/me/themes/import\x12}\n" +
-	"\x12ExportThemePackage\x12\x1d.v1.ExportThemePackageRequest\x1a\x1e.v1.ExportThemePackageResponse\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/user/me/themes/export\x12d\n" +
-	"\fGetSiteTheme\x12\x17.v1.GetSiteThemeRequest\x1a\x18.v1.GetSiteThemeResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/public/site-theme\x12g\n" +
-	"\fSetSiteTheme\x12\x17.v1.SetSiteThemeRequest\x1a\x18.v1.SetSiteThemeResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/api/v1/system/site-themeB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"ListThemes\x12\x15.v1.ListThemesRequest\x1a\x16.v1.ListThemesResponse\"$\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/user/me/themes\x12`\n" +
+	"\bGetTheme\x12\x13.v1.GetThemeRequest\x1a\x14.v1.GetThemeResponse\")\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/user/me/themes/{id}\x12g\n" +
+	"\vCreateTheme\x12\x16.v1.CreateThemeRequest\x1a\x17.v1.CreateThemeResponse\"'\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/v1/user/me/themes\x12l\n" +
+	"\vUpdateTheme\x12\x16.v1.UpdateThemeRequest\x1a\x17.v1.UpdateThemeResponse\",\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/api/v1/user/me/themes/{id}\x12i\n" +
+	"\vDeleteTheme\x12\x16.v1.DeleteThemeRequest\x1a\x17.v1.DeleteThemeResponse\")\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1d*\x1b/api/v1/user/me/themes/{id}\x12\x7f\n" +
+	"\x0eDuplicateTheme\x12\x19.v1.DuplicateThemeRequest\x1a\x1a.v1.DuplicateThemeResponse\"6\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/user/me/themes/{id}/duplicate\x12|\n" +
+	"\x10UploadThemeAsset\x12\x1b.v1.UploadThemeAssetRequest\x1a\x1c.v1.UploadThemeAssetResponse\"-\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/user/me/theme-assets\x12\x87\x01\n" +
+	"\x13InspectThemePackage\x12\x1e.v1.InspectThemePackageRequest\x1a\x1f.v1.InspectThemePackageResponse\"/\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/user/me/themes/inspect\x12\x83\x01\n" +
+	"\x12ImportThemePackage\x12\x1d.v1.ImportThemePackageRequest\x1a\x1e.v1.ImportThemePackageResponse\".\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/user/me/themes/import\x12\x83\x01\n" +
+	"\x12ExportThemePackage\x12\x1d.v1.ExportThemePackageRequest\x1a\x1e.v1.ExportThemePackageResponse\".\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/user/me/themes/export\x12j\n" +
+	"\fGetSiteTheme\x12\x17.v1.GetSiteThemeRequest\x1a\x18.v1.GetSiteThemeResponse\"'\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/public/site-theme\x12\x7f\n" +
+	"\fSetSiteTheme\x12\x17.v1.SetSiteThemeRequest\x1a\x18.v1.SetSiteThemeResponse\"<\xca\xf3\x18\x14\x1a\x12system_config:edit\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/api/v1/system/site-themeB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_theme_proto_rawDescOnce sync.Once

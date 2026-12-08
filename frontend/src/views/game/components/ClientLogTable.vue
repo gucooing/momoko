@@ -1,6 +1,6 @@
 <!-- 客户端日志列表（「操作与日志」的「客户端日志」与 GM 玩家详情共用，都只列一台服务器的日志）：一份日志一行（手机端一张卡片），
-     点一行或「查看」打开查看器读全文；行内可一键复制摘要、下载 .log、删除（先确认）。show-player 时多出玩家与属于的通行证，
-     并可打开那个玩家的 GM 详情。 -->
+     点一行或「查看」打开查看器读全文；行内可一键复制摘要、下载 .log、删除（先确认）。show-user 时多出上传日志的通行证账号，
+     有通行证管理权限时可打开那个账号。 -->
 <template>
   <div class="clt">
     <DataTable
@@ -18,11 +18,8 @@
           <span class="clt__dim">{{ t('clientLogs.uploaded', { time: when(x(row).createdAt) }) }}</span>
         </span>
       </template>
-      <template #cell-player="{ row }">
-        <span class="clt__stack">
-          <span class="clt__strong m-mono">{{ x(row).playerId }}</span>
-          <span class="clt__dim clt__ellipsis">{{ clientLogPassport(x(row)) || t('clientLogs.noLink') }}</span>
-        </span>
+      <template #cell-user="{ row }">
+        <span class="clt__strong clt__ellipsis">{{ clientLogPassport(x(row)) || t('clientLogs.noLink') }}</span>
       </template>
       <template #cell-reason="{ row }">
         <StatusPill :variant="clientLogReasonVariant(x(row).reason)" :label="clientLogReasonLabel(t, x(row).reason)" />
@@ -57,12 +54,12 @@
         <div class="clt__acts">
           <AppIconButton icon="HOutline:EyeIcon" :label="t('clientLogs.actions.view')" :box="30" :size="16" @click.stop="open(x(row))" />
           <AppIconButton
-            v-if="showPlayer"
-            icon="HOutline:UserIcon"
-            :label="t('clientLogs.actions.player')"
+            v-if="canOpenUser(x(row))"
+            icon="HOutline:IdentificationIcon"
+            :label="t('clientLogs.actions.user')"
             :box="30"
             :size="16"
-            @click.stop="openPlayer(x(row))"
+            @click.stop="openUser(x(row))"
           />
           <AppIconButton
             icon="HOutline:ArrowDownTrayIcon"
@@ -92,13 +89,13 @@
               <StatusPill :variant="clientLogReasonVariant(l.reason)" :label="clientLogReasonLabel(t, l.reason)" />
               <span class="clt__dim m-num">{{ dateTime(l.occurredAt) }}</span>
             </span>
-            <span v-if="showPlayer" class="clt__dim">{{ [l.playerId, clientLogPassport(l)].filter(Boolean).join(' · ') }}</span>
+            <span v-if="showUser" class="clt__dim">{{ clientLogPassport(l) || t('clientLogs.noLink') }}</span>
             <span class="clt__strong clt__clamp">{{ l.summary || '—' }}</span>
             <span class="clt__dim">{{ [l.device, l.clientVersion, formatFileSize(l.size)].filter(Boolean).join(' · ') }}</span>
           </button>
           <div class="clt__card-acts">
             <AppIconButton v-if="l.summary" icon="HOutline:ClipboardDocumentIcon" :label="t('clientLogs.actions.copySummary')" :box="36" @click="copySummary(l)" />
-            <AppIconButton v-if="showPlayer" icon="HOutline:UserIcon" :label="t('clientLogs.actions.player')" :box="36" @click="openPlayer(l)" />
+            <AppIconButton v-if="canOpenUser(l)" icon="HOutline:IdentificationIcon" :label="t('clientLogs.actions.user')" :box="36" @click="openUser(l)" />
             <AppIconButton icon="HOutline:ArrowDownTrayIcon" :label="t('clientLogs.actions.download')" :box="36" @click="download(l)" />
             <AppIconButton icon="HOutline:TrashIcon" :label="t('clientLogs.actions.delete')" :box="36" class="clt__del" @click="remove(l)" />
           </div>
@@ -122,7 +119,6 @@ import { feedback } from '@/utils/feedback'
 import { formatFileSize } from '@/utils/file'
 import { showRequestError } from '@/utils/request'
 import { useGmFormat } from '@/views/game/gm/format'
-import { gmPlayerPath } from '@/views/game/gm/links'
 import {
   clientLogPassport,
   clientLogReasonLabel,
@@ -137,8 +133,8 @@ const props = defineProps<{
   items: GmClientLog[]
   loading: boolean
   emptyText: string
-  /** 显示玩家与通行证，并可打开玩家的 GM 详情（一台服务器全部玩家的列表用） */
-  showPlayer?: boolean
+  /** 显示上传日志的通行证账号（一台服务器全部日志的列表用） */
+  showUser?: boolean
 }>()
 const emit = defineEmits<{ changed: [] }>()
 
@@ -149,12 +145,12 @@ const { when, dateTime } = useGmFormat()
 
 const columns = computed<DataTableColumn[]>(() => [
   { key: 'time', title: t('clientLogs.col.time'), width: 170 },
-  ...(props.showPlayer ? [{ key: 'player', title: t('clientLogs.col.player'), minWidth: 160 }] : []),
+  ...(props.showUser ? [{ key: 'user', title: t('clientLogs.col.user'), minWidth: 160 }] : []),
   { key: 'reason', title: t('clientLogs.col.reason'), width: 130 },
   { key: 'summary', title: t('clientLogs.col.summary'), minWidth: 260 },
   { key: 'device', title: t('clientLogs.col.deviceVersion'), minWidth: 170 },
   { key: 'size', title: t('clientLogs.col.size'), width: 96, align: 'right' },
-  { key: 'op', title: '', width: props.showPlayer ? 168 : 132, align: 'right' },
+  { key: 'op', title: '', width: props.showUser ? 168 : 132, align: 'right' },
 ])
 const rows = computed(() => props.items as unknown as Record<string, unknown>[])
 const x = (row: Record<string, unknown>) => row as unknown as GmClientLog
@@ -168,12 +164,9 @@ const open = (log: GmClientLog) => {
   viewerOpen.value = true
 }
 
-const openPlayer = (log: GmClientLog) => {
-  if (!log.server?.id) return
-  void router.push({
-    path: gmPlayerPath(log.server.game, log.server.id, log.playerId),
-    query: { tab: 'clientlogs' },
-  })
+const canOpenUser = (log: GmClientLog) => props.showUser && !!log.user?.id && menuStore.hasMenuPath('/game/passport')
+const openUser = (log: GmClientLog) => {
+  if (log.user?.id) void router.push(`/game/passport/users/${log.user.id}`)
 }
 
 // ---------- 复制、下载与删除 ----------

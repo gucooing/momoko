@@ -15,6 +15,7 @@ import (
 	"momoko/internal/data/ent/gen/agentsession"
 	"momoko/internal/data/ent/gen/agentskill"
 	"momoko/internal/data/ent/gen/agentworkspace"
+	"momoko/internal/data/ent/gen/clientlog"
 	"momoko/internal/data/ent/gen/emailtemplate"
 	"momoko/internal/data/ent/gen/fileshare"
 	"momoko/internal/data/ent/gen/filesharedownload"
@@ -23,7 +24,6 @@ import (
 	"momoko/internal/data/ent/gen/fileuploadchunk"
 	"momoko/internal/data/ent/gen/frptunnel"
 	"momoko/internal/data/ent/gen/frptunnelstat"
-	"momoko/internal/data/ent/gen/gameclientlog"
 	"momoko/internal/data/ent/gen/gameconfigrevision"
 	"momoko/internal/data/ent/gen/gameserver"
 	"momoko/internal/data/ent/gen/gameserverbackup"
@@ -141,6 +141,7 @@ func checkColumn(t, c string) error {
 			agentsession.Table:       agentsession.ValidColumn,
 			agentskill.Table:         agentskill.ValidColumn,
 			agentworkspace.Table:     agentworkspace.ValidColumn,
+			clientlog.Table:          clientlog.ValidColumn,
 			emailtemplate.Table:      emailtemplate.ValidColumn,
 			fileshare.Table:          fileshare.ValidColumn,
 			filesharedownload.Table:  filesharedownload.ValidColumn,
@@ -149,7 +150,6 @@ func checkColumn(t, c string) error {
 			fileuploadchunk.Table:    fileuploadchunk.ValidColumn,
 			frptunnel.Table:          frptunnel.ValidColumn,
 			frptunnelstat.Table:      frptunnelstat.ValidColumn,
-			gameclientlog.Table:      gameclientlog.ValidColumn,
 			gameconfigrevision.Table: gameconfigrevision.ValidColumn,
 			gameserver.Table:         gameserver.ValidColumn,
 			gameserverbackup.Table:   gameserverbackup.ValidColumn,

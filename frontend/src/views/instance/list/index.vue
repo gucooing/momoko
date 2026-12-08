@@ -1,6 +1,6 @@
 <!-- 应用列表：页头（标题 + 共 N 个 · N 个运行中 + 应用类型 / 新建应用）+ 状态 chips（带数量，后端统计）+ 搜索 + 类型 + 卡/表切换
      + InstanceCard 卡片流 / DataTable 表视图（行内小图标 + ⋯）+ Pagination + 底部深色批量条（启动 / 停止 / 重启 / 删除）
-     + 手机悬浮「新建应用」+ 受控 InstanceEditor。页面为 store(useInstanceListStore) 的薄壳。 -->
+     + 手机悬浮「新建应用」+ 受控 InstanceEditor。数据与操作在 useInstanceList（页面自己的，离开就没了）。 -->
 <template>
   <div class="inst-page">
     <PageHeader :title="t('instance.ui.listTitle')">
@@ -256,11 +256,10 @@
 </template>
 
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
 import { useDebounceFn } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { useI18n } from 'vue-i18n'
-import { useInstanceListStore } from '@/stores/instance/list'
+import { useInstanceList } from '@/views/instance/useInstanceList'
 import {
   InstanceStatus,
   statusMeta,
@@ -284,7 +283,7 @@ type MoreAction = 'forceRestart' | 'restart' | 'delete' | 'fileManager' | 'maint
 
 const menuStore = useMenuStore()
 const router = useRouter()
-const instanceListStore = useInstanceListStore()
+const instanceList = useInstanceList()
 const userStore = useUserStore()
 const accessible = useAccessibleRoutes()
 const { t } = useI18n()
@@ -320,7 +319,7 @@ const {
   instanceEditorLoading,
   instanceEditorSubmitting,
   instanceEditorForm,
-} = storeToRefs(instanceListStore)
+} = instanceList
 
 const {
   setSelection,
@@ -343,7 +342,7 @@ const {
   findInstanceById,
   resolveTypeLabel,
   initialize,
-} = instanceListStore
+} = instanceList
 
 // 运行时长每 30 秒刷新一次
 const now = ref(Date.now())

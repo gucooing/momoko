@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"momoko/pkg/access"
+	"momoko/pkg/constant"
 	stdhttp "net/http"
 
 	"github.com/go-kratos/kratos/v2/transport"
@@ -23,13 +25,13 @@ func NewAgentService(uc *biz.AgentUsecase) *AgentService {
 	return &AgentService{uc: uc}
 }
 
-// RegisterRawRoutes 会话事件的 WebSocket。
-func (s *AgentService) RegisterRawRoutes(srv *http.Server) {
-	srv.Handle(biz.AgentWsPath, websocket.Handler(s.RunWsConn))
-	// 官方账户的登录终端（?runtime=运行时 id）
-	srv.Handle(biz.AgentLoginWsPath, websocket.Handler(s.RunLoginWsConn))
-	// 文件页 HTML 预览：把目录当静态站点给 iframe 加载（签名鉴权，见 biz.AgentPreviewPrefix）
-	srv.HandlePrefix(biz.AgentPreviewPrefix, stdhttp.HandlerFunc(s.uc.ServePreview))
+// Routes 原始 HTTP 路由与它们的鉴权；文件页 HTML 预览是签名链接，签名由 biz.AgentPreviewPrefix 的处理函数校验。
+func (s *AgentService) Routes() []access.Route {
+	return []access.Route{
+		{Path: biz.AgentWsPath, Rule: access.ForPermission(string(constant.AgentUse)), Handler: websocket.Handler(s.RunWsConn)},
+		{Path: biz.AgentLoginWsPath, Rule: access.ForPermission(string(constant.AgentManage)), Handler: websocket.Handler(s.RunLoginWsConn)},
+		{Path: biz.AgentPreviewPrefix, Prefix: true, Rule: access.ForPublic(), Handler: stdhttp.HandlerFunc(s.uc.ServePreview)},
+	}
 }
 
 // RunWsConn 页面的长连接：收 open（打开会话）/ more（往上翻）/ close（离开会话）/ watch（Agent 管理页关注所有人的会话）/
@@ -379,20 +381,16 @@ func (s *AgentService) ReadAgentSessionFile(ctx context.Context, req *v1.ReadAge
 	return s.uc.ReadFile(ctx, req.GetId(), req.GetPath())
 }
 
-func (s *AgentService) SignAgentFiles(ctx context.Context, req *v1.SignAgentFilesRequest) (*v1.SignAgentFilesResponse, error) {
-	urls, err := s.uc.SignFiles(ctx, req)
+func (s *AgentService) CreateAgentFileDownloads(ctx context.Context, req *v1.AgentFileDownloadsRequest) (*v1.AgentFileDownloads, error) {
+	urls, err := s.uc.FileDownloads(ctx, req)
 	if err != nil {
 		return nil, err
 	}
-	return &v1.SignAgentFilesResponse{Urls: urls}, nil
+	return &v1.AgentFileDownloads{Urls: urls}, nil
 }
 
-func (s *AgentService) PreSignAgentUpload(ctx context.Context, req *v1.PreSignAgentUploadRequest) (*v1.PreSignAgentUploadResponse, error) {
-	info, err := s.uc.PreSignUpload(ctx, req)
-	if err != nil {
-		return nil, err
-	}
-	return &v1.PreSignAgentUploadResponse{Info: info}, nil
+func (s *AgentService) CreateAgentUpload(ctx context.Context, req *v1.AgentUploadRequest) (*v1.UploadInfo, error) {
+	return s.uc.CreateUpload(ctx, req)
 }
 
 func (s *AgentService) GetAgentRuntimeModelLevels(ctx context.Context, req *v1.GetAgentRuntimeModelLevelsRequest) (*v1.GetAgentRuntimeModelLevelsResponse, error) {

@@ -394,19 +394,6 @@ watch(visibility, (v) => {
   else clearTimeout(timer)
 })
 onMounted(() => void load())
-let activatedOnce = false
-onActivated(() => {
-  active = true
-  if (!activatedOnce) {
-    activatedOnce = true
-    return
-  }
-  void load()
-})
-onDeactivated(() => {
-  active = false
-  clearTimeout(timer)
-})
 onBeforeUnmount(() => {
   active = false
   clearTimeout(timer)

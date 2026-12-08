@@ -7,9 +7,7 @@ import (
 	"strings"
 
 	"github.com/go-kratos/kratos/v2/errors"
-	"github.com/go-kratos/kratos/v2/middleware"
 	"github.com/go-kratos/kratos/v2/middleware/recovery"
-	"github.com/go-kratos/kratos/v2/transport"
 	"github.com/go-kratos/kratos/v2/transport/http"
 
 	v1 "momoko/api/gen/v1"
@@ -18,6 +16,8 @@ import (
 	"momoko/internal/biz"
 	"momoko/internal/conf"
 	"momoko/internal/service"
+	"momoko/pkg/access"
+	"momoko/pkg/gzipbody"
 	"momoko/pkg/passporttoken"
 	"momoko/pkg/response"
 	"momoko/pkg/themeasset"
@@ -27,68 +27,11 @@ import (
 // 所以路由就是普通的 /api/v1/...（管理后台的接口在这里根本不存在）。
 const PassportAPIPrefix = "/api/v1/"
 
-// passportCredential 通行证端口上的接口认的凭证。
-type passportCredential int
-
-const (
-	// passportToken 通行证访问令牌（不在 passportCredentials 表里的接口都认它）
-	passportToken passportCredential = iota
-	passportPublic
-	// passportMerchant 支付商户的请求签名
-	passportMerchant
-)
-
-// passportCredentials 通行证端口上不认通行证访问令牌的接口。游戏客户端上传错误日志（service.PassportClientLogPath）
-// 不经 Kratos 路由，由处理函数自己校验游戏服务端签发的上传票据。
-var passportCredentials = map[string]passportCredential{
-	v1.OperationPassportServiceGetPassportConfig:        passportPublic,
-	v1.OperationPassportServiceSendPassportRegisterCode: passportPublic,
-	v1.OperationPassportServicePassportRegister:         passportPublic,
-	v1.OperationPassportServiceSendPassportLoginCode:    passportPublic,
-	v1.OperationPassportServicePassportLogin:            passportPublic,
-	v1.OperationPassportServicePassportLoginMfa:         passportPublic,
-	v1.OperationPassportServicePassportRefresh:          passportPublic,
-	v1.OperationPassportServiceSendPassportResetCode:    passportPublic,
-	v1.OperationPassportServicePassportResetPassword:    passportPublic,
-	// 客户端浏览器授权：发起与领取不用登录（授权与拒绝要网页会话）
-	v1.OperationPassportServiceStartPassportClientAuth: passportPublic,
-	v1.OperationPassportServiceClaimPassportClientAuth: passportPublic,
-	// 邀请页按邀请码查询邀请不用登录（接受邀请要登录）
-	v1.OperationPassportServiceGetPassportInvite: passportPublic,
-
-	v1.OperationPayMerchantServiceCreateMerchantPayOrder: passportMerchant,
-	v1.OperationPayMerchantServiceGetMerchantPayOrder:    passportMerchant,
-	v1.OperationPayMerchantServiceCloseMerchantPayOrder:  passportMerchant,
-}
-
-// passportAuth 通行证端口的鉴权：按接口在 passportCredentials 里认的凭证校验，认出的玩家或商户放进上下文。
-// 管理后台的令牌签名域不同，在这里一律无效。
-func passportAuth(passport *biz.PassportUsecase, pay *biz.PayUsecase) middleware.Middleware {
-	return func(next middleware.Handler) middleware.Handler {
-		return func(ctx context.Context, req any) (any, error) {
-			tr, ok := transport.FromServerContext(ctx)
-			if !ok {
-				return nil, biz.ErrPassportUnauthorized
-			}
-			switch passportCredentials[tr.Operation()] {
-			case passportPublic:
-				return next(ctx, req)
-			case passportMerchant:
-				r, ok := http.RequestFromServerContext(ctx)
-				if !ok {
-					return nil, biz.ErrPayMerchantUnauthorized
-				}
-				body, err := io.ReadAll(r.Body)
-				if err != nil {
-					return nil, biz.ErrPayMerchantInvalid
-				}
-				m, err := pay.AuthenticateMerchant(ctx, r.Header, r.Method, r.URL.RequestURI(), body)
-				if err != nil {
-					return nil, err
-				}
-				return next(biz.WithPayMerchant(ctx, m), req)
-			}
-			token, ok := strings.CutPrefix(tr.RequestHeader().Get("Authorization"), "Bearer ")
+// passportGuard 通行证端口认可的鉴权：通行证登录与支付商户签名；管理后台的令牌签名域不同，在这里一律无效。
+func passportGuard(passport *biz.PassportUsecase, pay *biz.PayUsecase) access.Guard {
+	return access.Guard{
+		Login: func(ctx context.Context, r *nethttp.Request) (context.Context, error) {
+			token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
 			if !ok {
 				return nil, biz.ErrPassportUnauthorized
 			}
@@ -96,8 +39,20 @@ func passportAuth(passport *biz.PassportUsecase, pay *biz.PayUsecase) middleware
 			if err != nil {
 				return nil, err
 			}
-			return next(passporttoken.NewContext(ctx, claims), req)
-		}
+			return passporttoken.NewContext(ctx, claims), nil
+		},
+		Merchant: func(ctx context.Context, r *nethttp.Request) (context.Context, error) {
+			body, err := io.ReadAll(r.Body)
+			if err != nil {
+				return nil, biz.ErrPayMerchantInvalid
+			}
+			m, err := pay.AuthenticateMerchant(ctx, r.Header, r.Method, r.URL.RequestURI(), body)
+			if err != nil {
+				return nil, err
+			}
+			return biz.WithPayMerchant(ctx, m), nil
+		},
+		Denied: biz.ErrPassportUnauthorized,
 	}
 }
 
@@ -111,6 +66,12 @@ type PassportServer struct {
 func PassportEnabled(c *conf.Passport) bool {
 	return c == nil || c.Enabled == nil || *c.Enabled
 }
+
+// passportMaxBody、passportMaxDecodedBody 通行证接口请求体（压缩时为压缩后）与解压后的大小上限（客户端日志最大）。
+const (
+	passportMaxBody        = 8 << 20
+	passportMaxDecodedBody = 32 << 20
+)
 
 // passportSystemErrorCode 通行证内部错误回给前端的代码（前端翻译成「系统出错了」），原始错误只记日志。
 const passportSystemErrorCode = "PASSPORT_SYSTEM_ERROR"
@@ -133,13 +94,14 @@ func NewPassportServer(c *conf.Passport, passportApi *service.PassportService, g
 			corsMiddleware(),
 			themeAssets.Filter(),     // 主题资源（公开）
 			passportDistMiddleware(), // 通行证前端
+			gzipbody.Filter(passportMaxBody, passportMaxDecodedBody),
 		),
 		http.Middleware(
 			recovery.Recovery(),
 			// 通行证面向玩家：内部错误只回通用代码，原始错误记日志
 			response.HideInternalMiddleware(passportSystemErrorCode),
 			Middleware(),
-			passportAuth(passportApi.Usecase(), pay),
+			passportGuard(passportApi.Usecase(), pay).Middleware(),
 		),
 		http.NotFoundHandler(nethttp.HandlerFunc(func(w nethttp.ResponseWriter, r *nethttp.Request) {
 			response.WriteError(w, r, errors.NotFound("NOT_FOUND", "Not Found"))
@@ -159,6 +121,5 @@ func NewPassportServer(c *conf.Passport, passportApi *service.PassportService, g
 	azurpromiliav1.RegisterAzurPromiliaPassportServiceHTTPServer(srv, azurApi)
 	v1.RegisterPayUserServiceHTTPServer(srv, payUserApi)
 	v1.RegisterPayMerchantServiceHTTPServer(srv, payMerchantApi)
-	passportApi.RegisterClientLogServer(srv)
 	return &PassportServer{Server: srv}
 }

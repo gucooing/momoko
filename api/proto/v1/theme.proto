@@ -6,6 +6,7 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // 自定义外观主题：「我的主题」增删改查、背景图 / 字体上传、主题包（.momoko-theme）导入导出、全站默认主题。
 // 除「设为全站默认」（需 system:config:edit）外都是只对自己生效的自助操作，仅需登录；
@@ -13,18 +14,21 @@ import "google/protobuf/timestamp.proto";
 service ThemeService {
   // 我的主题列表（新的在前）
   rpc ListThemes(ListThemesRequest) returns (ListThemesResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/user/me/themes"
     };
   }
   // 我的某个主题
   rpc GetTheme(GetThemeRequest) returns (GetThemeResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/user/me/themes/{id}"
     };
   }
   // 新建主题
   rpc CreateTheme(CreateThemeRequest) returns (CreateThemeResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/user/me/themes"
       body: "*"
@@ -32,6 +36,7 @@ service ThemeService {
   }
   // 保存主题（整体替换名称与内容）
   rpc UpdateTheme(UpdateThemeRequest) returns (UpdateThemeResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       put: "/api/v1/user/me/themes/{id}"
       body: "*"
@@ -39,12 +44,14 @@ service ThemeService {
   }
   // 删除主题（正在被全站默认使用的背景图不会被清理）
   rpc DeleteTheme(DeleteThemeRequest) returns (DeleteThemeResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       delete: "/api/v1/user/me/themes/{id}"
     };
   }
   // 复制一份主题（名称加「副本」）
   rpc DuplicateTheme(DuplicateThemeRequest) returns (DuplicateThemeResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/user/me/themes/{id}/duplicate"
       body: "*"
@@ -52,6 +59,7 @@ service ThemeService {
   }
   // 上传背景图（JPG / PNG / WebP ≤ 10 MB，服务端转成 WebP）或字体（woff2 ≤ 4 MB）
   rpc UploadThemeAsset(UploadThemeAssetRequest) returns (UploadThemeAssetResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/user/me/theme-assets"
       body: "*"
@@ -59,6 +67,7 @@ service ThemeService {
   }
   // 读取主题包：校验格式、转换图片、返回内容与检查结果（不保存，用于导入前预览）
   rpc InspectThemePackage(InspectThemePackageRequest) returns (InspectThemePackageResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/user/me/themes/inspect"
       body: "*"
@@ -66,6 +75,7 @@ service ThemeService {
   }
   // 导入主题包为「我的主题」
   rpc ImportThemePackage(ImportThemePackageRequest) returns (ImportThemePackageResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/user/me/themes/import"
       body: "*"
@@ -73,6 +83,7 @@ service ThemeService {
   }
   // 导出主题包（已保存的主题，或内置 / 未保存的当前外观）
   rpc ExportThemePackage(ExportThemePackageRequest) returns (ExportThemePackageResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/user/me/themes/export"
       body: "*"
@@ -80,12 +91,14 @@ service ThemeService {
   }
   // 全站默认主题（公开：登录页和没设置过外观的用户使用）
   rpc GetSiteTheme(GetSiteThemeRequest) returns (GetSiteThemeResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       get: "/api/v1/public/site-theme"
     };
   }
   // 设为 / 取消全站默认主题（需 system:config:edit）
   rpc SetSiteTheme(SetSiteThemeRequest) returns (SetSiteThemeResponse) {
+    option (momoko.access) = {permission: "system_config:edit"};
     option (google.api.http) = {
       put: "/api/v1/system/site-theme"
       body: "*"

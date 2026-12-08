@@ -4,12 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"momoko/pkg/access"
 	nethttp "net/http"
 	"strings"
 	"sync"
 	"time"
-
-	khttp "github.com/go-kratos/kratos/v2/transport/http"
 
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/biz"
@@ -47,12 +46,11 @@ func pidsOf[T any](items []T, pid func(T) string) []string {
 type GameGMService struct {
 	v1.UnimplementedGameGMServiceServer
 
-	gm     *biz.GmUsecase
-	system *biz.SystemUsecase
+	gm *biz.GmUsecase
 }
 
-func NewGameGMService(gm *biz.GmUsecase, system *biz.SystemUsecase) *GameGMService {
-	return &GameGMService{gm: gm, system: system}
+func NewGameGMService(gm *biz.GmUsecase) *GameGMService {
+	return &GameGMService{gm: gm}
 }
 
 func (s *GameGMService) SearchGmServers(ctx context.Context, req *v1.SearchGameServersRequest) (*v1.SearchGameServersResponse, error) {
@@ -208,21 +206,15 @@ func (s *GameGMService) DeleteGmClientLog(ctx context.Context, req *v1.GmClientL
 // 原始 HTTP 路由不经 operation 中间件，这里自行校验 game:gm 权限。
 const GmEventsPrefix = "/api/v1/game/gm-events/"
 
-// RegisterEventsServer 注册 GM 实时动态的 SSE 路由。
-func (s *GameGMService) RegisterEventsServer(srv *khttp.Server) {
-	srv.HandlePrefix(GmEventsPrefix, nethttp.HandlerFunc(s.serveEvents))
+// Routes 原始 HTTP 路由与它们的鉴权。
+func (s *GameGMService) Routes() []access.Route {
+	return []access.Route{
+		{Path: GmEventsPrefix, Prefix: true, Rule: access.ForPermission(string(constant.GameGM)), Handler: nethttp.HandlerFunc(s.serveEvents)},
+	}
 }
 
 func (s *GameGMService) serveEvents(w nethttp.ResponseWriter, r *nethttp.Request) {
 	ctx := r.Context()
-	if _, ok := auth.FromContext(ctx); !ok {
-		response.WriteError(w, r, biz.ErrTokenInvalid)
-		return
-	}
-	if err := s.system.Check(ctx, constant.GameGM); err != nil {
-		response.WriteError(w, r, err)
-		return
-	}
 	serverID := strings.Trim(strings.TrimPrefix(r.URL.Path, GmEventsPrefix), "/")
 	_, client, err := s.gm.Servers().ClientOf(ctx, serverID)
 	if err != nil {

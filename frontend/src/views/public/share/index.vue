@@ -188,7 +188,7 @@
             >
               <component :is="menuStore.iconComponents['HOutline:ArchiveBoxArrowDownIcon']" />
               {{ subPath ? t('publicPage.share.downloadFolder') : t('publicPage.share.downloadAll') }}
-              <span v-if="!subPath && Number(meta.totalSize) > 0" class="m-num">{{ formatFileSize(meta.totalSize) }}</span>
+              <span v-if="!subPath && Number(meta.size) > 0" class="m-num">{{ formatFileSize(meta.size) }}</span>
             </a>
           </div>
 
@@ -318,7 +318,7 @@
         <div class="sp-notes">
           <span class="sp-note">
             <component :is="menuStore.iconComponents['HOutline:BoltIcon']" class="is-ok" />
-            {{ meta.directDownload ? t('publicShare.noteStorage') : t('publicShare.noteProxy') }}
+            {{ meta.sourceRedirect ? t('publicShare.noteStorage') : t('publicShare.noteProxy') }}
           </span>
           <span class="sp-note">
             <component :is="menuStore.iconComponents['HOutline:InformationCircleIcon']" />
@@ -336,11 +336,11 @@
           <a class="sp-btn-link sp-btn-link--primary sp-mbar__btn" :href="downloadUrl(subPath)" target="_blank" rel="noopener">
             <component :is="menuStore.iconComponents['HOutline:ArchiveBoxArrowDownIcon']" />
             {{ subPath ? t('publicPage.share.downloadFolder') : t('publicPage.share.downloadAll') }}
-            <span v-if="!subPath && Number(meta.totalSize) > 0" class="m-num">{{ formatFileSize(meta.totalSize) }}</span>
+            <span v-if="!subPath && Number(meta.size) > 0" class="m-num">{{ formatFileSize(meta.size) }}</span>
           </a>
           <span class="sp-mbar__note">
             <component :is="menuStore.iconComponents['HOutline:BoltIcon']" class="is-ok" />
-            {{ meta.directDownload ? t('publicShare.noteStorageShort') : t('publicShare.noteProxyShort') }}
+            {{ meta.sourceRedirect ? t('publicShare.noteStorageShort') : t('publicShare.noteProxyShort') }}
           </span>
         </div>
       </template>
@@ -348,7 +348,9 @@
       <footer class="sp-foot">{{ t('file.share.disclaimer') }}</footer>
     </main>
 
+    <!-- 文本预览带 Monaco（几 MB）：打开时才加载，关掉就卸载 -->
     <FileViewerDialog
+      v-if="viewer.open"
       v-model="viewer.open"
       :name="viewer.name"
       :preview-url="viewer.previewUrl"
@@ -381,11 +383,12 @@ import {
   getShareMetaRequest,
   createShareSessionRequest,
   listShareDirRequest,
-  buildShareDownloadUrl,
+  shareDownloadUrl,
 } from '@/api/share'
 import FileMediaDialog from '@/components/file/FileMediaDialog.vue'
-import FileViewerDialog from '@/components/file/FileViewerDialog.vue'
-import type { GetShareMetaResponse, ShareEntry } from '@/types/v1/file'
+import { ShareKind, type ShareEntry, type ShareMeta } from '@/types/v1/file'
+
+const FileViewerDialog = defineAsyncComponent(() => import('@/components/file/FileViewerDialog.vue'))
 
 const { t } = useI18n()
 const route = useRoute()
@@ -396,7 +399,8 @@ const loginHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/login`
 
 const loading = ref(true)
 const notFound = ref(false)
-const meta = ref<GetShareMetaResponse | null>(null)
+const meta = ref<ShareMeta | null>(null)
+const isFolder = computed(() => meta.value?.kind === ShareKind.SHARE_KIND_FOLDER)
 const ownerAvatarUrl = computed(() => resolveAvatarUrl(meta.value?.ownerAvatar) || defaultAvatarSvg)
 
 const code = ref('')
@@ -405,9 +409,9 @@ const verifying = ref(false)
 const lockedUntil = ref<number>(0)
 const now = ref(Date.now())
 const locked = computed(() => lockedUntil.value > now.value)
-// 会话签名：换取后所有请求只带签名（不再逐次携带提取码）；有签名即视为已通过验证。
-const sign = ref('')
-const codeVerified = computed(() => !!sign.value)
+// 访问会话：凭提取码换来，之后浏览与下载都带它；有会话即视为已通过验证。
+const session = ref('')
+const codeVerified = computed(() => !!session.value)
 
 const subPath = ref('')
 const entries = ref<ShareEntry[]>([])
@@ -430,14 +434,14 @@ const previewFile = (relPath: string, name: string, size = 0) => {
   if (kind) {
     media.name = name
     media.kind = kind
-    media.url = buildShareDownloadUrl(token, sign.value, { path: relPath, inline: true })
-    media.downloadUrl = buildShareDownloadUrl(token, sign.value, { path: relPath })
+    media.url = shareDownloadUrl(token, session.value, { path: relPath, inline: true })
+    media.downloadUrl = shareDownloadUrl(token, session.value, { path: relPath })
     media.open = true
     return
   }
   viewer.name = name
-  viewer.previewUrl = buildShareDownloadUrl(token, sign.value, { path: relPath, inline: true })
-  viewer.downloadUrl = buildShareDownloadUrl(token, sign.value, { path: relPath })
+  viewer.previewUrl = shareDownloadUrl(token, session.value, { path: relPath, inline: true })
+  viewer.downloadUrl = shareDownloadUrl(token, session.value, { path: relPath })
   viewer.size = size
   viewer.open = true
 }
@@ -447,13 +451,13 @@ const subSegments = computed(() => {
   return splitPathSegments(subPath.value.replace(/\\/g, '/'))
 })
 
-const downloadUrl = (path = '', inline = false) => buildShareDownloadUrl(token, sign.value, { path, inline })
+const downloadUrl = (path = '', inline = false) => shareDownloadUrl(token, session.value, { path, inline })
 
 const selectedPaths = computed(() => entries.value.filter((e) => selected[e.relPath]).map((e) => e.relPath))
 const downloadSelectedUrl = computed(() =>
   selectedPaths.value.length === 1
     ? downloadUrl(selectedPaths.value[0])
-    : buildShareDownloadUrl(token, sign.value, { paths: selectedPaths.value }),
+    : shareDownloadUrl(token, session.value, { paths: selectedPaths.value }),
 )
 const allSelected = computed(() => entries.value.length > 0 && selectedPaths.value.length === entries.value.length)
 const someSelected = computed(() => selectedPaths.value.length > 0 && !allSelected.value)
@@ -470,25 +474,21 @@ const toggleAll = () => {
 const sharedWhat = computed(() => {
   const m = meta.value
   if (!m) return ''
-  const items = Number(m.itemCount) || 0
-  const dirs = Number(m.dirCount) || 0
-  if (items === 1) return dirs ? t('publicPage.share.whatFolder') : t('publicPage.share.whatFile')
-  return t('publicPage.share.whatItems', { n: items })
+  return isFolder.value ? t('publicPage.share.whatFolder') : t('publicPage.share.whatFile')
 })
 const heroIcon = computed(() => {
   const m = meta.value
-  if (m && Number(m.itemCount) === 1 && Number(m.dirCount) === 0) return 'HOutline:DocumentIcon'
+  if (m && !isFolder.value) return 'HOutline:DocumentIcon'
   return 'HOutline:FolderIcon'
 })
-// 「14 个文件 · 1.36 GB」：文件数为递归统计；目录过大未能统计时（-1）回退为顶层条目数
+// 「14 个文件 · 1.36 GB」：文件夹的文件数为递归统计，太大没数完（-1）时不显示
 const countText = computed(() => {
   const m = meta.value
   if (!m) return ''
   const files = Number(m.fileCount)
   const parts: string[] = []
   if (files >= 0) parts.push(t('publicPage.share.files', { n: files }))
-  else parts.push(t('publicShare.items', { n: Number(m.itemCount) || 0 }))
-  if (Number(m.totalSize) > 0) parts.push(formatFileSize(m.totalSize))
+  if (Number(m.size) > 0) parts.push(formatFileSize(m.size))
   return parts.join(' · ')
 })
 const expiryText = computed(() => {
@@ -553,12 +553,12 @@ const sizeText = (entry: ShareEntry) => {
   return entry.childCount === undefined ? t('publicPage.share.folder') : t('publicShare.items', { n: Number(entry.childCount) })
 }
 
-// 用 token(+提取码) 换取会话签名；失败时按 need_code/message 提示。返回是否成功。
+// 用提取码（没有就空着）换访问会话；失败时按 need_code/message 提示。返回是否成功。
 const acquireSession = async (codeVal: string): Promise<boolean> => {
   try {
     const { data } = await createShareSessionRequest(token, codeVal)
-    if (data.sign) {
-      sign.value = data.sign
+    if (data.session) {
+      session.value = data.session
       return true
     }
     if (data.lockedUntil) {
@@ -593,7 +593,7 @@ const fetchMeta = async () => {
         time: dayjs(data.lockedUntil as unknown as string).format('HH:mm'),
       })
     }
-    // 无需提取码的分享：直接换取会话签名并加载根目录。
+    // 无需提取码的分享：直接换访问会话并加载内容。
     if (data?.available && !data.needCode) {
       if (await acquireSession('')) {
         await loadDir('')
@@ -609,7 +609,14 @@ const fetchMeta = async () => {
 const loadDir = async (path: string) => {
   dirLoading.value = true
   try {
-    const { data } = await listShareDirRequest({ token, sign: sign.value, subPath: path })
+    if (!isFolder.value) {
+      const m = meta.value
+      entries.value = m ? [{ name: m.name, isDir: false, size: m.size, updateTime: undefined, relPath: '', childCount: undefined }] : []
+      subPath.value = ''
+      clearSelection()
+      return
+    }
+    const { data } = await listShareDirRequest(token, session.value, path)
     entries.value = data?.items || []
     subPath.value = data?.subPath ?? path
     clearSelection()
@@ -632,9 +639,9 @@ const verifyCode = async () => {
   }
 }
 
-// 退出分享：丢弃会话签名，回到提取码输入
+// 退出分享：丢弃访问会话，回到提取码输入
 const relock = () => {
-  sign.value = ''
+  session.value = ''
   code.value = ''
   entries.value = []
   subPath.value = ''

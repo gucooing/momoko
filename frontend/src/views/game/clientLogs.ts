@@ -1,4 +1,5 @@
-// 游戏客户端错误日志的共用逻辑：「客户端日志」页（全部服务器）与 GM 玩家详情的「客户端日志」用同一套列表、查看器与操作。
+// 游戏客户端错误日志的共用逻辑：「操作与日志」的「客户端日志」与 GM 玩家详情的「客户端日志」用同一套列表、查看器与操作。
+// 日志属于上传它的通行证账号，按游戏、服务器归类。
 import dayjs from 'dayjs'
 import { getGmClientLog } from '@/api/gameGm'
 import type { GmClientLog } from '@/types/v1/game_gm'
@@ -8,7 +9,7 @@ import { copyTextToClipboard } from '@/utils/file'
 /** 上传原因：exception 异常、crash 崩溃、fatal 致命错误由客户端自动上传，manual 是玩家手动上传。 */
 export const CLIENT_LOG_REASONS = ['exception', 'crash', 'fatal', 'manual'] as const
 
-/** 每个游戏账号保留的份数（服务端规则）。 */
+/** 每个通行证账号在每个游戏保留的份数（Momoko 规则）。 */
 export const CLIENT_LOG_KEEP = 5
 
 type Translate = (key: string, params?: Record<string, unknown>) => string
@@ -30,11 +31,11 @@ export const clientLogReasonVariant = (reason: string) => {
   }
 }
 
-/** 游戏账号属于的通行证：昵称（用户名）；不知道时为空串。 */
+/** 上传日志的通行证账号：昵称（用户名）；账号已不存在时为空串。 */
 export const clientLogPassport = (log: GmClientLog) => {
-  const l = log.passport
-  if (!l?.passportUserId) return ''
-  return l.name && l.name !== l.username ? `${l.name} (@${l.username})` : `@${l.username}`
+  const u = log.user
+  if (!u?.id) return ''
+  return u.name && u.name !== u.username ? `${u.name} (@${u.username})` : `@${u.username}`
 }
 
 /** 服务器名称与游戏名称。 */
@@ -53,7 +54,7 @@ export const saveClientLog = (log: GmClientLog, text: string) => {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `client-${log.playerId}-${dayjs(log.occurredAt).format('YYYYMMDD-HHmmss')}-${log.reason || 'log'}.log`
+  a.download = `client-${log.game}-${log.user?.username || log.user?.id || 'user'}-${dayjs(log.occurredAt).format('YYYYMMDD-HHmmss')}-${log.reason || 'log'}.log`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

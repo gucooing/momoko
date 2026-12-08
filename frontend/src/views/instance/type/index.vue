@@ -274,11 +274,10 @@
 
 <script setup lang="ts">
 import dayjs from 'dayjs'
-import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { useInstanceTypeStore } from '@/stores/instance/type'
-import { useInstanceListStore } from '@/stores/instance/list'
+import { useInstanceTypes } from './useInstanceTypes'
+import { useInstanceList } from '@/views/instance/useInstanceList'
 import { InstanceStatus, type InstanceEditorFormValue } from '@/stores/instance/types'
 import { showRequestError } from '@/utils/request'
 import { copyTextToClipboard } from '@/utils/file'
@@ -294,16 +293,16 @@ defineOptions({ name: 'TypeView' })
 
 const menuStore = useMenuStore()
 const router = useRouter()
-const instanceTypeStore = useInstanceTypeStore()
-const instanceListStore = useInstanceListStore()
+const instanceTypes = useInstanceTypes()
+const instanceList = useInstanceList()
 const accessible = useAccessibleRoutes()
 const { t } = useI18n()
 
 const canSeeApps = computed(() => accessible.value.has('/instance/list'))
 const editorRef = useTemplateRef<InstanceType<typeof InstanceTypeCreate> | null>('editorRef')
 
-const { loading, instanceTypeList } = storeToRefs(instanceTypeStore)
-const { getInstanceTypeList, deleteTypeById } = instanceTypeStore
+const { loading, instanceTypeList } = instanceTypes
+const { getInstanceTypeList, deleteTypeById } = instanceTypes
 
 const {
   instanceEditorVisible,
@@ -313,8 +312,8 @@ const {
   instanceEditorForm,
   typeOptions,
   queryForm,
-} = storeToRefs(instanceListStore)
-const { closeInstanceEditor } = instanceListStore
+} = instanceList
+const { closeInstanceEditor } = instanceList
 
 // —— 客户端筛选（store 只加载全量，视图侧过滤）——
 type Filter = 'all' | 'builtin' | 'custom' | 'disabled'
@@ -433,15 +432,15 @@ const doDelete = async (row: InstanceTypeInfo) => {
 const viewApps = async (row: InstanceTypeInfo) => {
   confirmId.value = ''
   queryForm.value.type = row.id
-  void instanceListStore.applyFilters()
+  void instanceList.applyFilters()
   await router.push('/instance/list')
 }
 
 const newAppWithType = async (row: InstanceTypeInfo) => {
   if (!row.isEnable) return
   try {
-    await instanceListStore.getInstanceTypeList()
-    instanceListStore.openCreateEditor()
+    await instanceList.getInstanceTypeList()
+    instanceList.openCreateEditor()
     const opt = typeOptions.value.find((o) => o.value === row.id)
     instanceEditorForm.value = {
       ...instanceEditorForm.value,
@@ -457,11 +456,11 @@ const newAppWithType = async (row: InstanceTypeInfo) => {
 const handleEditorSubmit = async (form: InstanceEditorFormValue, options?: { run: boolean }) => {
   try {
     instanceEditorForm.value = { ...form }
-    const saved = await instanceListStore.submitInstanceEditor()
+    const saved = await instanceList.submitInstanceEditor()
     feedback.success(t('instance.createSuccess'))
     void getInstanceTypeList()
     if (options?.run && saved?.id) {
-      if (await instanceListStore.changeInstanceStatus(saved.id, InstanceStatus.INSTANCE_STATUS_RUNNING)) {
+      if (await instanceList.changeInstanceStatus(saved.id, InstanceStatus.INSTANCE_STATUS_RUNNING)) {
         feedback.success(t('instance.instanceStarted'))
       }
     }
@@ -475,7 +474,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  if (instanceEditorVisible.value) instanceListStore.closeInstanceEditor()
+  if (instanceEditorVisible.value) instanceList.closeInstanceEditor()
 })
 </script>
 

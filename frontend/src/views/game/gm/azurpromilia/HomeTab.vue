@@ -78,7 +78,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onMounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import dayjs from 'dayjs'
@@ -158,10 +158,6 @@ const findPlayer = () => {
 }
 
 onMounted(load)
-onActivated(() => {
-  void ctx.refresh()
-  void load()
-})
 </script>
 
 <style scoped lang="scss">

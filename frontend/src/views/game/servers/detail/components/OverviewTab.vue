@@ -76,7 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, onDeactivated, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { gakumas } from '@/games'
 import { gameServerEventsPath, getGameServerOverview } from '@/api/gameServer'
@@ -250,15 +250,10 @@ const startTimers = () => {
     if (document.visibilityState === 'visible') load()
   }, 5000)
 }
-// 标签页在 KeepAlive 里，首次挂载也会触发 onActivated：只在这里加载，避免挂载时请求两次
-onActivated(() => {
+onMounted(() => {
   load()
   connect()
   startTimers()
-})
-onDeactivated(() => {
-  clearInterval(timer)
-  disconnect()
 })
 onBeforeUnmount(() => {
   clearInterval(timer)

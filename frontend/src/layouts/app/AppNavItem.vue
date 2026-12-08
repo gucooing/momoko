@@ -28,6 +28,7 @@
         :class="{ 'is-active': activeTabKey === link.key, 'is-collapsed': collapsed }"
         :aria-current="activeTabKey === link.key ? 'page' : undefined"
         :title="collapsed ? link.label : undefined"
+        v-prefetch="link.to"
         @click="navigateTo(link.to)"
       >
         <span class="nav-link__icon">
@@ -45,6 +46,7 @@
       :class="{ 'is-active': isActive, 'is-collapsed': collapsed }"
       :aria-current="isActive ? 'page' : undefined"
       :title="collapsed ? label : undefined"
+      v-prefetch="item.path || undefined"
       @click="navigate"
     >
       <span class="nav-link__icon">
@@ -68,7 +70,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { MenuStatus, MenuType, type MenuInfo } from '@/types/v1/system'
 import { translateKnownText } from '@/locales'
-import { PAGE_GROUPS, pageTabTo, type PageGroup, type PageGroupKey } from '@/config/pageGroups'
+import { PAGE_GROUPS, pageTabTo, visiblePageTabs, type PageGroup, type PageGroupKey } from '@/config/pageGroups'
 
 const props = withDefaults(
   defineProps<{ item: MenuInfo; depth?: number; collapsed?: boolean }>(),
@@ -76,7 +78,6 @@ const props = withDefaults(
 )
 
 const menuStore = useMenuStore()
-const nodeStore = useNodeStore()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
@@ -116,13 +117,7 @@ const tabLinks = computed(() => {
   const key = tabGroupKey.value
   if (!key) return []
   const def: PageGroup = PAGE_GROUPS[key]
-  return def.tabs
-    .filter(
-      (tab) =>
-        (!tab.perm || menuStore.hasButtonPermission(tab.perm)) &&
-        nodeStore.canAccessRoute(tab.nodePath || `${def.path}/${tab.key}`),
-    )
-    .map((tab) => ({ key: tab.key, label: t(tab.labelKey), icon: tab.icon || props.item.icon, to: pageTabTo(key, tab.key) }))
+  return visiblePageTabs(def).map((tab) => ({ key: tab.key, label: t(tab.labelKey), icon: tab.icon || props.item.icon, to: pageTabTo(key, tab.key) }))
 })
 // 当前标签：地址上的 ?tab=，无效时回落到第一个可见标签（与 PageGroupHost 一致）
 const activeTabKey = computed(() => {

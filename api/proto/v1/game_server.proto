@@ -9,6 +9,8 @@ import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/game_common.proto";
 import "v1/instance.proto";
+import "v1/file.proto";
+import "momoko/access.proto";
 
 // 游戏服务器管理（权限 game:server）：接入（托管 / 仅 GM）、状态、进程、专用设置、更新、备份、文件与日志。
 // 托管服务器的进程是应用实例（本机），控制台 WebSocket：/api/v1/game/server-console/ws?id=&role=；
@@ -16,24 +18,28 @@ import "v1/instance.proto";
 service GameServerService {
   // 内置的游戏适配器
   rpc ListGameAdapters(ListGameAdaptersRequest) returns (ListGameAdaptersResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/adapters"
     };
   }
   // 服务器列表（按游戏、接入方式、状态、标签筛选；搜索；分页）
   rpc ListGameServers(ListGameServersRequest) returns (ListGameServersResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers"
     };
   }
   // 服务器详情
   rpc GetGameServer(GetGameServerRequest) returns (GameServerInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}"
     };
   }
   // 接入服务器（仅 GM：MGP 地址与密钥；托管：服务端目录、端口与进程）
   rpc CreateGameServer(CreateGameServerRequest) returns (GameServerInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers"
       body: "*"
@@ -41,6 +47,7 @@ service GameServerService {
   }
   // 修改名称、标签、封面、备注、MGP 地址 / 密钥、通行证可见性与时区
   rpc UpdateGameServer(UpdateGameServerRequest) returns (GameServerInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       put: "/api/v1/game/servers/{id}"
       body: "*"
@@ -48,12 +55,14 @@ service GameServerService {
   }
   // 删除服务器（删除接入记录与 Momoko 侧数据；托管时同时停止并删除它的托管进程）
   rpc DeleteGameServer(DeleteGameServerRequest) returns (DeleteGameServerResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       delete: "/api/v1/game/servers/{id}"
     };
   }
   // 测试 MGP 连接（传 id 时未填写的字段沿用已保存配置）
   rpc TestGameServer(TestGameServerRequest) returns (TestGameServerResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/test"
       body: "*"
@@ -61,6 +70,7 @@ service GameServerService {
   }
   // 重新拉取 manifest 与 status
   rpc RefreshGameServer(RefreshGameServerRequest) returns (GameServerInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/refresh"
       body: "*"
@@ -71,6 +81,7 @@ service GameServerService {
 
   // 识别服务端目录（托管接入前的预检）：可执行文件、配置、端口、数据库、资源与端口占用
   rpc DetectGameServerDir(DetectGameServerDirRequest) returns (DetectGameServerDirResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/detect"
       body: "*"
@@ -78,6 +89,7 @@ service GameServerService {
   }
   // 切换接入方式（托管 ↔ 仅 GM）
   rpc SwitchGameServerMode(SwitchGameServerModeRequest) returns (GameServerInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/mode"
       body: "*"
@@ -86,6 +98,7 @@ service GameServerService {
   // 生成客户端应用凭据：第一次生成，或重新生成应用 ID（应用 ID 与应用密钥一起换，旧凭据立即失效，
   // 游戏服务端配置与已发布的单服务器客户端都要换成新的）。托管：写入服务端配置，运行中按需重启。应用密钥只在这次返回
   rpc GenerateGameServerClientApp(GenerateGameServerClientAppRequest) returns (GameServerClientAppResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/client-app"
       body: "*"
@@ -94,12 +107,14 @@ service GameServerService {
   // 重置客户端应用密钥（应用 ID 不变，旧密钥立即失效，游戏服务端配置要换成新密钥）。托管：写入服务端配置，运行中按需重启。
   // 应用密钥只在这次返回
   rpc ResetGameServerClientAppSecret(ResetGameServerClientAppSecretRequest) returns (GameServerClientAppResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/client-app/secret"
       body: "*"
     };
   }
   rpc ConnectGameServerPay(ConnectGameServerPayRequest) returns (GameServerPayResponse) {
+    option (momoko.access) = {permission: "pay:merchant"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/pay"
       body: "*"
@@ -108,24 +123,28 @@ service GameServerService {
   // 应用图标 / 应用背景（服务器页与启动器同步使用）：先签发对象存储直传地址（浏览器直接 PUT 上传，文件不经过 Momoko），
   // 上传完成后确认，保存公开链接并删除旧文件；删除时同时删除对象存储里的文件
   rpc PresignGameServerAppMedia(PresignGameServerAppMediaRequest) returns (PresignGameServerAppMediaResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/app-media/presign"
       body: "*"
     };
   }
   rpc CompleteGameServerAppMedia(CompleteGameServerAppMediaRequest) returns (GameServerInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/app-media/complete"
       body: "*"
     };
   }
   rpc DeleteGameServerAppMedia(DeleteGameServerAppMediaRequest) returns (GameServerInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       delete: "/api/v1/game/servers/{id}/app-media/{kind}"
     };
   }
   // 轮换 MGP 密钥（托管：写回服务端配置，运行中按需重启）
   rpc RotateGameServerKey(RotateGameServerKeyRequest) returns (RotateGameServerKeyResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/rotate-key"
       body: "*"
@@ -133,6 +152,7 @@ service GameServerService {
   }
   // 启动 / 停止 / 重启托管进程（role 为空表示全部进程）
   rpc ControlGameServer(ControlGameServerRequest) returns (GameServerInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/control"
       body: "*"
@@ -140,6 +160,7 @@ service GameServerService {
   }
   // 清空托管进程控制台的输出记录（重新连接时不再回放）
   rpc ClearGameServerConsole(ClearGameServerConsoleRequest) returns (ClearGameServerConsoleResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/console/clear"
       body: "*"
@@ -147,6 +168,7 @@ service GameServerService {
   }
   // 修改托管选项（开机自启动、崩溃后自动重启、资源服务器）
   rpc UpdateGameServerHosting(UpdateGameServerHostingRequest) returns (GameServerInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       put: "/api/v1/game/servers/{id}/hosting"
       body: "*"
@@ -154,6 +176,7 @@ service GameServerService {
   }
   // 概览：进程占用、实时 status、状态探测
   rpc GetGameServerOverview(GetGameServerOverviewRequest) returns (GameServerOverview) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/overview"
     };
@@ -163,12 +186,14 @@ service GameServerService {
 
   // 读取专用设置（适配器表单 + 配置原文 + 版本）
   rpc GetGameServerSettings(GetGameServerSettingsRequest) returns (GameServerSettings) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/settings"
     };
   }
   // 保存专用设置（表单值或原文；revision 不一致时拒绝；可保存后重启）
   rpc SaveGameServerSettings(SaveGameServerSettingsRequest) returns (SaveGameServerSettingsResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       put: "/api/v1/game/servers/{id}/settings"
       body: "*"
@@ -179,12 +204,14 @@ service GameServerService {
 
   // 当前服务端程序与最近的更新任务
   rpc GetGameServerBuild(GetGameServerBuildRequest) returns (GameServerBuild) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/build"
     };
   }
   // 检查候选构建（路径为服务端目录内的相对路径或本机绝对路径）
   rpc CheckGameServerBuild(CheckGameServerBuildRequest) returns (GameServerBuildInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/build/check"
       body: "*"
@@ -192,6 +219,7 @@ service GameServerService {
   }
   // 更新服务端程序（后台任务：检查 → 停止 → 备份 → 替换 → 启动 → 健康检查，失败自动回滚）
   rpc UpdateGameServerBuild(UpdateGameServerBuildRequest) returns (GameServerTaskResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/build/update"
       body: "*"
@@ -199,12 +227,14 @@ service GameServerService {
   }
   // 资源镜像：清单、发布状态、下载进度与资源服务器 /health
   rpc GetGameServerResource(GetGameServerResourceRequest) returns (GameServerResource) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/resource"
     };
   }
   // 运行资源服务器的显式任务：verify 校验本地资源 / update 访问官方目录并下载
   rpc RunGameServerResourceTask(RunGameServerResourceTaskRequest) returns (GameServerTaskResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/resource/run"
       body: "*"
@@ -212,12 +242,14 @@ service GameServerService {
   }
   // 查看一个托管任务（更新、资源、备份、回档）
   rpc GetGameServerTask(GetGameServerTaskRequest) returns (GameServerTask) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/tasks/{task_id}"
     };
   }
   // 取消一个托管任务
   rpc CancelGameServerTask(CancelGameServerTaskRequest) returns (GameServerTask) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/tasks/{task_id}/cancel"
       body: "*"
@@ -225,6 +257,7 @@ service GameServerService {
   }
   // 变更记录（服务端、资源、配置、备份、密钥、接入方式）
   rpc ListGameServerHistory(ListGameServerHistoryRequest) returns (ListGameServerHistoryResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/history"
     };
@@ -233,37 +266,44 @@ service GameServerService {
   // ---- 备份与回档 ----
 
   rpc ListGameServerBackups(ListGameServerBackupsRequest) returns (ListGameServerBackupsResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/backups"
     };
   }
   // 立即备份（后台任务）
   rpc CreateGameServerBackup(CreateGameServerBackupRequest) returns (GameServerTaskResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/backups"
       body: "*"
     };
   }
   rpc DeleteGameServerBackup(DeleteGameServerBackupRequest) returns (DeleteGameServerBackupResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       delete: "/api/v1/game/servers/{id}/backups/{backup_id}"
     };
   }
   // 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
   rpc RestoreGameServerBackup(RestoreGameServerBackupRequest) returns (GameServerTaskResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/backups/{backup_id}/restore"
       body: "*"
     };
   }
   // 下载备份（预签名下载地址）
-  rpc DownloadGameServerBackup(DownloadGameServerBackupRequest) returns (DownloadGameServerBackupResponse) {
+  rpc DownloadGameServerBackup(DownloadGameServerBackupRequest) returns (FileDownload) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
-      get: "/api/v1/game/servers/{id}/backups/{backup_id}/download"
+      post: "/api/v1/game/servers/{id}/backups/{backup_id}/downloads"
+      body: "*"
     };
   }
   // 定时备份与保留份数
   rpc UpdateGameServerBackupPolicy(UpdateGameServerBackupPolicyRequest) returns (GameServerBackupPolicy) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       put: "/api/v1/game/servers/{id}/backup-policy"
       body: "*"
@@ -274,12 +314,14 @@ service GameServerService {
 
   // 服务端日志文件（适配器给出的模块）
   rpc ListGameServerLogs(ListGameServerLogsRequest) returns (ListGameServerLogsResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/logs"
     };
   }
   // 读取一个日志模块的最近记录（从末尾向前，按级别与关键字筛选）
   rpc TailGameServerLog(TailGameServerLogRequest) returns (TailGameServerLogResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/logs/{module}"
     };
@@ -288,71 +330,85 @@ service GameServerService {
   // ---- 文件（服务端目录；与应用实例的文件接口同构，id 为服务器 id）----
 
   rpc GetGameServerFileList(GetInstanceFileListRequest) returns (GetInstanceFileListResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/files"
     };
   }
   rpc GetGameServerFileTree(GetInstanceFileTreeRequest) returns (GetInstanceFileTreeResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/files/tree"
     };
   }
   rpc CreateGameServerFile(CreateInstanceFileRequest) returns (CreateInstanceFileResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/files/create"
       body: "*"
     };
   }
   rpc RenameGameServerFile(RenameInstanceFileRequest) returns (RenameInstanceFileResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/files/rename"
       body: "*"
     };
   }
   rpc CopyGameServerFile(CopyInstanceFileRequest) returns (CopyInstanceFileResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/files/copy"
       body: "*"
     };
   }
   rpc CutGameServerFile(CutInstanceFileRequest) returns (CutInstanceFileResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/files/cut"
       body: "*"
     };
   }
   rpc DeleteGameServerFiles(BatchDeleteInstanceFileRequest) returns (BatchDeleteInstanceFileResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/files/delete"
       body: "*"
     };
   }
   rpc CompressGameServerFiles(BatchCompressInstanceFileRequest) returns (BatchCompressInstanceFileResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/files/compress"
       body: "*"
     };
   }
   rpc UnzipGameServerFile(UnzipInstanceFileRequest) returns (UnzipInstanceFileResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/files/unzip"
       body: "*"
     };
   }
   rpc EditGameServerFile(EditInstanceFileRequest) returns (EditInstanceFileResponse) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       post: "/api/v1/game/servers/{id}/files/edit"
       body: "*"
     };
   }
-  rpc GameServerFilePreSign(InstanceFilePreSignRequest) returns (InstanceFilePreSignResponse) {
+  rpc CreateGameServerFileDownload(InstanceFileDownloadRequest) returns (FileDownload) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
-      get: "/api/v1/game/servers/{id}/files/pre-sign"
+      post: "/api/v1/game/servers/{id}/files/downloads"
+      body: "*"
     };
   }
-  rpc GameServerFilePreSignUpload(InstanceFilePreSignUploadRequest) returns (InstanceFilePreSignUploadResponse) {
+  rpc CreateGameServerFileUpload(InstanceFileUploadRequest) returns (UploadInfo) {
+    option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
-      get: "/api/v1/game/servers/{id}/files/upload/pre-sign"
+      post: "/api/v1/game/servers/{id}/files/uploads"
+      body: "*"
     };
   }
 }
@@ -1137,10 +1193,6 @@ message RestoreGameServerBackupRequest {
 message DownloadGameServerBackupRequest {
   string id = 1;
   string backup_id = 2;
-}
-
-message DownloadGameServerBackupResponse {
-  string download_url_path = 1;
 }
 
 message UpdateGameServerBackupPolicyRequest {

@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -8974,7 +8975,7 @@ var File_v1_docker_proto protoreflect.FileDescriptor
 
 const file_v1_docker_proto_rawDesc = "" +
 	"\n" +
-	"\x0fv1/docker.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x15\n" +
+	"\x0fv1/docker.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"\x15\n" +
 	"\x13DockerStatusRequest\"\xaf\x02\n" +
 	"\x14DockerStatusResponse\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x1c\n" +
@@ -9722,49 +9723,49 @@ const file_v1_docker_proto_rawDesc = "" +
 	"\x14DockerBlkioOperation\x12\"\n" +
 	"\x1eDOCKER_BLKIO_OPERATION_UNKNOWN\x10\x00\x12\x1f\n" +
 	"\x1bDOCKER_BLKIO_OPERATION_READ\x10\x01\x12 \n" +
-	"\x1cDOCKER_BLKIO_OPERATION_WRITE\x10\x022\xca)\n" +
-	"\rDockerManager\x12`\n" +
-	"\fDockerStatus\x12\x17.v1.DockerStatusRequest\x1a\x18.v1.DockerStatusResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/docker/status\x12i\n" +
-	"\x0fGetDockerConfig\x12\x1a.v1.GetDockerConfigRequest\x1a\x1b.v1.GetDockerConfigResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/docker/config\x12u\n" +
-	"\x12UpdateDockerConfig\x12\x1d.v1.UpdateDockerConfigRequest\x1a\x1e.v1.UpdateDockerConfigResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/api/v1/docker/config\x12\x8d\x01\n" +
-	"\x16TestDockerRegistryAuth\x12!.v1.TestDockerRegistryAuthRequest\x1a\".v1.TestDockerRegistryAuthResponse\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/docker/registry-auth/test\x12t\n" +
-	"\x10TestDockerConfig\x12\x1b.v1.TestDockerConfigRequest\x1a\x1c.v1.TestDockerConfigResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/docker/config/test\x12h\n" +
-	"\x0fListDockerTasks\x12\x1a.v1.ListDockerTasksRequest\x1a\x1b.v1.ListDockerTasksResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/docker/tasks\x12z\n" +
-	"\x10CancelDockerTask\x12\x1b.v1.CancelDockerTaskRequest\x1a\x1c.v1.CancelDockerTaskResponse\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/docker/tasks/{id}/cancel\x12|\n" +
-	"\x14ListDockerContainers\x12\x1f.v1.ListDockerContainersRequest\x1a .v1.ListDockerContainersResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/docker/containers\x12\x8d\x01\n" +
-	"\x18ListDockerContainerUsage\x12#.v1.ListDockerContainerUsageRequest\x1a$.v1.ListDockerContainerUsageResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/docker/container-usage\x12|\n" +
-	"\x12ParseDockerCompose\x12\x1d.v1.ParseDockerComposeRequest\x1a\x1e.v1.ParseDockerComposeResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/docker/compose/parse\x12{\n" +
-	"\x12GetDockerContainer\x12\x1d.v1.GetDockerContainerRequest\x1a\x1e.v1.GetDockerContainerResponse\"&\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/docker/containers/{id}\x12\x90\x01\n" +
-	"\x17GetDockerContainerStats\x12\".v1.GetDockerContainerStatsRequest\x1a#.v1.GetDockerContainerStatsResponse\",\x82\xd3\xe4\x93\x02&\x12$/api/v1/docker/containers/{id}/stats\x12\x82\x01\n" +
-	"\x15CreateDockerContainer\x12 .v1.CreateDockerContainerRequest\x1a!.v1.CreateDockerContainerResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/v1/docker/containers\x12\x87\x01\n" +
-	"\x15UpdateDockerContainer\x12 .v1.UpdateDockerContainerRequest\x1a!.v1.UpdateDockerContainerResponse\")\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/api/v1/docker/containers/{id}\x12\x96\x01\n" +
-	"\x17RecreateDockerContainer\x12\".v1.RecreateDockerContainerRequest\x1a#.v1.RecreateDockerContainerResponse\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/docker/containers/{id}/recreate\x12\x8a\x01\n" +
-	"\x14StartDockerContainer\x12\x1f.v1.StartDockerContainerRequest\x1a .v1.StartDockerContainerResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/docker/containers/{id}/start\x12\x86\x01\n" +
-	"\x13StopDockerContainer\x12\x1e.v1.StopDockerContainerRequest\x1a\x1f.v1.StopDockerContainerResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/docker/containers/{id}/stop\x12\x92\x01\n" +
-	"\x16RestartDockerContainer\x12!.v1.RestartDockerContainerRequest\x1a\".v1.RestartDockerContainerResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/docker/containers/{id}/restart\x12\x86\x01\n" +
-	"\x13KillDockerContainer\x12\x1e.v1.KillDockerContainerRequest\x1a\x1f.v1.KillDockerContainerResponse\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/docker/containers/{id}/kill\x12\x8a\x01\n" +
-	"\x14PauseDockerContainer\x12\x1f.v1.PauseDockerContainerRequest\x1a .v1.PauseDockerContainerResponse\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/docker/containers/{id}/pause\x12\x92\x01\n" +
-	"\x16UnpauseDockerContainer\x12!.v1.UnpauseDockerContainerRequest\x1a\".v1.UnpauseDockerContainerResponse\"1\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/docker/containers/{id}/unpause\x12\x8e\x01\n" +
-	"\x15RenameDockerContainer\x12 .v1.RenameDockerContainerRequest\x1a!.v1.RenameDockerContainerResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/docker/containers/{id}/rename\x12\x84\x01\n" +
-	"\x15DeleteDockerContainer\x12 .v1.DeleteDockerContainerRequest\x1a!.v1.DeleteDockerContainerResponse\"&\x82\xd3\xe4\x93\x02 *\x1e/api/v1/docker/containers/{id}\x12l\n" +
-	"\x10ListDockerImages\x12\x1b.v1.ListDockerImagesRequest\x1a\x1c.v1.ListDockerImagesResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/docker/images\x12k\n" +
-	"\x0eGetDockerImage\x12\x19.v1.GetDockerImageRequest\x1a\x1a.v1.GetDockerImageResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/docker/images/{id}\x12q\n" +
-	"\x0fPullDockerImage\x12\x1a.v1.PullDockerImageRequest\x1a\x1b.v1.PullDockerImageResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/docker/images/pull\x12\x8e\x01\n" +
-	"\x15UpdateDockerImageTags\x12 .v1.UpdateDockerImageTagsRequest\x1a!.v1.UpdateDockerImageTagsResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\x1a%/api/v1/docker/images/{image_id}/tags\x12r\n" +
-	"\x0eTagDockerImage\x12\x19.v1.TagDockerImageRequest\x1a\x1a.v1.TagDockerImageResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/docker/images/{id}/tag\x12t\n" +
-	"\x11DeleteDockerImage\x12\x1c.v1.DeleteDockerImageRequest\x1a\x1d.v1.DeleteDockerImageResponse\"\"\x82\xd3\xe4\x93\x02\x1c*\x1a/api/v1/docker/images/{id}\x12m\n" +
-	"\fImageHistory\x12\x17.v1.ImageHistoryRequest\x1a\x18.v1.ImageHistoryResponse\"*\x82\xd3\xe4\x93\x02$\x12\"/api/v1/docker/images/{id}/history\x12w\n" +
-	"\x11PruneDockerImages\x12\x1c.v1.PruneDockerImagesRequest\x1a\x1d.v1.PruneDockerImagesResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/docker/image-prune\x12x\n" +
-	"\x12SearchDockerImages\x12\x1d.v1.SearchDockerImagesRequest\x1a\x1e.v1.SearchDockerImagesResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/docker/image-search\x12t\n" +
-	"\x12ListDockerNetworks\x12\x1d.v1.ListDockerNetworksRequest\x1a\x1e.v1.ListDockerNetworksResponse\"\x1f\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/docker/networks\x12s\n" +
-	"\x10GetDockerNetwork\x12\x1b.v1.GetDockerNetworkRequest\x1a\x1c.v1.GetDockerNetworkResponse\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/docker/networks/{id}\x12z\n" +
-	"\x13CreateDockerNetwork\x12\x1e.v1.CreateDockerNetworkRequest\x1a\x1f.v1.CreateDockerNetworkResponse\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/v1/docker/networks\x12\x7f\n" +
-	"\x13UpdateDockerNetwork\x12\x1e.v1.UpdateDockerNetworkRequest\x1a\x1f.v1.UpdateDockerNetworkResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\x1a\x1c/api/v1/docker/networks/{id}\x12\x8e\x01\n" +
-	"\x15RecreateDockerNetwork\x12 .v1.RecreateDockerNetworkRequest\x1a!.v1.RecreateDockerNetworkResponse\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/docker/networks/{id}/recreate\x12|\n" +
-	"\x13DeleteDockerNetwork\x12\x1e.v1.DeleteDockerNetworkRequest\x1a\x1f.v1.DeleteDockerNetworkResponse\"$\x82\xd3\xe4\x93\x02\x1e*\x1c/api/v1/docker/networks/{id}\x12\x92\x01\n" +
-	"\x14ConnectDockerNetwork\x12\x1f.v1.ConnectDockerNetworkRequest\x1a .v1.ConnectDockerNetworkResponse\"7\x82\xd3\xe4\x93\x021:\x01*\",/api/v1/docker/networks/{network_id}/connect\x12\x9e\x01\n" +
-	"\x17DisconnectDockerNetwork\x12\".v1.DisconnectDockerNetworkRequest\x1a#.v1.DisconnectDockerNetworkResponse\":\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/docker/networks/{network_id}/disconnect\x12\x7f\n" +
-	"\x13PruneDockerNetworks\x12\x1e.v1.PruneDockerNetworksRequest\x1a\x1f.v1.PruneDockerNetworksResponse\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/docker/network-pruneB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x1cDOCKER_BLKIO_OPERATION_WRITE\x10\x022\xa31\n" +
+	"\rDockerManager\x12q\n" +
+	"\fDockerStatus\x12\x17.v1.DockerStatusRequest\x1a\x18.v1.DockerStatusResponse\".\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/docker/status\x12z\n" +
+	"\x0fGetDockerConfig\x12\x1a.v1.GetDockerConfigRequest\x1a\x1b.v1.GetDockerConfigResponse\".\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/docker/config\x12\x8d\x01\n" +
+	"\x12UpdateDockerConfig\x12\x1d.v1.UpdateDockerConfigRequest\x1a\x1e.v1.UpdateDockerConfigResponse\"8\xca\xf3\x18\x14\x1a\x12docker_config:edit\x82\xd3\xe4\x93\x02\x1a:\x01*\x1a\x15/api/v1/docker/config\x12\xa5\x01\n" +
+	"\x16TestDockerRegistryAuth\x12!.v1.TestDockerRegistryAuthRequest\x1a\".v1.TestDockerRegistryAuthResponse\"D\xca\xf3\x18\x14\x1a\x12docker_config:edit\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/docker/registry-auth/test\x12\x8c\x01\n" +
+	"\x10TestDockerConfig\x12\x1b.v1.TestDockerConfigRequest\x1a\x1c.v1.TestDockerConfigResponse\"=\xca\xf3\x18\x14\x1a\x12docker_config:edit\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/docker/config/test\x12y\n" +
+	"\x0fListDockerTasks\x12\x1a.v1.ListDockerTasksRequest\x1a\x1b.v1.ListDockerTasksResponse\"-\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/docker/tasks\x12\x93\x01\n" +
+	"\x10CancelDockerTask\x12\x1b.v1.CancelDockerTaskRequest\x1a\x1c.v1.CancelDockerTaskResponse\"D\xca\xf3\x18\x15\x1a\x13docker_image:manage\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/docker/tasks/{id}/cancel\x12\x8d\x01\n" +
+	"\x14ListDockerContainers\x12\x1f.v1.ListDockerContainersRequest\x1a .v1.ListDockerContainersResponse\"2\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/docker/containers\x12\x9e\x01\n" +
+	"\x18ListDockerContainerUsage\x12#.v1.ListDockerContainerUsageRequest\x1a$.v1.ListDockerContainerUsageResponse\"7\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/docker/container-usage\x12\x8d\x01\n" +
+	"\x12ParseDockerCompose\x12\x1d.v1.ParseDockerComposeRequest\x1a\x1e.v1.ParseDockerComposeResponse\"8\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/docker/compose/parse\x12\x8c\x01\n" +
+	"\x12GetDockerContainer\x12\x1d.v1.GetDockerContainerRequest\x1a\x1e.v1.GetDockerContainerResponse\"7\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02 \x12\x1e/api/v1/docker/containers/{id}\x12\xa1\x01\n" +
+	"\x17GetDockerContainerStats\x12\".v1.GetDockerContainerStatsRequest\x1a#.v1.GetDockerContainerStatsResponse\"=\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02&\x12$/api/v1/docker/containers/{id}/stats\x12\x9f\x01\n" +
+	"\x15CreateDockerContainer\x12 .v1.CreateDockerContainerRequest\x1a!.v1.CreateDockerContainerResponse\"A\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/v1/docker/containers\x12\xa4\x01\n" +
+	"\x15UpdateDockerContainer\x12 .v1.UpdateDockerContainerRequest\x1a!.v1.UpdateDockerContainerResponse\"F\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02#:\x01*\x1a\x1e/api/v1/docker/containers/{id}\x12\xb3\x01\n" +
+	"\x17RecreateDockerContainer\x12\".v1.RecreateDockerContainerRequest\x1a#.v1.RecreateDockerContainerResponse\"O\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/docker/containers/{id}/recreate\x12\xa7\x01\n" +
+	"\x14StartDockerContainer\x12\x1f.v1.StartDockerContainerRequest\x1a .v1.StartDockerContainerResponse\"L\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/docker/containers/{id}/start\x12\xa3\x01\n" +
+	"\x13StopDockerContainer\x12\x1e.v1.StopDockerContainerRequest\x1a\x1f.v1.StopDockerContainerResponse\"K\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/docker/containers/{id}/stop\x12\xaf\x01\n" +
+	"\x16RestartDockerContainer\x12!.v1.RestartDockerContainerRequest\x1a\".v1.RestartDockerContainerResponse\"N\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/docker/containers/{id}/restart\x12\xa3\x01\n" +
+	"\x13KillDockerContainer\x12\x1e.v1.KillDockerContainerRequest\x1a\x1f.v1.KillDockerContainerResponse\"K\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/docker/containers/{id}/kill\x12\xa7\x01\n" +
+	"\x14PauseDockerContainer\x12\x1f.v1.PauseDockerContainerRequest\x1a .v1.PauseDockerContainerResponse\"L\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/docker/containers/{id}/pause\x12\xaf\x01\n" +
+	"\x16UnpauseDockerContainer\x12!.v1.UnpauseDockerContainerRequest\x1a\".v1.UnpauseDockerContainerResponse\"N\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/docker/containers/{id}/unpause\x12\xab\x01\n" +
+	"\x15RenameDockerContainer\x12 .v1.RenameDockerContainerRequest\x1a!.v1.RenameDockerContainerResponse\"M\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/docker/containers/{id}/rename\x12\xa1\x01\n" +
+	"\x15DeleteDockerContainer\x12 .v1.DeleteDockerContainerRequest\x1a!.v1.DeleteDockerContainerResponse\"C\xca\xf3\x18\x19\x1a\x17docker_container:manage\x82\xd3\xe4\x93\x02 *\x1e/api/v1/docker/containers/{id}\x12}\n" +
+	"\x10ListDockerImages\x12\x1b.v1.ListDockerImagesRequest\x1a\x1c.v1.ListDockerImagesResponse\".\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/docker/images\x12|\n" +
+	"\x0eGetDockerImage\x12\x19.v1.GetDockerImageRequest\x1a\x1a.v1.GetDockerImageResponse\"3\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/docker/images/{id}\x12\x8a\x01\n" +
+	"\x0fPullDockerImage\x12\x1a.v1.PullDockerImageRequest\x1a\x1b.v1.PullDockerImageResponse\">\xca\xf3\x18\x15\x1a\x13docker_image:manage\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/docker/images/pull\x12\xa7\x01\n" +
+	"\x15UpdateDockerImageTags\x12 .v1.UpdateDockerImageTagsRequest\x1a!.v1.UpdateDockerImageTagsResponse\"I\xca\xf3\x18\x15\x1a\x13docker_image:manage\x82\xd3\xe4\x93\x02*:\x01*\x1a%/api/v1/docker/images/{image_id}/tags\x12\x8b\x01\n" +
+	"\x0eTagDockerImage\x12\x19.v1.TagDockerImageRequest\x1a\x1a.v1.TagDockerImageResponse\"B\xca\xf3\x18\x15\x1a\x13docker_image:manage\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/docker/images/{id}/tag\x12\x8d\x01\n" +
+	"\x11DeleteDockerImage\x12\x1c.v1.DeleteDockerImageRequest\x1a\x1d.v1.DeleteDockerImageResponse\";\xca\xf3\x18\x15\x1a\x13docker_image:manage\x82\xd3\xe4\x93\x02\x1c*\x1a/api/v1/docker/images/{id}\x12~\n" +
+	"\fImageHistory\x12\x17.v1.ImageHistoryRequest\x1a\x18.v1.ImageHistoryResponse\";\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02$\x12\"/api/v1/docker/images/{id}/history\x12\x90\x01\n" +
+	"\x11PruneDockerImages\x12\x1c.v1.PruneDockerImagesRequest\x1a\x1d.v1.PruneDockerImagesResponse\">\xca\xf3\x18\x15\x1a\x13docker_image:manage\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/docker/image-prune\x12\x89\x01\n" +
+	"\x12SearchDockerImages\x12\x1d.v1.SearchDockerImagesRequest\x1a\x1e.v1.SearchDockerImagesResponse\"4\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/docker/image-search\x12\x85\x01\n" +
+	"\x12ListDockerNetworks\x12\x1d.v1.ListDockerNetworksRequest\x1a\x1e.v1.ListDockerNetworksResponse\"0\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/docker/networks\x12\x84\x01\n" +
+	"\x10GetDockerNetwork\x12\x1b.v1.GetDockerNetworkRequest\x1a\x1c.v1.GetDockerNetworkResponse\"5\xca\xf3\x18\r\x1a\vdocker:view\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/v1/docker/networks/{id}\x12\x95\x01\n" +
+	"\x13CreateDockerNetwork\x12\x1e.v1.CreateDockerNetworkRequest\x1a\x1f.v1.CreateDockerNetworkResponse\"=\xca\xf3\x18\x17\x1a\x15docker_network:manage\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/v1/docker/networks\x12\x9a\x01\n" +
+	"\x13UpdateDockerNetwork\x12\x1e.v1.UpdateDockerNetworkRequest\x1a\x1f.v1.UpdateDockerNetworkResponse\"B\xca\xf3\x18\x17\x1a\x15docker_network:manage\x82\xd3\xe4\x93\x02!:\x01*\x1a\x1c/api/v1/docker/networks/{id}\x12\xa9\x01\n" +
+	"\x15RecreateDockerNetwork\x12 .v1.RecreateDockerNetworkRequest\x1a!.v1.RecreateDockerNetworkResponse\"K\xca\xf3\x18\x17\x1a\x15docker_network:manage\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/docker/networks/{id}/recreate\x12\x97\x01\n" +
+	"\x13DeleteDockerNetwork\x12\x1e.v1.DeleteDockerNetworkRequest\x1a\x1f.v1.DeleteDockerNetworkResponse\"?\xca\xf3\x18\x17\x1a\x15docker_network:manage\x82\xd3\xe4\x93\x02\x1e*\x1c/api/v1/docker/networks/{id}\x12\xad\x01\n" +
+	"\x14ConnectDockerNetwork\x12\x1f.v1.ConnectDockerNetworkRequest\x1a .v1.ConnectDockerNetworkResponse\"R\xca\xf3\x18\x17\x1a\x15docker_network:manage\x82\xd3\xe4\x93\x021:\x01*\",/api/v1/docker/networks/{network_id}/connect\x12\xb9\x01\n" +
+	"\x17DisconnectDockerNetwork\x12\".v1.DisconnectDockerNetworkRequest\x1a#.v1.DisconnectDockerNetworkResponse\"U\xca\xf3\x18\x17\x1a\x15docker_network:manage\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/docker/networks/{network_id}/disconnect\x12\x9a\x01\n" +
+	"\x13PruneDockerNetworks\x12\x1e.v1.PruneDockerNetworksRequest\x1a\x1f.v1.PruneDockerNetworksResponse\"B\xca\xf3\x18\x17\x1a\x15docker_network:manage\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/docker/network-pruneB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_docker_proto_rawDescOnce sync.Once

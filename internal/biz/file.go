@@ -3,52 +3,87 @@ package biz
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"math"
-	"mime"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
+	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
-	khttp "github.com/go-kratos/kratos/v2/transport/http"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/data/ent/gen"
-	"momoko/internal/data/ent/schema/sharetype"
+	"momoko/internal/data/ent/gen/fileshare"
 	"momoko/pkg/auth"
 	"momoko/pkg/cache"
-	"momoko/pkg/common"
 	"momoko/pkg/file"
-	"momoko/pkg/pre"
 	"momoko/pkg/response"
 	"momoko/pkg/secretbox"
-	"momoko/pkg/share"
 	"momoko/pkg/task"
+	"momoko/pkg/ticket"
 	"momoko/pkg/utils"
 )
 
 const (
-	PreFileDownload = "/api/v1/download/pre" // 下载路径
-	PreFileUpload   = "/api/v1/upload/pre"   // 上传路径
-
-	// ShareDownloadPath 公开分享下载入口；/api/v1/public/ 前缀免 JWT，业务层用签名自校验。
-	ShareDownloadPath = "/api/v1/public/share/download"
+	// DownloadPrefix 下载地址：/api/v1/downloads/{凭证}
+	DownloadPrefix = "/api/v1/downloads/"
+	// UploadPrefix 分片上传地址：PUT /api/v1/uploads/{上传}/{分片}
+	UploadPrefix = "/api/v1/uploads/"
+	// SharePrefix 分享下载地址：/s/{令牌}/{路径}
+	SharePrefix = "/s/"
 
 	UploadPeriod = 2 * time.Hour
-	// ShareSessionTTL 分享会话签名默认有效期（限时分享下会被裁剪到不超过分享过期时间）。
+	// DownloadTTL 下载凭证有效期（Agent 对话里的图片、长视频预览都靠它）
+	DownloadTTL = 12 * time.Hour
+	// ShareSessionTTL 分享访问会话有效期（限时分享下不晚于分享过期时间）
 	ShareSessionTTL = 2 * time.Hour
-	// fileServeTTL 预签名直链(302)对外暴露的有效期。
+	// fileServeTTL 来源预签名直链（302）的有效期
 	fileServeTTL = 5 * time.Minute
+	// shareExpiredRetention 过期满这么久的分享连同下载记录自动删除
+	shareExpiredRetention = 30 * 24 * time.Hour
+	// shareCountLimit / shareCountTimeout 统计文件夹分享大小时最多看的条目数与时长
+	shareCountLimit   = 20000
+	shareCountTimeout = 10 * time.Second
 )
 
 var uploadCache = cache.New[string, *file.ChunkedUpload](UploadPeriod) // 全局上传缓存
+
+// ShareRecord 新建分享要写的内容。
+type ShareRecord struct {
+	UserID       string
+	Kind         string
+	SourceID     string
+	Path         string
+	Name         string
+	Size         uint64
+	FileCount    int64
+	Token        string
+	Code         string
+	Direct       bool
+	ExpiresAt    *time.Time
+	MaxDownloads int64
+	Enabled      bool
+}
+
+// ShareSettings 分享可修改的设置。
+type ShareSettings struct {
+	Name         string
+	Code         string
+	Direct       bool
+	ExpiresAt    *time.Time
+	MaxDownloads int64
+	Enabled      bool
+}
 
 type FileRepo interface {
 	GetOrCreate(ctx context.Context, userId string, info *file.ChunkedUpload) (*gen.FileUpload, error)
@@ -62,15 +97,13 @@ type FileRepo interface {
 	// SetUploadProviderRefIfEmpty 仅当 provider_ref 仍为空时写入（OSS multipart uploadID 初始化幂等/防竞态）。
 	SetUploadProviderRefIfEmpty(ctx context.Context, id, ref string) (bool, error)
 
-	CreateShare(ctx context.Context, userID, token, name string, items []sharetype.Item, req *v1.CreateShareRequest) (*gen.FileShare, error)
-	ListShares(ctx context.Context, userID string, page, pageSize int64, keywords, status string) ([]*gen.FileShare, int64, error)
+	CreateShare(ctx context.Context, rec ShareRecord) (*gen.FileShare, error)
+	ListShares(ctx context.Context, userID string, page, pageSize int64, keywords, status, kind string) ([]*gen.FileShare, int64, error)
 	ShareStats(ctx context.Context, userID string) (*v1.ShareStats, error)
 	GetShare(ctx context.Context, userID, id string) (*gen.FileShare, error)
 	GetShareByToken(ctx context.Context, token string) (*gen.FileShare, error)
-	UpdateShare(ctx context.Context, userID, name string, items []sharetype.Item, req *v1.UpdateShareRequest) (*gen.FileShare, error)
+	UpdateShare(ctx context.Context, userID, id string, set ShareSettings) (*gen.FileShare, error)
 	DeleteShare(ctx context.Context, userID, id string) error
-	// UpdateShareItems 回写分享条目缓存（旧记录补统计后使用）。
-	UpdateShareItems(ctx context.Context, id string, items []sharetype.Item) error
 	// RecordShareDownload 记一次计数下载（次数 +1 并写下载记录，redirect=是否 302 直链）。
 	RecordShareDownload(ctx context.Context, shareID, ownerID string, redirect bool) error
 	// DeleteSharesExpiredBefore 删除过期时间早于 before 的分享及其下载记录。
@@ -85,25 +118,72 @@ type FileRepo interface {
 	SaveFileSourceTest(ctx context.Context, id string, res *v1.FileSourceTestResult) error
 }
 
+// Download 一张下载凭证对应的文件。
+type Download struct {
+	// SourceID 文件来源；空为本机（Path 为绝对路径）
+	SourceID string
+	Path     string
+	// Inline 在浏览器里打开（预览），否则作为附件
+	Inline bool
+}
+
+type downloadKey struct{}
+
+// Downloads 下载凭证：登录的人登记要下载的文件，拿到的地址在凭证过期前可用。
+type Downloads struct {
+	tickets *ticket.Store[Download]
+}
+
+// NewDownloads 下载凭证表。
+func NewDownloads() *Downloads {
+	return &Downloads{tickets: ticket.New[Download](DownloadTTL)}
+}
+
+// Issue 给 userID 登记一张下载凭证。
+func (d *Downloads) Issue(userID string, dl Download) (*v1.FileDownload, error) {
+	id, err := d.tickets.Issue(userID, dl)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	return &v1.FileDownload{
+		Url:       DownloadPrefix + id,
+		ExpiresAt: timestamppb.New(time.Now().Add(d.tickets.TTL())),
+	}, nil
+}
+
+// Identify 认下载地址里的凭证，把要下载的文件放进上下文。
+func (d *Downloads) Identify(ctx context.Context, r *http.Request) (context.Context, error) {
+	_, dl, ok := d.tickets.Get(strings.TrimPrefix(r.URL.Path, DownloadPrefix))
+	if !ok {
+		return nil, ErrDownloadExpired
+	}
+	return context.WithValue(ctx, downloadKey{}, dl), nil
+}
+
 type FileUsecase struct {
-	repo   FileRepo
-	config ConfigRepo // 分享链接用的对外地址
-	box    *secretbox.Box
-	tasks  *task.Manager
+	repo      FileRepo
+	config    ConfigRepo // 分享链接用的对外地址
+	box       *secretbox.Box
+	tasks     *task.Manager
+	downloads *Downloads
+	// shareSessions 分享访问会话：值为分享 id
+	shareSessions *ticket.Store[string]
 }
 
 // NewFileUsecase 创建文件操作用例。
-func NewFileUsecase(repo FileRepo, config ConfigRepo, tasks *task.Manager) *FileUsecase {
+func NewFileUsecase(repo FileRepo, config ConfigRepo, tasks *task.Manager, downloads *Downloads) *FileUsecase {
 	if _, err := os.Stat(file.ServersPath); os.IsNotExist(err) {
 		os.MkdirAll(file.ServersPath, 0o777)
 	}
 	// 远端来源上传的本地分片缓冲目录。
 	os.MkdirAll(file.UploadBufferDir, 0o777)
 	uc := &FileUsecase{
-		repo:   repo,
-		config: config,
-		box:    secretbox.New(auth.AuthSecretKey),
-		tasks:  tasks,
+		repo:          repo,
+		config:        config,
+		box:           secretbox.New(auth.AuthSecretKey),
+		tasks:         tasks,
+		downloads:     downloads,
+		shareSessions: ticket.New[string](ShareSessionTTL),
 	}
 	// 注册文件传输/收尾任务工厂（开机/重试时按 payload 重建对应来源的 Copier/Mover/收尾会话）。
 	uc.registerTaskFactories()
@@ -112,8 +192,7 @@ func NewFileUsecase(repo FileRepo, config ConfigRepo, tasks *task.Manager) *File
 	// 上传会话清理改为定时单例任务（开机随任务管理器启动），清理时一并中止 OSS 残留 multipart。
 	gcTask := file.NewUploadGCTask(repo, uploadGCInterval, 2*UploadPeriod, uc.cancelStaleUpload)
 	_ = tasks.EnsureSingleton(context.Background(), gcTask)
-	// 过期满 30 天的分享由定时单例任务自动删除（连同下载记录）。
-	_ = tasks.EnsureSingleton(context.Background(), share.NewCleanupTask(repo, shareCleanupInterval, share.ExpiredRetention))
+	_ = tasks.EnsureSingleton(context.Background(), &shareCleanupTask{repo: repo})
 	return uc
 }
 
@@ -169,9 +248,6 @@ func (f *FileUsecase) registerTaskFactories() {
 
 // uploadGCInterval 是清理废弃上传会话的周期。
 const uploadGCInterval = 30 * time.Minute
-
-// shareCleanupInterval 是清理过期分享的周期。
-const shareCleanupInterval = 6 * time.Hour
 
 // storeFor 按来源 id 解析存储后端：空/"local" 为整机本地磁盘（系统级，含 Windows 盘符虚拟根），
 // 否则从 file_source 表读取并解密配置后构造对应来源（本机目录 / OSS / FTP / WebDAV）。第二返回值为来源记录。
@@ -536,87 +612,51 @@ func (f *FileUsecase) EditFileSystemFile(ctx context.Context, req *v1.EditFileSy
 	return &v1.EditFileSystemFileResponse{}, nil
 }
 
-// FileSystemPreSign 生成预览/下载用的短期签名 URL（inline=true 为内联预览）。
-func (f *FileUsecase) FileSystemPreSign(ctx context.Context, userID string, req *v1.FileSystemPreSignRequest) (string, error) {
-	store, src, err := f.storeFor(ctx, req.SourceId)
+// CreateFileDownload 登记文件管理里一个文件的下载凭证。
+func (f *FileUsecase) CreateFileDownload(ctx context.Context, userID string, req *v1.CreateFileDownloadRequest) (*v1.FileDownload, error) {
+	store, _, err := f.storeFor(ctx, req.SourceId)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	if _, err := store.Stat(ctx, req.Path); err != nil {
-		return "", ErrFileNotExist
+	entry, err := store.Stat(ctx, req.Path)
+	if err != nil || entry.IsDir {
+		return nil, ErrFileNotExist
 	}
-	// 来源开启 302 且支持预签名（OSS）→ 直接返回来源预签名 GET 直链，浏览器直连来源、momoko 不在数据路径。
-	if src != nil && src.Redirect302 {
-		if presigner, ok := store.(file.Presigner); ok {
-			if u, err := presigner.Presign(ctx, req.Path, req.Inline, fileServeTTL); err == nil {
-				return u, nil
-			}
-		}
-	}
-	// 其余来源：返回 momoko 签名下载 URL（由 FileServe 代理串流/Range，或 302 兜底）。
-	preInfo := pre.NewFileSignInfo(utils.GenerateRandomString(10), req.Path, userID, 24*time.Hour)
-	preInfo.SourceID = req.SourceId
-	preInfo.Inline = req.Inline
-	sign, err := preInfo.Sign()
-	if err != nil {
-		return "", ErrSign
-	}
-	return fmt.Sprintf("%s?sign=%s", PreFileDownload, sign), nil
+	return f.downloads.Issue(userID, Download{
+		SourceID: req.SourceId,
+		Path:     req.Path,
+		Inline:   req.Inline,
+	})
 }
 
-// FileServe 校验签名后服务文件：可直链(302)的来源且开启 redirect_302 时跳转到来源预签名 URL，
-// 否则由后端代理串流（支持 Range，inline 预览 / attachment 下载）。
-func (f *FileUsecase) FileServe(ctx context.Context, info *pre.FileSignInfo, w http.ResponseWriter, r *http.Request) {
-	store, src, err := f.storeFor(ctx, info.SourceID)
-	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
+// ServeDownload 送出下载凭证对应的文件：来源开了 302 且能预签名时跳到来源直链，否则由 momoko 串流（支持 Range）。
+func (f *FileUsecase) ServeDownload(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	dl, ok := ctx.Value(downloadKey{}).(Download)
+	if !ok {
+		response.WriteError(w, r, ErrDownloadExpired)
 		return
 	}
-	// 来源开启 302 且支持预签名 → 直链跳转，省服务器带宽。
+	store, src, err := f.storeFor(ctx, dl.SourceID)
+	if err != nil {
+		response.WriteError(w, r, err)
+		return
+	}
 	if src != nil && src.Redirect302 {
 		if presigner, ok := store.(file.Presigner); ok {
-			if u, err := presigner.Presign(ctx, info.Path, info.Inline, fileServeTTL); err == nil {
+			if u, err := presigner.Presign(ctx, dl.Path, dl.Inline, fileServeTTL); err == nil {
 				http.Redirect(w, r, u, http.StatusFound)
 				return
 			}
 		}
 	}
-	rc, entry, err := store.Open(ctx, info.Path)
-	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		return
+	if err := file.ServeEntry(ctx, store, dl.Path, dl.Inline, w, r); err != nil {
+		response.WriteError(w, r, ErrFileNotExist)
 	}
-	defer rc.Close()
-
-	disposition := "attachment"
-	if info.Inline {
-		disposition = "inline"
-	}
-	w.Header().Set("Content-Disposition", disposition+`; filename="`+entry.Name+`"`)
-
-	var mod time.Time
-	if entry.UpdateTime != nil {
-		mod = entry.UpdateTime.AsTime()
-	}
-	// 可 Seek 的来源（本地、OSS）走 ServeContent，支持 Range 续传/拖动。
-	if seeker, ok := rc.(io.ReadSeeker); ok {
-		w.Header().Set("Accept-Ranges", "bytes")
-		http.ServeContent(w, r, entry.Name, mod, seeker)
-		return
-	}
-	// 不可 Seek 的来源（FTP/WebDAV）：整流返回，不支持 Range。
-	ctype := mime.TypeByExtension(filepath.Ext(entry.Name))
-	if ctype == "" {
-		ctype = "application/octet-stream"
-	}
-	w.Header().Set("Content-Type", ctype)
-	if entry.Size > 0 {
-		w.Header().Set("Content-Length", strconv.FormatUint(entry.Size, 10))
-	}
-	_, _ = io.Copy(w, rc)
 }
 
-func (f *FileUsecase) FileSystemPreSignUpload(ctx context.Context, userID string, req *v1.FileSystemPreSignUploadRequest) (*v1.UploadInfo, error) {
+// CreateFileUpload 开始或续传文件管理里的一次上传。
+func (f *FileUsecase) CreateFileUpload(ctx context.Context, userID string, req *v1.CreateFileUploadRequest) (*v1.UploadInfo, error) {
 	if req.FileSize > math.MaxInt64 {
 		return nil, ErrUploadRequestInvalid
 	}
@@ -680,17 +720,13 @@ func uploadFromRow(row *gen.FileUpload) *file.Upload {
 	return u
 }
 
-// buildUpload 在 uploadFromRow 基础上注入分片签名端点与续传句柄持久化闭包（供准备/状态/收尾）。
-// SignPart 返回 momoko 签名 PUT URL（缓冲型来源用）；SaveRef 幂等持久化来源句柄并返回竞态胜出者。
+// buildUpload 在 uploadFromRow 基础上注入分片上传地址与续传句柄持久化闭包（供准备/状态/收尾）。
+// PartURL 返回 momoko 上的分片地址（缓冲型来源用）；SaveRef 幂等持久化来源句柄并返回竞态胜出者。
 func buildUpload(repo FileRepo, userID string, row *gen.FileUpload) (*file.Upload, error) {
-	sign, err := pre.NewFileSignInfo(row.ID, row.Path, userID, UploadPeriod).Sign()
-	if err != nil {
-		return nil, ErrSign
-	}
 	u := uploadFromRow(row)
 	u.UserID = userID
-	u.SignPart = func(part uint64) string {
-		return fmt.Sprintf("%s?sign=%s&chunk=%d", PreFileUpload, sign, part)
+	u.PartURL = func(part uint64) string {
+		return fmt.Sprintf("%s%s/%d", UploadPrefix, row.ID, part)
 	}
 	u.SaveRef = func(ctx context.Context, ref string) (string, error) {
 		set, err := repo.SetUploadProviderRefIfEmpty(ctx, row.ID, ref)
@@ -709,14 +745,20 @@ func buildUpload(repo FileRepo, userID string, row *gen.FileUpload) (*file.Uploa
 	return u, nil
 }
 
-// getChunkedUpload 获取 momoko 缓冲型上传会话（供分片接收端点 PreFileUpload 写缓冲）。
+// getChunkedUpload 取 userID 自己的缓冲型上传会话（分片写进缓冲）。
 // 缓存未命中（如服务重启）时从数据库重建，使断点续传不依赖进程内缓存。
 func (f *FileUsecase) getChunkedUpload(ctx context.Context, uploadID, userID string) (*file.ChunkedUpload, error) {
 	if upload, ok := uploadCache.Get(uploadID); ok {
+		if upload.FileUpload.UserID != userID {
+			return nil, ErrUploadSessionNotFound
+		}
 		return upload, nil
 	}
 	info, err := f.repo.QueryByUserID(ctx, userID, uploadID)
 	if err != nil {
+		if gen.IsNotFound(err) {
+			return nil, ErrUploadSessionNotFound
+		}
 		return nil, ErrSystem(err)
 	}
 	upload := &file.ChunkedUpload{FileUpload: info}
@@ -795,25 +837,44 @@ func (f *FileUsecase) CancelFileUpload(ctx context.Context, userID, uploadID str
 	return nil
 }
 
-func (f *FileUsecase) PreFileUpload(w khttp.ResponseWriter, r *khttp.Request, pr *pre.FileSignInfo) error {
-	ctx := context.Background()
-	chunk, err := strconv.ParseUint(r.URL.Query().Get("chunk"), 10, 64)
+// PutUploadPart 收下 userID 自己的上传会话的一个分片。
+func (f *FileUsecase) PutUploadPart(ctx context.Context, userID, uploadID string, part uint64, body io.Reader) error {
+	info, err := f.getChunkedUpload(ctx, uploadID, userID)
 	if err != nil {
 		return err
 	}
-	info, err := f.getChunkedUpload(ctx, pr.UploadId, pr.Creator)
+	size, hash, err := info.UploadFilePart(body, part)
 	if err != nil {
+		return err
+	}
+	if err = f.repo.SaveChunkRecord(ctx, uploadID, part, hash, size); err != nil {
 		return ErrSystem(err)
 	}
-	size, hash, err := info.UploadFilePart(r.Body, chunk)
-	if err != nil {
-		return err
-	}
-	// 写入hash
-	if err = f.repo.SaveChunkRecord(ctx, pr.UploadId, chunk, hash, size); err != nil {
-		return err
-	}
 	return nil
+}
+
+// ServeUploadPart PUT /api/v1/uploads/{上传}/{分片}：登录的人传自己的分片。
+func (f *FileUsecase) ServeUploadPart(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPut {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	who, ok := auth.FromContext(r.Context())
+	if !ok {
+		response.WriteError(w, r, ErrTokenInvalid)
+		return
+	}
+	uploadID, rawPart, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, UploadPrefix), "/")
+	part, err := strconv.ParseUint(rawPart, 10, 64)
+	if uploadID == "" || err != nil {
+		response.WriteError(w, r, ErrUploadPartInvalid)
+		return
+	}
+	if err := f.PutUploadPart(r.Context(), who.UserID, uploadID, part, r.Body); err != nil {
+		response.WriteError(w, r, err)
+		return
+	}
+	response.Write(w, r, []byte("ok"))
 }
 
 // ---- 文件来源（本机目录 / OSS / FTP / WebDAV，全局/管理员维护）----
@@ -1153,40 +1214,151 @@ func (f *FileUsecase) finishSourceTest(ctx context.Context, id string, res *v1.F
 // ---- 分享 ----
 // biz 仅做鉴权 + 仓储编排；令牌生成、提取码/有效期校验、目录浏览与打包下载等逻辑在 pkg/share。
 
-// CreateShare 为选定条目（可跨来源）创建一条分享。逐条目经其来源探测并缓存名称/类型/大小/修改时间。
-func (f *FileUsecase) CreateShare(ctx context.Context, userID string, req *v1.CreateShareRequest) (*v1.ShareInfo, error) {
-	items, name, err := share.PrepareItems(ctx, f.storeFor, req.Items, req.Name)
+// ---- 分享 ----
+
+const (
+	shareCleanupTaskType = "share.cleanup"
+	shareCleanupInterval = 6 * time.Hour
+)
+
+// shareCleanupTask 定时删除过期满 shareExpiredRetention 的分享（连同下载记录）。
+type shareCleanupTask struct {
+	repo FileRepo
+}
+
+func (t *shareCleanupTask) Meta() task.Meta {
+	return task.Meta{
+		ID:       shareCleanupTaskType,
+		Type:     shareCleanupTaskType,
+		Kind:     task.KindScheduled,
+		Resume:   task.ResumeAlways,
+		Interval: shareCleanupInterval,
+		Title:    "过期分享清理",
+	}
+}
+
+func (t *shareCleanupTask) Payload() any { return nil }
+
+func (t *shareCleanupTask) Run(ctx context.Context, _ task.Reporter) error {
+	_, err := t.repo.DeleteSharesExpiredBefore(ctx, time.Now().Add(-shareExpiredRetention))
+	return err
+}
+
+func newShareToken() (string, error) {
+	buf := make([]byte, 12)
+	if _, err := rand.Read(buf); err != nil {
+		return "", err
+	}
+	return base64.RawURLEncoding.EncodeToString(buf), nil
+}
+
+func shareKindOf(rec *gen.FileShare) v1.ShareKind {
+	if rec.Kind == fileshare.KindFolder {
+		return v1.ShareKind_SHARE_KIND_FOLDER
+	}
+	return v1.ShareKind_SHARE_KIND_FILE
+}
+
+func shareKindFilter(k v1.ShareKind) string {
+	switch k {
+	case v1.ShareKind_SHARE_KIND_FILE:
+		return string(fileshare.KindFile)
+	case v1.ShareKind_SHARE_KIND_FOLDER:
+		return string(fileshare.KindFolder)
+	}
+	return ""
+}
+
+func toShare(rec *gen.FileShare) *v1.Share {
+	out := &v1.Share{
+		Id:            rec.ID,
+		Kind:          shareKindOf(rec),
+		Name:          rec.Name,
+		SourceId:      rec.SourceID,
+		Path:          rec.Path,
+		Size:          rec.Size,
+		FileCount:     rec.FileCount,
+		Token:         rec.Token,
+		Code:          rec.Code,
+		Direct:        rec.Direct,
+		MaxDownloads:  rec.MaxDownloads,
+		DownloadCount: rec.DownloadCount,
+		Enabled:       rec.Enabled,
+		CreateTime:    timestamppb.New(rec.CreateTime),
+		UpdateTime:    timestamppb.New(rec.UpdateTime),
+	}
+	if rec.ExpiresAt != nil {
+		out.ExpiresAt = timestamppb.New(*rec.ExpiresAt)
+	}
+	return out
+}
+
+func shareAvailable(rec *gen.FileShare, now time.Time) bool {
+	if !rec.Enabled {
+		return false
+	}
+	if rec.ExpiresAt != nil && now.After(*rec.ExpiresAt) {
+		return false
+	}
+	return rec.MaxDownloads <= 0 || rec.DownloadCount < rec.MaxDownloads
+}
+
+// CreateShare 分享一个文件或文件夹：文件夹在创建时数一次文件数与总大小。
+func (f *FileUsecase) CreateShare(ctx context.Context, userID string, req *v1.CreateShareRequest) (*v1.Share, error) {
+	if req.Direct && req.Code != "" {
+		return nil, ErrShareDirectWithCode
+	}
+	store, _, err := f.storeFor(ctx, req.SourceId)
 	if err != nil {
-		if errors.Is(err, share.ErrItemNotFound) {
-			return nil, ErrFileNotExist
-		}
 		return nil, err
 	}
-	rec, err := f.repo.CreateShare(ctx, userID, share.GenToken(), name, items, req)
+	entry, err := store.Stat(ctx, req.Path)
+	if err != nil {
+		return nil, ErrFileNotExist
+	}
+	rec := ShareRecord{
+		UserID:       userID,
+		Kind:         string(fileshare.KindFile),
+		SourceID:     req.SourceId,
+		Path:         req.Path,
+		Name:         strings.TrimSpace(req.Name),
+		Size:         entry.Size,
+		FileCount:    1,
+		Code:         req.Code,
+		Direct:       req.Direct,
+		MaxDownloads: req.MaxDownloads,
+		Enabled:      req.Enabled,
+	}
+	if rec.Name == "" {
+		rec.Name = entry.Name
+	}
+	if entry.IsDir {
+		rec.Kind = string(fileshare.KindFolder)
+		cctx, cancel := context.WithTimeout(ctx, shareCountTimeout)
+		files, size, err := file.Count(cctx, store, req.Path, shareCountLimit)
+		cancel()
+		rec.FileCount, rec.Size = files, size
+		if err != nil {
+			rec.FileCount, rec.Size = -1, 0
+		}
+	}
+	if req.ExpiresAt != nil {
+		t := req.ExpiresAt.AsTime()
+		rec.ExpiresAt = &t
+	}
+	if rec.Token, err = newShareToken(); err != nil {
+		return nil, ErrSystem(err)
+	}
+	created, err := f.repo.CreateShare(ctx, rec)
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	return f.shareInfo(rec, f.shareSite(ctx)), nil
+	return toShare(created), nil
 }
 
-// shareSite 分享链接用的站点：系统设置 · 对外地址（只用来拼链接，不限制从哪个地址访问面板），没设置时为空。
-func (f *FileUsecase) shareSite(ctx context.Context) string {
-	site, _ := f.config.Get(ctx, common.ConfigSiteExternalURL)
-	return site
-}
-
-// shareInfo 映射分享信息，并按站点拼出公开链接（站点为空时链接留空）。
-func (f *FileUsecase) shareInfo(rec *gen.FileShare, site string) *v1.ShareInfo {
-	info := share.ToInfo(rec)
-	if site != "" {
-		info.Link, _ = share.PublicLink(site, rec.Token)
-	}
-	return info
-}
-
-// ListShares 返回某用户的分享列表。
+// ListShares 我的分享。
 func (f *FileUsecase) ListShares(ctx context.Context, userID string, req *v1.ListSharesRequest) (*v1.ListSharesResponse, error) {
-	items, total, err := f.repo.ListShares(ctx, userID, req.Page, req.PageSize, req.GetKeywords(), req.GetStatus())
+	items, total, err := f.repo.ListShares(ctx, userID, req.Page, req.PageSize, req.GetKeywords(), req.GetStatus(), shareKindFilter(req.Kind))
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
@@ -1199,72 +1371,48 @@ func (f *FileUsecase) ListShares(ctx context.Context, userID string, req *v1.Lis
 		PageSize: req.PageSize,
 		Total:    total,
 		Stats:    stats,
-		Items:    make([]*v1.ShareInfo, 0, len(items)),
+		Items:    make([]*v1.Share, 0, len(items)),
 	}
-	site := f.shareSite(ctx)
 	for _, it := range items {
-		f.ensureShareCounted(ctx, it)
-		resp.Items = append(resp.Items, f.shareInfo(it, site))
+		resp.Items = append(resp.Items, toShare(it))
 	}
 	return resp, nil
 }
 
-// ensureShareCounted 为旧分享记录补做条目统计（文件数 / 总大小 / 子项数）并回写，回写失败不影响本次展示。
-func (f *FileUsecase) ensureShareCounted(ctx context.Context, rec *gen.FileShare) {
-	items, changed := share.EnsureCounted(ctx, f.storeFor, rec)
-	if !changed {
-		return
+// UpdateShare 修改分享的设置（含启停、续期；过期的分享也能改了重新开）。
+func (f *FileUsecase) UpdateShare(ctx context.Context, userID string, req *v1.UpdateShareRequest) (*v1.Share, error) {
+	if req.Direct && req.Code != "" {
+		return nil, ErrShareDirectWithCode
 	}
-	rec.Items = items
-	_ = f.repo.UpdateShareItems(ctx, rec.ID, items)
-}
-
-// UpdateShare 编辑分享（含启停/续期，过期分享亦可二次编辑开启）。
-// items 非空时覆盖分享内容并重新探测/缓存各条目属性；为空则仅改元信息，不动内容。
-func (f *FileUsecase) UpdateShare(ctx context.Context, userID string, req *v1.UpdateShareRequest) (*v1.ShareInfo, error) {
-	name := req.Name
-	var items []sharetype.Item
-	if len(req.Items) > 0 {
-		var err error
-		items, name, err = share.PrepareItems(ctx, f.storeFor, req.Items, req.Name)
-		if err != nil {
-			if errors.Is(err, share.ErrItemNotFound) {
-				return nil, ErrFileNotExist
-			}
-			return nil, err
-		}
-	}
-	rec, err := f.repo.UpdateShare(ctx, userID, name, items, req)
+	cur, err := f.repo.GetShare(ctx, userID, req.Id)
 	if err != nil {
 		if gen.IsNotFound(err) {
 			return nil, ErrShareNotFound
 		}
 		return nil, ErrSystem(err)
 	}
-	return f.shareInfo(rec, f.shareSite(ctx)), nil
-}
-
-// GetShareQRCode 生成分享公开链接的二维码（PNG）：站点用对外地址，没设置时用 origin（访问面板所用的站点源，仅接受 http(s)）。
-func (f *FileUsecase) GetShareQRCode(ctx context.Context, userID string, req *v1.GetShareQRCodeRequest) (*v1.GetShareQRCodeResponse, error) {
-	rec, err := f.repo.GetShare(ctx, userID, req.Id)
+	set := ShareSettings{
+		Name:         strings.TrimSpace(req.Name),
+		Code:         req.Code,
+		Direct:       req.Direct,
+		MaxDownloads: req.MaxDownloads,
+		Enabled:      req.Enabled,
+	}
+	if set.Name == "" {
+		set.Name = cur.Name
+	}
+	if req.ExpiresAt != nil {
+		t := req.ExpiresAt.AsTime()
+		set.ExpiresAt = &t
+	}
+	rec, err := f.repo.UpdateShare(ctx, userID, req.Id, set)
 	if err != nil {
 		if gen.IsNotFound(err) {
 			return nil, ErrShareNotFound
 		}
 		return nil, ErrSystem(err)
 	}
-	site := f.shareSite(ctx)
-	if site == "" {
-		site = req.Origin
-	}
-	if site == "" {
-		return nil, ErrShareNoSite
-	}
-	link, png, err := share.QRCode(site, rec.Token)
-	if err != nil {
-		return nil, response.BadRequest(err.Error())
-	}
-	return &v1.GetShareQRCodeResponse{Png: png, Link: link}, nil
+	return toShare(rec), nil
 }
 
 // DeleteShare 删除分享。
@@ -1275,16 +1423,43 @@ func (f *FileUsecase) DeleteShare(ctx context.Context, userID, id string) error 
 	return nil
 }
 
-// GetShareMeta 公开：返回分享元信息（仅 name/isDir/needCode/可用性/分享者等，不含目录与文件数据，
-// 作为「需验证」引导面，本身不构成越权面）。
-func (f *FileUsecase) GetShareMeta(ctx context.Context, token string) (*v1.GetShareMetaResponse, error) {
+// sourceRedirects 来源开了 302 且能预签名：下载由来源直接下发。
+func (f *FileUsecase) sourceRedirects(ctx context.Context, sourceID string) bool {
+	store, src, err := f.storeFor(ctx, sourceID)
+	if err != nil || src == nil || !src.Redirect302 {
+		return false
+	}
+	_, ok := store.(file.Presigner)
+	return ok
+}
+
+// GetShareMeta 分享页：分享的基本信息（不含提取码与真实路径）。
+func (f *FileUsecase) GetShareMeta(ctx context.Context, token string) (*v1.ShareMeta, error) {
 	rec, err := f.repo.GetShareByToken(ctx, token)
 	if err != nil {
 		return nil, ErrShareNotFound
 	}
-	f.ensureShareCounted(ctx, rec)
-	meta := share.ToMeta(rec, rec.Edges.User, time.Now())
-	meta.DirectDownload = share.DirectDownload(ctx, f.storeFor, rec)
+	meta := &v1.ShareMeta{
+		Kind:           shareKindOf(rec),
+		Name:           rec.Name,
+		NeedCode:       rec.Code != "",
+		CodeLength:     int32(len([]rune(rec.Code))),
+		MaxDownloads:   rec.MaxDownloads,
+		DownloadCount:  rec.DownloadCount,
+		Available:      shareAvailable(rec, time.Now()),
+		Size:           rec.Size,
+		FileCount:      rec.FileCount,
+		CreateTime:     timestamppb.New(rec.CreateTime),
+		SourceRedirect: f.sourceRedirects(ctx, rec.SourceID),
+		Direct:         rec.Direct,
+	}
+	if rec.ExpiresAt != nil {
+		meta.ExpiresAt = timestamppb.New(*rec.ExpiresAt)
+	}
+	if owner := rec.Edges.User; owner != nil {
+		meta.OwnerName = owner.Name
+		meta.OwnerAvatar = owner.Avatar
+	}
 	if until, locked := shareCodeLockedUntil(shareAttemptKey(ctx, token)); locked {
 		meta.LockedUntil = timestamppb.New(until)
 	}
@@ -1344,33 +1519,32 @@ func recordShareCodeFail(key string) (int, time.Time) {
 	return shareCodeMaxFails - a.fails, time.Time{}
 }
 
-// CreateShareSession 公开：用 token(+提取码) 换取一次性会话签名。
-// 限时分享下，签名有效期被裁剪到不超过分享过期时间。无签名/失效签名时前端据 need_code/message 弹验证。
-func (f *FileUsecase) CreateShareSession(ctx context.Context, token, code string) (*v1.CreateShareSessionResponse, error) {
+// CreateShareSession 分享页：凭提取码（没有提取码的直接）换一个访问会话；限时分享下会话不晚于分享过期。
+func (f *FileUsecase) CreateShareSession(ctx context.Context, token, code string) (*v1.ShareSession, error) {
 	rec, err := f.repo.GetShareByToken(ctx, token)
 	if err != nil {
 		return nil, ErrShareNotFound
 	}
-	if !rec.Enabled {
-		return &v1.CreateShareSessionResponse{Message: "分享已关闭"}, nil
-	}
-	if rec.ExpiresAt != nil && time.Now().After(*rec.ExpiresAt) {
-		return &v1.CreateShareSessionResponse{Message: "分享已过期"}, nil
-	}
-	if rec.MaxDownloads > 0 && rec.DownloadCount >= rec.MaxDownloads {
-		return &v1.CreateShareSessionResponse{Message: "分享下载次数已用尽"}, nil
+	now := time.Now()
+	switch {
+	case !rec.Enabled:
+		return &v1.ShareSession{Message: "分享已关闭"}, nil
+	case rec.ExpiresAt != nil && now.After(*rec.ExpiresAt):
+		return &v1.ShareSession{Message: "分享已过期"}, nil
+	case rec.MaxDownloads > 0 && rec.DownloadCount >= rec.MaxDownloads:
+		return &v1.ShareSession{Message: "分享下载次数已用尽"}, nil
 	}
 	if rec.Code != "" {
 		key := shareAttemptKey(ctx, token)
 		if until, locked := shareCodeLockedUntil(key); locked {
-			return &v1.CreateShareSessionResponse{
+			return &v1.ShareSession{
 				NeedCode:    true,
 				Message:     "提取码错误次数过多，请稍后再试",
 				LockedUntil: timestamppb.New(until),
 			}, nil
 		}
 		if rec.Code != code {
-			resp := &v1.CreateShareSessionResponse{NeedCode: true}
+			resp := &v1.ShareSession{NeedCode: true}
 			if code != "" {
 				left, until := recordShareCodeFail(key)
 				resp.Message = "提取码错误"
@@ -1384,84 +1558,189 @@ func (f *FileUsecase) CreateShareSession(ctx context.Context, token, code string
 		}
 		shareCodeAttempts.Del(key)
 	}
-	ttl := ShareSessionTTL
-	if rec.ExpiresAt != nil {
-		if remain := time.Until(*rec.ExpiresAt); remain < ttl {
-			ttl = remain
-		}
+	until := now.Add(ShareSessionTTL)
+	if rec.ExpiresAt != nil && rec.ExpiresAt.Before(until) {
+		until = *rec.ExpiresAt
 	}
-	si := pre.NewShareSignInfo(rec.ID, ttl)
-	sign, err := si.Sign()
-	if err != nil {
-		return nil, ErrSign
-	}
-	return &v1.CreateShareSessionResponse{
-		Sign:      sign,
-		ExpiresAt: timestamppb.New(time.Now().Add(ttl)),
-	}, nil
-}
-
-// verifyShareSign 校验分享会话签名：签名有效、绑定到本分享、且分享仍可用。
-func (f *FileUsecase) verifyShareSign(sign string, rec *gen.FileShare) error {
-	info, err := pre.Verify(sign)
-	if err != nil || info.ShareID != rec.ID {
-		return ErrShareSignInvalid
-	}
-	if !share.Available(rec, time.Now()) {
-		return ErrShareForbidden
-	}
-	return nil
-}
-
-// ListShareDir 公开：浏览文件夹分享的子目录（需会话签名）。
-func (f *FileUsecase) ListShareDir(ctx context.Context, req *v1.ListShareDirRequest) (*v1.ListShareDirResponse, error) {
-	rec, err := f.repo.GetShareByToken(ctx, req.Token)
-	if err != nil {
-		return nil, ErrShareNotFound
-	}
-	if err := f.verifyShareSign(req.Sign, rec); err != nil {
-		return nil, err
-	}
-	// 传入来源解析器：根目录用缓存条目、无需访问来源；进入子目录时按该条目来源解析 Store。
-	items, sub, err := share.ListDir(ctx, f.storeFor, rec, req.SubPath)
+	session, err := f.shareSessions.IssueUntil("", rec.ID, until)
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
+	return &v1.ShareSession{
+		Session:   session,
+		ExpiresAt: timestamppb.New(until),
+	}, nil
+}
+
+func (f *FileUsecase) shareSessionValid(session string, rec *gen.FileShare) bool {
+	if session == "" {
+		return false
+	}
+	_, shareID, ok := f.shareSessions.Get(session)
+	return ok && shareID == rec.ID
+}
+
+// cleanSharePath 访问者给的相对路径规整成没有 .. 的正斜杠相对路径。
+func cleanSharePath(p string) string {
+	p = strings.ReplaceAll(p, "\\", "/")
+	return strings.TrimPrefix(path.Clean("/"+strings.Trim(p, "/")), "/")
+}
+
+// joinSharePath 分享根下相对路径对应的来源路径。
+func joinSharePath(root, rel string) string {
+	if rel == "" {
+		return root
+	}
+	return strings.TrimRight(root, "/\\") + "/" + rel
+}
+
+// ListShareDir 分享页：浏览文件夹分享里的一层（要有效的访问会话）。
+func (f *FileUsecase) ListShareDir(ctx context.Context, req *v1.ListShareDirRequest) (*v1.ListShareDirResponse, error) {
+	rec, err := f.repo.GetShareByToken(ctx, req.Token)
+	if err != nil || rec.Kind != fileshare.KindFolder {
+		return nil, ErrShareNotFound
+	}
+	if !shareAvailable(rec, time.Now()) {
+		return nil, ErrShareUnavailable
+	}
+	if !f.shareSessionValid(req.Session, rec) {
+		return nil, ErrShareSessionInvalid
+	}
+	store, _, err := f.storeFor(ctx, rec.SourceID)
+	if err != nil {
+		return nil, err
+	}
+	sub := cleanSharePath(req.SubPath)
+	entries, err := store.List(ctx, joinSharePath(rec.Path, sub), file.SortByName, false)
+	if err != nil {
+		return nil, ErrFileNotExist
+	}
+	file.FillChildCounts(ctx, store, entries)
+	items := make([]*v1.ShareEntry, 0, len(entries))
+	for _, e := range entries {
+		rel := e.Name
+		if sub != "" {
+			rel = sub + "/" + e.Name
+		}
+		items = append(items, &v1.ShareEntry{
+			Name:       e.Name,
+			IsDir:      e.IsDir,
+			Size:       e.Size,
+			UpdateTime: e.UpdateTime,
+			RelPath:    rel,
+			ChildCount: e.ChildCount,
+		})
+	}
+	sort.SliceStable(items, func(i, j int) bool {
+		if items[i].IsDir != items[j].IsDir {
+			return items[i].IsDir
+		}
+		return items[i].Name < items[j].Name
+	})
 	return &v1.ListShareDirResponse{Items: items, SubPath: sub}, nil
 }
 
-// ShareDownload 公开：校验会话签名后将分享目标写入响应（文件直传/文件夹打包 zip），
-// 成功（且非预览、非 Range 续传）计一次下载。
-func (f *FileUsecase) ShareDownload(w http.ResponseWriter, r *http.Request) {
-	ctx := context.Background()
+type shareAccess struct {
+	rec  *gen.FileShare
+	rest string
+}
+
+type shareKey struct{}
+
+// IdentifyShare 认分享下载地址 /s/{令牌}/{路径}：分享可用，并且开了直链或带着有效的访问会话（?session=）。
+func (f *FileUsecase) IdentifyShare(ctx context.Context, r *http.Request) (context.Context, error) {
+	token, rest, _ := strings.Cut(strings.TrimPrefix(r.URL.Path, SharePrefix), "/")
+	rec, err := f.repo.GetShareByToken(ctx, token)
+	if err != nil {
+		return nil, ErrShareNotFound
+	}
+	if !shareAvailable(rec, time.Now()) {
+		return nil, ErrShareUnavailable
+	}
+	if !(rec.Direct && rec.Code == "") && !f.shareSessionValid(r.URL.Query().Get("session"), rec) {
+		return nil, ErrShareSessionInvalid
+	}
+	return context.WithValue(ctx, shareKey{}, shareAccess{rec: rec, rest: rest}), nil
+}
+
+// ServeShare 送出分享里的内容：文件分享送文件；文件夹分享在根上打包整个文件夹（或 ?path= 选中的几项），
+// 其下的路径送那个文件（是目录时打包）。整份下载（不含预览与 Range 续传）计一次下载次数。
+func (f *FileUsecase) ServeShare(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	acc, ok := ctx.Value(shareKey{}).(shareAccess)
+	if !ok {
+		response.WriteError(w, r, ErrShareSessionInvalid)
+		return
+	}
+	rec := acc.rec
+	store, src, err := f.storeFor(ctx, rec.SourceID)
+	if err != nil {
+		response.WriteError(w, r, err)
+		return
+	}
 	q := r.URL.Query()
-	rec, err := f.repo.GetShareByToken(ctx, q.Get("token"))
-	if err != nil {
-		w.WriteHeader(http.StatusBadRequest)
-		_, _ = w.Write([]byte("分享不存在或已失效"))
-		return
-	}
-	if err := f.verifyShareSign(q.Get("sign"), rec); err != nil {
-		w.WriteHeader(http.StatusUnauthorized)
-		_, _ = w.Write([]byte("分享会话已失效，请重新验证"))
-		return
-	}
 	inline := q.Get("inline") == "1"
-	// 预览(inline)与 Range 续传分段不计入下载次数。
 	countable := r.Header.Get("Range") == "" && !inline
-	// 传入来源解析器：目标条目按其来源解析 Store，并由该来源自身的 redirect_302 决定是否 302 直链。
-	// path 可重复出现（访问者多选下载），多个时打包为一个 zip。
-	redirected, err := share.ServeDownload(ctx, f.storeFor, rec, q["path"], inline, w, r)
+	record := func(redirected bool) {
+		if countable {
+			_ = f.repo.RecordShareDownload(ctx, rec.ID, rec.UserID, redirected)
+		}
+	}
+	target := rec.Path
+	if rec.Kind == fileshare.KindFolder {
+		sub := cleanSharePath(acc.rest)
+		if sub == "" {
+			roots := []string{rec.Path}
+			if picks := q["path"]; len(picks) > 0 {
+				roots = roots[:0]
+				seen := make(map[string]bool, len(picks))
+				for _, p := range picks {
+					if c := cleanSharePath(p); c != "" && !seen[c] {
+						seen[c] = true
+						roots = append(roots, joinSharePath(rec.Path, c))
+					}
+				}
+			}
+			if len(roots) == 0 {
+				response.WriteError(w, r, ErrFileNotExist)
+				return
+			}
+			if file.ZipTo(ctx, store, roots, rec.Name, w) == nil {
+				record(false)
+			}
+			return
+		}
+		target = joinSharePath(rec.Path, sub)
+	}
+	entry, err := store.Stat(ctx, target)
 	if err != nil {
+		response.WriteError(w, r, ErrFileNotExist)
 		return
 	}
-	if countable {
-		_ = f.repo.RecordShareDownload(ctx, rec.ID, rec.UserID, redirected)
+	if entry.IsDir {
+		if file.ZipTo(ctx, store, []string{target}, entry.Name, w) == nil {
+			record(false)
+		}
+		return
 	}
+	if src != nil && src.Redirect302 {
+		if presigner, ok := store.(file.Presigner); ok {
+			if u, err := presigner.Presign(ctx, target, inline, fileServeTTL); err == nil {
+				http.Redirect(w, r, u, http.StatusFound)
+				record(true)
+				return
+			}
+		}
+	}
+	if err := file.ServeEntry(ctx, store, target, inline, w, r); err != nil {
+		response.WriteError(w, r, ErrFileNotExist)
+		return
+	}
+	record(false)
 }
 
 // toUploadInfo 由数据库行 + 通用上传载体构造上传信息：part_urls/uploaded 来自来源在接口内填充的结果，
-// 来源透明（OSS=来源预签名直链；本地/FTP/WebDAV=momoko 签名端点）。
+// 来源透明（OSS=来源预签名直传地址；本地/FTP/WebDAV=momoko 上的分片地址）。
 func toUploadInfo(row *gen.FileUpload, u *file.Upload) *v1.UploadInfo {
 	info := &v1.UploadInfo{
 		UploadId:      row.ID,

@@ -33,6 +33,9 @@ type AgentSkill func(*sql.Selector)
 // AgentWorkspace is the predicate function for agentworkspace builders.
 type AgentWorkspace func(*sql.Selector)
 
+// ClientLog is the predicate function for clientlog builders.
+type ClientLog func(*sql.Selector)
+
 // EmailTemplate is the predicate function for emailtemplate builders.
 type EmailTemplate func(*sql.Selector)
 
@@ -56,9 +59,6 @@ type FrpTunnel func(*sql.Selector)
 
 // FrpTunnelStat is the predicate function for frptunnelstat builders.
 type FrpTunnelStat func(*sql.Selector)
-
-// GameClientLog is the predicate function for gameclientlog builders.
-type GameClientLog func(*sql.Selector)
 
 // GameConfigRevision is the predicate function for gameconfigrevision builders.
 type GameConfigRevision func(*sql.Selector)

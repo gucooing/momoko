@@ -9,10 +9,6 @@ import (
 
 	"momoko/internal/biz"
 	"momoko/internal/data/ent/gen"
-	entgrant "momoko/internal/data/ent/gen/passportgrant"
-	entinvite "momoko/internal/data/ent/gen/passportinvite"
-	entplay "momoko/internal/data/ent/gen/passportplay"
-	entclientlog "momoko/internal/data/ent/gen/gameclientlog"
 	entrevision "momoko/internal/data/ent/gen/gameconfigrevision"
 	entgameserver "momoko/internal/data/ent/gen/gameserver"
 	entbackup "momoko/internal/data/ent/gen/gameserverbackup"
@@ -22,6 +18,9 @@ import (
 	entredeem "momoko/internal/data/ent/gen/giftcoderedeem"
 	entselfservice "momoko/internal/data/ent/gen/gmselfservice"
 	entinstance "momoko/internal/data/ent/gen/instance"
+	entgrant "momoko/internal/data/ent/gen/passportgrant"
+	entinvite "momoko/internal/data/ent/gen/passportinvite"
+	entplay "momoko/internal/data/ent/gen/passportplay"
 )
 
 type gameServerRepo struct {
@@ -138,9 +137,6 @@ func (r *gameServerRepo) Delete(ctx context.Context, id string) error {
 			return err
 		}
 		if _, err := tx.GameServerBackup.Delete().Where(entbackup.ServerID(id)).Exec(ctx); err != nil {
-			return err
-		}
-		if _, err := tx.GameClientLog.Delete().Where(entclientlog.ServerID(id)).Exec(ctx); err != nil {
 			return err
 		}
 		return tx.GameServer.DeleteOneID(id).Exec(ctx)

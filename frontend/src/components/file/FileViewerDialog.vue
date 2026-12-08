@@ -123,10 +123,15 @@ watch(
   (dark) => monaco.editor.setTheme(dark ? 'vs-dark' : 'vs'),
 )
 
-watch(visible, (open) => {
-  if (open) loadPreview()
-  else disposeEditor()
-})
+// 使用处在打开时才挂上这个组件：挂上时就是打开的
+watch(
+  visible,
+  (open) => {
+    if (open) loadPreview()
+    else disposeEditor()
+  },
+  { immediate: true },
+)
 
 const onClose = () => disposeEditor()
 

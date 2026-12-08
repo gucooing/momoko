@@ -213,10 +213,10 @@ func (s *webdavStore) Caps() Caps {
 	return Caps{Presign: false, Copy: true, Move: true, Compress: false, ResumableUpload: true}
 }
 
-// ---- 分片上传：分片经 momoko 签名端点落本地缓冲，收尾时整流推送到 WebDAV（缓冲型远端）----
+// ---- 分片上传：分片经 momoko 的上传地址落本地缓冲，收尾时整流推送到 WebDAV（缓冲型远端）----
 
 func (s *webdavStore) PrepareUpload(_ context.Context, u *Upload) error {
-	fillSignedParts(u)
+	fillPartURLs(u)
 	return nil
 }
 

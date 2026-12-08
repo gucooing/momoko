@@ -17,6 +17,7 @@
       </div>
     </Transition>
 
+    <!-- 悬浮终端带 xterm：第一次打开时才下载 -->
     <TermDock v-if="dock.open" />
   </div>
 </template>
@@ -27,8 +28,9 @@ import AppSidebar from './AppSidebar.vue'
 import AppTopbar from './AppTopbar.vue'
 import AppTabs from './AppTabs.vue'
 import AppContent from './AppContent.vue'
-import TermDock from './termDock/TermDock.vue'
 import { dock } from './termDock/state'
+
+const TermDock = defineAsyncComponent(() => import('./termDock/TermDock.vue'))
 
 defineOptions({ name: 'AppShell' })
 

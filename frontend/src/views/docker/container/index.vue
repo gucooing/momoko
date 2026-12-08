@@ -2,11 +2,10 @@
      → 状态 chips（全部 / 运行中 / 已停止 / 已退出 / 已暂停，带数量）+ 搜索（容器名、镜像或端口）
      → PC 表格（可多选；名称+短 ID / 镜像 / 状态+运行时长或退出信息 / 端口 / CPU / 内存 / 日志·终端·启停 +「⋯」）
        手机卡片（底部端口 + 日志·终端·启停·⋯，⋯ 打开底部操作面板）→ 分页 → 深色批量条（启动 / 停止 / 重启 / 删除）。
-     创建 / 重建是本标签里的子视图（?create=1 / ?recreate=<id>），编辑配置、详情、日志、统计、终端走弹窗。 -->
+     创建 / 重建是单独的页面地址（?create=1 / ?recreate=<id>，换页时整页新建，不读列表），编辑配置、详情、日志、统计、终端走弹窗。 -->
 <template>
   <ContainerCreate
     v-if="createMode"
-    :key="createState.key"
     :mode="createMode"
     :recreate-id="createState.id"
     :initial-image="createState.image"
@@ -14,7 +13,7 @@
     @done="onCreateDone"
   />
 
-  <div v-show="!createMode" class="dk-page">
+  <div v-else class="dk-page">
     <DockerHeader @tasks="openTasks">
       <template #actions>
         <UButton v-if="canManage" color="primary" icon="i-lucide-plus" :disabled="!ready" @click="openCreate">
@@ -376,7 +375,7 @@ const router = useRouter()
 const { t, locale } = useI18n()
 const canManage = useButtonPermission([PERM.DOCKER_CONTAINER_MANAGE], [])
 const { ready, loaded: engineLoaded, refresh: refreshEngine } = useDockerStatus()
-const { finishedTick, refresh: refreshTasks } = useDockerTasks()
+const { finishedTick } = useDockerTasks()
 
 const ACTIVE_TYPES = [DockerTaskType.DOCKER_TASK_TYPE_CONTAINER_CREATE, DockerTaskType.DOCKER_TASK_TYPE_CONTAINER_RECREATE]
 
@@ -499,7 +498,7 @@ const startUsageTimer = () => {
   stopUsageTimer()
   usageTimer = setInterval(() => {
     now.value = Date.now()
-    if (!createState.mode) void loadUsage()
+    void loadUsage()
   }, 10000)
 }
 const stopUsageTimer = () => {
@@ -538,7 +537,7 @@ const rangeText = computed(() => {
 })
 const init = async (force = false) => {
   await refreshEngine(force)
-  if (ready.value) await getList()
+  if (ready.value && !createState.mode) await getList()
 }
 
 /* ───────── 动作 ───────── */
@@ -685,21 +684,13 @@ const runBatch = (action: 'start' | 'stop' | 'restart' | 'delete') => {
   })
 }
 
-/* ───────── 创建 / 重建子视图（?create=1 / ?recreate=<id>） ───────── */
-const createState = reactive({ mode: '' as '' | 'create' | 'recreate', id: '', image: '', key: 0 })
-watch(
-  () => [route.path, route.query.tab, route.query.create, route.query.recreate, route.query.image] as const,
-  ([path, tab, create, recreate, image]) => {
-    if (path !== PAGE_GROUPS.docker.path || (tab && tab !== 'container')) return
-    const id = typeof recreate === 'string' ? recreate : ''
-    const mode = id ? 'recreate' : create === '1' ? 'create' : ''
-    if (mode && (mode !== createState.mode || id !== createState.id)) createState.key++
-    createState.mode = mode
-    createState.id = id
-    createState.image = typeof image === 'string' ? image : ''
-  },
-  { immediate: true },
-)
+/* ───────── 创建 / 重建（?create=1 / ?recreate=<id>）：地址变了就是另一个页面，这里只在创建时读一次 ───────── */
+const recreateId = typeof route.query.recreate === 'string' ? route.query.recreate : ''
+const createState = {
+  mode: (recreateId ? 'recreate' : route.query.create === '1' ? 'create' : '') as '' | 'create' | 'recreate',
+  id: recreateId,
+  image: typeof route.query.image === 'string' ? route.query.image : '',
+}
 // 引擎不可用时（直接打开 ?create=1 链接）停在列表页显示不可用状态，不挂载创建页去请求镜像/网络/容器
 const createMode = computed(() => (ready.value ? createState.mode : ''))
 const openCreate = () => { void router.push(pageTabTo('docker', 'container', { create: '1' })) }
@@ -709,12 +700,9 @@ const closeCreate = () => {
   if (back.startsWith(PAGE_GROUPS.docker.path) && !back.includes('create=') && !back.includes('recreate=')) router.back()
   else void router.replace(pageTabTo('docker', 'container'))
 }
-const onCreateDone = (result: { id?: string; task?: DockerTaskInfo }) => {
-  // 创建完回到容器列表（从镜像页「用它建容器」进来时也一样），新容器 / 创建任务就在列表里
+// 创建完回到容器列表（从镜像页「用它建容器」进来时也一样）：列表页新建时读到的列表和任务里就有新容器 / 创建任务
+const onCreateDone = () => {
   void router.replace(pageTabTo('docker', 'container'))
-  if (result.task?.id) void refreshTasks()
-  void getList()
-  void refreshEngine(true)
 }
 
 /* ───────── 任务 ───────── */
@@ -879,12 +867,10 @@ const openExec = async (row: DockerContainerSummary) => {
   } catch (e) { showRequestError(e, t('docker.container.getDetailFailed')) }
 }
 
-onMounted(() => { void init() })
-onActivated(() => {
-  startUsageTimer()
-  if (ready.value && !loading.value) void loadUsage()
+onMounted(() => {
+  void init()
+  if (!createState.mode) startUsageTimer()
 })
-onDeactivated(stopUsageTimer)
 onBeforeUnmount(stopUsageTimer)
 </script>
 

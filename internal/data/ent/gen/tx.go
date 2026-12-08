@@ -32,6 +32,8 @@ type Tx struct {
 	AgentSkill *AgentSkillClient
 	// AgentWorkspace is the client for interacting with the AgentWorkspace builders.
 	AgentWorkspace *AgentWorkspaceClient
+	// ClientLog is the client for interacting with the ClientLog builders.
+	ClientLog *ClientLogClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
 	EmailTemplate *EmailTemplateClient
 	// FileShare is the client for interacting with the FileShare builders.
@@ -48,8 +50,6 @@ type Tx struct {
 	FrpTunnel *FrpTunnelClient
 	// FrpTunnelStat is the client for interacting with the FrpTunnelStat builders.
 	FrpTunnelStat *FrpTunnelStatClient
-	// GameClientLog is the client for interacting with the GameClientLog builders.
-	GameClientLog *GameClientLogClient
 	// GameConfigRevision is the client for interacting with the GameConfigRevision builders.
 	GameConfigRevision *GameConfigRevisionClient
 	// GameServer is the client for interacting with the GameServer builders.
@@ -274,6 +274,7 @@ func (tx *Tx) init() {
 	tx.AgentSession = NewAgentSessionClient(tx.config)
 	tx.AgentSkill = NewAgentSkillClient(tx.config)
 	tx.AgentWorkspace = NewAgentWorkspaceClient(tx.config)
+	tx.ClientLog = NewClientLogClient(tx.config)
 	tx.EmailTemplate = NewEmailTemplateClient(tx.config)
 	tx.FileShare = NewFileShareClient(tx.config)
 	tx.FileShareDownload = NewFileShareDownloadClient(tx.config)
@@ -282,7 +283,6 @@ func (tx *Tx) init() {
 	tx.FileUploadChunk = NewFileUploadChunkClient(tx.config)
 	tx.FrpTunnel = NewFrpTunnelClient(tx.config)
 	tx.FrpTunnelStat = NewFrpTunnelStatClient(tx.config)
-	tx.GameClientLog = NewGameClientLogClient(tx.config)
 	tx.GameConfigRevision = NewGameConfigRevisionClient(tx.config)
 	tx.GameServer = NewGameServerClient(tx.config)
 	tx.GameServerBackup = NewGameServerBackupClient(tx.config)

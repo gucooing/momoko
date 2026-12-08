@@ -1,7 +1,7 @@
 <!-- GM 运营 · 操作与日志（所有游戏共用）：「执行操作」先选玩家再执行（RunPanel），「玩家权限」管理玩家在通行证自助服务里能执行哪些操作
      （PermissionsPanel），「GM 记录」是这台服务器的操作记录与待审批（LogsPanel），「客户端日志」是这台服务器的玩家上传的
      客户端错误日志（ClientLogsPanel）；当前页面记在 ?view=（run / permissions / logs / clientLogs）。服务端没有可对玩家执行的
-     操作时不显示前两个，默认进入 GM 记录。切换页面时各页保留状态。 -->
+     操作时不显示前两个，默认进入 GM 记录。切换就新建那一页、重新读数据。 -->
 <template>
   <div class="gop game-skin">
     <div class="gop__head">
@@ -22,9 +22,7 @@
         </button>
       </nav>
     </div>
-    <KeepAlive>
-      <component :is="panel" :key="view" />
-    </KeepAlive>
+    <component :is="panel" :key="view" />
   </div>
 </template>
 

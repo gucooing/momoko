@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -2479,7 +2480,7 @@ var File_v1_tunnel_proto protoreflect.FileDescriptor
 
 const file_v1_tunnel_proto_rawDesc = "" +
 	"\n" +
-	"\x0fv1/tunnel.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd5\x01\n" +
+	"\x0fv1/tunnel.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"\xd5\x01\n" +
 	"\x12ListTunnelsRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x03R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x03R\bpageSize\x12\x1f\n" +
@@ -2700,19 +2701,19 @@ const file_v1_tunnel_proto_rawDesc = "" +
 	"\x19TUNNEL_STATUS_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15TUNNEL_STATUS_PENDING\x10\x01\x12\x18\n" +
 	"\x14TUNNEL_STATUS_ONLINE\x10\x02\x12\x19\n" +
-	"\x15TUNNEL_STATUS_OFFLINE\x10\x032\xbd\t\n" +
-	"\rTunnelManager\x12^\n" +
-	"\vListTunnels\x12\x16.v1.ListTunnelsRequest\x1a\x17.v1.ListTunnelsResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/tunnel/tunnels\x12d\n" +
-	"\fCreateTunnel\x12\x17.v1.CreateTunnelRequest\x1a\x18.v1.CreateTunnelResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/v1/tunnel/tunnels\x12]\n" +
-	"\tGetTunnel\x12\x14.v1.GetTunnelRequest\x1a\x15.v1.GetTunnelResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/tunnel/tunnels/{id}\x12i\n" +
-	"\fUpdateTunnel\x12\x17.v1.UpdateTunnelRequest\x1a\x18.v1.UpdateTunnelResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/api/v1/tunnel/tunnels/{id}\x12f\n" +
-	"\fDeleteTunnel\x12\x17.v1.DeleteTunnelRequest\x1a\x18.v1.DeleteTunnelResponse\"#\x82\xd3\xe4\x93\x02\x1d*\x1b/api/v1/tunnel/tunnels/{id}\x12r\n" +
-	"\x0eGetTunnelStats\x12\x19.v1.GetTunnelStatsRequest\x1a\x1a.v1.GetTunnelStatsResponse\")\x82\xd3\xe4\x93\x02#\x12!/api/v1/tunnel/tunnels/{id}/stats\x12h\n" +
-	"\rGetFrpsConfig\x12\x18.v1.GetFrpsConfigRequest\x1a\x19.v1.GetFrpsConfigResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/tunnel/frps-config\x12t\n" +
-	"\x10UpdateFrpsConfig\x12\x1b.v1.UpdateFrpsConfigRequest\x1a\x1c.v1.UpdateFrpsConfigResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/tunnel/frps-config\x12f\n" +
-	"\vRestartFrps\x12\x16.v1.RestartFrpsRequest\x1a\x17.v1.RestartFrpsResponse\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/tunnel/frps-restart\x12`\n" +
-	"\vGetFrpsLogs\x12\x16.v1.GetFrpsLogsRequest\x1a\x17.v1.GetFrpsLogsResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/tunnel/frps-logs\x12\x95\x01\n" +
-	"\x15ResetTunnelCredential\x12 .v1.ResetTunnelCredentialRequest\x1a!.v1.ResetTunnelCredentialResponse\"7\x82\xd3\xe4\x93\x021:\x01*\",/api/v1/tunnel/tunnels/{id}/credential/resetB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x15TUNNEL_STATUS_OFFLINE\x10\x032\x90\v\n" +
+	"\rTunnelManager\x12q\n" +
+	"\vListTunnels\x12\x16.v1.ListTunnelsRequest\x1a\x17.v1.ListTunnelsResponse\"1\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/tunnel/tunnels\x12w\n" +
+	"\fCreateTunnel\x12\x17.v1.CreateTunnelRequest\x1a\x18.v1.CreateTunnelResponse\"4\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/v1/tunnel/tunnels\x12p\n" +
+	"\tGetTunnel\x12\x14.v1.GetTunnelRequest\x1a\x15.v1.GetTunnelResponse\"6\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/tunnel/tunnels/{id}\x12|\n" +
+	"\fUpdateTunnel\x12\x17.v1.UpdateTunnelRequest\x1a\x18.v1.UpdateTunnelResponse\"9\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02 :\x01*\x1a\x1b/api/v1/tunnel/tunnels/{id}\x12y\n" +
+	"\fDeleteTunnel\x12\x17.v1.DeleteTunnelRequest\x1a\x18.v1.DeleteTunnelResponse\"6\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02\x1d*\x1b/api/v1/tunnel/tunnels/{id}\x12\x85\x01\n" +
+	"\x0eGetTunnelStats\x12\x19.v1.GetTunnelStatsRequest\x1a\x1a.v1.GetTunnelStatsResponse\"<\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02#\x12!/api/v1/tunnel/tunnels/{id}/stats\x12{\n" +
+	"\rGetFrpsConfig\x12\x18.v1.GetFrpsConfigRequest\x1a\x19.v1.GetFrpsConfigResponse\"5\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/tunnel/frps-config\x12\x87\x01\n" +
+	"\x10UpdateFrpsConfig\x12\x1b.v1.UpdateFrpsConfigRequest\x1a\x1c.v1.UpdateFrpsConfigResponse\"8\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/tunnel/frps-config\x12y\n" +
+	"\vRestartFrps\x12\x16.v1.RestartFrpsRequest\x1a\x17.v1.RestartFrpsResponse\"9\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/tunnel/frps-restart\x12s\n" +
+	"\vGetFrpsLogs\x12\x16.v1.GetFrpsLogsRequest\x1a\x17.v1.GetFrpsLogsResponse\"3\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/tunnel/frps-logs\x12\xa8\x01\n" +
+	"\x15ResetTunnelCredential\x12 .v1.ResetTunnelCredentialRequest\x1a!.v1.ResetTunnelCredentialResponse\"J\xca\xf3\x18\x0f\x1a\rtunnel:manage\x82\xd3\xe4\x93\x021:\x01*\",/api/v1/tunnel/tunnels/{id}/credential/resetB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_tunnel_proto_rawDescOnce sync.Once

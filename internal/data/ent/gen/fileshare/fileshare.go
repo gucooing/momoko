@@ -3,6 +3,7 @@
 package fileshare
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -20,14 +21,24 @@ const (
 	FieldUpdateTime = "update_time"
 	// FieldUserID holds the string denoting the user_id field in the database.
 	FieldUserID = "user_id"
+	// FieldKind holds the string denoting the kind field in the database.
+	FieldKind = "kind"
+	// FieldSourceID holds the string denoting the source_id field in the database.
+	FieldSourceID = "source_id"
+	// FieldPath holds the string denoting the path field in the database.
+	FieldPath = "path"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
-	// FieldItems holds the string denoting the items field in the database.
-	FieldItems = "items"
+	// FieldSize holds the string denoting the size field in the database.
+	FieldSize = "size"
+	// FieldFileCount holds the string denoting the file_count field in the database.
+	FieldFileCount = "file_count"
 	// FieldToken holds the string denoting the token field in the database.
 	FieldToken = "token"
 	// FieldCode holds the string denoting the code field in the database.
 	FieldCode = "code"
+	// FieldDirect holds the string denoting the direct field in the database.
+	FieldDirect = "direct"
 	// FieldExpiresAt holds the string denoting the expires_at field in the database.
 	FieldExpiresAt = "expires_at"
 	// FieldMaxDownloads holds the string denoting the max_downloads field in the database.
@@ -55,10 +66,15 @@ var Columns = []string{
 	FieldCreateTime,
 	FieldUpdateTime,
 	FieldUserID,
+	FieldKind,
+	FieldSourceID,
+	FieldPath,
 	FieldName,
-	FieldItems,
+	FieldSize,
+	FieldFileCount,
 	FieldToken,
 	FieldCode,
+	FieldDirect,
 	FieldExpiresAt,
 	FieldMaxDownloads,
 	FieldDownloadCount,
@@ -82,8 +98,16 @@ var (
 	DefaultUpdateTime func() time.Time
 	// UpdateDefaultUpdateTime holds the default value on update for the "update_time" field.
 	UpdateDefaultUpdateTime func() time.Time
+	// DefaultSourceID holds the default value on creation for the "source_id" field.
+	DefaultSourceID string
+	// DefaultSize holds the default value on creation for the "size" field.
+	DefaultSize uint64
+	// DefaultFileCount holds the default value on creation for the "file_count" field.
+	DefaultFileCount int64
 	// DefaultCode holds the default value on creation for the "code" field.
 	DefaultCode string
+	// DefaultDirect holds the default value on creation for the "direct" field.
+	DefaultDirect bool
 	// DefaultMaxDownloads holds the default value on creation for the "max_downloads" field.
 	DefaultMaxDownloads int64
 	// DefaultDownloadCount holds the default value on creation for the "download_count" field.
@@ -91,6 +115,29 @@ var (
 	// DefaultEnabled holds the default value on creation for the "enabled" field.
 	DefaultEnabled bool
 )
+
+// Kind defines the type for the "kind" enum field.
+type Kind string
+
+// Kind values.
+const (
+	KindFile   Kind = "file"
+	KindFolder Kind = "folder"
+)
+
+func (k Kind) String() string {
+	return string(k)
+}
+
+// KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
+func KindValidator(k Kind) error {
+	switch k {
+	case KindFile, KindFolder:
+		return nil
+	default:
+		return fmt.Errorf("fileshare: invalid enum value for kind field: %q", k)
+	}
+}
 
 // OrderOption defines the ordering options for the FileShare queries.
 type OrderOption func(*sql.Selector)
@@ -115,9 +162,34 @@ func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUserID, opts...).ToFunc()
 }
 
+// ByKind orders the results by the kind field.
+func ByKind(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldKind, opts...).ToFunc()
+}
+
+// BySourceID orders the results by the source_id field.
+func BySourceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSourceID, opts...).ToFunc()
+}
+
+// ByPath orders the results by the path field.
+func ByPath(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPath, opts...).ToFunc()
+}
+
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
+}
+
+// BySize orders the results by the size field.
+func BySize(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSize, opts...).ToFunc()
+}
+
+// ByFileCount orders the results by the file_count field.
+func ByFileCount(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFileCount, opts...).ToFunc()
 }
 
 // ByToken orders the results by the token field.
@@ -128,6 +200,11 @@ func ByToken(opts ...sql.OrderTermOption) OrderOption {
 // ByCode orders the results by the code field.
 func ByCode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCode, opts...).ToFunc()
+}
+
+// ByDirect orders the results by the direct field.
+func ByDirect(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDirect, opts...).ToFunc()
 }
 
 // ByExpiresAt orders the results by the expires_at field.

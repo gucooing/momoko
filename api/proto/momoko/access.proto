@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package momoko;
+
+option go_package = "momoko/api/gen/momoko;momoko";
+
+import "google/protobuf/descriptor.proto";
+
+// Access 接口的鉴权：每个 rpc 必须声明一种，没有声明的接口启动时拒绝。
+message Access {
+  oneof rule {
+    // 不需要登录
+    bool public = 1;
+    // 需要登录（管理端为后台账号，用户端为通行证），不需要额外权限
+    bool login = 2;
+    // 需要登录且有这个权限（管理端权限，如 game:server）
+    string permission = 3;
+    // 支付商户的请求签名
+    bool merchant = 4;
+    // 节点之间的调用
+    bool node = 5;
+  }
+}
+
+extend google.protobuf.MethodOptions {
+  Access access = 51001;
+}

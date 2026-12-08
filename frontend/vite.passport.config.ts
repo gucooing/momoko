@@ -4,6 +4,7 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import ui from '@nuxt/ui/vite'
 import { NUXT_UI_PREBUNDLE, devGameAssets } from './vite.shared'
+import { manualChunksFor } from './vite.chunks'
 
 /**
  * 用户通行证（玩家端）前端：和管理后台同一个工程，源码在 passport/，产物单独输出到 dist-passport/，
@@ -57,6 +58,12 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: here('./dist-passport'),
       emptyOutDir: true,
+      rollupOptions: {
+        output: {
+          // 在外壳以外单独显示的页面：登录 / 注册 / 找回密码 / 客户端授权，邀请页
+          manualChunks: manualChunksFor(['auth', 'views-InviteView']),
+        },
+      },
     },
     server: {
       host: '0.0.0.0',

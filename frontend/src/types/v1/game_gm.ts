@@ -360,10 +360,20 @@ export interface ListGmConfigRevisionsResponse {
   total: number;
 }
 
-/** 游戏客户端上传的一份错误日志。 */
+/** 客户端上传的一份运行日志。 */
 export interface GmClientLog {
   id: string;
-  /** 上传原因：exception 异常 / crash 崩溃 / fatal 致命错误（客户端自动上传）/ manual 玩家手动上传 */
+  /** 游戏（适配器 id） */
+  game: string;
+  /** 上传日志的通行证用户（已注销的用户只有 id） */
+  user:
+    | GmClientLogUser
+    | undefined;
+  /** 上传时客户端所在的服务器（还没选服务器时为空；服务器已删除时只有 id） */
+  server:
+    | GameServerBrief
+    | undefined;
+  /** 上传原因：exception 异常 / crash 崩溃 / fatal 初始化失败（客户端自动上传）/ manual 玩家手动上传 */
   reason: string;
   /** 摘要 */
   summary: string;
@@ -385,21 +395,24 @@ export interface GmClientLog {
     | undefined;
   /** 日志原文（只在单份日志接口返回） */
   content: string;
-  /** 服务器摘要（名称、游戏；服务器已删除时只有 id） */
-  server:
-    | GameServerBrief
-    | undefined;
-  /** 游戏账号（MGP pid） */
-  playerId: string;
-  /** 这个游戏账号属于的通行证（Momoko 知道时；不知道为空） */
-  passport: GmPlayerPassport | undefined;
+}
+
+/** 上传日志的通行证用户。 */
+export interface GmClientLogUser {
+  id: string;
+  /** 通行证用户名 */
+  username: string;
+  /** 通行证昵称 */
+  name: string;
 }
 
 export interface ListGmClientLogsRequest {
-  /** 服务器 id（空为全部服务器） */
+  /** 游戏（空为全部游戏） */
+  game: string;
+  /** 服务器 id（空为全部） */
   serverId: string;
-  /** 玩家 pid（空为全部玩家） */
-  pid: string;
+  /** 通行证用户 id（空为全部用户） */
+  userId: string;
   /** 上传原因（空为全部） */
   reason: string;
   /** 上传时间范围 */

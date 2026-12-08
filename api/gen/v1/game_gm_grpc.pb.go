@@ -78,8 +78,8 @@ type GameGMServiceClient interface {
 	GetGmConfigRevision(ctx context.Context, in *GmConfigRevisionRequest, opts ...grpc.CallOption) (*GmConfigRevision, error)
 	// 未发布的草稿：只读 Momoko 保存的草稿（不读游戏服务端，不含内容）
 	ListGmConfigDrafts(ctx context.Context, in *GmServerRequest, opts ...grpc.CallOption) (*ListGmConfigDraftsResponse, error)
-	// 游戏客户端上传的错误日志（全部服务器，从新到旧，分页，不含日志内容）：按服务器、玩家、原因、上传时间筛选，
-	// 关键字搜摘要、说明与设备；每个游戏账号只保留最新 5 份。GM 玩家详情的「客户端日志」是按服务器与玩家筛选的同一个列表
+	// 客户端上传的运行日志（从新到旧，分页，不含日志内容）：按游戏、服务器、通行证用户、原因、上传时间筛选，
+	// 关键字搜摘要、说明与设备；每个通行证用户在每个游戏只保留最新 5 份。GM 玩家详情按玩家的通行证列出同一个列表
 	ListGmClientLogs(ctx context.Context, in *ListGmClientLogsRequest, opts ...grpc.CallOption) (*ListGmClientLogsResponse, error)
 	// 一份客户端日志（含解压后的日志内容）
 	GetGmClientLog(ctx context.Context, in *GmClientLogRequest, opts ...grpc.CallOption) (*GmClientLog, error)
@@ -332,8 +332,8 @@ type GameGMServiceServer interface {
 	GetGmConfigRevision(context.Context, *GmConfigRevisionRequest) (*GmConfigRevision, error)
 	// 未发布的草稿：只读 Momoko 保存的草稿（不读游戏服务端，不含内容）
 	ListGmConfigDrafts(context.Context, *GmServerRequest) (*ListGmConfigDraftsResponse, error)
-	// 游戏客户端上传的错误日志（全部服务器，从新到旧，分页，不含日志内容）：按服务器、玩家、原因、上传时间筛选，
-	// 关键字搜摘要、说明与设备；每个游戏账号只保留最新 5 份。GM 玩家详情的「客户端日志」是按服务器与玩家筛选的同一个列表
+	// 客户端上传的运行日志（从新到旧，分页，不含日志内容）：按游戏、服务器、通行证用户、原因、上传时间筛选，
+	// 关键字搜摘要、说明与设备；每个通行证用户在每个游戏只保留最新 5 份。GM 玩家详情按玩家的通行证列出同一个列表
 	ListGmClientLogs(context.Context, *ListGmClientLogsRequest) (*ListGmClientLogsResponse, error)
 	// 一份客户端日志（含解压后的日志内容）
 	GetGmClientLog(context.Context, *GmClientLogRequest) (*GmClientLog, error)

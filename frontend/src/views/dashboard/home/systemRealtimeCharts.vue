@@ -116,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import type { RefreshInterval, CpuPoint, MemoryPoint, NetworkPoint, DiskPoint } from '@/stores/dashboard/home'
+import type { RefreshInterval, CpuPoint, MemoryPoint, NetworkPoint, DiskPoint } from './useDashboardHome'
 import type { NetworkInterfaceOverview, DiskPartitionOverview } from '@/types/v1/system'
 import { usePaletteColors, withAlpha } from '@/composables/usePaletteColors'
 import { useI18n } from 'vue-i18n'

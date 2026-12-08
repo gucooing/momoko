@@ -2,10 +2,11 @@ package service
 
 import (
 	"context"
+	"momoko/pkg/access"
+	"momoko/pkg/constant"
 	nethttp "net/http"
+	stdhttp "net/http"
 	"path"
-
-	khttp "github.com/go-kratos/kratos/v2/transport/http"
 
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/biz"
@@ -13,10 +14,11 @@ import (
 	"momoko/pkg/response"
 )
 
-// RegisterUpdateRoutes 上传程序文件更新：请求体就是文件本身（原始 HTTP 流，几十上百兆，不走 JSON），
-// 文件名放在 ?name= 里。权限在 server 的原始路由鉴权里按路径校验（system:update）。
-func (s *SystemService) RegisterUpdateRoutes(srv *khttp.Server) {
-	srv.HandleFunc(biz.SystemUpdateUploadPath, s.uploadUpdate)
+// Routes 原始 HTTP 路由与它们的鉴权。
+func (s *SystemService) Routes() []access.Route {
+	return []access.Route{
+		{Path: biz.SystemUpdateUploadPath, Rule: access.ForPermission(string(constant.SystemUpdate)), Handler: stdhttp.HandlerFunc(s.uploadUpdate)},
+	}
 }
 
 func (s *SystemService) uploadUpdate(w nethttp.ResponseWriter, r *nethttp.Request) {

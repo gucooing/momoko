@@ -1,10 +1,10 @@
 import request from '@/utils/request'
+import type { FileDownload, UploadInfo } from '@/types/v1/file'
 import type {
   CreateGameServerRequest,
   DeleteGameServerResponse,
   DetectGameServerDirRequest,
   DetectGameServerDirResponse,
-  DownloadGameServerBackupResponse,
   GameServerBackupPolicy,
   GameServerClientAppResponse,
   GameServerPayResponse,
@@ -42,8 +42,6 @@ import type {
   GetInstanceFileListRequest,
   GetInstanceFileListResponse,
   GetInstanceFileTreeResponse,
-  InstanceFilePreSignResponse,
-  InstanceFilePreSignUploadResponse,
   RenameInstanceFileResponse,
   UnzipInstanceFileResponse,
 } from '@/types/v1/instance'
@@ -177,7 +175,7 @@ export const restoreGameServerBackup = (id: string, backupId: string) =>
   request.post<GameServerTaskResponse>(`${base(id)}/backups/${seg(backupId)}/restore`, {})
 
 export const downloadGameServerBackup = (id: string, backupId: string) =>
-  request.get<DownloadGameServerBackupResponse>(`${base(id)}/backups/${seg(backupId)}/download`)
+  request.post<FileDownload>(`${base(id)}/backups/${seg(backupId)}/downloads`, {})
 
 export const updateGameServerBackupPolicy = (id: string, data: { enabled: boolean; intervalHours: number; keep: number }) =>
   request.put<GameServerBackupPolicy>(`${base(id)}/backup-policy`, { id, ...data })
@@ -224,13 +222,13 @@ export const unzipGameServerFile = (id: string, path: string, targetPath?: strin
 export const editGameServerFile = (id: string, path: string, content: string) =>
   request.post<EditInstanceFileResponse>(`${base(id)}/files/edit`, { id, path, content })
 
-export const gameServerFilePreSign = (id: string, path: string) =>
-  request.get<InstanceFilePreSignResponse>(`${base(id)}/files/pre-sign`, { params: { path } })
+export const createGameServerFileDownload = (id: string, path: string) =>
+  request.post<FileDownload>(`${base(id)}/files/downloads`, { id, path })
 
-export const gameServerFilePreSignUpload = (
+export const createGameServerFileUpload = (
   id: string,
-  params: { path: string; fileName: string; fileSize: number; hash: string; partSize?: number },
-) => request.get<InstanceFilePreSignUploadResponse>(`${base(id)}/files/upload/pre-sign`, { params, silent: true }) // 上传队列自己记错误
+  data: { path: string; fileName: string; fileSize: number; hash: string },
+) => request.post<UploadInfo>(`${base(id)}/files/uploads`, { id, ...data }, { silent: true }) // 上传队列自己记错误
 
 // ---- 原始路由 ----
 

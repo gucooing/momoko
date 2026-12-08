@@ -43,6 +43,7 @@
               :class="{ 'is-hl': item.index === highlight }"
               role="option"
               :aria-selected="item.index === highlight"
+              v-prefetch="item.to"
               @click="jump(item.to)"
               @mouseenter="highlight = item.index"
             >
@@ -69,6 +70,7 @@ import { MenuType, type MenuInfo } from '@/types/v1/system'
 import { getInstances } from '@/api/instance'
 import { listDockerContainers } from '@/api/docker'
 import { translateKnownText } from '@/locales'
+import { prefetchPage } from '@/router/prefetch'
 import { useI18n } from 'vue-i18n'
 
 const router = useRouter()
@@ -250,6 +252,14 @@ const jump = (to: RouteLocationRaw) => {
   inputRef.value?.blur()
   focused.value = false
 }
+
+// 键盘选中的结果：回车前先预取它的页面代码
+watch(
+  () => (open.value ? results.value[highlight.value]?.to : undefined),
+  (to) => {
+    if (to) prefetchPage(to)
+  },
+)
 
 const moveHighlight = (dir: 1 | -1) => {
   const n = results.value.length

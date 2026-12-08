@@ -1,6 +1,6 @@
 <!-- 游戏空间：只看自己在这台服务器上的号（游戏按通行证用户 id 给出）；要能用这台服务器；用游戏皮肤（data-game + game-skin）。
      还没进过游戏时提示用客户端登录（第一次登录时游戏自动建号）。
-     ?tab=home|cards|gifts|records|self 切换页内标签，不换路由；每个标签第一次显示时才加载数据。 -->
+     ?tab=home|cards|gifts|records|self 切换页内标签，不换路由；切到哪个标签就新建哪个、重新读数据。 -->
 <template>
   <div class="gs game-skin" :data-game="game || undefined">
     <!-- 手机：自带头部 -->
@@ -91,9 +91,7 @@
         <PButton :icon="ArrowPathIcon" :loading="loading" @click="load">{{ t('game.retry') }}</PButton>
       </PEmpty>
       <div v-else-if="ready" :key="serverId" class="gs__body">
-        <KeepAlive>
-          <component :is="tabComponent" :key="tab" />
-        </KeepAlive>
+        <component :is="tabComponent" :key="tab" />
       </div>
       <AzurSpace v-else-if="data && azPlayer" :key="serverId" :server-id="serverId" :server-name="server?.name || ''" :detail="azPlayer" />
     </div>

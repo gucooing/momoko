@@ -1,6 +1,7 @@
 package server
 
 import (
+	"momoko/pkg/access"
 	"strings"
 
 	v1 "momoko/api/gen/v1"
@@ -9,8 +10,7 @@ import (
 	"momoko/pkg/constant"
 )
 
-// nodeServicePrefixes 是可在远程节点上使用的服务。所需权限与本机鉴权一致（requiredPermission：
-// 服务默认权限，写/管理类操作沿用 operationWritePermissions 的更高权限）；perm 只给本机仅需登录的服务
+// nodeServicePrefixes 是可在远程节点上使用的服务。所需权限取操作在 (momoko.access) 里声明的权限；perm 只给本机仅需登录的服务
 // 指定远程所需权限（OpenSSH 远程需显式授予 ssh:manage）。
 var nodeServicePrefixes = []struct {
 	prefix string
@@ -85,13 +85,13 @@ func nodeOperationPermission(operation string) (constant.Permissions, bool) {
 	}
 	if perm, ok := nodeOperations[operation]; ok {
 		if perm == "" {
-			perm, _ = requiredPermission(operation)
+			perm, _ = declaredPermission(operation)
 		}
 		return perm, true
 	}
 	for _, sp := range nodeServicePrefixes {
 		if strings.HasPrefix(operation, sp.prefix) {
-			if perm, ok := requiredPermission(operation); ok {
+			if perm, ok := declaredPermission(operation); ok {
 				return perm, true
 			}
 			return sp.perm, true
@@ -115,7 +115,6 @@ func isNodeScopedOperation(operation string) bool {
 }
 
 // nodeTunnelPaths 是允许经隧道访问的原始 HTTP 路径及所需节点权限。
-// 预签名上传/下载由签名本身授权（签名只能经已授权的一元接口获得），不再额外要求权限。
 var nodeTunnelPaths = map[string]constant.Permissions{
 	biz.GameServerConsoleWsPath:   constant.GameServer,
 	biz.InstanceWsPath:            constant.Instance,
@@ -126,8 +125,6 @@ var nodeTunnelPaths = map[string]constant.Permissions{
 	biz.DockerImageImportPath:     constant.DockerImageManage,
 	biz.OpenSSHWSPath:             constant.SSHManage,
 	biz.ShellWSPath:               constant.Shell,
-	biz.PreFileDownload:           "",
-	biz.PreFileUpload:             "",
 	biz.AgentWsPath:               constant.AgentUse,
 	biz.AgentLoginWsPath:          constant.AgentManage,
 	biz.SystemUpdateUploadPath:    constant.SystemUpdate,
@@ -140,6 +137,8 @@ var nodeTunnelPrefixes = []struct {
 }{
 	{biz.GameServerEventsPrefix, constant.GameServer},
 	{service.GmEventsPrefix, constant.GameGM},
+	{biz.DownloadPrefix, ""},
+	{biz.UploadPrefix, ""},
 }
 
 // nodeTunnelPermission 返回经隧道访问某原始路径所需的节点权限；ok=false 表示不允许经隧道访问。
@@ -155,7 +154,16 @@ func nodeTunnelPermission(path string) (constant.Permissions, bool) {
 	return "", false
 }
 
-// isPresignedPath 判断是否为签名自授权的预签名路径（主控侧无需登录态即可转发）。
-func isPresignedPath(path string) bool {
-	return path == biz.PreFileDownload || path == biz.PreFileUpload
+// isTicketPath 凭证访问的下载地址：主控不需要登录态直接转发，由节点认凭证。
+func isTicketPath(path string) bool {
+	return strings.HasPrefix(path, biz.DownloadPrefix)
+}
+
+// declaredPermission 操作在 (momoko.access) 里声明的权限；不是按权限鉴权的操作 ok=false。
+func declaredPermission(operation string) (constant.Permissions, bool) {
+	rule, ok := access.Of(operation)
+	if !ok || rule.Kind != access.Permission {
+		return "", false
+	}
+	return constant.Permissions(rule.Permission), true
 }

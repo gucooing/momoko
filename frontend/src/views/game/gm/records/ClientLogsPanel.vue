@@ -1,6 +1,6 @@
-<!-- GM 运营 · 操作与日志 · 客户端日志（?view=clientLogs）：这台服务器的玩家上传的游戏客户端错误日志，从新到旧分页。
-     按原因（chips）、玩家 ID、上传时间筛选，关键字搜摘要、说明与设备。列表与查看器和 GM 玩家详情的「客户端日志」共用：
-     点一行读全文、在日志里查找、复制全部；行内复制摘要、下载、删除，并可打开那个玩家的 GM 详情。 -->
+<!-- GM 运营 · 操作与日志 · 客户端日志（?view=clientLogs）：玩家在这台服务器上用通行证上传的游戏客户端错误日志，从新到旧分页。
+     按原因（chips）、上传时间筛选，关键字搜摘要、说明与设备。列表与查看器和 GM 玩家详情的「客户端日志」共用：
+     点一行读全文、在日志里查找、复制全部；行内复制摘要、下载、删除，并可打开上传它的通行证账号。 -->
 <template>
   <div class="gcl">
     <div class="gcl__head">
@@ -18,7 +18,6 @@
     />
 
     <div class="gcl__filters">
-      <UInput v-model="pid" class="m-mono gcl__pid" icon="i-lucide-user" :placeholder="t('clientLogs.filter.pid')" :aria-label="t('clientLogs.filter.pid')" />
       <label class="gcl__date">
         <span>{{ t('clientLogs.filter.since') }}</span>
         <UInput v-model="since" type="date" :aria-label="t('clientLogs.filter.since')" />
@@ -35,7 +34,7 @@
       :items="items"
       :loading="loading"
       :empty-text="filtered ? t('clientLogs.emptyFiltered') : t('clientLogs.empty')"
-      show-player
+      show-user
       @changed="load"
     />
     <Pagination v-if="total > pageSize" v-model:page="page" v-model:page-size="pageSize" :total="total" class="gcl__pager" @change="load" />
@@ -43,9 +42,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDebounceFn } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { listGmClientLogs } from '@/api/gameGm'
 import type { GmClientLog } from '@/types/v1/game_gm'
@@ -62,7 +60,6 @@ const ctx = useGmContext()
 // ---------- 筛选 ----------
 const reason = ref('')
 const keyword = ref('')
-const pid = ref('')
 const since = ref('')
 const until = ref('')
 
@@ -71,12 +68,11 @@ const chips = computed(() => [
   ...CLIENT_LOG_REASONS.map((r) => ({ value: r as string, label: t(`clientLogs.reasons.${r}`) })),
 ])
 
-const filtered = computed(() => !!(reason.value || keyword.value.trim() || pid.value.trim() || since.value || until.value))
+const filtered = computed(() => !!(reason.value || keyword.value.trim() || since.value || until.value))
 
 const clearFilters = () => {
   reason.value = ''
   keyword.value = ''
-  pid.value = ''
   since.value = ''
   until.value = ''
   reload()
@@ -106,7 +102,6 @@ const load = async () => {
   try {
     const { data } = await listGmClientLogs({
       serverId: ctx.serverId.value,
-      pid: pid.value.trim(),
       reason: reason.value,
       q: keyword.value.trim(),
       since: dayStart(since.value),
@@ -132,16 +127,9 @@ const reload = () => {
   void load()
 }
 
-const debouncedReload = useDebounceFn(reload, 350)
-watch(pid, () => void debouncedReload())
 watch([since, until], reload)
 
-let activatedOnce = false
 onMounted(() => void load())
-onActivated(() => {
-  if (activatedOnce) void load()
-  activatedOnce = true
-})
 </script>
 
 <style scoped lang="scss">
@@ -169,9 +157,6 @@ onActivated(() => {
   flex-wrap: wrap;
   gap: 10px 14px;
 }
-.gcl__pid {
-  width: 220px;
-}
 .gcl__date {
   display: inline-flex;
   align-items: center;
@@ -187,10 +172,7 @@ onActivated(() => {
   align-self: flex-end;
 }
 @media (max-width: 760px) {
-  .gcl__pid {
-    width: 100%;
-  }
-  .gcl__date {
+    .gcl__date {
     flex: 1 1 100%;
   }
 }

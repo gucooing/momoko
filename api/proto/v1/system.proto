@@ -6,29 +6,34 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // 系统管理
 service System {
   // 获取当前角色的全部权限
   rpc MePermissions(MePermissionsRequest) returns (MePermissionsResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/permissions/me"
     };
   }
   // 检查更新：查询远程最新发行版并与当前版本比较（需 system:update 权限）
   rpc CheckUpdate(CheckUpdateRequest) returns (CheckUpdateResponse) {
+    option (momoko.access) = {permission: "system:update"};
     option (google.api.http) = {
       get: "/api/v1/system/update/check"
     };
   }
   // 更新进度：当前有没有在下载、等待安装或重启（需 system:update 权限）
   rpc UpdateStatus(UpdateStatusRequest) returns (UpdateStatusResponse) {
+    option (momoko.access) = {permission: "system:update"};
     option (google.api.http) = {
       get: "/api/v1/system/update/status"
     };
   }
   // 从 GitHub 更新：按更新通道取最新发行版，下载本机系统对应的包，校验后替换程序并重启（需 system:update 权限）
   rpc StartUpdate(StartUpdateRequest) returns (StartUpdateResponse) {
+    option (momoko.access) = {permission: "system:update"};
     option (google.api.http) = {
       post: "/api/v1/system/update/start"
       body: "*"
@@ -36,6 +41,7 @@ service System {
   }
   // 安装已上传、校验通过的程序文件并重启（上传走 /api/v1/system/update/upload，需 system:update 权限）
   rpc ApplyUpdate(ApplyUpdateRequest) returns (ApplyUpdateResponse) {
+    option (momoko.access) = {permission: "system:update"};
     option (google.api.http) = {
       post: "/api/v1/system/update/apply"
       body: "*"
@@ -43,6 +49,7 @@ service System {
   }
   // 取消更新：停止正在进行的下载，或丢掉已上传还没安装的文件（需 system:update 权限）
   rpc CancelUpdate(CancelUpdateRequest) returns (CancelUpdateResponse) {
+    option (momoko.access) = {permission: "system:update"};
     option (google.api.http) = {
       post: "/api/v1/system/update/cancel"
       body: "*"
@@ -50,12 +57,14 @@ service System {
   }
   // 下载管理：服务器从外网下载的文件（系统更新、Agent 安装包、技能压缩包……），只列出有对应权限的
   rpc ListDownloads(ListDownloadsRequest) returns (ListDownloadsResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/system/downloads"
     };
   }
   // 暂停下载（已下的部分留着，继续时能续传就续传）
   rpc PauseDownload(DownloadActionRequest) returns (DownloadActionResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/system/downloads/{id}/pause"
       body: "*"
@@ -63,6 +72,7 @@ service System {
   }
   // 继续已暂停的下载
   rpc ResumeDownload(DownloadActionRequest) returns (DownloadActionResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/system/downloads/{id}/resume"
       body: "*"
@@ -70,6 +80,7 @@ service System {
   }
   // 取消下载（发起下载的那件事也会跟着失败，比如更新、安装）
   rpc CancelDownload(DownloadActionRequest) returns (DownloadActionResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/system/downloads/{id}/cancel"
       body: "*"
@@ -77,12 +88,14 @@ service System {
   }
   // 从列表里删掉一条已结束的下载记录
   rpc RemoveDownload(DownloadActionRequest) returns (RemoveDownloadResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       delete: "/api/v1/system/downloads/{id}"
     };
   }
   // 清掉所有已结束的下载记录
   rpc ClearDownloads(ClearDownloadsRequest) returns (ClearDownloadsResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/system/downloads/clear"
       body: "*"
@@ -90,18 +103,21 @@ service System {
   }
   // 管理员获取全部权限菜单
   rpc AdminPermissions(AdminPermissionsRequest) returns (AdminPermissionsResponse) {
+    option (momoko.access) = {permission: "menu:view"};
     option (google.api.http) = {
       get: "/api/v1/permissions/admin"
     };
   }
   // 管理员获取单个权限菜单
   rpc AdminPermissionsInfo(AdminPermissionsInfoRequest) returns (AdminPermissionsInfoResponse) {
+    option (momoko.access) = {permission: "menu:view"};
     option (google.api.http) = {
       get: "/api/v1/permissions/admin/{menu_id}"
     };
   }
   // 管理员添加权限菜单
   rpc AdminAddPermissions(AdminAddPermissionsRequest) returns (AdminAddPermissionsResponse) {
+    option (momoko.access) = {permission: "menu:add"};
     option (google.api.http) = {
       post: "/api/v1/permissions/admin/add"
       body: "*"
@@ -109,6 +125,7 @@ service System {
   }
   // 管理员编辑权限菜单
   rpc AdminEditPermissions(AdminEditPermissionsRequest) returns (AdminEditPermissionsResponse) {
+    option (momoko.access) = {permission: "menu:edit"};
     option (google.api.http) = {
       post: "/api/v1/permissions/admin/{menu_id}"
       body: "*"
@@ -116,24 +133,28 @@ service System {
   }
   // 管理员删除权限菜单
   rpc AdminDeletePermissions(AdminDeletePermissionsRequest) returns (AdminDeletePermissionsResponse) {
+    option (momoko.access) = {permission: "menu:delete"};
     option (google.api.http) = {
       delete: "/api/v1/permissions/admin/{menu_id}"
     };
   }
   // 管理员获取角色列表
   rpc AdminRoles(AdminRolesRequest) returns (AdminRolesResponse) {
+    option (momoko.access) = {permission: "role:view"};
     option (google.api.http) = {
       get: "/api/v1/role/admin"
     };
   }
   // 获取角色详情
   rpc AdminRole(AdminRoleRequest) returns (AdminRoleResponse) {
+    option (momoko.access) = {permission: "role:view"};
     option (google.api.http) = {
       get: "/api/v1/role/admin/{role_id}"
     };
   }
   // 添加角色
   rpc AdminAddRole(AdminAddRoleRequest) returns (AdminAddRoleResponse) {
+    option (momoko.access) = {permission: "role:add"};
     option (google.api.http) = {
       post: "/api/v1/role/admin/add"
       body: "*"
@@ -141,6 +162,7 @@ service System {
   }
   // 修改角色
   rpc AdminEditRole(AdminEditRoleRequest) returns (AdminEditRoleResponse) {
+    option (momoko.access) = {permission: "role:edit"};
     option (google.api.http) = {
       post: "/api/v1/role/admin/{role_id}"
       body: "*"
@@ -148,18 +170,21 @@ service System {
   }
   // 删除角色
   rpc AdminDeleteRole(AdminDeleteRoleRequest) returns (AdminDeleteRoleResponse) {
+    option (momoko.access) = {permission: "role:delete"};
     option (google.api.http) = {
       delete: "/api/v1/role/admin/del"
     };
   }
   // 获取登录配置
   rpc LoginConfig(LoginConfigRequest) returns (LoginConfigResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       get: "/api/v1/system/login-config"
     };
   }
   // 更新登录配置
   rpc UpdateLoginConfig(UpdateLoginConfigRequest) returns (UpdateLoginConfigResponse) {
+    option (momoko.access) = {permission: "system_config:edit"};
     option (google.api.http) = {
       put: "/api/v1/system/login-config"
       body: "*"
@@ -167,12 +192,14 @@ service System {
   }
   // 获取站点常规配置（站点名称、对外地址、默认语言、版本更新偏好）
   rpc SiteConfig(SiteConfigRequest) returns (SiteConfigResponse) {
+    option (momoko.access) = {permission: "system_config:view"};
     option (google.api.http) = {
       get: "/api/v1/system/site-config"
     };
   }
   // 更新站点常规配置
   rpc UpdateSiteConfig(UpdateSiteConfigRequest) returns (UpdateSiteConfigResponse) {
+    option (momoko.access) = {permission: "system_config:edit"};
     option (google.api.http) = {
       put: "/api/v1/system/site-config"
       body: "*"
@@ -180,12 +207,14 @@ service System {
   }
   // 获取邮件配置
   rpc EmailConfig(EmailConfigRequest) returns (EmailConfigResponse) {
+    option (momoko.access) = {permission: "system_config:view"};
     option (google.api.http) = {
       get: "/api/v1/system/email-config"
     };
   }
   // 更新邮件配置
   rpc UpdateEmailConfig(UpdateEmailConfigRequest) returns (UpdateEmailConfigResponse) {
+    option (momoko.access) = {permission: "system_config:edit"};
     option (google.api.http) = {
       put: "/api/v1/system/email-config"
       body: "*"
@@ -193,6 +222,7 @@ service System {
   }
   // 更新邮件模板
   rpc UpdateEmailTemplate(UpdateEmailTemplateRequest) returns (UpdateEmailTemplateResponse) {
+    option (momoko.access) = {permission: "system_config:edit"};
     option (google.api.http) = {
       put: "/api/v1/system/email-template"
       body: "*"
@@ -200,18 +230,21 @@ service System {
   }
   // 获取指定邮件模板
   rpc EmailTemplate(EmailTemplateRequest) returns (EmailTemplateResponse) {
+    option (momoko.access) = {permission: "system_config:view"};
     option (google.api.http) = {
       get: "/api/v1/system/email-template"
     };
   }
   // 列出全部邮件模板（含是否自定义、最后修改时间）
   rpc ListEmailTemplates(ListEmailTemplatesRequest) returns (ListEmailTemplatesResponse) {
+    option (momoko.access) = {permission: "system_config:view"};
     option (google.api.http) = {
       get: "/api/v1/system/email-templates"
     };
   }
   // 测试邮件配置
   rpc TestEmailConfig(TestEmailConfigRequest) returns (TestEmailConfigResponse) {
+    option (momoko.access) = {permission: "system_config:edit"};
     option (google.api.http) = {
       post: "/api/v1/system/email-config/test"
       body: "*"
@@ -219,12 +252,14 @@ service System {
   }
   // 获取储存设置（头像与应用图片存放的文件来源）
   rpc StorageConfig(StorageConfigRequest) returns (StorageConfigResponse) {
+    option (momoko.access) = {permission: "system_config:view"};
     option (google.api.http) = {
       get: "/api/v1/system/storage-config"
     };
   }
   // 更新储存设置
   rpc UpdateStorageConfig(UpdateStorageConfigRequest) returns (UpdateStorageConfigResponse) {
+    option (momoko.access) = {permission: "system_config:edit"};
     option (google.api.http) = {
       put: "/api/v1/system/storage-config"
       body: "*"
@@ -232,30 +267,35 @@ service System {
   }
   // 获取系统信息概览
   rpc SystemOverview(SystemOverviewRequest) returns (SystemOverviewResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/system/overview"
     };
   }
   // 获取系统实时状态
   rpc SystemStatus(SystemStatusRequest) returns (SystemStatusResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/system/status"
     };
   }
   // 获取操作日志
   rpc ListOperationLogs(ListOperationLogsRequest) returns (ListOperationLogsResponse) {
+    option (momoko.access) = {permission: "system_config:view"};
     option (google.api.http) = {
       get: "/api/v1/system/operation-logs"
     };
   }
   // 操作日志统计（今日操作、今日失败、今日活跃用户、今日经主控转发）
   rpc OperationLogStats(OperationLogStatsRequest) returns (OperationLogStatsResponse) {
+    option (momoko.access) = {permission: "system_config:view"};
     option (google.api.http) = {
       get: "/api/v1/system/operation-logs/stats"
     };
   }
   // 修改操作记录保留策略（保留天数 7–365，不能永久保留）；超期记录由「操作记录清理」定时任务删除
   rpc UpdateOperationLogRetention(UpdateOperationLogRetentionRequest) returns (UpdateOperationLogRetentionResponse) {
+    option (momoko.access) = {permission: "system_config:edit"};
     option (google.api.http) = {
       put: "/api/v1/system/operation-logs/retention"
       body: "*"
@@ -786,6 +826,8 @@ message LoginConfigResponse {
   bool mail_enabled = 4;
   // 游戏素材地址；空表示没设置
   string game_asset_url = 5;
+  // 对外地址（系统设置 · 常规）：前端拼分享链接等用；空表示没设置
+  string external_url = 6;
 }
 
 // 更新登录配置请求
@@ -1538,8 +1580,8 @@ enum OperationType {
   OperationTypeInstanceFileCompress = 43;
   // 实例文件解压
   OperationTypeInstanceFileDecompress = 44;
-  // 实例文件上传签名
-  OperationTypeInstanceFileUploadPreSign = 45;
+  // 应用文件上传
+  OperationTypeInstanceFileUpload = 45;
   // 实例文件编辑
   OperationTypeInstanceFileEdit = 63;
   // SSH连接新增

@@ -6,17 +6,20 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // 网络管理
 service NetworkManager {
   // 获取端口转发列表
   rpc ListPortForwards(ListPortForwardsRequest) returns (ListPortForwardsResponse) {
+    option (momoko.access) = {permission: "network:manage"};
     option (google.api.http) = {
       get: "/api/v1/network/port-forwards"
     };
   }
   // 创建端口转发
   rpc CreatePortForward(CreatePortForwardRequest) returns (CreatePortForwardResponse) {
+    option (momoko.access) = {permission: "network:manage"};
     option (google.api.http) = {
       post: "/api/v1/network/port-forwards"
       body: "*"
@@ -24,12 +27,14 @@ service NetworkManager {
   }
   // 获取端口转发详情
   rpc GetPortForward(GetPortForwardRequest) returns (GetPortForwardResponse) {
+    option (momoko.access) = {permission: "network:manage"};
     option (google.api.http) = {
       get: "/api/v1/network/port-forwards/{id}"
     };
   }
   // 更新端口转发
   rpc UpdatePortForward(UpdatePortForwardRequest) returns (UpdatePortForwardResponse) {
+    option (momoko.access) = {permission: "network:manage"};
     option (google.api.http) = {
       put: "/api/v1/network/port-forwards/{id}"
       body: "*"
@@ -37,18 +42,21 @@ service NetworkManager {
   }
   // 删除端口转发
   rpc DeletePortForward(DeletePortForwardRequest) returns (DeletePortForwardResponse) {
+    option (momoko.access) = {permission: "network:manage"};
     option (google.api.http) = {
       delete: "/api/v1/network/port-forwards/{id}"
     };
   }
   // 获取端口转发统计信息（实时快照 + 指定时间范围内的时间序列）
   rpc GetPortForwardStats(GetPortForwardStatsRequest) returns (GetPortForwardStatsResponse) {
+    option (momoko.access) = {permission: "network:manage"};
     option (google.api.http) = {
       get: "/api/v1/network/port-forwards/{id}/stats"
     };
   }
   // 断开端口转发的活动连接（conn_ids 为空且 all=true 时断开全部）
   rpc ClosePortForwardConnections(ClosePortForwardConnectionsRequest) returns (ClosePortForwardConnectionsResponse) {
+    option (momoko.access) = {permission: "network:manage"};
     option (google.api.http) = {
       post: "/api/v1/network/port-forwards/{id}/connections/close"
       body: "*"
@@ -56,6 +64,7 @@ service NetworkManager {
   }
   // 清零端口转发的累计流量
   rpc ResetPortForwardTraffic(ResetPortForwardTrafficRequest) returns (ResetPortForwardTrafficResponse) {
+    option (momoko.access) = {permission: "network:manage"};
     option (google.api.http) = {
       post: "/api/v1/network/port-forwards/{id}/traffic/reset"
       body: "*"

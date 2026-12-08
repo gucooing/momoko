@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -1848,7 +1849,7 @@ var File_v1_openssh_proto protoreflect.FileDescriptor
 
 const file_v1_openssh_proto_rawDesc = "" +
 	"\n" +
-	"\x10v1/openssh.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xef\x01\n" +
+	"\x10v1/openssh.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"\xef\x01\n" +
 	"\x12GetSSHHostsRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x03R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x03R\bpageSize\x12\x1f\n" +
@@ -2027,16 +2028,16 @@ const file_v1_openssh_proto_rawDesc = "" +
 	"\x11SSHHostAccessRole\x12$\n" +
 	" SSH_HOST_ACCESS_ROLE_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aSSH_HOST_ACCESS_ROLE_OWNER\x10\x01\x12\x1f\n" +
-	"\x1bSSH_HOST_ACCESS_ROLE_SHARED\x10\x022\xda\x06\n" +
-	"\x0eOpenSSHManager\x12\\\n" +
-	"\vGetSSHHosts\x12\x16.v1.GetSSHHostsRequest\x1a\x17.v1.GetSSHHostsResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/openssh/host\x12e\n" +
-	"\rCreateSSHHost\x12\x18.v1.CreateSSHHostRequest\x1a\x19.v1.CreateSSHHostResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/openssh/host\x12j\n" +
-	"\x0eGetSSHHostInfo\x12\x19.v1.GetSSHHostInfoRequest\x1a\x1a.v1.GetSSHHostInfoResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/openssh/host/{id}\x12j\n" +
-	"\rUpdateSSHHost\x12\x18.v1.UpdateSSHHostRequest\x1a\x19.v1.UpdateSSHHostResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/api/v1/openssh/host/{id}\x12g\n" +
-	"\rDeleteSSHHost\x12\x18.v1.DeleteSSHHostRequest\x1a\x19.v1.DeleteSSHHostResponse\"!\x82\xd3\xe4\x93\x02\x1b*\x19/api/v1/openssh/host/{id}\x12m\n" +
-	"\fShareSSHHost\x12\x17.v1.ShareSSHHostRequest\x1a\x18.v1.ShareSSHHostResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/openssh/host/{id}/share\x12d\n" +
-	"\vTestSSHHost\x12\x16.v1.TestSSHHostRequest\x1a\x17.v1.TestSSHHostResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/v1/openssh/host/test\x12m\n" +
-	"\fTestSSHHosts\x12\x17.v1.TestSSHHostsRequest\x1a\x18.v1.TestSSHHostsResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/openssh/host/batch-testB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x1bSSH_HOST_ACCESS_ROLE_SHARED\x10\x022\x8a\a\n" +
+	"\x0eOpenSSHManager\x12b\n" +
+	"\vGetSSHHosts\x12\x16.v1.GetSSHHostsRequest\x1a\x17.v1.GetSSHHostsResponse\"\"\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/openssh/host\x12k\n" +
+	"\rCreateSSHHost\x12\x18.v1.CreateSSHHostRequest\x1a\x19.v1.CreateSSHHostResponse\"%\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/openssh/host\x12p\n" +
+	"\x0eGetSSHHostInfo\x12\x19.v1.GetSSHHostInfoRequest\x1a\x1a.v1.GetSSHHostInfoResponse\"'\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/openssh/host/{id}\x12p\n" +
+	"\rUpdateSSHHost\x12\x18.v1.UpdateSSHHostRequest\x1a\x19.v1.UpdateSSHHostResponse\"*\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/api/v1/openssh/host/{id}\x12m\n" +
+	"\rDeleteSSHHost\x12\x18.v1.DeleteSSHHostRequest\x1a\x19.v1.DeleteSSHHostResponse\"'\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1b*\x19/api/v1/openssh/host/{id}\x12s\n" +
+	"\fShareSSHHost\x12\x17.v1.ShareSSHHostRequest\x1a\x18.v1.ShareSSHHostResponse\"0\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/openssh/host/{id}/share\x12j\n" +
+	"\vTestSSHHost\x12\x16.v1.TestSSHHostRequest\x1a\x17.v1.TestSSHHostResponse\"*\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/v1/openssh/host/test\x12s\n" +
+	"\fTestSSHHosts\x12\x17.v1.TestSSHHostsRequest\x1a\x18.v1.TestSSHHostsResponse\"0\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/openssh/host/batch-testB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_openssh_proto_rawDescOnce sync.Once

@@ -164,7 +164,7 @@ const router = useRouter()
 const { date, dateTime, ago } = usePassportTime()
 const statusOf = usePassportStatus()
 
-// 页面缓存按路径区分，一个页面实例只对应一个账号：编号在创建时取定，不跟随之后切到的其他页面的路由
+// 账号编号在页面创建时取定：编号变了就是另一个页面，会重新创建
 const userId = String(route.params.id || '')
 const detail = ref<PassportUserDetail>()
 const error = ref('')

@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -1447,7 +1448,7 @@ var File_v1_task_proto protoreflect.FileDescriptor
 
 const file_v1_task_proto_rawDesc = "" +
 	"\n" +
-	"\rv1/task.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"T\n" +
+	"\rv1/task.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\"T\n" +
 	"\n" +
 	"TaskResult\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x18\n" +
@@ -1572,16 +1573,16 @@ const file_v1_task_proto_rawDesc = "" +
 	"\x13TASK_LOG_LEVEL_INFO\x10\x00\x12\x1a\n" +
 	"\x16TASK_LOG_LEVEL_SUCCESS\x10\x01\x12\x17\n" +
 	"\x13TASK_LOG_LEVEL_WARN\x10\x02\x12\x18\n" +
-	"\x14TASK_LOG_LEVEL_ERROR\x10\x032\x9a\x04\n" +
-	"\vTaskManager\x12O\n" +
-	"\tListTasks\x12\x14.v1.ListTasksRequest\x1a\x15.v1.ListTasksResponse\"\x15\x82\xd3\xe4\x93\x02\x0f\x12\r/api/v1/tasks\x12N\n" +
-	"\aGetTask\x12\x12.v1.GetTaskRequest\x1a\x13.v1.GetTaskResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/tasks/{id}\x12Y\n" +
-	"\vCancelTasks\x12\x12.v1.TaskIdsRequest\x1a\x15.v1.TaskBatchResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/tasks/cancel\x12W\n" +
+	"\x14TASK_LOG_LEVEL_ERROR\x10\x032\x80\x05\n" +
+	"\vTaskManager\x12`\n" +
+	"\tListTasks\x12\x14.v1.ListTasksRequest\x1a\x15.v1.ListTasksResponse\"&\xca\xf3\x18\r\x1a\vtask:manage\x82\xd3\xe4\x93\x02\x0f\x12\r/api/v1/tasks\x12_\n" +
+	"\aGetTask\x12\x12.v1.GetTaskRequest\x1a\x13.v1.GetTaskResponse\"+\xca\xf3\x18\r\x1a\vtask:manage\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/tasks/{id}\x12j\n" +
+	"\vCancelTasks\x12\x12.v1.TaskIdsRequest\x1a\x15.v1.TaskBatchResponse\"0\xca\xf3\x18\r\x1a\vtask:manage\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/tasks/cancel\x12h\n" +
 	"\n" +
-	"RetryTasks\x12\x12.v1.TaskIdsRequest\x1a\x15.v1.TaskBatchResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/tasks/retry\x12Y\n" +
-	"\vDeleteTasks\x12\x12.v1.TaskIdsRequest\x1a\x15.v1.TaskBatchResponse\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/tasks/delete\x12[\n" +
+	"RetryTasks\x12\x12.v1.TaskIdsRequest\x1a\x15.v1.TaskBatchResponse\"/\xca\xf3\x18\r\x1a\vtask:manage\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/tasks/retry\x12j\n" +
+	"\vDeleteTasks\x12\x12.v1.TaskIdsRequest\x1a\x15.v1.TaskBatchResponse\"0\xca\xf3\x18\r\x1a\vtask:manage\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/tasks/delete\x12l\n" +
 	"\n" +
-	"ClearTasks\x12\x15.v1.ClearTasksRequest\x1a\x16.v1.ClearTasksResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/tasks/clearB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"ClearTasks\x12\x15.v1.ClearTasksRequest\x1a\x16.v1.ClearTasksResponse\"/\xca\xf3\x18\r\x1a\vtask:manage\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/tasks/clearB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_task_proto_rawDescOnce sync.Once

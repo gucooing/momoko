@@ -6,31 +6,39 @@ option go_package = "momoko/api/gen/v1/azurpromilia;azurpromiliav1";
 
 import "google/api/annotations.proto";
 import "v1/azurpromilia/types.proto";
+import "momoko/access.proto";
 
 // 蓝色星原 用户通行证的游戏空间：玩家只能查看自己在这台服务器上的号（由游戏按通行证用户 id 给出）。只注册在用户通行证 server 上。
 // 自助操作统一经 PassportService.RunPassportSelfService 执行。
 service AzurPromiliaPassportService {
   // 我的玩家条目与概览
   rpc GetMyPlayer(MyRequest) returns (PlayerDetail) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/azurpromilia/games/{server_id}/player"};
   }
   // 我的登录记录（按登录时间倒序）
   rpc ListMyLogins(MyPageRequest) returns (LoginPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/azurpromilia/games/{server_id}/logins"};
   }
   rpc ListMyItems(MyListRequest) returns (ItemPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/azurpromilia/games/{server_id}/items"};
   }
   rpc ListMyCurrencies(MyRequest) returns (ItemPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/azurpromilia/games/{server_id}/currencies"};
   }
   rpc ListMyHeroes(MyListRequest) returns (HeroPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/azurpromilia/games/{server_id}/heroes"};
   }
   rpc ListMyPets(MyListRequest) returns (PetPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/azurpromilia/games/{server_id}/pets"};
   }
   rpc ListMyMails(MyPageRequest) returns (MailPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/azurpromilia/games/{server_id}/mails"};
   }
 

@@ -1,7 +1,6 @@
 import { ref, reactive, computed } from 'vue'
 import { translate as t } from '@/locales'
-import { resolveStaticResourceUrl } from '@/utils/assets'
-import { withNodeQuery } from '@/utils/nodeContext'
+import request from '@/utils/request'
 import { cancelFileUpload, completeFileUpload, getFileUploadStatus } from '@/api/file'
 import { waitFileTask } from '@/utils/fileTask'
 import { useFeedback } from '@/utils/feedback'
@@ -162,8 +161,8 @@ const nextId = () => {
 }
 
 export const useFileUpload = (
-  // 只用到预签名：系统、实例的文件客户端，Agent 的附件上传都能用
-  getClient: () => Pick<FileClient, 'preSignUpload'>,
+  // 只用到开始上传：系统、实例的文件客户端，Agent 的附件上传都能用
+  getClient: () => Pick<FileClient, 'startUpload'>,
   getTargetPath: () => string,
   options: UploadOptions = {},
 ) => {
@@ -326,7 +325,8 @@ export const useFileUpload = (
     return Math.max(0, Math.min(item.partSize, item.size - start))
   }
 
-  // 每片直传到 part_urls[chunk]：来源透明（OSS=来源预签名直链，绝对 URL；本地/FTP/WebDAV=momoko 签名相对路径）。
+  // 每片 PUT 到 part_urls[chunk]：OSS 为来源的预签名地址（绝对 URL，不带登录信息）；
+  // 本机、FTP、WebDAV 为 momoko 的上传地址（相对路径，带登录信息与当前节点，经 request 发出）。
   const putPart = async (
     partUrls: { [key: number]: string },
     chunk: number,
@@ -340,8 +340,16 @@ export const useFileUpload = (
     if (!raw) {
       throw new Error(t('fileManager.partUploadFailedHttp', { status: 0 }))
     }
-    const url = /^https?:\/\//i.test(raw) ? raw : withNodeQuery(resolveStaticResourceUrl(raw), raw)
-    const res = await fetch(url, { method: 'PUT', body: blob, signal })
+    if (!/^https?:\/\//i.test(raw)) {
+      await request.put(raw, blob, {
+        baseURL: '',
+        signal,
+        silent: true,
+        headers: { 'Content-Type': 'application/octet-stream' },
+      })
+      return
+    }
+    const res = await fetch(raw, { method: 'PUT', body: blob, signal })
     if (!res.ok) {
       throw new Error(t('fileManager.partUploadFailedHttp', { status: res.status }))
     }
@@ -372,7 +380,7 @@ export const useFileUpload = (
       if (signal.aborted) throw abortError()
 
       setStatus(item, 'uploading', t('fileManager.chunkUploading'))
-      const info = await client.preSignUpload({
+      const info = await client.startUpload({
         path: item.targetPath,
         fileName: item.name,
         fileSize: item.size,

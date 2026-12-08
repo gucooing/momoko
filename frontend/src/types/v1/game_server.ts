@@ -893,10 +893,6 @@ export interface DownloadGameServerBackupRequest {
   backupId: string;
 }
 
-export interface DownloadGameServerBackupResponse {
-  downloadUrlPath: string;
-}
-
 export interface UpdateGameServerBackupPolicyRequest {
   id: string;
   enabled: boolean;

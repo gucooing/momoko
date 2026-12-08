@@ -952,15 +952,4 @@ onMounted(() => {
   atBottom.value = true
   void nextTick(toBottom)
 })
-// 页面切走再切回来（缓存的页面重新挂上），滚动位置会丢：在底部的回到底部，翻上去的回到原处
-let savedTop = 0
-onDeactivated(() => {
-  savedTop = scroller.value?.scrollTop ?? 0
-})
-onActivated(() => {
-  const el = scroller.value
-  if (!el) return
-  if (atBottom.value) el.scrollTop = el.scrollHeight
-  else el.scrollTop = savedTop
-})
 </script>

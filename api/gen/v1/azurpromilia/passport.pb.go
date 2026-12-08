@@ -10,6 +10,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -200,7 +201,7 @@ var File_v1_azurpromilia_passport_proto protoreflect.FileDescriptor
 
 const file_v1_azurpromilia_passport_proto_rawDesc = "" +
 	"\n" +
-	"\x1ev1/azurpromilia/passport.proto\x12\x0fv1.azurpromilia\x1a\x1cgoogle/api/annotations.proto\x1a\x1bv1/azurpromilia/types.proto\"(\n" +
+	"\x1ev1/azurpromilia/passport.proto\x12\x0fv1.azurpromilia\x1a\x1cgoogle/api/annotations.proto\x1a\x1bv1/azurpromilia/types.proto\x1a\x13momoko/access.proto\"(\n" +
 	"\tMyRequest\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\"Z\n" +
 	"\rMyPageRequest\x12\x1b\n" +
@@ -211,16 +212,16 @@ const file_v1_azurpromilia_passport_proto_rawDesc = "" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\x10\n" +
 	"\x03ids\x18\x02 \x03(\x05R\x03ids\x12\x16\n" +
 	"\x06cursor\x18\x03 \x01(\tR\x06cursor\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\x05R\x05limit2\xa9\a\n" +
-	"\x1bAzurPromiliaPassportService\x12\x7f\n" +
-	"\vGetMyPlayer\x12\x1a.v1.azurpromilia.MyRequest\x1a\x1d.v1.azurpromilia.PlayerDetail\"5\x82\xd3\xe4\x93\x02/\x12-/api/v1/azurpromilia/games/{server_id}/player\x12\x81\x01\n" +
-	"\fListMyLogins\x12\x1e.v1.azurpromilia.MyPageRequest\x1a\x1a.v1.azurpromilia.LoginPage\"5\x82\xd3\xe4\x93\x02/\x12-/api/v1/azurpromilia/games/{server_id}/logins\x12~\n" +
-	"\vListMyItems\x12\x1e.v1.azurpromilia.MyListRequest\x1a\x19.v1.azurpromilia.ItemPage\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/azurpromilia/games/{server_id}/items\x12\x84\x01\n" +
-	"\x10ListMyCurrencies\x12\x1a.v1.azurpromilia.MyRequest\x1a\x19.v1.azurpromilia.ItemPage\"9\x82\xd3\xe4\x93\x023\x121/api/v1/azurpromilia/games/{server_id}/currencies\x12\x80\x01\n" +
-	"\fListMyHeroes\x12\x1e.v1.azurpromilia.MyListRequest\x1a\x19.v1.azurpromilia.HeroPage\"5\x82\xd3\xe4\x93\x02/\x12-/api/v1/azurpromilia/games/{server_id}/heroes\x12{\n" +
+	"\x05limit\x18\x04 \x01(\x05R\x05limit2\xd7\a\n" +
+	"\x1bAzurPromiliaPassportService\x12\x85\x01\n" +
+	"\vGetMyPlayer\x12\x1a.v1.azurpromilia.MyRequest\x1a\x1d.v1.azurpromilia.PlayerDetail\";\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02/\x12-/api/v1/azurpromilia/games/{server_id}/player\x12\x87\x01\n" +
+	"\fListMyLogins\x12\x1e.v1.azurpromilia.MyPageRequest\x1a\x1a.v1.azurpromilia.LoginPage\";\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02/\x12-/api/v1/azurpromilia/games/{server_id}/logins\x12\x84\x01\n" +
+	"\vListMyItems\x12\x1e.v1.azurpromilia.MyListRequest\x1a\x19.v1.azurpromilia.ItemPage\":\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02.\x12,/api/v1/azurpromilia/games/{server_id}/items\x12\x8a\x01\n" +
+	"\x10ListMyCurrencies\x12\x1a.v1.azurpromilia.MyRequest\x1a\x19.v1.azurpromilia.ItemPage\"?\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x023\x121/api/v1/azurpromilia/games/{server_id}/currencies\x12\x86\x01\n" +
+	"\fListMyHeroes\x12\x1e.v1.azurpromilia.MyListRequest\x1a\x19.v1.azurpromilia.HeroPage\";\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02/\x12-/api/v1/azurpromilia/games/{server_id}/heroes\x12\x81\x01\n" +
 	"\n" +
-	"ListMyPets\x12\x1e.v1.azurpromilia.MyListRequest\x1a\x18.v1.azurpromilia.PetPage\"3\x82\xd3\xe4\x93\x02-\x12+/api/v1/azurpromilia/games/{server_id}/pets\x12~\n" +
-	"\vListMyMails\x12\x1e.v1.azurpromilia.MyPageRequest\x1a\x19.v1.azurpromilia.MailPage\"4\x82\xd3\xe4\x93\x02.\x12,/api/v1/azurpromilia/games/{server_id}/mailsB/Z-momoko/api/gen/v1/azurpromilia;azurpromiliav1b\x06proto3"
+	"ListMyPets\x12\x1e.v1.azurpromilia.MyListRequest\x1a\x18.v1.azurpromilia.PetPage\"9\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02-\x12+/api/v1/azurpromilia/games/{server_id}/pets\x12\x84\x01\n" +
+	"\vListMyMails\x12\x1e.v1.azurpromilia.MyPageRequest\x1a\x19.v1.azurpromilia.MailPage\":\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02.\x12,/api/v1/azurpromilia/games/{server_id}/mailsB/Z-momoko/api/gen/v1/azurpromilia;azurpromiliav1b\x06proto3"
 
 var (
 	file_v1_azurpromilia_passport_proto_rawDescOnce sync.Once

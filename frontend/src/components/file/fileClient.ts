@@ -1,10 +1,10 @@
 import { decodeFileContent, encodeTextToBase64 } from '@/utils/fileEncoding'
-import { isFileTooLargeForEditor, resolvePreSignedFileUrl } from '@/utils/file'
+import { isFileTooLargeForEditor, resolveDownloadUrl } from '@/utils/file'
 import { waitFileTask } from '@/utils/fileTask'
 import { translate as t } from '@/locales'
 import * as systemApi from '@/api/file'
 import * as instanceApi from '@/api/instanceFile'
-import type { FileTaskInfo, UploadInfo } from '@/types/v1/file'
+import type { FileTaskInfo } from '@/types/v1/file'
 import type { FileClient, FileScope } from './types'
 
 // 目录展示：实例目录 / 文件源返回相对根的 '.'、'.\docs'（Windows 分隔符），统一显示成 '/'、'/docs'；
@@ -57,8 +57,8 @@ const readEditorFileBytes = async (res: Response, path: string): Promise<Uint8Ar
   return bytes
 }
 
-const openViaDownload = async (downloadUrlPath: string, path: string) => {
-  const res = await fetch(resolvePreSignedFileUrl(downloadUrlPath))
+const openViaDownload = async (url: string, path: string) => {
+  const res = await fetch(resolveDownloadUrl(url))
   if (!res.ok) {
     throw new Error(t('fileManager.openFailed'))
   }
@@ -117,19 +117,19 @@ const createSystemFileClient = (getSourceId: () => string = () => ''): FileClien
     return data.outputPath
   },
   async open(path) {
-    const { data } = await systemApi.fileSystemPreSign(path, getSourceId(), true)
-    return openViaDownload(data.downloadUrlPath, path)
+    const { data } = await systemApi.createFileDownload(path, getSourceId(), true)
+    return openViaDownload(data.url, path)
   },
   async edit(path, content) {
     await systemApi.editFileSystemFile(path, encodeTextToBase64(content), getSourceId())
   },
-  async preSignDownload(path, inline = false) {
-    const { data } = await systemApi.fileSystemPreSign(path, getSourceId(), inline)
-    return data.downloadUrlPath
+  async downloadUrl(path, inline = false) {
+    const { data } = await systemApi.createFileDownload(path, getSourceId(), inline)
+    return resolveDownloadUrl(data.url)
   },
-  async preSignUpload(params) {
-    const { data } = await systemApi.fileSystemPreSignUpload({ ...params, sourceId: params.sourceId ?? getSourceId() })
-    return data.info as UploadInfo
+  async startUpload(params) {
+    const { data } = await systemApi.createFileUpload({ ...params, sourceId: params.sourceId ?? getSourceId() })
+    return data
   },
 })
 
@@ -181,21 +181,20 @@ const createInstanceFileClient = (id: string): FileClient => ({
     return data.outputPath
   },
   async open(path) {
-    const { data } = await instanceApi.instanceFilePreSign(id, path)
-    return openViaDownload(data.downloadUrlPath, path)
+    const { data } = await instanceApi.createInstanceFileDownload(id, path)
+    return openViaDownload(data.url, path)
   },
   async edit(path, content) {
     await instanceApi.editInstanceFile(id, path, encodeTextToBase64(content))
   },
-  async preSignDownload(path) {
-    // 实例为本地作用域，暂不支持 inline 直连；媒体预览仍可用签名 URL 作为 <img/video src>。
-    const { data } = await instanceApi.instanceFilePreSign(id, path)
-    return data.downloadUrlPath
+  async downloadUrl(path) {
+    const { data } = await instanceApi.createInstanceFileDownload(id, path)
+    return resolveDownloadUrl(data.url)
   },
-  async preSignUpload(params) {
-    const { path, fileName, fileSize, hash, partSize } = params
-    const { data } = await instanceApi.instanceFilePreSignUpload(id, { path, fileName, fileSize, hash, partSize })
-    return data.info as UploadInfo
+  async startUpload(params) {
+    const { path, fileName, fileSize, hash } = params
+    const { data } = await instanceApi.createInstanceFileUpload(id, { path, fileName, fileSize, hash })
+    return data
   },
 })
 

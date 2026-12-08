@@ -222,15 +222,6 @@ onMounted(() => {
   active = true
   void load()
 })
-// 标签页是 keep-alive 的：切走就停掉定时刷新，切回来悄悄刷新一次（Code 页里也能添加工作区）
-onActivated(() => {
-  active = true
-  if (loaded.value) void reloadAll()
-})
-onDeactivated(() => {
-  active = false
-  stopPoll()
-})
 onBeforeUnmount(() => {
   active = false
   stopPoll()

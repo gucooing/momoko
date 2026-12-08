@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -2298,7 +2299,7 @@ var File_v1_user_proto protoreflect.FileDescriptor
 
 const file_v1_user_proto_rawDesc = "" +
 	"\n" +
-	"\rv1/user.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x0fv1/system.proto\x1a\x0ev1/theme.proto\"\x0f\n" +
+	"\rv1/user.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x0fv1/system.proto\x1a\x0ev1/theme.proto\x1a\x13momoko/access.proto\"\x0f\n" +
 	"\rMeInfoRequest\"\xf8\x01\n" +
 	"\x0eMeInfoResponse\x12 \n" +
 	"\x04user\x18\x01 \x01(\v2\f.v1.UserInfoR\x04user\x122\n" +
@@ -2480,23 +2481,23 @@ const file_v1_user_proto_rawDesc = "" +
 	"\x06Active\x10\x01*(\n" +
 	"\vLoginStatus\x12\v\n" +
 	"\aSuccess\x10\x00\x12\f\n" +
-	"\bPassword\x10\x012\xb6\n" +
+	"\bPassword\x10\x012\xc6\v\n" +
+	"\vUserService\x12N\n" +
+	"\x06MeInfo\x12\x11.v1.MeInfoRequest\x1a\x12.v1.MeInfoResponse\"\x1d\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x11\x12\x0f/api/v1/user/me\x12W\n" +
+	"\bUpdateMe\x12\x13.v1.UpdateMeRequest\x1a\x14.v1.UpdateMeResponse\" \xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x14:\x01*\x1a\x0f/api/v1/auth/me\x12\x8d\x01\n" +
+	"\x15PresignMyAvatarUpload\x12 .v1.PresignMyAvatarUploadRequest\x1a!.v1.PresignMyAvatarUploadResponse\"/\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/user/me/avatar/presign\x12\x91\x01\n" +
+	"\x16CompleteMyAvatarUpload\x12!.v1.CompleteMyAvatarUploadRequest\x1a\".v1.CompleteMyAvatarUploadResponse\"0\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/user/me/avatar/complete\x12\x80\x01\n" +
+	"\x12UpdateMyAppearance\x12\x1d.v1.UpdateMyAppearanceRequest\x1a\x1e.v1.UpdateMyAppearanceResponse\"+\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/user/me/appearance\x12h\n" +
+	"\vMyLoginLogs\x12\x16.v1.MyLoginLogsRequest\x1a\x17.v1.MyLoginLogsResponse\"(\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/user/me/login-logs\x12_\n" +
+	"\bListUser\x12\x13.v1.ListUserRequest\x1a\x14.v1.ListUserResponse\"(\xca\xf3\x18\v\x1a\tuser:view\x82\xd3\xe4\x93\x02\x13\x12\x11/api/v1/user/list\x12d\n" +
+	"\bUserInfo\x12\x13.v1.UserInfoRequest\x1a\x14.v1.UserInfoResponse\"-\xca\xf3\x18\v\x1a\tuser:view\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/user/{user_id}\x12]\n" +
+	"\aAddUser\x12\x12.v1.AddUserRequest\x1a\x13.v1.AddUserResponse\")\xca\xf3\x18\n" +
+	"\x1a\buser:add\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/api/v1/user/add\x12g\n" +
+	"\bEditUser\x12\x13.v1.EditUserRequest\x1a\x14.v1.EditUserResponse\"0\xca\xf3\x18\v\x1a\tuser:edit\x82\xd3\xe4\x93\x02\x1b:\x01*\x1a\x16/api/v1/user/{user_id}\x12f\n" +
 	"\n" +
-	"\vUserService\x12H\n" +
-	"\x06MeInfo\x12\x11.v1.MeInfoRequest\x1a\x12.v1.MeInfoResponse\"\x17\x82\xd3\xe4\x93\x02\x11\x12\x0f/api/v1/user/me\x12Q\n" +
-	"\bUpdateMe\x12\x13.v1.UpdateMeRequest\x1a\x14.v1.UpdateMeResponse\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\x1a\x0f/api/v1/auth/me\x12\x87\x01\n" +
-	"\x15PresignMyAvatarUpload\x12 .v1.PresignMyAvatarUploadRequest\x1a!.v1.PresignMyAvatarUploadResponse\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/user/me/avatar/presign\x12\x8b\x01\n" +
-	"\x16CompleteMyAvatarUpload\x12!.v1.CompleteMyAvatarUploadRequest\x1a\".v1.CompleteMyAvatarUploadResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/user/me/avatar/complete\x12z\n" +
-	"\x12UpdateMyAppearance\x12\x1d.v1.UpdateMyAppearanceRequest\x1a\x1e.v1.UpdateMyAppearanceResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/user/me/appearance\x12b\n" +
-	"\vMyLoginLogs\x12\x16.v1.MyLoginLogsRequest\x1a\x17.v1.MyLoginLogsResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/user/me/login-logs\x12P\n" +
-	"\bListUser\x12\x13.v1.ListUserRequest\x1a\x14.v1.ListUserResponse\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/api/v1/user/list\x12U\n" +
-	"\bUserInfo\x12\x13.v1.UserInfoRequest\x1a\x14.v1.UserInfoResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/user/{user_id}\x12O\n" +
-	"\aAddUser\x12\x12.v1.AddUserRequest\x1a\x13.v1.AddUserResponse\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/api/v1/user/add\x12X\n" +
-	"\bEditUser\x12\x13.v1.EditUserRequest\x1a\x14.v1.EditUserResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\x1a\x16/api/v1/user/{user_id}\x12U\n" +
-	"\n" +
-	"DeleteUser\x12\x15.v1.DeleteUserRequest\x1a\x16.v1.DeleteUserResponse\"\x18\x82\xd3\xe4\x93\x02\x12*\x10/api/v1/user/del\x12i\n" +
-	"\x0fBatchUpdateUser\x12\x1a.v1.BatchUpdateUserRequest\x1a\x1b.v1.BatchUpdateUserResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/v1/user/batch\x12|\n" +
-	"\x11ResetUserPassword\x12\x1c.v1.ResetUserPasswordRequest\x1a\x1d.v1.ResetUserPasswordResponse\"*\x82\xd3\xe4\x93\x02$:\x01*\x1a\x1f/api/v1/user/{user_id}/passwordB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"DeleteUser\x12\x15.v1.DeleteUserRequest\x1a\x16.v1.DeleteUserResponse\")\xca\xf3\x18\r\x1a\vuser:delete\x82\xd3\xe4\x93\x02\x12*\x10/api/v1/user/del\x12x\n" +
+	"\x0fBatchUpdateUser\x12\x1a.v1.BatchUpdateUserRequest\x1a\x1b.v1.BatchUpdateUserResponse\",\xca\xf3\x18\v\x1a\tuser:edit\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/v1/user/batch\x12\x8b\x01\n" +
+	"\x11ResetUserPassword\x12\x1c.v1.ResetUserPasswordRequest\x1a\x1d.v1.ResetUserPasswordResponse\"9\xca\xf3\x18\v\x1a\tuser:edit\x82\xd3\xe4\x93\x02$:\x01*\x1a\x1f/api/v1/user/{user_id}/passwordB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_user_proto_rawDescOnce sync.Once

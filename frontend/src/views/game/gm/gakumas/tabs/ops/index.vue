@@ -172,7 +172,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { Dashboard } from '@/games/gakumas/types'
@@ -211,7 +211,7 @@ const zone = computed(() => clock.zone.value)
 const zoneLabel = computed(() => `${zone.value} · ${offsetLabel(zone.value, clock.now.value)}`)
 const fmt = (ms: number) => formatZoned(ms, zone.value)
 
-// ---- 读取：7 份配置各读一次；标签页切回来时，没有改动的重新读 ----
+// ---- 读取：打开标签时 7 份配置各读一次 ----
 const loading = ref(false)
 const loaded = ref(false)
 const reload = async () => {
@@ -225,14 +225,6 @@ const reload = async () => {
 }
 onMounted(() => {
   void reload().then(applyQuery)
-})
-let activated = false
-onActivated(() => {
-  if (activated) {
-    for (const d of domains.list) if (!d.state.dirty.value && !d.state.info.value?.draft) void d.state.load()
-    applyQuery()
-  }
-  activated = true
 })
 
 const contents = computed<Contents>(() => {

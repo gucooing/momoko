@@ -7,6 +7,7 @@ option go_package = "momoko/api/gen/v1/gakumas;gakumasv1";
 import "google/api/annotations.proto";
 import "v1/game_common.proto";
 import "v1/gakumas/types.proto";
+import "momoko/access.proto";
 
 // 学マス 用户通行证的游戏空间：玩家只能查看自己在这台服务器上的号（由游戏按通行证用户 id 给出），以及设置自己的援助卡。
 // 只注册在用户通行证 server 上，请求与响应都在本文件定义，不引用管理端（gm.proto）的消息；共用的只有游戏数据（types.proto）。
@@ -14,56 +15,71 @@ import "v1/gakumas/types.proto";
 service GakumasPassportService {
   // 游戏与已配置的玩法（不含服务端与资源版本）
   rpc GetGame(MyRequest) returns (PlayerGame) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/game"};
   }
   // 我的玩家条目、概览与登录次数
   rpc GetMyPlayer(MyRequest) returns (PlayerDetail) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/player"};
   }
   rpc ListMyIdolCards(MyIdolCardsRequest) returns (IdolCardPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/idol-cards"};
   }
   rpc ListMySupportCards(MySupportCardsRequest) returns (SupportCardPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/support-cards"};
   }
   rpc ListMyGifts(MyGiftsRequest) returns (GiftPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/gifts"};
   }
   rpc ListMyGashaDraws(MyGashaDrawsRequest) returns (GashaDrawPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/gasha-draws"};
   }
   // 我的记忆（produced 只保留培育结果，即培育记录）
   rpc ListMyMemories(MyMemoriesRequest) returns (MemoryPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/memories"};
   }
   // 一条记忆的详情与培育记录
   rpc GetMyMemory(MyMemoryRequest) returns (MemoryDetail) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/memories/{memory_id}"};
   }
   // 记忆照片（记忆或培育记录编成记忆的 image_path；游戏里玩家都能看到记忆照片）
   rpc GetMemoryPhoto(MyMemoryPhotoRequest) returns (MemoryPhoto) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/memory-photo"};
   }
   // 设为援助（资料展示并出借）的记忆，与游戏内的资料设置相同
   rpc SetMyRentalMemory(MyRentalMemoryRequest) returns (RentalChange) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/rental-memory", body: "*"};
   }
   // 设为援助（资料展示并出借）的支援卡，与游戏内的资料设置相同
   rpc SetMyRentalSupportCard(MyRentalSupportCardRequest) returns (RentalChange) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {post: "/api/v1/gakumas/games/{server_id}/rental-support-card", body: "*"};
   }
   // 我的资料名片的图片（没有图片时 404 MEISHI_IMAGE_NOT_FOUND）
   rpc GetMyMeishiImage(MyRequest) returns (MeishiImage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/meishi-image"};
   }
   rpc GetMyPvp(MyRequest) returns (PlayerPvp) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/pvp"};
   }
   rpc GetMySeminar(MyRequest) returns (PlayerSeminar) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/seminar"};
   }
   // 现在开放的卡池
   rpc ListOngoingGashas(MyRequest) returns (GashaEntryPage) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/gakumas/games/{server_id}/gashas/ongoing"};
   }
 
@@ -160,4 +176,4 @@ message PlayerGame {
   ManifestGame game = 1;
   Modes modes = 2;
 }
-
+

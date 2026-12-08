@@ -9,12 +9,10 @@ import (
 	"momoko/internal/data/ent/gen/fileshare"
 	"momoko/internal/data/ent/gen/predicate"
 	"momoko/internal/data/ent/gen/user"
-	"momoko/internal/data/ent/schema/sharetype"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 )
 
@@ -51,6 +49,48 @@ func (_u *FileShareUpdate) SetNillableUserID(v *string) *FileShareUpdate {
 	return _u
 }
 
+// SetKind sets the "kind" field.
+func (_u *FileShareUpdate) SetKind(v fileshare.Kind) *FileShareUpdate {
+	_u.mutation.SetKind(v)
+	return _u
+}
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (_u *FileShareUpdate) SetNillableKind(v *fileshare.Kind) *FileShareUpdate {
+	if v != nil {
+		_u.SetKind(*v)
+	}
+	return _u
+}
+
+// SetSourceID sets the "source_id" field.
+func (_u *FileShareUpdate) SetSourceID(v string) *FileShareUpdate {
+	_u.mutation.SetSourceID(v)
+	return _u
+}
+
+// SetNillableSourceID sets the "source_id" field if the given value is not nil.
+func (_u *FileShareUpdate) SetNillableSourceID(v *string) *FileShareUpdate {
+	if v != nil {
+		_u.SetSourceID(*v)
+	}
+	return _u
+}
+
+// SetPath sets the "path" field.
+func (_u *FileShareUpdate) SetPath(v string) *FileShareUpdate {
+	_u.mutation.SetPath(v)
+	return _u
+}
+
+// SetNillablePath sets the "path" field if the given value is not nil.
+func (_u *FileShareUpdate) SetNillablePath(v *string) *FileShareUpdate {
+	if v != nil {
+		_u.SetPath(*v)
+	}
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *FileShareUpdate) SetName(v string) *FileShareUpdate {
 	_u.mutation.SetName(v)
@@ -65,15 +105,45 @@ func (_u *FileShareUpdate) SetNillableName(v *string) *FileShareUpdate {
 	return _u
 }
 
-// SetItems sets the "items" field.
-func (_u *FileShareUpdate) SetItems(v []sharetype.Item) *FileShareUpdate {
-	_u.mutation.SetItems(v)
+// SetSize sets the "size" field.
+func (_u *FileShareUpdate) SetSize(v uint64) *FileShareUpdate {
+	_u.mutation.ResetSize()
+	_u.mutation.SetSize(v)
 	return _u
 }
 
-// AppendItems appends value to the "items" field.
-func (_u *FileShareUpdate) AppendItems(v []sharetype.Item) *FileShareUpdate {
-	_u.mutation.AppendItems(v)
+// SetNillableSize sets the "size" field if the given value is not nil.
+func (_u *FileShareUpdate) SetNillableSize(v *uint64) *FileShareUpdate {
+	if v != nil {
+		_u.SetSize(*v)
+	}
+	return _u
+}
+
+// AddSize adds value to the "size" field.
+func (_u *FileShareUpdate) AddSize(v int64) *FileShareUpdate {
+	_u.mutation.AddSize(v)
+	return _u
+}
+
+// SetFileCount sets the "file_count" field.
+func (_u *FileShareUpdate) SetFileCount(v int64) *FileShareUpdate {
+	_u.mutation.ResetFileCount()
+	_u.mutation.SetFileCount(v)
+	return _u
+}
+
+// SetNillableFileCount sets the "file_count" field if the given value is not nil.
+func (_u *FileShareUpdate) SetNillableFileCount(v *int64) *FileShareUpdate {
+	if v != nil {
+		_u.SetFileCount(*v)
+	}
+	return _u
+}
+
+// AddFileCount adds value to the "file_count" field.
+func (_u *FileShareUpdate) AddFileCount(v int64) *FileShareUpdate {
+	_u.mutation.AddFileCount(v)
 	return _u
 }
 
@@ -101,6 +171,20 @@ func (_u *FileShareUpdate) SetCode(v string) *FileShareUpdate {
 func (_u *FileShareUpdate) SetNillableCode(v *string) *FileShareUpdate {
 	if v != nil {
 		_u.SetCode(*v)
+	}
+	return _u
+}
+
+// SetDirect sets the "direct" field.
+func (_u *FileShareUpdate) SetDirect(v bool) *FileShareUpdate {
+	_u.mutation.SetDirect(v)
+	return _u
+}
+
+// SetNillableDirect sets the "direct" field if the given value is not nil.
+func (_u *FileShareUpdate) SetNillableDirect(v *bool) *FileShareUpdate {
+	if v != nil {
+		_u.SetDirect(*v)
 	}
 	return _u
 }
@@ -235,6 +319,11 @@ func (_u *FileShareUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FileShareUpdate) check() error {
+	if v, ok := _u.mutation.Kind(); ok {
+		if err := fileshare.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`gen: validator failed for field "FileShare.kind": %w`, err)}
+		}
+	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`gen: clearing a required unique edge "FileShare.user"`)
 	}
@@ -256,22 +345,38 @@ func (_u *FileShareUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UpdateTime(); ok {
 		_spec.SetField(fileshare.FieldUpdateTime, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.Kind(); ok {
+		_spec.SetField(fileshare.FieldKind, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.SourceID(); ok {
+		_spec.SetField(fileshare.FieldSourceID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Path(); ok {
+		_spec.SetField(fileshare.FieldPath, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(fileshare.FieldName, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Items(); ok {
-		_spec.SetField(fileshare.FieldItems, field.TypeJSON, value)
+	if value, ok := _u.mutation.Size(); ok {
+		_spec.SetField(fileshare.FieldSize, field.TypeUint64, value)
 	}
-	if value, ok := _u.mutation.AppendedItems(); ok {
-		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, fileshare.FieldItems, value)
-		})
+	if value, ok := _u.mutation.AddedSize(); ok {
+		_spec.AddField(fileshare.FieldSize, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.FileCount(); ok {
+		_spec.SetField(fileshare.FieldFileCount, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedFileCount(); ok {
+		_spec.AddField(fileshare.FieldFileCount, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Token(); ok {
 		_spec.SetField(fileshare.FieldToken, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Code(); ok {
 		_spec.SetField(fileshare.FieldCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Direct(); ok {
+		_spec.SetField(fileshare.FieldDirect, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(fileshare.FieldExpiresAt, field.TypeTime, value)
@@ -363,6 +468,48 @@ func (_u *FileShareUpdateOne) SetNillableUserID(v *string) *FileShareUpdateOne {
 	return _u
 }
 
+// SetKind sets the "kind" field.
+func (_u *FileShareUpdateOne) SetKind(v fileshare.Kind) *FileShareUpdateOne {
+	_u.mutation.SetKind(v)
+	return _u
+}
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (_u *FileShareUpdateOne) SetNillableKind(v *fileshare.Kind) *FileShareUpdateOne {
+	if v != nil {
+		_u.SetKind(*v)
+	}
+	return _u
+}
+
+// SetSourceID sets the "source_id" field.
+func (_u *FileShareUpdateOne) SetSourceID(v string) *FileShareUpdateOne {
+	_u.mutation.SetSourceID(v)
+	return _u
+}
+
+// SetNillableSourceID sets the "source_id" field if the given value is not nil.
+func (_u *FileShareUpdateOne) SetNillableSourceID(v *string) *FileShareUpdateOne {
+	if v != nil {
+		_u.SetSourceID(*v)
+	}
+	return _u
+}
+
+// SetPath sets the "path" field.
+func (_u *FileShareUpdateOne) SetPath(v string) *FileShareUpdateOne {
+	_u.mutation.SetPath(v)
+	return _u
+}
+
+// SetNillablePath sets the "path" field if the given value is not nil.
+func (_u *FileShareUpdateOne) SetNillablePath(v *string) *FileShareUpdateOne {
+	if v != nil {
+		_u.SetPath(*v)
+	}
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *FileShareUpdateOne) SetName(v string) *FileShareUpdateOne {
 	_u.mutation.SetName(v)
@@ -377,15 +524,45 @@ func (_u *FileShareUpdateOne) SetNillableName(v *string) *FileShareUpdateOne {
 	return _u
 }
 
-// SetItems sets the "items" field.
-func (_u *FileShareUpdateOne) SetItems(v []sharetype.Item) *FileShareUpdateOne {
-	_u.mutation.SetItems(v)
+// SetSize sets the "size" field.
+func (_u *FileShareUpdateOne) SetSize(v uint64) *FileShareUpdateOne {
+	_u.mutation.ResetSize()
+	_u.mutation.SetSize(v)
 	return _u
 }
 
-// AppendItems appends value to the "items" field.
-func (_u *FileShareUpdateOne) AppendItems(v []sharetype.Item) *FileShareUpdateOne {
-	_u.mutation.AppendItems(v)
+// SetNillableSize sets the "size" field if the given value is not nil.
+func (_u *FileShareUpdateOne) SetNillableSize(v *uint64) *FileShareUpdateOne {
+	if v != nil {
+		_u.SetSize(*v)
+	}
+	return _u
+}
+
+// AddSize adds value to the "size" field.
+func (_u *FileShareUpdateOne) AddSize(v int64) *FileShareUpdateOne {
+	_u.mutation.AddSize(v)
+	return _u
+}
+
+// SetFileCount sets the "file_count" field.
+func (_u *FileShareUpdateOne) SetFileCount(v int64) *FileShareUpdateOne {
+	_u.mutation.ResetFileCount()
+	_u.mutation.SetFileCount(v)
+	return _u
+}
+
+// SetNillableFileCount sets the "file_count" field if the given value is not nil.
+func (_u *FileShareUpdateOne) SetNillableFileCount(v *int64) *FileShareUpdateOne {
+	if v != nil {
+		_u.SetFileCount(*v)
+	}
+	return _u
+}
+
+// AddFileCount adds value to the "file_count" field.
+func (_u *FileShareUpdateOne) AddFileCount(v int64) *FileShareUpdateOne {
+	_u.mutation.AddFileCount(v)
 	return _u
 }
 
@@ -413,6 +590,20 @@ func (_u *FileShareUpdateOne) SetCode(v string) *FileShareUpdateOne {
 func (_u *FileShareUpdateOne) SetNillableCode(v *string) *FileShareUpdateOne {
 	if v != nil {
 		_u.SetCode(*v)
+	}
+	return _u
+}
+
+// SetDirect sets the "direct" field.
+func (_u *FileShareUpdateOne) SetDirect(v bool) *FileShareUpdateOne {
+	_u.mutation.SetDirect(v)
+	return _u
+}
+
+// SetNillableDirect sets the "direct" field if the given value is not nil.
+func (_u *FileShareUpdateOne) SetNillableDirect(v *bool) *FileShareUpdateOne {
+	if v != nil {
+		_u.SetDirect(*v)
 	}
 	return _u
 }
@@ -560,6 +751,11 @@ func (_u *FileShareUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *FileShareUpdateOne) check() error {
+	if v, ok := _u.mutation.Kind(); ok {
+		if err := fileshare.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`gen: validator failed for field "FileShare.kind": %w`, err)}
+		}
+	}
 	if _u.mutation.UserCleared() && len(_u.mutation.UserIDs()) > 0 {
 		return errors.New(`gen: clearing a required unique edge "FileShare.user"`)
 	}
@@ -598,22 +794,38 @@ func (_u *FileShareUpdateOne) sqlSave(ctx context.Context) (_node *FileShare, er
 	if value, ok := _u.mutation.UpdateTime(); ok {
 		_spec.SetField(fileshare.FieldUpdateTime, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.Kind(); ok {
+		_spec.SetField(fileshare.FieldKind, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.SourceID(); ok {
+		_spec.SetField(fileshare.FieldSourceID, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Path(); ok {
+		_spec.SetField(fileshare.FieldPath, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(fileshare.FieldName, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Items(); ok {
-		_spec.SetField(fileshare.FieldItems, field.TypeJSON, value)
+	if value, ok := _u.mutation.Size(); ok {
+		_spec.SetField(fileshare.FieldSize, field.TypeUint64, value)
 	}
-	if value, ok := _u.mutation.AppendedItems(); ok {
-		_spec.AddModifier(func(u *sql.UpdateBuilder) {
-			sqljson.Append(u, fileshare.FieldItems, value)
-		})
+	if value, ok := _u.mutation.AddedSize(); ok {
+		_spec.AddField(fileshare.FieldSize, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.FileCount(); ok {
+		_spec.SetField(fileshare.FieldFileCount, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedFileCount(); ok {
+		_spec.AddField(fileshare.FieldFileCount, field.TypeInt64, value)
 	}
 	if value, ok := _u.mutation.Token(); ok {
 		_spec.SetField(fileshare.FieldToken, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Code(); ok {
 		_spec.SetField(fileshare.FieldCode, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Direct(); ok {
+		_spec.SetField(fileshare.FieldDirect, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.ExpiresAt(); ok {
 		_spec.SetField(fileshare.FieldExpiresAt, field.TypeTime, value)

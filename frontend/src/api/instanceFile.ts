@@ -1,4 +1,5 @@
 import request from '@/utils/request'
+import type { FileDownload, UploadInfo } from '@/types/v1/file'
 import type {
   GetInstanceFileListRequest,
   GetInstanceFileListResponse,
@@ -11,8 +12,6 @@ import type {
   BatchCompressInstanceFileResponse,
   UnzipInstanceFileResponse,
   EditInstanceFileResponse,
-  InstanceFilePreSignResponse,
-  InstanceFilePreSignUploadResponse,
 } from '@/types/v1/instance'
 
 // 实例级文件管理 HTTP 封装：与系统级镜像，路径末尾多一个 {id}。
@@ -64,16 +63,12 @@ export const unzipInstanceFile = (id: string, path: string, targetPath?: string)
 export const editInstanceFile = (id: string, path: string, content: string) =>
   request.post<EditInstanceFileResponse>(`/instance/file/edit/${id}`, { id, path, content })
 
-// 下载预签名
-export const instanceFilePreSign = (id: string, path: string) =>
-  request.get<InstanceFilePreSignResponse>(`/instance/file/pre-sign/${id}`, { params: { id, path } })
+// 登记下载凭证
+export const createInstanceFileDownload = (id: string, path: string) =>
+  request.post<FileDownload>(`/instance/file/downloads/${id}`, { id, path })
 
-// 上传预签名（分片）
-export const instanceFilePreSignUpload = (
+// 开始或续传一次上传（分片）
+export const createInstanceFileUpload = (
   id: string,
-  params: { path: string; fileName: string; fileSize: number; hash: string; partSize?: number },
-) =>
-  request.get<InstanceFilePreSignUploadResponse>(`/instance/file/upload/pre-sign/${id}`, {
-    params: { id, ...params },
-    silent: true, // 上传队列自己记错误、汇总提示
-  })
+  data: { path: string; fileName: string; fileSize: number; hash: string },
+) => request.post<UploadInfo>(`/instance/file/uploads/${id}`, { id, ...data }, { silent: true }) // 上传队列自己记错误、汇总提示

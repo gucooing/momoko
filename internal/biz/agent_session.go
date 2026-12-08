@@ -325,8 +325,8 @@ func checkAttachments(root, text string, in []*v1.AgentAttachment) error {
 	return nil
 }
 
-// saveUploads 把附件整理成交给引擎的样子。图片和文件是传好的（PreSignUpload），从暂存目录挪进会话目录的 uploads/，
-// 事件里记下 File，页面凭它拿签名链接显示；Agent 收图片时图片另外直接带内容，其它附件让 Agent 按路径自己去读。
+// saveUploads 把附件整理成交给引擎的样子。图片和文件是传好的（CreateUpload），从暂存目录挪进会话目录的 uploads/，
+// 事件里记下 File，页面凭它拿下载地址显示；Agent 收图片时图片另外直接带内容，其它附件让 Agent 按路径自己去读。
 // paste（粘贴的一大段文字）只是给 Agent 读的，存进会话的临时目录 tmp/，不进 uploads/，页面也不取回。
 func (uc *AgentUsecase) saveUploads(ctx context.Context, sessionID, cwd string, caps agentrun.Caps, in []*v1.AgentAttachment) ([]agentrun.Upload, error) {
 	userID, err := agentUserID(ctx)

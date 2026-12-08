@@ -354,10 +354,6 @@ const doDelete = async () => {
 }
 
 onMounted(load)
-// 标签页在 KeepAlive 里：切回来时静默刷新一次（官方账户可能刚检查过），标签上的数量一起刷新
-onActivated(() => {
-  if (loaded.value) void reload()
-})
 </script>
 
 <style lang="scss">

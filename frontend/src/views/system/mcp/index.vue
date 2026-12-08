@@ -156,10 +156,6 @@ const load = async () => {
   }
 }
 onMounted(load)
-// 菜单页是 keep-alive 的：切回来时刷新（在 API Key 页改了权限、Agent 用过凭证）
-onActivated(() => {
-  if (loaded.value) void load()
-})
 
 const endpoint = computed(() => (path.value ? `${window.location.origin}${path.value}` : ''))
 const canManageKeys = computed(() => accessible.value.has('/node/key'))

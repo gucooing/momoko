@@ -49,7 +49,7 @@ type PartSizer interface {
 }
 
 // Upload 是一次分片上传会话的通用载体：biz 在 PrepareUpload/CompleteUpload/CancelUpload 间盲传它，
-// 各来源在接口内部自行处理机制（OSS=预签名直传多分片；本地/FTP/WebDAV=分片经 momoko 签名端点落本地缓冲后放置）。
+// 各来源在接口内部自行处理机制（OSS=预签名直传多分片；本地/FTP/WebDAV=分片经 momoko 的上传地址落本地缓冲后放置）。
 type Upload struct {
 	ID         string // 上传会话 id（= file_upload 行 id）
 	UserID     string // 发起用户
@@ -63,8 +63,8 @@ type Upload struct {
 	// 续传/收尾/取消前由 biz 预填入；来源在 PrepareUpload 内按需建立并经 SaveRef 持久化。
 	Ref string
 
-	// SignPart 由 biz 注入：返回某分片经 momoko 签名的 PUT URL（缓冲型来源用，OSS 忽略）。
-	SignPart func(part uint64) string
+	// PartURL 由 biz 注入：某分片在 momoko 上的上传地址（要登录，缓冲型来源用，OSS 忽略）。
+	PartURL func(part uint64) string
 	// SaveRef 由 biz 注入：幂等持久化来源续传句柄并返回最终生效值（并发竞态下的胜出者）。
 	SaveRef func(ctx context.Context, ref string) (string, error)
 
@@ -211,7 +211,7 @@ func newLocalSourceStore(root string) (Store, error) {
 }
 
 // ResolveLocalPath 把某本地根（basePath，""=系统全盘）下的逻辑路径解析为真实路径，并做穿越防护。
-// 供需要真实文件系统路径的本地场景（下载签名、分享打包）使用，避免业务层依赖 FileOper。
+// 供需要真实文件系统路径的本地场景（下载、分享打包）使用，避免业务层依赖 FileOper。
 func ResolveLocalPath(basePath, logical string) (string, error) {
 	oper, err := NewFileOper(basePath)
 	if err != nil {
@@ -365,11 +365,11 @@ func (s *LocalStore) Unzip(_ context.Context, path, targetPath string) (string, 
 	return s.oper.Unzip(path, targetPath)
 }
 
-// ---- 本地分片上传：分片经 momoko 签名端点落本地缓冲，收尾时落到目标真实路径 ----
+// ---- 本地分片上传：分片经 momoko 的上传地址落本地缓冲，收尾时落到目标真实路径 ----
 // 覆盖同名文件只替换内容，绝不改动原文件的权限位与属主属组；新文件的权限交给系统默认（umask）。
 
 func (s *LocalStore) PrepareUpload(_ context.Context, u *Upload) error {
-	fillSignedParts(u)
+	fillPartURLs(u)
 	return nil
 }
 
@@ -398,14 +398,14 @@ func (s *LocalStore) CancelUpload(_ context.Context, u *Upload) error {
 
 // ---- 缓冲型上传共用助手（本地/FTP/WebDAV）----
 
-// fillSignedParts 用注入的 SignPart 把各分片填成 momoko 签名 PUT URL（前端逐片直传到 momoko 端点）。
-func fillSignedParts(u *Upload) {
+// fillPartURLs 用注入的 PartURL 把各分片填成 momoko 上的上传地址（前端逐片 PUT 到 momoko）。
+func fillPartURLs(u *Upload) {
 	u.PartURLs = make(map[uint64]string, u.TotalParts)
-	if u.SignPart == nil {
+	if u.PartURL == nil {
 		return
 	}
 	for i := uint64(1); i <= u.TotalParts; i++ {
-		u.PartURLs[i] = u.SignPart(i)
+		u.PartURLs[i] = u.PartURL(i)
 	}
 }
 

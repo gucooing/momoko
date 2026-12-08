@@ -59,8 +59,8 @@ const (
 	AgentService_InitAgentGitRepo_FullMethodName             = "/v1.AgentService/InitAgentGitRepo"
 	AgentService_ListAgentSessionFiles_FullMethodName        = "/v1.AgentService/ListAgentSessionFiles"
 	AgentService_ReadAgentSessionFile_FullMethodName         = "/v1.AgentService/ReadAgentSessionFile"
-	AgentService_SignAgentFiles_FullMethodName               = "/v1.AgentService/SignAgentFiles"
-	AgentService_PreSignAgentUpload_FullMethodName           = "/v1.AgentService/PreSignAgentUpload"
+	AgentService_CreateAgentFileDownloads_FullMethodName     = "/v1.AgentService/CreateAgentFileDownloads"
+	AgentService_CreateAgentUpload_FullMethodName            = "/v1.AgentService/CreateAgentUpload"
 	AgentService_SearchAgentFiles_FullMethodName             = "/v1.AgentService/SearchAgentFiles"
 	AgentService_SaveAgentFile_FullMethodName                = "/v1.AgentService/SaveAgentFile"
 	AgentService_CreateAgentDir_FullMethodName               = "/v1.AgentService/CreateAgentDir"
@@ -204,11 +204,11 @@ type AgentServiceClient interface {
 	ListAgentSessionFiles(ctx context.Context, in *ListAgentSessionFilesRequest, opts ...grpc.CallOption) (*ListAgentSessionFilesResponse, error)
 	// 打开文件（只读）
 	ReadAgentSessionFile(ctx context.Context, in *ReadAgentSessionFileRequest, opts ...grpc.CallOption) (*ReadAgentSessionFileResponse, error)
-	// 会话或工作区里文件的签名下载链接（标准的 /api/v1/download/pre，原样字节）：消息附件、工具调用产出的图片、
+	// 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
 	// 回复里引用的本机图片、文件页预览的文件都从这里取
-	SignAgentFiles(ctx context.Context, in *SignAgentFilesRequest, opts ...grpc.CallOption) (*SignAgentFilesResponse, error)
+	CreateAgentFileDownloads(ctx context.Context, in *AgentFileDownloadsRequest, opts ...grpc.CallOption) (*AgentFileDownloads, error)
 	// 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-	PreSignAgentUpload(ctx context.Context, in *PreSignAgentUploadRequest, opts ...grpc.CallOption) (*PreSignAgentUploadResponse, error)
+	CreateAgentUpload(ctx context.Context, in *AgentUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error)
 	// @ 引用文件：按文件名搜索会话目录（新会话还没有会话时按工作区搜）
 	SearchAgentFiles(ctx context.Context, in *SearchAgentFilesRequest, opts ...grpc.CallOption) (*SearchAgentFilesResponse, error)
 	// —— 文件树里的编辑：有会话按会话目录，新会话页还没有会话时按工作区（和 @ 搜索一样给 session_id 或 workspace_id）——
@@ -714,20 +714,20 @@ func (c *agentServiceClient) ReadAgentSessionFile(ctx context.Context, in *ReadA
 	return out, nil
 }
 
-func (c *agentServiceClient) SignAgentFiles(ctx context.Context, in *SignAgentFilesRequest, opts ...grpc.CallOption) (*SignAgentFilesResponse, error) {
+func (c *agentServiceClient) CreateAgentFileDownloads(ctx context.Context, in *AgentFileDownloadsRequest, opts ...grpc.CallOption) (*AgentFileDownloads, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SignAgentFilesResponse)
-	err := c.cc.Invoke(ctx, AgentService_SignAgentFiles_FullMethodName, in, out, cOpts...)
+	out := new(AgentFileDownloads)
+	err := c.cc.Invoke(ctx, AgentService_CreateAgentFileDownloads_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) PreSignAgentUpload(ctx context.Context, in *PreSignAgentUploadRequest, opts ...grpc.CallOption) (*PreSignAgentUploadResponse, error) {
+func (c *agentServiceClient) CreateAgentUpload(ctx context.Context, in *AgentUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PreSignAgentUploadResponse)
-	err := c.cc.Invoke(ctx, AgentService_PreSignAgentUpload_FullMethodName, in, out, cOpts...)
+	out := new(UploadInfo)
+	err := c.cc.Invoke(ctx, AgentService_CreateAgentUpload_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1361,11 +1361,11 @@ type AgentServiceServer interface {
 	ListAgentSessionFiles(context.Context, *ListAgentSessionFilesRequest) (*ListAgentSessionFilesResponse, error)
 	// 打开文件（只读）
 	ReadAgentSessionFile(context.Context, *ReadAgentSessionFileRequest) (*ReadAgentSessionFileResponse, error)
-	// 会话或工作区里文件的签名下载链接（标准的 /api/v1/download/pre，原样字节）：消息附件、工具调用产出的图片、
+	// 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
 	// 回复里引用的本机图片、文件页预览的文件都从这里取
-	SignAgentFiles(context.Context, *SignAgentFilesRequest) (*SignAgentFilesResponse, error)
+	CreateAgentFileDownloads(context.Context, *AgentFileDownloadsRequest) (*AgentFileDownloads, error)
 	// 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-	PreSignAgentUpload(context.Context, *PreSignAgentUploadRequest) (*PreSignAgentUploadResponse, error)
+	CreateAgentUpload(context.Context, *AgentUploadRequest) (*UploadInfo, error)
 	// @ 引用文件：按文件名搜索会话目录（新会话还没有会话时按工作区搜）
 	SearchAgentFiles(context.Context, *SearchAgentFilesRequest) (*SearchAgentFilesResponse, error)
 	// —— 文件树里的编辑：有会话按会话目录，新会话页还没有会话时按工作区（和 @ 搜索一样给 session_id 或 workspace_id）——
@@ -1591,11 +1591,11 @@ func (UnimplementedAgentServiceServer) ListAgentSessionFiles(context.Context, *L
 func (UnimplementedAgentServiceServer) ReadAgentSessionFile(context.Context, *ReadAgentSessionFileRequest) (*ReadAgentSessionFileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReadAgentSessionFile not implemented")
 }
-func (UnimplementedAgentServiceServer) SignAgentFiles(context.Context, *SignAgentFilesRequest) (*SignAgentFilesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SignAgentFiles not implemented")
+func (UnimplementedAgentServiceServer) CreateAgentFileDownloads(context.Context, *AgentFileDownloadsRequest) (*AgentFileDownloads, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAgentFileDownloads not implemented")
 }
-func (UnimplementedAgentServiceServer) PreSignAgentUpload(context.Context, *PreSignAgentUploadRequest) (*PreSignAgentUploadResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method PreSignAgentUpload not implemented")
+func (UnimplementedAgentServiceServer) CreateAgentUpload(context.Context, *AgentUploadRequest) (*UploadInfo, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAgentUpload not implemented")
 }
 func (UnimplementedAgentServiceServer) SearchAgentFiles(context.Context, *SearchAgentFilesRequest) (*SearchAgentFilesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method SearchAgentFiles not implemented")
@@ -2500,38 +2500,38 @@ func _AgentService_ReadAgentSessionFile_Handler(srv interface{}, ctx context.Con
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_SignAgentFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SignAgentFilesRequest)
+func _AgentService_CreateAgentFileDownloads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentFileDownloadsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).SignAgentFiles(ctx, in)
+		return srv.(AgentServiceServer).CreateAgentFileDownloads(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_SignAgentFiles_FullMethodName,
+		FullMethod: AgentService_CreateAgentFileDownloads_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SignAgentFiles(ctx, req.(*SignAgentFilesRequest))
+		return srv.(AgentServiceServer).CreateAgentFileDownloads(ctx, req.(*AgentFileDownloadsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_PreSignAgentUpload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PreSignAgentUploadRequest)
+func _AgentService_CreateAgentUpload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AgentUploadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).PreSignAgentUpload(ctx, in)
+		return srv.(AgentServiceServer).CreateAgentUpload(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_PreSignAgentUpload_FullMethodName,
+		FullMethod: AgentService_CreateAgentUpload_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).PreSignAgentUpload(ctx, req.(*PreSignAgentUploadRequest))
+		return srv.(AgentServiceServer).CreateAgentUpload(ctx, req.(*AgentUploadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3676,12 +3676,12 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _AgentService_ReadAgentSessionFile_Handler,
 		},
 		{
-			MethodName: "SignAgentFiles",
-			Handler:    _AgentService_SignAgentFiles_Handler,
+			MethodName: "CreateAgentFileDownloads",
+			Handler:    _AgentService_CreateAgentFileDownloads_Handler,
 		},
 		{
-			MethodName: "PreSignAgentUpload",
-			Handler:    _AgentService_PreSignAgentUpload_Handler,
+			MethodName: "CreateAgentUpload",
+			Handler:    _AgentService_CreateAgentUpload_Handler,
 		},
 		{
 			MethodName: "SearchAgentFiles",

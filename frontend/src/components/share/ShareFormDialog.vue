@@ -1,5 +1,5 @@
-<!-- 分享 新建/编辑弹窗（重写 · P1）：FormDialog 外壳 + 令牌字段 + 原生 datetime-local + AppSwitch。
-     创建成功切换为详情视图（链接/提取码复制）。保留 FilePicker(跨来源选文件) 与全部 create/update 逻辑。 -->
+<!-- 分享一个文件或文件夹：新建时选要分享的内容（编辑时不能改），设置提取码或直链（二选一）、有效期、下载次数与启用。
+     创建成功切换为详情视图，可复制链接（开了直链时就是直链）与提取码。 -->
 <template>
   <FormDialog
     v-model="visible"
@@ -19,11 +19,17 @@
       <div class="share-result__list">
         <div class="share-kv">
           <span class="share-kv__label">{{ t('file.share.link') }}</span>
-          <div class="share-kv__copy">
+          <div v-if="link" class="share-kv__copy">
             <input class="app-input" :value="link" readonly />
             <UButton color="neutral" variant="soft" size="sm" icon="i-lucide-copy" @click="copy(link)" />
           </div>
+          <span v-else class="share-kv__val">
+            {{ t('file.share.noSite') }}
+            <RouterLink v-if="canSetSite" :to="pageTabTo('settings', 'general')" @click="visible = false">{{ t('file.share.goSettings') }}</RouterLink>
+            <template v-else>{{ t('file.share.askAdmin') }}</template>
+          </span>
         </div>
+
         <div v-if="created.code" class="share-kv">
           <span class="share-kv__label">{{ t('file.share.code') }}</span>
           <div class="share-kv__copy">
@@ -46,37 +52,26 @@
     <div v-else class="share-form">
       <div class="app-field">
         <div class="share-picked__head">
-          <label class="app-label app-label--required">{{ t('file.share.path') }}</label>
-          <button type="button" class="share-picked__pick" @click="pickerOpen = true">
+          <label class="app-label app-label--required">{{ t('file.share.target') }}</label>
+          <button v-if="!isEdit" type="button" class="share-picked__pick" @click="pickerOpen = true">
             <component :is="menuStore.iconComponents['HOutline:FolderPlusIcon']" />
-            {{ form.items.length ? t('file.share.reselect') : t('fileManager.selectFile') }}
+            {{ form.target ? t('file.share.reselect') : t('file.share.pickTarget') }}
           </button>
         </div>
-
-        <!-- 已选条目：定高滚动列表（多文件不撑破弹窗），逐项可移除 -->
-        <div v-if="form.items.length" class="share-picked" :class="{ 'is-error': pathError }">
-          <div class="share-picked__bar">
-            <span>{{ t('file.share.selectedCount', { count: form.items.length }) }}</span>
-            <button type="button" class="share-picked__clear" @click="clearItems">{{ t('file.share.clearAll') }}</button>
-          </div>
+        <div v-if="form.target" class="share-picked" :class="{ 'is-error': pathError }">
           <ul class="share-picked__list">
-            <li v-for="item in form.items" :key="itemKey(item)" class="share-picked__item">
-              <component :is="menuStore.iconComponents['HOutline:DocumentIcon']" class="share-picked__ico" />
-              <span class="share-picked__name">{{ baseName(item.path) }}</span>
-              <span class="share-picked__path" :title="item.path">{{ item.path }}</span>
-              <button type="button" class="share-picked__rm" :aria-label="t('system.common.delete')" @click="removeItem(item)">
-                <component :is="menuStore.iconComponents['HOutline:XMarkIcon']" />
-              </button>
+            <li class="share-picked__item">
+              <component :is="menuStore.iconComponents[targetIcon]" class="share-picked__ico" />
+              <span class="share-picked__name">{{ baseName(form.target.path) }}</span>
+              <span class="share-picked__path" :title="form.target.path">{{ form.target.path }}</span>
             </li>
           </ul>
         </div>
         <button v-else type="button" class="share-picked__empty" @click="pickerOpen = true">
-          {{ t('file.share.noItems') }}
+          {{ t('file.share.noTarget') }}
         </button>
-
-        <span v-if="pathError" class="app-field__error">{{ t('file.share.pathRequired') }}</span>
+        <span v-if="pathError" class="app-field__error">{{ t('file.share.targetRequired') }}</span>
       </div>
-
       <div class="app-field">
         <label class="app-label">{{ t('file.share.name') }}</label>
         <input v-model="form.name" class="app-input" :placeholder="t('file.share.namePlaceholder')" />
@@ -86,10 +81,17 @@
         <div class="app-field">
           <label class="app-label">{{ t('file.share.code') }}</label>
           <div class="share-form__code">
-            <input v-model="form.code" class="app-input m-mono" :placeholder="t('file.share.codePlaceholder')" maxlength="16" />
+            <input
+              v-model="form.code"
+              class="app-input m-mono"
+              :placeholder="form.direct ? t('file.share.codeOffWithDirect') : t('file.share.codePlaceholder')"
+              :disabled="form.direct"
+              maxlength="16"
+            />
             <button
               type="button"
               class="share-form__dice"
+              :disabled="form.direct"
               :aria-label="t('file.share.randomCode')"
               :title="t('file.share.randomCode')"
               @click="randomCode"
@@ -123,12 +125,19 @@
       </div>
 
       <div class="app-field share-form__switch">
+        <span class="share-form__switch-text">
+          <label class="app-label">{{ t('file.share.direct') }}</label>
+          <span class="share-form__hint">{{ t('file.share.directHint') }}</span>
+        </span>
+        <AppSwitch :model-value="form.direct" @update:model-value="setDirect" />
+      </div>
+      <div class="app-field share-form__switch">
         <label class="app-label">{{ t('file.share.enabled') }}</label>
         <AppSwitch v-model="form.enabled" />
       </div>
     </div>
 
-    <FilePicker v-model="pickerOpen" multiple :initial-items="form.items" @confirm="onPickItems" />
+    <FilePicker v-model="pickerOpen" :initial-items="form.target ? [form.target] : []" @confirm="onPick" />
 
     <template #footer>
       <template v-if="created">
@@ -148,14 +157,18 @@ import FilePicker from '@/components/file/FilePicker.vue'
 import { getBaseName } from '@/utils/file'
 import type { PickedFile } from '@/components/file/types'
 import { createShareRequest, shareLinkOf, updateShareRequest } from '@/api/share'
-import type { ShareInfo } from '@/types/v1/file'
+import { getPublicLoginConfig } from '@/api/login'
+import { pageTabTo } from '@/config/pageGroups'
+import { ShareKind, type Share } from '@/types/v1/file'
 
 const props = defineProps<{
   modelValue: boolean
-  // 编辑已有分享（优先于 items）
-  share?: ShareInfo | null
-  // 新建时预置的条目（如从文件管理器选中文件/文件夹，自带各自来源）
-  items?: PickedFile[]
+  // 编辑已有分享（分享的内容不能改）
+  share?: Share | null
+  // 新建时预置的内容（从文件管理里选中的文件或文件夹）
+  target?: PickedFile | null
+  // 预置内容是不是文件夹
+  targetIsDir?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -179,8 +192,11 @@ const dialogTitle = computed(() => {
 
 const saving = ref(false)
 const pathError = ref(false)
-const created = ref<ShareInfo | null>(null)
-const link = computed(() => (created.value ? shareLinkOf(created.value) : ''))
+const created = ref<Share | null>(null)
+// 对外地址（常量接口，前端缓存）：分享链接按它拼
+const site = ref('')
+const canSetSite = computed(() => menuStore.hasButtonPermission('system_config:edit'))
+const link = computed(() => (created.value ? shareLinkOf(created.value, site.value) : ''))
 
 // Date → datetime-local 字符串（YYYY-MM-DDTHH:mm，本地时区）
 const toLocalInput = (value: Date | string): string => {
@@ -191,21 +207,23 @@ const toLocalInput = (value: Date | string): string => {
 }
 
 const defaultForm = () => ({
-  items: [] as PickedFile[],
+  target: null as PickedFile | null,
+  isDir: false,
   name: '',
   code: '',
+  direct: false,
   expiresAt: '' as string,
   maxDownloads: 0,
   enabled: true,
 })
 const form = reactive(defaultForm())
-const itemKey = (item: PickedFile) => `${item.sourceId}\n${item.path}`
 const baseName = (path: string) => getBaseName(path) || path
-const removeItem = (item: PickedFile) => {
-  form.items = form.items.filter((i) => itemKey(i) !== itemKey(item))
-}
-const clearItems = () => {
-  form.items = []
+const targetIcon = computed(() => (form.isDir ? 'HOutline:FolderIcon' : 'HOutline:DocumentIcon'))
+
+// 直链与提取码二选一：打开直链时清掉提取码。
+const setDirect = (on: boolean) => {
+  form.direct = on
+  if (on) form.code = ''
 }
 
 // 快捷有效期：1/3/7/30 天或永久（0）；与 datetime-local 双向一致。
@@ -233,11 +251,14 @@ const randomCode = () => {
   form.code = Array.from(buf, (n) => chars[n % chars.length]).join('')
 }
 
-// 通过文件树选择分享条目（可跨来源），取代手动输入绝对路径。
+// 在文件树里选要分享的文件或文件夹（可选任一来源）。
 const pickerOpen = ref(false)
-const onPickItems = (items: PickedFile[]) => {
-  form.items = items
-  if (items.length) pathError.value = false
+const onPick = (items: PickedFile[]) => {
+  const picked = items[0]
+  if (!picked) return
+  form.target = { sourceId: picked.sourceId, path: picked.path }
+  form.isDir = false
+  pathError.value = false
 }
 
 const formatTime = (v: unknown) => (v ? new Date(v as string).toLocaleString() : '')
@@ -256,61 +277,65 @@ watch(
   () => props.modelValue,
   (open) => {
     if (!open) return
+    getPublicLoginConfig()
+      .then(({ data }) => (site.value = data?.externalUrl || ''))
+      .catch(() => (site.value = ''))
     created.value = null
     pathError.value = false
     Object.assign(form, defaultForm())
     if (props.share) {
       Object.assign(form, {
-        items: props.share.items.map((i) => ({ sourceId: i.sourceId, path: i.path })),
+        target: { sourceId: props.share.sourceId, path: props.share.path },
+        isDir: props.share.kind === ShareKind.SHARE_KIND_FOLDER,
         name: props.share.name,
         code: props.share.code,
+        direct: props.share.direct,
         expiresAt: props.share.expiresAt ? toLocalInput(props.share.expiresAt as unknown as string) : '',
         maxDownloads: Number(props.share.maxDownloads) || 0,
         enabled: props.share.enabled,
       })
-    } else if (props.items?.length) {
-      form.items = props.items.map((i) => ({ sourceId: i.sourceId, path: i.path }))
+    } else if (props.target) {
+      form.target = { sourceId: props.target.sourceId, path: props.target.path }
+      form.isDir = !!props.targetIsDir
     }
   },
 )
 
-// 请求条目：仅 sourceId + path 有意义，名称/类型/大小由服务端探测缓存（此处占位以满足类型）。
-const toRequestItems = () =>
-  form.items.map((i) => ({ sourceId: i.sourceId, path: i.path, name: '', isDir: false, size: 0, fileCount: 0 }))
-
 const save = async () => {
-  if (!form.items.length) {
+  if (!form.target) {
     pathError.value = true
-    feedback.warning(t('file.share.pathRequired'))
+    feedback.warning(t('file.share.targetRequired'))
     return
   }
   saving.value = true
   try {
     const expiresAt = form.expiresAt ? new Date(form.expiresAt) : undefined
+    const code = form.direct ? '' : form.code
     if (props.share) {
       await updateShareRequest({
         id: props.share.id,
         name: form.name,
-        code: form.code,
+        code,
+        direct: form.direct,
         expiresAt,
         maxDownloads: form.maxDownloads,
         enabled: form.enabled,
-        items: toRequestItems(),
       })
       feedback.success(t('system.common.editSuccess'))
       visible.value = false
       emit('saved')
     } else {
       const { data } = await createShareRequest({
-        items: toRequestItems(),
+        sourceId: form.target.sourceId,
+        path: form.target.path,
         name: form.name,
-        code: form.code,
+        code,
+        direct: form.direct,
         expiresAt,
         maxDownloads: form.maxDownloads,
         enabled: form.enabled,
       })
-      // 创建成功后切换到详情视图（展示链接/提取码），不直接关闭
-      created.value = data?.info ?? null
+      created.value = data ?? null
       emit('saved')
     }
   } finally {
@@ -335,6 +360,11 @@ const save = async () => {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+.share-form__switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 .share-form__code {
   display: flex;
@@ -433,22 +463,6 @@ const save = async () => {
 .share-picked.is-error {
   border-color: var(--el-color-danger, #ef4444);
 }
-.share-picked__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-  font-size: 0.75rem;
-  color: var(--el-text-color-secondary);
-}
-.share-picked__clear {
-  border: none;
-  background: transparent;
-  color: var(--el-color-primary);
-  font-size: 0.75rem;
-  cursor: pointer;
-}
 .share-picked__list {
   max-height: 148px;
   overflow-y: auto;
@@ -494,28 +508,6 @@ const save = async () => {
   text-overflow: ellipsis;
   white-space: nowrap;
   direction: rtl;
-}
-.share-picked__rm {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  border: none;
-  background: transparent;
-  border-radius: var(--app-radius-xs);
-  color: var(--el-text-color-placeholder);
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-.share-picked__rm:hover {
-  background: color-mix(in srgb, var(--el-color-danger, #ef4444) 12%, transparent);
-  color: var(--el-color-danger, #ef4444);
-}
-.share-picked__rm :deep(svg) {
-  width: 13px;
-  height: 13px;
 }
 .share-picked__empty {
   width: 100%;

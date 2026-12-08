@@ -7,6 +7,7 @@ option go_package = "momoko/api/gen/v1;v1";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/game_common.proto";
+import "momoko/access.proto";
 
 // 用户通行证后台（主 server，权限 game:passport）。通行证是玩家的账号；游戏只用它登录（见 design/game/PASSPORT.md）。
 // 每个接口只做一件事；改动类接口不返回数据，页面改完自己重新取要显示的部分。
@@ -15,18 +16,21 @@ service PassportAdminService {
 
   // 账号列表：搜索（用户名、昵称、邮箱、id）、按状态筛选
   rpc ListPassportUsers(ListPassportUsersRequest) returns (ListPassportUsersResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/users"
     };
   }
   // 账号详情：资料、邮箱、安全设置、注册与最近登录、停用信息
   rpc GetPassportUser(PassportUserId) returns (PassportUserDetail) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/users/{id}"
     };
   }
   // 停用：不能再登录，全部设备下线
   rpc DisablePassportUser(PassportUserId) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       post: "/api/v1/game/passport/users/{id}/disable"
       body: "*"
@@ -34,6 +38,7 @@ service PassportAdminService {
   }
   // 启用
   rpc EnablePassportUser(PassportUserId) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       post: "/api/v1/game/passport/users/{id}/enable"
       body: "*"
@@ -41,6 +46,7 @@ service PassportAdminService {
   }
   // 重置密码：生成临时密码（只返回这一次），全部设备下线
   rpc ResetPassportUserPassword(PassportUserId) returns (ResetPassportUserPasswordResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       post: "/api/v1/game/passport/users/{id}/password/reset"
       body: "*"
@@ -48,6 +54,7 @@ service PassportAdminService {
   }
   // 修改邮箱（空为清除）
   rpc SetPassportUserEmail(SetPassportUserEmailRequest) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       put: "/api/v1/game/passport/users/{id}/email"
       body: "*"
@@ -55,18 +62,21 @@ service PassportAdminService {
   }
   // 关闭两步验证（恢复码一起作废）
   rpc DisablePassportUserTotp(PassportUserId) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       delete: "/api/v1/game/passport/users/{id}/totp"
     };
   }
   // 撤销玩家申请的注销
   rpc CancelPassportUserDeletion(PassportUserId) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       delete: "/api/v1/game/passport/users/{id}/deletion"
     };
   }
   // 立即删除账号（游戏里的数据不动）
   rpc DeletePassportUser(PassportUserId) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       delete: "/api/v1/game/passport/users/{id}"
     };
@@ -76,18 +86,21 @@ service PassportAdminService {
 
   // 登录中的设备
   rpc ListPassportUserSessions(PassportUserId) returns (ListPassportUserSessionsResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/users/{id}/sessions"
     };
   }
   // 全部下线
   rpc RevokePassportUserSessions(PassportUserId) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       delete: "/api/v1/game/passport/users/{id}/sessions"
     };
   }
   // 一台设备下线
   rpc RevokePassportUserSession(PassportUserSessionId) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       delete: "/api/v1/game/passport/users/{id}/sessions/{session_id}"
     };
@@ -97,6 +110,7 @@ service PassportAdminService {
 
   // 登录记录（含失败），从新到旧
   rpc ListPassportUserLoginLogs(ListPassportUserLoginLogsRequest) returns (ListPassportUserLoginLogsResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/users/{id}/login-logs"
     };
@@ -106,12 +120,14 @@ service PassportAdminService {
 
   // 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
   rpc ListPassportUserGames(PassportUserId) returns (ListPassportUserGamesResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/users/{id}/games"
     };
   }
   // 把他加进一台仅邀请的服务器（不用邀请码）
   rpc AddPassportUserGame(PassportUserGameRequest) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       put: "/api/v1/game/passport/users/{user_id}/games/{server_id}"
       body: "*"
@@ -119,6 +135,7 @@ service PassportAdminService {
   }
   // 把他移出一台仅邀请的服务器：之后打不开这台服务器，正在玩的被踢下线；游戏里的号和数据保留
   rpc RemovePassportUserGame(PassportUserGameRequest) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       delete: "/api/v1/game/passport/users/{user_id}/games/{server_id}"
     };
@@ -127,23 +144,27 @@ service PassportAdminService {
   // ---------------- 邀请 ----------------
 
   rpc ListPassportInvites(ListPassportInvitesRequest) returns (ListPassportInvitesResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/invites"
     };
   }
   rpc GetPassportInvite(PassportInviteId) returns (PassportInvite) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/invites/{id}"
     };
   }
   // 接受了这个邀请的人
   rpc ListPassportInviteUses(PassportInviteId) returns (ListPassportInviteUsesResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/invites/{id}/uses"
     };
   }
   // 新建：多人邀请一个；指定人邀请每人一个（send_email 时给有邮箱的人发邮件）
   rpc CreatePassportInvites(CreatePassportInvitesRequest) returns (CreatePassportInvitesResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       post: "/api/v1/game/passport/invites"
       body: "*"
@@ -151,6 +172,7 @@ service PassportAdminService {
   }
   // 作废（已经接受了的人照样能用）
   rpc RevokePassportInvite(PassportInviteId) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       post: "/api/v1/game/passport/invites/{id}/revoke"
       body: "*"
@@ -158,6 +180,7 @@ service PassportAdminService {
   }
   // 发邀请邮件（指定人邀请、有邮箱、还可用）
   rpc SendPassportInvite(PassportInviteId) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       post: "/api/v1/game/passport/invites/{id}/send"
       body: "*"
@@ -168,6 +191,7 @@ service PassportAdminService {
 
   // 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
   rpc ListPassportServerMembers(ListPassportServerMembersRequest) returns (ListPassportServerMembersResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/servers/{server_id}/members"
     };
@@ -176,6 +200,7 @@ service PassportAdminService {
   // ---------------- 选服务器（建邀请、管理成员用） ----------------
 
   rpc SearchPassportServers(SearchGameServersRequest) returns (SearchGameServersResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/servers"
     };
@@ -184,11 +209,13 @@ service PassportAdminService {
   // ---------------- 设置 ----------------
 
   rpc GetPassportSettings(PassportAdminEmpty) returns (GetPassportSettingsResponse) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       get: "/api/v1/game/passport/settings"
     };
   }
   rpc UpdatePassportSettings(PassportSettings) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       put: "/api/v1/game/passport/settings"
       body: "*"

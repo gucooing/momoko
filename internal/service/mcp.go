@@ -2,10 +2,10 @@ package service
 
 import (
 	"context"
+	"momoko/pkg/access"
 	"slices"
 	"time"
 
-	"github.com/go-kratos/kratos/v2/transport/http"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	v1 "momoko/api/gen/v1"
@@ -27,9 +27,11 @@ func NewMcpService(uc *biz.McpUsecase, agent *biz.AgentUsecase) *McpService {
 	return &McpService{uc: uc, server: mcp.New(agent, uc)}
 }
 
-// RegisterRawRoutes MCP 服务。凭证（API Key）在 HTTP 鉴权中间件里认过，这里只收认过的请求。
-func (s *McpService) RegisterRawRoutes(srv *http.Server) {
-	srv.Handle(mcp.Path, s.server)
+// Routes 原始 HTTP 路由与它们的鉴权：MCP 的凭证是 API Key。
+func (s *McpService) Routes() []access.Route {
+	return []access.Route{
+		{Path: mcp.Path, Rule: access.ForAPIKey(), Handler: s.server},
+	}
 }
 
 func (s *McpService) GetMcpOverview(ctx context.Context, _ *v1.GetMcpOverviewRequest) (*v1.GetMcpOverviewResponse, error) {

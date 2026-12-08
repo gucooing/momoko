@@ -30,6 +30,8 @@ const OperationGameServerServiceCopyGameServerFile = "/v1.GameServerService/Copy
 const OperationGameServerServiceCreateGameServer = "/v1.GameServerService/CreateGameServer"
 const OperationGameServerServiceCreateGameServerBackup = "/v1.GameServerService/CreateGameServerBackup"
 const OperationGameServerServiceCreateGameServerFile = "/v1.GameServerService/CreateGameServerFile"
+const OperationGameServerServiceCreateGameServerFileDownload = "/v1.GameServerService/CreateGameServerFileDownload"
+const OperationGameServerServiceCreateGameServerFileUpload = "/v1.GameServerService/CreateGameServerFileUpload"
 const OperationGameServerServiceCutGameServerFile = "/v1.GameServerService/CutGameServerFile"
 const OperationGameServerServiceDeleteGameServer = "/v1.GameServerService/DeleteGameServer"
 const OperationGameServerServiceDeleteGameServerAppMedia = "/v1.GameServerService/DeleteGameServerAppMedia"
@@ -38,8 +40,6 @@ const OperationGameServerServiceDeleteGameServerFiles = "/v1.GameServerService/D
 const OperationGameServerServiceDetectGameServerDir = "/v1.GameServerService/DetectGameServerDir"
 const OperationGameServerServiceDownloadGameServerBackup = "/v1.GameServerService/DownloadGameServerBackup"
 const OperationGameServerServiceEditGameServerFile = "/v1.GameServerService/EditGameServerFile"
-const OperationGameServerServiceGameServerFilePreSign = "/v1.GameServerService/GameServerFilePreSign"
-const OperationGameServerServiceGameServerFilePreSignUpload = "/v1.GameServerService/GameServerFilePreSignUpload"
 const OperationGameServerServiceGenerateGameServerClientApp = "/v1.GameServerService/GenerateGameServerClientApp"
 const OperationGameServerServiceGetGameServer = "/v1.GameServerService/GetGameServer"
 const OperationGameServerServiceGetGameServerBuild = "/v1.GameServerService/GetGameServerBuild"
@@ -89,6 +89,8 @@ type GameServerServiceHTTPServer interface {
 	// CreateGameServerBackup 立即备份（后台任务）
 	CreateGameServerBackup(context.Context, *CreateGameServerBackupRequest) (*GameServerTaskResponse, error)
 	CreateGameServerFile(context.Context, *CreateInstanceFileRequest) (*CreateInstanceFileResponse, error)
+	CreateGameServerFileDownload(context.Context, *InstanceFileDownloadRequest) (*FileDownload, error)
+	CreateGameServerFileUpload(context.Context, *InstanceFileUploadRequest) (*UploadInfo, error)
 	CutGameServerFile(context.Context, *CutInstanceFileRequest) (*CutInstanceFileResponse, error)
 	// DeleteGameServer 删除服务器（删除接入记录与 Momoko 侧数据；托管时同时停止并删除它的托管进程）
 	DeleteGameServer(context.Context, *DeleteGameServerRequest) (*DeleteGameServerResponse, error)
@@ -98,10 +100,8 @@ type GameServerServiceHTTPServer interface {
 	// DetectGameServerDir 识别服务端目录（托管接入前的预检）：可执行文件、配置、端口、数据库、资源与端口占用
 	DetectGameServerDir(context.Context, *DetectGameServerDirRequest) (*DetectGameServerDirResponse, error)
 	// DownloadGameServerBackup 下载备份（预签名下载地址）
-	DownloadGameServerBackup(context.Context, *DownloadGameServerBackupRequest) (*DownloadGameServerBackupResponse, error)
+	DownloadGameServerBackup(context.Context, *DownloadGameServerBackupRequest) (*FileDownload, error)
 	EditGameServerFile(context.Context, *EditInstanceFileRequest) (*EditInstanceFileResponse, error)
-	GameServerFilePreSign(context.Context, *InstanceFilePreSignRequest) (*InstanceFilePreSignResponse, error)
-	GameServerFilePreSignUpload(context.Context, *InstanceFilePreSignUploadRequest) (*InstanceFilePreSignUploadResponse, error)
 	// GenerateGameServerClientApp 生成客户端应用凭据：第一次生成，或重新生成应用 ID（应用 ID 与应用密钥一起换，旧凭据立即失效，
 	// 游戏服务端配置与已发布的单服务器客户端都要换成新的）。托管：写入服务端配置，运行中按需重启。应用密钥只在这次返回
 	GenerateGameServerClientApp(context.Context, *GenerateGameServerClientAppRequest) (*GameServerClientAppResponse, error)
@@ -199,7 +199,7 @@ func RegisterGameServerServiceHTTPServer(s *http.Server, srv GameServerServiceHT
 	r.POST("/api/v1/game/servers/{id}/backups", _GameServerService_CreateGameServerBackup0_HTTP_Handler(srv))
 	r.DELETE("/api/v1/game/servers/{id}/backups/{backup_id}", _GameServerService_DeleteGameServerBackup0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/servers/{id}/backups/{backup_id}/restore", _GameServerService_RestoreGameServerBackup0_HTTP_Handler(srv))
-	r.GET("/api/v1/game/servers/{id}/backups/{backup_id}/download", _GameServerService_DownloadGameServerBackup0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/servers/{id}/backups/{backup_id}/downloads", _GameServerService_DownloadGameServerBackup0_HTTP_Handler(srv))
 	r.PUT("/api/v1/game/servers/{id}/backup-policy", _GameServerService_UpdateGameServerBackupPolicy0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/servers/{id}/logs", _GameServerService_ListGameServerLogs0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/servers/{id}/logs/{module}", _GameServerService_TailGameServerLog0_HTTP_Handler(srv))
@@ -213,8 +213,8 @@ func RegisterGameServerServiceHTTPServer(s *http.Server, srv GameServerServiceHT
 	r.POST("/api/v1/game/servers/{id}/files/compress", _GameServerService_CompressGameServerFiles0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/servers/{id}/files/unzip", _GameServerService_UnzipGameServerFile0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/servers/{id}/files/edit", _GameServerService_EditGameServerFile0_HTTP_Handler(srv))
-	r.GET("/api/v1/game/servers/{id}/files/pre-sign", _GameServerService_GameServerFilePreSign0_HTTP_Handler(srv))
-	r.GET("/api/v1/game/servers/{id}/files/upload/pre-sign", _GameServerService_GameServerFilePreSignUpload0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/servers/{id}/files/downloads", _GameServerService_CreateGameServerFileDownload0_HTTP_Handler(srv))
+	r.POST("/api/v1/game/servers/{id}/files/uploads", _GameServerService_CreateGameServerFileUpload0_HTTP_Handler(srv))
 }
 
 func _GameServerService_ListGameAdapters0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
@@ -1041,6 +1041,9 @@ func _GameServerService_RestoreGameServerBackup0_HTTP_Handler(srv GameServerServ
 func _GameServerService_DownloadGameServerBackup0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in DownloadGameServerBackupRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
@@ -1055,7 +1058,7 @@ func _GameServerService_DownloadGameServerBackup0_HTTP_Handler(srv GameServerSer
 		if err != nil {
 			return err
 		}
-		reply := out.(*DownloadGameServerBackupResponse)
+		reply := out.(*FileDownload)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1373,46 +1376,52 @@ func _GameServerService_EditGameServerFile0_HTTP_Handler(srv GameServerServiceHT
 	}
 }
 
-func _GameServerService_GameServerFilePreSign0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
+func _GameServerService_CreateGameServerFileDownload0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in InstanceFilePreSignRequest
+		var in InstanceFileDownloadRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGameServerServiceGameServerFilePreSign)
+		http.SetOperation(ctx, OperationGameServerServiceCreateGameServerFileDownload)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GameServerFilePreSign(ctx, req.(*InstanceFilePreSignRequest))
+			return srv.CreateGameServerFileDownload(ctx, req.(*InstanceFileDownloadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*InstanceFilePreSignResponse)
+		reply := out.(*FileDownload)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _GameServerService_GameServerFilePreSignUpload0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
+func _GameServerService_CreateGameServerFileUpload0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in InstanceFilePreSignUploadRequest
+		var in InstanceFileUploadRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationGameServerServiceGameServerFilePreSignUpload)
+		http.SetOperation(ctx, OperationGameServerServiceCreateGameServerFileUpload)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GameServerFilePreSignUpload(ctx, req.(*InstanceFilePreSignUploadRequest))
+			return srv.CreateGameServerFileUpload(ctx, req.(*InstanceFileUploadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*InstanceFilePreSignUploadResponse)
+		reply := out.(*UploadInfo)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1435,6 +1444,8 @@ type GameServerServiceHTTPClient interface {
 	// CreateGameServerBackup 立即备份（后台任务）
 	CreateGameServerBackup(ctx context.Context, req *CreateGameServerBackupRequest, opts ...http.CallOption) (rsp *GameServerTaskResponse, err error)
 	CreateGameServerFile(ctx context.Context, req *CreateInstanceFileRequest, opts ...http.CallOption) (rsp *CreateInstanceFileResponse, err error)
+	CreateGameServerFileDownload(ctx context.Context, req *InstanceFileDownloadRequest, opts ...http.CallOption) (rsp *FileDownload, err error)
+	CreateGameServerFileUpload(ctx context.Context, req *InstanceFileUploadRequest, opts ...http.CallOption) (rsp *UploadInfo, err error)
 	CutGameServerFile(ctx context.Context, req *CutInstanceFileRequest, opts ...http.CallOption) (rsp *CutInstanceFileResponse, err error)
 	// DeleteGameServer 删除服务器（删除接入记录与 Momoko 侧数据；托管时同时停止并删除它的托管进程）
 	DeleteGameServer(ctx context.Context, req *DeleteGameServerRequest, opts ...http.CallOption) (rsp *DeleteGameServerResponse, err error)
@@ -1444,10 +1455,8 @@ type GameServerServiceHTTPClient interface {
 	// DetectGameServerDir 识别服务端目录（托管接入前的预检）：可执行文件、配置、端口、数据库、资源与端口占用
 	DetectGameServerDir(ctx context.Context, req *DetectGameServerDirRequest, opts ...http.CallOption) (rsp *DetectGameServerDirResponse, err error)
 	// DownloadGameServerBackup 下载备份（预签名下载地址）
-	DownloadGameServerBackup(ctx context.Context, req *DownloadGameServerBackupRequest, opts ...http.CallOption) (rsp *DownloadGameServerBackupResponse, err error)
+	DownloadGameServerBackup(ctx context.Context, req *DownloadGameServerBackupRequest, opts ...http.CallOption) (rsp *FileDownload, err error)
 	EditGameServerFile(ctx context.Context, req *EditInstanceFileRequest, opts ...http.CallOption) (rsp *EditInstanceFileResponse, err error)
-	GameServerFilePreSign(ctx context.Context, req *InstanceFilePreSignRequest, opts ...http.CallOption) (rsp *InstanceFilePreSignResponse, err error)
-	GameServerFilePreSignUpload(ctx context.Context, req *InstanceFilePreSignUploadRequest, opts ...http.CallOption) (rsp *InstanceFilePreSignUploadResponse, err error)
 	// GenerateGameServerClientApp 生成客户端应用凭据：第一次生成，或重新生成应用 ID（应用 ID 与应用密钥一起换，旧凭据立即失效，
 	// 游戏服务端配置与已发布的单服务器客户端都要换成新的）。托管：写入服务端配置，运行中按需重启。应用密钥只在这次返回
 	GenerateGameServerClientApp(ctx context.Context, req *GenerateGameServerClientAppRequest, opts ...http.CallOption) (rsp *GameServerClientAppResponse, err error)
@@ -1665,6 +1674,32 @@ func (c *GameServerServiceHTTPClientImpl) CreateGameServerFile(ctx context.Conte
 	return &out, nil
 }
 
+func (c *GameServerServiceHTTPClientImpl) CreateGameServerFileDownload(ctx context.Context, in *InstanceFileDownloadRequest, opts ...http.CallOption) (*FileDownload, error) {
+	var out FileDownload
+	pattern := "/api/v1/game/servers/{id}/files/downloads"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationGameServerServiceCreateGameServerFileDownload))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *GameServerServiceHTTPClientImpl) CreateGameServerFileUpload(ctx context.Context, in *InstanceFileUploadRequest, opts ...http.CallOption) (*UploadInfo, error) {
+	var out UploadInfo
+	pattern := "/api/v1/game/servers/{id}/files/uploads"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationGameServerServiceCreateGameServerFileUpload))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 func (c *GameServerServiceHTTPClientImpl) CutGameServerFile(ctx context.Context, in *CutInstanceFileRequest, opts ...http.CallOption) (*CutInstanceFileResponse, error) {
 	var out CutInstanceFileResponse
 	pattern := "/api/v1/game/servers/{id}/files/cut"
@@ -1746,13 +1781,13 @@ func (c *GameServerServiceHTTPClientImpl) DetectGameServerDir(ctx context.Contex
 }
 
 // DownloadGameServerBackup 下载备份（预签名下载地址）
-func (c *GameServerServiceHTTPClientImpl) DownloadGameServerBackup(ctx context.Context, in *DownloadGameServerBackupRequest, opts ...http.CallOption) (*DownloadGameServerBackupResponse, error) {
-	var out DownloadGameServerBackupResponse
-	pattern := "/api/v1/game/servers/{id}/backups/{backup_id}/download"
-	path := binding.EncodeURL(pattern, in, true)
+func (c *GameServerServiceHTTPClientImpl) DownloadGameServerBackup(ctx context.Context, in *DownloadGameServerBackupRequest, opts ...http.CallOption) (*FileDownload, error) {
+	var out FileDownload
+	pattern := "/api/v1/game/servers/{id}/backups/{backup_id}/downloads"
+	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationGameServerServiceDownloadGameServerBackup))
 	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1766,32 +1801,6 @@ func (c *GameServerServiceHTTPClientImpl) EditGameServerFile(ctx context.Context
 	opts = append(opts, http.Operation(OperationGameServerServiceEditGameServerFile))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GameServerServiceHTTPClientImpl) GameServerFilePreSign(ctx context.Context, in *InstanceFilePreSignRequest, opts ...http.CallOption) (*InstanceFilePreSignResponse, error) {
-	var out InstanceFilePreSignResponse
-	pattern := "/api/v1/game/servers/{id}/files/pre-sign"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGameServerServiceGameServerFilePreSign))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GameServerServiceHTTPClientImpl) GameServerFilePreSignUpload(ctx context.Context, in *InstanceFilePreSignUploadRequest, opts ...http.CallOption) (*InstanceFilePreSignUploadResponse, error) {
-	var out InstanceFilePreSignUploadResponse
-	pattern := "/api/v1/game/servers/{id}/files/upload/pre-sign"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGameServerServiceGameServerFilePreSignUpload))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

@@ -143,7 +143,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { listGmSelfService, updateGmSelfService } from '@/api/gameGm'
@@ -268,12 +268,7 @@ const limitHint = (row: GmSelfServicePolicy) => {
   return t('gmOps.self.daysHint', { d: row.periodDays })
 }
 
-let activatedOnce = false
 onMounted(() => void load())
-onActivated(() => {
-  if (activatedOnce) void load()
-  activatedOnce = true
-})
 </script>
 
 <style scoped>

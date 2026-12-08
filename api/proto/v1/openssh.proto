@@ -6,17 +6,20 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // OpenSSH 管理
 service OpenSSHManager {
   // 获取 SSH 服务端列表
   rpc GetSSHHosts(GetSSHHostsRequest) returns (GetSSHHostsResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/openssh/host"
     };
   }
   // 创建 SSH 服务端
   rpc CreateSSHHost(CreateSSHHostRequest) returns (CreateSSHHostResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/openssh/host"
       body: "*"
@@ -24,12 +27,14 @@ service OpenSSHManager {
   }
   // 获取 SSH 服务端详情
   rpc GetSSHHostInfo(GetSSHHostInfoRequest) returns (GetSSHHostInfoResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/openssh/host/{id}"
     };
   }
   // 更新 SSH 服务端
   rpc UpdateSSHHost(UpdateSSHHostRequest) returns (UpdateSSHHostResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       put: "/api/v1/openssh/host/{id}"
       body: "*"
@@ -37,12 +42,14 @@ service OpenSSHManager {
   }
   // 删除 SSH 服务端
   rpc DeleteSSHHost(DeleteSSHHostRequest) returns (DeleteSSHHostResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       delete: "/api/v1/openssh/host/{id}"
     };
   }
   // 分享 SSH 服务端
   rpc ShareSSHHost(ShareSSHHostRequest) returns (ShareSSHHostResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/openssh/host/{id}/share"
       body: "*"
@@ -52,6 +59,7 @@ service OpenSSHManager {
   // - 有 id：用已存主机 + 请求体中的覆盖字段（编辑弹窗草稿）
   // - 无 id：纯草稿（新建弹窗）
   rpc TestSSHHost(TestSSHHostRequest) returns (TestSSHHostResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/openssh/host/test"
       body: "*"
@@ -59,6 +67,7 @@ service OpenSSHManager {
   }
   // 批量测试已保存主机的连通性并记录结果（延迟、成功与否、失败原因）；ids 为空表示测试全部可访问主机
   rpc TestSSHHosts(TestSSHHostsRequest) returns (TestSSHHostsResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/openssh/host/batch-test"
       body: "*"

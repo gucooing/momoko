@@ -5,6 +5,7 @@ import (
 	"io"
 	"io/fs"
 	"mime"
+	"momoko/internal/biz"
 	"net/http"
 	"path"
 	"strconv"
@@ -104,8 +105,8 @@ func (h *distHandler) tryServe(w http.ResponseWriter, r *http.Request) bool {
 	if r.URL == nil {
 		return false
 	}
-	// 所有 /api/ 路径都交给接口处理，不做 SPA 回退。
-	if r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == apiPrefix {
+	// 所有 /api/ 路径与分享下载 /s/ 都交给接口处理，不做 SPA 回退。
+	if r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") || r.URL.Path == apiPrefix || strings.HasPrefix(r.URL.Path, biz.SharePrefix) {
 		return false
 	}
 

@@ -519,15 +519,6 @@ onMounted(() => {
   active = true
   void load()
 })
-// 标签页在 KeepAlive 里：切回来时静默刷新，切走时停掉轮询
-onActivated(() => {
-  active = true
-  if (loaded.value) void load()
-})
-onDeactivated(() => {
-  active = false
-  stopPolling()
-})
 onBeforeUnmount(() => {
   active = false
   stopPolling()

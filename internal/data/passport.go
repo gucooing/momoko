@@ -10,6 +10,7 @@ import (
 
 	"momoko/internal/biz"
 	"momoko/internal/data/ent/gen"
+	entclientlog "momoko/internal/data/ent/gen/clientlog"
 	entredeem "momoko/internal/data/ent/gen/giftcoderedeem"
 	entexec "momoko/internal/data/ent/gen/gmexecution"
 	entselfservice "momoko/internal/data/ent/gen/gmselfservice"
@@ -184,6 +185,9 @@ func (r *passportRepo) DeleteUserCascade(ctx context.Context, id string) error {
 			return err
 		}
 		if _, err := tx.PassportLoginLog.Delete().Where(entlogin.UserID(id)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.ClientLog.Delete().Where(entclientlog.UserID(id)).Exec(ctx); err != nil {
 			return err
 		}
 		return tx.PassportUser.DeleteOneID(id).Exec(ctx)

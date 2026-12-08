@@ -11,10 +11,12 @@ ifeq ($(GOHOSTOS), windows)
 #	INTERNAL_PROTO_FILES=$(shell $(Git_Bash) -c "find internal -name *.proto")
 #	API_PROTO_FILES=$(shell $(Git_Bash) -c "find api -name *.proto")
 	INTERNAL_PROTO_FILES := $(shell find internal -name "*.proto")
-	API_PROTO_FILES := $(shell find api -name "*.proto")
+	API_PROTO_FILES := $(shell find api/proto/v1 -name "*.proto")
+	ACCESS_PROTO_FILES := $(shell find api/proto/momoko -name "*.proto")
 else
 	INTERNAL_PROTO_FILES=$(shell find internal -name *.proto)
-	API_PROTO_FILES=$(shell find api -name *.proto)
+	API_PROTO_FILES=$(shell find api/proto/v1 -name *.proto)
+	ACCESS_PROTO_FILES=$(shell find api/proto/momoko -name *.proto)
 endif
 
 .PHONY: init
@@ -38,6 +40,10 @@ config:
 .PHONY: api
 # generate api proto
 api:
+	protoc --proto_path=./api/proto \
+	       --proto_path=./third_party \
+	       --go_out=paths=source_relative:./api/gen \
+	       $(ACCESS_PROTO_FILES)
 	protoc --proto_path=./api/proto \
 	       --proto_path=./third_party \
 	       --go_out=paths=source_relative:./api/gen \

@@ -426,18 +426,6 @@ onMounted(() => {
   conn.start()
   void load()
 })
-// 标签页是 keep-alive 的：切走就不再收推送，切回来悄悄刷新一次
-onActivated(() => {
-  conn.start()
-  if (loaded.value) {
-    void reload()
-    void refreshModels()
-  }
-})
-onDeactivated(() => {
-  if (all) agentSend({ op: 'watch', on: false })
-  conn.stop()
-})
 
 // —— 确认弹窗（删除一个、批量删除、删除全部归档共用）——
 const confirm = reactive({

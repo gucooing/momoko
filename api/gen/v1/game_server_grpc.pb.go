@@ -68,8 +68,8 @@ const (
 	GameServerService_CompressGameServerFiles_FullMethodName        = "/v1.GameServerService/CompressGameServerFiles"
 	GameServerService_UnzipGameServerFile_FullMethodName            = "/v1.GameServerService/UnzipGameServerFile"
 	GameServerService_EditGameServerFile_FullMethodName             = "/v1.GameServerService/EditGameServerFile"
-	GameServerService_GameServerFilePreSign_FullMethodName          = "/v1.GameServerService/GameServerFilePreSign"
-	GameServerService_GameServerFilePreSignUpload_FullMethodName    = "/v1.GameServerService/GameServerFilePreSignUpload"
+	GameServerService_CreateGameServerFileDownload_FullMethodName   = "/v1.GameServerService/CreateGameServerFileDownload"
+	GameServerService_CreateGameServerFileUpload_FullMethodName     = "/v1.GameServerService/CreateGameServerFileUpload"
 )
 
 // GameServerServiceClient is the client API for GameServerService service.
@@ -149,7 +149,7 @@ type GameServerServiceClient interface {
 	// 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
 	RestoreGameServerBackup(ctx context.Context, in *RestoreGameServerBackupRequest, opts ...grpc.CallOption) (*GameServerTaskResponse, error)
 	// 下载备份（预签名下载地址）
-	DownloadGameServerBackup(ctx context.Context, in *DownloadGameServerBackupRequest, opts ...grpc.CallOption) (*DownloadGameServerBackupResponse, error)
+	DownloadGameServerBackup(ctx context.Context, in *DownloadGameServerBackupRequest, opts ...grpc.CallOption) (*FileDownload, error)
 	// 定时备份与保留份数
 	UpdateGameServerBackupPolicy(ctx context.Context, in *UpdateGameServerBackupPolicyRequest, opts ...grpc.CallOption) (*GameServerBackupPolicy, error)
 	// 服务端日志文件（适配器给出的模块）
@@ -166,8 +166,8 @@ type GameServerServiceClient interface {
 	CompressGameServerFiles(ctx context.Context, in *BatchCompressInstanceFileRequest, opts ...grpc.CallOption) (*BatchCompressInstanceFileResponse, error)
 	UnzipGameServerFile(ctx context.Context, in *UnzipInstanceFileRequest, opts ...grpc.CallOption) (*UnzipInstanceFileResponse, error)
 	EditGameServerFile(ctx context.Context, in *EditInstanceFileRequest, opts ...grpc.CallOption) (*EditInstanceFileResponse, error)
-	GameServerFilePreSign(ctx context.Context, in *InstanceFilePreSignRequest, opts ...grpc.CallOption) (*InstanceFilePreSignResponse, error)
-	GameServerFilePreSignUpload(ctx context.Context, in *InstanceFilePreSignUploadRequest, opts ...grpc.CallOption) (*InstanceFilePreSignUploadResponse, error)
+	CreateGameServerFileDownload(ctx context.Context, in *InstanceFileDownloadRequest, opts ...grpc.CallOption) (*FileDownload, error)
+	CreateGameServerFileUpload(ctx context.Context, in *InstanceFileUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error)
 }
 
 type gameServerServiceClient struct {
@@ -528,9 +528,9 @@ func (c *gameServerServiceClient) RestoreGameServerBackup(ctx context.Context, i
 	return out, nil
 }
 
-func (c *gameServerServiceClient) DownloadGameServerBackup(ctx context.Context, in *DownloadGameServerBackupRequest, opts ...grpc.CallOption) (*DownloadGameServerBackupResponse, error) {
+func (c *gameServerServiceClient) DownloadGameServerBackup(ctx context.Context, in *DownloadGameServerBackupRequest, opts ...grpc.CallOption) (*FileDownload, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DownloadGameServerBackupResponse)
+	out := new(FileDownload)
 	err := c.cc.Invoke(ctx, GameServerService_DownloadGameServerBackup_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -668,20 +668,20 @@ func (c *gameServerServiceClient) EditGameServerFile(ctx context.Context, in *Ed
 	return out, nil
 }
 
-func (c *gameServerServiceClient) GameServerFilePreSign(ctx context.Context, in *InstanceFilePreSignRequest, opts ...grpc.CallOption) (*InstanceFilePreSignResponse, error) {
+func (c *gameServerServiceClient) CreateGameServerFileDownload(ctx context.Context, in *InstanceFileDownloadRequest, opts ...grpc.CallOption) (*FileDownload, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InstanceFilePreSignResponse)
-	err := c.cc.Invoke(ctx, GameServerService_GameServerFilePreSign_FullMethodName, in, out, cOpts...)
+	out := new(FileDownload)
+	err := c.cc.Invoke(ctx, GameServerService_CreateGameServerFileDownload_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *gameServerServiceClient) GameServerFilePreSignUpload(ctx context.Context, in *InstanceFilePreSignUploadRequest, opts ...grpc.CallOption) (*InstanceFilePreSignUploadResponse, error) {
+func (c *gameServerServiceClient) CreateGameServerFileUpload(ctx context.Context, in *InstanceFileUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InstanceFilePreSignUploadResponse)
-	err := c.cc.Invoke(ctx, GameServerService_GameServerFilePreSignUpload_FullMethodName, in, out, cOpts...)
+	out := new(UploadInfo)
+	err := c.cc.Invoke(ctx, GameServerService_CreateGameServerFileUpload_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -765,7 +765,7 @@ type GameServerServiceServer interface {
 	// 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
 	RestoreGameServerBackup(context.Context, *RestoreGameServerBackupRequest) (*GameServerTaskResponse, error)
 	// 下载备份（预签名下载地址）
-	DownloadGameServerBackup(context.Context, *DownloadGameServerBackupRequest) (*DownloadGameServerBackupResponse, error)
+	DownloadGameServerBackup(context.Context, *DownloadGameServerBackupRequest) (*FileDownload, error)
 	// 定时备份与保留份数
 	UpdateGameServerBackupPolicy(context.Context, *UpdateGameServerBackupPolicyRequest) (*GameServerBackupPolicy, error)
 	// 服务端日志文件（适配器给出的模块）
@@ -782,8 +782,8 @@ type GameServerServiceServer interface {
 	CompressGameServerFiles(context.Context, *BatchCompressInstanceFileRequest) (*BatchCompressInstanceFileResponse, error)
 	UnzipGameServerFile(context.Context, *UnzipInstanceFileRequest) (*UnzipInstanceFileResponse, error)
 	EditGameServerFile(context.Context, *EditInstanceFileRequest) (*EditInstanceFileResponse, error)
-	GameServerFilePreSign(context.Context, *InstanceFilePreSignRequest) (*InstanceFilePreSignResponse, error)
-	GameServerFilePreSignUpload(context.Context, *InstanceFilePreSignUploadRequest) (*InstanceFilePreSignUploadResponse, error)
+	CreateGameServerFileDownload(context.Context, *InstanceFileDownloadRequest) (*FileDownload, error)
+	CreateGameServerFileUpload(context.Context, *InstanceFileUploadRequest) (*UploadInfo, error)
 	mustEmbedUnimplementedGameServerServiceServer()
 }
 
@@ -899,7 +899,7 @@ func (UnimplementedGameServerServiceServer) DeleteGameServerBackup(context.Conte
 func (UnimplementedGameServerServiceServer) RestoreGameServerBackup(context.Context, *RestoreGameServerBackupRequest) (*GameServerTaskResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method RestoreGameServerBackup not implemented")
 }
-func (UnimplementedGameServerServiceServer) DownloadGameServerBackup(context.Context, *DownloadGameServerBackupRequest) (*DownloadGameServerBackupResponse, error) {
+func (UnimplementedGameServerServiceServer) DownloadGameServerBackup(context.Context, *DownloadGameServerBackupRequest) (*FileDownload, error) {
 	return nil, status.Error(codes.Unimplemented, "method DownloadGameServerBackup not implemented")
 }
 func (UnimplementedGameServerServiceServer) UpdateGameServerBackupPolicy(context.Context, *UpdateGameServerBackupPolicyRequest) (*GameServerBackupPolicy, error) {
@@ -941,11 +941,11 @@ func (UnimplementedGameServerServiceServer) UnzipGameServerFile(context.Context,
 func (UnimplementedGameServerServiceServer) EditGameServerFile(context.Context, *EditInstanceFileRequest) (*EditInstanceFileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method EditGameServerFile not implemented")
 }
-func (UnimplementedGameServerServiceServer) GameServerFilePreSign(context.Context, *InstanceFilePreSignRequest) (*InstanceFilePreSignResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GameServerFilePreSign not implemented")
+func (UnimplementedGameServerServiceServer) CreateGameServerFileDownload(context.Context, *InstanceFileDownloadRequest) (*FileDownload, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGameServerFileDownload not implemented")
 }
-func (UnimplementedGameServerServiceServer) GameServerFilePreSignUpload(context.Context, *InstanceFilePreSignUploadRequest) (*InstanceFilePreSignUploadResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GameServerFilePreSignUpload not implemented")
+func (UnimplementedGameServerServiceServer) CreateGameServerFileUpload(context.Context, *InstanceFileUploadRequest) (*UploadInfo, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGameServerFileUpload not implemented")
 }
 func (UnimplementedGameServerServiceServer) mustEmbedUnimplementedGameServerServiceServer() {}
 func (UnimplementedGameServerServiceServer) testEmbeddedByValue()                           {}
@@ -1850,38 +1850,38 @@ func _GameServerService_EditGameServerFile_Handler(srv interface{}, ctx context.
 	return interceptor(ctx, in, info, handler)
 }
 
-func _GameServerService_GameServerFilePreSign_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(InstanceFilePreSignRequest)
+func _GameServerService_CreateGameServerFileDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InstanceFileDownloadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(GameServerServiceServer).GameServerFilePreSign(ctx, in)
+		return srv.(GameServerServiceServer).CreateGameServerFileDownload(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: GameServerService_GameServerFilePreSign_FullMethodName,
+		FullMethod: GameServerService_CreateGameServerFileDownload_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameServerServiceServer).GameServerFilePreSign(ctx, req.(*InstanceFilePreSignRequest))
+		return srv.(GameServerServiceServer).CreateGameServerFileDownload(ctx, req.(*InstanceFileDownloadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _GameServerService_GameServerFilePreSignUpload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(InstanceFilePreSignUploadRequest)
+func _GameServerService_CreateGameServerFileUpload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InstanceFileUploadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(GameServerServiceServer).GameServerFilePreSignUpload(ctx, in)
+		return srv.(GameServerServiceServer).CreateGameServerFileUpload(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: GameServerService_GameServerFilePreSignUpload_FullMethodName,
+		FullMethod: GameServerService_CreateGameServerFileUpload_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameServerServiceServer).GameServerFilePreSignUpload(ctx, req.(*InstanceFilePreSignUploadRequest))
+		return srv.(GameServerServiceServer).CreateGameServerFileUpload(ctx, req.(*InstanceFileUploadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2090,12 +2090,12 @@ var GameServerService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _GameServerService_EditGameServerFile_Handler,
 		},
 		{
-			MethodName: "GameServerFilePreSign",
-			Handler:    _GameServerService_GameServerFilePreSign_Handler,
+			MethodName: "CreateGameServerFileDownload",
+			Handler:    _GameServerService_CreateGameServerFileDownload_Handler,
 		},
 		{
-			MethodName: "GameServerFilePreSignUpload",
-			Handler:    _GameServerService_GameServerFilePreSignUpload_Handler,
+			MethodName: "CreateGameServerFileUpload",
+			Handler:    _GameServerService_CreateGameServerFileUpload_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

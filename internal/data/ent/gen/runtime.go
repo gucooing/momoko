@@ -12,6 +12,7 @@ import (
 	"momoko/internal/data/ent/gen/agentsession"
 	"momoko/internal/data/ent/gen/agentskill"
 	"momoko/internal/data/ent/gen/agentworkspace"
+	"momoko/internal/data/ent/gen/clientlog"
 	"momoko/internal/data/ent/gen/emailtemplate"
 	"momoko/internal/data/ent/gen/fileshare"
 	"momoko/internal/data/ent/gen/filesharedownload"
@@ -20,7 +21,6 @@ import (
 	"momoko/internal/data/ent/gen/fileuploadchunk"
 	"momoko/internal/data/ent/gen/frptunnel"
 	"momoko/internal/data/ent/gen/frptunnelstat"
-	"momoko/internal/data/ent/gen/gameclientlog"
 	"momoko/internal/data/ent/gen/gameconfigrevision"
 	"momoko/internal/data/ent/gen/gameserver"
 	"momoko/internal/data/ent/gen/gameserverbackup"
@@ -625,6 +625,52 @@ func init() {
 	agentworkspaceDescID := agentworkspaceFields[0].Descriptor()
 	// agentworkspace.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	agentworkspace.IDValidator = agentworkspaceDescID.Validators[0].(func(string) error)
+	clientlogFields := schema.ClientLog{}.Fields()
+	_ = clientlogFields
+	// clientlogDescUserID is the schema descriptor for user_id field.
+	clientlogDescUserID := clientlogFields[1].Descriptor()
+	// clientlog.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	clientlog.UserIDValidator = clientlogDescUserID.Validators[0].(func(string) error)
+	// clientlogDescGame is the schema descriptor for game field.
+	clientlogDescGame := clientlogFields[2].Descriptor()
+	// clientlog.GameValidator is a validator for the "game" field. It is called by the builders before save.
+	clientlog.GameValidator = clientlogDescGame.Validators[0].(func(string) error)
+	// clientlogDescServerID is the schema descriptor for server_id field.
+	clientlogDescServerID := clientlogFields[3].Descriptor()
+	// clientlog.DefaultServerID holds the default value on creation for the server_id field.
+	clientlog.DefaultServerID = clientlogDescServerID.Default.(string)
+	// clientlogDescReason is the schema descriptor for reason field.
+	clientlogDescReason := clientlogFields[4].Descriptor()
+	// clientlog.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	clientlog.ReasonValidator = clientlogDescReason.Validators[0].(func(string) error)
+	// clientlogDescSummary is the schema descriptor for summary field.
+	clientlogDescSummary := clientlogFields[5].Descriptor()
+	// clientlog.DefaultSummary holds the default value on creation for the summary field.
+	clientlog.DefaultSummary = clientlogDescSummary.Default.(string)
+	// clientlogDescNote is the schema descriptor for note field.
+	clientlogDescNote := clientlogFields[6].Descriptor()
+	// clientlog.DefaultNote holds the default value on creation for the note field.
+	clientlog.DefaultNote = clientlogDescNote.Default.(string)
+	// clientlogDescDevice is the schema descriptor for device field.
+	clientlogDescDevice := clientlogFields[7].Descriptor()
+	// clientlog.DefaultDevice holds the default value on creation for the device field.
+	clientlog.DefaultDevice = clientlogDescDevice.Default.(string)
+	// clientlogDescClientVersion is the schema descriptor for client_version field.
+	clientlogDescClientVersion := clientlogFields[8].Descriptor()
+	// clientlog.DefaultClientVersion holds the default value on creation for the client_version field.
+	clientlog.DefaultClientVersion = clientlogDescClientVersion.Default.(string)
+	// clientlogDescSize is the schema descriptor for size field.
+	clientlogDescSize := clientlogFields[9].Descriptor()
+	// clientlog.DefaultSize holds the default value on creation for the size field.
+	clientlog.DefaultSize = clientlogDescSize.Default.(int)
+	// clientlogDescCreatedAt is the schema descriptor for created_at field.
+	clientlogDescCreatedAt := clientlogFields[12].Descriptor()
+	// clientlog.DefaultCreatedAt holds the default value on creation for the created_at field.
+	clientlog.DefaultCreatedAt = clientlogDescCreatedAt.Default.(func() time.Time)
+	// clientlogDescID is the schema descriptor for id field.
+	clientlogDescID := clientlogFields[0].Descriptor()
+	// clientlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	clientlog.IDValidator = clientlogDescID.Validators[0].(func(string) error)
 	emailtemplateMixin := schema.EmailTemplate{}.Mixin()
 	emailtemplateMixinFields0 := emailtemplateMixin[0].Fields()
 	_ = emailtemplateMixinFields0
@@ -667,20 +713,36 @@ func init() {
 	fileshare.DefaultUpdateTime = fileshareDescUpdateTime.Default.(func() time.Time)
 	// fileshare.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
 	fileshare.UpdateDefaultUpdateTime = fileshareDescUpdateTime.UpdateDefault.(func() time.Time)
+	// fileshareDescSourceID is the schema descriptor for source_id field.
+	fileshareDescSourceID := fileshareFields[3].Descriptor()
+	// fileshare.DefaultSourceID holds the default value on creation for the source_id field.
+	fileshare.DefaultSourceID = fileshareDescSourceID.Default.(string)
+	// fileshareDescSize is the schema descriptor for size field.
+	fileshareDescSize := fileshareFields[6].Descriptor()
+	// fileshare.DefaultSize holds the default value on creation for the size field.
+	fileshare.DefaultSize = fileshareDescSize.Default.(uint64)
+	// fileshareDescFileCount is the schema descriptor for file_count field.
+	fileshareDescFileCount := fileshareFields[7].Descriptor()
+	// fileshare.DefaultFileCount holds the default value on creation for the file_count field.
+	fileshare.DefaultFileCount = fileshareDescFileCount.Default.(int64)
 	// fileshareDescCode is the schema descriptor for code field.
-	fileshareDescCode := fileshareFields[5].Descriptor()
+	fileshareDescCode := fileshareFields[9].Descriptor()
 	// fileshare.DefaultCode holds the default value on creation for the code field.
 	fileshare.DefaultCode = fileshareDescCode.Default.(string)
+	// fileshareDescDirect is the schema descriptor for direct field.
+	fileshareDescDirect := fileshareFields[10].Descriptor()
+	// fileshare.DefaultDirect holds the default value on creation for the direct field.
+	fileshare.DefaultDirect = fileshareDescDirect.Default.(bool)
 	// fileshareDescMaxDownloads is the schema descriptor for max_downloads field.
-	fileshareDescMaxDownloads := fileshareFields[7].Descriptor()
+	fileshareDescMaxDownloads := fileshareFields[12].Descriptor()
 	// fileshare.DefaultMaxDownloads holds the default value on creation for the max_downloads field.
 	fileshare.DefaultMaxDownloads = fileshareDescMaxDownloads.Default.(int64)
 	// fileshareDescDownloadCount is the schema descriptor for download_count field.
-	fileshareDescDownloadCount := fileshareFields[8].Descriptor()
+	fileshareDescDownloadCount := fileshareFields[13].Descriptor()
 	// fileshare.DefaultDownloadCount holds the default value on creation for the download_count field.
 	fileshare.DefaultDownloadCount = fileshareDescDownloadCount.Default.(int64)
 	// fileshareDescEnabled is the schema descriptor for enabled field.
-	fileshareDescEnabled := fileshareFields[9].Descriptor()
+	fileshareDescEnabled := fileshareFields[14].Descriptor()
 	// fileshare.DefaultEnabled holds the default value on creation for the enabled field.
 	fileshare.DefaultEnabled = fileshareDescEnabled.Default.(bool)
 	filesharedownloadFields := schema.FileShareDownload{}.Fields()
@@ -889,48 +951,6 @@ func init() {
 	frptunnelstatDescBytesOut := frptunnelstatFields[4].Descriptor()
 	// frptunnelstat.DefaultBytesOut holds the default value on creation for the bytes_out field.
 	frptunnelstat.DefaultBytesOut = frptunnelstatDescBytesOut.Default.(int64)
-	gameclientlogFields := schema.GameClientLog{}.Fields()
-	_ = gameclientlogFields
-	// gameclientlogDescServerID is the schema descriptor for server_id field.
-	gameclientlogDescServerID := gameclientlogFields[1].Descriptor()
-	// gameclientlog.ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
-	gameclientlog.ServerIDValidator = gameclientlogDescServerID.Validators[0].(func(string) error)
-	// gameclientlogDescPlayerID is the schema descriptor for player_id field.
-	gameclientlogDescPlayerID := gameclientlogFields[2].Descriptor()
-	// gameclientlog.PlayerIDValidator is a validator for the "player_id" field. It is called by the builders before save.
-	gameclientlog.PlayerIDValidator = gameclientlogDescPlayerID.Validators[0].(func(string) error)
-	// gameclientlogDescReason is the schema descriptor for reason field.
-	gameclientlogDescReason := gameclientlogFields[3].Descriptor()
-	// gameclientlog.DefaultReason holds the default value on creation for the reason field.
-	gameclientlog.DefaultReason = gameclientlogDescReason.Default.(string)
-	// gameclientlogDescSummary is the schema descriptor for summary field.
-	gameclientlogDescSummary := gameclientlogFields[4].Descriptor()
-	// gameclientlog.DefaultSummary holds the default value on creation for the summary field.
-	gameclientlog.DefaultSummary = gameclientlogDescSummary.Default.(string)
-	// gameclientlogDescNote is the schema descriptor for note field.
-	gameclientlogDescNote := gameclientlogFields[5].Descriptor()
-	// gameclientlog.DefaultNote holds the default value on creation for the note field.
-	gameclientlog.DefaultNote = gameclientlogDescNote.Default.(string)
-	// gameclientlogDescDevice is the schema descriptor for device field.
-	gameclientlogDescDevice := gameclientlogFields[6].Descriptor()
-	// gameclientlog.DefaultDevice holds the default value on creation for the device field.
-	gameclientlog.DefaultDevice = gameclientlogDescDevice.Default.(string)
-	// gameclientlogDescClientVersion is the schema descriptor for client_version field.
-	gameclientlogDescClientVersion := gameclientlogFields[7].Descriptor()
-	// gameclientlog.DefaultClientVersion holds the default value on creation for the client_version field.
-	gameclientlog.DefaultClientVersion = gameclientlogDescClientVersion.Default.(string)
-	// gameclientlogDescSize is the schema descriptor for size field.
-	gameclientlogDescSize := gameclientlogFields[8].Descriptor()
-	// gameclientlog.DefaultSize holds the default value on creation for the size field.
-	gameclientlog.DefaultSize = gameclientlogDescSize.Default.(int)
-	// gameclientlogDescCreatedAt is the schema descriptor for created_at field.
-	gameclientlogDescCreatedAt := gameclientlogFields[11].Descriptor()
-	// gameclientlog.DefaultCreatedAt holds the default value on creation for the created_at field.
-	gameclientlog.DefaultCreatedAt = gameclientlogDescCreatedAt.Default.(func() time.Time)
-	// gameclientlogDescID is the schema descriptor for id field.
-	gameclientlogDescID := gameclientlogFields[0].Descriptor()
-	// gameclientlog.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	gameclientlog.IDValidator = gameclientlogDescID.Validators[0].(func(string) error)
 	gameconfigrevisionMixin := schema.GameConfigRevision{}.Mixin()
 	gameconfigrevisionMixinFields0 := gameconfigrevisionMixin[0].Fields()
 	_ = gameconfigrevisionMixinFields0

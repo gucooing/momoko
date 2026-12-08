@@ -159,8 +159,8 @@
     <!-- ========== 主体 ========== -->
     <div class="app-body" :class="{ 'is-fill': activeTab !== 'config' }">
       <div class="app-main" :class="{ 'is-fill': activeTab !== 'config' }">
-        <!-- 控制台始终挂载，切换标签只隐藏，避免重连与丢失回放 -->
-        <div v-show="activeTab === 'console'" class="app-term">
+        <!-- 控制台：连接属于页面，切到别的标签不断开；切回来终端重新挂上，按连接收到的输出重画 -->
+        <div v-if="activeTab === 'console'" class="app-term">
           <TerminalConsole
             ref="term"
             variant="console"
@@ -238,8 +238,8 @@
           </TerminalConsole>
         </div>
 
-        <!-- 文件：首次切到「文件」时挂载，之后只隐藏，保留当前目录、选择与编辑状态 -->
-        <div v-if="filesMounted && routeInstanceId" v-show="activeTab === 'files'" class="app-files-wrap">
+        <!-- 文件：切到「文件」时新建，从应用目录开始 -->
+        <div v-else-if="activeTab === 'files' && instanceId" class="app-files-wrap">
           <div class="app-files-bar">
             <component :is="menuStore.iconComponents['HOutline:FolderIcon']" class="app-files-bar__ico" />
             <span class="app-files-bar__path m-mono" :title="info?.absolutePath">{{ info?.absolutePath || info?.instancePath || '—' }}</span>
@@ -256,7 +256,7 @@
             </UButton>
           </div>
           <div class="app-files">
-            <FileBrowser :key="routeInstanceId" :scope="{ kind: 'instance', id: routeInstanceId }" />
+            <FileBrowser :scope="{ kind: 'instance', id: instanceId }" />
           </div>
         </div>
 
@@ -438,15 +438,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ComponentPublicInstance } from 'vue'
 import dayjs from 'dayjs'
-import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { pageTabTo } from '@/config/pageGroups'
 import { useI18n } from 'vue-i18n'
-import { useInstanceConsoleStore } from '@/stores/instance/console'
-import { toEnvRows, useInstanceListStore } from '@/stores/instance/list'
+import { useInstanceConsole } from './useInstanceConsole'
+import { toEnvRows, useInstanceList } from '@/views/instance/useInstanceList'
 import { useUserStore } from '@/stores/user'
 import { InstanceStatus, type InstanceEditorFormValue } from '@/stores/instance/types'
 import { getInstanceEventsRequest, getInstanceStatsRequest, updateInstanceRequest } from '@/api/instance'
@@ -475,10 +474,9 @@ const menuStore = useMenuStore()
 const userStore = useUserStore()
 const accessible = useAccessibleRoutes()
 
-const instanceConsoleStore = useInstanceConsoleStore()
-const instanceListStore = useInstanceListStore()
-
-const { terminalInfo, socketStatus, isBusy } = storeToRefs(instanceConsoleStore)
+// 应用编号在页面创建时取定：编号变了就是另一个页面，会重新创建（连接、资源占用都跟着重来）
+const instanceId = String(route.params.instanceId || '')
+const instanceList = useInstanceList()
 
 const {
   instanceEditorVisible,
@@ -487,25 +485,28 @@ const {
   instanceEditorSubmitting,
   instanceEditorForm,
   typeOptions,
-} = storeToRefs(instanceListStore)
+} = instanceList
 
 const {
-  initialize,
+  terminalInfo,
+  socketStatus,
+  isBusy,
+  connect,
   refreshCurrentInfo,
   togglePower,
   restartTerminal,
   forceStopConsole,
   forceRestartTerminal,
   clearScreen,
-  reconnect,
   sendRaw,
   sendResize,
   subscribeOutput,
   getOutputBuffer,
-} = instanceConsoleStore
+} = useInstanceConsole(instanceId)
+if (instanceId) void connect()
 
 const { getInstanceTypeList, openEditEditor, openCreateEditor, closeInstanceEditor, submitInstanceEditor, deleteInstances } =
-  instanceListStore
+  instanceList
 
 const term = ref<InstanceType<typeof TerminalConsole>>()
 const isMobile = computed(() => menuStore.isMobile)
@@ -519,7 +520,7 @@ const displayName = computed(() => info.value?.name || t('instance.currentInstan
 const instanceName = displayName
 
 // —— 贴纸（与应用卡片同一套按 id 取色）——
-const tone = computed(() => toneOf(getRouteInstanceId()))
+const tone = computed(() => toneOf(instanceId))
 const initial = computed(() => initialOf(info.value?.name || ''))
 
 const statusPill = computed(() => {
@@ -577,10 +578,9 @@ let statsTimer: ReturnType<typeof setTimeout> | undefined
 let statsActive = false
 
 const loadStats = async () => {
-  const id = getRouteInstanceId()
-  if (!id) return
+  if (!instanceId) return
   try {
-    const { data } = await getInstanceStatsRequest({ id })
+    const { data } = await getInstanceStatsRequest({ id: instanceId })
     stats.value = data
   } catch {
     // 资源占用是辅助信息：失败后停止轮询，避免反复报错
@@ -696,11 +696,10 @@ const scrollToEnv = () => envAnchor?.scrollIntoView({ behavior: 'smooth', block:
 const events = ref<InstanceEvent[]>([])
 const eventsLoading = ref(false)
 const loadEvents = async () => {
-  const id = getRouteInstanceId()
-  if (!id) return
+  if (!instanceId) return
   eventsLoading.value = true
   try {
-    const { data } = await getInstanceEventsRequest({ id, limit: isMobile.value ? 5 : 6 })
+    const { data } = await getInstanceEventsRequest({ id: instanceId, limit: isMobile.value ? 5 : 6 })
     events.value = data?.events || []
   } catch {
     events.value = []
@@ -767,31 +766,20 @@ const eventRows = computed(() =>
   events.value.map((ev) => ({ text: eventText(ev), at: fmtWhen(ev.time), color: eventColor(ev) })),
 )
 
-// —— 标签 ——
-const ROUTE_NAME = 'InstanceAppView'
+// —— 标签（跟随地址 ?tab=；换标签就新建那个标签的内容）——
 type TabKey = 'console' | 'files' | 'config'
 const TAB_KEYS: TabKey[] = ['console', 'files', 'config']
-const activeTab = ref<TabKey>('console')
-const filesMounted = ref(false)
+const activeTab = computed<TabKey>(() =>
+  TAB_KEYS.includes(route.query.tab as TabKey) ? (route.query.tab as TabKey) : 'console',
+)
 const tabs = computed<{ key: TabKey; label: string; icon: string }[]>(() => [
   { key: 'console', label: t('instance.console'), icon: 'HOutline:CommandLineIcon' },
   { key: 'files', label: t('instance.ui.tabFiles'), icon: 'HOutline:FolderIcon' },
   { key: 'config', label: t('instance.config'), icon: 'HOutline:AdjustmentsHorizontalIcon' },
 ])
-// 标签跟随地址 ?tab=（只在地址属于本页时；页面被缓存、地址已是别的页面时保持不动）
-watch(
-  () => [route.name, route.query.tab] as const,
-  ([name, tab]) => {
-    if (name !== ROUTE_NAME) return
-    activeTab.value = TAB_KEYS.includes(tab as TabKey) ? (tab as TabKey) : 'console'
-  },
-  { immediate: true },
-)
 watch(
   activeTab,
   (key) => {
-    if (key === 'files') filesMounted.value = true
-    if (key === 'console') nextTick(() => term.value?.focus())
     if (key === 'config') void loadEvents()
   },
   { immediate: true },
@@ -998,7 +986,7 @@ const onAction = (key: string) => {
       void handleClear()
       break
     case 'reconnect':
-      void reconnect()
+      void connect()
       break
     case 'autoScroll':
       autoScroll.value = !autoScroll.value
@@ -1009,26 +997,31 @@ const onAction = (key: string) => {
   }
 }
 
-// —— 输出流订阅 ——
+// —— 终端画面：「控制台」标签每次挂上终端，先画出连接已收到的输出，再接着收 ——
 let unsubscribe: (() => void) | null = null
+watch(
+  term,
+  (terminal) => {
+    unsubscribe?.()
+    unsubscribe = null
+    if (!terminal) return
+    const buffered = getOutputBuffer()
+    if (buffered) terminal.write(buffered)
+    countLines()
+    unsubscribe = subscribeOutput((chunk) => {
+      term.value?.write(chunk)
+      if (autoScroll.value) term.value?.scrollToBottom()
+      scheduleCountLines()
+    })
+    terminal.focus()
+  },
+  { flush: 'post' },
+)
 
 onMounted(() => {
-  const buffered = getOutputBuffer()
-  if (buffered) term.value?.write(buffered)
-  countLines()
-  unsubscribe = subscribeOutput((chunk) => {
-    term.value?.write(chunk)
-    if (autoScroll.value) term.value?.scrollToBottom()
-    scheduleCountLines()
-  })
-  term.value?.focus()
   clockTimer = setInterval(() => (now.value = Date.now()), 30000)
   startStats()
 })
-onActivated(() => {
-  if (!statsActive) startStats()
-})
-onDeactivated(() => stopStats())
 
 // 连接成功：后端会重放最近日志，先 reset 画面避免重复；同步一次当前窗口尺寸并聚焦
 watch(socketStatus, (status, prev) => {
@@ -1053,31 +1046,6 @@ watch(
   },
 )
 
-// —— 路由驱动会话初始化 ——
-// 本页实例 id：只取属于本页路由时的参数；页面被缓存后地址变成别的页面时保持上一次的值，
-// 避免用空 id 去初始化会话 / 拉资源占用（后端会报「您没有该实例权限」）
-const routeInstanceId = ref('')
-function getRouteInstanceId() {
-  return routeInstanceId.value
-}
-
-watch(
-  () => [route.name, route.path, route.params.instanceId] as const,
-  ([name, path, rawInstanceId]) => {
-    if (name !== ROUTE_NAME || typeof rawInstanceId !== 'string' || !rawInstanceId) return
-    const changed = rawInstanceId !== routeInstanceId.value
-    routeInstanceId.value = rawInstanceId
-    // 会话按页面路径区分（不含 ?tab=），切换标签不会重建会话
-    void initialize(path, rawInstanceId)
-    if (changed) {
-      stats.value = undefined
-      events.value = []
-      if (statsActive) void loadStats()
-      if (activeTab.value === 'config') void loadEvents()
-    }
-  },
-  { immediate: true },
-)
 
 // —— 清屏：清后端日志 + 会话缓冲 + xterm 画面 ——
 const handleClear = async () => {
@@ -1117,7 +1085,6 @@ const downloadLog = () => {
 
 // —— 编辑 / 复制 ——
 const openInstanceEditor = async () => {
-  const instanceId = getRouteInstanceId()
   if (!instanceId) {
     feedback.warning(t('instance.missingInstanceIdSetting'))
     return
@@ -1175,7 +1142,7 @@ const handleEditorSubmit = async (form: InstanceEditorFormValue, options?: { run
     }
     // 复制出来的新应用：保存后跳到它的详情
     if (saved?.id) {
-      if (options?.run) await instanceListStore.changeInstanceStatus(saved.id, InstanceStatus.INSTANCE_STATUS_RUNNING)
+      if (options?.run) await instanceList.changeInstanceStatus(saved.id, InstanceStatus.INSTANCE_STATUS_RUNNING)
       await router.push({ path: `/instance/app/${saved.id}`, query: { tabTitle: saved.name } })
     }
   } catch (error) {
@@ -1299,7 +1266,7 @@ const handleForceRestart = () => {
 }
 
 const handleDelete = () => {
-  const id = getRouteInstanceId()
+  const id = instanceId
   if (!id) return
   Dialog.confirm({
     title: t('instance.confirmDeleteInstanceTitle'),

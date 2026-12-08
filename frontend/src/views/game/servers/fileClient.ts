@@ -2,10 +2,10 @@
 // 交给通用的 FileBrowser / useFileUpload 使用。
 import * as api from '@/api/gameServer'
 import type { FileClient } from '@/components/file/types'
-import type { FileTaskInfo, UploadInfo } from '@/types/v1/file'
+import type { FileTaskInfo } from '@/types/v1/file'
 import { translate as t } from '@/locales'
 import { decodeFileContent, encodeTextToBase64 } from '@/utils/fileEncoding'
-import { isFileTooLargeForEditor, resolvePreSignedFileUrl } from '@/utils/file'
+import { isFileTooLargeForEditor, resolveDownloadUrl } from '@/utils/file'
 import { waitFileTask } from '@/utils/fileTask'
 
 const finishTask = async (task: FileTaskInfo | undefined): Promise<FileTaskInfo> => {
@@ -13,8 +13,8 @@ const finishTask = async (task: FileTaskInfo | undefined): Promise<FileTaskInfo>
   return waitFileTask(task.taskId, { initialTask: task })
 }
 
-const openViaDownload = async (downloadUrlPath: string, path: string) => {
-  const res = await fetch(resolvePreSignedFileUrl(downloadUrlPath))
+const openViaDownload = async (url: string, path: string) => {
+  const res = await fetch(resolveDownloadUrl(url))
   if (!res.ok) throw new Error(t('fileManager.openFailed'))
   if (isFileTooLargeForEditor(path, res.headers.get('content-length'))) throw new Error(t('fileManager.fileTooLargeForEditor'))
   const bytes = new Uint8Array(await res.arrayBuffer())
@@ -70,19 +70,19 @@ export const createGameServerFileClient = (id: string): FileClient => ({
     return data.outputPath
   },
   async open(path) {
-    const { data } = await api.gameServerFilePreSign(id, path)
-    return openViaDownload(data.downloadUrlPath, path)
+    const { data } = await api.createGameServerFileDownload(id, path)
+    return openViaDownload(data.url, path)
   },
   async edit(path, content) {
     await api.editGameServerFile(id, path, encodeTextToBase64(content))
   },
-  async preSignDownload(path) {
-    const { data } = await api.gameServerFilePreSign(id, path)
-    return data.downloadUrlPath
+  async downloadUrl(path) {
+    const { data } = await api.createGameServerFileDownload(id, path)
+    return resolveDownloadUrl(data.url)
   },
-  async preSignUpload(params) {
-    const { path, fileName, fileSize, hash, partSize } = params
-    const { data } = await api.gameServerFilePreSignUpload(id, { path, fileName, fileSize, hash, partSize })
-    return data.info as UploadInfo
+  async startUpload(params) {
+    const { path, fileName, fileSize, hash } = params
+    const { data } = await api.createGameServerFileUpload(id, { path, fileName, fileSize, hash })
+    return data
   },
 })

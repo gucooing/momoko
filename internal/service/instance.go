@@ -2,8 +2,9 @@ package service
 
 import (
 	"context"
+	"momoko/pkg/access"
+	"momoko/pkg/constant"
 
-	"github.com/go-kratos/kratos/v2/transport/http"
 	"golang.org/x/net/websocket"
 
 	v1 "momoko/api/gen/v1"
@@ -23,8 +24,11 @@ func NewInstanceService(uc *biz.InstanceUsecase) *InstanceService {
 	}
 }
 
-func (i *InstanceService) RegisterWsServer(srv *http.Server) {
-	srv.Handle(biz.InstanceWsPath, websocket.Handler(i.RunInstanceWsConn))
+// Routes 原始 HTTP 路由与它们的鉴权。
+func (i *InstanceService) Routes() []access.Route {
+	return []access.Route{
+		{Path: biz.InstanceWsPath, Rule: access.ForPermission(string(constant.Instance)), Handler: websocket.Handler(i.RunInstanceWsConn)},
+	}
 }
 
 func (i *InstanceService) GetInstanceTypes(ctx context.Context, req *v1.GetInstanceTypesRequest) (*v1.GetInstanceTypesResponse, error) {
@@ -275,24 +279,20 @@ func (i *InstanceService) EditInstanceFile(ctx context.Context, req *v1.EditInst
 	return i.uc.EditFile(ctx, authCtx.UserID, req)
 }
 
-func (i *InstanceService) InstanceFilePreSign(ctx context.Context, req *v1.InstanceFilePreSignRequest) (*v1.InstanceFilePreSignResponse, error) {
-	authCtx, ok := auth.FromContext(ctx)
+func (i *InstanceService) CreateInstanceFileDownload(ctx context.Context, req *v1.InstanceFileDownloadRequest) (*v1.FileDownload, error) {
+	who, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-	return i.uc.FilePreSign(ctx, authCtx.UserID, req)
+	return i.uc.CreateFileDownload(ctx, who.UserID, req)
 }
 
-func (i *InstanceService) InstanceFilePreSignUpload(ctx context.Context, req *v1.InstanceFilePreSignUploadRequest) (*v1.InstanceFilePreSignUploadResponse, error) {
-	authCtx, ok := auth.FromContext(ctx)
+func (i *InstanceService) CreateInstanceFileUpload(ctx context.Context, req *v1.InstanceFileUploadRequest) (*v1.UploadInfo, error) {
+	who, ok := auth.FromContext(ctx)
 	if !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-	item, err := i.uc.FilePreSignUpload(ctx, authCtx.UserID, req)
-	if err != nil {
-		return nil, err
-	}
-	return &v1.InstanceFilePreSignUploadResponse{Info: item}, nil
+	return i.uc.CreateFileUpload(ctx, who.UserID, req)
 }
 
 // RunInstanceWsConn 启动应用连接

@@ -183,7 +183,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onActivated, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDebounceFn } from '@vueuse/core'
 import dayjs from 'dayjs'
@@ -454,12 +454,7 @@ const exportCsv = async () => {
   }
 }
 
-let activatedOnce = false
 onMounted(() => void reload(1))
-onActivated(() => {
-  if (activatedOnce) void reload()
-  activatedOnce = true
-})
 </script>
 
 <style scoped>

@@ -4,7 +4,7 @@
      打开 / 保存 / 刷新 / 下载 / 重命名 / 删除 / 行尾切换 / 编辑器明暗 / 全屏 均保留；props/emits 契约不变。 -->
 <template>
   <teleport to="body">
-    <transition name="fe-fade">
+    <transition name="fe-fade" appear>
       <div v-if="modelValue" class="fe-overlay" :class="{ 'is-full': fullscreen }">
         <section
           class="fe"
@@ -141,7 +141,6 @@ import {
   getParentPath,
   isMediaFile,
   isFileTooLargeForEditor,
-  resolvePreSignedFileUrl,
   type EndOfLine,
 } from '@/utils/file'
 import type { ActionMenuItem } from '@/components/ui/ActionMenu.vue'
@@ -416,8 +415,7 @@ const refresh = async () => {
 const download = async () => {
   if (!activePath.value) return
   try {
-    const downloadPath = await props.client.preSignDownload(activePath.value)
-    downloadFileFromUrl(resolvePreSignedFileUrl(downloadPath), activeName.value)
+    downloadFileFromUrl(await props.client.downloadUrl(activePath.value), activeName.value)
   } catch (error) {
     notifyError(error, t('fileManager.downloadFailed'))
   }
@@ -545,6 +543,8 @@ watch(
       treeOpen.value = false
     }
   },
+  // 使用处在打开时才挂上这个组件：挂上时就是打开的
+  { immediate: true },
 )
 
 // 已打开状态下浏览器请求打开另一个文件

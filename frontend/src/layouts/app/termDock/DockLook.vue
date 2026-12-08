@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { FONT_SIZE_MAX, FONT_SIZE_MIN } from '@/components/terminal/useTerminalX'
+import { FONT_SIZE_MAX, FONT_SIZE_MIN } from '@/components/terminal/fontSize'
 import { LOOK_OPACITY_MIN, dock, resetLook, setLook } from './state'
 
 defineOptions({ name: 'DockLook' })

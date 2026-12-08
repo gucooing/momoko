@@ -6,11 +6,13 @@ option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
 
 // 节点服务
 service NodeService {
   // 创建 API Key
   rpc CreateAPIKey(CreateAPIKeyRequest) returns (CreateAPIKeyResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/node/api-key"
       body: "*"
@@ -18,12 +20,14 @@ service NodeService {
   }
   // 获取 API Key 列表
   rpc ListAPIKeys(ListAPIKeysRequest) returns (ListAPIKeysResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       get: "/api/v1/node/api-key"
     };
   }
   // 复制 API Key
   rpc CopyAPIKey(CopyAPIKeyRequest) returns (CopyAPIKeyResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/node/api-key/{id}/copy"
       body: "*"
@@ -31,6 +35,7 @@ service NodeService {
   }
   // 更新 API Key
   rpc UpdateAPIKey(UpdateAPIKeyRequest) returns (UpdateAPIKeyResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       put: "/api/v1/node/api-key/{id}"
       body: "*"
@@ -38,6 +43,7 @@ service NodeService {
   }
   // 刷新 API Key
   rpc RefreshAPIKey(RefreshAPIKeyRequest) returns (RefreshAPIKeyResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/node/api-key/{id}/refresh"
       body: "*"
@@ -45,6 +51,7 @@ service NodeService {
   }
   // 删除 API Key
   rpc DeleteAPIKey(DeleteAPIKeyRequest) returns (DeleteAPIKeyResponse) {
+    option (momoko.access) = {login: true};
     option (google.api.http) = {
       delete: "/api/v1/node/api-key/{id}"
     };
@@ -52,12 +59,14 @@ service NodeService {
 
   // 获取节点列表
   rpc ListNodes(ListNodesRequest) returns (ListNodesResponse) {
+    option (momoko.access) = {permission: "node:view"};
     option (google.api.http) = {
       get: "/api/v1/node/nodes"
     };
   }
   // 创建节点
   rpc CreateNode(CreateNodeRequest) returns (CreateNodeResponse) {
+    option (momoko.access) = {permission: "node:manage"};
     option (google.api.http) = {
       post: "/api/v1/node/nodes"
       body: "*"
@@ -65,6 +74,7 @@ service NodeService {
   }
   // 更新节点
   rpc UpdateNode(UpdateNodeRequest) returns (UpdateNodeResponse) {
+    option (momoko.access) = {permission: "node:manage"};
     option (google.api.http) = {
       put: "/api/v1/node/nodes/{id}"
       body: "*"
@@ -72,12 +82,14 @@ service NodeService {
   }
   // 删除节点
   rpc DeleteNode(DeleteNodeRequest) returns (DeleteNodeResponse) {
+    option (momoko.access) = {permission: "node:manage"};
     option (google.api.http) = {
       delete: "/api/v1/node/nodes/{id}"
     };
   }
   // 测试节点连接；传 id 时未填写的字段沿用已保存配置
   rpc TestNode(TestNodeRequest) returns (TestNodeResponse) {
+    option (momoko.access) = {permission: "node:manage"};
     option (google.api.http) = {
       post: "/api/v1/node/nodes/test"
       body: "*"
@@ -85,6 +97,7 @@ service NodeService {
   }
   // 获取节点上下文：实时状态与当前用户在该节点的生效权限（切换节点时调用）
   rpc GetNodeContext(GetNodeContextRequest) returns (GetNodeContextResponse) {
+    option (momoko.access) = {permission: "node:view"};
     option (google.api.http) = {
       get: "/api/v1/node/nodes/{id}/context"
     };

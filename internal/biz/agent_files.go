@@ -14,18 +14,14 @@ import (
 	"momoko/pkg/agentfs"
 	agentskillpkg "momoko/pkg/agentskill"
 	"momoko/pkg/file"
-	"momoko/pkg/pre"
 	"momoko/pkg/response"
-	"momoko/pkg/utils"
 )
 
 // Agent 页面上的文件进出都走 Momoko 标准的文件接口，不经 JSON 传内容：
-//   - 取：SignFiles 给签名下载链接（/api/v1/download/pre），浏览器直接拿原样字节，图片用 <img src> 显示；
-//   - 传：PreSignUpload 走标准的分片上传，先传进这个人自己的暂存目录，发消息、导入技能时按 upload_id 取走（takeUpload）。
+//   - 取：FileDownloads 给下载地址（/api/v1/downloads/{凭证}），浏览器直接拿原样字节，图片用 <img src> 显示；
+//   - 传：CreateUpload 走标准的分片上传，先传进这个人自己的暂存目录，发消息、导入技能时按 upload_id 取走（takeUpload）。
 
 const (
-	// agentFileTTL 签名下载链接能用多久。
-	agentFileTTL = 12 * time.Hour
 	// agentStagingTTL 传上来一直没用掉的文件留多久。
 	agentStagingTTL = 24 * time.Hour
 )
@@ -66,10 +62,10 @@ func within(roots []string, full string) bool {
 	return false
 }
 
-// SignFiles 会话（新会话页还没有会话时是工作区）里文件的签名下载链接。路径相对工作目录，或者是绝对路径；
+// FileDownloads 会话（新会话页还没有会话时是工作区）里文件的下载地址（在浏览器里打开）。路径相对工作目录，或者是绝对路径；
 // uploads 时相对会话的附件目录。只给会话目录、工作目录、附加目录（工作区时是工作区目录）里的文件，
 // 不在这些目录里、不是文件的那一项为空。
-func (uc *AgentUsecase) SignFiles(ctx context.Context, req *v1.SignAgentFilesRequest) ([]string, error) {
+func (uc *AgentUsecase) FileDownloads(ctx context.Context, req *v1.AgentFileDownloadsRequest) ([]string, error) {
 	userID, err := agentUserID(ctx)
 	if err != nil {
 		return nil, err
@@ -102,20 +98,18 @@ func (uc *AgentUsecase) SignFiles(ctx context.Context, req *v1.SignAgentFilesReq
 		if full == "" || !within(roots, full) || !agentfs.IsFile(full) {
 			continue
 		}
-		info := pre.NewFileSignInfo(utils.GenerateRandomString(10), full, userID, agentFileTTL)
-		info.Inline = true
-		sign, err := info.Sign()
+		dl, err := uc.downloads.Issue(userID, Download{Path: full, Inline: true})
 		if err != nil {
-			return nil, ErrSign
+			return nil, err
 		}
-		urls[i] = PreFileDownload + "?sign=" + sign
+		urls[i] = dl.Url
 	}
 	return urls, nil
 }
 
-// PreSignUpload 上传一个文件（消息附件、技能压缩包）：标准的分片上传，目标是自己暂存目录里的 <指纹>/<文件名>。
+// CreateUpload 上传一个文件（消息附件、技能压缩包）：标准的分片上传，目标是自己暂存目录里的 <指纹>/<文件名>。
 // 同一个文件传完了的直接返回已完成。
-func (uc *AgentUsecase) PreSignUpload(ctx context.Context, req *v1.PreSignAgentUploadRequest) (*v1.UploadInfo, error) {
+func (uc *AgentUsecase) CreateUpload(ctx context.Context, req *v1.AgentUploadRequest) (*v1.UploadInfo, error) {
 	userID, err := agentUserID(ctx)
 	if err != nil {
 		return nil, err

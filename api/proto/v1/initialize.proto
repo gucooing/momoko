@@ -5,17 +5,20 @@ package v1;
 option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
+import "momoko/access.proto";
 
 // 系统初始化
 service Initialize {
   // 获取系统初始化状态
   rpc InitializeStatus(InitializeStatusRequest) returns (InitializeStatusResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       get: "/api/v1/system/initialize/status"
     };
   }
   // 确认系统初始化
   rpc ConfirmInitialize(ConfirmInitializeRequest) returns (ConfirmInitializeResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       post: "/api/v1/system/initialize/confirm"
       body: "*"
@@ -23,6 +26,7 @@ service Initialize {
   }
   // 测试数据库连接
   rpc TestInitializeDatabase(TestInitializeDatabaseRequest) returns (TestInitializeDatabaseResponse) {
+    option (momoko.access) = {public: true};
     option (google.api.http) = {
       post: "/api/v1/system/initialize/database/test"
       body: "*"

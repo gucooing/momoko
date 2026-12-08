@@ -4,6 +4,7 @@
     "vite.config.*",
     "vite.passport.config.*",
     "vite.shared.*",
+    "vite.chunks.*",
     "vitest.config.*",
     "cypress.config.*",
     "nightwatch.conf.*",

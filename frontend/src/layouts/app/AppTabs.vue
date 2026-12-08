@@ -8,6 +8,7 @@
         type="button"
         class="app-tab"
         :class="{ 'is-active': tab.fullPath === tabsStore.activePath }"
+        v-prefetch="tab.fullPath"
         @click="go(tab)"
       >
         <span class="app-tab__label">{{ tabLabel(tab) }}</span>

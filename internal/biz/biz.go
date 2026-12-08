@@ -7,6 +7,7 @@ var ProviderSet = wire.NewSet(
 	NewAuthUsecase,
 	NewConfigUsecase,
 	NewFileUsecase,
+	NewDownloads,
 	NewTaskManager,
 	NewTaskUsecase,
 	NewUserUsecase,

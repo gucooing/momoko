@@ -10,6 +10,7 @@ import (
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -1296,7 +1297,7 @@ var File_v1_monitor_proto protoreflect.FileDescriptor
 
 const file_v1_monitor_proto_rawDesc = "" +
 	"\n" +
-	"\x10v1/monitor.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\"\x9a\x02\n" +
+	"\x10v1/monitor.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x13momoko/access.proto\"\x9a\x02\n" +
 	"\x0fMonitorSettings\x12%\n" +
 	"\x0erecord_enabled\x18\x01 \x01(\bR\rrecordEnabled\x12)\n" +
 	"\x10interval_seconds\x18\x02 \x01(\x05R\x0fintervalSeconds\x12%\n" +
@@ -1406,13 +1407,13 @@ const file_v1_monitor_proto_rawDesc = "" +
 	"\x04rows\x18\x03 \x01(\x05R\x04rows\"\x1c\n" +
 	"\x1aClearMonitorHistoryRequest\"7\n" +
 	"\x1bClearMonitorHistoryResponse\x12\x18\n" +
-	"\adeleted\x18\x01 \x01(\x03R\adeleted2\xdd\x04\n" +
-	"\x0eMonitorManager\x12e\n" +
-	"\x0eGetMonitorData\x12\x19.v1.GetMonitorDataRequest\x1a\x1a.v1.GetMonitorDataResponse\"\x1c\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/monitor/data\x12u\n" +
-	"\x12GetMonitorSettings\x12\x1d.v1.GetMonitorSettingsRequest\x1a\x1e.v1.GetMonitorSettingsResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/monitor/settings\x12\x81\x01\n" +
-	"\x15UpdateMonitorSettings\x12 .v1.UpdateMonitorSettingsRequest\x1a!.v1.UpdateMonitorSettingsResponse\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\x1a\x18/api/v1/monitor/settings\x12p\n" +
-	"\x11ExportMonitorData\x12\x1c.v1.ExportMonitorDataRequest\x1a\x1d.v1.ExportMonitorDataResponse\"\x1e\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/monitor/export\x12w\n" +
-	"\x13ClearMonitorHistory\x12\x1e.v1.ClearMonitorHistoryRequest\x1a\x1f.v1.ClearMonitorHistoryResponse\"\x1f\x82\xd3\xe4\x93\x02\x19*\x17/api/v1/monitor/historyB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\adeleted\x18\x01 \x01(\x03R\adeleted2\xba\x05\n" +
+	"\x0eMonitorManager\x12w\n" +
+	"\x0eGetMonitorData\x12\x19.v1.GetMonitorDataRequest\x1a\x1a.v1.GetMonitorDataResponse\".\xca\xf3\x18\x0e\x1a\fmonitor:view\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/monitor/data\x12\x87\x01\n" +
+	"\x12GetMonitorSettings\x12\x1d.v1.GetMonitorSettingsRequest\x1a\x1e.v1.GetMonitorSettingsResponse\"2\xca\xf3\x18\x0e\x1a\fmonitor:view\x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/monitor/settings\x12\x93\x01\n" +
+	"\x15UpdateMonitorSettings\x12 .v1.UpdateMonitorSettingsRequest\x1a!.v1.UpdateMonitorSettingsResponse\"5\xca\xf3\x18\x0e\x1a\fmonitor:edit\x82\xd3\xe4\x93\x02\x1d:\x01*\x1a\x18/api/v1/monitor/settings\x12\x82\x01\n" +
+	"\x11ExportMonitorData\x12\x1c.v1.ExportMonitorDataRequest\x1a\x1d.v1.ExportMonitorDataResponse\"0\xca\xf3\x18\x0e\x1a\fmonitor:view\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/monitor/export\x12\x89\x01\n" +
+	"\x13ClearMonitorHistory\x12\x1e.v1.ClearMonitorHistoryRequest\x1a\x1f.v1.ClearMonitorHistoryResponse\"1\xca\xf3\x18\x0e\x1a\fmonitor:edit\x82\xd3\xe4\x93\x02\x19*\x17/api/v1/monitor/historyB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_monitor_proto_rawDescOnce sync.Once

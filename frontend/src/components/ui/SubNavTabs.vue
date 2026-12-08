@@ -1,6 +1,6 @@
 <!-- 页内标签：一个页面里的子视图（如 Docker 的 容器 / 镜像 / 网络 / 连接配置），地址形如 /docker?tab=image。
      分组定义见 config/pageGroups.ts；只显示当前用户在当前节点有权限的标签，只剩一个时整条隐藏。
-     切换只改 ?tab=，页面不重新挂载（由 PageGroupHost 用 keep-alive 保留各标签状态）。 -->
+     切换只改 ?tab=：外层页面不动，下面的子视图换成新标签的（见 PageGroupHost）。 -->
 <template>
   <nav v-if="tabs.length > 1" class="subnav" :aria-label="t(def.labelKey)" role="tablist">
     <RouterLink
@@ -12,6 +12,7 @@
       class="subnav__tab"
       :class="{ 'is-on': current?.key === tab.key }"
       :aria-selected="current?.key === tab.key"
+      v-prefetch="pageTabTo(group, tab.key)"
     >
       {{ t(tab.labelKey) }}
       <span v-if="counts?.[tab.key] != null" class="subnav__count m-num">{{ counts[tab.key] }}</span>

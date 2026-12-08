@@ -68,6 +68,7 @@ const (
 	PassportService_ListPassportLaunchServers_FullMethodName       = "/v1.PassportService/ListPassportLaunchServers"
 	PassportService_GetPassportLaunchServer_FullMethodName         = "/v1.PassportService/GetPassportLaunchServer"
 	PassportService_IssuePassportLaunchTicket_FullMethodName       = "/v1.PassportService/IssuePassportLaunchTicket"
+	PassportService_UploadPassportClientLog_FullMethodName         = "/v1.PassportService/UploadPassportClientLog"
 )
 
 // PassportServiceClient is the client API for PassportService service.
@@ -180,6 +181,9 @@ type PassportServiceClient interface {
 	// 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
 	// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
 	IssuePassportLaunchTicket(ctx context.Context, in *PassportLaunchServerRequest, opts ...grpc.CallOption) (*PassportLaunchTicket, error)
+	// 上传客户端运行日志：日志属于当前通行证用户；每个用户在每个游戏只保留最新 5 份，每小时最多 30 份。
+	// 请求体可以 gzip 压缩（Content-Encoding: gzip，压缩后不超过 8 MiB，解压后不超过 32 MiB）
+	UploadPassportClientLog(ctx context.Context, in *UploadPassportClientLogRequest, opts ...grpc.CallOption) (*PassportClientLogReceipt, error)
 }
 
 type passportServiceClient struct {
@@ -680,6 +684,16 @@ func (c *passportServiceClient) IssuePassportLaunchTicket(ctx context.Context, i
 	return out, nil
 }
 
+func (c *passportServiceClient) UploadPassportClientLog(ctx context.Context, in *UploadPassportClientLogRequest, opts ...grpc.CallOption) (*PassportClientLogReceipt, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PassportClientLogReceipt)
+	err := c.cc.Invoke(ctx, PassportService_UploadPassportClientLog_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PassportServiceServer is the server API for PassportService service.
 // All implementations must embed UnimplementedPassportServiceServer
 // for forward compatibility.
@@ -790,6 +804,9 @@ type PassportServiceServer interface {
 	// 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
 	// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
 	IssuePassportLaunchTicket(context.Context, *PassportLaunchServerRequest) (*PassportLaunchTicket, error)
+	// 上传客户端运行日志：日志属于当前通行证用户；每个用户在每个游戏只保留最新 5 份，每小时最多 30 份。
+	// 请求体可以 gzip 压缩（Content-Encoding: gzip，压缩后不超过 8 MiB，解压后不超过 32 MiB）
+	UploadPassportClientLog(context.Context, *UploadPassportClientLogRequest) (*PassportClientLogReceipt, error)
 	mustEmbedUnimplementedPassportServiceServer()
 }
 
@@ -946,6 +963,9 @@ func (UnimplementedPassportServiceServer) GetPassportLaunchServer(context.Contex
 }
 func (UnimplementedPassportServiceServer) IssuePassportLaunchTicket(context.Context, *PassportLaunchServerRequest) (*PassportLaunchTicket, error) {
 	return nil, status.Error(codes.Unimplemented, "method IssuePassportLaunchTicket not implemented")
+}
+func (UnimplementedPassportServiceServer) UploadPassportClientLog(context.Context, *UploadPassportClientLogRequest) (*PassportClientLogReceipt, error) {
+	return nil, status.Error(codes.Unimplemented, "method UploadPassportClientLog not implemented")
 }
 func (UnimplementedPassportServiceServer) mustEmbedUnimplementedPassportServiceServer() {}
 func (UnimplementedPassportServiceServer) testEmbeddedByValue()                         {}
@@ -1850,6 +1870,24 @@ func _PassportService_IssuePassportLaunchTicket_Handler(srv interface{}, ctx con
 	return interceptor(ctx, in, info, handler)
 }
 
+func _PassportService_UploadPassportClientLog_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UploadPassportClientLogRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PassportServiceServer).UploadPassportClientLog(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: PassportService_UploadPassportClientLog_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PassportServiceServer).UploadPassportClientLog(ctx, req.(*UploadPassportClientLogRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // PassportService_ServiceDesc is the grpc.ServiceDesc for PassportService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2052,6 +2090,10 @@ var PassportService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "IssuePassportLaunchTicket",
 			Handler:    _PassportService_IssuePassportLaunchTicket_Handler,
+		},
+		{
+			MethodName: "UploadPassportClientLog",
+			Handler:    _PassportService_UploadPassportClientLog_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

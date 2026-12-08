@@ -630,3 +630,29 @@ export interface PassportLaunchTicket {
   /** 有效秒数（120） */
   expiresIn: number;
 }
+
+export interface UploadPassportClientLogRequest {
+  /** 游戏（适配器 id，如 gakumas、azurpromilia） */
+  game: string;
+  /** 客户端所在的服务器（还没选服务器时为空） */
+  serverId: string;
+  /** 上传原因：exception 异常 / crash 崩溃 / fatal 初始化失败（客户端自动上传）/ manual 玩家手动上传 */
+  reason: string;
+  /** 摘要（最多 512 字） */
+  summary: string;
+  /** 玩家填写的说明（最多 500 字） */
+  note: string;
+  /** 设备（最多 200 字） */
+  device: string;
+  /** 客户端版本（最多 64 字） */
+  clientVersion: string;
+  /** 客户端记录日志的时间（Unix 毫秒，0 为上传时间） */
+  occurredAt: number;
+  /** 日志原文 */
+  content: string;
+}
+
+export interface PassportClientLogReceipt {
+  id: string;
+  createdAt: Date | undefined;
+}

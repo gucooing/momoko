@@ -140,6 +140,7 @@ func (s *SystemService) LoginConfig(ctx context.Context, req *v1.LoginConfigRequ
 	if site, err := s.config.SiteConfig(ctx); err == nil {
 		resp.SiteName = site.SiteName
 		resp.DefaultLanguage = site.DefaultLanguage
+		resp.ExternalUrl = site.ExternalUrl
 	}
 	if mail, err := s.config.EmailConfig(ctx); err == nil {
 		resp.MailEnabled = mail.GetEnabled()

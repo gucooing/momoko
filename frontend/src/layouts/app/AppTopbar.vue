@@ -29,7 +29,7 @@
     />
     <ThemeQuickMenu />
     <NotificationMenu />
-    <DashboardCreateMenu v-if="onDashboard" />
+    <CreateMenu v-if="onDashboard" />
   </header>
 </template>
 
@@ -38,7 +38,7 @@ import CommandSearch from './CommandSearch.vue'
 import NotificationMenu from './NotificationMenu.vue'
 import ThemeQuickMenu from './ThemeQuickMenu.vue'
 import DownloadMenu from './downloads/DownloadMenu.vue'
-import DashboardCreateMenu from '@/views/dashboard/home/createMenu.vue'
+import CreateMenu from '@/layouts/app/CreateMenu.vue'
 import { dock, toggleDock } from './termDock/state'
 import { SHELL_PERMISSION } from '@/api/shell'
 import { useI18n } from 'vue-i18n'

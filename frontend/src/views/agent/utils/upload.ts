@@ -1,15 +1,15 @@
 // Agent 页面上传文件（消息附件、技能压缩包）：Momoko 标准的分片上传（和文件管理同一套队列、分片、校验、收尾），
 // 先传进自己的暂存目录，用的时候只带 uploadId，内容不经 JSON。
 import { watch } from 'vue'
-import { preSignAgentUpload } from '@/api/agent'
+import { createAgentUpload } from '@/api/agent'
 import { useFileUpload, type FileUploadQueue } from '@/components/file/useFileUpload'
 import { translate as t } from '@/locales'
 
 const agentUploadClient = {
-  preSignUpload: (p: { fileName: string; fileSize: number; hash: string }) =>
-    preSignAgentUpload({ fileName: p.fileName, fileSize: p.fileSize, hash: p.hash }).then(({ data }) => {
-      if (!data.info) throw new Error(t('agent.code.composer.uploadFailed'))
-      return data.info
+  startUpload: (p: { fileName: string; fileSize: number; hash: string }) =>
+    createAgentUpload({ fileName: p.fileName, fileSize: p.fileSize, hash: p.hash }).then(({ data }) => {
+      if (!data) throw new Error(t('agent.code.composer.uploadFailed'))
+      return data
     }),
 }
 

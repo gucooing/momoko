@@ -1,7 +1,7 @@
 <!-- 工作台（DashboardPC / DashboardMobile）
      PC：主色问候卡（日期 / 问候 / 状态 / 主机 chips / 快捷操作）+「需要你看一眼」→ 指标卡 → 实时监控 + 运行中 → 快捷入口 + Docker + 后台任务。
      手机：主色状态卡 → 待办 → 2×2 指标 → 实时监控 → 运行中 → 快捷入口（搜索、通知、节点与账号在外壳的顶栏和菜单抽屉里）。
-     监控数据与轮询沿用 useDashboardHomeStore；Docker / 任务 / 更新见 useDashboardExtras（各自按权限加载）。 -->
+     监控数据与轮询属于这一页（useDashboardHome，页面销毁就没了）；Docker / 任务 / 更新见 useDashboardExtras（各自按权限加载）。 -->
 <template>
   <div class="dash">
     <div class="dash-row">
@@ -157,7 +157,6 @@ const markAutoCheckedUpdate = () => {
 </script>
 
 <script setup lang="ts">
-import { storeToRefs } from 'pinia'
 import RunningInstanceSection from '@/views/dashboard/home/runningInstanceSection.vue'
 import ShortcutSection from '@/views/dashboard/home/shortcutSection.vue'
 import SystemRealtimeCharts from '@/views/dashboard/home/systemRealtimeCharts.vue'
@@ -166,7 +165,7 @@ import DockerCard from '@/views/dashboard/home/dockerCard.vue'
 import TasksCard from '@/views/dashboard/home/tasksCard.vue'
 import { pageTabTo } from '@/config/pageGroups'
 import { useDashboardExtras, type AttentionItem } from '@/views/dashboard/home/useDashboardExtras'
-import { useDashboardHomeStore } from '@/stores/dashboard/home'
+import { provideDashboardHome } from './useDashboardHome'
 import { TaskStatus } from '@/types/v1/task'
 import { checkForUpdate } from '@/utils/updateCheck'
 import { useAccessibleRoutes } from '@/composables/useAccessibleRoutes'
@@ -178,7 +177,7 @@ defineOptions({ name: 'HomeView' })
 
 const BUILTIN_SUPER_ADMIN_ROLE_ID = 'role_1'
 
-const dashboardHomeStore = useDashboardHomeStore()
+const dashboardHome = provideDashboardHome()
 const menuStore = useMenuStore()
 const userStore = useUserStore()
 const nodeStore = useNodeStore()
@@ -210,8 +209,6 @@ const {
   status,
   currentDate,
   runningInstanceTotal,
-} = storeToRefs(dashboardHomeStore)
-const {
   fetchOverview,
   startAutoRefresh,
   stopAutoRefresh,
@@ -220,7 +217,7 @@ const {
   setSelectedDisk,
   startCurrentDateTicker,
   stopCurrentDateTicker,
-} = dashboardHomeStore
+} = dashboardHome
 
 const chartOverview = computed(() => {
   if (!overview.value) return null
@@ -489,21 +486,6 @@ const startAll = () => {
 onMounted(() => {
   startAll()
   void autoCheckUpdate()
-})
-
-// 页面被缓存时暂停实时刷新，回来时立即刷新一次再继续（首次挂载也会触发 onActivated，用标记跳过）
-let activatedOnce = false
-onActivated(() => {
-  if (!activatedOnce) {
-    activatedOnce = true
-    return
-  }
-  startAll()
-  void dashboardHomeStore.getRunningInstances()
-})
-onDeactivated(() => {
-  stopAutoRefresh()
-  stopCurrentDateTicker()
 })
 
 onBeforeUnmount(() => {

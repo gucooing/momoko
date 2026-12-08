@@ -30,8 +30,8 @@ const (
 	FileManager_BatchCompressFileSystem_FullMethodName = "/v1.FileManager/BatchCompressFileSystem"
 	FileManager_UnzipFileSystem_FullMethodName         = "/v1.FileManager/UnzipFileSystem"
 	FileManager_EditFileSystemFile_FullMethodName      = "/v1.FileManager/EditFileSystemFile"
-	FileManager_FileSystemPreSign_FullMethodName       = "/v1.FileManager/FileSystemPreSign"
-	FileManager_FileSystemPreSignUpload_FullMethodName = "/v1.FileManager/FileSystemPreSignUpload"
+	FileManager_CreateFileDownload_FullMethodName      = "/v1.FileManager/CreateFileDownload"
+	FileManager_CreateFileUpload_FullMethodName        = "/v1.FileManager/CreateFileUpload"
 	FileManager_GetFileUploadStatus_FullMethodName     = "/v1.FileManager/GetFileUploadStatus"
 	FileManager_CompleteFileUpload_FullMethodName      = "/v1.FileManager/CompleteFileUpload"
 	FileManager_CancelFileUpload_FullMethodName        = "/v1.FileManager/CancelFileUpload"
@@ -39,10 +39,9 @@ const (
 	FileManager_ListShares_FullMethodName              = "/v1.FileManager/ListShares"
 	FileManager_UpdateShare_FullMethodName             = "/v1.FileManager/UpdateShare"
 	FileManager_DeleteShare_FullMethodName             = "/v1.FileManager/DeleteShare"
-	FileManager_GetShareQRCode_FullMethodName          = "/v1.FileManager/GetShareQRCode"
 	FileManager_GetShareMeta_FullMethodName            = "/v1.FileManager/GetShareMeta"
-	FileManager_ListShareDir_FullMethodName            = "/v1.FileManager/ListShareDir"
 	FileManager_CreateShareSession_FullMethodName      = "/v1.FileManager/CreateShareSession"
+	FileManager_ListShareDir_FullMethodName            = "/v1.FileManager/ListShareDir"
 	FileManager_ListFileSources_FullMethodName         = "/v1.FileManager/ListFileSources"
 	FileManager_CreateFileSource_FullMethodName        = "/v1.FileManager/CreateFileSource"
 	FileManager_UpdateFileSource_FullMethodName        = "/v1.FileManager/UpdateFileSource"
@@ -78,32 +77,30 @@ type FileManagerClient interface {
 	UnzipFileSystem(ctx context.Context, in *UnzipFileSystemRequest, opts ...grpc.CallOption) (*UnzipFileSystemResponse, error)
 	// 编辑指定文件(系统级)
 	EditFileSystemFile(ctx context.Context, in *EditFileSystemFileRequest, opts ...grpc.CallOption) (*EditFileSystemFileResponse, error)
-	// 文件下载预签名(系统级)
-	FileSystemPreSign(ctx context.Context, in *FileSystemPreSignRequest, opts ...grpc.CallOption) (*FileSystemPreSignResponse, error)
-	// 文件上传预签名(系统级)
-	FileSystemPreSignUpload(ctx context.Context, in *FileSystemPreSignUploadRequest, opts ...grpc.CallOption) (*FileSystemPreSignUploadResponse, error)
+	// 登记一张下载凭证，返回下载地址（inline 为在浏览器里预览）
+	CreateFileDownload(ctx context.Context, in *CreateFileDownloadRequest, opts ...grpc.CallOption) (*FileDownload, error)
+	// 开始或续传一次上传
+	CreateFileUpload(ctx context.Context, in *CreateFileUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error)
 	// 获取上传状态
 	GetFileUploadStatus(ctx context.Context, in *GetFileUploadStatusRequest, opts ...grpc.CallOption) (*GetFileUploadStatusResponse, error)
 	// 上传完成合并分片
 	CompleteFileUpload(ctx context.Context, in *CompleteFileUploadRequest, opts ...grpc.CallOption) (*CompleteFileUploadResponse, error)
 	// 取消文件上传
 	CancelFileUpload(ctx context.Context, in *CancelFileUploadRequest, opts ...grpc.CallOption) (*CancelFileUploadResponse, error)
-	// 创建分享(系统级)
-	CreateShare(ctx context.Context, in *CreateShareRequest, opts ...grpc.CallOption) (*CreateShareResponse, error)
-	// 分享列表(系统级)
+	// 分享一个文件或文件夹
+	CreateShare(ctx context.Context, in *CreateShareRequest, opts ...grpc.CallOption) (*Share, error)
+	// 我的分享
 	ListShares(ctx context.Context, in *ListSharesRequest, opts ...grpc.CallOption) (*ListSharesResponse, error)
-	// 更新分享(系统级)
-	UpdateShare(ctx context.Context, in *UpdateShareRequest, opts ...grpc.CallOption) (*UpdateShareResponse, error)
-	// 删除分享(系统级)
-	DeleteShare(ctx context.Context, in *DeleteShareRequest, opts ...grpc.CallOption) (*DeleteShareResponse, error)
-	// 分享链接二维码(系统级)：返回公开链接的 PNG 二维码
-	GetShareQRCode(ctx context.Context, in *GetShareQRCodeRequest, opts ...grpc.CallOption) (*GetShareQRCodeResponse, error)
-	// 公开：获取分享元信息（无需提取码）
-	GetShareMeta(ctx context.Context, in *GetShareMetaRequest, opts ...grpc.CallOption) (*GetShareMetaResponse, error)
-	// 公开：浏览分享目录（需会话签名）
+	// 修改分享的设置（分享的对象不变）
+	UpdateShare(ctx context.Context, in *UpdateShareRequest, opts ...grpc.CallOption) (*Share, error)
+	// 删除分享
+	DeleteShare(ctx context.Context, in *ShareRequest, opts ...grpc.CallOption) (*DeleteShareResponse, error)
+	// 分享页：分享的基本信息（不需要提取码）
+	GetShareMeta(ctx context.Context, in *GetShareMetaRequest, opts ...grpc.CallOption) (*ShareMeta, error)
+	// 分享页：凭提取码换一个访问会话，之后浏览与下载带会话
+	CreateShareSession(ctx context.Context, in *CreateShareSessionRequest, opts ...grpc.CallOption) (*ShareSession, error)
+	// 分享页：浏览文件夹分享里的一层
 	ListShareDir(ctx context.Context, in *ListShareDirRequest, opts ...grpc.CallOption) (*ListShareDirResponse, error)
-	// 公开：用 token(+提取码) 换取一次性会话签名，后续分享请求只带签名不带提取码
-	CreateShareSession(ctx context.Context, in *CreateShareSessionRequest, opts ...grpc.CallOption) (*CreateShareSessionResponse, error)
 	// 文件来源列表(系统级)
 	ListFileSources(ctx context.Context, in *ListFileSourcesRequest, opts ...grpc.CallOption) (*ListFileSourcesResponse, error)
 	// 新增文件来源(系统级)
@@ -234,20 +231,20 @@ func (c *fileManagerClient) EditFileSystemFile(ctx context.Context, in *EditFile
 	return out, nil
 }
 
-func (c *fileManagerClient) FileSystemPreSign(ctx context.Context, in *FileSystemPreSignRequest, opts ...grpc.CallOption) (*FileSystemPreSignResponse, error) {
+func (c *fileManagerClient) CreateFileDownload(ctx context.Context, in *CreateFileDownloadRequest, opts ...grpc.CallOption) (*FileDownload, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(FileSystemPreSignResponse)
-	err := c.cc.Invoke(ctx, FileManager_FileSystemPreSign_FullMethodName, in, out, cOpts...)
+	out := new(FileDownload)
+	err := c.cc.Invoke(ctx, FileManager_CreateFileDownload_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *fileManagerClient) FileSystemPreSignUpload(ctx context.Context, in *FileSystemPreSignUploadRequest, opts ...grpc.CallOption) (*FileSystemPreSignUploadResponse, error) {
+func (c *fileManagerClient) CreateFileUpload(ctx context.Context, in *CreateFileUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(FileSystemPreSignUploadResponse)
-	err := c.cc.Invoke(ctx, FileManager_FileSystemPreSignUpload_FullMethodName, in, out, cOpts...)
+	out := new(UploadInfo)
+	err := c.cc.Invoke(ctx, FileManager_CreateFileUpload_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -284,9 +281,9 @@ func (c *fileManagerClient) CancelFileUpload(ctx context.Context, in *CancelFile
 	return out, nil
 }
 
-func (c *fileManagerClient) CreateShare(ctx context.Context, in *CreateShareRequest, opts ...grpc.CallOption) (*CreateShareResponse, error) {
+func (c *fileManagerClient) CreateShare(ctx context.Context, in *CreateShareRequest, opts ...grpc.CallOption) (*Share, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateShareResponse)
+	out := new(Share)
 	err := c.cc.Invoke(ctx, FileManager_CreateShare_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -304,9 +301,9 @@ func (c *fileManagerClient) ListShares(ctx context.Context, in *ListSharesReques
 	return out, nil
 }
 
-func (c *fileManagerClient) UpdateShare(ctx context.Context, in *UpdateShareRequest, opts ...grpc.CallOption) (*UpdateShareResponse, error) {
+func (c *fileManagerClient) UpdateShare(ctx context.Context, in *UpdateShareRequest, opts ...grpc.CallOption) (*Share, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateShareResponse)
+	out := new(Share)
 	err := c.cc.Invoke(ctx, FileManager_UpdateShare_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -314,7 +311,7 @@ func (c *fileManagerClient) UpdateShare(ctx context.Context, in *UpdateShareRequ
 	return out, nil
 }
 
-func (c *fileManagerClient) DeleteShare(ctx context.Context, in *DeleteShareRequest, opts ...grpc.CallOption) (*DeleteShareResponse, error) {
+func (c *fileManagerClient) DeleteShare(ctx context.Context, in *ShareRequest, opts ...grpc.CallOption) (*DeleteShareResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DeleteShareResponse)
 	err := c.cc.Invoke(ctx, FileManager_DeleteShare_FullMethodName, in, out, cOpts...)
@@ -324,20 +321,20 @@ func (c *fileManagerClient) DeleteShare(ctx context.Context, in *DeleteShareRequ
 	return out, nil
 }
 
-func (c *fileManagerClient) GetShareQRCode(ctx context.Context, in *GetShareQRCodeRequest, opts ...grpc.CallOption) (*GetShareQRCodeResponse, error) {
+func (c *fileManagerClient) GetShareMeta(ctx context.Context, in *GetShareMetaRequest, opts ...grpc.CallOption) (*ShareMeta, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetShareQRCodeResponse)
-	err := c.cc.Invoke(ctx, FileManager_GetShareQRCode_FullMethodName, in, out, cOpts...)
+	out := new(ShareMeta)
+	err := c.cc.Invoke(ctx, FileManager_GetShareMeta_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *fileManagerClient) GetShareMeta(ctx context.Context, in *GetShareMetaRequest, opts ...grpc.CallOption) (*GetShareMetaResponse, error) {
+func (c *fileManagerClient) CreateShareSession(ctx context.Context, in *CreateShareSessionRequest, opts ...grpc.CallOption) (*ShareSession, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetShareMetaResponse)
-	err := c.cc.Invoke(ctx, FileManager_GetShareMeta_FullMethodName, in, out, cOpts...)
+	out := new(ShareSession)
+	err := c.cc.Invoke(ctx, FileManager_CreateShareSession_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -348,16 +345,6 @@ func (c *fileManagerClient) ListShareDir(ctx context.Context, in *ListShareDirRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListShareDirResponse)
 	err := c.cc.Invoke(ctx, FileManager_ListShareDir_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *fileManagerClient) CreateShareSession(ctx context.Context, in *CreateShareSessionRequest, opts ...grpc.CallOption) (*CreateShareSessionResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateShareSessionResponse)
-	err := c.cc.Invoke(ctx, FileManager_CreateShareSession_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -442,32 +429,30 @@ type FileManagerServer interface {
 	UnzipFileSystem(context.Context, *UnzipFileSystemRequest) (*UnzipFileSystemResponse, error)
 	// 编辑指定文件(系统级)
 	EditFileSystemFile(context.Context, *EditFileSystemFileRequest) (*EditFileSystemFileResponse, error)
-	// 文件下载预签名(系统级)
-	FileSystemPreSign(context.Context, *FileSystemPreSignRequest) (*FileSystemPreSignResponse, error)
-	// 文件上传预签名(系统级)
-	FileSystemPreSignUpload(context.Context, *FileSystemPreSignUploadRequest) (*FileSystemPreSignUploadResponse, error)
+	// 登记一张下载凭证，返回下载地址（inline 为在浏览器里预览）
+	CreateFileDownload(context.Context, *CreateFileDownloadRequest) (*FileDownload, error)
+	// 开始或续传一次上传
+	CreateFileUpload(context.Context, *CreateFileUploadRequest) (*UploadInfo, error)
 	// 获取上传状态
 	GetFileUploadStatus(context.Context, *GetFileUploadStatusRequest) (*GetFileUploadStatusResponse, error)
 	// 上传完成合并分片
 	CompleteFileUpload(context.Context, *CompleteFileUploadRequest) (*CompleteFileUploadResponse, error)
 	// 取消文件上传
 	CancelFileUpload(context.Context, *CancelFileUploadRequest) (*CancelFileUploadResponse, error)
-	// 创建分享(系统级)
-	CreateShare(context.Context, *CreateShareRequest) (*CreateShareResponse, error)
-	// 分享列表(系统级)
+	// 分享一个文件或文件夹
+	CreateShare(context.Context, *CreateShareRequest) (*Share, error)
+	// 我的分享
 	ListShares(context.Context, *ListSharesRequest) (*ListSharesResponse, error)
-	// 更新分享(系统级)
-	UpdateShare(context.Context, *UpdateShareRequest) (*UpdateShareResponse, error)
-	// 删除分享(系统级)
-	DeleteShare(context.Context, *DeleteShareRequest) (*DeleteShareResponse, error)
-	// 分享链接二维码(系统级)：返回公开链接的 PNG 二维码
-	GetShareQRCode(context.Context, *GetShareQRCodeRequest) (*GetShareQRCodeResponse, error)
-	// 公开：获取分享元信息（无需提取码）
-	GetShareMeta(context.Context, *GetShareMetaRequest) (*GetShareMetaResponse, error)
-	// 公开：浏览分享目录（需会话签名）
+	// 修改分享的设置（分享的对象不变）
+	UpdateShare(context.Context, *UpdateShareRequest) (*Share, error)
+	// 删除分享
+	DeleteShare(context.Context, *ShareRequest) (*DeleteShareResponse, error)
+	// 分享页：分享的基本信息（不需要提取码）
+	GetShareMeta(context.Context, *GetShareMetaRequest) (*ShareMeta, error)
+	// 分享页：凭提取码换一个访问会话，之后浏览与下载带会话
+	CreateShareSession(context.Context, *CreateShareSessionRequest) (*ShareSession, error)
+	// 分享页：浏览文件夹分享里的一层
 	ListShareDir(context.Context, *ListShareDirRequest) (*ListShareDirResponse, error)
-	// 公开：用 token(+提取码) 换取一次性会话签名，后续分享请求只带签名不带提取码
-	CreateShareSession(context.Context, *CreateShareSessionRequest) (*CreateShareSessionResponse, error)
 	// 文件来源列表(系统级)
 	ListFileSources(context.Context, *ListFileSourcesRequest) (*ListFileSourcesResponse, error)
 	// 新增文件来源(系统级)
@@ -521,11 +506,11 @@ func (UnimplementedFileManagerServer) UnzipFileSystem(context.Context, *UnzipFil
 func (UnimplementedFileManagerServer) EditFileSystemFile(context.Context, *EditFileSystemFileRequest) (*EditFileSystemFileResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method EditFileSystemFile not implemented")
 }
-func (UnimplementedFileManagerServer) FileSystemPreSign(context.Context, *FileSystemPreSignRequest) (*FileSystemPreSignResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method FileSystemPreSign not implemented")
+func (UnimplementedFileManagerServer) CreateFileDownload(context.Context, *CreateFileDownloadRequest) (*FileDownload, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateFileDownload not implemented")
 }
-func (UnimplementedFileManagerServer) FileSystemPreSignUpload(context.Context, *FileSystemPreSignUploadRequest) (*FileSystemPreSignUploadResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method FileSystemPreSignUpload not implemented")
+func (UnimplementedFileManagerServer) CreateFileUpload(context.Context, *CreateFileUploadRequest) (*UploadInfo, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateFileUpload not implemented")
 }
 func (UnimplementedFileManagerServer) GetFileUploadStatus(context.Context, *GetFileUploadStatusRequest) (*GetFileUploadStatusResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetFileUploadStatus not implemented")
@@ -536,29 +521,26 @@ func (UnimplementedFileManagerServer) CompleteFileUpload(context.Context, *Compl
 func (UnimplementedFileManagerServer) CancelFileUpload(context.Context, *CancelFileUploadRequest) (*CancelFileUploadResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelFileUpload not implemented")
 }
-func (UnimplementedFileManagerServer) CreateShare(context.Context, *CreateShareRequest) (*CreateShareResponse, error) {
+func (UnimplementedFileManagerServer) CreateShare(context.Context, *CreateShareRequest) (*Share, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateShare not implemented")
 }
 func (UnimplementedFileManagerServer) ListShares(context.Context, *ListSharesRequest) (*ListSharesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListShares not implemented")
 }
-func (UnimplementedFileManagerServer) UpdateShare(context.Context, *UpdateShareRequest) (*UpdateShareResponse, error) {
+func (UnimplementedFileManagerServer) UpdateShare(context.Context, *UpdateShareRequest) (*Share, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateShare not implemented")
 }
-func (UnimplementedFileManagerServer) DeleteShare(context.Context, *DeleteShareRequest) (*DeleteShareResponse, error) {
+func (UnimplementedFileManagerServer) DeleteShare(context.Context, *ShareRequest) (*DeleteShareResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteShare not implemented")
 }
-func (UnimplementedFileManagerServer) GetShareQRCode(context.Context, *GetShareQRCodeRequest) (*GetShareQRCodeResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetShareQRCode not implemented")
-}
-func (UnimplementedFileManagerServer) GetShareMeta(context.Context, *GetShareMetaRequest) (*GetShareMetaResponse, error) {
+func (UnimplementedFileManagerServer) GetShareMeta(context.Context, *GetShareMetaRequest) (*ShareMeta, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetShareMeta not implemented")
+}
+func (UnimplementedFileManagerServer) CreateShareSession(context.Context, *CreateShareSessionRequest) (*ShareSession, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateShareSession not implemented")
 }
 func (UnimplementedFileManagerServer) ListShareDir(context.Context, *ListShareDirRequest) (*ListShareDirResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListShareDir not implemented")
-}
-func (UnimplementedFileManagerServer) CreateShareSession(context.Context, *CreateShareSessionRequest) (*CreateShareSessionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateShareSession not implemented")
 }
 func (UnimplementedFileManagerServer) ListFileSources(context.Context, *ListFileSourcesRequest) (*ListFileSourcesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListFileSources not implemented")
@@ -794,38 +776,38 @@ func _FileManager_EditFileSystemFile_Handler(srv interface{}, ctx context.Contex
 	return interceptor(ctx, in, info, handler)
 }
 
-func _FileManager_FileSystemPreSign_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(FileSystemPreSignRequest)
+func _FileManager_CreateFileDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateFileDownloadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(FileManagerServer).FileSystemPreSign(ctx, in)
+		return srv.(FileManagerServer).CreateFileDownload(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: FileManager_FileSystemPreSign_FullMethodName,
+		FullMethod: FileManager_CreateFileDownload_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FileManagerServer).FileSystemPreSign(ctx, req.(*FileSystemPreSignRequest))
+		return srv.(FileManagerServer).CreateFileDownload(ctx, req.(*CreateFileDownloadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _FileManager_FileSystemPreSignUpload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(FileSystemPreSignUploadRequest)
+func _FileManager_CreateFileUpload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateFileUploadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(FileManagerServer).FileSystemPreSignUpload(ctx, in)
+		return srv.(FileManagerServer).CreateFileUpload(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: FileManager_FileSystemPreSignUpload_FullMethodName,
+		FullMethod: FileManager_CreateFileUpload_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FileManagerServer).FileSystemPreSignUpload(ctx, req.(*FileSystemPreSignUploadRequest))
+		return srv.(FileManagerServer).CreateFileUpload(ctx, req.(*CreateFileUploadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -939,7 +921,7 @@ func _FileManager_UpdateShare_Handler(srv interface{}, ctx context.Context, dec 
 }
 
 func _FileManager_DeleteShare_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteShareRequest)
+	in := new(ShareRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
@@ -951,25 +933,7 @@ func _FileManager_DeleteShare_Handler(srv interface{}, ctx context.Context, dec 
 		FullMethod: FileManager_DeleteShare_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FileManagerServer).DeleteShare(ctx, req.(*DeleteShareRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _FileManager_GetShareQRCode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetShareQRCodeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FileManagerServer).GetShareQRCode(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FileManager_GetShareQRCode_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FileManagerServer).GetShareQRCode(ctx, req.(*GetShareQRCodeRequest))
+		return srv.(FileManagerServer).DeleteShare(ctx, req.(*ShareRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -992,24 +956,6 @@ func _FileManager_GetShareMeta_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
-func _FileManager_ListShareDir_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListShareDirRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(FileManagerServer).ListShareDir(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: FileManager_ListShareDir_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(FileManagerServer).ListShareDir(ctx, req.(*ListShareDirRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _FileManager_CreateShareSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateShareSessionRequest)
 	if err := dec(in); err != nil {
@@ -1024,6 +970,24 @@ func _FileManager_CreateShareSession_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(FileManagerServer).CreateShareSession(ctx, req.(*CreateShareSessionRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _FileManager_ListShareDir_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListShareDirRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FileManagerServer).ListShareDir(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FileManager_ListShareDir_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FileManagerServer).ListShareDir(ctx, req.(*ListShareDirRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1170,12 +1134,12 @@ var FileManager_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _FileManager_EditFileSystemFile_Handler,
 		},
 		{
-			MethodName: "FileSystemPreSign",
-			Handler:    _FileManager_FileSystemPreSign_Handler,
+			MethodName: "CreateFileDownload",
+			Handler:    _FileManager_CreateFileDownload_Handler,
 		},
 		{
-			MethodName: "FileSystemPreSignUpload",
-			Handler:    _FileManager_FileSystemPreSignUpload_Handler,
+			MethodName: "CreateFileUpload",
+			Handler:    _FileManager_CreateFileUpload_Handler,
 		},
 		{
 			MethodName: "GetFileUploadStatus",
@@ -1206,20 +1170,16 @@ var FileManager_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _FileManager_DeleteShare_Handler,
 		},
 		{
-			MethodName: "GetShareQRCode",
-			Handler:    _FileManager_GetShareQRCode_Handler,
-		},
-		{
 			MethodName: "GetShareMeta",
 			Handler:    _FileManager_GetShareMeta_Handler,
 		},
 		{
-			MethodName: "ListShareDir",
-			Handler:    _FileManager_ListShareDir_Handler,
-		},
-		{
 			MethodName: "CreateShareSession",
 			Handler:    _FileManager_CreateShareSession_Handler,
+		},
+		{
+			MethodName: "ListShareDir",
+			Handler:    _FileManager_ListShareDir_Handler,
 		},
 		{
 			MethodName: "ListFileSources",

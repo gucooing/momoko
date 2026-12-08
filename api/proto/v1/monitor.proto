@@ -5,24 +5,28 @@ package v1;
 option go_package = "momoko/api/gen/v1;v1";
 
 import "google/api/annotations.proto";
+import "momoko/access.proto";
 
 // 持久性能监控：常驻采集协程按间隔采样写库，分级降采样（原始 → 1 分钟 → 10 分钟 → 1 小时），
 // 查询时按时间范围自动选精度。设置与数据都属于当前节点（远程节点经主控转发）。
 service MonitorManager {
   // 查询时间范围内的监控曲线、汇总、磁盘容量趋势与应用占用排行
   rpc GetMonitorData(GetMonitorDataRequest) returns (GetMonitorDataResponse) {
+    option (momoko.access) = {permission: "monitor:view"};
     option (google.api.http) = {
       get: "/api/v1/monitor/data"
     };
   }
   // 获取监控设置与历史数据占用
   rpc GetMonitorSettings(GetMonitorSettingsRequest) returns (GetMonitorSettingsResponse) {
+    option (momoko.access) = {permission: "monitor:view"};
     option (google.api.http) = {
       get: "/api/v1/monitor/settings"
     };
   }
   // 修改监控设置（是否记录、采样间隔、保留时长、采集项目）；保存后立即按新的保留时长清理一次
   rpc UpdateMonitorSettings(UpdateMonitorSettingsRequest) returns (UpdateMonitorSettingsResponse) {
+    option (momoko.access) = {permission: "monitor:edit"};
     option (google.api.http) = {
       put: "/api/v1/monitor/settings"
       body: "*"
@@ -30,12 +34,14 @@ service MonitorManager {
   }
   // 导出所选时段的监控数据（CSV 文本，按该时段可用的最细精度）
   rpc ExportMonitorData(ExportMonitorDataRequest) returns (ExportMonitorDataResponse) {
+    option (momoko.access) = {permission: "monitor:view"};
     option (google.api.http) = {
       get: "/api/v1/monitor/export"
     };
   }
   // 清空全部历史监控数据
   rpc ClearMonitorHistory(ClearMonitorHistoryRequest) returns (ClearMonitorHistoryResponse) {
+    option (momoko.access) = {permission: "monitor:edit"};
     option (google.api.http) = {
       delete: "/api/v1/monitor/history"
     };

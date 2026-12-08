@@ -11,6 +11,7 @@ import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
+	_ "momoko/api/gen/momoko"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -2354,7 +2355,7 @@ var File_v1_pay_proto protoreflect.FileDescriptor
 
 const file_v1_pay_proto_rawDesc = "" +
 	"\n" +
-	"\fv1/pay.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14v1/game_common.proto\x1a\x17v1/passport_admin.proto\"\n" +
+	"\fv1/pay.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14v1/game_common.proto\x1a\x17v1/passport_admin.proto\x1a\x13momoko/access.proto\"\n" +
 	"\n" +
 	"\bPayEmpty\".\n" +
 	"\x11PayOrderNoRequest\x12\x19\n" +
@@ -2550,33 +2551,41 @@ const file_v1_pay_proto_rawDesc = "" +
 	"\vmerchant_no\x18\x01 \x01(\tR\n" +
 	"merchantNo\x120\n" +
 	"\x14merchant_private_key\x18\x02 \x01(\tR\x12merchantPrivateKey\x12.\n" +
-	"\x13platform_public_key\x18\x03 \x01(\tR\x11platformPublicKey2\xcf\x03\n" +
-	"\x0ePayUserService\x12\x84\x01\n" +
-	"\x16ListWalletTransactions\x12!.v1.ListWalletTransactionsRequest\x1a\".v1.ListWalletTransactionsResponse\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/wallet/transactions\x12i\n" +
-	"\x0fListMyPayOrders\x12\x1a.v1.ListMyPayOrdersRequest\x1a\x1b.v1.ListMyPayOrdersResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/wallet/orders\x12a\n" +
-	"\x0fGetCashierOrder\x12\x15.v1.PayOrderNoRequest\x1a\x10.v1.CashierOrder\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/pay/orders/{order_no}\x12h\n" +
-	"\x0fPayCashierOrder\x12\x15.v1.PayOrderNoRequest\x1a\x10.v1.CashierOrder\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/pay/orders/{order_no}/pay2\xa2\x03\n" +
-	"\x12PayMerchantService\x12y\n" +
-	"\x16CreateMerchantPayOrder\x12!.v1.CreateMerchantPayOrderRequest\x1a\x14.v1.MerchantPayOrder\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/pay/merchant/orders\x12\x81\x01\n" +
-	"\x13GetMerchantPayOrder\x12\x1b.v1.MerchantPayOrderRequest\x1a\x14.v1.MerchantPayOrder\"7\x82\xd3\xe4\x93\x021\x12//api/v1/pay/merchant/orders/{merchant_order_no}\x12\x8c\x01\n" +
-	"\x15CloseMerchantPayOrder\x12\x1b.v1.MerchantPayOrderRequest\x1a\x14.v1.MerchantPayOrder\"@\x82\xd3\xe4\x93\x02::\x01*\"5/api/v1/pay/merchant/orders/{merchant_order_no}/close2\xe4\r\n" +
-	"\x0fPayAdminService\x12t\n" +
-	"\x10AdjustPayWallets\x12\x1b.v1.AdjustPayWalletsRequest\x1a\x1c.v1.AdjustPayWalletsResponse\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/pay/wallets/adjust\x12d\n" +
-	"\x0eListPayWallets\x12\x19.v1.ListPayWalletsRequest\x1a\x1a.v1.ListPayWalletsResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/pay/wallets\x12Z\n" +
-	"\fGetPayWallet\x12\x14.v1.PayWalletRequest\x1a\r.v1.PayWallet\"%\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/pay/wallets/{user_id}\x12x\n" +
-	"\x13ListPayTransactions\x12\x1e.v1.ListPayTransactionsRequest\x1a\x1f.v1.ListPayTransactionsResponse\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/pay/transactions\x12`\n" +
-	"\rListPayOrders\x12\x18.v1.ListPayOrdersRequest\x1a\x19.v1.ListPayOrdersResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/pay/orders\x12j\n" +
-	"\x0eRefundPayOrder\x12\x19.v1.RefundPayOrderRequest\x1a\f.v1.PayEmpty\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/pay/orders/{order_no}/refund\x12d\n" +
-	"\rClosePayOrder\x12\x15.v1.PayOrderNoRequest\x1a\f.v1.PayEmpty\".\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/pay/orders/{order_no}/close\x12f\n" +
-	"\x10MarkPayOrderPaid\x12\x15.v1.PayOrderNoRequest\x1a\f.v1.PayEmpty\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/pay/orders/{order_no}/paid\x12f\n" +
-	"\x0eNotifyPayOrder\x12\x15.v1.PayOrderNoRequest\x1a\f.v1.PayEmpty\"/\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/pay/orders/{order_no}/notify\x12\x91\x01\n" +
-	"\x1aNotifyUndeliveredPayOrders\x12%.v1.NotifyUndeliveredPayOrdersRequest\x1a&.v1.NotifyUndeliveredPayOrdersResponse\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/v1/pay/orders/notify\x12l\n" +
-	"\x10SearchPayServers\x12\x1c.v1.SearchGameServersRequest\x1a\x1d.v1.SearchGameServersResponse\"\x1b\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/pay/servers\x12j\n" +
-	"\x0eGetPayMerchant\x12\x18.v1.PayMerchantIdRequest\x1a\x1a.v1.GetPayMerchantResponse\"\"\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/pay/merchants/{id}\x12l\n" +
-	"\x10ListPayMerchants\x12\x1b.v1.ListPayMerchantsRequest\x1a\x1c.v1.ListPayMerchantsResponse\"\x1d\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/pay/merchants\x12g\n" +
-	"\x11CreatePayMerchant\x12\x1c.v1.CreatePayMerchantRequest\x1a\x12.v1.PayMerchantKey\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/pay/merchants\x12f\n" +
-	"\x11UpdatePayMerchant\x12\x1c.v1.UpdatePayMerchantRequest\x1a\f.v1.PayEmpty\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/pay/merchants/{id}\x12n\n" +
-	"\x13ResetPayMerchantKey\x12\x18.v1.PayMerchantIdRequest\x1a\x12.v1.PayMerchantKey\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/pay/merchants/{id}/keyB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"\x13platform_public_key\x18\x03 \x01(\tR\x11platformPublicKey2\xe7\x03\n" +
+	"\x0ePayUserService\x12\x8a\x01\n" +
+	"\x16ListWalletTransactions\x12!.v1.ListWalletTransactionsRequest\x1a\".v1.ListWalletTransactionsResponse\")\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/wallet/transactions\x12o\n" +
+	"\x0fListMyPayOrders\x12\x1a.v1.ListMyPayOrdersRequest\x1a\x1b.v1.ListMyPayOrdersResponse\"#\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/wallet/orders\x12g\n" +
+	"\x0fGetCashierOrder\x12\x15.v1.PayOrderNoRequest\x1a\x10.v1.CashierOrder\"+\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/pay/orders/{order_no}\x12n\n" +
+	"\x0fPayCashierOrder\x12\x15.v1.PayOrderNoRequest\x1a\x10.v1.CashierOrder\"2\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/pay/orders/{order_no}/pay2\xb4\x03\n" +
+	"\x12PayMerchantService\x12\x7f\n" +
+	"\x16CreateMerchantPayOrder\x12!.v1.CreateMerchantPayOrderRequest\x1a\x14.v1.MerchantPayOrder\",\xca\xf3\x18\x02 \x01\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/pay/merchant/orders\x12\x87\x01\n" +
+	"\x13GetMerchantPayOrder\x12\x1b.v1.MerchantPayOrderRequest\x1a\x14.v1.MerchantPayOrder\"=\xca\xf3\x18\x02 \x01\x82\xd3\xe4\x93\x021\x12//api/v1/pay/merchant/orders/{merchant_order_no}\x12\x92\x01\n" +
+	"\x15CloseMerchantPayOrder\x12\x1b.v1.MerchantPayOrderRequest\x1a\x14.v1.MerchantPayOrder\"F\xca\xf3\x18\x02 \x01\x82\xd3\xe4\x93\x02::\x01*\"5/api/v1/pay/merchant/orders/{merchant_order_no}/close2\xda\x0f\n" +
+	"\x0fPayAdminService\x12\x84\x01\n" +
+	"\x10AdjustPayWallets\x12\x1b.v1.AdjustPayWalletsRequest\x1a\x1c.v1.AdjustPayWalletsResponse\"5\xca\xf3\x18\f\x1a\n" +
+	"pay:wallet\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/pay/wallets/adjust\x12r\n" +
+	"\x0eListPayWallets\x12\x19.v1.ListPayWalletsRequest\x1a\x1a.v1.ListPayWalletsResponse\")\xca\xf3\x18\n" +
+	"\x1a\bpay:view\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/pay/wallets\x12h\n" +
+	"\fGetPayWallet\x12\x14.v1.PayWalletRequest\x1a\r.v1.PayWallet\"3\xca\xf3\x18\n" +
+	"\x1a\bpay:view\x82\xd3\xe4\x93\x02\x1f\x12\x1d/api/v1/pay/wallets/{user_id}\x12\x86\x01\n" +
+	"\x13ListPayTransactions\x12\x1e.v1.ListPayTransactionsRequest\x1a\x1f.v1.ListPayTransactionsResponse\".\xca\xf3\x18\n" +
+	"\x1a\bpay:view\x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/pay/transactions\x12n\n" +
+	"\rListPayOrders\x12\x18.v1.ListPayOrdersRequest\x1a\x19.v1.ListPayOrdersResponse\"(\xca\xf3\x18\n" +
+	"\x1a\bpay:view\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/pay/orders\x12y\n" +
+	"\x0eRefundPayOrder\x12\x19.v1.RefundPayOrderRequest\x1a\f.v1.PayEmpty\">\xca\xf3\x18\v\x1a\tpay:order\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/pay/orders/{order_no}/refund\x12s\n" +
+	"\rClosePayOrder\x12\x15.v1.PayOrderNoRequest\x1a\f.v1.PayEmpty\"=\xca\xf3\x18\v\x1a\tpay:order\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/pay/orders/{order_no}/close\x12u\n" +
+	"\x10MarkPayOrderPaid\x12\x15.v1.PayOrderNoRequest\x1a\f.v1.PayEmpty\"<\xca\xf3\x18\v\x1a\tpay:order\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/pay/orders/{order_no}/paid\x12u\n" +
+	"\x0eNotifyPayOrder\x12\x15.v1.PayOrderNoRequest\x1a\f.v1.PayEmpty\">\xca\xf3\x18\v\x1a\tpay:order\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/pay/orders/{order_no}/notify\x12\xa0\x01\n" +
+	"\x1aNotifyUndeliveredPayOrders\x12%.v1.NotifyUndeliveredPayOrdersRequest\x1a&.v1.NotifyUndeliveredPayOrdersResponse\"3\xca\xf3\x18\v\x1a\tpay:order\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/v1/pay/orders/notify\x12z\n" +
+	"\x10SearchPayServers\x12\x1c.v1.SearchGameServersRequest\x1a\x1d.v1.SearchGameServersResponse\")\xca\xf3\x18\n" +
+	"\x1a\bpay:view\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/pay/servers\x12x\n" +
+	"\x0eGetPayMerchant\x12\x18.v1.PayMerchantIdRequest\x1a\x1a.v1.GetPayMerchantResponse\"0\xca\xf3\x18\n" +
+	"\x1a\bpay:view\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/pay/merchants/{id}\x12z\n" +
+	"\x10ListPayMerchants\x12\x1b.v1.ListPayMerchantsRequest\x1a\x1c.v1.ListPayMerchantsResponse\"+\xca\xf3\x18\n" +
+	"\x1a\bpay:view\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/pay/merchants\x12y\n" +
+	"\x11CreatePayMerchant\x12\x1c.v1.CreatePayMerchantRequest\x1a\x12.v1.PayMerchantKey\"2\xca\xf3\x18\x0e\x1a\fpay:merchant\x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/pay/merchants\x12x\n" +
+	"\x11UpdatePayMerchant\x12\x1c.v1.UpdatePayMerchantRequest\x1a\f.v1.PayEmpty\"7\xca\xf3\x18\x0e\x1a\fpay:merchant\x82\xd3\xe4\x93\x02\x1f:\x01*\x1a\x1a/api/v1/pay/merchants/{id}\x12\x80\x01\n" +
+	"\x13ResetPayMerchantKey\x12\x18.v1.PayMerchantIdRequest\x1a\x12.v1.PayMerchantKey\";\xca\xf3\x18\x0e\x1a\fpay:merchant\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/pay/merchants/{id}/keyB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_pay_proto_rawDescOnce sync.Once
