@@ -116,6 +116,18 @@ func (f AgentWorkspaceFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentWorkspaceMutation", m)
 }
 
+// The ClientHookFunc type is an adapter to allow the use of ordinary
+// function as ClientHook mutator.
+type ClientHookFunc func(context.Context, *gen.ClientHookMutation) (gen.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ClientHookFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.ClientHookMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.ClientHookMutation", m)
+}
+
 // The ClientLogFunc type is an adapter to allow the use of ordinary
 // function as ClientLog mutator.
 type ClientLogFunc func(context.Context, *gen.ClientLogMutation) (gen.Value, error)

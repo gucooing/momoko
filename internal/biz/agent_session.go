@@ -362,7 +362,7 @@ func (uc *AgentUsecase) saveUploads(ctx context.Context, sessionID, cwd string, 
 			out = append(out, agentrun.Upload{Kind: "snippet", Name: name, Path: path, Text: a.GetText()})
 			continue
 		}
-		path, err := uc.takeUpload(ctx, userID, a.GetUploadId(), dir, agentUploadMax)
+		path, err := uc.uploads.TakeUpload(ctx, userID, a.GetUploadId(), dir, agentUploadMax)
 		if err != nil {
 			return nil, err
 		}

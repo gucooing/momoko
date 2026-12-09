@@ -52,6 +52,10 @@ export function outcomeOf(e: GmExecution): OperationOutcome {
         }
         if (d.removed) detail.removed = true
         if (d.name) detail.name = d.name
+        if (d.enabled !== undefined) {
+          detail.enabled = d.enabled
+          detail.changed = !!d.changed
+        }
         if (Object.keys(detail).length) row.detail = detail
       }
       return row

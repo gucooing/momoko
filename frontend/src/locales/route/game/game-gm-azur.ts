@@ -4,7 +4,7 @@ export default {
     gm: {
       commands: {
         azurpromilia: {
-          player: { mail: '发送邮件（含附件）', kick: '强制下线', ban: '封禁', unban: '解封', password: '重置登录密码', rename: '改昵称' },
+          player: { mail: '发送邮件（含附件）', kick: '强制下线', ban: '封禁', unban: '解封', password: '重置登录密码', rename: '改昵称', gm: 'GM 命令权限' },
           item: { adjust: '调整道具与货币' },
           hero: { set: '修改角色' },
           pet: { set: '修改奇波' },
@@ -96,7 +96,10 @@ export default {
           logins: '登录次数',
           gmExecutions: 'GM 记录',
           ban: '封禁',
+          gm: 'GM 命令',
         },
+        gmOn: '可以使用',
+        gmOff: '不能使用',
         birthday: '{m} 月 {d} 日',
         banUntil: '封禁至 {time}',
         banForever: '永久封禁',
@@ -187,6 +190,7 @@ export default {
         reason: '封禁原因（游戏内显示）',
         password: '新密码（6–64 位）',
         name: '新昵称',
+        gm: '允许在游戏内使用 GM 命令（不勾选则禁止）',
         addReward: '添加',
         kind: '种类',
         searchItem: '搜索名称或 ID',
@@ -243,7 +247,7 @@ export default {
     gm: {
       commands: {
         azurpromilia: {
-          player: { mail: '發送郵件（含附件）', kick: '強制下線', ban: '封禁', unban: '解封', password: '重設登入密碼', rename: '改暱稱' },
+          player: { mail: '發送郵件（含附件）', kick: '強制下線', ban: '封禁', unban: '解封', password: '重設登入密碼', rename: '改暱稱', gm: 'GM 指令權限' },
           item: { adjust: '調整道具與貨幣' },
           hero: { set: '修改角色' },
           pet: { set: '修改奇波' },
@@ -335,7 +339,10 @@ export default {
           logins: '登入次數',
           gmExecutions: 'GM 記錄',
           ban: '封禁',
+          gm: 'GM 指令',
         },
+        gmOn: '可以使用',
+        gmOff: '不能使用',
         birthday: '{m} 月 {d} 日',
         banUntil: '封禁至 {time}',
         banForever: '永久封禁',
@@ -426,6 +433,7 @@ export default {
         reason: '封禁原因（遊戲內顯示）',
         password: '新密碼（6–64 位）',
         name: '新暱稱',
+        gm: '允許在遊戲內使用 GM 指令（不勾選則禁止）',
         addReward: '新增',
         kind: '種類',
         searchItem: '搜尋名稱或 ID',
@@ -482,7 +490,7 @@ export default {
     gm: {
       commands: {
         azurpromilia: {
-          player: { mail: 'Send mail (with attachments)', kick: 'Kick', ban: 'Ban', unban: 'Unban', password: 'Reset password', rename: 'Rename' },
+          player: { mail: 'Send mail (with attachments)', kick: 'Kick', ban: 'Ban', unban: 'Unban', password: 'Reset password', rename: 'Rename', gm: 'GM command access' },
           item: { adjust: 'Adjust items and currencies' },
           hero: { set: 'Edit character' },
           pet: { set: 'Edit Kibo' },
@@ -574,7 +582,10 @@ export default {
           logins: 'Logins',
           gmExecutions: 'GM log',
           ban: 'Ban',
+          gm: 'GM commands',
         },
+        gmOn: 'Allowed',
+        gmOff: 'Not allowed',
         birthday: '{m}/{d}',
         banUntil: 'Banned until {time}',
         banForever: 'Banned permanently',
@@ -665,6 +676,7 @@ export default {
         reason: 'Reason (shown in game)',
         password: 'New password (6–64 characters)',
         name: 'New nickname',
+        gm: 'Allow in-game GM commands (uncheck to disallow)',
         addReward: 'Add',
         kind: 'Kind',
         searchItem: 'Search name or ID',

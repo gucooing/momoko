@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package v1;
+
+option go_package = "momoko/api/gen/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/api/httpbody.proto";
+import "momoko/access.proto";
+
+// 通行证端口上的客户端 Hook：能玩一台服务器的玩家，取这台服务器所属游戏现在的 Hook 包（启动器、安卓客户端用）。
+// 发给客户端的只有加密后的整包；包里的信息（游戏、平台、客户端版本号、版本）要解密后才看得到。客户端缓存加密包，
+// 版本 id 变了才重新下载；每次启动都向 Momoko 申请这个版本的密钥，申请用这个版本的 RSA 公钥加密，密钥不保存。
+// 能不能玩和申请启动票据是同一个判断；不能玩回 PASSPORT_LAUNCH_NO_ACCESS。
+service ClientHookService {
+  // 现在的 Hook 包是哪个版本（不含包里的信息）；这个游戏、平台没有上传的回 CLIENT_HOOK_NOT_FOUND
+  rpc GetLaunchHook(GetLaunchHookRequest) returns (LaunchHook) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {
+      get: "/api/v1/launch/servers/{server_id}/hooks/{platform}"
+    };
+  }
+  // 下载加密后的 Hook 包（application/octet-stream）；id 已经被替换掉时回 CLIENT_HOOK_NOT_FOUND，客户端重新取信息
+  rpc DownloadLaunchHook(LaunchHookRequest) returns (google.api.HttpBody) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {
+      get: "/api/v1/launch/servers/{server_id}/hooks/{platform}/{id}"
+    };
+  }
+  // 申请这个版本的密钥：request 是用这个版本的 RSA 公钥加密的会话密钥，回用会话密钥加密的版本密钥。
+  // 请求解不开回 CLIENT_HOOK_KEY_REQUEST_INVALID；id 已经被替换掉时回 CLIENT_HOOK_NOT_FOUND
+  rpc RequestLaunchHookKey(RequestLaunchHookKeyRequest) returns (LaunchHookKey) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {
+      post: "/api/v1/launch/servers/{server_id}/hooks/{platform}/{id}/key"
+      body: "*"
+    };
+  }
+}
+
+message GetLaunchHookRequest {
+  string server_id = 1;
+  // windows / android
+  string platform = 2;
+}
+
+message LaunchHook {
+  // 这个版本的 id，每次上传都不同：和缓存的不一样时才下载
+  string id = 1;
+  // 加密后的包的 SHA-256（十六进制小写）
+  string sha256 = 2;
+  // 加密后的包的大小（字节）
+  int64 size = 3;
+  // 这个版本的 RSA 公钥（PKIX DER 的 base64），每个版本都不同：申请密钥时用它加密
+  string public_key = 4;
+}
+
+message LaunchHookRequest {
+  string server_id = 1;
+  string platform = 2;
+  string id = 3;
+}
+
+message RequestLaunchHookKeyRequest {
+  string server_id = 1;
+  string platform = 2;
+  string id = 3;
+  // 客户端新生成的 32 字节会话密钥，用这个版本的 RSA 公钥加密（RSA-OAEP，SHA-256），base64
+  string request = 4;
+}
+
+message LaunchHookKey {
+  // 这个版本的密钥，用会话密钥加密（AES-256-GCM，附加数据为版本 id）：12 字节 nonce 后接密文，base64
+  string key = 1;
+}

@@ -1,4 +1,4 @@
-<!-- 蓝色星原 操作的参数表单（GmGame.paramsForm）：邮件（含附件）、调整道具与货币、封禁、重置密码、改昵称；
+<!-- 蓝色星原 操作的参数表单（GmGame.paramsForm）：邮件（含附件）、调整道具与货币、封禁、重置密码、改昵称、GM 命令权限；
      参数字段与服务端（pkg/mgp/azurpromilia）的操作参数相同。没填好时给出原因（共用面板据此禁止执行）。 -->
 <template>
   <div v-if="hasFields" class="azp">
@@ -42,6 +42,7 @@
     <GmField v-else-if="operation.id === 'player.rename'" :label="t('azurGm.form.name')" required short>
       <UInput v-model="name" :maxlength="32" :disabled="disabled" />
     </GmField>
+    <UCheckbox v-else-if="operation.id === 'player.gm'" v-model="gm" :label="t('azurGm.form.gm')" :disabled="disabled" />
   </div>
 </template>
 
@@ -61,7 +62,7 @@ const emit = defineEmits<{ 'update:modelValue': [value: Record<string, unknown>]
 
 const { t } = useI18n()
 
-const FIELDS = ['player.mail', 'item.adjust', 'player.ban', 'player.password', 'player.rename']
+const FIELDS = ['player.mail', 'item.adjust', 'player.ban', 'player.password', 'player.rename', 'player.gm']
 const hasFields = computed(() => FIELDS.includes(props.operation.id))
 const takeTypes = REWARD_KINDS.filter((k) => canTake(k.type)).map((k) => k.type)
 
@@ -71,6 +72,7 @@ const take = ref<Reward[]>([])
 const ban = reactive({ permanent: false, until: '', reason: '' })
 const password = ref('')
 const name = ref('')
+const gm = ref(true)
 
 // 换操作（共用面板换操作或重新打开）时清空
 watch(
@@ -82,6 +84,7 @@ watch(
     Object.assign(ban, { permanent: false, until: '', reason: '' })
     password.value = ''
     name.value = ''
+    gm.value = true
   },
 )
 
@@ -115,6 +118,8 @@ const state = computed((): { params: Record<string, unknown>; invalid: string } 
       const one = props.targets.length > 1 ? t('azurGm.ops.onePlayer') : ''
       return { params: { name: name.value.trim() }, invalid: one || (name.value.trim() ? '' : required(t('azurGm.form.name'))) }
     }
+    case 'player.gm':
+      return { params: { enabled: gm.value }, invalid: '' }
   }
   return { params: {}, invalid: '' }
 })

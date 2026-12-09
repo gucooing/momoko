@@ -12,6 +12,7 @@ import (
 	"momoko/internal/data/ent/gen/agentsession"
 	"momoko/internal/data/ent/gen/agentskill"
 	"momoko/internal/data/ent/gen/agentworkspace"
+	"momoko/internal/data/ent/gen/clienthook"
 	"momoko/internal/data/ent/gen/clientlog"
 	"momoko/internal/data/ent/gen/emailtemplate"
 	"momoko/internal/data/ent/gen/fileshare"
@@ -625,6 +626,89 @@ func init() {
 	agentworkspaceDescID := agentworkspaceFields[0].Descriptor()
 	// agentworkspace.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	agentworkspace.IDValidator = agentworkspaceDescID.Validators[0].(func(string) error)
+	clienthookMixin := schema.ClientHook{}.Mixin()
+	clienthookMixinFields0 := clienthookMixin[0].Fields()
+	_ = clienthookMixinFields0
+	clienthookFields := schema.ClientHook{}.Fields()
+	_ = clienthookFields
+	// clienthookDescCreateTime is the schema descriptor for create_time field.
+	clienthookDescCreateTime := clienthookMixinFields0[0].Descriptor()
+	// clienthook.DefaultCreateTime holds the default value on creation for the create_time field.
+	clienthook.DefaultCreateTime = clienthookDescCreateTime.Default.(func() time.Time)
+	// clienthookDescUpdateTime is the schema descriptor for update_time field.
+	clienthookDescUpdateTime := clienthookMixinFields0[1].Descriptor()
+	// clienthook.DefaultUpdateTime holds the default value on creation for the update_time field.
+	clienthook.DefaultUpdateTime = clienthookDescUpdateTime.Default.(func() time.Time)
+	// clienthook.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	clienthook.UpdateDefaultUpdateTime = clienthookDescUpdateTime.UpdateDefault.(func() time.Time)
+	// clienthookDescGame is the schema descriptor for game field.
+	clienthookDescGame := clienthookFields[1].Descriptor()
+	// clienthook.GameValidator is a validator for the "game" field. It is called by the builders before save.
+	clienthook.GameValidator = func() func(string) error {
+		validators := clienthookDescGame.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(game string) error {
+			for _, fn := range fns {
+				if err := fn(game); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// clienthookDescClient is the schema descriptor for client field.
+	clienthookDescClient := clienthookFields[3].Descriptor()
+	// clienthook.ClientValidator is a validator for the "client" field. It is called by the builders before save.
+	clienthook.ClientValidator = clienthookDescClient.Validators[0].(func(int64) error)
+	// clienthookDescVersion is the schema descriptor for version field.
+	clienthookDescVersion := clienthookFields[4].Descriptor()
+	// clienthook.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	clienthook.VersionValidator = func() func(string) error {
+		validators := clienthookDescVersion.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(version string) error {
+			for _, fn := range fns {
+				if err := fn(version); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// clienthookDescSha256 is the schema descriptor for sha256 field.
+	clienthookDescSha256 := clienthookFields[5].Descriptor()
+	// clienthook.Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.
+	clienthook.Sha256Validator = clienthookDescSha256.Validators[0].(func(string) error)
+	// clienthookDescSize is the schema descriptor for size field.
+	clienthookDescSize := clienthookFields[6].Descriptor()
+	// clienthook.SizeValidator is a validator for the "size" field. It is called by the builders before save.
+	clienthook.SizeValidator = clienthookDescSize.Validators[0].(func(int64) error)
+	// clienthookDescContentKey is the schema descriptor for content_key field.
+	clienthookDescContentKey := clienthookFields[7].Descriptor()
+	// clienthook.ContentKeyValidator is a validator for the "content_key" field. It is called by the builders before save.
+	clienthook.ContentKeyValidator = clienthookDescContentKey.Validators[0].(func(string) error)
+	// clienthookDescPrivateKey is the schema descriptor for private_key field.
+	clienthookDescPrivateKey := clienthookFields[8].Descriptor()
+	// clienthook.PrivateKeyValidator is a validator for the "private_key" field. It is called by the builders before save.
+	clienthook.PrivateKeyValidator = clienthookDescPrivateKey.Validators[0].(func(string) error)
+	// clienthookDescPublicKey is the schema descriptor for public_key field.
+	clienthookDescPublicKey := clienthookFields[9].Descriptor()
+	// clienthook.PublicKeyValidator is a validator for the "public_key" field. It is called by the builders before save.
+	clienthook.PublicKeyValidator = clienthookDescPublicKey.Validators[0].(func(string) error)
+	// clienthookDescUploadedBy is the schema descriptor for uploaded_by field.
+	clienthookDescUploadedBy := clienthookFields[10].Descriptor()
+	// clienthook.UploadedByValidator is a validator for the "uploaded_by" field. It is called by the builders before save.
+	clienthook.UploadedByValidator = clienthookDescUploadedBy.Validators[0].(func(string) error)
+	// clienthookDescID is the schema descriptor for id field.
+	clienthookDescID := clienthookFields[0].Descriptor()
+	// clienthook.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	clienthook.IDValidator = clienthookDescID.Validators[0].(func(string) error)
 	clientlogFields := schema.ClientLog{}.Fields()
 	_ = clientlogFields
 	// clientlogDescUserID is the schema descriptor for user_id field.

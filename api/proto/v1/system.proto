@@ -1734,6 +1734,8 @@ enum OperationType {
   OperationTypeGameServerPayConnect = 177;
   OperationTypePayOrderNotifyUndelivered = 178;
   OperationTypePayOrderMarkPaid = 179;
+  OperationTypeClientHookSave = 180;
+  OperationTypeClientHookDelete = 181;
 }
 
 message ListOperationLogsRequest {

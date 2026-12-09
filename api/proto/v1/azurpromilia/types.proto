@@ -134,6 +134,11 @@ message PlayerDetail {
   Overview overview = 2;
 }
 
+// 玩家能否使用游戏内 GM 命令。
+message PlayerGm {
+  bool granted = 1;
+}
+
 // 一次登录；还没登出时 logout_at 为 0。
 message Login {
   double login_at = 1;
@@ -255,6 +260,9 @@ message OperationData {
   // hero.set / pet.set：修改前后的数值
   HeroChange hero = 7;
   PetChange pet = 8;
+  // player.gm：之后是否允许使用 GM 命令，以及是否有变化
+  optional bool enabled = 9;
+  bool changed = 10;
 }
 
 // 英雄可由 GM 设定的养成数值：等级、突破、星级、好感。

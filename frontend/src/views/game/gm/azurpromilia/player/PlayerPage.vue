@@ -182,7 +182,7 @@ import * as api from '@/api/azurpromilia'
 import type { DataTableColumn } from '@/components/ui/DataTable.vue'
 import type { GetPlayerResponse } from '@/types/v1/azurpromilia/gm'
 import type { GmExecution } from '@/types/v1/game_gm'
-import type { Item, Pet, PetValues, Reward } from '@/types/v1/azurpromilia/types'
+import type { Item, Pet, PetValues, PlayerGm, Reward } from '@/types/v1/azurpromilia/types'
 import { typeOfKind } from '@/games/azurpromilia/names'
 import {
   clampPetLevel,
@@ -235,10 +235,15 @@ const banText = computed(() => {
   return p.bannedUntil ? t('azurGm.player.banUntil', { time: fmtTime(p.bannedUntil) }) : t('azurGm.player.banForever')
 })
 
+// 能否用 GM 命令：只有建了角色才有（没有角色时游戏服务端不回）
+const gm = shallowRef<PlayerGm>()
+
 const load = async () => {
   if (!serverId || !pid) return
   try {
-    detail.value = await api.getPlayer(serverId, pid)
+    const d = await api.getPlayer(serverId, pid)
+    gm.value = d.overview ? await api.getPlayerGm(serverId, pid) : undefined
+    detail.value = d
     error.value = ''
   } catch (e) {
     error.value = errorMessage(e)
@@ -270,6 +275,7 @@ const overviewItems = computed(() => {
       { label: t('azurGm.player.fields.logins'), value: o.logins },
     )
   }
+  if (gm.value) items.push({ label: t('azurGm.player.fields.gm'), value: gm.value.granted ? t('azurGm.player.gmOn') : t('azurGm.player.gmOff') })
   return items
 })
 

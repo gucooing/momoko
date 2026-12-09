@@ -85,6 +85,7 @@
 | `game:server` | 游戏服务器：接入、托管、设置、更新、备份 |
 | `game:gm` | GM 运营：所有服务器的全部 GM 操作，审批玩家申请 |
 | `game:passport` | 用户通行证：玩家账号、邀请、通行证设置 |
+| `game:hook` | 客户端 Hook：上传、删除启动器与安卓客户端用的 Hook 包 |
 | `pay:view` | 查看商户、订单、钱包 |
 | `pay:merchant` `pay:order` `pay:wallet` | 管理商户；处理订单；调整余额 |
 

@@ -77,6 +77,7 @@ momoko install
 - [GM 运营](docs/gm.md)
 - [用户通行证](docs/passport.md)
 - [支付](docs/pay.md)
+- [客户端 Hook](docs/client-hook.md)
 
 **接入**
 

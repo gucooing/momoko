@@ -46,6 +46,7 @@ var ProviderSet = wire.NewSet(
 	NewGmClientLogRepo,
 	NewPassportRepo,
 	NewPayRepo,
+	NewClientHookRepo,
 	NewAgentRepo,
 	NewMcpRepo,
 )

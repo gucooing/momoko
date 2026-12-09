@@ -32,6 +32,8 @@ type Tx struct {
 	AgentSkill *AgentSkillClient
 	// AgentWorkspace is the client for interacting with the AgentWorkspace builders.
 	AgentWorkspace *AgentWorkspaceClient
+	// ClientHook is the client for interacting with the ClientHook builders.
+	ClientHook *ClientHookClient
 	// ClientLog is the client for interacting with the ClientLog builders.
 	ClientLog *ClientLogClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
@@ -274,6 +276,7 @@ func (tx *Tx) init() {
 	tx.AgentSession = NewAgentSessionClient(tx.config)
 	tx.AgentSkill = NewAgentSkillClient(tx.config)
 	tx.AgentWorkspace = NewAgentWorkspaceClient(tx.config)
+	tx.ClientHook = NewClientHookClient(tx.config)
 	tx.ClientLog = NewClientLogClient(tx.config)
 	tx.EmailTemplate = NewEmailTemplateClient(tx.config)
 	tx.FileShare = NewFileShareClient(tx.config)

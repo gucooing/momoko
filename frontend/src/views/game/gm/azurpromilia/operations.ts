@@ -12,6 +12,7 @@ export const azurOperations: OperationDef[] = [
   { id: 'player.unban', title: '解封', group: '账号', risk: 'high', target: 'players', selfService: true, dryRun: true, params: noParams },
   { id: 'player.password', title: '重置登录密码', group: '账号', risk: 'high', target: 'players', selfService: true, dryRun: false, params: noParams },
   { id: 'player.rename', title: '改昵称', group: '账号', risk: 'low', target: 'player', selfService: true, dryRun: true, params: noParams },
+  { id: 'player.gm', title: 'GM 命令权限', group: '账号', risk: 'high', target: 'players', selfService: false, dryRun: true, params: noParams },
   { id: 'hero.set', title: '修改角色', group: '养成', risk: 'high', target: 'player', selfService: false, dryRun: false, params: noParams },
   { id: 'pet.set', title: '修改奇波', group: '养成', risk: 'high', target: 'player', selfService: false, dryRun: false, params: noParams },
   { id: 'mail.send', title: '邮件补偿', group: '运营', risk: 'high', target: 'server', selfService: false, dryRun: true, params: noParams },

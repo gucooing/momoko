@@ -110,7 +110,9 @@ const (
 	// GameGM 允许进入 GM 运营：能进的管理员可以对任何服务器执行全部 GM 指令，并处理玩家自助申请。
 	GameGM Permissions = "game:gm"
 	// GamePassport 允许管理用户通行证（玩家账号独立于 Momoko 用户）：查看与管理玩家、绑定、邀请与通行证设置。
-	GamePassport    Permissions = "game:passport"
+	GamePassport Permissions = "game:passport"
+	// GameHook 允许管理客户端 Hook：上传、删除启动器与安卓客户端用的 Hook 包（管服务器的 game:server 不包含这项）。
+	GameHook        Permissions = "game:hook"
 	PayView         Permissions = "pay:view"
 	PayWalletEdit   Permissions = "pay:wallet"
 	PayOrderEdit    Permissions = "pay:order"

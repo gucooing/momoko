@@ -122,6 +122,14 @@ func (s *AzurPromiliaGMService) GetPlayer(ctx context.Context, req *az.PlayerReq
 	return out, nil
 }
 
+func (s *AzurPromiliaGMService) GetPlayerGm(ctx context.Context, req *az.PlayerRequest) (*az.PlayerGm, error) {
+	g, err := s.client(ctx, req.ServerId)
+	if err != nil {
+		return nil, err
+	}
+	return gameResult(g.GM(ctx, req.Pid))
+}
+
 func (s *AzurPromiliaGMService) ListPlayerLogins(ctx context.Context, req *az.PageRequest) (*az.LoginPage, error) {
 	g, err := s.client(ctx, req.ServerId)
 	if err != nil {

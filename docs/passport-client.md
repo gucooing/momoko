@@ -146,3 +146,15 @@ lt2.<b64url(payload)>.<b64url(HMAC-SHA256(应用密钥, "momoko-launch-ticket.v2
 ## 6. 付款
 
 客户端不调 Momoko 的支付接口，只向自己的游戏服务端下单，拿到付款页地址后打开。见[支付接入](pay-integration.md)。
+
+## 7. 取 Hook 包
+
+启动器和安卓客户端的 Hook 从 Momoko 取，要通行证访问令牌，只给能玩这台服务器的玩家。拿到的只有加密包，包里的信息解密后才看得到；每次启动都要申请这个版本的密钥：
+
+| 接口 | 作用 |
+| --- | --- |
+| `GET /api/v1/launch/servers/{serverId}/hooks/{platform}` | 现在的包是哪个版本：`id`、`sha256`、`size`、`publicKey` |
+| `GET /api/v1/launch/servers/{serverId}/hooks/{platform}/{id}` | 下载加密包（`application/octet-stream`，不是 JSON 信封）；`id` 和缓存的一样时不用下载 |
+| `POST /api/v1/launch/servers/{serverId}/hooks/{platform}/{id}/key` | `{request}`：用 `publicKey` 加密的会话密钥；回 `{key}`：用会话密钥加密的版本密钥 |
+
+`platform` 为 `windows` 或 `android`。解密后读包头部的客户端版本号：等于自己时使用；大于自己时强制更新客户端；小于自己时 Hook 包还没跟上。包的格式、加密方式、每一步怎么做和错误代码见[客户端 Hook](client-hook.md#客户端怎么取)。

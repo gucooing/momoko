@@ -13,6 +13,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -24,6 +25,7 @@ import (
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/data/ent/gen"
 	"momoko/internal/data/ent/gen/fileshare"
+	"momoko/pkg/agentfs"
 	"momoko/pkg/auth"
 	"momoko/pkg/cache"
 	"momoko/pkg/file"
@@ -835,6 +837,118 @@ func (f *FileUsecase) CancelFileUpload(ctx context.Context, userID, uploadID str
 	}
 	uploadCache.Del(uploadID)
 	return nil
+}
+
+// ---- 业务模块的暂存上传 ----
+//
+// 别的模块（Agent 的附件与技能压缩包、客户端 Hook 包）要收一个文件时也走标准的分片上传：StageUpload 让文件传进
+// 这个人自己的暂存目录 data/uploads/<用户>/<指纹>/<文件名>，模块用的时候按 uploadId 取走（TakeUpload）。
+
+const (
+	stagingDataDir = "data/uploads"
+	// stagingTTL 传上来一直没取走的文件留多久。
+	stagingTTL = 24 * time.Hour
+)
+
+// uploadHashPattern 上传的文件指纹：前端算的，拿来当暂存目录的名字。
+var uploadHashPattern = regexp.MustCompile(`^[A-Za-z0-9_-]{8,128}$`)
+
+// stagingDir 一个人传上来、还没取走的文件：按指纹分目录，同一个文件续传、再传一次直接用。
+func stagingDir(userID string) string {
+	root, err := filepath.Abs(stagingDataDir)
+	if err != nil {
+		root = stagingDataDir
+	}
+	return filepath.Join(root, userID)
+}
+
+// StageUpload 开始或续传一个文件到 userID 的暂存目录；同一个文件传完了的直接返回已完成。max 是这个用途允许的大小。
+func (f *FileUsecase) StageUpload(ctx context.Context, userID, fileName string, fileSize int64, hash string, max int64) (*v1.UploadInfo, error) {
+	name := path.Base(filepath.ToSlash(strings.TrimSpace(fileName)))
+	if name == "" || name == "." || name == "/" {
+		return nil, response.BadRequest("文件名不对")
+	}
+	if fileSize <= 0 {
+		return nil, response.BadRequest("文件 " + name + " 是空的")
+	}
+	if fileSize > max {
+		return nil, response.BadRequest(fmt.Sprintf("文件 %s 太大了，最多 %d MB", name, max>>20))
+	}
+	if !uploadHashPattern.MatchString(hash) {
+		return nil, response.BadRequest("文件指纹不对")
+	}
+	dir := stagingDir(userID)
+	sweepStaging(dir)
+	store, err := file.NewLocalStore(dir)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	// 上传的目标是目录：收尾后文件在 <目录>/<文件名>
+	seed := file.NewChunkedUpload(hash, filepath.Join(dir, hash), name, uint64(fileSize), true)
+	row, err := f.repo.GetOrCreate(ctx, userID, seed)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	if row.Completed {
+		if agentfs.IsFile(filepath.Join(row.Path, row.FileName)) {
+			return toUploadInfo(row, &file.Upload{}), nil
+		}
+		// 传完的文件已经被取走或清掉了：重新传
+		if err := f.repo.DeleteUploadCascade(ctx, row.ID); err != nil {
+			return nil, ErrSystem(err)
+		}
+		if row, err = f.repo.GetOrCreate(ctx, userID, seed); err != nil {
+			return nil, ErrSystem(err)
+		}
+	}
+	u, err := buildUpload(f.repo, userID, row)
+	if err != nil {
+		return nil, err
+	}
+	if err := store.PrepareUpload(ctx, u); err != nil {
+		return nil, ErrSystem(err)
+	}
+	uploadCache.Set(row.ID, &file.ChunkedUpload{FileUpload: row})
+	return toUploadInfo(row, u), nil
+}
+
+// TakeUpload 取走 userID 一个传完的暂存文件：挪进 dir（放进一个新建的子目录，同名的不冲突），上传记录删掉。
+// 返回挪过去的路径。max 是这个用途允许的大小。
+func (f *FileUsecase) TakeUpload(ctx context.Context, userID, uploadID, dir string, max int64) (string, error) {
+	row, err := f.repo.QueryByUserID(ctx, userID, uploadID)
+	if err != nil || !row.Completed {
+		return "", response.BadRequest("文件还没传完")
+	}
+	if int64(row.FileSize) > max {
+		return "", response.BadRequest("文件 " + row.FileName + " 太大了")
+	}
+	staged := filepath.Join(row.Path, row.FileName)
+	if !within([]string{stagingDir(userID)}, staged) || !agentfs.IsFile(staged) {
+		return "", response.BadRequest("文件 " + row.FileName + " 不在了，重新传一次")
+	}
+	full, err := agentfs.Adopt(dir, staged)
+	if err != nil {
+		return "", response.BadRequest("保存文件 " + row.FileName + " 失败：" + err.Error())
+	}
+	_ = os.Remove(row.Path)
+	if err := f.repo.DeleteUploadCascade(ctx, row.ID); err != nil {
+		return "", ErrSystem(err)
+	}
+	return full, nil
+}
+
+// sweepStaging 清掉暂存目录里放了很久没取走的文件（传了又没用上的）。
+func sweepStaging(dir string) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	cutoff := time.Now().Add(-stagingTTL)
+	for _, e := range entries {
+		if info, err := e.Info(); err == nil && info.ModTime().Before(cutoff) {
+			agentfs.RemoveAll(filepath.Join(dir, e.Name()))
+		}
+	}
 }
 
 // PutUploadPart 收下 userID 自己的上传会话的一个分片。

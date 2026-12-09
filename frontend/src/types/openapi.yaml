@@ -3026,6 +3026,30 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.azurpromilia.ItemPage'
+    /api/v1/azurpromilia/gm/{serverId}/players/{pid}/gm:
+        get:
+            tags:
+                - AzurPromiliaGMService
+            description: 能否使用游戏内 GM 命令（改动经操作 player.gm）
+            operationId: AzurPromiliaGMService_GetPlayerGm
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: pid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.azurpromilia.PlayerGm'
     /api/v1/azurpromilia/gm/{serverId}/players/{pid}/heroes:
         get:
             tags:
@@ -6519,6 +6543,80 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.ListGameAdaptersResponse'
+    /api/v1/game/client-hooks:
+        get:
+            tags:
+                - ClientHookAdminService
+            description: Momoko 认识的每个游戏的每个平台，各自现在的 Hook 包
+            operationId: ClientHookAdminService_ListClientHooks
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListClientHooksResponse'
+        post:
+            tags:
+                - ClientHookAdminService
+            description: 用传完的明文包替换包里写明的游戏、平台现在的 Hook 包
+            operationId: ClientHookAdminService_SaveClientHook
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.SaveClientHookRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ClientHook'
+    /api/v1/game/client-hooks/uploads:
+        post:
+            tags:
+                - ClientHookAdminService
+            description: 申请上传一个明文包：标准的分片上传，传进自己的暂存目录，上传完按 upload_id 取走
+            operationId: ClientHookAdminService_CreateClientHookUpload
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.CreateClientHookUploadRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.UploadInfo'
+    /api/v1/game/client-hooks/{game}/{platform}:
+        delete:
+            tags:
+                - ClientHookAdminService
+            description: 删除一个游戏、平台的 Hook 包：删除后这个平台的玩家不能启动，直到再上传
+            operationId: ClientHookAdminService_DeleteClientHook
+            parameters:
+                - name: game
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: platform
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ClientHookEmpty'
     /api/v1/game/client-logs:
         get:
             tags:
@@ -10246,6 +10344,95 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.PassportLaunchServer'
+    /api/v1/launch/servers/{serverId}/hooks/{platform}:
+        get:
+            tags:
+                - ClientHookService
+            description: 现在的 Hook 包是哪个版本（不含包里的信息）；这个游戏、平台没有上传的回 CLIENT_HOOK_NOT_FOUND
+            operationId: ClientHookService_GetLaunchHook
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: platform
+                  in: path
+                  description: windows / android
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.LaunchHook'
+    /api/v1/launch/servers/{serverId}/hooks/{platform}/{id}:
+        get:
+            tags:
+                - ClientHookService
+            description: 下载加密后的 Hook 包（application/octet-stream）；id 已经被替换掉时回 CLIENT_HOOK_NOT_FOUND，客户端重新取信息
+            operationId: ClientHookService_DownloadLaunchHook
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: platform
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        '*/*': {}
+    /api/v1/launch/servers/{serverId}/hooks/{platform}/{id}/key:
+        post:
+            tags:
+                - ClientHookService
+            description: |-
+                申请这个版本的密钥：request 是用这个版本的 RSA 公钥加密的会话密钥，回用会话密钥加密的版本密钥。
+                 请求解不开回 CLIENT_HOOK_KEY_REQUEST_INVALID；id 已经被替换掉时回 CLIENT_HOOK_NOT_FOUND
+            operationId: ClientHookService_RequestLaunchHookKey
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: platform
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.RequestLaunchHookKeyRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.LaunchHookKey'
     /api/v1/launch/servers/{serverId}/ticket:
         post:
             tags:
@@ -15831,6 +16018,45 @@ components:
                 deleted:
                     type: string
                     description: 删除的行数
+        v1.ClientHook:
+            type: object
+            properties:
+                game:
+                    type: string
+                    description: 游戏 ID（gakumas、azurpromilia）
+                platform:
+                    type: string
+                    description: windows / android
+                client:
+                    type: string
+                    description: 对应的客户端版本号
+                version:
+                    type: string
+                    description: Hook 版本号
+                size:
+                    type: string
+                    description: 加密后的大小（字节）
+                uploader:
+                    type: string
+                    description: 上传的后台用户名（用户已删除时为空）
+                uploadTime:
+                    type: string
+                    format: date-time
+        v1.ClientHookEmpty:
+            type: object
+            properties: {}
+        v1.ClientHookSlot:
+            type: object
+            properties:
+                game:
+                    type: string
+                platform:
+                    type: string
+                    description: windows / android
+                hook:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.ClientHook'
+                    description: 还没有上传时为空
         v1.ClosePortForwardConnectionsRequest:
             type: object
             properties:
@@ -16271,6 +16497,16 @@ components:
             properties:
                 workspace:
                     $ref: '#/components/schemas/v1.AgentWorkspace'
+        v1.CreateClientHookUploadRequest:
+            type: object
+            properties:
+                fileName:
+                    type: string
+                fileSize:
+                    type: string
+                hash:
+                    type: string
+                    description: 前端算的文件指纹
         v1.CreateDockerContainerRequest:
             type: object
             properties:
@@ -22074,6 +22310,27 @@ components:
             type: object
             properties: {}
             description: 强制停止容器响应
+        v1.LaunchHook:
+            type: object
+            properties:
+                id:
+                    type: string
+                    description: 这个版本的 id，每次上传都不同：和缓存的不一样时才下载
+                sha256:
+                    type: string
+                    description: 加密后的包的 SHA-256（十六进制小写）
+                size:
+                    type: string
+                    description: 加密后的包的大小（字节）
+                publicKey:
+                    type: string
+                    description: 这个版本的 RSA 公钥（PKIX DER 的 base64），每个版本都不同：申请密钥时用它加密
+        v1.LaunchHookKey:
+            type: object
+            properties:
+                key:
+                    type: string
+                    description: 这个版本的密钥，用会话密钥加密（AES-256-GCM，附加数据为版本 id）：12 字节 nonce 后接密文，base64
         v1.ListAPIKeysResponse:
             type: object
             properties:
@@ -22285,6 +22542,14 @@ components:
                     items:
                         $ref: '#/components/schemas/v1.AgentUser'
                     description: all 时这些工作区的主人
+        v1.ListClientHooksResponse:
+            type: object
+            properties:
+                slots:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.ClientHookSlot'
+                    description: 按游戏、平台排列
         v1.ListDockerContainerUsageResponse:
             type: object
             properties:
@@ -25893,6 +26158,18 @@ components:
                     type: string
                     description: 重命名后的路径
             description: 重命名实例文件响应
+        v1.RequestLaunchHookKeyRequest:
+            type: object
+            properties:
+                serverId:
+                    type: string
+                platform:
+                    type: string
+                id:
+                    type: string
+                request:
+                    type: string
+                    description: 客户端新生成的 32 字节会话密钥，用这个版本的 RSA 公钥加密（RSA-OAEP，SHA-256），base64
         v1.RequestPassportDeletionRequest:
             type: object
             properties:
@@ -26420,6 +26697,12 @@ components:
             properties:
                 channel:
                     $ref: '#/components/schemas/v1.AgentNotifyChannel'
+        v1.SaveClientHookRequest:
+            type: object
+            properties:
+                uploadId:
+                    type: string
+                    description: 传完的上传（CreateClientHookUpload）的 id
         v1.SaveGameServerSettingsRequest:
             type: object
             properties:
@@ -30639,6 +30922,12 @@ components:
                 overview:
                     $ref: '#/components/schemas/v1.azurpromilia.Overview'
             description: 玩家条目与概览；还没有角色时没有 overview。
+        v1.azurpromilia.PlayerGm:
+            type: object
+            properties:
+                granted:
+                    type: boolean
+            description: 玩家能否使用游戏内 GM 命令。
         v1.azurpromilia.Redemption:
             type: object
             properties:
@@ -32828,6 +33117,16 @@ tags:
       description: |-
         蓝色星原 用户通行证的游戏空间：玩家只能查看自己在这台服务器上的号（由游戏按通行证用户 id 给出）。只注册在用户通行证 server 上。
          自助操作统一经 PassportService.RunPassportSelfService 执行。
+    - name: ClientHookAdminService
+      description: |-
+        管理后台的客户端 Hook：每个游戏、每个平台只有一个 Hook 包。上传的是明文包，Momoko 用这个版本新生成的密钥加密后保存，
+         替换掉原来的（原来的文件与密钥一起删掉），玩家下次启动就用新的。只在主控上。
+    - name: ClientHookService
+      description: |-
+        通行证端口上的客户端 Hook：能玩一台服务器的玩家，取这台服务器所属游戏现在的 Hook 包（启动器、安卓客户端用）。
+         发给客户端的只有加密后的整包；包里的信息（游戏、平台、客户端版本号、版本）要解密后才看得到。客户端缓存加密包，
+         版本 id 变了才重新下载；每次启动都向 Momoko 申请这个版本的密钥，申请用这个版本的 RSA 公钥加密，密钥不保存。
+         能不能玩和申请启动票据是同一个判断；不能玩回 PASSPORT_LAUNCH_NO_ACCESS。
     - name: DockerManager
       description: Docker管理
     - name: FileManager

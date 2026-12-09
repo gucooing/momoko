@@ -25,6 +25,7 @@ import type {
   Manifest,
   PayPricePage,
   PetPage,
+  PlayerGm,
   RedemptionPage,
   Status,
 } from '@/types/v1/azurpromilia/types'
@@ -59,6 +60,7 @@ export const getDailyStats = (req: DailyStatsRequest) => get<DailyStats>(`${base
 export const listPlayers = (req: Partial<ListPlayersRequest> & { serverId: string }) =>
   get<ListPlayersResponse>(`${base(req.serverId)}/players`, query(req, 'serverId'))
 export const getPlayer = (serverId: string, pid: string) => get<GetPlayerResponse>(player(serverId, pid))
+export const getPlayerGm = (serverId: string, pid: string) => get<PlayerGm>(`${player(serverId, pid)}/gm`)
 export const listPlayerLogins = (req: PageRequest) => get<LoginPage>(`${player(req.serverId, req.pid)}/logins`, query(req, 'serverId', 'pid'))
 export const listPlayerItems = (req: ListByIDsRequest) => get<ItemPage>(`${player(req.serverId, req.pid)}/items`, query(req, 'serverId', 'pid'))
 export const listPlayerCurrencies = (serverId: string, pid: string) => get<ItemPage>(`${player(serverId, pid)}/currencies`)

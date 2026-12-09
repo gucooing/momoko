@@ -83,6 +83,7 @@ var (
 		newDefaultMenu("menu_13_2", entmenu.TypeMenu, "/game/gm", "GM 运营", "HOutline:SparklesIcon", new("menu_13"), 1, constant.GameGM, entmenu.StatusActive),
 		newDefaultMenu("menu_13_3", entmenu.TypeMenu, "/game/passport", "用户通行证", "HOutline:IdentificationIcon", new("menu_13"), 2, constant.GamePassport, entmenu.StatusActive),
 		newDefaultMenu("menu_13_3_button_0", entmenu.TypeButton, "", "调整余额", "", new("menu_13_3"), 0, constant.PayWalletEdit, entmenu.StatusActive),
+		newDefaultMenu("menu_13_4", entmenu.TypeMenu, "/game/clients", "客户端 Hook", "HOutline:CubeIcon", new("menu_13"), 3, constant.GameHook, entmenu.StatusActive),
 
 		newDefaultMenu("menu_15", entmenu.TypeDirectory, "", "支付", "HOutline:WalletIcon", nil, 4, "", entmenu.StatusActive),
 		newDefaultMenu("menu_15_1", entmenu.TypeMenu, "/pay/wallets", "钱包", "HOutline:WalletIcon", new("menu_15"), 2, constant.PayView, entmenu.StatusActive),

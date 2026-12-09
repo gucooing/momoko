@@ -1,4 +1,4 @@
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import { translate as t } from '@/locales'
 import request from '@/utils/request'
 import { cancelFileUpload, completeFileUpload, getFileUploadStatus } from '@/api/file'
@@ -620,3 +620,27 @@ export const useFileUpload = (
 }
 
 export type FileUploadQueue = ReturnType<typeof useFileUpload>
+
+/**
+ * 传一个文件并等它传完（业务模块的暂存上传：Agent 附件与技能压缩包、客户端 Hook 包）：回 uploadId；
+ * 失败、取消时抛错，message 是失败原因，没有时用 fallback。传完后从队列里去掉。
+ */
+export const uploadOne = (queue: FileUploadQueue, file: File, fallback: string) =>
+  new Promise<string>((resolve, reject) => {
+    queue.addFiles([file])
+    const item = queue.items.value.find((i) => i.file === file)
+    if (!item) {
+      reject(new Error(fallback))
+      return
+    }
+    const stop = watch(
+      () => item.status,
+      (status) => {
+        if (status !== 'done' && status !== 'failed' && status !== 'canceled') return
+        stop()
+        queue.removeItem(item.id)
+        if (status === 'done' && item.uploadId) resolve(item.uploadId)
+        else reject(new Error(item.error || fallback))
+      },
+    )
+  })

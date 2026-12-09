@@ -316,6 +316,18 @@ func (g *Client) Rename(ctx context.Context, pid, name string, opt mgp.Operation
 	}, opt)
 }
 
+// GM 玩家能否使用游戏内 GM 命令。
+func (g *Client) GM(ctx context.Context, pid string) (*az.PlayerGm, error) {
+	return get[az.PlayerGm](ctx, g.c, playerPath(pid)+"/gm", nil)
+}
+
+// SetGM 允许或禁止玩家使用游戏内 GM 命令。
+func (g *Client) SetGM(ctx context.Context, pid string, enabled bool, opt mgp.OperationOptions) (*az.OperationData, error) {
+	return operate[az.OperationData](ctx, g.c, playerPath(pid)+"/gm", map[string]any{
+		"enabled": enabled,
+	}, opt)
+}
+
 // ---------------- 邮件补偿 ----------------
 
 func (g *Client) GmMails(ctx context.Context, q, cursor string, limit int32) (*az.GmMailPage, error) {

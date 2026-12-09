@@ -211,7 +211,8 @@ import AgShareField from '@/views/agent/components/AgShareField.vue'
 import AgSwitch from '@/views/agent/components/AgSwitch.vue'
 import { useAgentAll } from '@/views/agent/composables/useAgentAll'
 import { useAgentOverview } from '@/views/agent/composables/useAgentOverview'
-import { uploadAgentFile, useAgentUploads } from '@/views/agent/utils/upload'
+import { uploadOne } from '@/components/file/useFileUpload'
+import { useAgentUploads } from '@/views/agent/utils/upload'
 import SkillEditorDialog from './SkillEditorDialog.vue'
 
 defineOptions({ name: 'AgentManageSkillsView' })
@@ -385,7 +386,7 @@ const onZipPicked = async (e: Event) => {
   importing.value = true
   let uploadId = ''
   try {
-    uploadId = await uploadAgentFile(zipUploads, file)
+    uploadId = await uploadOne(zipUploads, file, t('agent.code.composer.uploadFailed'))
   } catch (e) {
     feedback.error((e as Error).message || t('agent.skills.toast.zipUnreadable'))
     return

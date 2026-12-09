@@ -33,6 +33,9 @@ type AgentSkill func(*sql.Selector)
 // AgentWorkspace is the predicate function for agentworkspace builders.
 type AgentWorkspace func(*sql.Selector)
 
+// ClientHook is the predicate function for clienthook builders.
+type ClientHook func(*sql.Selector)
+
 // ClientLog is the predicate function for clientlog builders.
 type ClientLog func(*sql.Selector)
 

@@ -35,6 +35,11 @@ service AzurPromiliaGMService {
     option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/players/{pid}"};
   }
+  // 能否使用游戏内 GM 命令（改动经操作 player.gm）
+  rpc GetPlayerGm(PlayerRequest) returns (PlayerGm) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/players/{pid}/gm"};
+  }
   rpc ListPlayerLogins(PageRequest) returns (LoginPage) {
     option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/azurpromilia/gm/{server_id}/players/{pid}/logins"};

@@ -305,6 +305,35 @@ var (
 			},
 		},
 	}
+	// ClientHooksColumns holds the columns for the "client_hooks" table.
+	ClientHooksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "game", Type: field.TypeString, Size: 32},
+		{Name: "platform", Type: field.TypeEnum, Enums: []string{"windows", "android"}},
+		{Name: "client", Type: field.TypeInt64},
+		{Name: "version", Type: field.TypeString, Size: 64},
+		{Name: "sha256", Type: field.TypeString},
+		{Name: "size", Type: field.TypeInt64},
+		{Name: "content_key", Type: field.TypeString, Size: 2147483647},
+		{Name: "private_key", Type: field.TypeString, Size: 2147483647},
+		{Name: "public_key", Type: field.TypeString, Size: 2147483647},
+		{Name: "uploaded_by", Type: field.TypeString},
+	}
+	// ClientHooksTable holds the schema information for the "client_hooks" table.
+	ClientHooksTable = &schema.Table{
+		Name:       "client_hooks",
+		Columns:    ClientHooksColumns,
+		PrimaryKey: []*schema.Column{ClientHooksColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "clienthook_game_platform",
+				Unique:  true,
+				Columns: []*schema.Column{ClientHooksColumns[3], ClientHooksColumns[4]},
+			},
+		},
+	}
 	// ClientLogsColumns holds the columns for the "client_logs" table.
 	ClientLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
@@ -2202,6 +2231,7 @@ var (
 		AgentSessionsTable,
 		AgentSkillsTable,
 		AgentWorkspacesTable,
+		ClientHooksTable,
 		ClientLogsTable,
 		EmailTemplatesTable,
 		FileSharesTable,

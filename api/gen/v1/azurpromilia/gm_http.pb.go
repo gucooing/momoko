@@ -24,6 +24,7 @@ const OperationAzurPromiliaGMServiceGetDailyStats = "/v1.azurpromilia.AzurPromil
 const OperationAzurPromiliaGMServiceGetMail = "/v1.azurpromilia.AzurPromiliaGMService/GetMail"
 const OperationAzurPromiliaGMServiceGetManifest = "/v1.azurpromilia.AzurPromiliaGMService/GetManifest"
 const OperationAzurPromiliaGMServiceGetPlayer = "/v1.azurpromilia.AzurPromiliaGMService/GetPlayer"
+const OperationAzurPromiliaGMServiceGetPlayerGm = "/v1.azurpromilia.AzurPromiliaGMService/GetPlayerGm"
 const OperationAzurPromiliaGMServiceGetStatus = "/v1.azurpromilia.AzurPromiliaGMService/GetStatus"
 const OperationAzurPromiliaGMServiceListBatchCodes = "/v1.azurpromilia.AzurPromiliaGMService/ListBatchCodes"
 const OperationAzurPromiliaGMServiceListBatchRedemptions = "/v1.azurpromilia.AzurPromiliaGMService/ListBatchRedemptions"
@@ -45,6 +46,8 @@ type AzurPromiliaGMServiceHTTPServer interface {
 	GetMail(context.Context, *IDRequest) (*GmMail, error)
 	GetManifest(context.Context, *ServerRequest) (*Manifest, error)
 	GetPlayer(context.Context, *PlayerRequest) (*GetPlayerResponse, error)
+	// GetPlayerGm 能否使用游戏内 GM 命令（改动经操作 player.gm）
+	GetPlayerGm(context.Context, *PlayerRequest) (*PlayerGm, error)
 	GetStatus(context.Context, *ServerRequest) (*Status, error)
 	ListBatchCodes(context.Context, *IDPageRequest) (*CodePage, error)
 	ListBatchRedemptions(context.Context, *IDPageRequest) (*RedemptionPage, error)
@@ -70,6 +73,7 @@ func RegisterAzurPromiliaGMServiceHTTPServer(s *http.Server, srv AzurPromiliaGMS
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/stats/daily", _AzurPromiliaGMService_GetDailyStats0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/players", _AzurPromiliaGMService_ListPlayers0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/players/{pid}", _AzurPromiliaGMService_GetPlayer0_HTTP_Handler(srv))
+	r.GET("/api/v1/azurpromilia/gm/{server_id}/players/{pid}/gm", _AzurPromiliaGMService_GetPlayerGm0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/players/{pid}/logins", _AzurPromiliaGMService_ListPlayerLogins0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/players/{pid}/items", _AzurPromiliaGMService_ListPlayerItems0_HTTP_Handler(srv))
 	r.GET("/api/v1/azurpromilia/gm/{server_id}/players/{pid}/currencies", _AzurPromiliaGMService_ListPlayerCurrencies0_HTTP_Handler(srv))
@@ -191,6 +195,28 @@ func _AzurPromiliaGMService_GetPlayer0_HTTP_Handler(srv AzurPromiliaGMServiceHTT
 			return err
 		}
 		reply := out.(*GetPlayerResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AzurPromiliaGMService_GetPlayerGm0_HTTP_Handler(srv AzurPromiliaGMServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PlayerRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAzurPromiliaGMServiceGetPlayerGm)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetPlayerGm(ctx, req.(*PlayerRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PlayerGm)
 		return ctx.Result(200, reply)
 	}
 }
@@ -488,6 +514,8 @@ type AzurPromiliaGMServiceHTTPClient interface {
 	GetMail(ctx context.Context, req *IDRequest, opts ...http.CallOption) (rsp *GmMail, err error)
 	GetManifest(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *Manifest, err error)
 	GetPlayer(ctx context.Context, req *PlayerRequest, opts ...http.CallOption) (rsp *GetPlayerResponse, err error)
+	// GetPlayerGm 能否使用游戏内 GM 命令（改动经操作 player.gm）
+	GetPlayerGm(ctx context.Context, req *PlayerRequest, opts ...http.CallOption) (rsp *PlayerGm, err error)
 	GetStatus(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *Status, err error)
 	ListBatchCodes(ctx context.Context, req *IDPageRequest, opts ...http.CallOption) (rsp *CodePage, err error)
 	ListBatchRedemptions(ctx context.Context, req *IDPageRequest, opts ...http.CallOption) (rsp *RedemptionPage, err error)
@@ -572,6 +600,20 @@ func (c *AzurPromiliaGMServiceHTTPClientImpl) GetPlayer(ctx context.Context, in 
 	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/{pid}"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceGetPlayer))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetPlayerGm 能否使用游戏内 GM 命令（改动经操作 player.gm）
+func (c *AzurPromiliaGMServiceHTTPClientImpl) GetPlayerGm(ctx context.Context, in *PlayerRequest, opts ...http.CallOption) (*PlayerGm, error) {
+	var out PlayerGm
+	pattern := "/api/v1/azurpromilia/gm/{server_id}/players/{pid}/gm"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationAzurPromiliaGMServiceGetPlayerGm))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

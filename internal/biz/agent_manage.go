@@ -2191,7 +2191,7 @@ func (uc *AgentUsecase) ImportSkill(ctx context.Context, req *v1.ImportAgentSkil
 		if err != nil {
 			return nil, err
 		}
-		zip, err := uc.takeUpload(ctx, caller, req.GetUploadId(), uc.dir("tmp"), agentskillpkg.MaxArchive)
+		zip, err := uc.uploads.TakeUpload(ctx, caller, req.GetUploadId(), uc.dir("tmp"), agentskillpkg.MaxArchive)
 		if err != nil {
 			return nil, err
 		}

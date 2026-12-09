@@ -9,6 +9,7 @@ import (
 	kerrors "github.com/go-kratos/kratos/v2/errors"
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/go-kratos/kratos/v2/middleware"
+	"google.golang.org/genproto/googleapis/api/httpbody"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 )
@@ -111,8 +112,13 @@ func HideInternalMiddleware(public string) middleware.Middleware {
 	}
 }
 
-// ResponseEncoder encodes successful responses as unified JSON.
+// ResponseEncoder encodes successful responses as unified JSON. 回 google.api.HttpBody 的接口（下载文件）原样写出内容与类型，不包 JSON。
 func ResponseEncoder(w stdhttp.ResponseWriter, r *stdhttp.Request, v any) error {
+	if body, ok := v.(*httpbody.HttpBody); ok {
+		w.Header().Set("Content-Type", body.GetContentType())
+		_, err := w.Write(body.GetData())
+		return err
+	}
 	envelope, ok := unwrapEnvelope(v)
 	if !ok {
 		envelope = Envelope{

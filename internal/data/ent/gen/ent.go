@@ -15,6 +15,7 @@ import (
 	"momoko/internal/data/ent/gen/agentsession"
 	"momoko/internal/data/ent/gen/agentskill"
 	"momoko/internal/data/ent/gen/agentworkspace"
+	"momoko/internal/data/ent/gen/clienthook"
 	"momoko/internal/data/ent/gen/clientlog"
 	"momoko/internal/data/ent/gen/emailtemplate"
 	"momoko/internal/data/ent/gen/fileshare"
@@ -141,6 +142,7 @@ func checkColumn(t, c string) error {
 			agentsession.Table:       agentsession.ValidColumn,
 			agentskill.Table:         agentskill.ValidColumn,
 			agentworkspace.Table:     agentworkspace.ValidColumn,
+			clienthook.Table:         clienthook.ValidColumn,
 			clientlog.Table:          clientlog.ValidColumn,
 			emailtemplate.Table:      emailtemplate.ValidColumn,
 			fileshare.Table:          fileshare.ValidColumn,

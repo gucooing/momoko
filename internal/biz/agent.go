@@ -206,8 +206,8 @@ type AgentUsecase struct {
 	repo     AgentRepo
 	config   ConfigRepo
 	messages MessageRepo
-	// uploads 上传记录（标准的分片上传）：页面传上来的附件、技能压缩包按 upload_id 从这里取
-	uploads   FileRepo
+	// uploads 文件模块的暂存上传：页面传上来的附件、技能压缩包按 upload_id 从这里取
+	uploads   *FileUsecase
 	downloads *Downloads
 	system    *SystemUsecase
 	box       *secretbox.Box
@@ -234,7 +234,7 @@ type AgentUsecase struct {
 }
 
 // NewAgentUsecase 建好就能用；进程池的回收、Telegram 的轮询都是有事可做时才起，不在这里开协程。
-func NewAgentUsecase(repo AgentRepo, config ConfigRepo, authRepo AuthRepo, files FileRepo, downloads *Downloads, system *SystemUsecase, logger log.Logger) (*AgentUsecase, func()) {
+func NewAgentUsecase(repo AgentRepo, config ConfigRepo, authRepo AuthRepo, uploads *FileUsecase, downloads *Downloads, system *SystemUsecase, logger log.Logger) (*AgentUsecase, func()) {
 	root, err := filepath.Abs(agentDataDir)
 	if err != nil {
 		root = agentDataDir
@@ -243,7 +243,7 @@ func NewAgentUsecase(repo AgentRepo, config ConfigRepo, authRepo AuthRepo, files
 		repo:       repo,
 		config:     config,
 		messages:   authRepo,
-		uploads:    files,
+		uploads:    uploads,
 		downloads:  downloads,
 		system:     system,
 		box:        secretbox.New(auth.AuthSecretKey),

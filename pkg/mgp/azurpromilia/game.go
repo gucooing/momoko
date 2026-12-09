@@ -28,6 +28,7 @@ const (
 	OpPlayerUnban    = "player.unban"
 	OpPlayerPassword = "player.password"
 	OpPlayerRename   = "player.rename"
+	OpPlayerGM       = "player.gm"
 	OpHeroSet        = "hero.set"
 	OpPetSet         = "pet.set"
 	OpMailSend       = "mail.send"
@@ -48,6 +49,7 @@ var operations = []mgp.Operation{
 	{ID: OpPlayerUnban, Title: "解封", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerPassword, Title: "重置登录密码", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerRename, Title: "改昵称", Group: "账号", Risk: mgp.RiskLow, Target: mgp.TargetPlayer, SelfService: true},
+	{ID: OpPlayerGM, Title: "GM 命令权限", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers},
 	{ID: OpHeroSet, Title: "修改角色", Group: "养成", Risk: mgp.RiskHigh, Target: mgp.TargetPlayer},
 	{ID: OpPetSet, Title: "修改奇波", Group: "养成", Risk: mgp.RiskHigh, Target: mgp.TargetPlayer},
 	{ID: OpMailSend, Title: "邮件补偿", Group: "运营", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
@@ -79,6 +81,10 @@ type PasswordParams struct {
 
 type NameParams struct {
 	Name string `json:"name"`
+}
+
+type GMParams struct {
+	Enabled *bool `json:"enabled"`
 }
 
 type HeroParams struct {
@@ -168,6 +174,12 @@ func (Game) Prepare(c *mgp.Client, op string, raw json.RawMessage) (mgp.Operatio
 		return prepare(raw, func(p NameParams) bool { return strings.TrimSpace(p.Name) != "" }, func(p NameParams) call {
 			return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
 				return g.Rename(ctx, pid, p.Name, opt)
+			}
+		})
+	case OpPlayerGM:
+		return prepare(raw, func(p GMParams) bool { return p.Enabled != nil }, func(p GMParams) call {
+			return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
+				return g.SetGM(ctx, pid, *p.Enabled, opt)
 			}
 		})
 	case OpHeroSet:

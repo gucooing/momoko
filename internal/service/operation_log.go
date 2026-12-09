@@ -266,6 +266,8 @@ var keyOperationTypes = map[string]v1.OperationType{
 	v1.OperationPayAdminServiceUpdatePayMerchant:          v1.OperationType_OperationTypePayMerchantUpdate,
 	v1.OperationPayAdminServiceResetPayMerchantKey:        v1.OperationType_OperationTypePayMerchantKeyReset,
 	v1.OperationGameServerServiceConnectGameServerPay:     v1.OperationType_OperationTypeGameServerPayConnect,
+	v1.OperationClientHookAdminServiceSaveClientHook:      v1.OperationType_OperationTypeClientHookSave,
+	v1.OperationClientHookAdminServiceDeleteClientHook:    v1.OperationType_OperationTypeClientHookDelete,
 }
 
 // operationErrorText 取错误里给人看的部分（Kratos 错误取 message，其余取 Error()）。

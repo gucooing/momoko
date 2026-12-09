@@ -3541,8 +3541,8 @@ func (uc *PassportUsecase) LaunchServer(ctx context.Context, userID, serverID st
 	return uc.launchView(ctx, userID, s, g, p, true), nil
 }
 
-// IssueLaunchTicket 为能用这台服务器的用户签发启动票据（v2，不带游戏账号；游戏服务端按通行证用户 id 找到或新建），并记一次启动。
-func (uc *PassportUsecase) IssueLaunchTicket(ctx context.Context, userID, serverID string) (*v1.PassportLaunchTicket, error) {
+// launchable 用户能用的一台可以用客户端进入的服务器；不能用为 ErrPassportLaunchNoAccess。
+func (uc *PassportUsecase) launchable(ctx context.Context, userID, serverID string) (*gen.GameServer, error) {
 	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
 	}
@@ -3556,6 +3556,24 @@ func (uc *PassportUsecase) IssueLaunchTicket(ctx context.Context, userID, server
 	}
 	if passportAccessOf(s, g) != passportAccessOK {
 		return nil, ErrPassportLaunchNoAccess
+	}
+	return s, nil
+}
+
+// LaunchGame 用户能用这台服务器时回它所属的游戏，判断与签发启动票据相同（客户端 Hook 按它决定给不给 Hook 包）。
+func (uc *PassportUsecase) LaunchGame(ctx context.Context, userID, serverID string) (string, error) {
+	s, err := uc.launchable(ctx, userID, serverID)
+	if err != nil {
+		return "", err
+	}
+	return s.Game, nil
+}
+
+// IssueLaunchTicket 为能用这台服务器的用户签发启动票据（v2，不带游戏账号；游戏服务端按通行证用户 id 找到或新建），并记一次启动。
+func (uc *PassportUsecase) IssueLaunchTicket(ctx context.Context, userID, serverID string) (*v1.PassportLaunchTicket, error) {
+	s, err := uc.launchable(ctx, userID, serverID)
+	if err != nil {
+		return nil, err
 	}
 	if !launchReady(s) {
 		return nil, ErrPassportGameUnavailable

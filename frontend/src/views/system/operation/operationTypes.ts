@@ -126,6 +126,8 @@ export const operationTypeLabelKeys: Record<string, string> = {
   [OperationType.OperationTypeGameServerPayConnect]: 'systemV2.audit.types.gameServerPayConnect',
   [OperationType.OperationTypePayOrderNotifyUndelivered]: 'systemV2.audit.types.payOrderNotifyUndelivered',
   [OperationType.OperationTypePayOrderMarkPaid]: 'systemV2.audit.types.payOrderMarkPaid',
+  [OperationType.OperationTypeClientHookSave]: 'systemV2.audit.types.clientHookSave',
+  [OperationType.OperationTypeClientHookDelete]: 'systemV2.audit.types.clientHookDelete',
   [OperationType.UNRECOGNIZED]: 'system.operation.types.unrecognized',
 }
 
@@ -151,6 +153,7 @@ export const OPERATION_MODULES: OperationModule[] = [
   { key: 'Task', labelKey: 'system.audit.modules.task', icon: 'HOutline:QueueListIcon', tone: 'warn' },
   { key: 'Pay', labelKey: 'system.audit.modules.pay', icon: 'HOutline:WalletIcon', tone: 'ok' },
   { key: 'GameServer', labelKey: 'system.audit.modules.gameServer', icon: 'HOutline:ServerStackIcon', tone: 'a' },
+  { key: 'ClientHook', labelKey: 'system.audit.modules.clientHook', icon: 'HOutline:CubeIcon', tone: 'p' },
 ]
 
 const FALLBACK_MODULE: OperationModule = {
