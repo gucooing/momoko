@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	ClientHookAdminService_ListClientHooks_FullMethodName        = "/v1.ClientHookAdminService/ListClientHooks"
+	ClientHookAdminService_ListClientHookAccesses_FullMethodName = "/v1.ClientHookAdminService/ListClientHookAccesses"
 	ClientHookAdminService_CreateClientHookUpload_FullMethodName = "/v1.ClientHookAdminService/CreateClientHookUpload"
 	ClientHookAdminService_SaveClientHook_FullMethodName         = "/v1.ClientHookAdminService/SaveClientHook"
 	ClientHookAdminService_DeleteClientHook_FullMethodName       = "/v1.ClientHookAdminService/DeleteClientHook"
@@ -32,8 +33,10 @@ const (
 // 管理后台的客户端 Hook：每个游戏、每个平台只有一个 Hook 包。上传的是明文包，Momoko 用这个版本新生成的密钥加密后保存，
 // 替换掉原来的（原来的文件与密钥一起删掉），玩家下次启动就用新的。只在主控上。
 type ClientHookAdminServiceClient interface {
-	// Momoko 认识的每个游戏的每个平台，各自现在的 Hook 包
+	// 已上传的 Hook 包（每个游戏、平台一个；没有上传的游戏、平台不出现）
 	ListClientHooks(ctx context.Context, in *ClientHookEmpty, opts ...grpc.CallOption) (*ListClientHooksResponse, error)
+	// 玩家下载 Hook 包、申请版本密钥的记录（成功与失败都有，保留 180 天），从新到旧
+	ListClientHookAccesses(ctx context.Context, in *ListClientHookAccessesRequest, opts ...grpc.CallOption) (*ListClientHookAccessesResponse, error)
 	// 申请上传一个明文包：标准的分片上传，传进自己的暂存目录，上传完按 upload_id 取走
 	CreateClientHookUpload(ctx context.Context, in *CreateClientHookUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error)
 	// 用传完的明文包替换包里写明的游戏、平台现在的 Hook 包
@@ -54,6 +57,16 @@ func (c *clientHookAdminServiceClient) ListClientHooks(ctx context.Context, in *
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListClientHooksResponse)
 	err := c.cc.Invoke(ctx, ClientHookAdminService_ListClientHooks_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *clientHookAdminServiceClient) ListClientHookAccesses(ctx context.Context, in *ListClientHookAccessesRequest, opts ...grpc.CallOption) (*ListClientHookAccessesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListClientHookAccessesResponse)
+	err := c.cc.Invoke(ctx, ClientHookAdminService_ListClientHookAccesses_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -97,8 +110,10 @@ func (c *clientHookAdminServiceClient) DeleteClientHook(ctx context.Context, in 
 // 管理后台的客户端 Hook：每个游戏、每个平台只有一个 Hook 包。上传的是明文包，Momoko 用这个版本新生成的密钥加密后保存，
 // 替换掉原来的（原来的文件与密钥一起删掉），玩家下次启动就用新的。只在主控上。
 type ClientHookAdminServiceServer interface {
-	// Momoko 认识的每个游戏的每个平台，各自现在的 Hook 包
+	// 已上传的 Hook 包（每个游戏、平台一个；没有上传的游戏、平台不出现）
 	ListClientHooks(context.Context, *ClientHookEmpty) (*ListClientHooksResponse, error)
+	// 玩家下载 Hook 包、申请版本密钥的记录（成功与失败都有，保留 180 天），从新到旧
+	ListClientHookAccesses(context.Context, *ListClientHookAccessesRequest) (*ListClientHookAccessesResponse, error)
 	// 申请上传一个明文包：标准的分片上传，传进自己的暂存目录，上传完按 upload_id 取走
 	CreateClientHookUpload(context.Context, *CreateClientHookUploadRequest) (*UploadInfo, error)
 	// 用传完的明文包替换包里写明的游戏、平台现在的 Hook 包
@@ -117,6 +132,9 @@ type UnimplementedClientHookAdminServiceServer struct{}
 
 func (UnimplementedClientHookAdminServiceServer) ListClientHooks(context.Context, *ClientHookEmpty) (*ListClientHooksResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListClientHooks not implemented")
+}
+func (UnimplementedClientHookAdminServiceServer) ListClientHookAccesses(context.Context, *ListClientHookAccessesRequest) (*ListClientHookAccessesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListClientHookAccesses not implemented")
 }
 func (UnimplementedClientHookAdminServiceServer) CreateClientHookUpload(context.Context, *CreateClientHookUploadRequest) (*UploadInfo, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateClientHookUpload not implemented")
@@ -163,6 +181,24 @@ func _ClientHookAdminService_ListClientHooks_Handler(srv interface{}, ctx contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ClientHookAdminServiceServer).ListClientHooks(ctx, req.(*ClientHookEmpty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ClientHookAdminService_ListClientHookAccesses_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListClientHookAccessesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ClientHookAdminServiceServer).ListClientHookAccesses(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ClientHookAdminService_ListClientHookAccesses_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ClientHookAdminServiceServer).ListClientHookAccesses(ctx, req.(*ListClientHookAccessesRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -231,6 +267,10 @@ var ClientHookAdminService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListClientHooks",
 			Handler:    _ClientHookAdminService_ListClientHooks_Handler,
+		},
+		{
+			MethodName: "ListClientHookAccesses",
+			Handler:    _ClientHookAdminService_ListClientHookAccesses_Handler,
 		},
 		{
 			MethodName: "CreateClientHookUpload",

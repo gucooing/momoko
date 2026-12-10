@@ -30,7 +30,7 @@
             <div class="gpd__text">
               <div class="gpd__name-row">
                 <h1 class="gpd__name">{{ player.name || t('gm.player.noName') }}</h1>
-                <StatusPill :variant="status.variant" :label="status.label" :dot="!player.banned" />
+                <StatusPill :variant="status.variant" :label="status.label" :dot="!player.passport?.ban" />
               </div>
               <div class="gpd__meta">
                 <span v-if="player.displayId" class="m-num">ID {{ player.displayId }}</span>
@@ -50,7 +50,7 @@
               <UButton
                 :color="op.id === primary ? 'primary' : 'neutral'"
                 :variant="op.id === primary ? 'solid' : 'outline'"
-                :disabled="(op.id === 'player.kick' && !player.online) || (op.id === 'player.unban' && !player.banned) || (op.id === 'player.ban' && player.banned)"
+                :disabled="(op.id === 'player.kick' && !player.online) || (op.id === 'player.unban' && !player.passport?.ban) || (op.id === 'player.ban' && (!player.passport || !!player.passport.ban))"
                 @click="run(op.id)"
               >
                 {{ ctx.commandTitle(op.id, op.title) }}
@@ -97,6 +97,7 @@ import type { OperationDef } from '@/games/mgp'
 import { passportUserPath } from '@/views/game/passport/links'
 import { useGmContext, type GmPlayerRow } from '../context'
 import GmOperationDialog from '../operations/GmOperationDialog.vue'
+import { banText } from '../passportBan'
 import type { GmTargetRef } from '../operations/types'
 import GmPlayerAvatar from './GmPlayerAvatar.vue'
 
@@ -110,17 +111,13 @@ const props = withDefaults(
   defineProps<{
     /** 玩家（还没读到为空） */
     player?: GmPlayerRow
-    /** 封禁时状态里显示的文字（例如封禁到什么时候；不给时为「封禁中」） */
-    banLabel?: string
     error?: string
     tabs: GmPlayerTab[]
     current: string
     /** 卡上直接显示的操作（第一个为主按钮）；其余对单个玩家的操作在「⋯」里 */
     quick?: string[]
-    /** 只在玩家详情里执行、也放进「⋯」的操作（例如存档备份与回档） */
-    extra?: string[]
   }>(),
-  { player: undefined, banLabel: '', error: '', quick: () => [], extra: () => [] },
+  { player: undefined, error: '', quick: () => [] },
 )
 const emit = defineEmits<{ refresh: []; done: [] }>()
 
@@ -131,20 +128,16 @@ const ctx = useGmContext()
 
 const status = computed((): { variant: 'success' | 'error' | 'neutral'; label: string } => {
   const p = props.player
-  if (p?.banned) return { variant: 'error', label: props.banLabel || t('gm.list.banned') }
+  if (p?.passport?.ban) return { variant: 'error', label: banText(p.passport.ban) }
   return p?.online ? { variant: 'success', label: t('gm.list.online') } : { variant: 'neutral', label: t('gm.list.offline') }
 })
 
 const playerOps = computed(() => ctx.operations.filter((op) => (op.target === 'player' || op.target === 'players') && !ctx.hiddenFromRun.includes(op.id)))
 const quickOps = computed(() => props.quick.map((id) => ctx.operation(id)).filter((op): op is OperationDef => !!op))
 const primary = computed(() => quickOps.value[0]?.id)
-const moreItems = computed<ActionMenuItem[]>(() => [
-  ...playerOps.value.filter((op) => !props.quick.includes(op.id)).map((op) => ({ key: op.id, label: ctx.commandTitle(op.id, op.title) })),
-  ...props.extra
-    .map((id) => ctx.operation(id))
-    .filter((op): op is OperationDef => !!op)
-    .map((op) => ({ key: op.id, label: ctx.commandTitle(op.id, op.title), danger: op.risk === 'danger' })),
-])
+const moreItems = computed<ActionMenuItem[]>(() =>
+  playerOps.value.filter((op) => !props.quick.includes(op.id)).map((op) => ({ key: op.id, label: ctx.commandTitle(op.id, op.title) })),
+)
 
 const targets = computed<GmTargetRef[]>(() => (props.player ? [{ pid: props.player.pid, name: props.player.name, avatar: props.player.avatar }] : []))
 const opOpen = ref(false)

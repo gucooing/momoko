@@ -40,7 +40,6 @@
                 <span class="pp__option-name">{{ r.name || t('gm.player.noName') }}</span>
                 <span class="pp__option-sub m-num">{{ [r.displayId, r.account].filter(Boolean).join(' · ') }}</span>
               </span>
-              <StatusPill v-if="isBanned(r)" variant="error" :label="t('gmOps.mail.banned')" />
             </button>
             <div v-if="!shownResults.length" class="pp__hint">{{ t('gmOps.mail.noPlayer') }}</div>
           </template>
@@ -60,7 +59,7 @@ import type { Player } from '@/games/gakumas/types'
 import type { GameTarget } from '@/types/v1/game_common'
 import { useGakumasContext } from '../../context'
 
-type PlayerHit = Pick<Player, 'pid' | 'displayId' | 'account' | 'name' | 'bannedUntil'>
+type PlayerHit = Pick<Player, 'pid' | 'displayId' | 'account' | 'name'>
 
 const props = withDefaults(defineProps<{ modelValue: GameTarget[]; disabled?: boolean }>(), { disabled: false })
 const emit = defineEmits<{ 'update:modelValue': [value: GameTarget[]] }>()
@@ -79,7 +78,6 @@ const unresolved = ref<string[]>([])
 const chosen = computed(() => new Set(props.modelValue.map((p) => p.pid)))
 
 const initial = (s: string) => s.slice(0, 1).toUpperCase()
-const isBanned = (p: PlayerHit) => p.bannedUntil > Date.now()
 
 const search = async (q: string, limit = 8): Promise<PlayerHit[]> => {
   return (await listPlayers({ serverId: ctx.serverId.value, q, filter: '', cursor: '', limit })).items

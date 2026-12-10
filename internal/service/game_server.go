@@ -20,7 +20,7 @@ import (
 	"momoko/pkg/response"
 )
 
-// GameServerService 游戏服务器管理（权限 game:server）：接入、托管进程、专用设置、更新、备份、文件、日志与实时动态。
+// GameServerService 游戏服务器管理（权限 game:server）：接入、托管进程、专用设置、更新、文件、日志与实时动态。
 type GameServerService struct {
 	v1.UnimplementedGameServerServiceServer
 
@@ -245,43 +245,6 @@ func (s *GameServerService) CancelGameServerTask(ctx context.Context, req *v1.Ca
 
 func (s *GameServerService) ListGameServerHistory(ctx context.Context, req *v1.ListGameServerHistoryRequest) (*v1.ListGameServerHistoryResponse, error) {
 	return s.hosting.ListHistory(ctx, req)
-}
-
-// ---- 备份 ----
-
-func (s *GameServerService) ListGameServerBackups(ctx context.Context, req *v1.ListGameServerBackupsRequest) (*v1.ListGameServerBackupsResponse, error) {
-	return s.hosting.ListBackups(ctx, req)
-}
-
-func (s *GameServerService) CreateGameServerBackup(ctx context.Context, req *v1.CreateGameServerBackupRequest) (*v1.GameServerTaskResponse, error) {
-	id, err := s.hosting.CreateBackup(ctx, req)
-	if err != nil {
-		return nil, err
-	}
-	return &v1.GameServerTaskResponse{TaskId: id}, nil
-}
-
-func (s *GameServerService) DeleteGameServerBackup(ctx context.Context, req *v1.DeleteGameServerBackupRequest) (*v1.DeleteGameServerBackupResponse, error) {
-	if err := s.hosting.DeleteBackup(ctx, req); err != nil {
-		return nil, err
-	}
-	return &v1.DeleteGameServerBackupResponse{}, nil
-}
-
-func (s *GameServerService) RestoreGameServerBackup(ctx context.Context, req *v1.RestoreGameServerBackupRequest) (*v1.GameServerTaskResponse, error) {
-	id, err := s.hosting.RestoreBackup(ctx, req)
-	if err != nil {
-		return nil, err
-	}
-	return &v1.GameServerTaskResponse{TaskId: id}, nil
-}
-
-func (s *GameServerService) DownloadGameServerBackup(ctx context.Context, req *v1.DownloadGameServerBackupRequest) (*v1.FileDownload, error) {
-	return s.hosting.DownloadBackup(ctx, req)
-}
-
-func (s *GameServerService) UpdateGameServerBackupPolicy(ctx context.Context, req *v1.UpdateGameServerBackupPolicyRequest) (*v1.GameServerBackupPolicy, error) {
-	return s.hosting.UpdateBackupPolicy(ctx, req)
 }
 
 // ---- 日志 ----

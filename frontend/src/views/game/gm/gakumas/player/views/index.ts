@@ -56,7 +56,6 @@ export const PLAYER_VIEWS: PlayerViewDef[] = [
   { id: 'pvp', titleKey: 'gmData.views.pvp', component: defineAsyncComponent(() => import('./PvpView.vue')), mode: 'pvp' },
   { id: 'seminar', titleKey: 'gmData.views.seminar', component: defineAsyncComponent(() => import('./SeminarView.vue')), mode: 'seminar' },
   { id: 'sessions', titleKey: 'gmData.views.sessions', component: defineAsyncComponent(() => import('./SessionsView.vue')) },
-  { id: 'backups', titleKey: 'gmData.views.backups', component: defineAsyncComponent(() => import('./BackupsView.vue')) },
 ]
 
 export const clientLogView = defineAsyncComponent(() => import('./ClientLogsView.vue'))

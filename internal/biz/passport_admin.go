@@ -18,6 +18,7 @@ import (
 	"momoko/internal/data/ent/gen"
 	"momoko/internal/data/ent/gen/gameserver"
 	"momoko/internal/data/ent/gen/passportinvite"
+	"momoko/internal/data/ent/gen/passportplay"
 	"momoko/internal/data/ent/gen/passportuser"
 	auth2 "momoko/pkg/auth"
 	"momoko/pkg/common"
@@ -212,7 +213,11 @@ func (uc *PassportAdminUsecase) DisableUser(ctx context.Context, adminID, id str
 	if err := uc.saveUser(ctx, u); err != nil {
 		return err
 	}
-	return uc.signOutAll(ctx, u.ID)
+	if err := uc.signOutAll(ctx, u.ID); err != nil {
+		return err
+	}
+	go passportKickAll(context.WithoutCancel(ctx), uc.servers, uc.repo, uc.log, u.ID, "通行证")
+	return nil
 }
 
 // EnableUser 启用。
@@ -345,6 +350,7 @@ func (uc *PassportAdminUsecase) DeleteUser(ctx context.Context, id string) error
 	if err != nil {
 		return err
 	}
+	passportKickAll(ctx, uc.servers, uc.repo, uc.log, u.ID, "通行证")
 	if err := uc.repo.DeleteUserCascade(ctx, u.ID); err != nil {
 		return ErrSystem(err)
 	}
@@ -438,7 +444,55 @@ func (uc *PassportAdminUsecase) ListLoginLogs(ctx context.Context, req *v1.ListP
 
 // ---------------- 他能玩的服务器 ----------------
 
-// ListUserGames 加入过（接受邀请或管理员添加）或玩过的服务器：玩过的在前（按最近使用），其余按加入的时间（新的在前）。
+// adminGameAccount 记录里缓存的游戏账号（还没查到过为 nil）。
+func adminGameAccount(p *gen.PassportPlay) *v1.PassportAdminGameAccount {
+	if p == nil || p.PlayerID == "" {
+		return nil
+	}
+	return &v1.PassportAdminGameAccount{
+		PlayerId:    p.PlayerID,
+		DisplayId:   p.DisplayID,
+		Nickname:    p.Nickname,
+		Level:       int32(p.Level),
+		AvatarAsset: p.AvatarAsset,
+	}
+}
+
+// adminBanProto 记录上的封禁（没有封禁为 nil；过了截止时间的 active 为 false）。
+func adminBanProto(p *gen.PassportPlay, now time.Time) *v1.PassportGameBan {
+	if p == nil || p.Status != passportplay.StatusBanned {
+		return nil
+	}
+	return &v1.PassportGameBan{
+		Until:    tsOrNil(p.BanUntil),
+		Reason:   p.BanReason,
+		Operator: p.BannedBy,
+		BannedAt: tsOrNil(p.BannedAt),
+		Active:   passportBanned(p, now),
+	}
+}
+
+// inviteCodes 邀请 id 对应的邀请码（管理员添加的、邀请已删除的为空），同一次请求里缓存。
+func (uc *PassportAdminUsecase) inviteCodes(ctx context.Context) func(string) string {
+	codes := map[string]string{}
+	return func(inviteID string) string {
+		if inviteID == "" {
+			return ""
+		}
+		if code, ok := codes[inviteID]; ok {
+			return code
+		}
+		code := ""
+		if inv, err := uc.repo.GetInvite(ctx, inviteID); err == nil {
+			code = inv.Code
+		}
+		codes[inviteID] = code
+		return code
+	}
+}
+
+// ListUserGames 加入过（接受邀请或管理员添加）或用过的服务器：他在每台上的状态、封禁、游戏里的号；用过的在前（按最近使用），
+// 其余按加入的时间（新的在前）。
 func (uc *PassportAdminUsecase) ListUserGames(ctx context.Context, id string) (*v1.ListPassportUserGamesResponse, error) {
 	u, err := uc.getUser(ctx, id)
 	if err != nil {
@@ -457,50 +511,29 @@ func (uc *PassportAdminUsecase) ListUserGames(ctx context.Context, id string) (*
 	for _, g := range grants {
 		grantOn[g.ServerID] = g
 	}
-	codes := map[string]string{}
-	inviteCode := func(inviteID string) string {
-		if inviteID == "" {
-			return ""
-		}
-		if code, ok := codes[inviteID]; ok {
-			return code
-		}
-		code := ""
-		if inv, err := uc.repo.GetInvite(ctx, inviteID); err == nil {
-			code = inv.Code
-		}
-		codes[inviteID] = code
-		return code
-	}
+	inviteCode := uc.inviteCodes(ctx)
+	now := time.Now()
 	game := func(serverID string, p *gen.PassportPlay) *v1.PassportUserGame {
 		g := grantOn[serverID]
-		out := &v1.PassportUserGame{}
+		out := &v1.PassportUserGame{
+			LastLaunchAt: launchTime(p),
+			Account:      adminGameAccount(p),
+			Ban:          adminBanProto(p, now),
+		}
 		if s, ok := servers[serverID]; ok {
 			out.Server = uc.servers.Brief(ctx, s)
 			out.ServerAccess = string(s.PassportAccess)
-			out.CanPlay = passportAccessOf(s, g) == passportAccessOK
+			out.State = passportAccessOf(s, g, p, now)
 		} else {
 			out.Server = &v1.GameServerBrief{Id: serverID, Tags: []string{}, Online: -1, Registered: -1}
 		}
 		if g != nil {
 			out.JoinedAt, out.InviteCode = timestamppb.New(g.CreateTime), inviteCode(g.InviteID)
 		}
-		if p != nil {
-			out.LastLaunchAt = tsOrNil(p.LastLaunchAt)
-			if p.PlayerID != "" {
-				out.Account = &v1.PassportAdminGameAccount{
-					PlayerId:    p.PlayerID,
-					DisplayId:   p.DisplayID,
-					Nickname:    p.Nickname,
-					Level:       int32(p.Level),
-					AvatarAsset: p.AvatarAsset,
-				}
-			}
-		}
 		return out
 	}
-	out := &v1.ListPassportUserGamesResponse{Items: []*v1.PassportUserGame{}}
-	played := map[string]bool{}
+	out := &v1.ListPassportUserGamesResponse{Items: make([]*v1.PassportUserGame, 0, len(plays)+len(grants))}
+	played := make(map[string]bool, len(plays))
 	for _, p := range plays {
 		out.Items = append(out.Items, game(p.ServerID, p))
 		played[p.ServerID] = true
@@ -513,52 +546,135 @@ func (uc *PassportAdminUsecase) ListUserGames(ctx context.Context, id string) (*
 	return out, nil
 }
 
-// ListServerMembers 加入了一台服务器的人（接受邀请或管理员添加），新加入的在前；q 按用户名、昵称或邮箱筛选。
-func (uc *PassportAdminUsecase) ListServerMembers(ctx context.Context, req *v1.ListPassportServerMembersRequest) (*v1.ListPassportServerMembersResponse, error) {
+// ListServerUsers 用过一台服务器的通行证用户（他在这台服务器上有记录）与各自的状态，最近使用的在前；
+// q 按用户名、昵称、邮箱、id 筛选，state 为空是全部，ok / banned / no_access 按状态。
+func (uc *PassportAdminUsecase) ListServerUsers(ctx context.Context, req *v1.ListPassportServerUsersRequest) (*v1.ListPassportServerUsersResponse, error) {
 	s, err := uc.servers.Get(ctx, req.ServerId)
 	if err != nil {
 		return nil, err
 	}
+	switch req.State {
+	case "", passportAccessOK, passportAccessBanned, passportAccessNone:
+	default:
+		return nil, ErrPassportInvalidArgument
+	}
 	page, size := pageOf(req.Page, req.PageSize, 20)
-	var userIDs []string
+	f := PassportServerUserFilter{
+		ServerID:   s.ID,
+		InviteOnly: s.PassportAccess == gameserver.PassportAccessInvite,
+		State:      req.State,
+		Now:        time.Now(),
+		Offset:     (page - 1) * size,
+		Limit:      size,
+	}
 	if q := strings.TrimSpace(req.Q); q != "" {
-		if userIDs, err = uc.repo.SearchUserIDs(ctx, q, 1000); err != nil {
+		if f.UserIDs, err = uc.repo.SearchUserIDs(ctx, q, 1000); err != nil {
 			return nil, ErrSystem(err)
 		}
-		if len(userIDs) == 0 {
-			return &v1.ListPassportServerMembersResponse{Items: []*v1.PassportServerMember{}}, nil
-		}
 	}
-	grants, total, err := uc.repo.ServerGrants(ctx, s.ID, userIDs, (page-1)*size, size)
+	counts, err := uc.repo.ServerPlayCounts(ctx, f)
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	codes := map[string]string{}
-	out := &v1.ListPassportServerMembersResponse{Items: make([]*v1.PassportServerMember, 0, len(grants)), Total: int32(total)}
+	plays, total, err := uc.repo.ServerPlays(ctx, f)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	ids := make([]string, 0, len(plays))
+	for _, p := range plays {
+		ids = append(ids, p.UserID)
+	}
+	users, err := uc.repo.UsersByID(ctx, ids)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	userOf := make(map[string]*gen.PassportUser, len(users))
+	for _, u := range users {
+		userOf[u.ID] = u
+	}
+	sessions, err := uc.repo.SessionCounts(ctx, ids)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	grants, err := uc.repo.GrantsOn(ctx, s.ID, ids)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	grantOf := make(map[string]*gen.PassportGrant, len(grants))
 	for _, g := range grants {
-		m := &v1.PassportServerMember{JoinedAt: timestamppb.New(g.CreateTime)}
-		if u, err := uc.repo.GetUser(ctx, g.UserID); err == nil {
-			m.User = passportUserBrief(u)
+		grantOf[g.UserID] = g
+	}
+	inviteCode := uc.inviteCodes(ctx)
+	out := &v1.ListPassportServerUsersResponse{Items: make([]*v1.PassportServerUser, 0, len(plays)), Total: int32(total), Counts: counts}
+	for _, p := range plays {
+		u := userOf[p.UserID]
+		if u == nil {
+			continue
 		}
-		if g.InviteID != "" {
-			code, ok := codes[g.InviteID]
-			if !ok {
-				if inv, err := uc.repo.GetInvite(ctx, g.InviteID); err == nil {
-					code = inv.Code
-				}
-				codes[g.InviteID] = code
-			}
-			m.InviteCode = code
+		g := grantOf[p.UserID]
+		item := &v1.PassportServerUser{
+			User:         adminUserProto(u, sessions[u.ID]),
+			State:        passportAccessOf(s, g, p, f.Now),
+			Ban:          adminBanProto(p, f.Now),
+			LastLaunchAt: launchTime(p),
+			Account:      adminGameAccount(p),
 		}
-		if p, err := uc.repo.PlayOf(ctx, g.UserID, s.ID); err == nil {
-			m.LastLaunchAt = tsOrNil(p.LastLaunchAt)
-			if p.PlayerID != "" {
-				m.Account = &v1.PassportAdminGameAccount{PlayerId: p.PlayerID, DisplayId: p.DisplayID, Nickname: p.Nickname, Level: int32(p.Level), AvatarAsset: p.AvatarAsset}
-			}
+		if g != nil {
+			item.JoinedAt, item.InviteCode = timestamppb.New(g.CreateTime), inviteCode(g.InviteID)
 		}
-		out.Items = append(out.Items, m)
+		out.Items = append(out.Items, item)
 	}
 	return out, nil
+}
+
+// BanUserGame 封禁：禁止用户使用一台服务器到 until（不填为永久），记在他在这台服务器上的记录里（没有记录时新建；已经封禁的改成这次的）。
+// 之后申请启动票据、Hook 包、游戏空间、自助、兑换码都被拒绝；正在玩的踢下线（后台进行）。游戏里的号和数据不动。
+func (uc *PassportAdminUsecase) BanUserGame(ctx context.Context, adminID string, req *v1.BanPassportUserGameRequest) error {
+	u, err := uc.getUser(ctx, req.UserId)
+	if err != nil {
+		return err
+	}
+	s, err := uc.servers.Get(ctx, req.ServerId)
+	if err != nil {
+		return err
+	}
+	if !passportServerUsable(s) {
+		return ErrPassportGameUnavailable
+	}
+	now := time.Now()
+	var until *time.Time
+	if req.Until != nil {
+		t := req.Until.AsTime()
+		until = &t
+	}
+	reason := strings.TrimSpace(req.Reason)
+	if !passportBanValid(until, reason, now) {
+		return ErrPassportBanInvalid
+	}
+	return passportBan(ctx, uc.servers, uc.repo, uc.log, s, u.ID, until, reason, uc.adminName(ctx, adminID), now)
+}
+
+// UnbanUserGame 解除用户在一台服务器上的封禁；没有在封禁（含已经到期）时 ErrPassportNotBanned。
+func (uc *PassportAdminUsecase) UnbanUserGame(ctx context.Context, userID, serverID string) error {
+	u, err := uc.getUser(ctx, userID)
+	if err != nil {
+		return err
+	}
+	s, err := uc.servers.Get(ctx, serverID)
+	if err != nil {
+		return err
+	}
+	p, err := playOf(ctx, uc.repo, u.ID, s.ID)
+	if err != nil {
+		return err
+	}
+	if !passportBanned(p, time.Now()) {
+		return ErrPassportNotBanned
+	}
+	if _, err := uc.repo.UnbanPlay(ctx, u.ID, s.ID); err != nil {
+		return ErrSystem(err)
+	}
+	return nil
 }
 
 // inviteOnlyServer 管理员把人加进 / 移出的服务器：要能用通行证玩，并且是仅邀请的（公开的服务器所有人都能玩）。

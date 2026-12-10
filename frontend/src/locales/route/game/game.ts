@@ -3,7 +3,7 @@
 export default {
   'zh-CN': {
     game: {
-      adapters: { gakumas: '学園アイドルマスター', azurpromilia: '蓝色星原：旅谣' },
+      adapters: { gakumas: '学園アイドルマスター', azurpromilia: '蓝色星原：旅谣', overfield: '开放空间' },
       unnamed: '未命名',
       picker: {
         placeholder: '选择服务器',
@@ -22,12 +22,20 @@ export default {
     },
     gm: {
       player: { noName: '未命名玩家' },
+      ban: {
+        until: '封禁至 {time}',
+        forever: '永久封禁',
+        hint: '封禁玩家所属的通行证在这台服务器上的使用权限（和通行证页面的封禁是同一份）：之后他拿不到启动票据，正在玩的会被踢下线；游戏里的号和数据保留。不是用通行证登录建的号不能封禁。',
+        unbanHint: '解除玩家所属的通行证在这台服务器上的封禁，之后他可以重新启动游戏。',
+        permanent: '永久封禁',
+        untilField: '封禁到',
+        untilRequired: '选一个晚于现在的时间，或勾选永久封禁',
+        reason: '原因（玩家能看到）',
+      },
       change: {
         level: '制作人等级',
         pvpRate: '竞技场评分',
         pvpRatePlays: '竞技场对局数',
-        bannedUntil: '封禁至',
-        notBanned: '未封禁',
       },
       list: {
         title: '玩家',
@@ -56,7 +64,7 @@ export default {
         noMatch: '没有符合条件的玩家',
       },
       playerPage: { back: '玩家', loadFailed: '读取玩家失败', retry: '重试', account: '账号 {account}', passport: '通行证 {name}', noPassport: '没有通行证', more: '更多操作', tabsLabel: '玩家数据' },
-      pager: { prev: '上一页', next: '下一页', page: '第 {n} 页 · 共 {total} 条' },
+      pager: { prev: '上一页', next: '下一页', page: '第 {n} 页 · 共 {total} 条', pageOnly: '第 {n} 页' },
       shell: {
         switchServer: '切换服务器',
         refresh: '刷新',
@@ -110,12 +118,11 @@ export default {
         listHint: '每行一个，或用逗号分隔',
         unset: '不设置',
         loading: '加载中…',
-        noBackups: '这个玩家还没有存档备份',
         add: '添加',
       },
       command: {
         targets: '对象 · {n} 名玩家',
-        dangerHint: '危险操作不可逆，执行前服务端会自动备份当前存档。',
+        dangerHint: '危险操作不可逆，请确认后再执行。',
         dryRun: '试运行',
         execute: '执行',
         close: '关闭',
@@ -124,14 +131,13 @@ export default {
         dryRun: '试运行：没有改变任何数据，下面是会发生的变化。',
         replayed: '这次请求已经执行过，显示的是首次执行的结果。',
         status: { success: '成功', failed: '失败' },
-        backup: '执行前已自动备份了这名玩家的存档',
         downloadExport: '下载存档 JSON',
       },
     },
   },
   'zh-HK': {
     game: {
-      adapters: { gakumas: '学園アイドルマスター', azurpromilia: '藍色星原：旅謠' },
+      adapters: { gakumas: '学園アイドルマスター', azurpromilia: '藍色星原：旅謠', overfield: '開放空間' },
       unnamed: '未命名',
       picker: {
         placeholder: '選擇伺服器',
@@ -150,12 +156,20 @@ export default {
     },
     gm: {
       player: { noName: '未命名玩家' },
+      ban: {
+        until: '封禁至 {time}',
+        forever: '永久封禁',
+        hint: '封禁玩家所屬的通行證在這台伺服器上的使用權限（和通行證頁面的封禁是同一份）：之後他拿不到啟動票據，正在玩的會被踢下線；遊戲裡的號和資料保留。不是用通行證登入建的號不能封禁。',
+        unbanHint: '解除玩家所屬的通行證在這台伺服器上的封禁，之後他可以重新啟動遊戲。',
+        permanent: '永久封禁',
+        untilField: '封禁到',
+        untilRequired: '選一個晚於現在的時間，或勾選永久封禁',
+        reason: '原因（玩家看得到）',
+      },
       change: {
         level: '製作人等級',
         pvpRate: '競技場評分',
         pvpRatePlays: '競技場對局數',
-        bannedUntil: '封禁至',
-        notBanned: '未封禁',
       },
       list: {
         title: '玩家',
@@ -184,7 +198,7 @@ export default {
         noMatch: '沒有符合條件的玩家',
       },
       playerPage: { back: '玩家', loadFailed: '讀取玩家失敗', retry: '重試', account: '帳號 {account}', passport: '通行證 {name}', noPassport: '沒有通行證', more: '更多操作', tabsLabel: '玩家資料' },
-      pager: { prev: '上一頁', next: '下一頁', page: '第 {n} 頁 · 共 {total} 條' },
+      pager: { prev: '上一頁', next: '下一頁', page: '第 {n} 頁 · 共 {total} 條', pageOnly: '第 {n} 頁' },
       shell: {
         switchServer: '切換伺服器',
         refresh: '重新整理',
@@ -238,12 +252,11 @@ export default {
         listHint: '每行一個，或用逗號分隔',
         unset: '不設定',
         loading: '載入中…',
-        noBackups: '這個玩家還沒有存檔備份',
         add: '新增',
       },
       command: {
         targets: '對象 · {n} 名玩家',
-        dangerHint: '危險操作不可逆，執行前服務端會自動備份當前存檔。',
+        dangerHint: '危險操作不可逆，請確認後再執行。',
         dryRun: '試運行',
         execute: '執行',
         close: '關閉',
@@ -252,14 +265,13 @@ export default {
         dryRun: '試運行：沒有改變任何資料，下面是會發生的變化。',
         replayed: '這次請求已經執行過，顯示的是首次執行的結果。',
         status: { success: '成功', failed: '失敗' },
-        backup: '執行前已自動備份了這名玩家的存檔',
         downloadExport: '下載存檔 JSON',
       },
     },
   },
   'en-US': {
     game: {
-      adapters: { gakumas: "Gakuen iDOLM{'@'}STER", azurpromilia: 'Azur Promilia' },
+      adapters: { gakumas: "Gakuen iDOLM{'@'}STER", azurpromilia: 'Azur Promilia', overfield: 'Overfield' },
       unnamed: 'Unnamed',
       picker: {
         placeholder: 'Choose a server',
@@ -278,12 +290,20 @@ export default {
     },
     gm: {
       player: { noName: 'Unnamed player' },
+      ban: {
+        until: 'Banned until {time}',
+        forever: 'Banned permanently',
+        hint: "Bans the player's passport from this server (the same ban as on the passport page): they cannot get a launch ticket and are kicked if playing now. Their character and game data are kept. Accounts not created through a passport cannot be banned.",
+        unbanHint: "Lifts the ban of the player's passport on this server; they can launch the game again.",
+        permanent: 'Ban permanently',
+        untilField: 'Banned until',
+        untilRequired: 'Choose a time later than now, or ban permanently',
+        reason: 'Reason (shown to the player)',
+      },
       change: {
         level: 'Producer level',
         pvpRate: 'Contest rating',
         pvpRatePlays: 'Contest matches',
-        bannedUntil: 'Banned until',
-        notBanned: 'Not banned',
       },
       list: {
         title: 'Players',
@@ -312,7 +332,7 @@ export default {
         noMatch: 'No players match',
       },
       playerPage: { back: 'Players', loadFailed: 'Could not load the player', retry: 'Retry', account: 'Account {account}', passport: 'Passport {name}', noPassport: 'No passport', more: 'More actions', tabsLabel: 'Player data' },
-      pager: { prev: 'Previous', next: 'Next', page: 'Page {n} · {total} total' },
+      pager: { prev: 'Previous', next: 'Next', page: 'Page {n} · {total} total', pageOnly: 'Page {n}' },
       shell: {
         switchServer: 'Switch server',
         refresh: 'Refresh',
@@ -366,12 +386,11 @@ export default {
         listHint: 'One per line, or separated by commas',
         unset: 'Not set',
         loading: 'Loading…',
-        noBackups: 'This player has no save backups yet',
         add: 'Add',
       },
       command: {
         targets: 'Targets · {n} players',
-        dangerHint: 'This cannot be undone. The server backs up the current save before running it.',
+        dangerHint: 'This cannot be undone. Check before running it.',
         dryRun: 'Dry run',
         execute: 'Run',
         close: 'Close',
@@ -380,7 +399,6 @@ export default {
         dryRun: 'Dry run: nothing was changed. These are the changes it would make.',
         replayed: 'This request already ran; showing the result of the first run.',
         status: { success: 'Done', failed: 'Failed' },
-        backup: "This player's save was backed up before running",
         downloadExport: 'Download save JSON',
       },
     },

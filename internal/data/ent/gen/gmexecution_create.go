@@ -304,20 +304,6 @@ func (_c *GmExecutionCreate) SetNillableFailedCount(v *int) *GmExecutionCreate {
 	return _c
 }
 
-// SetBackupRef sets the "backup_ref" field.
-func (_c *GmExecutionCreate) SetBackupRef(v string) *GmExecutionCreate {
-	_c.mutation.SetBackupRef(v)
-	return _c
-}
-
-// SetNillableBackupRef sets the "backup_ref" field if the given value is not nil.
-func (_c *GmExecutionCreate) SetNillableBackupRef(v *string) *GmExecutionCreate {
-	if v != nil {
-		_c.SetBackupRef(*v)
-	}
-	return _c
-}
-
 // SetErrorCode sets the "error_code" field.
 func (_c *GmExecutionCreate) SetErrorCode(v string) *GmExecutionCreate {
 	_c.mutation.SetErrorCode(v)
@@ -559,10 +545,6 @@ func (_c *GmExecutionCreate) defaults() {
 		v := gmexecution.DefaultFailedCount
 		_c.mutation.SetFailedCount(v)
 	}
-	if _, ok := _c.mutation.BackupRef(); !ok {
-		v := gmexecution.DefaultBackupRef
-		_c.mutation.SetBackupRef(v)
-	}
 	if _, ok := _c.mutation.ErrorCode(); !ok {
 		v := gmexecution.DefaultErrorCode
 		_c.mutation.SetErrorCode(v)
@@ -682,9 +664,6 @@ func (_c *GmExecutionCreate) check() error {
 	}
 	if _, ok := _c.mutation.FailedCount(); !ok {
 		return &ValidationError{Name: "failed_count", err: errors.New(`gen: missing required field "GmExecution.failed_count"`)}
-	}
-	if _, ok := _c.mutation.BackupRef(); !ok {
-		return &ValidationError{Name: "backup_ref", err: errors.New(`gen: missing required field "GmExecution.backup_ref"`)}
 	}
 	if _, ok := _c.mutation.ErrorCode(); !ok {
 		return &ValidationError{Name: "error_code", err: errors.New(`gen: missing required field "GmExecution.error_code"`)}
@@ -851,10 +830,6 @@ func (_c *GmExecutionCreate) createSpec() (*GmExecution, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.FailedCount(); ok {
 		_spec.SetField(gmexecution.FieldFailedCount, field.TypeInt, value)
 		_node.FailedCount = value
-	}
-	if value, ok := _c.mutation.BackupRef(); ok {
-		_spec.SetField(gmexecution.FieldBackupRef, field.TypeString, value)
-		_node.BackupRef = value
 	}
 	if value, ok := _c.mutation.ErrorCode(); ok {
 		_spec.SetField(gmexecution.FieldErrorCode, field.TypeString, value)
@@ -1251,18 +1226,6 @@ func (u *GmExecutionUpsert) UpdateFailedCount() *GmExecutionUpsert {
 // AddFailedCount adds v to the "failed_count" field.
 func (u *GmExecutionUpsert) AddFailedCount(v int) *GmExecutionUpsert {
 	u.Add(gmexecution.FieldFailedCount, v)
-	return u
-}
-
-// SetBackupRef sets the "backup_ref" field.
-func (u *GmExecutionUpsert) SetBackupRef(v string) *GmExecutionUpsert {
-	u.Set(gmexecution.FieldBackupRef, v)
-	return u
-}
-
-// UpdateBackupRef sets the "backup_ref" field to the value that was provided on create.
-func (u *GmExecutionUpsert) UpdateBackupRef() *GmExecutionUpsert {
-	u.SetExcluded(gmexecution.FieldBackupRef)
 	return u
 }
 
@@ -1809,20 +1772,6 @@ func (u *GmExecutionUpsertOne) AddFailedCount(v int) *GmExecutionUpsertOne {
 func (u *GmExecutionUpsertOne) UpdateFailedCount() *GmExecutionUpsertOne {
 	return u.Update(func(s *GmExecutionUpsert) {
 		s.UpdateFailedCount()
-	})
-}
-
-// SetBackupRef sets the "backup_ref" field.
-func (u *GmExecutionUpsertOne) SetBackupRef(v string) *GmExecutionUpsertOne {
-	return u.Update(func(s *GmExecutionUpsert) {
-		s.SetBackupRef(v)
-	})
-}
-
-// UpdateBackupRef sets the "backup_ref" field to the value that was provided on create.
-func (u *GmExecutionUpsertOne) UpdateBackupRef() *GmExecutionUpsertOne {
-	return u.Update(func(s *GmExecutionUpsert) {
-		s.UpdateBackupRef()
 	})
 }
 
@@ -2559,20 +2508,6 @@ func (u *GmExecutionUpsertBulk) AddFailedCount(v int) *GmExecutionUpsertBulk {
 func (u *GmExecutionUpsertBulk) UpdateFailedCount() *GmExecutionUpsertBulk {
 	return u.Update(func(s *GmExecutionUpsert) {
 		s.UpdateFailedCount()
-	})
-}
-
-// SetBackupRef sets the "backup_ref" field.
-func (u *GmExecutionUpsertBulk) SetBackupRef(v string) *GmExecutionUpsertBulk {
-	return u.Update(func(s *GmExecutionUpsert) {
-		s.SetBackupRef(v)
-	})
-}
-
-// UpdateBackupRef sets the "backup_ref" field to the value that was provided on create.
-func (u *GmExecutionUpsertBulk) UpdateBackupRef() *GmExecutionUpsertBulk {
-	return u.Update(func(s *GmExecutionUpsert) {
-		s.UpdateBackupRef()
 	})
 }
 

@@ -1,6 +1,6 @@
-<!-- 游戏服务器详情：/game/servers/:id?tab=overview|console|settings|update|backup|files|logs|connection。
+<!-- 游戏服务器详情：/game/servers/:id?tab=overview|console|settings|update|files|logs|connection。
      页头是服务器卡（状态、接入方式、位置、运行时长、目录、操作、进程），下面是页内标签；
-     托管服务器有控制台 / 专用设置 / 更新 / 备份 / 文件 / 日志，仅 GM 的服务器只有概览与接入设置。 -->
+     托管服务器有控制台 / 专用设置 / 更新 / 文件 / 日志，仅 GM 的服务器只有概览与接入设置。 -->
 <template>
   <div class="gsd" :data-game="info?.brief?.game || undefined">
     <RouterLink to="/game/servers" class="gsd__back"><UIcon name="i-lucide-chevron-left" />{{ t('gameServers.detail.back') }}</RouterLink>
@@ -135,7 +135,6 @@ const OverviewTab = defineAsyncComponent(() => import('./components/OverviewTab.
 const ConsoleTab = defineAsyncComponent(() => import('./components/ConsoleTab.vue'))
 const SettingsTab = defineAsyncComponent(() => import('./components/SettingsTab.vue'))
 const UpdateTab = defineAsyncComponent(() => import('./components/UpdateTab.vue'))
-const BackupTab = defineAsyncComponent(() => import('./components/BackupTab.vue'))
 const FilesTab = defineAsyncComponent(() => import('./components/FilesTab.vue'))
 const LogsTab = defineAsyncComponent(() => import('./components/LogsTab.vue'))
 const ConnectionTab = defineAsyncComponent(() => import('./components/ConnectionTab.vue'))
@@ -214,7 +213,6 @@ const TAB_DEFS = [
   { key: 'console', icon: 'i-lucide-terminal', hosted: true, cap: 'console' },
   { key: 'settings', icon: 'i-lucide-sliders-horizontal', hosted: true, cap: 'settings' },
   { key: 'update', icon: 'i-lucide-cloud-download', hosted: true, cap: 'update' },
-  { key: 'backup', icon: 'i-lucide-archive', hosted: true, cap: 'backup' },
   { key: 'files', icon: 'i-lucide-folder', hosted: true, cap: 'files' },
   { key: 'logs', icon: 'i-lucide-scroll-text', hosted: true, cap: 'logs' },
   { key: 'connection', icon: 'i-lucide-plug', hosted: false },
@@ -232,7 +230,6 @@ const VIEWS = {
   console: ConsoleTab,
   settings: SettingsTab,
   update: UpdateTab,
-  backup: BackupTab,
   files: FilesTab,
   logs: LogsTab,
   connection: ConnectionTab,

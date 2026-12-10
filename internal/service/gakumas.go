@@ -100,7 +100,7 @@ func (s *GakumasGMService) ListPlayers(ctx context.Context, req *gk.ListPlayersR
 	for _, p := range out.Items {
 		refs = append(refs, biz.GmPlayerRef{PID: p.Pid, PassportUID: p.PassportUid})
 	}
-	if out.Passports, err = s.gm.Passports(ctx, refs); err != nil {
+	if out.Passports, err = s.gm.Passports(ctx, req.ServerId, refs); err != nil {
 		return nil, err
 	}
 	return out, nil
@@ -117,7 +117,7 @@ func (s *GakumasGMService) GetPlayer(ctx context.Context, req *gk.PlayerRequest)
 		return nil, biz.GameMGPError(err)
 	}
 	out := &gk.GetPlayerResponse{Player: p.Player, Overview: p.Overview, Logins: p.Logins}
-	passports, err := s.gm.Passports(ctx, []biz.GmPlayerRef{{PID: req.Pid, PassportUID: p.GetPlayer().GetPassportUid()}})
+	passports, err := s.gm.Passports(ctx, req.ServerId, []biz.GmPlayerRef{{PID: req.Pid, PassportUID: p.GetPlayer().GetPassportUid()}})
 	if err != nil {
 		return nil, err
 	}
@@ -231,14 +231,6 @@ func (s *GakumasGMService) GetPlayerSeminar(ctx context.Context, req *gk.PlayerR
 		return nil, err
 	}
 	return gameResult(g.PlayerSeminar(ctx, req.Pid))
-}
-
-func (s *GakumasGMService) ListPlayerBackups(ctx context.Context, req *gk.PlayerRequest) (*gk.BackupList, error) {
-	g, err := s.client(ctx, req.ServerId)
-	if err != nil {
-		return nil, err
-	}
-	return gameResult(g.Backups(ctx, req.Pid))
 }
 
 func (s *GakumasGMService) ListPayPrices(ctx context.Context, req *gk.ServerRequest) (*gk.PayPricePage, error) {

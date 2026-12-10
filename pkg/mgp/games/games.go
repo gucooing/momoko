@@ -5,11 +5,13 @@ import (
 	"momoko/pkg/mgp"
 	"momoko/pkg/mgp/azurpromilia"
 	"momoko/pkg/mgp/gakumas"
+	"momoko/pkg/mgp/overfield"
 )
 
 var all = map[string]mgp.Game{
 	gakumas.ID:      gakumas.Game{},
 	azurpromilia.ID: azurpromilia.Game{},
+	overfield.ID:    overfield.Game{},
 }
 
 // Of 一款游戏的 GM 适配；Momoko 不认识这款游戏时返回 false。

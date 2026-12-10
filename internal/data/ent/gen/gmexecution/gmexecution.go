@@ -62,8 +62,6 @@ const (
 	FieldSuccessCount = "success_count"
 	// FieldFailedCount holds the string denoting the failed_count field in the database.
 	FieldFailedCount = "failed_count"
-	// FieldBackupRef holds the string denoting the backup_ref field in the database.
-	FieldBackupRef = "backup_ref"
 	// FieldErrorCode holds the string denoting the error_code field in the database.
 	FieldErrorCode = "error_code"
 	// FieldErrorMessage holds the string denoting the error_message field in the database.
@@ -115,7 +113,6 @@ var Columns = []string{
 	FieldResult,
 	FieldSuccessCount,
 	FieldFailedCount,
-	FieldBackupRef,
 	FieldErrorCode,
 	FieldErrorMessage,
 	FieldRequestID,
@@ -177,8 +174,6 @@ var (
 	DefaultSuccessCount int
 	// DefaultFailedCount holds the default value on creation for the "failed_count" field.
 	DefaultFailedCount int
-	// DefaultBackupRef holds the default value on creation for the "backup_ref" field.
-	DefaultBackupRef string
 	// DefaultErrorCode holds the default value on creation for the "error_code" field.
 	DefaultErrorCode string
 	// DefaultErrorMessage holds the default value on creation for the "error_message" field.
@@ -387,11 +382,6 @@ func BySuccessCount(opts ...sql.OrderTermOption) OrderOption {
 // ByFailedCount orders the results by the failed_count field.
 func ByFailedCount(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldFailedCount, opts...).ToFunc()
-}
-
-// ByBackupRef orders the results by the backup_ref field.
-func ByBackupRef(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldBackupRef, opts...).ToFunc()
 }
 
 // ByErrorCode orders the results by the error_code field.

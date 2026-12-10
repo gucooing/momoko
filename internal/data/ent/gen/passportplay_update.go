@@ -241,6 +241,88 @@ func (_u *PassportPlayUpdate) SetNillableSeenAt(v *time.Time) *PassportPlayUpdat
 	return _u
 }
 
+// SetStatus sets the "status" field.
+func (_u *PassportPlayUpdate) SetStatus(v passportplay.Status) *PassportPlayUpdate {
+	_u.mutation.SetStatus(v)
+	return _u
+}
+
+// SetNillableStatus sets the "status" field if the given value is not nil.
+func (_u *PassportPlayUpdate) SetNillableStatus(v *passportplay.Status) *PassportPlayUpdate {
+	if v != nil {
+		_u.SetStatus(*v)
+	}
+	return _u
+}
+
+// SetBanUntil sets the "ban_until" field.
+func (_u *PassportPlayUpdate) SetBanUntil(v time.Time) *PassportPlayUpdate {
+	_u.mutation.SetBanUntil(v)
+	return _u
+}
+
+// SetNillableBanUntil sets the "ban_until" field if the given value is not nil.
+func (_u *PassportPlayUpdate) SetNillableBanUntil(v *time.Time) *PassportPlayUpdate {
+	if v != nil {
+		_u.SetBanUntil(*v)
+	}
+	return _u
+}
+
+// ClearBanUntil clears the value of the "ban_until" field.
+func (_u *PassportPlayUpdate) ClearBanUntil() *PassportPlayUpdate {
+	_u.mutation.ClearBanUntil()
+	return _u
+}
+
+// SetBanReason sets the "ban_reason" field.
+func (_u *PassportPlayUpdate) SetBanReason(v string) *PassportPlayUpdate {
+	_u.mutation.SetBanReason(v)
+	return _u
+}
+
+// SetNillableBanReason sets the "ban_reason" field if the given value is not nil.
+func (_u *PassportPlayUpdate) SetNillableBanReason(v *string) *PassportPlayUpdate {
+	if v != nil {
+		_u.SetBanReason(*v)
+	}
+	return _u
+}
+
+// SetBannedBy sets the "banned_by" field.
+func (_u *PassportPlayUpdate) SetBannedBy(v string) *PassportPlayUpdate {
+	_u.mutation.SetBannedBy(v)
+	return _u
+}
+
+// SetNillableBannedBy sets the "banned_by" field if the given value is not nil.
+func (_u *PassportPlayUpdate) SetNillableBannedBy(v *string) *PassportPlayUpdate {
+	if v != nil {
+		_u.SetBannedBy(*v)
+	}
+	return _u
+}
+
+// SetBannedAt sets the "banned_at" field.
+func (_u *PassportPlayUpdate) SetBannedAt(v time.Time) *PassportPlayUpdate {
+	_u.mutation.SetBannedAt(v)
+	return _u
+}
+
+// SetNillableBannedAt sets the "banned_at" field if the given value is not nil.
+func (_u *PassportPlayUpdate) SetNillableBannedAt(v *time.Time) *PassportPlayUpdate {
+	if v != nil {
+		_u.SetBannedAt(*v)
+	}
+	return _u
+}
+
+// ClearBannedAt clears the value of the "banned_at" field.
+func (_u *PassportPlayUpdate) ClearBannedAt() *PassportPlayUpdate {
+	_u.mutation.ClearBannedAt()
+	return _u
+}
+
 // Mutation returns the PassportPlayMutation object of the builder.
 func (_u *PassportPlayUpdate) Mutation() *PassportPlayMutation {
 	return _u.mutation
@@ -292,6 +374,11 @@ func (_u *PassportPlayUpdate) check() error {
 	if v, ok := _u.mutation.ServerID(); ok {
 		if err := passportplay.ServerIDValidator(v); err != nil {
 			return &ValidationError{Name: "server_id", err: fmt.Errorf(`gen: validator failed for field "PassportPlay.server_id": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Status(); ok {
+		if err := passportplay.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`gen: validator failed for field "PassportPlay.status": %w`, err)}
 		}
 	}
 	return nil
@@ -362,6 +449,27 @@ func (_u *PassportPlayUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if value, ok := _u.mutation.SeenAt(); ok {
 		_spec.SetField(passportplay.FieldSeenAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Status(); ok {
+		_spec.SetField(passportplay.FieldStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.BanUntil(); ok {
+		_spec.SetField(passportplay.FieldBanUntil, field.TypeTime, value)
+	}
+	if _u.mutation.BanUntilCleared() {
+		_spec.ClearField(passportplay.FieldBanUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.BanReason(); ok {
+		_spec.SetField(passportplay.FieldBanReason, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.BannedBy(); ok {
+		_spec.SetField(passportplay.FieldBannedBy, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.BannedAt(); ok {
+		_spec.SetField(passportplay.FieldBannedAt, field.TypeTime, value)
+	}
+	if _u.mutation.BannedAtCleared() {
+		_spec.ClearField(passportplay.FieldBannedAt, field.TypeTime)
 	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -596,6 +704,88 @@ func (_u *PassportPlayUpdateOne) SetNillableSeenAt(v *time.Time) *PassportPlayUp
 	return _u
 }
 
+// SetStatus sets the "status" field.
+func (_u *PassportPlayUpdateOne) SetStatus(v passportplay.Status) *PassportPlayUpdateOne {
+	_u.mutation.SetStatus(v)
+	return _u
+}
+
+// SetNillableStatus sets the "status" field if the given value is not nil.
+func (_u *PassportPlayUpdateOne) SetNillableStatus(v *passportplay.Status) *PassportPlayUpdateOne {
+	if v != nil {
+		_u.SetStatus(*v)
+	}
+	return _u
+}
+
+// SetBanUntil sets the "ban_until" field.
+func (_u *PassportPlayUpdateOne) SetBanUntil(v time.Time) *PassportPlayUpdateOne {
+	_u.mutation.SetBanUntil(v)
+	return _u
+}
+
+// SetNillableBanUntil sets the "ban_until" field if the given value is not nil.
+func (_u *PassportPlayUpdateOne) SetNillableBanUntil(v *time.Time) *PassportPlayUpdateOne {
+	if v != nil {
+		_u.SetBanUntil(*v)
+	}
+	return _u
+}
+
+// ClearBanUntil clears the value of the "ban_until" field.
+func (_u *PassportPlayUpdateOne) ClearBanUntil() *PassportPlayUpdateOne {
+	_u.mutation.ClearBanUntil()
+	return _u
+}
+
+// SetBanReason sets the "ban_reason" field.
+func (_u *PassportPlayUpdateOne) SetBanReason(v string) *PassportPlayUpdateOne {
+	_u.mutation.SetBanReason(v)
+	return _u
+}
+
+// SetNillableBanReason sets the "ban_reason" field if the given value is not nil.
+func (_u *PassportPlayUpdateOne) SetNillableBanReason(v *string) *PassportPlayUpdateOne {
+	if v != nil {
+		_u.SetBanReason(*v)
+	}
+	return _u
+}
+
+// SetBannedBy sets the "banned_by" field.
+func (_u *PassportPlayUpdateOne) SetBannedBy(v string) *PassportPlayUpdateOne {
+	_u.mutation.SetBannedBy(v)
+	return _u
+}
+
+// SetNillableBannedBy sets the "banned_by" field if the given value is not nil.
+func (_u *PassportPlayUpdateOne) SetNillableBannedBy(v *string) *PassportPlayUpdateOne {
+	if v != nil {
+		_u.SetBannedBy(*v)
+	}
+	return _u
+}
+
+// SetBannedAt sets the "banned_at" field.
+func (_u *PassportPlayUpdateOne) SetBannedAt(v time.Time) *PassportPlayUpdateOne {
+	_u.mutation.SetBannedAt(v)
+	return _u
+}
+
+// SetNillableBannedAt sets the "banned_at" field if the given value is not nil.
+func (_u *PassportPlayUpdateOne) SetNillableBannedAt(v *time.Time) *PassportPlayUpdateOne {
+	if v != nil {
+		_u.SetBannedAt(*v)
+	}
+	return _u
+}
+
+// ClearBannedAt clears the value of the "banned_at" field.
+func (_u *PassportPlayUpdateOne) ClearBannedAt() *PassportPlayUpdateOne {
+	_u.mutation.ClearBannedAt()
+	return _u
+}
+
 // Mutation returns the PassportPlayMutation object of the builder.
 func (_u *PassportPlayUpdateOne) Mutation() *PassportPlayMutation {
 	return _u.mutation
@@ -660,6 +850,11 @@ func (_u *PassportPlayUpdateOne) check() error {
 	if v, ok := _u.mutation.ServerID(); ok {
 		if err := passportplay.ServerIDValidator(v); err != nil {
 			return &ValidationError{Name: "server_id", err: fmt.Errorf(`gen: validator failed for field "PassportPlay.server_id": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.Status(); ok {
+		if err := passportplay.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`gen: validator failed for field "PassportPlay.status": %w`, err)}
 		}
 	}
 	return nil
@@ -747,6 +942,27 @@ func (_u *PassportPlayUpdateOne) sqlSave(ctx context.Context) (_node *PassportPl
 	}
 	if value, ok := _u.mutation.SeenAt(); ok {
 		_spec.SetField(passportplay.FieldSeenAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Status(); ok {
+		_spec.SetField(passportplay.FieldStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.BanUntil(); ok {
+		_spec.SetField(passportplay.FieldBanUntil, field.TypeTime, value)
+	}
+	if _u.mutation.BanUntilCleared() {
+		_spec.ClearField(passportplay.FieldBanUntil, field.TypeTime)
+	}
+	if value, ok := _u.mutation.BanReason(); ok {
+		_spec.SetField(passportplay.FieldBanReason, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.BannedBy(); ok {
+		_spec.SetField(passportplay.FieldBannedBy, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.BannedAt(); ok {
+		_spec.SetField(passportplay.FieldBannedAt, field.TypeTime, value)
+	}
+	if _u.mutation.BannedAtCleared() {
+		_spec.ClearField(passportplay.FieldBannedAt, field.TypeTime)
 	}
 	_node = &PassportPlay{config: _u.config}
 	_spec.Assign = _node.assignValues

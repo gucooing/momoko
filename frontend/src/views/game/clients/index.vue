@@ -1,211 +1,178 @@
-<!-- 客户端 Hook（权限 game:hook）：每个游戏、每个平台只有一个 Hook 包。上传的是一个不加密的 Hook 包（.mhook），游戏、平台、客户端版本号和版本从包里读出；
-     上传后立即替换这个游戏、平台原来的包（Momoko 为新版本生成密钥并加密，原来的文件和密钥一起删掉），玩家下次启动就用新的。 -->
+<!-- 客户端 Hook（权限 game:hook）：两个标签（?tab=）：Hook 包（已上传的包，上传与删除）、访问记录（玩家下载包与申请密钥的记录）。
+     页面挂着时把文件拖进窗口就能上传：松手后切到 Hook 包标签，交给它逐个上传。 -->
 <template>
-  <div class="ch">
+  <div class="chp">
     <PageHeader :title="t('clientHook.title')" :description="t('clientHook.description')">
       <template #actions>
         <UButton icon="i-lucide-upload" @click="openUpload">{{ t('clientHook.upload.button') }}</UButton>
       </template>
     </PageHeader>
 
-    <DataTable :columns="columns" :rows="(slots as unknown as Record<string, unknown>[])" :loading="loading" :empty-text="t('clientHook.empty')">
-      <template #cell-game="{ row }">
-        <span class="ch__name">{{ gameName(slot(row).game) }}</span>
-      </template>
-      <template #cell-platform="{ row }">
-        <span>{{ t(`clientHook.platforms.${slot(row).platform}`) }}</span>
-      </template>
-      <template #cell-client="{ row }">
-        <span v-if="slot(row).hook" class="m-num">{{ slot(row).hook?.client }}</span>
-        <span v-else class="ch__sub">—</span>
-      </template>
-      <template #cell-version="{ row }">
-        <span v-if="slot(row).hook" class="ch__stack">
-          <span class="m-mono">{{ slot(row).hook?.version }}</span>
-          <span class="ch__sub m-num">{{ formatFileSize(slot(row).hook?.size) }}</span>
-        </span>
-        <StatusPill v-else variant="warning" :label="t('clientHook.none')" />
-      </template>
-      <template #cell-uploaded="{ row }">
-        <span v-if="slot(row).hook" class="ch__stack">
-          <span class="tnum">{{ dateTime(slot(row).hook?.uploadTime) }}</span>
-          <span class="ch__sub">{{ slot(row).hook?.uploader || t('clientHook.uploaderGone') }}</span>
-        </span>
-      </template>
-      <template #cell-actions="{ row }">
-        <UButton v-if="slot(row).hook" size="xs" color="error" variant="outline" @click="confirmDelete(slot(row))">
-          {{ t('clientHook.delete') }}
-        </UButton>
-      </template>
-    </DataTable>
+    <nav class="chp__tabs" role="tablist" :aria-label="t('clientHook.title')">
+      <button
+        v-for="k in TABS"
+        :key="k"
+        type="button"
+        role="tab"
+        class="chp__tab"
+        :class="{ 'is-on': tab === k }"
+        :aria-selected="tab === k"
+        @click="setTab(k)"
+      >
+        {{ t(`clientHook.tabs.${k}`) }}
+      </button>
+    </nav>
 
-    <FormDialog
-      v-model="uploadOpen"
-      :title="t('clientHook.upload.title')"
-      :width="480"
-      :loading="uploading"
-      :confirm-text="t('clientHook.upload.confirm')"
-      :close-on-overlay="!uploading"
-      @confirm="submitUpload"
-    >
-      <div class="ch__form">
-        <div class="ch__file">
-          <UButton color="neutral" variant="outline" icon="i-lucide-file-up" :disabled="uploading" @click="fileInput?.click()">
-            {{ t('clientHook.upload.pick') }}
-          </UButton>
-          <span class="ch__sub">{{ picked ? `${picked.name} · ${formatFileSize(picked.size)}` : t('clientHook.upload.none') }}</span>
-        </div>
-        <p v-if="uploadItem" class="ch__sub">{{ t('clientHook.upload.progress', { n: Math.round(uploadItem.progress) }) }}</p>
-        <p class="ch__sub">{{ t('clientHook.upload.hint') }}</p>
-      </div>
-    </FormDialog>
-    <input ref="fileInput" type="file" accept=".mhook" hidden @change="onPicked" />
+    <HooksTab v-if="tab === 'hooks'" v-model:upload-open="uploadOpen" v-model:dropped="dropped" />
+    <AccessesTab v-else />
+
+    <div v-if="dropActive" class="chp__drop" aria-hidden="true">
+      <UIcon name="i-lucide-upload" />
+      <span>{{ t('clientHook.upload.dropRelease') }}</span>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { createClientHookUpload, deleteClientHook, listClientHooks, saveClientHook } from '@/api/clientHook'
-import { uploadOne, useFileUpload } from '@/components/file/useFileUpload'
-import type { DataTableColumn } from '@/components/ui/DataTable.vue'
-import type { ClientHookSlot } from '@/types/v1/client_hook_admin'
-import { Dialog } from '@/utils/dialog'
-import { feedback } from '@/utils/feedback'
-import { formatFileSize } from '@/utils/file'
-import { notifyError, useGameName, usePassportTime } from '@/views/game/passport/shared'
+import HooksTab from './HooksTab.vue'
+import AccessesTab from './AccessesTab.vue'
 
 defineOptions({ name: 'GameClientHooks' })
 
+const TABS = ['hooks', 'accesses'] as const
+type TabKey = (typeof TABS)[number]
+
 const { t } = useI18n()
-const { dateTime } = usePassportTime()
-const gameNameOf = useGameName()
-
-const gameName = (game: string) => gameNameOf(game)
-const platformName = (platform: string) => t(`clientHook.platforms.${platform}`)
-const slot = (row: Record<string, unknown>) => row as unknown as ClientHookSlot
-
-// —— 列表：每个游戏、每个平台一行 ——
-const slots = ref<ClientHookSlot[]>([])
-const loading = ref(false)
-
-const columns = computed<DataTableColumn[]>(() => [
-  { key: 'game', title: t('clientHook.cols.game'), minWidth: 200 },
-  { key: 'platform', title: t('clientHook.cols.platform'), width: 120 },
-  { key: 'client', title: t('clientHook.cols.client'), width: 130 },
-  { key: 'version', title: t('clientHook.cols.version'), minWidth: 180 },
-  { key: 'uploaded', title: t('clientHook.cols.uploaded'), width: 190 },
-  { key: 'actions', title: '', width: 100 },
-])
-
-const load = async () => {
-  loading.value = true
-  try {
-    slots.value = (await listClientHooks()).data.slots || []
-  } catch (e) {
-    notifyError(e)
-  } finally {
-    loading.value = false
-  }
-}
-
-// —— 上传：替换包里写明的游戏、平台原来的包 ——
-const uploadClient = {
-  startUpload: (p: { fileName: string; fileSize: number; hash: string }) =>
-    createClientHookUpload({ fileName: p.fileName, fileSize: p.fileSize, hash: p.hash }).then(({ data }) => {
-      if (!data) throw new Error(t('clientHook.upload.failed'))
-      return data
-    }),
-}
-const queue = useFileUpload(() => uploadClient, () => '')
+const route = useRoute()
+const router = useRouter()
 const uploadOpen = ref(false)
-const uploading = ref(false)
-const picked = ref<File>()
-const fileInput = ref<HTMLInputElement>()
-const uploadItem = computed(() => (picked.value ? queue.items.value.find((i) => i.file === picked.value) : undefined))
 
+const tab = computed<TabKey>(() => {
+  const v = route.query.tab
+  return typeof v === 'string' && (TABS as readonly string[]).includes(v) ? (v as TabKey) : 'hooks'
+})
+
+const setTab = (k: TabKey) => {
+  if (k === tab.value) return
+  const query: Record<string, string> = { tab: k }
+  void router.replace({ query })
+}
+
+// 上传在 Hook 包标签里进行（上传完那里刷新列表）
 const openUpload = () => {
-  picked.value = undefined
+  setTab('hooks')
   uploadOpen.value = true
 }
 
-const onPicked = (e: Event) => {
-  const input = e.target as HTMLInputElement
-  picked.value = input.files?.[0]
-  // 清空，下次选同一个文件也会触发
-  input.value = ''
+// —— 拖放上传：整个窗口都能放，页面卸载时停掉监听 ——
+const dropped = ref<File[]>([])
+const dropActive = ref(false)
+let dragDepth = 0
+const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files')
+const onDragEnter = (e: DragEvent) => {
+  if (!hasFiles(e)) return
+  e.preventDefault()
+  dragDepth += 1
+  dropActive.value = true
 }
-
-const submitUpload = async () => {
-  if (!picked.value) {
-    feedback.warning(t('clientHook.upload.needFile'))
-    return
-  }
-  uploading.value = true
-  try {
-    const uploadId = await uploadOne(queue, picked.value, t('clientHook.upload.failed'))
-    const saved = (await saveClientHook(uploadId)).data
-    feedback.success(t('clientHook.upload.done', { game: gameName(saved.game), platform: platformName(saved.platform), version: saved.version }))
-    uploadOpen.value = false
-    await load()
-  } catch (e) {
-    notifyError(e)
-  } finally {
-    uploading.value = false
-  }
+const onDragOver = (e: DragEvent) => {
+  if (!hasFiles(e)) return
+  e.preventDefault()
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
 }
-
-// —— 删除 ——
-const confirmDelete = (s: ClientHookSlot) => {
-  Dialog.confirm({
-    title: t('clientHook.delete'),
-    content: t('clientHook.deleteConfirm', { game: gameName(s.game), platform: platformName(s.platform) }),
-    confirmText: t('clientHook.delete'),
-    onConfirm: async () => {
-      try {
-        await deleteClientHook(s.game, s.platform)
-        feedback.success(t('clientHook.deleted'))
-        await load()
-      } catch (e) {
-        notifyError(e)
-      }
-    },
-  })
+const onDragLeave = (e: DragEvent) => {
+  if (!hasFiles(e)) return
+  dragDepth = Math.max(0, dragDepth - 1)
+  if (!dragDepth) dropActive.value = false
 }
-
-onMounted(load)
-// 离开页面时停掉还在传的
-onBeforeUnmount(() => queue.cancelAll())
+const onDrop = (e: DragEvent) => {
+  if (!hasFiles(e)) return
+  e.preventDefault()
+  dragDepth = 0
+  dropActive.value = false
+  const files = Array.from(e.dataTransfer?.files ?? [])
+  if (!files.length) return
+  setTab('hooks')
+  dropped.value = files
+}
+onMounted(() => {
+  window.addEventListener('dragenter', onDragEnter)
+  window.addEventListener('dragover', onDragOver)
+  window.addEventListener('dragleave', onDragLeave)
+  window.addEventListener('drop', onDrop)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('dragenter', onDragEnter)
+  window.removeEventListener('dragover', onDragOver)
+  window.removeEventListener('dragleave', onDragLeave)
+  window.removeEventListener('drop', onDrop)
+})
 </script>
 
 <style scoped>
-.ch {
+.chp {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-.ch__stack {
+.chp__tabs {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
+  gap: 26px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--el-border-color-light);
+  scrollbar-width: none;
 }
-.ch__name {
-  font-weight: 600;
+.chp__tabs::-webkit-scrollbar {
+  display: none;
 }
-.ch__sub {
-  font-size: 0.75rem;
+.chp__tab {
+  flex: none;
+  min-height: var(--cmp-subnav-height, 44px);
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  background: transparent;
   color: var(--el-text-color-secondary);
+  font: inherit;
+  font-size: var(--cmp-subnav-font-size, 0.9375rem);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
 }
-.ch__form {
+.chp__tab:hover {
+  color: var(--el-text-color-primary);
+}
+.chp__tab.is-on {
+  color: var(--el-text-color-primary);
+  border-bottom-color: var(--m-p);
+}
+.chp__drop {
+  position: fixed;
+  inset: 12px;
+  z-index: 2000;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-.ch__file {
-  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  min-width: 0;
+  border: 2px dashed var(--m-p);
+  border-radius: var(--app-radius-lg);
+  background: color-mix(in srgb, var(--m-pSoft) 85%, transparent);
+  color: var(--m-pInk);
+  font-size: 1rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.chp__drop :deep(svg),
+.chp__drop :deep(.iconify) {
+  width: 36px;
+  height: 36px;
 }
 </style>

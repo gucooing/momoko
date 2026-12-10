@@ -65,7 +65,6 @@ func (r *gmRepo) SaveExecution(ctx context.Context, e *gen.GmExecution) (*gen.Gm
 		SetResult(e.Result).
 		SetSuccessCount(e.SuccessCount).
 		SetFailedCount(e.FailedCount).
-		SetBackupRef(e.BackupRef).
 		SetErrorCode(e.ErrorCode).
 		SetErrorMessage(e.ErrorMessage).
 		SetReviewedBy(e.ReviewedBy).

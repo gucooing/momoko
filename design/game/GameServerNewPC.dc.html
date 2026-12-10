@@ -284,7 +284,7 @@ class Component extends DCLogic {
       steps: steps.map(([n, t, done], idx) => ({ n, t, bg: done ? 'var(--pSoft)' : 'var(--s2)', fg: done ? 'var(--pInk)' : 'var(--ink2)', nbg: done ? 'var(--p)' : 'var(--line)', nfg: done ? 'var(--pOn)' : 'var(--ink2)' })),
       games: GAMES.map((g) => ({ ...g, bg: g.bg || 'var(--s2)', letterC: g.k === 'mc' ? 'var(--ok)' : 'var(--ink)', on: g.k === game, cls: g.k === game ? 'opt-on' : '', disabled: !!g.disabled, pick: () => this.setState({ game: g.k }) })),
       modes: [
-        { k: 'hosted', t: '托管到 Momoko', tag: 'Momoko 运行它', av: 'av-p', d: IC.cpu, s: '服务端在本机或节点上由 Momoko 启停，复用应用实例的控制台、文件、自启动，并开启适配器的深度能力。', feats: [feat(true, '启停 · 控制台 · 文件'), feat(true, '专用设置表单'), feat(true, '服务端与资源更新'), feat(true, '状态探测与告警'), feat(true, '备份与回档'), feat(true, 'GM（自动配置密钥）')] },
+        { k: 'hosted', t: '托管到 Momoko', tag: 'Momoko 运行它', av: 'av-p', d: IC.cpu, s: '服务端在本机或节点上由 Momoko 启停，复用应用实例的控制台、文件、自启动，并开启适配器的深度能力。', feats: [feat(true, '启停 · 控制台 · 文件'), feat(true, '专用设置表单'), feat(true, '服务端与资源更新'), feat(true, '状态探测与告警'), feat(true, 'GM（自动配置密钥）')] },
         { k: 'remote', t: '仅对接 GM', tag: '服务端在别处', av: 'av-a2', d: IC.cloud, s: '服务端已经部署在另一台机器、容器或云上。只填 MGP 地址与密钥，Momoko 不管理进程。', feats: [feat(false, '启停 · 控制台 · 文件'), feat(false, '专用设置表单'), feat(false, '服务端与资源更新'), feat(true, '状态监测'), feat(true, '玩家查询与 GM'), feat(true, '运营配置（服务端允许时）')] }
       ].map((m) => ({ ...m, on: m.k === mode, cls: m.k === mode ? 'opt-on' : '', pick: () => this.setState({ mode: m.k, tested: false }) })),
       isHosted: hosted,

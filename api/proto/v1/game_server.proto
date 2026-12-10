@@ -12,7 +12,7 @@ import "v1/instance.proto";
 import "v1/file.proto";
 import "momoko/access.proto";
 
-// 游戏服务器管理（权限 game:server）：接入（托管 / 仅 GM）、状态、进程、专用设置、更新、备份、文件与日志。
+// 游戏服务器管理（权限 game:server）：接入（托管 / 仅 GM）、状态、进程、专用设置、更新、文件与日志。
 // 托管服务器的进程是应用实例（本机），控制台 WebSocket：/api/v1/game/server-console/ws?id=&role=；
 // 实时动态（SSE，转发 MGP /events）：/api/v1/game/server-events/{id}。
 service GameServerService {
@@ -217,7 +217,7 @@ service GameServerService {
       body: "*"
     };
   }
-  // 更新服务端程序（后台任务：检查 → 停止 → 备份 → 替换 → 启动 → 健康检查，失败自动回滚）
+  // 更新服务端程序（后台任务：检查 → 停止 → 替换 → 启动 → 健康检查，失败时换回旧程序）
   rpc UpdateGameServerBuild(UpdateGameServerBuildRequest) returns (GameServerTaskResponse) {
     option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
@@ -240,7 +240,7 @@ service GameServerService {
       body: "*"
     };
   }
-  // 查看一个托管任务（更新、资源、备份、回档）
+  // 查看一个托管任务（更新、资源）
   rpc GetGameServerTask(GetGameServerTaskRequest) returns (GameServerTask) {
     option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
@@ -255,58 +255,11 @@ service GameServerService {
       body: "*"
     };
   }
-  // 变更记录（服务端、资源、配置、备份、密钥、接入方式）
+  // 变更记录（服务端、资源、配置、密钥、接入方式、进程）
   rpc ListGameServerHistory(ListGameServerHistoryRequest) returns (ListGameServerHistoryResponse) {
     option (momoko.access) = {permission: "game:server"};
     option (google.api.http) = {
       get: "/api/v1/game/servers/{id}/history"
-    };
-  }
-
-  // ---- 备份与回档 ----
-
-  rpc ListGameServerBackups(ListGameServerBackupsRequest) returns (ListGameServerBackupsResponse) {
-    option (momoko.access) = {permission: "game:server"};
-    option (google.api.http) = {
-      get: "/api/v1/game/servers/{id}/backups"
-    };
-  }
-  // 立即备份（后台任务）
-  rpc CreateGameServerBackup(CreateGameServerBackupRequest) returns (GameServerTaskResponse) {
-    option (momoko.access) = {permission: "game:server"};
-    option (google.api.http) = {
-      post: "/api/v1/game/servers/{id}/backups"
-      body: "*"
-    };
-  }
-  rpc DeleteGameServerBackup(DeleteGameServerBackupRequest) returns (DeleteGameServerBackupResponse) {
-    option (momoko.access) = {permission: "game:server"};
-    option (google.api.http) = {
-      delete: "/api/v1/game/servers/{id}/backups/{backup_id}"
-    };
-  }
-  // 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
-  rpc RestoreGameServerBackup(RestoreGameServerBackupRequest) returns (GameServerTaskResponse) {
-    option (momoko.access) = {permission: "game:server"};
-    option (google.api.http) = {
-      post: "/api/v1/game/servers/{id}/backups/{backup_id}/restore"
-      body: "*"
-    };
-  }
-  // 下载备份（预签名下载地址）
-  rpc DownloadGameServerBackup(DownloadGameServerBackupRequest) returns (FileDownload) {
-    option (momoko.access) = {permission: "game:server"};
-    option (google.api.http) = {
-      post: "/api/v1/game/servers/{id}/backups/{backup_id}/downloads"
-      body: "*"
-    };
-  }
-  // 定时备份与保留份数
-  rpc UpdateGameServerBackupPolicy(UpdateGameServerBackupPolicyRequest) returns (GameServerBackupPolicy) {
-    option (momoko.access) = {permission: "game:server"};
-    option (google.api.http) = {
-      put: "/api/v1/game/servers/{id}/backup-policy"
-      body: "*"
     };
   }
 
@@ -415,7 +368,7 @@ service GameServerService {
 
 // 适配器的一项能力。
 message GameAdapterCapability {
-  // 能力 key：hosting 托管 / settings 专用设置 / update 服务端更新 / resource 资源镜像 / backup 备份 /
+  // 能力 key：hosting 托管 / settings 专用设置 / update 服务端更新 / resource 资源镜像 /
   // logs 日志 / files 文件 / console 控制台 / gm / passport
   string key = 1;
   bool enabled = 2;
@@ -461,8 +414,6 @@ message GameAdapter {
   string config_file = 8;
   // 托管：日志模块
   repeated string log_modules = 9;
-  // 托管：备份范围（相对服务端目录）
-  repeated string backup_scope = 10;
   // 游戏客户端用通行证启动时连接的地址，只有这款游戏的客户端用到的（学マス：SDK、游戏服务端、资源服务器；
   // 蓝色星原：SDK，网关与资源 CDN 由 SDK 下发）；为空表示不支持用通行证启动客户端
   repeated GameAdapterClientEndpoint client_endpoints = 11;
@@ -526,7 +477,7 @@ message GameServerInfo {
   string host_name = 24;
   // 这台服务器当前可用的能力（适配器能力 ∩ 接入方式）
   repeated string capabilities = 25;
-  // 进行中的托管任务（更新 / 资源 / 备份 / 回档）
+  // 进行中的托管任务（更新 / 资源）
   repeated GameServerTask running_tasks = 26;
   // 游戏客户端连接用的地址（HTTP(S) origin，不带路径；空为未填写）：SDK、游戏服务端、资源服务器，
   // 只保存这款游戏的客户端用到的（见适配器的 client_endpoints）
@@ -991,10 +942,10 @@ message GameServerTaskLog {
   string message = 3;
 }
 
-// 托管任务（更新、资源、备份、回档）。
+// 托管任务（更新、资源）。
 message GameServerTask {
   string id = 1;
-  // build.update / resource.verify / resource.update / backup / restore
+  // build / resource.verify / resource.update
   string kind = 2;
   // pending / running / success / failed / canceled
   string status = 3;
@@ -1100,7 +1051,7 @@ message CancelGameServerTaskRequest {
 
 message ListGameServerHistoryRequest {
   string id = 1;
-  // server / resource / config / backup / key / mode；空为全部
+  // server / resource / config / key / mode / process；空为全部
   string kind = 2;
   int32 page = 3;
   int32 page_size = 4;
@@ -1122,84 +1073,6 @@ message GameServerHistoryEntry {
 message ListGameServerHistoryResponse {
   repeated GameServerHistoryEntry items = 1;
   int32 total = 2;
-}
-
-// ---- 备份 ----
-
-message GameServerBackupInfo {
-  string id = 1;
-  // manual / schedule / update / restore
-  string trigger = 2;
-  repeated string scope = 3;
-  int64 size = 4;
-  // running / ready / failed
-  string state = 5;
-  string note = 6;
-  string error = 7;
-  string operator_name = 8;
-  google.protobuf.Timestamp create_time = 9;
-  // 备份文件名
-  string file_name = 10;
-  // 备份文件仍在磁盘上
-  bool exists = 11;
-}
-
-// 定时备份。
-message GameServerBackupPolicy {
-  bool enabled = 1;
-  // 间隔（小时）
-  int32 interval_hours = 2;
-  // 自动备份（定时、更新前、回档前）保留份数
-  int32 keep = 3;
-  google.protobuf.Timestamp last_run_time = 4;
-  google.protobuf.Timestamp next_run_time = 5;
-}
-
-message ListGameServerBackupsRequest {
-  string id = 1;
-  int32 page = 2;
-  int32 page_size = 3;
-}
-
-message ListGameServerBackupsResponse {
-  repeated GameServerBackupInfo items = 1;
-  int32 total = 2;
-  GameServerBackupPolicy policy = 3;
-  // 备份范围（相对服务端目录）与说明码（如 postgres 数据库不在范围内：database_external）
-  repeated string scope = 4;
-  repeated string notes = 5;
-  // 备份目录（相对服务端目录）与总占用
-  string dir = 6;
-  int64 total_size = 7;
-}
-
-message CreateGameServerBackupRequest {
-  string id = 1;
-  string note = 2;
-}
-
-message DeleteGameServerBackupRequest {
-  string id = 1;
-  string backup_id = 2;
-}
-
-message DeleteGameServerBackupResponse {}
-
-message RestoreGameServerBackupRequest {
-  string id = 1;
-  string backup_id = 2;
-}
-
-message DownloadGameServerBackupRequest {
-  string id = 1;
-  string backup_id = 2;
-}
-
-message UpdateGameServerBackupPolicyRequest {
-  string id = 1;
-  bool enabled = 2;
-  int32 interval_hours = 3;
-  int32 keep = 4;
 }
 
 // ---- 日志 ----

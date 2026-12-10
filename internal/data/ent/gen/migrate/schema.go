@@ -334,6 +334,46 @@ var (
 			},
 		},
 	}
+	// ClientHookAccessesColumns holds the columns for the "client_hook_accesses" table.
+	ClientHookAccessesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"download", "key"}},
+		{Name: "user_id", Type: field.TypeString},
+		{Name: "server_id", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "game", Type: field.TypeString, Size: 32, Default: ""},
+		{Name: "platform", Type: field.TypeString, Size: 16, Default: ""},
+		{Name: "hook_id", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "version", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "success", Type: field.TypeBool},
+		{Name: "error_code", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "ip", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "user_agent", Type: field.TypeString, Size: 512, Default: ""},
+	}
+	// ClientHookAccessesTable holds the schema information for the "client_hook_accesses" table.
+	ClientHookAccessesTable = &schema.Table{
+		Name:       "client_hook_accesses",
+		Columns:    ClientHookAccessesColumns,
+		PrimaryKey: []*schema.Column{ClientHookAccessesColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "clienthookaccess_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{ClientHookAccessesColumns[1]},
+			},
+			{
+				Name:    "clienthookaccess_user_id_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{ClientHookAccessesColumns[4], ClientHookAccessesColumns[1]},
+			},
+			{
+				Name:    "clienthookaccess_game_platform_create_time",
+				Unique:  false,
+				Columns: []*schema.Column{ClientHookAccessesColumns[6], ClientHookAccessesColumns[7], ClientHookAccessesColumns[1]},
+			},
+		},
+	}
 	// ClientLogsColumns holds the columns for the "client_logs" table.
 	ClientLogsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
@@ -741,35 +781,6 @@ var (
 			},
 		},
 	}
-	// GameServerBackupsColumns holds the columns for the "game_server_backups" table.
-	GameServerBackupsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Unique: true},
-		{Name: "create_time", Type: field.TypeTime},
-		{Name: "update_time", Type: field.TypeTime},
-		{Name: "server_id", Type: field.TypeString},
-		{Name: "trigger", Type: field.TypeEnum, Enums: []string{"manual", "schedule", "update", "restore"}, Default: "manual"},
-		{Name: "scope", Type: field.TypeJSON, Nullable: true},
-		{Name: "path", Type: field.TypeString, Default: ""},
-		{Name: "size", Type: field.TypeInt64, Default: 0},
-		{Name: "state", Type: field.TypeEnum, Enums: []string{"running", "ready", "failed"}, Default: "running"},
-		{Name: "note", Type: field.TypeString, Default: ""},
-		{Name: "error", Type: field.TypeString, Default: ""},
-		{Name: "operator_id", Type: field.TypeString, Default: ""},
-		{Name: "operator_name", Type: field.TypeString, Default: ""},
-	}
-	// GameServerBackupsTable holds the schema information for the "game_server_backups" table.
-	GameServerBackupsTable = &schema.Table{
-		Name:       "game_server_backups",
-		Columns:    GameServerBackupsColumns,
-		PrimaryKey: []*schema.Column{GameServerBackupsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "gameserverbackup_server_id_create_time",
-				Unique:  false,
-				Columns: []*schema.Column{GameServerBackupsColumns[3], GameServerBackupsColumns[1]},
-			},
-		},
-	}
 	// GameServerHistoriesColumns holds the columns for the "game_server_histories" table.
 	GameServerHistoriesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
@@ -943,7 +954,6 @@ var (
 		{Name: "result", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "success_count", Type: field.TypeInt, Default: 0},
 		{Name: "failed_count", Type: field.TypeInt, Default: 0},
-		{Name: "backup_ref", Type: field.TypeString, Default: ""},
 		{Name: "error_code", Type: field.TypeString, Default: ""},
 		{Name: "error_message", Type: field.TypeString, Default: ""},
 		{Name: "request_id", Type: field.TypeString},
@@ -979,7 +989,7 @@ var (
 			{
 				Name:    "gmexecution_request_id",
 				Unique:  true,
-				Columns: []*schema.Column{GmExecutionsColumns[28]},
+				Columns: []*schema.Column{GmExecutionsColumns[27]},
 			},
 		},
 	}
@@ -1472,6 +1482,11 @@ var (
 		{Name: "avatar_asset", Type: field.TypeString, Default: ""},
 		{Name: "snapshot_at", Type: field.TypeTime, Nullable: true},
 		{Name: "seen_at", Type: field.TypeTime},
+		{Name: "status", Type: field.TypeEnum, Enums: []string{"normal", "banned"}, Default: "normal"},
+		{Name: "ban_until", Type: field.TypeTime, Nullable: true},
+		{Name: "ban_reason", Type: field.TypeString, Default: ""},
+		{Name: "banned_by", Type: field.TypeString, Default: ""},
+		{Name: "banned_at", Type: field.TypeTime, Nullable: true},
 	}
 	// PassportPlaysTable holds the schema information for the "passport_plays" table.
 	PassportPlaysTable = &schema.Table{
@@ -1493,6 +1508,11 @@ var (
 				Name:    "passportplay_user_id_seen_at",
 				Unique:  false,
 				Columns: []*schema.Column{PassportPlaysColumns[3], PassportPlaysColumns[15]},
+			},
+			{
+				Name:    "passportplay_server_id_seen_at",
+				Unique:  false,
+				Columns: []*schema.Column{PassportPlaysColumns[4], PassportPlaysColumns[15]},
 			},
 		},
 	}
@@ -2232,6 +2252,7 @@ var (
 		AgentSkillsTable,
 		AgentWorkspacesTable,
 		ClientHooksTable,
+		ClientHookAccessesTable,
 		ClientLogsTable,
 		EmailTemplatesTable,
 		FileSharesTable,
@@ -2243,7 +2264,6 @@ var (
 		FrpTunnelStatsTable,
 		GameConfigRevisionsTable,
 		GameServersTable,
-		GameServerBackupsTable,
 		GameServerHistoriesTable,
 		GiftCodesTable,
 		GiftCodeBatchesTable,

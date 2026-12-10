@@ -136,7 +136,7 @@ const mgpClass = computed(() => {
   return b.mgpOk ? 'is-ok' : 'is-bad'
 })
 
-const SHOWN_CAPS = ['gm', 'passport', 'settings', 'update', 'backup']
+const SHOWN_CAPS = ['gm', 'passport', 'settings', 'update']
 const caps = computed(() => (props.server.capabilities || []).filter((c) => SHOWN_CAPS.includes(c)).slice(0, 4))
 
 const detailTo = (tab: string) => ({ path: `/game/servers/${encodeURIComponent(brief.value?.id || '')}`, query: { tab } })

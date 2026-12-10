@@ -3,7 +3,6 @@ package gakumas
 import (
 	"context"
 	"encoding/json"
-	"strconv"
 
 	"google.golang.org/protobuf/proto"
 
@@ -29,8 +28,6 @@ const (
 	OpAPRefill         = "actionPoint.refill"
 	OpExpAdd           = "exp.add"
 	OpPlayerKick       = "player.kick"
-	OpPlayerBan        = "player.ban"
-	OpPlayerUnban      = "player.unban"
 	OpPlayerPassword   = "player.password"
 	OpPlayerRename     = "player.rename"
 	OpSupportRental    = "supportCard.setRental"
@@ -40,8 +37,6 @@ const (
 	OpSeminarClear     = "seminar.clear"
 	OpSeminarReset     = "seminar.reset"
 	OpArchiveExport    = "archive.export"
-	OpArchiveBackup    = "archive.backup"
-	OpArchiveRestore   = "archive.restore"
 	OpMailSend         = "mail.send"
 	OpMailRevoke       = "mail.revoke"
 	OpMailCancel       = "mail.cancel"
@@ -61,8 +56,6 @@ var operations = []mgp.Operation{
 	{ID: OpAPRefill, Title: "回满体力", Group: "资源", Risk: mgp.RiskLow, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpExpAdd, Title: "制作人经验 / 等级", Group: "养成", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerKick, Title: "强制下线", Group: "账号", Risk: mgp.RiskLow, Target: mgp.TargetPlayers, SelfService: true},
-	{ID: OpPlayerBan, Title: "封禁", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
-	{ID: OpPlayerUnban, Title: "解封", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerPassword, Title: "重置登录密码", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerRename, Title: "改昵称", Group: "账号", Risk: mgp.RiskLow, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpSupportRental, Title: "设为援助支援卡", Group: "账号", Risk: mgp.RiskLow, Target: mgp.TargetPlayer},
@@ -72,8 +65,6 @@ var operations = []mgp.Operation{
 	{ID: OpSeminarClear, Title: "研修：标记全部通关并发放奖励", Group: "玩法", Risk: mgp.RiskMedium, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpSeminarReset, Title: "研修：重置进度", Group: "玩法", Risk: mgp.RiskMedium, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpArchiveExport, Title: "导出存档（JSON）", Group: "存档", Risk: mgp.RiskMedium, Target: mgp.TargetPlayers, SelfService: true},
-	{ID: OpArchiveBackup, Title: "备份当前存档", Group: "存档", Risk: mgp.RiskLow, Target: mgp.TargetPlayer},
-	{ID: OpArchiveRestore, Title: "回档到备份", Group: "存档", Risk: mgp.RiskDanger, Target: mgp.TargetPlayer},
 	{ID: OpMailSend, Title: "全服补偿 / 定向邮件", Group: "运营", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
 	{ID: OpMailRevoke, Title: "撤回邮件", Group: "运营", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
 	{ID: OpMailCancel, Title: "取消定时邮件", Group: "运营", Risk: mgp.RiskHigh, Target: mgp.TargetServer},
@@ -109,12 +100,6 @@ type ExpParams struct {
 	Exp int64 `json:"exp"`
 }
 
-type BanParams struct {
-	Until     int64  `json:"until,omitempty"`
-	Permanent bool   `json:"permanent,omitempty"`
-	Reason    string `json:"reason,omitempty"`
-}
-
 type PasswordParams struct {
 	Password string `json:"password"`
 }
@@ -133,14 +118,6 @@ type MemoryParams struct {
 
 type RateParams struct {
 	Rate int32 `json:"rate"`
-}
-
-type NoteParams struct {
-	Note string `json:"note,omitempty"`
-}
-
-type RestoreParams struct {
-	BackupID int64 `json:"backupId"`
 }
 
 type MaintenanceParams struct {
@@ -225,16 +202,6 @@ func (Game) Prepare(c *mgp.Client, op string, raw json.RawMessage) (mgp.Operatio
 		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
 			return g.Kick(ctx, pid, opt)
 		}, nil
-	case OpPlayerBan:
-		return prepare(raw, nil, func(p BanParams) call {
-			return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-				return g.Ban(ctx, pid, p.Until, p.Permanent, p.Reason, opt)
-			}
-		})
-	case OpPlayerUnban:
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.Unban(ctx, pid, opt)
-		}, nil
 	case OpPlayerPassword:
 		return prepare(raw, nil, func(p PasswordParams) call {
 			return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
@@ -281,18 +248,6 @@ func (Game) Prepare(c *mgp.Client, op string, raw json.RawMessage) (mgp.Operatio
 		return func(ctx context.Context, pid string, _ mgp.OperationOptions) (proto.Message, error) {
 			return g.ExportArchive(ctx, pid)
 		}, nil
-	case OpArchiveBackup:
-		return prepare(raw, nil, func(p NoteParams) call {
-			return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-				return g.Backup(ctx, pid, p.Note, opt)
-			}
-		})
-	case OpArchiveRestore:
-		return prepare(raw, func(p RestoreParams) bool { return p.BackupID > 0 }, func(p RestoreParams) call {
-			return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-				return g.Restore(ctx, pid, p.BackupID, opt)
-			}
-		})
 	case OpMailSend:
 		return prepare(raw, func(p MailSendParams) bool { return p.MailID != "" && p.StartTime >= 0 }, func(p MailSendParams) call {
 			return func(ctx context.Context, _ string, opt mgp.OperationOptions) (proto.Message, error) {
@@ -349,6 +304,15 @@ func (Game) Names(ctx context.Context, c *mgp.Client, pids []string) (map[string
 	return out, nil
 }
 
+// PassportOf 玩家属于的通行证用户 id（玩家条目的 passportUid）。
+func (Game) PassportOf(ctx context.Context, c *mgp.Client, pid string) (string, error) {
+	p, err := New(c).Player(ctx, pid)
+	if err != nil {
+		return "", err
+	}
+	return p.GetPlayer().GetPassportUid(), nil
+}
+
 // PlayerByPassport 通行证用户在这台服务器上的号（头像为偶像卡 id）。
 func (Game) PlayerByPassport(ctx context.Context, c *mgp.Client, uid string) (*mgp.Player, error) {
 	p, err := New(c).PlayerByPassport(ctx, uid)
@@ -374,24 +338,6 @@ func PlayerSummary(p *gk.Player) *mgp.Player {
 func (Game) Kick(ctx context.Context, c *mgp.Client, pid string, opt mgp.OperationOptions) error {
 	_, err := New(c).Kick(ctx, pid, opt)
 	return err
-}
-
-var _ mgp.BackupRecorder = Game{}
-
-// BackupIDs 操作产生的存档备份（备份，以及回档前自动留的备份），记到 GM 记录上。
-func (Game) BackupIDs(results []proto.Message) []string {
-	var out []string
-	for _, r := range results {
-		switch r := r.(type) {
-		case *gk.Backup:
-			out = append(out, strconv.FormatInt(int64(r.GetId()), 10))
-		case *gk.RestoreResult:
-			if id := r.GetKept().GetId(); id > 0 {
-				out = append(out, strconv.FormatInt(int64(id), 10))
-			}
-		}
-	}
-	return out
 }
 
 // ---------------- 配置文档 ----------------

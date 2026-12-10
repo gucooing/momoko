@@ -217,6 +217,76 @@ func (_c *PassportPlayCreate) SetNillableSeenAt(v *time.Time) *PassportPlayCreat
 	return _c
 }
 
+// SetStatus sets the "status" field.
+func (_c *PassportPlayCreate) SetStatus(v passportplay.Status) *PassportPlayCreate {
+	_c.mutation.SetStatus(v)
+	return _c
+}
+
+// SetNillableStatus sets the "status" field if the given value is not nil.
+func (_c *PassportPlayCreate) SetNillableStatus(v *passportplay.Status) *PassportPlayCreate {
+	if v != nil {
+		_c.SetStatus(*v)
+	}
+	return _c
+}
+
+// SetBanUntil sets the "ban_until" field.
+func (_c *PassportPlayCreate) SetBanUntil(v time.Time) *PassportPlayCreate {
+	_c.mutation.SetBanUntil(v)
+	return _c
+}
+
+// SetNillableBanUntil sets the "ban_until" field if the given value is not nil.
+func (_c *PassportPlayCreate) SetNillableBanUntil(v *time.Time) *PassportPlayCreate {
+	if v != nil {
+		_c.SetBanUntil(*v)
+	}
+	return _c
+}
+
+// SetBanReason sets the "ban_reason" field.
+func (_c *PassportPlayCreate) SetBanReason(v string) *PassportPlayCreate {
+	_c.mutation.SetBanReason(v)
+	return _c
+}
+
+// SetNillableBanReason sets the "ban_reason" field if the given value is not nil.
+func (_c *PassportPlayCreate) SetNillableBanReason(v *string) *PassportPlayCreate {
+	if v != nil {
+		_c.SetBanReason(*v)
+	}
+	return _c
+}
+
+// SetBannedBy sets the "banned_by" field.
+func (_c *PassportPlayCreate) SetBannedBy(v string) *PassportPlayCreate {
+	_c.mutation.SetBannedBy(v)
+	return _c
+}
+
+// SetNillableBannedBy sets the "banned_by" field if the given value is not nil.
+func (_c *PassportPlayCreate) SetNillableBannedBy(v *string) *PassportPlayCreate {
+	if v != nil {
+		_c.SetBannedBy(*v)
+	}
+	return _c
+}
+
+// SetBannedAt sets the "banned_at" field.
+func (_c *PassportPlayCreate) SetBannedAt(v time.Time) *PassportPlayCreate {
+	_c.mutation.SetBannedAt(v)
+	return _c
+}
+
+// SetNillableBannedAt sets the "banned_at" field if the given value is not nil.
+func (_c *PassportPlayCreate) SetNillableBannedAt(v *time.Time) *PassportPlayCreate {
+	if v != nil {
+		_c.SetBannedAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *PassportPlayCreate) SetID(v string) *PassportPlayCreate {
 	_c.mutation.SetID(v)
@@ -298,6 +368,18 @@ func (_c *PassportPlayCreate) defaults() {
 		v := passportplay.DefaultSeenAt()
 		_c.mutation.SetSeenAt(v)
 	}
+	if _, ok := _c.mutation.Status(); !ok {
+		v := passportplay.DefaultStatus
+		_c.mutation.SetStatus(v)
+	}
+	if _, ok := _c.mutation.BanReason(); !ok {
+		v := passportplay.DefaultBanReason
+		_c.mutation.SetBanReason(v)
+	}
+	if _, ok := _c.mutation.BannedBy(); !ok {
+		v := passportplay.DefaultBannedBy
+		_c.mutation.SetBannedBy(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -347,6 +429,20 @@ func (_c *PassportPlayCreate) check() error {
 	}
 	if _, ok := _c.mutation.SeenAt(); !ok {
 		return &ValidationError{Name: "seen_at", err: errors.New(`gen: missing required field "PassportPlay.seen_at"`)}
+	}
+	if _, ok := _c.mutation.Status(); !ok {
+		return &ValidationError{Name: "status", err: errors.New(`gen: missing required field "PassportPlay.status"`)}
+	}
+	if v, ok := _c.mutation.Status(); ok {
+		if err := passportplay.StatusValidator(v); err != nil {
+			return &ValidationError{Name: "status", err: fmt.Errorf(`gen: validator failed for field "PassportPlay.status": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.BanReason(); !ok {
+		return &ValidationError{Name: "ban_reason", err: errors.New(`gen: missing required field "PassportPlay.ban_reason"`)}
+	}
+	if _, ok := _c.mutation.BannedBy(); !ok {
+		return &ValidationError{Name: "banned_by", err: errors.New(`gen: missing required field "PassportPlay.banned_by"`)}
 	}
 	if v, ok := _c.mutation.ID(); ok {
 		if err := passportplay.IDValidator(v); err != nil {
@@ -448,6 +544,26 @@ func (_c *PassportPlayCreate) createSpec() (*PassportPlay, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.SeenAt(); ok {
 		_spec.SetField(passportplay.FieldSeenAt, field.TypeTime, value)
 		_node.SeenAt = value
+	}
+	if value, ok := _c.mutation.Status(); ok {
+		_spec.SetField(passportplay.FieldStatus, field.TypeEnum, value)
+		_node.Status = value
+	}
+	if value, ok := _c.mutation.BanUntil(); ok {
+		_spec.SetField(passportplay.FieldBanUntil, field.TypeTime, value)
+		_node.BanUntil = &value
+	}
+	if value, ok := _c.mutation.BanReason(); ok {
+		_spec.SetField(passportplay.FieldBanReason, field.TypeString, value)
+		_node.BanReason = value
+	}
+	if value, ok := _c.mutation.BannedBy(); ok {
+		_spec.SetField(passportplay.FieldBannedBy, field.TypeString, value)
+		_node.BannedBy = value
+	}
+	if value, ok := _c.mutation.BannedAt(); ok {
+		_spec.SetField(passportplay.FieldBannedAt, field.TypeTime, value)
+		_node.BannedAt = &value
 	}
 	return _node, _spec
 }
@@ -690,6 +806,78 @@ func (u *PassportPlayUpsert) SetSeenAt(v time.Time) *PassportPlayUpsert {
 // UpdateSeenAt sets the "seen_at" field to the value that was provided on create.
 func (u *PassportPlayUpsert) UpdateSeenAt() *PassportPlayUpsert {
 	u.SetExcluded(passportplay.FieldSeenAt)
+	return u
+}
+
+// SetStatus sets the "status" field.
+func (u *PassportPlayUpsert) SetStatus(v passportplay.Status) *PassportPlayUpsert {
+	u.Set(passportplay.FieldStatus, v)
+	return u
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *PassportPlayUpsert) UpdateStatus() *PassportPlayUpsert {
+	u.SetExcluded(passportplay.FieldStatus)
+	return u
+}
+
+// SetBanUntil sets the "ban_until" field.
+func (u *PassportPlayUpsert) SetBanUntil(v time.Time) *PassportPlayUpsert {
+	u.Set(passportplay.FieldBanUntil, v)
+	return u
+}
+
+// UpdateBanUntil sets the "ban_until" field to the value that was provided on create.
+func (u *PassportPlayUpsert) UpdateBanUntil() *PassportPlayUpsert {
+	u.SetExcluded(passportplay.FieldBanUntil)
+	return u
+}
+
+// ClearBanUntil clears the value of the "ban_until" field.
+func (u *PassportPlayUpsert) ClearBanUntil() *PassportPlayUpsert {
+	u.SetNull(passportplay.FieldBanUntil)
+	return u
+}
+
+// SetBanReason sets the "ban_reason" field.
+func (u *PassportPlayUpsert) SetBanReason(v string) *PassportPlayUpsert {
+	u.Set(passportplay.FieldBanReason, v)
+	return u
+}
+
+// UpdateBanReason sets the "ban_reason" field to the value that was provided on create.
+func (u *PassportPlayUpsert) UpdateBanReason() *PassportPlayUpsert {
+	u.SetExcluded(passportplay.FieldBanReason)
+	return u
+}
+
+// SetBannedBy sets the "banned_by" field.
+func (u *PassportPlayUpsert) SetBannedBy(v string) *PassportPlayUpsert {
+	u.Set(passportplay.FieldBannedBy, v)
+	return u
+}
+
+// UpdateBannedBy sets the "banned_by" field to the value that was provided on create.
+func (u *PassportPlayUpsert) UpdateBannedBy() *PassportPlayUpsert {
+	u.SetExcluded(passportplay.FieldBannedBy)
+	return u
+}
+
+// SetBannedAt sets the "banned_at" field.
+func (u *PassportPlayUpsert) SetBannedAt(v time.Time) *PassportPlayUpsert {
+	u.Set(passportplay.FieldBannedAt, v)
+	return u
+}
+
+// UpdateBannedAt sets the "banned_at" field to the value that was provided on create.
+func (u *PassportPlayUpsert) UpdateBannedAt() *PassportPlayUpsert {
+	u.SetExcluded(passportplay.FieldBannedAt)
+	return u
+}
+
+// ClearBannedAt clears the value of the "banned_at" field.
+func (u *PassportPlayUpsert) ClearBannedAt() *PassportPlayUpsert {
+	u.SetNull(passportplay.FieldBannedAt)
 	return u
 }
 
@@ -965,6 +1153,90 @@ func (u *PassportPlayUpsertOne) SetSeenAt(v time.Time) *PassportPlayUpsertOne {
 func (u *PassportPlayUpsertOne) UpdateSeenAt() *PassportPlayUpsertOne {
 	return u.Update(func(s *PassportPlayUpsert) {
 		s.UpdateSeenAt()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *PassportPlayUpsertOne) SetStatus(v passportplay.Status) *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *PassportPlayUpsertOne) UpdateStatus() *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetBanUntil sets the "ban_until" field.
+func (u *PassportPlayUpsertOne) SetBanUntil(v time.Time) *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetBanUntil(v)
+	})
+}
+
+// UpdateBanUntil sets the "ban_until" field to the value that was provided on create.
+func (u *PassportPlayUpsertOne) UpdateBanUntil() *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateBanUntil()
+	})
+}
+
+// ClearBanUntil clears the value of the "ban_until" field.
+func (u *PassportPlayUpsertOne) ClearBanUntil() *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.ClearBanUntil()
+	})
+}
+
+// SetBanReason sets the "ban_reason" field.
+func (u *PassportPlayUpsertOne) SetBanReason(v string) *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetBanReason(v)
+	})
+}
+
+// UpdateBanReason sets the "ban_reason" field to the value that was provided on create.
+func (u *PassportPlayUpsertOne) UpdateBanReason() *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateBanReason()
+	})
+}
+
+// SetBannedBy sets the "banned_by" field.
+func (u *PassportPlayUpsertOne) SetBannedBy(v string) *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetBannedBy(v)
+	})
+}
+
+// UpdateBannedBy sets the "banned_by" field to the value that was provided on create.
+func (u *PassportPlayUpsertOne) UpdateBannedBy() *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateBannedBy()
+	})
+}
+
+// SetBannedAt sets the "banned_at" field.
+func (u *PassportPlayUpsertOne) SetBannedAt(v time.Time) *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetBannedAt(v)
+	})
+}
+
+// UpdateBannedAt sets the "banned_at" field to the value that was provided on create.
+func (u *PassportPlayUpsertOne) UpdateBannedAt() *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateBannedAt()
+	})
+}
+
+// ClearBannedAt clears the value of the "banned_at" field.
+func (u *PassportPlayUpsertOne) ClearBannedAt() *PassportPlayUpsertOne {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.ClearBannedAt()
 	})
 }
 
@@ -1407,6 +1679,90 @@ func (u *PassportPlayUpsertBulk) SetSeenAt(v time.Time) *PassportPlayUpsertBulk 
 func (u *PassportPlayUpsertBulk) UpdateSeenAt() *PassportPlayUpsertBulk {
 	return u.Update(func(s *PassportPlayUpsert) {
 		s.UpdateSeenAt()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *PassportPlayUpsertBulk) SetStatus(v passportplay.Status) *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *PassportPlayUpsertBulk) UpdateStatus() *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetBanUntil sets the "ban_until" field.
+func (u *PassportPlayUpsertBulk) SetBanUntil(v time.Time) *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetBanUntil(v)
+	})
+}
+
+// UpdateBanUntil sets the "ban_until" field to the value that was provided on create.
+func (u *PassportPlayUpsertBulk) UpdateBanUntil() *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateBanUntil()
+	})
+}
+
+// ClearBanUntil clears the value of the "ban_until" field.
+func (u *PassportPlayUpsertBulk) ClearBanUntil() *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.ClearBanUntil()
+	})
+}
+
+// SetBanReason sets the "ban_reason" field.
+func (u *PassportPlayUpsertBulk) SetBanReason(v string) *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetBanReason(v)
+	})
+}
+
+// UpdateBanReason sets the "ban_reason" field to the value that was provided on create.
+func (u *PassportPlayUpsertBulk) UpdateBanReason() *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateBanReason()
+	})
+}
+
+// SetBannedBy sets the "banned_by" field.
+func (u *PassportPlayUpsertBulk) SetBannedBy(v string) *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetBannedBy(v)
+	})
+}
+
+// UpdateBannedBy sets the "banned_by" field to the value that was provided on create.
+func (u *PassportPlayUpsertBulk) UpdateBannedBy() *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateBannedBy()
+	})
+}
+
+// SetBannedAt sets the "banned_at" field.
+func (u *PassportPlayUpsertBulk) SetBannedAt(v time.Time) *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.SetBannedAt(v)
+	})
+}
+
+// UpdateBannedAt sets the "banned_at" field to the value that was provided on create.
+func (u *PassportPlayUpsertBulk) UpdateBannedAt() *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.UpdateBannedAt()
+	})
+}
+
+// ClearBannedAt clears the value of the "banned_at" field.
+func (u *PassportPlayUpsertBulk) ClearBannedAt() *PassportPlayUpsertBulk {
+	return u.Update(func(s *PassportPlayUpsert) {
+		s.ClearBannedAt()
 	})
 }
 

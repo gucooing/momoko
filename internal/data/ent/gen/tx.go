@@ -34,6 +34,8 @@ type Tx struct {
 	AgentWorkspace *AgentWorkspaceClient
 	// ClientHook is the client for interacting with the ClientHook builders.
 	ClientHook *ClientHookClient
+	// ClientHookAccess is the client for interacting with the ClientHookAccess builders.
+	ClientHookAccess *ClientHookAccessClient
 	// ClientLog is the client for interacting with the ClientLog builders.
 	ClientLog *ClientLogClient
 	// EmailTemplate is the client for interacting with the EmailTemplate builders.
@@ -56,8 +58,6 @@ type Tx struct {
 	GameConfigRevision *GameConfigRevisionClient
 	// GameServer is the client for interacting with the GameServer builders.
 	GameServer *GameServerClient
-	// GameServerBackup is the client for interacting with the GameServerBackup builders.
-	GameServerBackup *GameServerBackupClient
 	// GameServerHistory is the client for interacting with the GameServerHistory builders.
 	GameServerHistory *GameServerHistoryClient
 	// GiftCode is the client for interacting with the GiftCode builders.
@@ -277,6 +277,7 @@ func (tx *Tx) init() {
 	tx.AgentSkill = NewAgentSkillClient(tx.config)
 	tx.AgentWorkspace = NewAgentWorkspaceClient(tx.config)
 	tx.ClientHook = NewClientHookClient(tx.config)
+	tx.ClientHookAccess = NewClientHookAccessClient(tx.config)
 	tx.ClientLog = NewClientLogClient(tx.config)
 	tx.EmailTemplate = NewEmailTemplateClient(tx.config)
 	tx.FileShare = NewFileShareClient(tx.config)
@@ -288,7 +289,6 @@ func (tx *Tx) init() {
 	tx.FrpTunnelStat = NewFrpTunnelStatClient(tx.config)
 	tx.GameConfigRevision = NewGameConfigRevisionClient(tx.config)
 	tx.GameServer = NewGameServerClient(tx.config)
-	tx.GameServerBackup = NewGameServerBackupClient(tx.config)
 	tx.GameServerHistory = NewGameServerHistoryClient(tx.config)
 	tx.GiftCode = NewGiftCodeClient(tx.config)
 	tx.GiftCodeBatch = NewGiftCodeBatchClient(tx.config)

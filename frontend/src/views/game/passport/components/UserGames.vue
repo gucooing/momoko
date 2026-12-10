@@ -1,6 +1,6 @@
-<!-- 账号详情 · 能玩的服务器：加入过（接受邀请或管理员添加）或玩过的服务器，现在能不能玩、游戏里的号。
-     可以把他加进一台仅邀请的服务器（不用邀请码），或把他移出（之后打不开，正在玩的被踢下线，游戏里的号和数据保留）。
-     封禁等处罚在 GM 玩家页做。 -->
+<!-- 账号详情 · 能玩的服务器：加入过（接受邀请或管理员添加）或用过的服务器，他在每台上的状态（能玩、封禁中、没加入）、游戏里的号。
+     可以把他加进一台仅邀请的服务器（不用邀请码）或移出；可以封禁、修改封禁、解封（封禁记在他在这台服务器上的记录里，
+     与 GM 玩家页的封禁是同一份）。移出、封禁后打不开这台服务器，正在玩的被踢下线，游戏里的号和数据保留。 -->
 <template>
   <div class="pug">
     <header class="pug__head">
@@ -13,13 +13,24 @@
       <span class="pug__main">
         <span class="pug__line">
           <span class="pug__name">{{ g.server?.name || t('game.unnamed') }}</span>
-          <StatusPill :variant="g.canPlay ? 'success' : 'neutral'" :label="g.canPlay ? t('passportAdmin.games.canPlay') : t('passportAdmin.games.cannotPlay')" />
+          <StatusPill :variant="stateOf(g.state, g.ban).variant" :label="stateOf(g.state, g.ban).label" />
         </span>
         <span class="pug__hint">{{ joinLine(g) }}</span>
+        <span v-if="g.ban?.active" class="pug__hint">{{ banLine(g.ban) }}</span>
         <span v-if="g.account" class="pug__hint">{{ accountLine(g) }}</span>
       </span>
       <ActionMenu v-if="menuOf(g).length" :items="menuOf(g)" :label="t('passportAdmin.common.more')" @select="(key) => onMenu(key, g)" />
     </div>
+
+    <PassportBanDialog
+      v-model="banOpen"
+      :user-id="userId"
+      :user-name="name"
+      :server-id="banTarget?.server?.id || ''"
+      :server-name="banTarget?.server?.name || ''"
+      :current="banTarget?.ban"
+      @done="load"
+    />
 
     <FormDialog v-model="addOpen" :title="t('passportAdmin.games.addTitle', { name })" :width="460" :loading="adding" @confirm="add">
       <div class="pug__form">
@@ -34,22 +45,25 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { addPassportUserGame, listPassportUserGames, removePassportUserGame, searchPassportServers } from '@/api/passportAdmin'
+import { addPassportUserGame, listPassportUserGames, removePassportUserGame, searchPassportServers, unbanPassportUserGame } from '@/api/passportAdmin'
 import ServerIcon from '@/components/game/ServerIcon.vue'
 import type { ActionMenuItem } from '@/components/ui/ActionMenu.vue'
 import type { GameServerBrief } from '@/types/v1/game_common'
-import type { PassportUserGame } from '@/types/v1/passport_admin'
+import type { PassportGameBan, PassportUserGame } from '@/types/v1/passport_admin'
 import { Dialog } from '@/utils/dialog'
 import GameServerPicker from '@/views/game/components/GameServerPicker.vue'
 import { gmPlayerPath } from '@/views/game/gm/links'
 import { passportGamePath } from '../links'
 import { notifyError, usePassportTime } from '../shared'
+import { usePassportGameState } from '../status'
+import PassportBanDialog from './PassportBanDialog.vue'
 
 const props = defineProps<{ userId: string; name: string }>()
 
 const { t } = useI18n()
 const router = useRouter()
 const { ago, date } = usePassportTime()
+const stateOf = usePassportGameState()
 const items = ref<PassportUserGame[]>([])
 const loaded = ref(false)
 
@@ -84,13 +98,21 @@ const accountLine = (g: PassportUserGame) => {
   return [a.nickname || t('passportAdmin.games.noName'), a.level ? `Lv ${a.level}` : '', a.displayId ? `ID ${a.displayId}` : ''].filter(Boolean).join(' · ')
 }
 
-// 每台服务器一个「⋯」菜单：去 GM 看他的号、看这台服务器的全部成员、把他移出（只有仅邀请且加入了的才能移出）
+const banLine = (b: PassportGameBan) =>
+  [b.reason ? t('passportAdmin.ban.reasonLine', { reason: b.reason }) : '', b.operator ? t('passportAdmin.ban.byLine', { name: b.operator, date: date(b.bannedAt) }) : '']
+    .filter(Boolean)
+    .join(' · ')
+
+// 每台服务器一个「⋯」菜单：去 GM 看他的号、看这台服务器的用户、封禁 / 修改封禁 / 解封、把他移出（只有仅邀请且加入了的才能移出）
 const menuOf = (g: PassportUserGame): ActionMenuItem[] => {
   const s = g.server
-  if (!s?.id) return []
+  if (!s?.id || !g.state) return []
+  const banned = !!g.ban?.active
   return [
     { key: 'gm', label: t('passportAdmin.games.toGm'), icon: 'i-lucide-sparkles', hidden: !g.account?.playerId },
-    { key: 'members', label: t('passportAdmin.games.toMembers'), icon: 'i-lucide-users', hidden: g.serverAccess !== 'invite' },
+    { key: 'users', label: t('passportAdmin.games.toUsers'), icon: 'i-lucide-users' },
+    { key: 'ban', label: banned ? t('passportAdmin.ban.edit') : t('passportAdmin.ban.action'), icon: 'i-lucide-ban', danger: !banned },
+    { key: 'unban', label: t('passportAdmin.ban.unban'), icon: 'i-lucide-circle-check', hidden: !banned },
     { key: 'remove', label: t('passportAdmin.games.remove'), icon: 'i-lucide-log-out', danger: true, hidden: g.serverAccess !== 'invite' || !g.joinedAt },
   ].filter((it) => !it.hidden)
 }
@@ -99,9 +121,36 @@ const onMenu = (key: string, g: PassportUserGame) => {
   const s = g.server
   if (!s) return
   if (key === 'gm' && g.account?.playerId) void router.push(gmPlayerPath(s.game, s.id, g.account.playerId))
-  else if (key === 'members') void router.push(passportGamePath(s.id))
+  else if (key === 'users') void router.push(passportGamePath(s.id))
+  else if (key === 'ban') openBan(g)
+  else if (key === 'unban') confirmUnban(s)
   else if (key === 'remove') confirmRemove(s)
 }
+
+// 封禁 / 修改封禁
+const banOpen = ref(false)
+const banTarget = ref<PassportUserGame>()
+const openBan = (g: PassportUserGame) => {
+  banTarget.value = g
+  banOpen.value = true
+}
+
+const confirmUnban = (s: GameServerBrief) =>
+  Dialog.confirm({
+    title: t('passportAdmin.ban.unban'),
+    content: t('passportAdmin.ban.unbanConfirm', { name: props.name, server: s.name }),
+    confirmText: t('passportAdmin.ban.unban'),
+    cancelText: t('passportAdmin.common.cancel'),
+    onConfirm: async () => {
+      try {
+        await unbanPassportUserGame(props.userId, s.id)
+        feedback.success(t('passportAdmin.ban.unbanned', { name: props.name }))
+        void load()
+      } catch (e) {
+        notifyError(e)
+      }
+    },
+  })
 
 const confirmRemove = (s: GameServerBrief) =>
   Dialog.confirm({

@@ -36,6 +36,9 @@ type AgentWorkspace func(*sql.Selector)
 // ClientHook is the predicate function for clienthook builders.
 type ClientHook func(*sql.Selector)
 
+// ClientHookAccess is the predicate function for clienthookaccess builders.
+type ClientHookAccess func(*sql.Selector)
+
 // ClientLog is the predicate function for clientlog builders.
 type ClientLog func(*sql.Selector)
 
@@ -68,9 +71,6 @@ type GameConfigRevision func(*sql.Selector)
 
 // GameServer is the predicate function for gameserver builders.
 type GameServer func(*sql.Selector)
-
-// GameServerBackup is the predicate function for gameserverbackup builders.
-type GameServerBackup func(*sql.Selector)
 
 // GameServerHistory is the predicate function for gameserverhistory builders.
 type GameServerHistory func(*sql.Selector)

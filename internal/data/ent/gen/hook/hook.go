@@ -128,6 +128,18 @@ func (f ClientHookFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.ClientHookMutation", m)
 }
 
+// The ClientHookAccessFunc type is an adapter to allow the use of ordinary
+// function as ClientHookAccess mutator.
+type ClientHookAccessFunc func(context.Context, *gen.ClientHookAccessMutation) (gen.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f ClientHookAccessFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.ClientHookAccessMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.ClientHookAccessMutation", m)
+}
+
 // The ClientLogFunc type is an adapter to allow the use of ordinary
 // function as ClientLog mutator.
 type ClientLogFunc func(context.Context, *gen.ClientLogMutation) (gen.Value, error)
@@ -258,18 +270,6 @@ func (f GameServerFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, 
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.GameServerMutation", m)
-}
-
-// The GameServerBackupFunc type is an adapter to allow the use of ordinary
-// function as GameServerBackup mutator.
-type GameServerBackupFunc func(context.Context, *gen.GameServerBackupMutation) (gen.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f GameServerBackupFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.GameServerBackupMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.GameServerBackupMutation", m)
 }
 
 // The GameServerHistoryFunc type is an adapter to allow the use of ordinary

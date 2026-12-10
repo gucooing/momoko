@@ -17,9 +17,6 @@ const GIFT_SOURCE_NAMES: Record<number, 'gm' | 'mail' | 'code'> = { 1: 'gm', 2: 
 
 export const giftSourceName = (kind: number) => GIFT_SOURCE_NAMES[kind]
 
-/** 永久封禁的 bannedUntil（9223372036854775807）在 JS 里超出安全整数。 */
-export const isPermanentBan = (until: number) => until >= Number.MAX_SAFE_INTEGER
-
 /** MGP 目录条目的图片（没有图片的游戏 / 目录返回空串）。 */
 export const catalogImage = (game: string, kind: string, entry: { id: string; assetId?: string; characterId?: string }) =>
   entry.id ? gameCatalogImage(game, kind, entry) : ''

@@ -10,10 +10,10 @@ export type MgpRisk = 'low' | 'medium' | 'high' | 'danger'
 export type MgpTarget = 'player' | 'players' | 'server'
 
 /**
- * 表单的选择器提示：reward 奖励（数组为奖励列表，对象为一项奖励）、backup 玩家存档备份、image 图片（来源见 x-images），
+ * 表单的选择器提示：reward 奖励（数组为奖励列表，对象为一项奖励）、image 图片（来源见 x-images），
  * 其余是目录种类（item、character、missionGroup……）：按名称从这类游戏数据里选，表单里不出现 ID。
  */
-export type MgpPicker = 'reward' | 'backup' | 'image' | (string & {})
+export type MgpPicker = 'reward' | 'image' | (string & {})
 
 /** 操作参数表单使用的 JSON Schema 子集。 */
 export interface JSONSchema {
@@ -123,8 +123,6 @@ export interface OperationOutcome {
   errorCode?: string
   errorMessage?: string
   dryRun: boolean
-  /** 操作前自动生成的存档备份 */
-  backupRef?: string
   results: OperationRow[]
   summary?: unknown
 }

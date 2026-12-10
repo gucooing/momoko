@@ -1,5 +1,5 @@
 <!-- GM 运营的外壳：/game/gm/:serverId。页头是服务器切换与刷新；下面先看服务器状态（GmServerGate），
-     能用时才渲染这台服务器所属游戏的 GM 模块，连不上时不加载游戏模块、不发游戏请求。没有带服务器时进入第一台。 -->
+     能用时才渲染这台服务器所属游戏的 GM 模块，连不上时不加载游戏模块、不发游戏请求。没有带服务器时回到上次打开的那台（记在本机），它已经不在或打不开时进入第一台。 -->
 <template>
   <div class="gm" :data-game="gm.server.value?.game || undefined">
     <template v-if="serverId">
@@ -33,16 +33,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch, type Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { searchGmServers } from '@/api/gameGm'
+import { getGmContext, searchGmServers } from '@/api/gameGm'
 import ServerIcon from '@/components/game/ServerIcon.vue'
 import GameServerPicker from '@/views/game/components/GameServerPicker.vue'
 import type { GameServerBrief } from '@/types/v1/game_common'
 import GmServerGate from './GmServerGate.vue'
-import { provideGmServer } from './server'
-import GakumasGm from './gakumas/GakumasGm.vue'
-import AzurGm from './azurpromilia/AzurGm.vue'
+import { lastGmServer, provideGmServer, rememberGmServer } from './server'
 
 defineOptions({ name: 'GameGmView' })
 
@@ -60,18 +58,34 @@ watch(serverId, (id) => {
 const gm = provideGmServer(serverRef)
 watch(serverRef, () => void gm.refresh(), { immediate: true })
 
-// 每款游戏一个 GM 模块
-const gameModule = computed(() => (gm.server.value?.game === 'azurpromilia' ? AzurGm : GakumasGm))
+// 每款游戏一个 GM 模块，按需加载：只下载当前服务器所属游戏的代码（打包时各归各的功能区块）
+const GAME_MODULES: Record<string, Component> = {
+  gakumas: defineAsyncComponent(() => import('./gakumas/GakumasGm.vue')),
+  azurpromilia: defineAsyncComponent(() => import('./azurpromilia/AzurGm.vue')),
+  overfield: defineAsyncComponent(() => import('./overfield/OverfieldGm.vue')),
+}
+const gameModule = computed(() => GAME_MODULES[gm.server.value?.game || ''] || GAME_MODULES.gakumas)
 
 const searchServers = async (q: string) => (await searchGmServers({ q, limit: 20 })).data
 
-// 没有带服务器：进入第一台
+// 没有带服务器：回到上次打开的那台；它已经不在或打不开时忘掉它，进入第一台
 const resolved = ref(false)
+const lastOpenable = async (id: string) => {
+  if (!id) return false
+  try {
+    await getGmContext(id)
+    return true
+  } catch {
+    rememberGmServer('')
+    return false
+  }
+}
 const resolveDefault = async () => {
   if (serverId.value) return
   try {
-    const first = (await searchServers('')).items?.[0]
-    if (first && !serverId.value) await router.replace({ path: `/game/gm/${encodeURIComponent(first.id)}`, query: route.query })
+    const last = lastGmServer()
+    const target = (await lastOpenable(last)) ? last : (await searchServers('')).items?.[0]?.id
+    if (target && !serverId.value) await router.replace({ path: `/game/gm/${encodeURIComponent(target)}`, query: route.query })
   } finally {
     resolved.value = true
   }

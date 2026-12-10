@@ -31,10 +31,6 @@
         </template>
         <dt>{{ t('gmOps.logs.kv.review') }}</dt>
         <dd>{{ reviewLine }}</dd>
-        <template v-if="exec.backupRef">
-          <dt>{{ t('gmOps.logs.kv.backup') }}</dt>
-          <dd>{{ t('gmOps.logs.backupDone') }}</dd>
-        </template>
         <template v-if="exec.finishedAt">
           <dt>{{ t('gmOps.logs.kv.finished') }}</dt>
           <dd class="m-num">{{ fmtDateTime(exec.finishedAt, true) }} · {{ t('gmOps.logs.duration', { ms: exec.durationMs }) }}</dd>

@@ -1,10 +1,10 @@
 <!-- 按 JSON Schema 渲染表单（GM 操作的参数、运营管理里各项配置都用这一个）。每个字段：标题、说明（description）和输入：
-     x-picker：reward 奖励（数组为奖励列表、对象为一项奖励）；backup 玩家存档备份；image 图片（来源由 imageSources[x-images] 给）；
+     x-picker：reward 奖励（数组为奖励列表、对象为一项奖励）；image 图片（来源由 imageSources[x-images] 给）；
      其余为目录种类（item、character、missionGroup……）——一个选择框显示选好的图和名称，点开按名称搜索；数组为多选
      （选上的是标签，「添加」点开搜索）；属于某个角色的条目带上角色名，不出现 ID。
      format：unix-ms 时间（按服务器时区）、color 颜色、textarea 多行文字、password。x-unit permil 按百分比输入千分率。
      枚举用 x-enum-labels 显示文字，枚举数组为多选标签；对象数组是一组可增删的子表单（x-item-title 为每项的标题）；
-     x-group 在字段前加分组标题。locked 里的字段（从某一行点进来时已定好的道具、备份）不能改。 -->
+     x-group 在字段前加分组标题。locked 里的字段（从某一行点进来时已定好的道具）不能改。 -->
 <template>
   <div class="gsf">
     <template v-for="(field, i) in fields" :key="field.key">
@@ -108,7 +108,6 @@
           <GmSchemaForm
             :schema="field.schema"
             :model-value="objectOf(field.key)"
-            :pid="pid"
             :image-sources="imageSources"
             :disabled="disabled"
             @update:model-value="set(field.key, $event)"
@@ -136,20 +135,6 @@
           :title="field.schema.title || ''"
           :sources="imageSources[field.schema['x-images'] || ''] || []"
           @update:model-value="set(field.key, $event)"
-        />
-
-        <div v-else-if="field.schema['x-picker'] === 'backup' && locked.includes(field.key) && value(field.key) !== undefined" class="gsf__chosen">
-          <span class="gsf__chosen-name">{{ backupOptions.find((o) => o.value === value(field.key))?.label || t('gm.form.loading') }}</span>
-          <span class="gsf__chosen-sub">{{ backupOptions.find((o) => o.value === value(field.key))?.description }}</span>
-        </div>
-
-        <AppSelect
-          v-else-if="field.schema['x-picker'] === 'backup'"
-          :model-value="scalarOf(field.key)"
-          :options="backupOptions"
-          :placeholder="backupsLoading ? t('gm.form.loading') : backupOptions.length ? undefined : t('gm.form.noBackups')"
-          :disabled="disabled || !backupOptions.length"
-          @update:model-value="set(field.key, $event === '' ? undefined : Number($event))"
         />
 
         <!-- 目录单选：一个选择框，显示选好的图和名称（没选显示「不设置」），点开搜索 -->
@@ -245,11 +230,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import dayjs from 'dayjs'
-import { listPlayerBackups } from '@/api/gakumas'
-import type { Backup, ConfigReward } from '@/games/gakumas/types'
+import type { ConfigReward } from '@/games/gakumas/types'
 import type { JSONSchema } from '@/games/mgp'
 import { useGakumasContext } from '../context'
 import { catalogLookupFor } from '../player/shared/lookup'
@@ -268,21 +251,19 @@ const props = withDefaults(
     schema: JSONSchema
     /** 正在编辑的对象（操作参数，或运营配置里的一项） */
     modelValue: object
-    /** 单个目标玩家（备份选择器用） */
-    pid?: string
     /** 奖励里不允许的资源类型 */
     excludeRewards?: number[]
     disabled?: boolean
     /** 不渲染的字段（由使用方单独提供） */
     hidden?: string[]
-    /** 已经定好、不能再改的字段（从某一行点进来时带的道具、备份） */
+    /** 已经定好、不能再改的字段（从某一行点进来时带的道具） */
     locked?: string[]
     /** x-picker image 的图片来源（按 x-images 取） */
     imageSources?: Record<string, AssetSource[]>
     /** 文字清空时写空串（配置文件保留字段）；默认去掉这个字段（操作参数） */
     keepEmpty?: boolean
   }>(),
-  { pid: undefined, excludeRewards: () => [], disabled: false, hidden: () => [], locked: () => [], imageSources: () => ({}), keepEmpty: false },
+  { excludeRewards: () => [], disabled: false, hidden: () => [], locked: () => [], imageSources: () => ({}), keepEmpty: false },
 )
 const emit = defineEmits<{ 'update:modelValue': [value: Record<string, unknown>] }>()
 
@@ -360,7 +341,7 @@ const toggleEnum = (key: string, schema: JSONSchema, v: string | number) => {
 }
 
 // ---- 目录（按名称选游戏数据） ----
-const NON_CATALOG = ['reward', 'backup', 'image']
+const NON_CATALOG = ['reward', 'image']
 const catalogKind = (schema: JSONSchema) => {
   const p = schema['x-picker'] || (schema.type === 'array' ? schema.items?.['x-picker'] : undefined)
   return p && !NON_CATALOG.includes(p) ? p : undefined
@@ -411,33 +392,6 @@ const readOnlyText = (key: string, schema: JSONSchema) => {
 }
 // Unix 毫秒：format unix-ms，或 GM 操作参数里标题注明 Unix 的整数
 const isTimeField = (schema: JSONSchema) => schema.format === 'unix-ms' || (schema.type === 'integer' && /unix/i.test(schema.title || ''))
-
-// ---- 备份选择器：读取目标玩家的存档备份 ----
-const backups = ref<Backup[]>([])
-const backupsLoading = ref(false)
-const needsBackups = computed(() => fields.value.some((f) => f.schema['x-picker'] === 'backup'))
-const backupOptions = computed(() =>
-  backups.value.map((b) => ({
-    label: b.createdAt ? dayjs(b.createdAt).format('YYYY-MM-DD HH:mm') : t('game.unnamed'),
-    value: b.id,
-    description: [t(`gmData.backups.kind.${b.kind}`), b.note].filter(Boolean).join(' · '),
-  })),
-)
-watch(
-  () => [needsBackups.value, props.pid] as const,
-  async ([need, pid]) => {
-    if (!need || !pid) return
-    backupsLoading.value = true
-    try {
-      backups.value = (await listPlayerBackups(ctx.serverId.value, pid)).backups
-    } catch {
-      backups.value = []
-    } finally {
-      backupsLoading.value = false
-    }
-  },
-  { immediate: true },
-)
 </script>
 
 <style scoped>

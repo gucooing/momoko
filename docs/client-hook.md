@@ -19,7 +19,7 @@ Windows 启动器和安卓客户端用的 Hook 包放在 Momoko 上发：改了 
 
 | 字段 | 说明 |
 | --- | --- |
-| `game` | 游戏 ID（`gakumas`、`azurpromilia`），要是 Momoko 里能用客户端启动的游戏 |
+| `game` | 游戏 ID（`gakumas`、`azurpromilia`、`overfield`），要是 Momoko 里能用客户端启动的游戏 |
 | `platform` | `windows` 或 `android` |
 | `client` | 对应的客户端版本号（正整数） |
 | `version` | 给人看的 Hook 版本号 |
@@ -35,7 +35,10 @@ go run ./cmd/client-hook -game gakumas -platform android -client 3 -version 2026
 
 ## 后台
 
-每个能用客户端启动的游戏、每个平台一行，显示 Momoko 从包里读出的客户端版本号和 Hook 版本，以及大小、上传时间和上传人。
+两个标签：
+
+- **Hook 包**：已上传的包，每行一个游戏、平台，显示 Momoko 从包里读出的客户端版本号和 Hook 版本，以及大小、上传时间和上传人。没有上传过的游戏、平台不列出：上传了哪个游戏、哪个平台的包，这个游戏的这个平台就能用客户端启动；没有包的 Windows 平台，启动器显示「暂不支持」。
+- **访问记录**：玩家每次下载加密包、申请版本密钥都记一条，成功和失败都记（失败带原因，如不能玩这台服务器、版本已被替换、密钥请求解不开）。每条有时间、通行证账号、服务器、游戏与平台、请求的版本、IP 和 User-Agent。可以按游戏、平台、类型、结果筛选，点账号只看这个账号的记录。保留 180 天；注销通行证时一起删除。查询版本（`GET …/hooks/{platform}`）不记。
 
 | 操作 | 说明 |
 | --- | --- |
@@ -75,7 +78,8 @@ go run ./cmd/client-hook -game gakumas -platform android -client 3 -version 2026
 
 | 错误 | 含义 |
 | --- | --- |
-| `PASSPORT_LAUNCH_NO_ACCESS` | 不能玩这台服务器（和申请启动票据同一个判断：服务器公开，或玩家接受过邀请） |
+| `PASSPORT_LAUNCH_NO_ACCESS` | 没加入这台服务器（和申请启动票据同一个判断：服务器公开，或玩家接受过邀请） |
+| `PASSPORT_LAUNCH_BANNED` | 通行证被禁止使用这台服务器（和申请启动票据同一个判断） |
 | `CLIENT_HOOK_NOT_FOUND` | 这个游戏、平台没有包；下载或申请密钥时为 `id` 已经被替换，重新取 `id` |
 | `CLIENT_HOOK_KEY_REQUEST_INVALID` | 申请密钥的请求解不开（没用这个版本的公钥、或不是 32 字节） |
 | `CLIENT_HOOK_PLATFORM_INVALID` | 平台不是 `windows`、`android` |

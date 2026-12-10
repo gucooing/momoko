@@ -25,7 +25,7 @@ type GameServerHistory struct {
 	UpdateTime time.Time `json:"update_time,omitempty"`
 	// 服务器 id
 	ServerID string `json:"server_id,omitempty"`
-	// 类型：server 服务端 / resource 资源 / config 配置 / backup 备份 / key 密钥
+	// 类型：server 服务端 / resource 资源 / config 配置 / key 密钥 / mode 接入方式 / process 进程
 	Kind string `json:"kind,omitempty"`
 	// 动作（前端据此本地化）
 	Action string `json:"action,omitempty"`

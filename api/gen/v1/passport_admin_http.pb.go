@@ -20,6 +20,7 @@ var _ = binding.EncodeURL
 const _ = http.SupportPackageIsVersion1
 
 const OperationPassportAdminServiceAddPassportUserGame = "/v1.PassportAdminService/AddPassportUserGame"
+const OperationPassportAdminServiceBanPassportUserGame = "/v1.PassportAdminService/BanPassportUserGame"
 const OperationPassportAdminServiceCancelPassportUserDeletion = "/v1.PassportAdminService/CancelPassportUserDeletion"
 const OperationPassportAdminServiceCreatePassportInvites = "/v1.PassportAdminService/CreatePassportInvites"
 const OperationPassportAdminServiceDeletePassportUser = "/v1.PassportAdminService/DeletePassportUser"
@@ -31,7 +32,7 @@ const OperationPassportAdminServiceGetPassportSettings = "/v1.PassportAdminServi
 const OperationPassportAdminServiceGetPassportUser = "/v1.PassportAdminService/GetPassportUser"
 const OperationPassportAdminServiceListPassportInviteUses = "/v1.PassportAdminService/ListPassportInviteUses"
 const OperationPassportAdminServiceListPassportInvites = "/v1.PassportAdminService/ListPassportInvites"
-const OperationPassportAdminServiceListPassportServerMembers = "/v1.PassportAdminService/ListPassportServerMembers"
+const OperationPassportAdminServiceListPassportServerUsers = "/v1.PassportAdminService/ListPassportServerUsers"
 const OperationPassportAdminServiceListPassportUserGames = "/v1.PassportAdminService/ListPassportUserGames"
 const OperationPassportAdminServiceListPassportUserLoginLogs = "/v1.PassportAdminService/ListPassportUserLoginLogs"
 const OperationPassportAdminServiceListPassportUserSessions = "/v1.PassportAdminService/ListPassportUserSessions"
@@ -44,11 +45,15 @@ const OperationPassportAdminServiceRevokePassportUserSessions = "/v1.PassportAdm
 const OperationPassportAdminServiceSearchPassportServers = "/v1.PassportAdminService/SearchPassportServers"
 const OperationPassportAdminServiceSendPassportInvite = "/v1.PassportAdminService/SendPassportInvite"
 const OperationPassportAdminServiceSetPassportUserEmail = "/v1.PassportAdminService/SetPassportUserEmail"
+const OperationPassportAdminServiceUnbanPassportUserGame = "/v1.PassportAdminService/UnbanPassportUserGame"
 const OperationPassportAdminServiceUpdatePassportSettings = "/v1.PassportAdminService/UpdatePassportSettings"
 
 type PassportAdminServiceHTTPServer interface {
 	// AddPassportUserGame 把他加进一台仅邀请的服务器（不用邀请码）
 	AddPassportUserGame(context.Context, *PassportUserGameRequest) (*PassportAdminEmpty, error)
+	// BanPassportUserGame 封禁：禁止他使用一台服务器到 until（不填为永久），记在他在这台服务器上的记录里。之后拿不到启动票据与 Hook 包，
+	// 游戏空间、自助、兑换码都用不了，正在玩的被踢下线；游戏里的号和数据保留。已经封禁的改成这次的截止时间与原因
+	BanPassportUserGame(context.Context, *BanPassportUserGameRequest) (*PassportAdminEmpty, error)
 	// CancelPassportUserDeletion 撤销玩家申请的注销
 	CancelPassportUserDeletion(context.Context, *PassportUserId) (*PassportAdminEmpty, error)
 	// CreatePassportInvites 新建：多人邀请一个；指定人邀请每人一个（send_email 时给有邮箱的人发邮件）
@@ -68,9 +73,10 @@ type PassportAdminServiceHTTPServer interface {
 	// ListPassportInviteUses 接受了这个邀请的人
 	ListPassportInviteUses(context.Context, *PassportInviteId) (*ListPassportInviteUsesResponse, error)
 	ListPassportInvites(context.Context, *ListPassportInvitesRequest) (*ListPassportInvitesResponse, error)
-	// ListPassportServerMembers 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
-	ListPassportServerMembers(context.Context, *ListPassportServerMembersRequest) (*ListPassportServerMembersResponse, error)
-	// ListPassportUserGames 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
+	// ListPassportServerUsers 用过一台服务器的通行证用户（启动过或进过游戏空间），每人在这台服务器上的状态，最近使用的在前；
+	// 加入、移出、封禁、解封用上面的接口
+	ListPassportServerUsers(context.Context, *ListPassportServerUsersRequest) (*ListPassportServerUsersResponse, error)
+	// ListPassportUserGames 加入过（接受邀请或管理员添加）或用过的服务器：他在每台上的状态、封禁、游戏里的号
 	ListPassportUserGames(context.Context, *PassportUserId) (*ListPassportUserGamesResponse, error)
 	// ListPassportUserLoginLogs 登录记录（含失败），从新到旧
 	ListPassportUserLoginLogs(context.Context, *ListPassportUserLoginLogsRequest) (*ListPassportUserLoginLogsResponse, error)
@@ -93,6 +99,8 @@ type PassportAdminServiceHTTPServer interface {
 	SendPassportInvite(context.Context, *PassportInviteId) (*PassportAdminEmpty, error)
 	// SetPassportUserEmail 修改邮箱（空为清除）
 	SetPassportUserEmail(context.Context, *SetPassportUserEmailRequest) (*PassportAdminEmpty, error)
+	// UnbanPassportUserGame 解除封禁
+	UnbanPassportUserGame(context.Context, *PassportUserGameRequest) (*PassportAdminEmpty, error)
 	UpdatePassportSettings(context.Context, *PassportSettings) (*PassportAdminEmpty, error)
 }
 
@@ -114,13 +122,15 @@ func RegisterPassportAdminServiceHTTPServer(s *http.Server, srv PassportAdminSer
 	r.GET("/api/v1/game/passport/users/{id}/games", _PassportAdminService_ListPassportUserGames0_HTTP_Handler(srv))
 	r.PUT("/api/v1/game/passport/users/{user_id}/games/{server_id}", _PassportAdminService_AddPassportUserGame0_HTTP_Handler(srv))
 	r.DELETE("/api/v1/game/passport/users/{user_id}/games/{server_id}", _PassportAdminService_RemovePassportUserGame0_HTTP_Handler(srv))
+	r.PUT("/api/v1/game/passport/users/{user_id}/games/{server_id}/ban", _PassportAdminService_BanPassportUserGame0_HTTP_Handler(srv))
+	r.DELETE("/api/v1/game/passport/users/{user_id}/games/{server_id}/ban", _PassportAdminService_UnbanPassportUserGame0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/passport/invites", _PassportAdminService_ListPassportInvites0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/passport/invites/{id}", _PassportAdminService_GetPassportInvite1_HTTP_Handler(srv))
 	r.GET("/api/v1/game/passport/invites/{id}/uses", _PassportAdminService_ListPassportInviteUses0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/passport/invites", _PassportAdminService_CreatePassportInvites0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/passport/invites/{id}/revoke", _PassportAdminService_RevokePassportInvite0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/passport/invites/{id}/send", _PassportAdminService_SendPassportInvite0_HTTP_Handler(srv))
-	r.GET("/api/v1/game/passport/servers/{server_id}/members", _PassportAdminService_ListPassportServerMembers0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/passport/servers/{server_id}/users", _PassportAdminService_ListPassportServerUsers0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/passport/servers", _PassportAdminService_SearchPassportServers0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/passport/settings", _PassportAdminService_GetPassportSettings0_HTTP_Handler(srv))
 	r.PUT("/api/v1/game/passport/settings", _PassportAdminService_UpdatePassportSettings0_HTTP_Handler(srv))
@@ -490,6 +500,53 @@ func _PassportAdminService_RemovePassportUserGame0_HTTP_Handler(srv PassportAdmi
 	}
 }
 
+func _PassportAdminService_BanPassportUserGame0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in BanPassportUserGameRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceBanPassportUserGame)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.BanPassportUserGame(ctx, req.(*BanPassportUserGameRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _PassportAdminService_UnbanPassportUserGame0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PassportUserGameRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationPassportAdminServiceUnbanPassportUserGame)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.UnbanPassportUserGame(ctx, req.(*PassportUserGameRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*PassportAdminEmpty)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _PassportAdminService_ListPassportInvites0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListPassportInvitesRequest
@@ -625,24 +682,24 @@ func _PassportAdminService_SendPassportInvite0_HTTP_Handler(srv PassportAdminSer
 	}
 }
 
-func _PassportAdminService_ListPassportServerMembers0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
+func _PassportAdminService_ListPassportServerUsers0_HTTP_Handler(srv PassportAdminServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ListPassportServerMembersRequest
+		var in ListPassportServerUsersRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationPassportAdminServiceListPassportServerMembers)
+		http.SetOperation(ctx, OperationPassportAdminServiceListPassportServerUsers)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListPassportServerMembers(ctx, req.(*ListPassportServerMembersRequest))
+			return srv.ListPassportServerUsers(ctx, req.(*ListPassportServerUsersRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ListPassportServerMembersResponse)
+		reply := out.(*ListPassportServerUsersResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -710,6 +767,9 @@ func _PassportAdminService_UpdatePassportSettings0_HTTP_Handler(srv PassportAdmi
 type PassportAdminServiceHTTPClient interface {
 	// AddPassportUserGame 把他加进一台仅邀请的服务器（不用邀请码）
 	AddPassportUserGame(ctx context.Context, req *PassportUserGameRequest, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// BanPassportUserGame 封禁：禁止他使用一台服务器到 until（不填为永久），记在他在这台服务器上的记录里。之后拿不到启动票据与 Hook 包，
+	// 游戏空间、自助、兑换码都用不了，正在玩的被踢下线；游戏里的号和数据保留。已经封禁的改成这次的截止时间与原因
+	BanPassportUserGame(ctx context.Context, req *BanPassportUserGameRequest, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
 	// CancelPassportUserDeletion 撤销玩家申请的注销
 	CancelPassportUserDeletion(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
 	// CreatePassportInvites 新建：多人邀请一个；指定人邀请每人一个（send_email 时给有邮箱的人发邮件）
@@ -729,9 +789,10 @@ type PassportAdminServiceHTTPClient interface {
 	// ListPassportInviteUses 接受了这个邀请的人
 	ListPassportInviteUses(ctx context.Context, req *PassportInviteId, opts ...http.CallOption) (rsp *ListPassportInviteUsesResponse, err error)
 	ListPassportInvites(ctx context.Context, req *ListPassportInvitesRequest, opts ...http.CallOption) (rsp *ListPassportInvitesResponse, err error)
-	// ListPassportServerMembers 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
-	ListPassportServerMembers(ctx context.Context, req *ListPassportServerMembersRequest, opts ...http.CallOption) (rsp *ListPassportServerMembersResponse, err error)
-	// ListPassportUserGames 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
+	// ListPassportServerUsers 用过一台服务器的通行证用户（启动过或进过游戏空间），每人在这台服务器上的状态，最近使用的在前；
+	// 加入、移出、封禁、解封用上面的接口
+	ListPassportServerUsers(ctx context.Context, req *ListPassportServerUsersRequest, opts ...http.CallOption) (rsp *ListPassportServerUsersResponse, err error)
+	// ListPassportUserGames 加入过（接受邀请或管理员添加）或用过的服务器：他在每台上的状态、封禁、游戏里的号
 	ListPassportUserGames(ctx context.Context, req *PassportUserId, opts ...http.CallOption) (rsp *ListPassportUserGamesResponse, err error)
 	// ListPassportUserLoginLogs 登录记录（含失败），从新到旧
 	ListPassportUserLoginLogs(ctx context.Context, req *ListPassportUserLoginLogsRequest, opts ...http.CallOption) (rsp *ListPassportUserLoginLogsResponse, err error)
@@ -754,6 +815,8 @@ type PassportAdminServiceHTTPClient interface {
 	SendPassportInvite(ctx context.Context, req *PassportInviteId, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
 	// SetPassportUserEmail 修改邮箱（空为清除）
 	SetPassportUserEmail(ctx context.Context, req *SetPassportUserEmailRequest, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
+	// UnbanPassportUserGame 解除封禁
+	UnbanPassportUserGame(ctx context.Context, req *PassportUserGameRequest, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
 	UpdatePassportSettings(ctx context.Context, req *PassportSettings, opts ...http.CallOption) (rsp *PassportAdminEmpty, err error)
 }
 
@@ -771,6 +834,21 @@ func (c *PassportAdminServiceHTTPClientImpl) AddPassportUserGame(ctx context.Con
 	pattern := "/api/v1/game/passport/users/{user_id}/games/{server_id}"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationPassportAdminServiceAddPassportUserGame))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// BanPassportUserGame 封禁：禁止他使用一台服务器到 until（不填为永久），记在他在这台服务器上的记录里。之后拿不到启动票据与 Hook 包，
+// 游戏空间、自助、兑换码都用不了，正在玩的被踢下线；游戏里的号和数据保留。已经封禁的改成这次的截止时间与原因
+func (c *PassportAdminServiceHTTPClientImpl) BanPassportUserGame(ctx context.Context, in *BanPassportUserGameRequest, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{user_id}/games/{server_id}/ban"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceBanPassportUserGame))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
 	if err != nil {
@@ -930,12 +1008,13 @@ func (c *PassportAdminServiceHTTPClientImpl) ListPassportInvites(ctx context.Con
 	return &out, nil
 }
 
-// ListPassportServerMembers 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
-func (c *PassportAdminServiceHTTPClientImpl) ListPassportServerMembers(ctx context.Context, in *ListPassportServerMembersRequest, opts ...http.CallOption) (*ListPassportServerMembersResponse, error) {
-	var out ListPassportServerMembersResponse
-	pattern := "/api/v1/game/passport/servers/{server_id}/members"
+// ListPassportServerUsers 用过一台服务器的通行证用户（启动过或进过游戏空间），每人在这台服务器上的状态，最近使用的在前；
+// 加入、移出、封禁、解封用上面的接口
+func (c *PassportAdminServiceHTTPClientImpl) ListPassportServerUsers(ctx context.Context, in *ListPassportServerUsersRequest, opts ...http.CallOption) (*ListPassportServerUsersResponse, error) {
+	var out ListPassportServerUsersResponse
+	pattern := "/api/v1/game/passport/servers/{server_id}/users"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationPassportAdminServiceListPassportServerMembers))
+	opts = append(opts, http.Operation(OperationPassportAdminServiceListPassportServerUsers))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -944,7 +1023,7 @@ func (c *PassportAdminServiceHTTPClientImpl) ListPassportServerMembers(ctx conte
 	return &out, nil
 }
 
-// ListPassportUserGames 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
+// ListPassportUserGames 加入过（接受邀请或管理员添加）或用过的服务器：他在每台上的状态、封禁、游戏里的号
 func (c *PassportAdminServiceHTTPClientImpl) ListPassportUserGames(ctx context.Context, in *PassportUserId, opts ...http.CallOption) (*ListPassportUserGamesResponse, error) {
 	var out ListPassportUserGamesResponse
 	pattern := "/api/v1/game/passport/users/{id}/games"
@@ -1105,6 +1184,20 @@ func (c *PassportAdminServiceHTTPClientImpl) SetPassportUserEmail(ctx context.Co
 	opts = append(opts, http.Operation(OperationPassportAdminServiceSetPassportUserEmail))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UnbanPassportUserGame 解除封禁
+func (c *PassportAdminServiceHTTPClientImpl) UnbanPassportUserGame(ctx context.Context, in *PassportUserGameRequest, opts ...http.CallOption) (*PassportAdminEmpty, error) {
+	var out PassportAdminEmpty
+	pattern := "/api/v1/game/passport/users/{user_id}/games/{server_id}/ban"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationPassportAdminServiceUnbanPassportUserGame))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

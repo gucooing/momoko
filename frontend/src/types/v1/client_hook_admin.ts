@@ -5,6 +5,7 @@
 // source: v1/client_hook_admin.proto
 
 /* eslint-disable */
+import type { GameServerBrief } from "./game_common";
 
 export const protobufPackage = "v1";
 
@@ -12,7 +13,7 @@ export interface ClientHookEmpty {
 }
 
 export interface ClientHook {
-  /** 游戏 ID（gakumas、azurpromilia） */
+  /** 游戏 ID（gakumas、azurpromilia、overfield） */
   game: string;
   /** windows / android */
   platform: string;
@@ -24,20 +25,74 @@ export interface ClientHook {
   size: number;
   /** 上传的后台用户名（用户已删除时为空） */
   uploader: string;
-  uploadTime: Date | undefined;
-}
-
-export interface ClientHookSlot {
-  game: string;
-  /** windows / android */
-  platform: string;
-  /** 还没有上传时为空 */
-  hook: ClientHook | undefined;
+  uploadTime:
+    | Date
+    | undefined;
+  /** 这个版本的 id（访问记录里的版本 id） */
+  id: string;
 }
 
 export interface ListClientHooksResponse {
   /** 按游戏、平台排列 */
-  slots: ClientHookSlot[];
+  hooks: ClientHook[];
+}
+
+export interface ListClientHookAccessesRequest {
+  /** 游戏（空为全部） */
+  game: string;
+  /** windows / android（空为全部） */
+  platform: string;
+  /** download 下载 / key 申请密钥（空为全部） */
+  kind: string;
+  /** 通行证用户 id（空为全部） */
+  userId: string;
+  /** 服务器 id（空为全部） */
+  serverId: string;
+  /** ok 成功 / fail 失败（空为全部） */
+  result: string;
+  page: number;
+  /** 默认 20，最大 100 */
+  pageSize: number;
+}
+
+export interface ClientHookAccessUser {
+  id: string;
+  /** 通行证用户名（已注销为空） */
+  username: string;
+  /** 通行证昵称 */
+  name: string;
+}
+
+/** 一次下载或申请密钥。 */
+export interface ClientHookAccess {
+  id: string;
+  /** download 下载加密包 / key 申请版本密钥 */
+  kind: string;
+  user:
+    | ClientHookAccessUser
+    | undefined;
+  /** 请求的服务器（已删除的只有 id） */
+  server:
+    | GameServerBrief
+    | undefined;
+  /** 服务器所属的游戏（没能确定时为空） */
+  game: string;
+  platform: string;
+  /** 请求的版本 id */
+  hookId: string;
+  /** 这个版本的 Hook 版本号（版本已被替换或不存在时为空） */
+  version: string;
+  success: boolean;
+  /** 失败原因代码（如 PASSPORT_LAUNCH_NO_ACCESS、CLIENT_HOOK_NOT_FOUND、CLIENT_HOOK_KEY_REQUEST_INVALID） */
+  errorCode: string;
+  ip: string;
+  userAgent: string;
+  createdAt: Date | undefined;
+}
+
+export interface ListClientHookAccessesResponse {
+  items: ClientHookAccess[];
+  total: number;
 }
 
 export interface CreateClientHookUploadRequest {

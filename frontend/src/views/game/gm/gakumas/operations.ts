@@ -137,30 +137,6 @@ export const gakumasOperations: OperationDef[] = [
     params: object(),
   },
   {
-    id: 'player.ban',
-    title: '封禁',
-    group: '账号',
-    risk: 'high',
-    target: 'players',
-    selfService: true,
-    dryRun: true,
-    params: object({
-      until: { type: 'integer', title: '封禁到（时间）' },
-      permanent: { type: 'boolean', title: '永久封禁' },
-      reason: { type: 'string', title: '封禁原因', maxLength: 256 },
-    }),
-  },
-  {
-    id: 'player.unban',
-    title: '解封',
-    group: '账号',
-    risk: 'high',
-    target: 'players',
-    selfService: true,
-    dryRun: true,
-    params: object(),
-  },
-  {
     id: 'player.password',
     title: '重置登录密码',
     group: '账号',
@@ -252,26 +228,6 @@ export const gakumasOperations: OperationDef[] = [
     detail: exportDetail,
   },
   {
-    id: 'archive.backup',
-    title: '备份当前存档',
-    group: '存档',
-    risk: 'low',
-    target: 'player',
-    selfService: false,
-    dryRun: false,
-    params: object({ note: { type: 'string', title: '备注', maxLength: 256 } }),
-  },
-  {
-    id: 'archive.restore',
-    title: '回档到备份',
-    group: '存档',
-    risk: 'danger',
-    target: 'player',
-    selfService: false,
-    dryRun: true,
-    params: object({ backupId: { type: 'integer', title: '备份', 'x-picker': 'backup' } }, ['backupId']),
-  },
-  {
     id: 'maintenance.set',
     title: '维护模式 / 登录白名单',
     group: '运营',
@@ -311,9 +267,6 @@ export const gakumasOperations: OperationDef[] = [
 
 /** 在「付费商品价格」标签里执行的操作：GM 操作页不列出。 */
 export const PRICE_OPERATIONS = ['pay.price.set', 'pay.price.clear']
-
-/** 只在玩家详情页「更多」里执行的操作（存档备份与回档）：GM 操作页不列出。 */
-export const PLAYER_PAGE_OPERATIONS = ['archive.backup', 'archive.restore']
 
 /** 在支援卡、回忆详情里对具体的一张卡或一条回忆执行的操作：不放进操作菜单，GM 操作页也不列出。 */
 export const DETAIL_OPERATIONS = ['supportCard.setRental', 'memory.setRental']

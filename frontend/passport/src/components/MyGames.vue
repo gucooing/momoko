@@ -15,19 +15,29 @@
           </span>
         </div>
         <div class="mg__rows">
-          <RouterLink v-for="x in g.items" :key="x.server?.id" :to="`/games/${x.server?.id}`" class="mg__row">
+          <component
+            :is="x.ban ? 'div' : RouterLink"
+            v-for="x in g.items"
+            :key="x.server?.id"
+            :to="x.ban ? undefined : `/games/${x.server?.id}`"
+            class="mg__row"
+            :class="{ 'is-banned': !!x.ban }"
+          >
             <LinkAvatar :game="x.server?.game || ''" :asset="x.account?.avatarAsset" :name="x.account?.nickname || x.server?.name" :size="32" />
             <span class="mg__who">
               <span class="mg__server">
                 {{ x.server?.name }}
                 <span v-if="x.access === 'invite'" class="pp-tag pp-tag--g">{{ t('home.games.invited') }}</span>
               </span>
-              <span class="pp-hint mg__line">{{ who(x) }}</span>
+              <span class="pp-hint mg__line">{{ x.ban ? banText(x.ban) : who(x) }}</span>
             </span>
-            <span v-if="badge(x)" class="pp-tag pp-tag--g">{{ badge(x) }}</span>
-            <PPill v-else-if="stateTone(x)" :tone="stateTone(x)">{{ t(`home.games.state.${x.server?.state}`) }}</PPill>
-            <ChevronRightIcon class="mg__chev" aria-hidden="true" />
-          </RouterLink>
+            <PPill v-if="x.ban" tone="bad">{{ t('game.ban.banned') }}</PPill>
+            <template v-else>
+              <span v-if="badge(x)" class="pp-tag pp-tag--g">{{ badge(x) }}</span>
+              <PPill v-else-if="stateTone(x)" :tone="stateTone(x)">{{ t(`home.games.state.${x.server?.state}`) }}</PPill>
+              <ChevronRightIcon class="mg__chev" aria-hidden="true" />
+            </template>
+          </component>
         </div>
         <div v-if="!compact && hints(g).length" class="mg__hints">
           <span v-for="h in hints(g)" :key="h" class="pp-tag pp-tag--g">{{ h }}</span>
@@ -40,11 +50,13 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import { ChevronRightIcon } from '@heroicons/vue/24/outline'
 import ServerBackground from '@/components/game/ServerBackground.vue'
 import ServerIcon from '@/components/game/ServerIcon.vue'
 import LinkAvatar from '@passport/components/LinkAvatar.vue'
 import PPill from '@passport/components/PPill.vue'
+import { banText } from '@passport/utils/ban'
 import * as api from '@passport/api/passport'
 import * as gk from '@passport/api/gakumas'
 import type { GameServerBrief } from '@/types/v1/game_common'
@@ -205,6 +217,9 @@ watch(
 }
 .mg__rows {
   border-top: 1px solid var(--m-line);
+}
+.mg__row.is-banned {
+  cursor: default;
 }
 .mg__row {
   display: flex;

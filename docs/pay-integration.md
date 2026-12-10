@@ -150,6 +150,7 @@ Momoko 支付对所有应用和游戏只有一套接口：商户接口（下单�
 | --- | --- | --- |
 | 学園アイドルマスター（`gakumas`） | 游戏服务器商户；SDK `POST /pay/orders`、`GET` / `DELETE /pay/orders/{id}`（SDK ID token 认证），通知 `/pay/notify` | PC 启动器 Hook 与 Android Hook 都把 Unity IAP 的商店换成本地商店，用同一组 `/pay/orders`；PC 在系统浏览器打开付款页，Android 在应用内 WebView 打开 |
 | 蓝色星原（`azurpromilia`） | 游戏服务器商户；游戏协议下单（18035/18038 的 `ext_info` 带 `payUrl`），通知 `/pay/notify` | 启动器在系统浏览器打开付款页，游戏内提示框等待结果 |
+| 开放空间（`overfield`） | 游戏服务器商户；游戏协议 2101 下单得到订单号，SDK `POST /pay/orders/{订单号}/pay` 在 Momoko 下单并回 `payUrl`，`GET /pay/orders/{订单号}` 查单、`POST /pay/orders/{订单号}/close` 关单（票据登录回包的 `authToken` 认证）；金额为商品的人民币分 1:1 换成 M 币最小单位；通知 `/pay/notify` | 启动组件接管游戏 SDK 层的付款（不经 QuickSDK）：PC 由启动器在系统浏览器打开付款页、对话框等待结果，安卓在应用内打开付款页 |
 
 ## 接入检查清单
 

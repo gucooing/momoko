@@ -4,7 +4,6 @@
     v-if="hasParams"
     :model-value="modelValue"
     :schema="operation.params"
-    :pid="targets.length === 1 ? targets[0]?.pid : undefined"
     :locked="locked"
     :disabled="disabled"
     @update:model-value="(v: Record<string, unknown>) => emit('update:modelValue', v)"

@@ -8,6 +8,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sort"
+	"strings"
 
 	"github.com/go-kratos/kratos/v2/log"
 	"github.com/google/uuid"
@@ -16,54 +18,127 @@ import (
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/data/ent/gen"
 	"momoko/internal/data/ent/gen/clienthook"
+	"momoko/internal/data/ent/gen/clienthookaccess"
 	"momoko/pkg/clientpack"
 	"momoko/pkg/response"
 )
 
 var ErrClientHookAdminNotFound = response.BadRequest("这个游戏、平台还没有 Hook 包")
 
-// ClientHookAdminUsecase 管理后台的客户端 Hook：上传明文包替换一个游戏、平台的 Hook 包，或删掉它。
+// ClientHookAdminUsecase 管理后台的客户端 Hook：上传明文包替换一个游戏、平台的 Hook 包，或删掉它；查看玩家下载与申请密钥的记录。
 type ClientHookAdminUsecase struct {
-	repo  ClientHookRepo
-	files *FileUsecase
-	users UserRepo
-	root  string
-	log   *log.Helper
+	repo    ClientHookRepo
+	files   *FileUsecase
+	users   UserRepo
+	servers *GameServerUsecase
+	root    string
+	log     *log.Helper
 }
 
-func NewClientHookAdminUsecase(repo ClientHookRepo, files *FileUsecase, users UserRepo, logger log.Logger) *ClientHookAdminUsecase {
+func NewClientHookAdminUsecase(repo ClientHookRepo, files *FileUsecase, users UserRepo, servers *GameServerUsecase, logger log.Logger) *ClientHookAdminUsecase {
 	return &ClientHookAdminUsecase{
-		repo:  repo,
-		files: files,
-		users: users,
-		root:  clientHookRoot(),
-		log:   log.NewHelper(log.With(logger, "module", "biz/client_hook_admin")),
+		repo:    repo,
+		files:   files,
+		users:   users,
+		servers: servers,
+		root:    clientHookRoot(),
+		log:     log.NewHelper(log.With(logger, "module", "biz/client_hook_admin")),
 	}
 }
 
-// List 每个能用客户端启动的游戏的每个平台，各自现在的 Hook 包。
+// List 已上传的 Hook 包：按游戏（适配器的顺序）、平台排列，没有上传的游戏、平台不出现。
 func (uc *ClientHookAdminUsecase) List(ctx context.Context) (*v1.ListClientHooksResponse, error) {
 	rows, err := uc.repo.Hooks(ctx)
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	byKey := map[string]*gen.ClientHook{}
-	for _, h := range rows {
-		byKey[h.Game+"/"+string(h.Platform)] = h
+	order := map[string]int{}
+	for i, a := range GameAdapters() {
+		order[a.ID] = i
 	}
+	sort.SliceStable(rows, func(i, j int) bool {
+		if rows[i].Game != rows[j].Game {
+			return order[rows[i].Game] < order[rows[j].Game]
+		}
+		return rows[i].Platform < rows[j].Platform
+	})
 	names := map[string]string{}
-	out := &v1.ListClientHooksResponse{}
-	for _, a := range GameAdapters() {
-		if !a.ClientLaunch() {
-			continue
+	out := &v1.ListClientHooksResponse{Hooks: make([]*v1.ClientHook, 0, len(rows))}
+	for _, h := range rows {
+		out.Hooks = append(out.Hooks, uc.toClientHook(ctx, h, names))
+	}
+	return out, nil
+}
+
+// ListAccesses 玩家下载 Hook 包、申请版本密钥的记录（从新到旧，分页），带通行证账号与服务器。
+func (uc *ClientHookAdminUsecase) ListAccesses(ctx context.Context, req *v1.ListClientHookAccessesRequest) (*v1.ListClientHookAccessesResponse, error) {
+	page, size := pageOf(req.Page, req.PageSize, 20)
+	f := ClientHookAccessFilter{
+		Game:     strings.TrimSpace(req.Game),
+		Platform: strings.TrimSpace(req.Platform),
+		Kind:     strings.TrimSpace(req.Kind),
+		UserID:   strings.TrimSpace(req.UserId),
+		ServerID: strings.TrimSpace(req.ServerId),
+		Offset:   (page - 1) * size,
+		Limit:    size,
+	}
+	switch f.Kind {
+	case "", string(clienthookaccess.KindDownload), string(clienthookaccess.KindKey):
+	default:
+		return nil, response.BadRequest("类型只能是 download 或 key")
+	}
+	switch req.Result {
+	case "":
+	case "ok", "fail":
+		ok := req.Result == "ok"
+		f.Success = &ok
+	default:
+		return nil, response.BadRequest("结果只能是 ok 或 fail")
+	}
+	list, total, err := uc.repo.Accesses(ctx, f)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	ids := make([]string, 0, len(list))
+	seen := map[string]bool{}
+	for _, a := range list {
+		if !seen[a.UserID] {
+			seen[a.UserID] = true
+			ids = append(ids, a.UserID)
 		}
-		for _, p := range []clienthook.Platform{clienthook.PlatformWindows, clienthook.PlatformAndroid} {
-			slot := &v1.ClientHookSlot{Game: a.ID, Platform: string(p)}
-			if h := byKey[a.ID+"/"+string(p)]; h != nil {
-				slot.Hook = uc.toClientHook(ctx, h, names)
+	}
+	users, err := uc.repo.PassportUsers(ctx, ids)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	servers := passportServerMap(ctx, uc.servers)
+	out := &v1.ListClientHookAccessesResponse{Items: make([]*v1.ClientHookAccess, 0, len(list)), Total: int32(total)}
+	for _, a := range list {
+		item := &v1.ClientHookAccess{
+			Id:        a.ID,
+			Kind:      string(a.Kind),
+			User:      &v1.ClientHookAccessUser{Id: a.UserID},
+			Game:      a.Game,
+			Platform:  a.Platform,
+			HookId:    a.HookID,
+			Version:   a.Version,
+			Success:   a.Success,
+			ErrorCode: a.ErrorCode,
+			Ip:        a.IP,
+			UserAgent: a.UserAgent,
+			CreatedAt: timestamppb.New(a.CreateTime),
+		}
+		if u, ok := users[a.UserID]; ok {
+			item.User.Username, item.User.Name = u.Username, u.Name
+		}
+		if a.ServerID != "" {
+			if s, ok := servers[a.ServerID]; ok {
+				item.Server = uc.servers.Brief(ctx, s)
+			} else {
+				item.Server = &v1.GameServerBrief{Id: a.ServerID, Tags: []string{}, Online: -1, Registered: -1}
 			}
-			out.Slots = append(out.Slots, slot)
 		}
+		out.Items = append(out.Items, item)
 	}
 	return out, nil
 }
@@ -181,6 +256,7 @@ func (uc *ClientHookAdminUsecase) toClientHook(ctx context.Context, h *gen.Clien
 		names[h.UploadedBy] = name
 	}
 	return &v1.ClientHook{
+		Id:         h.ID,
 		Game:       h.Game,
 		Platform:   string(h.Platform),
 		Client:     h.Client,

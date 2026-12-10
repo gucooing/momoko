@@ -24,8 +24,6 @@ const (
 	OpItemAdjust     = "item.adjust"
 	OpPlayerMail     = "player.mail"
 	OpPlayerKick     = "player.kick"
-	OpPlayerBan      = "player.ban"
-	OpPlayerUnban    = "player.unban"
 	OpPlayerPassword = "player.password"
 	OpPlayerRename   = "player.rename"
 	OpPlayerGM       = "player.gm"
@@ -45,8 +43,6 @@ var operations = []mgp.Operation{
 	{ID: OpPlayerMail, Title: "发送邮件（含附件）", Group: "发放", Risk: mgp.RiskMedium, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpItemAdjust, Title: "调整道具与货币", Group: "资源", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerKick, Title: "强制下线", Group: "账号", Risk: mgp.RiskLow, Target: mgp.TargetPlayers, SelfService: true},
-	{ID: OpPlayerBan, Title: "封禁", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
-	{ID: OpPlayerUnban, Title: "解封", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerPassword, Title: "重置登录密码", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerRename, Title: "改昵称", Group: "账号", Risk: mgp.RiskLow, Target: mgp.TargetPlayer, SelfService: true},
 	{ID: OpPlayerGM, Title: "GM 命令权限", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers},
@@ -68,11 +64,6 @@ func (Game) Operations() []mgp.Operation { return operations }
 type ItemsParams struct {
 	Grant []*az.Reward `json:"grant"`
 	Take  []*az.Reward `json:"take"`
-}
-
-type BanParams struct {
-	Until  int64  `json:"until"`
-	Reason string `json:"reason"`
 }
 
 type PasswordParams struct {
@@ -153,16 +144,6 @@ func (Game) Prepare(c *mgp.Client, op string, raw json.RawMessage) (mgp.Operatio
 	case OpPlayerKick:
 		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
 			return g.Kick(ctx, pid, opt)
-		}, nil
-	case OpPlayerBan:
-		return prepare(raw, nil, func(p BanParams) call {
-			return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-				return g.Ban(ctx, pid, p.Until, p.Reason, opt)
-			}
-		})
-	case OpPlayerUnban:
-		return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
-			return g.Unban(ctx, pid, opt)
 		}, nil
 	case OpPlayerPassword:
 		return prepare(raw, func(p PasswordParams) bool { return p.Password != "" }, func(p PasswordParams) call {
@@ -254,6 +235,15 @@ func (Game) Names(ctx context.Context, c *mgp.Client, pids []string) (map[string
 	return out, nil
 }
 
+// PassportOf 玩家属于的通行证用户 id（玩家条目的 passportUid）。
+func (Game) PassportOf(ctx context.Context, c *mgp.Client, pid string) (string, error) {
+	p, err := New(c).Player(ctx, pid)
+	if err != nil {
+		return "", err
+	}
+	return p.GetPlayer().GetPassportUid(), nil
+}
+
 // PlayerByPassport 通行证用户在这台服务器上的号。
 func (Game) PlayerByPassport(ctx context.Context, c *mgp.Client, uid string) (*mgp.Player, error) {
 	p, err := New(c).PlayerByPassport(ctx, uid)
@@ -279,7 +269,7 @@ func PlayerSummary(p *az.Player) *mgp.Player {
 	}
 }
 
-// Kick 把玩家踢下线。
+// Kick 踢下线：游戏作废这个号的登录令牌，在线的下线；不在线也成功。
 func (Game) Kick(ctx context.Context, c *mgp.Client, pid string, opt mgp.OperationOptions) error {
 	_, err := New(c).Kick(ctx, pid, opt)
 	return err

@@ -12,25 +12,24 @@ import (
 	entgmexecution "momoko/internal/data/ent/gen/gmexecution"
 )
 
-// GameHostingDriver 适配器的托管驱动：识别目录、写配置、创建进程（应用实例）、专用设置、更新与备份。
+// GameHostingDriver 适配器的托管驱动：识别目录、写配置、创建进程（应用实例）、专用设置与更新。
 // 由托管用例注册到适配器上（见 game_hosting.go）；没有注册时该游戏只能「仅 GM」接入。
 type GameHostingDriver interface {
-	// Capabilities 托管驱动实际支持的能力：settings / update / resource / backup / logs / files / console。
+	// Capabilities 托管驱动实际支持的能力：settings / update / resource / logs / files / console。
 	Capabilities() []string
 	// State 返回托管服务器的进程状态（空串表示不确定）。
 	State(ctx context.Context, s *gen.GameServer) string
 	// Describe 补充托管服务器详情：进程、托管选项、主机名、进行中的任务。
 	Describe(ctx context.Context, s *gen.GameServer, info *v1.GameServerInfo)
-	// Spec 托管定义：进程角色、默认配置文件、日志模块、备份范围。
+	// Spec 托管定义：进程角色、默认配置文件、日志模块。
 	Spec() GameHostingSpec
 }
 
 // GameHostingSpec 适配器给出的托管定义。
 type GameHostingSpec struct {
-	Roles       []*v1.GameAdapterRole
-	ConfigFile  string
-	LogModules  []string
-	BackupScope []string
+	Roles      []*v1.GameAdapterRole
+	ConfigFile string
+	LogModules []string
 }
 
 // GameAdapter 编进 Momoko 的游戏驱动：决定一款游戏能被托管到什么程度、GM 怎么接。
@@ -146,7 +145,6 @@ func (a *GameAdapter) ToProto() *v1.GameAdapter {
 		out.Roles = spec.Roles
 		out.ConfigFile = spec.ConfigFile
 		out.LogModules = spec.LogModules
-		out.BackupScope = spec.BackupScope
 	}
 	return out
 }
@@ -171,6 +169,16 @@ var gameAdapters = []*GameAdapter{
 		// （sdk.server、sdk.cdn）下发，启动器不需要另外的地址。
 		ClientEndpoints: []GameClientEndpoint{
 			{Key: ClientEndpointSDK, Required: true, Listen: "sdk"},
+		},
+		PayNotifyPath: "/pay/notify",
+	},
+	{
+		ID:       "overfield",
+		GMDriver: "mgp",
+		// 客户端只连接 HTTP（HttpNet.Listen）：dispatch 与 QuickSDK 都在这个地址，网关与日志服地址由 dispatch 的 region_info 按服务端配置
+		// （GateWay.OuterIp/OuterPort、LogServer.OuterIp/OuterPort）下发，热更资源地址由 client_hot_update 下发。
+		ClientEndpoints: []GameClientEndpoint{
+			{Key: ClientEndpointSDK, Required: true, Listen: "http"},
 		},
 		PayNotifyPath: "/pay/notify",
 	},

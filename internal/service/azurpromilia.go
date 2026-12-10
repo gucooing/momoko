@@ -85,7 +85,7 @@ func (s *AzurPromiliaGMService) ListPlayers(ctx context.Context, req *az.ListPla
 	for _, p := range page.GetItems() {
 		refs = append(refs, biz.GmPlayerRef{PID: p.GetPid(), PassportUID: p.GetPassportUid()})
 	}
-	passports, err := s.gm.Passports(ctx, refs)
+	passports, err := s.gm.Passports(ctx, req.ServerId, refs)
 	if err != nil {
 		return nil, err
 	}
@@ -109,7 +109,7 @@ func (s *AzurPromiliaGMService) GetPlayer(ctx context.Context, req *az.PlayerReq
 		return nil, biz.GameMGPError(err)
 	}
 	out := &az.GetPlayerResponse{Player: p.GetPlayer(), Overview: p.GetOverview()}
-	passports, err := s.gm.Passports(ctx, []biz.GmPlayerRef{{PID: req.Pid, PassportUID: p.GetPlayer().GetPassportUid()}})
+	passports, err := s.gm.Passports(ctx, req.ServerId, []biz.GmPlayerRef{{PID: req.Pid, PassportUID: p.GetPlayer().GetPassportUid()}})
 	if err != nil {
 		return nil, err
 	}

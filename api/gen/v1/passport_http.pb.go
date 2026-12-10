@@ -110,7 +110,7 @@ type PassportServiceHTTPServer interface {
 	// GetPassportMe 当前账号：资料、安全状态与计数
 	GetPassportMe(context.Context, *PassportEmpty) (*PassportMe, error)
 	// IssuePassportLaunchTicket 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-	// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+	// 没加入 400 PASSPORT_LAUNCH_NO_ACCESS；被封禁 400 PASSPORT_LAUNCH_BANNED；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE
 	IssuePassportLaunchTicket(context.Context, *PassportLaunchServerRequest) (*PassportLaunchTicket, error)
 	// ListPassportActivity 最近活动：登录、绑定与解绑、自助操作、兑换码（都来自真实记录）
 	ListPassportActivity(context.Context, *ListPassportActivityRequest) (*ListPassportActivityResponse, error)
@@ -1358,7 +1358,7 @@ type PassportServiceHTTPClient interface {
 	// GetPassportMe 当前账号：资料、安全状态与计数
 	GetPassportMe(ctx context.Context, req *PassportEmpty, opts ...http.CallOption) (rsp *PassportMe, err error)
 	// IssuePassportLaunchTicket 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-	// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+	// 没加入 400 PASSPORT_LAUNCH_NO_ACCESS；被封禁 400 PASSPORT_LAUNCH_BANNED；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE
 	IssuePassportLaunchTicket(ctx context.Context, req *PassportLaunchServerRequest, opts ...http.CallOption) (rsp *PassportLaunchTicket, err error)
 	// ListPassportActivity 最近活动：登录、绑定与解绑、自助操作、兑换码（都来自真实记录）
 	ListPassportActivity(ctx context.Context, req *ListPassportActivityRequest, opts ...http.CallOption) (rsp *ListPassportActivityResponse, err error)
@@ -1690,7 +1690,7 @@ func (c *PassportServiceHTTPClientImpl) GetPassportMe(ctx context.Context, in *P
 }
 
 // IssuePassportLaunchTicket 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-// 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+// 没加入 400 PASSPORT_LAUNCH_NO_ACCESS；被封禁 400 PASSPORT_LAUNCH_BANNED；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE
 func (c *PassportServiceHTTPClientImpl) IssuePassportLaunchTicket(ctx context.Context, in *PassportLaunchServerRequest, opts ...http.CallOption) (*PassportLaunchTicket, error) {
 	var out PassportLaunchTicket
 	pattern := "/api/v1/launch/servers/{server_id}/ticket"

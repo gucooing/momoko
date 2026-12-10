@@ -282,7 +282,7 @@ watch(game, () => {
 // 换步骤时回到页面顶部
 watch(step, () => document.querySelector('.app-content')?.scrollTo({ top: 0, behavior: 'smooth' }))
 
-const HOSTED_FEATS = ['console', 'files', 'settings', 'update', 'backup', 'logs']
+const HOSTED_FEATS = ['console', 'files', 'settings', 'update', 'logs']
 const modeCards = computed(() => {
   const a = adapter.value
   const caps = new Set((a?.capabilities || []).map((c) => c.key))

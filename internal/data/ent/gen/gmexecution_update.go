@@ -364,20 +364,6 @@ func (_u *GmExecutionUpdate) AddFailedCount(v int) *GmExecutionUpdate {
 	return _u
 }
 
-// SetBackupRef sets the "backup_ref" field.
-func (_u *GmExecutionUpdate) SetBackupRef(v string) *GmExecutionUpdate {
-	_u.mutation.SetBackupRef(v)
-	return _u
-}
-
-// SetNillableBackupRef sets the "backup_ref" field if the given value is not nil.
-func (_u *GmExecutionUpdate) SetNillableBackupRef(v *string) *GmExecutionUpdate {
-	if v != nil {
-		_u.SetBackupRef(*v)
-	}
-	return _u
-}
-
 // SetErrorCode sets the "error_code" field.
 func (_u *GmExecutionUpdate) SetErrorCode(v string) *GmExecutionUpdate {
 	_u.mutation.SetErrorCode(v)
@@ -718,9 +704,6 @@ func (_u *GmExecutionUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.AddedFailedCount(); ok {
 		_spec.AddField(gmexecution.FieldFailedCount, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.BackupRef(); ok {
-		_spec.SetField(gmexecution.FieldBackupRef, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ErrorCode(); ok {
 		_spec.SetField(gmexecution.FieldErrorCode, field.TypeString, value)
@@ -1115,20 +1098,6 @@ func (_u *GmExecutionUpdateOne) AddFailedCount(v int) *GmExecutionUpdateOne {
 	return _u
 }
 
-// SetBackupRef sets the "backup_ref" field.
-func (_u *GmExecutionUpdateOne) SetBackupRef(v string) *GmExecutionUpdateOne {
-	_u.mutation.SetBackupRef(v)
-	return _u
-}
-
-// SetNillableBackupRef sets the "backup_ref" field if the given value is not nil.
-func (_u *GmExecutionUpdateOne) SetNillableBackupRef(v *string) *GmExecutionUpdateOne {
-	if v != nil {
-		_u.SetBackupRef(*v)
-	}
-	return _u
-}
-
 // SetErrorCode sets the "error_code" field.
 func (_u *GmExecutionUpdateOne) SetErrorCode(v string) *GmExecutionUpdateOne {
 	_u.mutation.SetErrorCode(v)
@@ -1499,9 +1468,6 @@ func (_u *GmExecutionUpdateOne) sqlSave(ctx context.Context) (_node *GmExecution
 	}
 	if value, ok := _u.mutation.AddedFailedCount(); ok {
 		_spec.AddField(gmexecution.FieldFailedCount, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.BackupRef(); ok {
-		_spec.SetField(gmexecution.FieldBackupRef, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.ErrorCode(); ok {
 		_spec.SetField(gmexecution.FieldErrorCode, field.TypeString, value)

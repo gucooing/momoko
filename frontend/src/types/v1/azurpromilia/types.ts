@@ -72,10 +72,7 @@ export interface DailyStats {
   items: DailyStat[];
 }
 
-/**
- * 玩家条目：pid 为账号 ID，display_id 为游戏内显示的玩家 ID（创角前为空）；
- * 封禁中时 banned 为 true，banned_until 为解封时间（0 为永久）。
- */
+/** 玩家条目：pid 为账号 ID，display_id 为游戏内显示的玩家 ID（创角前为空）。 */
 export interface Player {
   pid: string;
   displayId: string;
@@ -85,9 +82,6 @@ export interface Player {
   createdAt: number;
   lastLoginAt: number;
   online: boolean;
-  banned: boolean;
-  bannedUntil: number;
-  banReason: string;
   /** 性别：1 男、2 女（创角前为 0） */
   sex: number;
   /** 名片的头像部件（playercard_dress ID，没有名片时为 0） */
@@ -100,7 +94,6 @@ export interface Player {
 export interface PlayerCounts {
   all: number;
   online: number;
-  banned: number;
 }
 
 export interface PlayerPage {
@@ -244,12 +237,12 @@ export interface ItemChange {
 }
 
 /**
- * 对一名玩家的操作结果（按操作只有对应的字段）：changes 为道具变化；kicked 为是否踢下线；
- * until、reason 为封禁；removed 为是否解除了封禁；name 为改后的昵称。
+ * 对一名玩家的操作结果（按操作只有对应的字段）：changes 为道具变化；online 为踢下线时玩家是否在线（不在线也成功，登录令牌照样作废）；
+ * until、reason 为禁言；removed 为是否解除了禁言；name 为改后的昵称。
  */
 export interface OperationData {
   changes: ItemChange[];
-  kicked: boolean;
+  online: boolean;
   until: number;
   reason: string;
   removed: boolean;

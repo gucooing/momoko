@@ -124,7 +124,7 @@ message ListPlayersRequest {
   string server_id = 1;
   // 账号名或昵称的一部分、pid 或玩家 ID
   string q = 2;
-  // all / online / banned
+  // all / online
   string filter = 3;
   repeated string pids = 4;
   repeated string exclude_pids = 5;

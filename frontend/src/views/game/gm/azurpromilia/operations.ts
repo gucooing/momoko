@@ -8,8 +8,6 @@ export const azurOperations: OperationDef[] = [
   { id: 'player.mail', title: '发送邮件（含附件）', group: '发放', risk: 'medium', target: 'players', selfService: true, dryRun: true, params: noParams },
   { id: 'item.adjust', title: '调整道具与货币', group: '资源', risk: 'high', target: 'players', selfService: true, dryRun: true, params: noParams },
   { id: 'player.kick', title: '强制下线', group: '账号', risk: 'low', target: 'players', selfService: true, dryRun: true, params: noParams },
-  { id: 'player.ban', title: '封禁', group: '账号', risk: 'high', target: 'players', selfService: true, dryRun: true, params: noParams },
-  { id: 'player.unban', title: '解封', group: '账号', risk: 'high', target: 'players', selfService: true, dryRun: true, params: noParams },
   { id: 'player.password', title: '重置登录密码', group: '账号', risk: 'high', target: 'players', selfService: true, dryRun: false, params: noParams },
   { id: 'player.rename', title: '改昵称', group: '账号', risk: 'low', target: 'player', selfService: true, dryRun: true, params: noParams },
   { id: 'player.gm', title: 'GM 命令权限', group: '账号', risk: 'high', target: 'players', selfService: false, dryRun: true, params: noParams },

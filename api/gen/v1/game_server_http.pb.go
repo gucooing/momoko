@@ -28,17 +28,14 @@ const OperationGameServerServiceConnectGameServerPay = "/v1.GameServerService/Co
 const OperationGameServerServiceControlGameServer = "/v1.GameServerService/ControlGameServer"
 const OperationGameServerServiceCopyGameServerFile = "/v1.GameServerService/CopyGameServerFile"
 const OperationGameServerServiceCreateGameServer = "/v1.GameServerService/CreateGameServer"
-const OperationGameServerServiceCreateGameServerBackup = "/v1.GameServerService/CreateGameServerBackup"
 const OperationGameServerServiceCreateGameServerFile = "/v1.GameServerService/CreateGameServerFile"
 const OperationGameServerServiceCreateGameServerFileDownload = "/v1.GameServerService/CreateGameServerFileDownload"
 const OperationGameServerServiceCreateGameServerFileUpload = "/v1.GameServerService/CreateGameServerFileUpload"
 const OperationGameServerServiceCutGameServerFile = "/v1.GameServerService/CutGameServerFile"
 const OperationGameServerServiceDeleteGameServer = "/v1.GameServerService/DeleteGameServer"
 const OperationGameServerServiceDeleteGameServerAppMedia = "/v1.GameServerService/DeleteGameServerAppMedia"
-const OperationGameServerServiceDeleteGameServerBackup = "/v1.GameServerService/DeleteGameServerBackup"
 const OperationGameServerServiceDeleteGameServerFiles = "/v1.GameServerService/DeleteGameServerFiles"
 const OperationGameServerServiceDetectGameServerDir = "/v1.GameServerService/DetectGameServerDir"
-const OperationGameServerServiceDownloadGameServerBackup = "/v1.GameServerService/DownloadGameServerBackup"
 const OperationGameServerServiceEditGameServerFile = "/v1.GameServerService/EditGameServerFile"
 const OperationGameServerServiceGenerateGameServerClientApp = "/v1.GameServerService/GenerateGameServerClientApp"
 const OperationGameServerServiceGetGameServer = "/v1.GameServerService/GetGameServer"
@@ -50,7 +47,6 @@ const OperationGameServerServiceGetGameServerResource = "/v1.GameServerService/G
 const OperationGameServerServiceGetGameServerSettings = "/v1.GameServerService/GetGameServerSettings"
 const OperationGameServerServiceGetGameServerTask = "/v1.GameServerService/GetGameServerTask"
 const OperationGameServerServiceListGameAdapters = "/v1.GameServerService/ListGameAdapters"
-const OperationGameServerServiceListGameServerBackups = "/v1.GameServerService/ListGameServerBackups"
 const OperationGameServerServiceListGameServerHistory = "/v1.GameServerService/ListGameServerHistory"
 const OperationGameServerServiceListGameServerLogs = "/v1.GameServerService/ListGameServerLogs"
 const OperationGameServerServiceListGameServers = "/v1.GameServerService/ListGameServers"
@@ -58,7 +54,6 @@ const OperationGameServerServicePresignGameServerAppMedia = "/v1.GameServerServi
 const OperationGameServerServiceRefreshGameServer = "/v1.GameServerService/RefreshGameServer"
 const OperationGameServerServiceRenameGameServerFile = "/v1.GameServerService/RenameGameServerFile"
 const OperationGameServerServiceResetGameServerClientAppSecret = "/v1.GameServerService/ResetGameServerClientAppSecret"
-const OperationGameServerServiceRestoreGameServerBackup = "/v1.GameServerService/RestoreGameServerBackup"
 const OperationGameServerServiceRotateGameServerKey = "/v1.GameServerService/RotateGameServerKey"
 const OperationGameServerServiceRunGameServerResourceTask = "/v1.GameServerService/RunGameServerResourceTask"
 const OperationGameServerServiceSaveGameServerSettings = "/v1.GameServerService/SaveGameServerSettings"
@@ -67,7 +62,6 @@ const OperationGameServerServiceTailGameServerLog = "/v1.GameServerService/TailG
 const OperationGameServerServiceTestGameServer = "/v1.GameServerService/TestGameServer"
 const OperationGameServerServiceUnzipGameServerFile = "/v1.GameServerService/UnzipGameServerFile"
 const OperationGameServerServiceUpdateGameServer = "/v1.GameServerService/UpdateGameServer"
-const OperationGameServerServiceUpdateGameServerBackupPolicy = "/v1.GameServerService/UpdateGameServerBackupPolicy"
 const OperationGameServerServiceUpdateGameServerBuild = "/v1.GameServerService/UpdateGameServerBuild"
 const OperationGameServerServiceUpdateGameServerHosting = "/v1.GameServerService/UpdateGameServerHosting"
 
@@ -86,8 +80,6 @@ type GameServerServiceHTTPServer interface {
 	CopyGameServerFile(context.Context, *CopyInstanceFileRequest) (*CopyInstanceFileResponse, error)
 	// CreateGameServer 接入服务器（仅 GM：MGP 地址与密钥；托管：服务端目录、端口与进程）
 	CreateGameServer(context.Context, *CreateGameServerRequest) (*GameServerInfo, error)
-	// CreateGameServerBackup 立即备份（后台任务）
-	CreateGameServerBackup(context.Context, *CreateGameServerBackupRequest) (*GameServerTaskResponse, error)
 	CreateGameServerFile(context.Context, *CreateInstanceFileRequest) (*CreateInstanceFileResponse, error)
 	CreateGameServerFileDownload(context.Context, *InstanceFileDownloadRequest) (*FileDownload, error)
 	CreateGameServerFileUpload(context.Context, *InstanceFileUploadRequest) (*UploadInfo, error)
@@ -95,12 +87,9 @@ type GameServerServiceHTTPServer interface {
 	// DeleteGameServer 删除服务器（删除接入记录与 Momoko 侧数据；托管时同时停止并删除它的托管进程）
 	DeleteGameServer(context.Context, *DeleteGameServerRequest) (*DeleteGameServerResponse, error)
 	DeleteGameServerAppMedia(context.Context, *DeleteGameServerAppMediaRequest) (*GameServerInfo, error)
-	DeleteGameServerBackup(context.Context, *DeleteGameServerBackupRequest) (*DeleteGameServerBackupResponse, error)
 	DeleteGameServerFiles(context.Context, *BatchDeleteInstanceFileRequest) (*BatchDeleteInstanceFileResponse, error)
 	// DetectGameServerDir 识别服务端目录（托管接入前的预检）：可执行文件、配置、端口、数据库、资源与端口占用
 	DetectGameServerDir(context.Context, *DetectGameServerDirRequest) (*DetectGameServerDirResponse, error)
-	// DownloadGameServerBackup 下载备份（预签名下载地址）
-	DownloadGameServerBackup(context.Context, *DownloadGameServerBackupRequest) (*FileDownload, error)
 	EditGameServerFile(context.Context, *EditInstanceFileRequest) (*EditInstanceFileResponse, error)
 	// GenerateGameServerClientApp 生成客户端应用凭据：第一次生成，或重新生成应用 ID（应用 ID 与应用密钥一起换，旧凭据立即失效，
 	// 游戏服务端配置与已发布的单服务器客户端都要换成新的）。托管：写入服务端配置，运行中按需重启。应用密钥只在这次返回
@@ -117,12 +106,11 @@ type GameServerServiceHTTPServer interface {
 	GetGameServerResource(context.Context, *GetGameServerResourceRequest) (*GameServerResource, error)
 	// GetGameServerSettings 读取专用设置（适配器表单 + 配置原文 + 版本）
 	GetGameServerSettings(context.Context, *GetGameServerSettingsRequest) (*GameServerSettings, error)
-	// GetGameServerTask 查看一个托管任务（更新、资源、备份、回档）
+	// GetGameServerTask 查看一个托管任务（更新、资源）
 	GetGameServerTask(context.Context, *GetGameServerTaskRequest) (*GameServerTask, error)
 	// ListGameAdapters 内置的游戏适配器
 	ListGameAdapters(context.Context, *ListGameAdaptersRequest) (*ListGameAdaptersResponse, error)
-	ListGameServerBackups(context.Context, *ListGameServerBackupsRequest) (*ListGameServerBackupsResponse, error)
-	// ListGameServerHistory 变更记录（服务端、资源、配置、备份、密钥、接入方式）
+	// ListGameServerHistory 变更记录（服务端、资源、配置、密钥、接入方式、进程）
 	ListGameServerHistory(context.Context, *ListGameServerHistoryRequest) (*ListGameServerHistoryResponse, error)
 	// ListGameServerLogs 服务端日志文件（适配器给出的模块）
 	ListGameServerLogs(context.Context, *ListGameServerLogsRequest) (*ListGameServerLogsResponse, error)
@@ -137,8 +125,6 @@ type GameServerServiceHTTPServer interface {
 	// ResetGameServerClientAppSecret 重置客户端应用密钥（应用 ID 不变，旧密钥立即失效，游戏服务端配置要换成新密钥）。托管：写入服务端配置，运行中按需重启。
 	// 应用密钥只在这次返回
 	ResetGameServerClientAppSecret(context.Context, *ResetGameServerClientAppSecretRequest) (*GameServerClientAppResponse, error)
-	// RestoreGameServerBackup 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
-	RestoreGameServerBackup(context.Context, *RestoreGameServerBackupRequest) (*GameServerTaskResponse, error)
 	// RotateGameServerKey 轮换 MGP 密钥（托管：写回服务端配置，运行中按需重启）
 	RotateGameServerKey(context.Context, *RotateGameServerKeyRequest) (*RotateGameServerKeyResponse, error)
 	// RunGameServerResourceTask 运行资源服务器的显式任务：verify 校验本地资源 / update 访问官方目录并下载
@@ -154,9 +140,7 @@ type GameServerServiceHTTPServer interface {
 	UnzipGameServerFile(context.Context, *UnzipInstanceFileRequest) (*UnzipInstanceFileResponse, error)
 	// UpdateGameServer 修改名称、标签、封面、备注、MGP 地址 / 密钥、通行证可见性与时区
 	UpdateGameServer(context.Context, *UpdateGameServerRequest) (*GameServerInfo, error)
-	// UpdateGameServerBackupPolicy 定时备份与保留份数
-	UpdateGameServerBackupPolicy(context.Context, *UpdateGameServerBackupPolicyRequest) (*GameServerBackupPolicy, error)
-	// UpdateGameServerBuild 更新服务端程序（后台任务：检查 → 停止 → 备份 → 替换 → 启动 → 健康检查，失败自动回滚）
+	// UpdateGameServerBuild 更新服务端程序（后台任务：检查 → 停止 → 替换 → 启动 → 健康检查，失败时换回旧程序）
 	UpdateGameServerBuild(context.Context, *UpdateGameServerBuildRequest) (*GameServerTaskResponse, error)
 	// UpdateGameServerHosting 修改托管选项（开机自启动、崩溃后自动重启、资源服务器）
 	UpdateGameServerHosting(context.Context, *UpdateGameServerHostingRequest) (*GameServerInfo, error)
@@ -195,12 +179,6 @@ func RegisterGameServerServiceHTTPServer(s *http.Server, srv GameServerServiceHT
 	r.GET("/api/v1/game/servers/{id}/tasks/{task_id}", _GameServerService_GetGameServerTask0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/servers/{id}/tasks/{task_id}/cancel", _GameServerService_CancelGameServerTask0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/servers/{id}/history", _GameServerService_ListGameServerHistory0_HTTP_Handler(srv))
-	r.GET("/api/v1/game/servers/{id}/backups", _GameServerService_ListGameServerBackups0_HTTP_Handler(srv))
-	r.POST("/api/v1/game/servers/{id}/backups", _GameServerService_CreateGameServerBackup0_HTTP_Handler(srv))
-	r.DELETE("/api/v1/game/servers/{id}/backups/{backup_id}", _GameServerService_DeleteGameServerBackup0_HTTP_Handler(srv))
-	r.POST("/api/v1/game/servers/{id}/backups/{backup_id}/restore", _GameServerService_RestoreGameServerBackup0_HTTP_Handler(srv))
-	r.POST("/api/v1/game/servers/{id}/backups/{backup_id}/downloads", _GameServerService_DownloadGameServerBackup0_HTTP_Handler(srv))
-	r.PUT("/api/v1/game/servers/{id}/backup-policy", _GameServerService_UpdateGameServerBackupPolicy0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/servers/{id}/logs", _GameServerService_ListGameServerLogs0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/servers/{id}/logs/{module}", _GameServerService_TailGameServerLog0_HTTP_Handler(srv))
 	r.GET("/api/v1/game/servers/{id}/files", _GameServerService_GetGameServerFileList0_HTTP_Handler(srv))
@@ -944,150 +922,6 @@ func _GameServerService_ListGameServerHistory0_HTTP_Handler(srv GameServerServic
 	}
 }
 
-func _GameServerService_ListGameServerBackups0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListGameServerBackupsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGameServerServiceListGameServerBackups)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListGameServerBackups(ctx, req.(*ListGameServerBackupsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListGameServerBackupsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GameServerService_CreateGameServerBackup0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateGameServerBackupRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGameServerServiceCreateGameServerBackup)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateGameServerBackup(ctx, req.(*CreateGameServerBackupRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GameServerTaskResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GameServerService_DeleteGameServerBackup0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DeleteGameServerBackupRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGameServerServiceDeleteGameServerBackup)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteGameServerBackup(ctx, req.(*DeleteGameServerBackupRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteGameServerBackupResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GameServerService_RestoreGameServerBackup0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in RestoreGameServerBackupRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGameServerServiceRestoreGameServerBackup)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RestoreGameServerBackup(ctx, req.(*RestoreGameServerBackupRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GameServerTaskResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GameServerService_DownloadGameServerBackup0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DownloadGameServerBackupRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGameServerServiceDownloadGameServerBackup)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DownloadGameServerBackup(ctx, req.(*DownloadGameServerBackupRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*FileDownload)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GameServerService_UpdateGameServerBackupPolicy0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateGameServerBackupPolicyRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGameServerServiceUpdateGameServerBackupPolicy)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateGameServerBackupPolicy(ctx, req.(*UpdateGameServerBackupPolicyRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GameServerBackupPolicy)
-		return ctx.Result(200, reply)
-	}
-}
-
 func _GameServerService_ListGameServerLogs0_HTTP_Handler(srv GameServerServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListGameServerLogsRequest
@@ -1441,8 +1275,6 @@ type GameServerServiceHTTPClient interface {
 	CopyGameServerFile(ctx context.Context, req *CopyInstanceFileRequest, opts ...http.CallOption) (rsp *CopyInstanceFileResponse, err error)
 	// CreateGameServer 接入服务器（仅 GM：MGP 地址与密钥；托管：服务端目录、端口与进程）
 	CreateGameServer(ctx context.Context, req *CreateGameServerRequest, opts ...http.CallOption) (rsp *GameServerInfo, err error)
-	// CreateGameServerBackup 立即备份（后台任务）
-	CreateGameServerBackup(ctx context.Context, req *CreateGameServerBackupRequest, opts ...http.CallOption) (rsp *GameServerTaskResponse, err error)
 	CreateGameServerFile(ctx context.Context, req *CreateInstanceFileRequest, opts ...http.CallOption) (rsp *CreateInstanceFileResponse, err error)
 	CreateGameServerFileDownload(ctx context.Context, req *InstanceFileDownloadRequest, opts ...http.CallOption) (rsp *FileDownload, err error)
 	CreateGameServerFileUpload(ctx context.Context, req *InstanceFileUploadRequest, opts ...http.CallOption) (rsp *UploadInfo, err error)
@@ -1450,12 +1282,9 @@ type GameServerServiceHTTPClient interface {
 	// DeleteGameServer 删除服务器（删除接入记录与 Momoko 侧数据；托管时同时停止并删除它的托管进程）
 	DeleteGameServer(ctx context.Context, req *DeleteGameServerRequest, opts ...http.CallOption) (rsp *DeleteGameServerResponse, err error)
 	DeleteGameServerAppMedia(ctx context.Context, req *DeleteGameServerAppMediaRequest, opts ...http.CallOption) (rsp *GameServerInfo, err error)
-	DeleteGameServerBackup(ctx context.Context, req *DeleteGameServerBackupRequest, opts ...http.CallOption) (rsp *DeleteGameServerBackupResponse, err error)
 	DeleteGameServerFiles(ctx context.Context, req *BatchDeleteInstanceFileRequest, opts ...http.CallOption) (rsp *BatchDeleteInstanceFileResponse, err error)
 	// DetectGameServerDir 识别服务端目录（托管接入前的预检）：可执行文件、配置、端口、数据库、资源与端口占用
 	DetectGameServerDir(ctx context.Context, req *DetectGameServerDirRequest, opts ...http.CallOption) (rsp *DetectGameServerDirResponse, err error)
-	// DownloadGameServerBackup 下载备份（预签名下载地址）
-	DownloadGameServerBackup(ctx context.Context, req *DownloadGameServerBackupRequest, opts ...http.CallOption) (rsp *FileDownload, err error)
 	EditGameServerFile(ctx context.Context, req *EditInstanceFileRequest, opts ...http.CallOption) (rsp *EditInstanceFileResponse, err error)
 	// GenerateGameServerClientApp 生成客户端应用凭据：第一次生成，或重新生成应用 ID（应用 ID 与应用密钥一起换，旧凭据立即失效，
 	// 游戏服务端配置与已发布的单服务器客户端都要换成新的）。托管：写入服务端配置，运行中按需重启。应用密钥只在这次返回
@@ -1472,12 +1301,11 @@ type GameServerServiceHTTPClient interface {
 	GetGameServerResource(ctx context.Context, req *GetGameServerResourceRequest, opts ...http.CallOption) (rsp *GameServerResource, err error)
 	// GetGameServerSettings 读取专用设置（适配器表单 + 配置原文 + 版本）
 	GetGameServerSettings(ctx context.Context, req *GetGameServerSettingsRequest, opts ...http.CallOption) (rsp *GameServerSettings, err error)
-	// GetGameServerTask 查看一个托管任务（更新、资源、备份、回档）
+	// GetGameServerTask 查看一个托管任务（更新、资源）
 	GetGameServerTask(ctx context.Context, req *GetGameServerTaskRequest, opts ...http.CallOption) (rsp *GameServerTask, err error)
 	// ListGameAdapters 内置的游戏适配器
 	ListGameAdapters(ctx context.Context, req *ListGameAdaptersRequest, opts ...http.CallOption) (rsp *ListGameAdaptersResponse, err error)
-	ListGameServerBackups(ctx context.Context, req *ListGameServerBackupsRequest, opts ...http.CallOption) (rsp *ListGameServerBackupsResponse, err error)
-	// ListGameServerHistory 变更记录（服务端、资源、配置、备份、密钥、接入方式）
+	// ListGameServerHistory 变更记录（服务端、资源、配置、密钥、接入方式、进程）
 	ListGameServerHistory(ctx context.Context, req *ListGameServerHistoryRequest, opts ...http.CallOption) (rsp *ListGameServerHistoryResponse, err error)
 	// ListGameServerLogs 服务端日志文件（适配器给出的模块）
 	ListGameServerLogs(ctx context.Context, req *ListGameServerLogsRequest, opts ...http.CallOption) (rsp *ListGameServerLogsResponse, err error)
@@ -1492,8 +1320,6 @@ type GameServerServiceHTTPClient interface {
 	// ResetGameServerClientAppSecret 重置客户端应用密钥（应用 ID 不变，旧密钥立即失效，游戏服务端配置要换成新密钥）。托管：写入服务端配置，运行中按需重启。
 	// 应用密钥只在这次返回
 	ResetGameServerClientAppSecret(ctx context.Context, req *ResetGameServerClientAppSecretRequest, opts ...http.CallOption) (rsp *GameServerClientAppResponse, err error)
-	// RestoreGameServerBackup 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
-	RestoreGameServerBackup(ctx context.Context, req *RestoreGameServerBackupRequest, opts ...http.CallOption) (rsp *GameServerTaskResponse, err error)
 	// RotateGameServerKey 轮换 MGP 密钥（托管：写回服务端配置，运行中按需重启）
 	RotateGameServerKey(ctx context.Context, req *RotateGameServerKeyRequest, opts ...http.CallOption) (rsp *RotateGameServerKeyResponse, err error)
 	// RunGameServerResourceTask 运行资源服务器的显式任务：verify 校验本地资源 / update 访问官方目录并下载
@@ -1509,9 +1335,7 @@ type GameServerServiceHTTPClient interface {
 	UnzipGameServerFile(ctx context.Context, req *UnzipInstanceFileRequest, opts ...http.CallOption) (rsp *UnzipInstanceFileResponse, err error)
 	// UpdateGameServer 修改名称、标签、封面、备注、MGP 地址 / 密钥、通行证可见性与时区
 	UpdateGameServer(ctx context.Context, req *UpdateGameServerRequest, opts ...http.CallOption) (rsp *GameServerInfo, err error)
-	// UpdateGameServerBackupPolicy 定时备份与保留份数
-	UpdateGameServerBackupPolicy(ctx context.Context, req *UpdateGameServerBackupPolicyRequest, opts ...http.CallOption) (rsp *GameServerBackupPolicy, err error)
-	// UpdateGameServerBuild 更新服务端程序（后台任务：检查 → 停止 → 备份 → 替换 → 启动 → 健康检查，失败自动回滚）
+	// UpdateGameServerBuild 更新服务端程序（后台任务：检查 → 停止 → 替换 → 启动 → 健康检查，失败时换回旧程序）
 	UpdateGameServerBuild(ctx context.Context, req *UpdateGameServerBuildRequest, opts ...http.CallOption) (rsp *GameServerTaskResponse, err error)
 	// UpdateGameServerHosting 修改托管选项（开机自启动、崩溃后自动重启、资源服务器）
 	UpdateGameServerHosting(ctx context.Context, req *UpdateGameServerHostingRequest, opts ...http.CallOption) (rsp *GameServerInfo, err error)
@@ -1647,20 +1471,6 @@ func (c *GameServerServiceHTTPClientImpl) CreateGameServer(ctx context.Context, 
 	return &out, nil
 }
 
-// CreateGameServerBackup 立即备份（后台任务）
-func (c *GameServerServiceHTTPClientImpl) CreateGameServerBackup(ctx context.Context, in *CreateGameServerBackupRequest, opts ...http.CallOption) (*GameServerTaskResponse, error) {
-	var out GameServerTaskResponse
-	pattern := "/api/v1/game/servers/{id}/backups"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGameServerServiceCreateGameServerBackup))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 func (c *GameServerServiceHTTPClientImpl) CreateGameServerFile(ctx context.Context, in *CreateInstanceFileRequest, opts ...http.CallOption) (*CreateInstanceFileResponse, error) {
 	var out CreateInstanceFileResponse
 	pattern := "/api/v1/game/servers/{id}/files/create"
@@ -1740,19 +1550,6 @@ func (c *GameServerServiceHTTPClientImpl) DeleteGameServerAppMedia(ctx context.C
 	return &out, nil
 }
 
-func (c *GameServerServiceHTTPClientImpl) DeleteGameServerBackup(ctx context.Context, in *DeleteGameServerBackupRequest, opts ...http.CallOption) (*DeleteGameServerBackupResponse, error) {
-	var out DeleteGameServerBackupResponse
-	pattern := "/api/v1/game/servers/{id}/backups/{backup_id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGameServerServiceDeleteGameServerBackup))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 func (c *GameServerServiceHTTPClientImpl) DeleteGameServerFiles(ctx context.Context, in *BatchDeleteInstanceFileRequest, opts ...http.CallOption) (*BatchDeleteInstanceFileResponse, error) {
 	var out BatchDeleteInstanceFileResponse
 	pattern := "/api/v1/game/servers/{id}/files/delete"
@@ -1772,20 +1569,6 @@ func (c *GameServerServiceHTTPClientImpl) DetectGameServerDir(ctx context.Contex
 	pattern := "/api/v1/game/servers/detect"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationGameServerServiceDetectGameServerDir))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// DownloadGameServerBackup 下载备份（预签名下载地址）
-func (c *GameServerServiceHTTPClientImpl) DownloadGameServerBackup(ctx context.Context, in *DownloadGameServerBackupRequest, opts ...http.CallOption) (*FileDownload, error) {
-	var out FileDownload
-	pattern := "/api/v1/game/servers/{id}/backups/{backup_id}/downloads"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGameServerServiceDownloadGameServerBackup))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -1918,7 +1701,7 @@ func (c *GameServerServiceHTTPClientImpl) GetGameServerSettings(ctx context.Cont
 	return &out, nil
 }
 
-// GetGameServerTask 查看一个托管任务（更新、资源、备份、回档）
+// GetGameServerTask 查看一个托管任务（更新、资源）
 func (c *GameServerServiceHTTPClientImpl) GetGameServerTask(ctx context.Context, in *GetGameServerTaskRequest, opts ...http.CallOption) (*GameServerTask, error) {
 	var out GameServerTask
 	pattern := "/api/v1/game/servers/{id}/tasks/{task_id}"
@@ -1946,20 +1729,7 @@ func (c *GameServerServiceHTTPClientImpl) ListGameAdapters(ctx context.Context, 
 	return &out, nil
 }
 
-func (c *GameServerServiceHTTPClientImpl) ListGameServerBackups(ctx context.Context, in *ListGameServerBackupsRequest, opts ...http.CallOption) (*ListGameServerBackupsResponse, error) {
-	var out ListGameServerBackupsResponse
-	pattern := "/api/v1/game/servers/{id}/backups"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGameServerServiceListGameServerBackups))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListGameServerHistory 变更记录（服务端、资源、配置、备份、密钥、接入方式）
+// ListGameServerHistory 变更记录（服务端、资源、配置、密钥、接入方式、进程）
 func (c *GameServerServiceHTTPClientImpl) ListGameServerHistory(ctx context.Context, in *ListGameServerHistoryRequest, opts ...http.CallOption) (*ListGameServerHistoryResponse, error) {
 	var out ListGameServerHistoryResponse
 	pattern := "/api/v1/game/servers/{id}/history"
@@ -2050,20 +1820,6 @@ func (c *GameServerServiceHTTPClientImpl) ResetGameServerClientAppSecret(ctx con
 	pattern := "/api/v1/game/servers/{id}/client-app/secret"
 	path := binding.EncodeURL(pattern, in, false)
 	opts = append(opts, http.Operation(OperationGameServerServiceResetGameServerClientAppSecret))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RestoreGameServerBackup 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
-func (c *GameServerServiceHTTPClientImpl) RestoreGameServerBackup(ctx context.Context, in *RestoreGameServerBackupRequest, opts ...http.CallOption) (*GameServerTaskResponse, error) {
-	var out GameServerTaskResponse
-	pattern := "/api/v1/game/servers/{id}/backups/{backup_id}/restore"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGameServerServiceRestoreGameServerBackup))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -2183,21 +1939,7 @@ func (c *GameServerServiceHTTPClientImpl) UpdateGameServer(ctx context.Context, 
 	return &out, nil
 }
 
-// UpdateGameServerBackupPolicy 定时备份与保留份数
-func (c *GameServerServiceHTTPClientImpl) UpdateGameServerBackupPolicy(ctx context.Context, in *UpdateGameServerBackupPolicyRequest, opts ...http.CallOption) (*GameServerBackupPolicy, error) {
-	var out GameServerBackupPolicy
-	pattern := "/api/v1/game/servers/{id}/backup-policy"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationGameServerServiceUpdateGameServerBackupPolicy))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateGameServerBuild 更新服务端程序（后台任务：检查 → 停止 → 备份 → 替换 → 启动 → 健康检查，失败自动回滚）
+// UpdateGameServerBuild 更新服务端程序（后台任务：检查 → 停止 → 替换 → 启动 → 健康检查，失败时换回旧程序）
 func (c *GameServerServiceHTTPClientImpl) UpdateGameServerBuild(ctx context.Context, in *UpdateGameServerBuildRequest, opts ...http.CallOption) (*GameServerTaskResponse, error) {
 	var out GameServerTaskResponse
 	pattern := "/api/v1/game/servers/{id}/build/update"

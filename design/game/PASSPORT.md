@@ -4,14 +4,15 @@
 两者之间只有一种关系：**这个通行证能不能用这台服务器**（使用权限）。没有「绑定 / 未绑定」。
 
 游戏账号由游戏自己管：玩家用通行证登录游戏时，游戏服务端按通行证用户 id 找到他的账号，没有就新建一个。Momoko 不建游戏账号，也不保存「谁的号是哪个」，要用时问游戏。
-不让某个玩家玩，是在游戏里封禁（GM 玩家页），通行证这边不另做一套。
+不让某个玩家玩，是封禁他的通行证在这台服务器上的使用权限（通行证页面或 GM 玩家页，同一份）；游戏服务端没有账号封禁。
 
 ## 1. 使用权限
 
 - 每台服务器的使用权限（`game_servers.passport_access`）：
   - `public` 公开：所有通行证都能用，不用点任何东西。
   - `invite` 仅邀请：接受过这台服务器邀请的人才能用。
-- 接受邀请后记一条 `passport_grants`（唯一 `(user_id, server_id)`，记接受的邀请 id），之后一直能玩。管理员也可以不用邀请码直接把人加进仅邀请的游戏（邀请 id 为空），或把人移出（删掉这一条：之后打不开这个游戏，正在玩的被踢下线，游戏里的号和数据不动；要处罚还是在游戏里封禁）。
+- 接受邀请后记一条 `passport_grants`（唯一 `(user_id, server_id)`，记接受的邀请 id），之后一直能玩。管理员也可以不用邀请码直接把人加进仅邀请的游戏（邀请 id 为空），或把人移出（删掉这一条：之后打不开这个游戏，正在玩的被踢下线，游戏里的号和数据不动）。
+- 封禁：记在 `passport_plays`（通行证用户在一台服务器上的记录，唯一 `(user_id, server_id)`）的 `status = banned`、`ban_until`（为空是永久）、`ban_reason`、`banned_by`、`banned_at`；过了截止时间不再生效，解封时恢复 `normal`。封禁优先于使用权限：被封禁时即使服务器公开或接受过邀请也不能用。封禁、移出、停用或删除通行证时，正在玩的经 MGP 踢下线（pid 先用记录里缓存的，没有时经下面的 `GET /passport/users/{uid}` 查到；查不到或游戏连不上就算了）。
 - 公开改成仅邀请：没有接受过邀请的人不能再用，在线的经 MGP 踢下线（`POST /players/{pid}/kick`，pid 经下面的 `GET /passport/users/{uid}` 查到；查不到或游戏连不上就算了）。游戏数据不删，之后接受邀请或改回公开，登录的还是原来的号。
 - 不能用时：游戏空间、自助服务、兑换码、启动票据都不能用；游戏账号和数据留在游戏里。
 
@@ -53,9 +54,9 @@
 
 1. 校验：前缀 `lt2.`、三段、payload 字段齐全且没有多余字段、`aid` 等于自己的应用 ID、签名（常量时间比较）、时间（`iat` 不晚于现在 60 秒以上、`exp` 晚于现在、`0 < exp - iat ≤ 300`）、`jti` 只能用一次（保留到票据过期）。失败 401 `INVALID_TICKET`。
 2. 找账号：`uid` 对应的游戏账号；没有就新建一个（与注册相同的初始数据，服务端生成用户名、没有密码），并把 `uid` 记在这个账号上。一个 `uid` 在一台服务器上只对应一个账号，一个账号只属于一个 `uid`，记上以后不变。
-3. 账号被封禁 403；成功后开会话，回复与以前相同（含 `playerId`）。
+3. 开会话，回复与以前相同（含 `playerId`）。
 
-游戏服务端不判断能不能用：由 Momoko 在签发票据时判断；封禁由游戏自己判断。
+游戏服务端不判断能不能用，也没有账号封禁：由 Momoko 在签发票据时判断。
 
 ### 3.2 MGP
 
@@ -63,7 +64,7 @@ Momoko 调用游戏服务端 MGP v1（签名、信封、错误码不变）。和
 
 - `GET /mgp/v1/passport/users/{uid}`：这个通行证在这台服务器上的游戏账号，`data` 为玩家条目（与 `/players` 列表里的条目相同）；还没进过游戏时 404 `PLAYER_NOT_FOUND`。通行证网页的游戏空间、自助服务、兑换码，以及启动器列表里的账号摘要都用它。
 - 玩家条目（`/players`、`/players/{pid}`、上面的接口）带上 `passportUid`：这个账号属于的通行证用户 id，没有时为空串。GM 页面据此显示玩家属于哪个通行证。
-- `POST /players/{pid}/kick`（已有）：服务器改成仅邀请时踢下线。
+- `POST /players/{pid}/kick`：踢下线。作废这个号的全部登录凭据，在线的断开；不在线也成功，回包 `{online}`（调用时是否在线）。Momoko 在封禁、移出、停用或删除通行证、服务器改成仅邀请时调用；之后玩家要重新申请启动票据。
 
 ### 3.3 启动器接口
 
@@ -71,19 +72,20 @@ Momoko 调用游戏服务端 MGP v1（签名、信封、错误码不变）。和
 
 - `GET /api/v1/launch/servers`：我现在能用、并且游戏支持客户端启动（接入了 MGP）的服务器；玩过的在前（按最近启动倒序），其余按名称。
 - `GET /api/v1/launch/servers/{serverId}`：一台服务器（单服务器客户端用），不能用时照常返回。服务器不存在或游戏不支持客户端启动时 400 `PASSPORT_SERVER_NOT_FOUND`。
-- `POST /api/v1/launch/servers/{serverId}/ticket`：签发启动票据 `{ticket, expiresIn: 120}`，并记一次启动。不能用 400 `PASSPORT_LAUNCH_NO_ACCESS`，服务器不存在或不能启动 400 `PASSPORT_SERVER_NOT_FOUND`，暂时启动不了（没生成应用凭据或没填必需地址）400 `PASSPORT_GAME_UNAVAILABLE`。
+- `POST /api/v1/launch/servers/{serverId}/ticket`：签发启动票据 `{ticket, expiresIn: 120}`，并记一次启动。没加入 400 `PASSPORT_LAUNCH_NO_ACCESS`，被封禁 400 `PASSPORT_LAUNCH_BANNED`，服务器不存在或不能启动 400 `PASSPORT_SERVER_NOT_FOUND`，暂时启动不了（没生成应用凭据或没填必需地址）400 `PASSPORT_GAME_UNAVAILABLE`。
 
 启动目标（`PassportLaunchServer`）：
 
 ```
 { server, endpoints {sdk, game, resource},
-  access: "ok" | "no_access",
+  access: "ok" | "no_access" | "banned",
+  ban: { until, reason } | null,                                                     // access 为 banned 时的封禁（until 为空是永久）
   ready,                                                                              // 现在能不能启动（没准备好时客户端只提示暂时无法启动）
   account: { playerId, displayId, account, nickname, level, avatarAsset } | null,   // 我在游戏里的号（没进过游戏、不能用或游戏连不上时为 null）
   lastLaunchAt }                                                                     // 最近一次启动（没启动过为 null）
 ```
 
-不能用（`no_access`）时，客户端引导玩家用浏览器打开通行证的 `{passport 地址}/invite`（弹出输入邀请码），接受后回来刷新。第一次登录时游戏自动建号。
+没加入（`no_access`）时，客户端引导玩家用浏览器打开通行证的 `{passport 地址}/invite`（弹出输入邀请码），接受后回来刷新；被封禁（`banned`）时显示截止时间与原因，不能开始游戏。第一次登录时游戏自动建号。
 
 ## 4. Momoko 保存的东西
 
@@ -97,7 +99,7 @@ Momoko 调用游戏服务端 MGP v1（签名、信封、错误码不变）。和
 每个接口只做一件事，改动类接口不返回数据（页面改完自己重新取）；见 `api/proto/v1/passport_admin.proto`。
 
 - 账号：列表（搜索、按状态筛选）、详情、停用 / 启用、重置密码、修改邮箱、关闭两步验证、撤销注销、删除。
-- 账号详情是单独的页面 `/game/passport/users/:id`：账号信息与操作、能玩的游戏（能不能玩、怎么加入的、游戏里的号；可以添加仅邀请的游戏、移出，封禁去 GM 玩家页）、登录设备（一台下线 / 全部下线）、登录记录。
-- 「游戏」标签：选一个游戏，列出加入了它的人，可以添加（不用邀请码）、移出；公开的游戏只说明所有人都能玩。加人、移出与账号页用同一组接口（`PUT` / `DELETE /api/v1/game/passport/users/{user_id}/games/{server_id}`），成员列表是 `GET /api/v1/game/passport/servers/{server_id}/members`。
+- 账号详情是单独的页面 `/game/passport/users/:id`：账号信息与操作、能玩的游戏（状态：能玩 / 封禁中 / 没加入，怎么加入的、游戏里的号；可以添加仅邀请的游戏、移出，封禁、解封）、登录设备（一台下线 / 全部下线）、登录记录。
+- 「游戏」标签：选一个游戏，列出用过它的通行证用户（`passport_plays`）与状态（能玩 / 封禁中 / 没加入），按状态筛选；可以封禁、解封，仅邀请的还可以加人、移出。与账号页用同一组接口（加人、移出 `PUT` / `DELETE /api/v1/game/passport/users/{user_id}/games/{server_id}`，封禁、解封 `PUT` / `DELETE .../games/{server_id}/ban`），列表是 `GET /api/v1/game/passport/servers/{server_id}/users`。
 - 邀请：列表、详情、接受了它的人、新建、作废、发邀请邮件。
 - 设置。

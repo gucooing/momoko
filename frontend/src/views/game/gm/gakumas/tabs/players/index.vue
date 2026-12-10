@@ -42,7 +42,8 @@ import { useGakumasContext } from '../../context'
 import { fetchDashboard, useGameChartColor } from '../../dashboard'
 import { PLAYER_LIST_BATCH } from '../../operations'
 import GiftDialog from '../../player/GiftDialog.vue'
-import { catalogImage, isPermanentBan } from '../../player/shared/game'
+import { catalogImage } from '../../player/shared/game'
+import { banText } from '../../../passportBan'
 
 defineOptions({ name: 'GmPlayersTab' })
 
@@ -115,8 +116,7 @@ const exportCsv = async (filter: string, keyword: string) => {
         t('gmData.players.csv.platform'),
         t('gmData.players.csv.device'),
         t('gmData.players.csv.addr'),
-        t('gmData.players.csv.bannedUntil'),
-        t('gmData.players.csv.banReason'),
+        t('gmData.players.csv.ban'),
       ],
       all.map((x) => [
         x.displayId,
@@ -132,8 +132,7 @@ const exportCsv = async (filter: string, keyword: string) => {
         x.platform,
         x.device,
         x.remoteAddr,
-        x.bannedUntil ? (isPermanentBan(x.bannedUntil) ? 'permanent' : fmt(x.bannedUntil)) : '',
-        x.banReason,
+        passports.get(x.pid)?.ban ? banText(passports.get(x.pid)!.ban!, true) : '',
       ]),
     )
   } catch (e) {

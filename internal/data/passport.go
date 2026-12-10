@@ -10,6 +10,7 @@ import (
 
 	"momoko/internal/biz"
 	"momoko/internal/data/ent/gen"
+	entclienthookaccess "momoko/internal/data/ent/gen/clienthookaccess"
 	entclientlog "momoko/internal/data/ent/gen/clientlog"
 	entredeem "momoko/internal/data/ent/gen/giftcoderedeem"
 	entexec "momoko/internal/data/ent/gen/gmexecution"
@@ -59,6 +60,13 @@ func (r *passportRepo) CreateUser(ctx context.Context, u *gen.PassportUser) (*ge
 
 func (r *passportRepo) GetUser(ctx context.Context, id string) (*gen.PassportUser, error) {
 	return r.data.db.PassportUser.Get(ctx, id)
+}
+
+func (r *passportRepo) UsersByID(ctx context.Context, ids []string) ([]*gen.PassportUser, error) {
+	if len(ids) == 0 {
+		return nil, nil
+	}
+	return r.data.db.PassportUser.Query().Where(entuser.IDIn(ids...)).All(ctx)
 }
 
 func (r *passportRepo) FindUserByUsername(ctx context.Context, username string) (*gen.PassportUser, error) {
@@ -188,6 +196,9 @@ func (r *passportRepo) DeleteUserCascade(ctx context.Context, id string) error {
 			return err
 		}
 		if _, err := tx.ClientLog.Delete().Where(entclientlog.UserID(id)).Exec(ctx); err != nil {
+			return err
+		}
+		if _, err := tx.ClientHookAccess.Delete().Where(entclienthookaccess.UserID(id)).Exec(ctx); err != nil {
 			return err
 		}
 		return tx.PassportUser.DeleteOneID(id).Exec(ctx)
@@ -558,17 +569,11 @@ func (r *passportRepo) AddGrant(ctx context.Context, g *gen.PassportGrant) error
 	return grantCreate(r.data.db.PassportGrant.Create(), g).Exec(ctx)
 }
 
-func (r *passportRepo) ServerGrants(ctx context.Context, serverID string, userIDs []string, offset, limit int) ([]*gen.PassportGrant, int, error) {
-	q := r.data.db.PassportGrant.Query().Where(entgrant.ServerID(serverID))
-	if userIDs != nil {
-		q = q.Where(entgrant.UserIDIn(userIDs...))
+func (r *passportRepo) GrantsOn(ctx context.Context, serverID string, userIDs []string) ([]*gen.PassportGrant, error) {
+	if len(userIDs) == 0 {
+		return nil, nil
 	}
-	total, err := q.Clone().Count(ctx)
-	if err != nil {
-		return nil, 0, err
-	}
-	list, err := q.Order(entgrant.ByCreateTime(sql.OrderDesc())).Offset(offset).Limit(limit).All(ctx)
-	return list, total, err
+	return r.data.db.PassportGrant.Query().Where(entgrant.ServerID(serverID), entgrant.UserIDIn(userIDs...)).All(ctx)
 }
 
 func (r *passportRepo) SearchUserIDs(ctx context.Context, q string, limit int) ([]string, error) {
@@ -668,6 +673,92 @@ func (r *passportRepo) SaveAccountSnapshot(ctx context.Context, userID, serverID
 
 func (r *passportRepo) TouchPlay(ctx context.Context, userID, serverID string, at time.Time) error {
 	return r.data.db.PassportPlay.Update().Where(entplay.UserID(userID), entplay.ServerID(serverID)).SetSeenAt(at).Exec(ctx)
+}
+
+// playBanned 记录处于封禁中（截止时间没过）。
+func playBanned(now time.Time) predicate.PassportPlay {
+	return entplay.And(entplay.StatusEQ(entplay.StatusBanned), entplay.Or(entplay.BanUntilIsNil(), entplay.BanUntilGT(now)))
+}
+
+// playGranted 记录的用户加入了这台服务器（passport_grants）。
+func playGranted(serverID string) predicate.PassportPlay {
+	return func(s *sql.Selector) {
+		t := sql.Table(entgrant.Table)
+		s.Where(sql.In(s.C(entplay.FieldUserID), sql.Select(t.C(entgrant.FieldUserID)).From(t).Where(sql.EQ(t.C(entgrant.FieldServerID), serverID))))
+	}
+}
+
+// serverPlayPredicates 服务器上按状态筛选的记录（状态与 biz.passportAccessOf 相同：封禁中为 banned，仅邀请且没加入为 no_access，否则 ok）。
+func serverPlayPredicates(f biz.PassportServerUserFilter, state string) []predicate.PassportPlay {
+	ps := []predicate.PassportPlay{entplay.ServerID(f.ServerID)}
+	if f.UserIDs != nil {
+		ps = append(ps, entplay.UserIDIn(f.UserIDs...))
+	}
+	switch state {
+	case "banned":
+		ps = append(ps, playBanned(f.Now))
+	case "ok":
+		ps = append(ps, entplay.Not(playBanned(f.Now)))
+		if f.InviteOnly {
+			ps = append(ps, playGranted(f.ServerID))
+		}
+	case "no_access":
+		if !f.InviteOnly {
+			ps = append(ps, func(s *sql.Selector) { s.Where(sql.False()) })
+			break
+		}
+		ps = append(ps, entplay.Not(playBanned(f.Now)), entplay.Not(playGranted(f.ServerID)))
+	}
+	return ps
+}
+
+func (r *passportRepo) ServerPlays(ctx context.Context, f biz.PassportServerUserFilter) ([]*gen.PassportPlay, int, error) {
+	q := r.data.db.PassportPlay.Query().Where(serverPlayPredicates(f, f.State)...)
+	total, err := q.Clone().Count(ctx)
+	if err != nil {
+		return nil, 0, err
+	}
+	list, err := q.Order(entplay.BySeenAt(sql.OrderDesc()), entplay.ByID()).Offset(f.Offset).Limit(f.Limit).All(ctx)
+	return list, total, err
+}
+
+func (r *passportRepo) ServerPlayCounts(ctx context.Context, f biz.PassportServerUserFilter) (map[string]int32, error) {
+	out := make(map[string]int32, 4)
+	for _, state := range []string{"", "ok", "banned", "no_access"} {
+		n, err := r.data.db.PassportPlay.Query().Where(serverPlayPredicates(f, state)...).Count(ctx)
+		if err != nil {
+			return nil, err
+		}
+		key := state
+		if key == "" {
+			key = "all"
+		}
+		out[key] = int32(n)
+	}
+	return out, nil
+}
+
+func (r *passportRepo) BanPlay(ctx context.Context, userID, serverID, game string, until *time.Time, reason, operator string, at time.Time) error {
+	return r.upsertPlay(ctx, userID, serverID, game, func(u *gen.PassportPlayUpdateOne, _ *gen.PassportPlay) {
+		u.SetStatus(entplay.StatusBanned).SetNillableBanUntil(until).SetBanReason(reason).SetBannedBy(operator).SetBannedAt(at)
+		if until == nil {
+			u.ClearBanUntil()
+		}
+	}, func(c *gen.PassportPlayCreate) {
+		c.SetStatus(entplay.StatusBanned).SetNillableBanUntil(until).SetBanReason(reason).SetBannedBy(operator).SetBannedAt(at).SetSeenAt(at)
+	})
+}
+
+func (r *passportRepo) UnbanPlay(ctx context.Context, userID, serverID string) (bool, error) {
+	n, err := r.data.db.PassportPlay.Update().
+		Where(entplay.UserID(userID), entplay.ServerID(serverID), entplay.StatusEQ(entplay.StatusBanned)).
+		SetStatus(entplay.StatusNormal).
+		ClearBanUntil().
+		SetBanReason("").
+		SetBannedBy("").
+		ClearBannedAt().
+		Save(ctx)
+	return n > 0, err
 }
 
 func (r *passportRepo) SelfServiceCounts(ctx context.Context) (map[string]int, error) {

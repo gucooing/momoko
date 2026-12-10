@@ -20,6 +20,7 @@ import (
 	"momoko/internal/data/ent/gen/gmexecution"
 	entgmexecution "momoko/internal/data/ent/gen/gmexecution"
 	"momoko/internal/data/ent/gen/passportinvite"
+	"momoko/internal/data/ent/gen/passportplay"
 	"momoko/internal/data/ent/gen/passportuser"
 	entschema "momoko/internal/data/ent/schema"
 	auth2 "momoko/pkg/auth"
@@ -132,8 +133,10 @@ var (
 	ErrPassportSessionNotFound     = passportErr("PASSPORT_SESSION_NOT_FOUND")
 	ErrPassportServerNotFound      = passportErr("PASSPORT_SERVER_NOT_FOUND")
 	ErrPassportLaunchNoAccess      = passportErr("PASSPORT_LAUNCH_NO_ACCESS")
+	ErrPassportLaunchBanned        = passportErr("PASSPORT_LAUNCH_BANNED")
 	ErrPassportGameNotFound        = passportErr("PASSPORT_GAME_NOT_FOUND")
 	ErrPassportGameNoAccess        = passportErr("PASSPORT_GAME_NO_ACCESS")
+	ErrPassportGameBanned          = passportErr("PASSPORT_GAME_BANNED")
 	ErrPassportGameAccountRequired = passportErr("PASSPORT_GAME_ACCOUNT_REQUIRED")
 	ErrPassportSelfServiceClosed   = passportErr("PASSPORT_SELF_SERVICE_CLOSED")
 	ErrPassportSelfServiceLimit    = passportErr("PASSPORT_SELF_SERVICE_LIMIT")
@@ -153,11 +156,14 @@ var (
 	ErrPassportServerPublic    = passportErr("PASSPORT_SERVER_PUBLIC")
 	ErrPassportServerJoined    = passportErr("PASSPORT_SERVER_JOINED")
 	ErrPassportServerNotJoined = passportErr("PASSPORT_SERVER_NOT_JOINED")
-	ErrPassportAuthNotFound    = passportErr("PASSPORT_AUTH_NOT_FOUND")
-	ErrPassportAuthPending     = passportErr("PASSPORT_AUTH_PENDING")
-	ErrPassportAuthSlowDown    = passportErr("PASSPORT_AUTH_SLOW_DOWN")
-	ErrPassportAuthDenied      = passportErr("PASSPORT_AUTH_DENIED")
-	ErrPassportAuthExpired     = passportErr("PASSPORT_AUTH_EXPIRED")
+	// 管理员封禁、解封：截止时间不晚于现在或原因太长、没有在封禁
+	ErrPassportBanInvalid   = passportErr("PASSPORT_BAN_INVALID")
+	ErrPassportNotBanned    = passportErr("PASSPORT_NOT_BANNED")
+	ErrPassportAuthNotFound = passportErr("PASSPORT_AUTH_NOT_FOUND")
+	ErrPassportAuthPending  = passportErr("PASSPORT_AUTH_PENDING")
+	ErrPassportAuthSlowDown = passportErr("PASSPORT_AUTH_SLOW_DOWN")
+	ErrPassportAuthDenied   = passportErr("PASSPORT_AUTH_DENIED")
+	ErrPassportAuthExpired  = passportErr("PASSPORT_AUTH_EXPIRED")
 )
 
 // PassportUserFilter 后台通行证列表的筛选。
@@ -183,6 +189,18 @@ type PassportInviteFilter struct {
 	Limit  int
 }
 
+// PassportServerUserFilter 后台一台服务器的用户（他在这台服务器上的记录）：UserIDs 不为 nil 时只看这些人；
+// State 为空是全部，ok 能玩 / banned 封禁中 / no_access 没加入（InviteOnly 为服务器是仅邀请的）；Now 判断封禁是否生效。
+type PassportServerUserFilter struct {
+	ServerID   string
+	InviteOnly bool
+	UserIDs    []string
+	State      string
+	Now        time.Time
+	Offset     int
+	Limit      int
+}
+
 // PassportExecFilter 玩家自己的 GM 记录（玩家自助）。
 type PassportExecFilter struct {
 	UserID   string
@@ -199,6 +217,8 @@ type PassportRepo interface {
 	// ---- 用户 ----
 	CreateUser(ctx context.Context, u *gen.PassportUser) (*gen.PassportUser, error)
 	GetUser(ctx context.Context, id string) (*gen.PassportUser, error)
+	// UsersByID 这些 id 的用户（已删除的不在其中）。
+	UsersByID(ctx context.Context, ids []string) ([]*gen.PassportUser, error)
 	FindUserByUsername(ctx context.Context, username string) (*gen.PassportUser, error)
 	FindUserByEmail(ctx context.Context, email string) (*gen.PassportUser, error)
 	// SaveUser 写回全部可修改字段。
@@ -261,8 +281,8 @@ type PassportRepo interface {
 	GrantsOfInvite(ctx context.Context, inviteID string) ([]*gen.PassportGrant, error)
 	// AddGrant 写入一条使用权限（注册时带了邀请码、管理员添加）。
 	AddGrant(ctx context.Context, g *gen.PassportGrant) error
-	// ServerGrants 加入了服务器的人（新的在前，分页）；userIDs 不为 nil 时只看这些人。
-	ServerGrants(ctx context.Context, serverID string, userIDs []string, offset, limit int) ([]*gen.PassportGrant, int, error)
+	// GrantsOn 这些用户在服务器上的使用权限。
+	GrantsOn(ctx context.Context, serverID string, userIDs []string) ([]*gen.PassportGrant, error)
 	// SearchUserIDs 用户名、昵称或邮箱匹配 q 的用户 id（最多 limit 个）。
 	SearchUserIDs(ctx context.Context, q string, limit int) ([]string, error)
 	// RemoveGrant 删掉用户在服务器上的使用权限；没有时返回 false。
@@ -270,8 +290,8 @@ type PassportRepo interface {
 	// GrantedUsers 在服务器上有使用权限的用户 id。
 	GrantedUsers(ctx context.Context, serverID string) (map[string]struct{}, error)
 
-	// ---- 游玩记录 ----
-	// PlayOf 用户在服务器上的游玩记录；没有时为 gen.NotFoundError。
+	// ---- 用户在服务器上的记录（游玩与封禁） ----
+	// PlayOf 用户在服务器上的记录；没有时为 gen.NotFoundError。
 	PlayOf(ctx context.Context, userID, serverID string) (*gen.PassportPlay, error)
 	// PlaysOfUser 按 seen_at 倒序。
 	PlaysOfUser(ctx context.Context, userID string) ([]*gen.PassportPlay, error)
@@ -283,6 +303,14 @@ type PassportRepo interface {
 	SaveAccountSnapshot(ctx context.Context, userID, serverID, game string, p *mgp.Player, at time.Time) error
 	// TouchPlay 记录在通行证里使用了这台服务器（进入游戏空间）。
 	TouchPlay(ctx context.Context, userID, serverID string, at time.Time) error
+	// ServerPlays 服务器上的记录（按 f 筛选，最近使用的在前，分页）与总数。
+	ServerPlays(ctx context.Context, f PassportServerUserFilter) ([]*gen.PassportPlay, int, error)
+	// ServerPlayCounts 服务器上各状态的记录数（all / ok / banned / no_access；只受 f.UserIDs 影响）。
+	ServerPlayCounts(ctx context.Context, f PassportServerUserFilter) (map[string]int32, error)
+	// BanPlay 把用户在服务器上的记录设为封禁到 until（nil 为永久），没有记录时新建。
+	BanPlay(ctx context.Context, userID, serverID, game string, until *time.Time, reason, operator string, at time.Time) error
+	// UnbanPlay 把用户在服务器上的记录恢复为正常、清掉封禁；记录不是封禁状态时返回 false。
+	UnbanPlay(ctx context.Context, userID, serverID string) (bool, error)
 	// SelfServiceCounts 每台服务器开放给玩家的自助指令数。
 	SelfServiceCounts(ctx context.Context) (map[string]int, error)
 
@@ -542,6 +570,7 @@ func (uc *PassportUsecase) purgeDeleted() {
 		return
 	}
 	for _, u := range users {
+		passportKickAll(ctx, uc.servers, uc.repo, uc.log, u.ID, "通行证")
 		if err := uc.repo.DeleteUserCascade(ctx, u.ID); err != nil {
 			uc.log.Errorf("delete passport user %s: %v", u.ID, err)
 			continue
@@ -554,7 +583,8 @@ func (uc *PassportUsecase) purgeDeleted() {
 // 通行证与游戏之间只有使用权限（见 design/game/PASSPORT.md）：
 //   - 服务器的使用权限 passport_access：public 公开（所有通行证用户都能用）/ invite 仅邀请；
 //   - 仅邀请的服务器，加入了的人能用（passport_grants：接受邀请或管理员添加；管理员可以把人移出）；
-//   - 不让某人玩就在游戏里封禁，通行证这边不另做一套。
+//   - 不让某人玩就封禁：记在他在这台服务器上的记录 passport_plays 里（status、截止时间、原因）。游戏服务端没有账号封禁；
+//     封禁、移出、停用、删除通行证时经 MGP 踢下线（游戏作废他的登录凭据），之后申请启动票据时由这里拒绝。
 // 游戏账号由游戏按通行证用户 id 管：玩家用启动票据登录时游戏找到或新建他的号；Momoko 要用时经 MGP 问游戏
 // （GET /passport/users/{uid}），读到的账号摘要缓存在游玩记录 passport_plays 里。
 
@@ -566,16 +596,34 @@ const (
 
 // 用户能不能用一台服务器。
 const (
-	passportAccessOK   = "ok"
-	passportAccessNone = "no_access"
+	passportAccessOK     = "ok"
+	passportAccessNone   = "no_access"
+	passportAccessBanned = "banned"
 )
 
-// passportAccessOf 用户能不能用服务器（g 为他在这台服务器上的使用权限，没有为 nil）。
-func passportAccessOf(s *gen.GameServer, g *gen.PassportGrant) string {
-	if s.PassportAccess == gameserver.PassportAccessPublic || g != nil {
+// passportBanned 用户在服务器上的记录处于封禁中（p 没有时为 nil）。
+func passportBanned(p *gen.PassportPlay, now time.Time) bool {
+	return p != nil && p.Status == passportplay.StatusBanned && (p.BanUntil == nil || p.BanUntil.After(now))
+}
+
+// passportAccessOf 用户能不能用服务器（g、p 为他在这台服务器上的使用权限与记录，没有为 nil）：封禁中为 banned，
+// 仅邀请且没加入为 no_access，否则 ok。
+func passportAccessOf(s *gen.GameServer, g *gen.PassportGrant, p *gen.PassportPlay, now time.Time) string {
+	switch {
+	case passportBanned(p, now):
+		return passportAccessBanned
+	case s.PassportAccess == gameserver.PassportAccessPublic || g != nil:
 		return passportAccessOK
 	}
 	return passportAccessNone
+}
+
+// passportBanProto 给玩家看的封禁（不在封禁中为 nil）。
+func passportBanProto(p *gen.PassportPlay, now time.Time) *v1.PassportBan {
+	if !passportBanned(p, now) {
+		return nil
+	}
+	return &v1.PassportBan{Until: tsOrNil(p.BanUntil), Reason: p.BanReason}
 }
 
 // passportAccessSource 怎么能用的：接受过邀请为 invite，否则 public（只在能用时有意义）。
@@ -625,6 +673,18 @@ func (uc *PassportUsecase) grantMap(ctx context.Context, userID string) (map[str
 	return out, nil
 }
 
+// playOf 用户在服务器上的记录（没有为 nil）。
+func playOf(ctx context.Context, repo PassportRepo, userID, serverID string) (*gen.PassportPlay, error) {
+	p, err := repo.PlayOf(ctx, userID, serverID)
+	if gen.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	return p, nil
+}
+
 // playMap 用户的全部游玩记录，按服务器。
 func (uc *PassportUsecase) playMap(ctx context.Context, userID string) (map[string]*gen.PassportPlay, []*gen.PassportPlay, error) {
 	list, err := uc.repo.PlaysOfUser(ctx, userID)
@@ -653,7 +713,8 @@ func (uc *PassportUsecase) usableServer(ctx context.Context, serverID string) (*
 	return s, nil
 }
 
-// requireGame 用户能用的服务器与他的使用权限：不存在为 ErrPassportGameNotFound，不能用为 ErrPassportGameNoAccess。
+// requireGame 用户能用的服务器与他的使用权限：不存在为 ErrPassportGameNotFound，封禁中为 ErrPassportGameBanned，
+// 没加入为 ErrPassportGameNoAccess。
 func (uc *PassportUsecase) requireGame(ctx context.Context, userID, serverID string) (*gen.GameServer, *gen.PassportGrant, error) {
 	s, err := uc.usableServer(ctx, serverID)
 	if err != nil {
@@ -663,7 +724,14 @@ func (uc *PassportUsecase) requireGame(ctx context.Context, userID, serverID str
 	if err != nil {
 		return nil, nil, err
 	}
-	if passportAccessOf(s, g) != passportAccessOK {
+	p, err := playOf(ctx, uc.repo, userID, s.ID)
+	if err != nil {
+		return nil, nil, err
+	}
+	switch passportAccessOf(s, g, p, time.Now()) {
+	case passportAccessBanned:
+		return nil, nil, ErrPassportGameBanned
+	case passportAccessNone:
 		return nil, nil, ErrPassportGameNoAccess
 	}
 	return s, g, nil
@@ -732,12 +800,13 @@ func gameAccountProto(p *mgp.Player) *v1.PassportGameAccount {
 }
 
 // gameProto 一台我能用的服务器（play 为游玩记录，没有为 nil）。
-func (uc *PassportUsecase) gameProto(ctx context.Context, s *gen.GameServer, g *gen.PassportGrant, p *gen.PassportPlay, selfService map[string]int) *v1.PassportGame {
+func (uc *PassportUsecase) gameProto(ctx context.Context, s *gen.GameServer, g *gen.PassportGrant, p *gen.PassportPlay, selfService map[string]int, now time.Time) *v1.PassportGame {
 	out := &v1.PassportGame{
 		Server:      uc.servers.Brief(ctx, s),
 		Account:     playAccount(p),
 		Access:      passportAccessSource(g),
 		SelfService: int32(selfService[s.ID]),
+		Ban:         passportBanProto(p, now),
 	}
 	if p != nil {
 		out.FirstLaunchAt, out.LastLaunchAt = tsOrNil(p.FirstLaunchAt), tsOrNil(p.LastLaunchAt)
@@ -815,8 +884,8 @@ func (uc *PassportUsecase) selfServiceCounts(ctx context.Context) map[string]int
 
 // ---------------- 我能用的游戏 ----------------
 
-// Games 我现在能用的服务器：玩过的在前（按最近使用倒序），其余按名称；q 搜索名称、标签、游戏，game 只看这款游戏，
-// played 只看玩过的。账号摘要用游玩记录里的缓存（进游戏空间或首页卡片时刷新）。
+// Games 我能用的服务器与我被封禁的服务器（ban 不为空，打不开）：玩过的在前（按最近使用倒序），其余按名称；q 搜索名称、标签、游戏，
+// game 只看这款游戏，played 只看玩过的。账号摘要用游玩记录里的缓存（进游戏空间或首页卡片时刷新）。
 func (uc *PassportUsecase) Games(ctx context.Context, userID string, req *v1.ListPassportGamesRequest) (*v1.ListPassportGamesResponse, error) {
 	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
@@ -834,10 +903,11 @@ func (uc *PassportUsecase) Games(ctx context.Context, userID string, req *v1.Lis
 		return nil, err
 	}
 	q := strings.ToLower(strings.TrimSpace(req.Q))
+	now := time.Now()
 	kinds := map[string]*v1.PassportGameKind{}
 	var matched []*gen.GameServer
 	for _, s := range all {
-		if !passportServerUsable(s) || passportAccessOf(s, grants[s.ID]) != passportAccessOK {
+		if !passportServerUsable(s) || passportAccessOf(s, grants[s.ID], plays[s.ID], now) == passportAccessNone {
 			continue
 		}
 		k := kinds[s.Game]
@@ -872,7 +942,7 @@ func (uc *PassportUsecase) Games(ctx context.Context, userID string, req *v1.Lis
 	ss := uc.selfServiceCounts(ctx)
 	for i := (page - 1) * size; i < len(matched) && i < page*size; i++ {
 		s := matched[i]
-		out.Items = append(out.Items, uc.gameProto(ctx, s, grants[s.ID], plays[s.ID], ss))
+		out.Items = append(out.Items, uc.gameProto(ctx, s, grants[s.ID], plays[s.ID], ss, now))
 	}
 	for _, k := range kinds {
 		out.Games = append(out.Games, k)
@@ -901,7 +971,8 @@ func (uc *PassportUsecase) Game(ctx context.Context, userID, serverID string, fu
 	if perr != nil {
 		play = nil
 	}
-	out.Game = uc.gameProto(ctx, s, g, play, ss)
+	now := time.Now()
+	out.Game = uc.gameProto(ctx, s, g, play, ss, now)
 	if err == nil {
 		out.Game.Account = gameAccountProto(p)
 	}
@@ -909,7 +980,7 @@ func (uc *PassportUsecase) Game(ctx context.Context, userID, serverID string, fu
 		return out, nil
 	}
 	if play != nil {
-		if err := uc.repo.TouchPlay(ctx, userID, s.ID, time.Now()); err != nil {
+		if err := uc.repo.TouchPlay(ctx, userID, s.ID, now); err != nil {
 			uc.log.Warnf("touch play: %v", err)
 		}
 	}
@@ -924,37 +995,83 @@ func (uc *PassportUsecase) Game(ctx context.Context, userID, serverID string, fu
 	servers := uc.serverMap(ctx)
 	for _, other := range plays {
 		os, ok := servers[other.ServerID]
-		if !ok || other.ServerID == s.ID || !passportServerUsable(os) || passportAccessOf(os, grants[os.ID]) != passportAccessOK {
+		if !ok || other.ServerID == s.ID || !passportServerUsable(os) || passportAccessOf(os, grants[os.ID], other, now) != passportAccessOK {
 			continue
 		}
-		out.Others = append(out.Others, uc.gameProto(ctx, os, grants[os.ID], other, ss))
+		out.Others = append(out.Others, uc.gameProto(ctx, os, grants[os.ID], other, ss, now))
 	}
 	return out, nil
 }
 
 // ---------------- 不能再用时踢下线 ----------------
 
-// passportKick 把通行证用户在服务器上的游戏会话踢下线（向游戏查他的号；查不到、游戏连不上就算了，只记日志）。
+// passportKick 结束通行证用户在服务器上的游戏会话（MGP player.kick：游戏作废他的登录凭据，在线的下线；之后要重新申请启动票据）。
+// 他的号先用记录里缓存的 pid，没有时向游戏查；还没进过游戏、游戏连不上就算了，只记日志。封禁、移出、停用、删除通行证时调用。
 func passportKick(ctx context.Context, servers *GameServerUsecase, repo PassportRepo, logger interface{ Warnf(string, ...any) }, s *gen.GameServer, userID, operator string) {
 	driver, ok := games.Of(s.Game)
 	if !ok {
 		return
 	}
 	ctx = context.WithoutCancel(ctx)
-	p, err := passportLookupAccount(ctx, servers, repo, userID, s)
-	if err != nil || p == nil {
-		if err != nil {
-			logger.Warnf("kick passport user %s on server %s: look up account: %v", userID, s.ID, err)
-		}
-		return
-	}
 	client, err := servers.Client(s)
 	if err != nil {
 		return
 	}
-	err = driver.Kick(ctx, client, p.PID, mgp.OperationOptions{Operator: operator, IdempotencyKey: "passport-kick-" + uuid.NewString()})
-	if err != nil && mgp.CodeOf(err) != "NOT_ONLINE" {
-		logger.Warnf("kick passport user %s (pid %s) on server %s: %v", userID, p.PID, s.ID, err)
+	pid := ""
+	if p, err := repo.PlayOf(ctx, userID, s.ID); err == nil {
+		pid = p.PlayerID
+	} else if !gen.IsNotFound(err) {
+		logger.Warnf("kick passport user %s on server %s: read record: %v", userID, s.ID, err)
+		return
+	}
+	if pid == "" {
+		p, err := driver.PlayerByPassport(ctx, client, userID)
+		if mgp.CodeOf(err) == mgp.CodePlayerNotFound {
+			return
+		}
+		if err != nil {
+			logger.Warnf("kick passport user %s on server %s: look up account: %v", userID, s.ID, err)
+			return
+		}
+		pid = p.PID
+	}
+	if pid == "" {
+		return
+	}
+	if err := driver.Kick(ctx, client, pid, mgp.OperationOptions{Operator: operator, IdempotencyKey: "passport-kick-" + uuid.NewString()}); err != nil {
+		logger.Warnf("kick passport user %s (pid %s) on server %s: %v", userID, pid, s.ID, err)
+	}
+}
+
+// passportBanReasonMax 封禁原因最多多少字。
+const passportBanReasonMax = 200
+
+// passportBanValid 封禁参数是否可用：截止时间为空（永久）或晚于 now，原因不超过 passportBanReasonMax 字。
+func passportBanValid(until *time.Time, reason string, now time.Time) bool {
+	return (until == nil || until.After(now)) && utf8.RuneCountInString(reason) <= passportBanReasonMax
+}
+
+// passportBan 封禁（通行证页面与 GM 共用）：把用户在服务器上的记录设为封禁到 until（nil 为永久），再在后台踢下线。
+func passportBan(ctx context.Context, servers *GameServerUsecase, repo PassportRepo, logger interface{ Warnf(string, ...any) }, s *gen.GameServer, userID string, until *time.Time, reason, operator string, now time.Time) error {
+	if err := repo.BanPlay(ctx, userID, s.ID, s.Game, until, reason, operator, now); err != nil {
+		return ErrSystem(err)
+	}
+	go passportKick(context.WithoutCancel(ctx), servers, repo, logger, s, userID, "通行证")
+	return nil
+}
+
+// passportKickAll 在他用过的全部服务器上结束游戏会话（停用、删除通行证时）。
+func passportKickAll(ctx context.Context, servers *GameServerUsecase, repo PassportRepo, logger interface{ Warnf(string, ...any) }, userID, operator string) {
+	plays, err := repo.PlaysOfUser(ctx, userID)
+	if err != nil {
+		logger.Warnf("kick passport user %s: plays: %v", userID, err)
+		return
+	}
+	all := passportServerMap(ctx, servers)
+	for _, p := range plays {
+		if s, ok := all[p.ServerID]; ok && passportServerUsable(s) {
+			passportKick(ctx, servers, repo, logger, s, userID, operator)
+		}
 	}
 }
 
@@ -1573,9 +1690,10 @@ func (uc *PassportUsecase) playedGameCount(ctx context.Context, userID string) (
 		return 0, err
 	}
 	servers := uc.serverMap(ctx)
+	now := time.Now()
 	n := 0
 	for _, p := range plays {
-		if s, ok := servers[p.ServerID]; ok && passportServerUsable(s) && passportAccessOf(s, grants[s.ID]) == passportAccessOK {
+		if s, ok := servers[p.ServerID]; ok && passportServerUsable(s) && passportAccessOf(s, grants[s.ID], p, now) == passportAccessOK {
 			n++
 		}
 	}
@@ -2547,19 +2665,35 @@ func (uc *PassportUsecase) clientAuthServer(ctx context.Context, userID string, 
 	if err != nil {
 		return "", err
 	}
-	g, err := grantOf(ctx, uc.repo, userID, s.ID)
-	if err != nil {
+	if s.Game != a.Game {
+		return "", ErrPassportServerNotFound
+	}
+	if err := uc.requireLaunch(ctx, userID, s); err != nil {
 		return "", err
 	}
-	switch {
-	case s.Game != a.Game:
-		return "", ErrPassportServerNotFound
-	case passportAccessOf(s, g) != passportAccessOK:
-		return "", ErrPassportLaunchNoAccess
-	case !launchReady(s):
+	if !launchReady(s) {
 		return "", ErrPassportGameUnavailable
 	}
 	return s.ID, nil
+}
+
+// requireLaunch 用户能用这台服务器启动：封禁中为 ErrPassportLaunchBanned，没加入为 ErrPassportLaunchNoAccess。
+func (uc *PassportUsecase) requireLaunch(ctx context.Context, userID string, s *gen.GameServer) error {
+	g, err := grantOf(ctx, uc.repo, userID, s.ID)
+	if err != nil {
+		return err
+	}
+	p, err := playOf(ctx, uc.repo, userID, s.ID)
+	if err != nil {
+		return err
+	}
+	switch passportAccessOf(s, g, p, time.Now()) {
+	case passportAccessBanned:
+		return ErrPassportLaunchBanned
+	case passportAccessNone:
+		return ErrPassportLaunchNoAccess
+	}
+	return nil
 }
 
 // ApproveClientAuth 当前登录的用户授权这个客户端：停用的账号、登录失败锁定中的账号不能授权；要玩家选服务器时 serverID 是选的服务器。
@@ -3451,9 +3585,9 @@ func (uc *PassportUsecase) launchServer(ctx context.Context, serverID string) (*
 	return s, nil
 }
 
-// launchView 一个启动目标：我能不能用、能不能启动、最近启动，以及我在游戏里的号（refresh 时向游戏查询，否则用游玩记录里的缓存；
-// 缓存里还没有 pid 时也去查一次）。
-func (uc *PassportUsecase) launchView(ctx context.Context, userID string, s *gen.GameServer, g *gen.PassportGrant, p *gen.PassportPlay, refresh bool) *v1.PassportLaunchServer {
+// launchView 一个启动目标：我能不能用（封禁中带上封禁）、能不能启动、最近启动，以及我在游戏里的号（refresh 时向游戏查询，
+// 否则用游玩记录里的缓存；缓存里还没有 pid 时也去查一次）。
+func (uc *PassportUsecase) launchView(ctx context.Context, userID string, s *gen.GameServer, g *gen.PassportGrant, p *gen.PassportPlay, refresh bool, now time.Time) *v1.PassportLaunchServer {
 	out := &v1.PassportLaunchServer{
 		Server: uc.Servers().Brief(ctx, s),
 		Endpoints: &v1.PassportLaunchEndpoints{
@@ -3461,9 +3595,10 @@ func (uc *PassportUsecase) launchView(ctx context.Context, userID string, s *gen
 			Game:     clientURL(s, ClientEndpointGame),
 			Resource: clientURL(s, ClientEndpointResource),
 		},
-		Access:       passportAccessOf(s, g),
+		Access:       passportAccessOf(s, g, p, now),
 		Ready:        launchReady(s),
 		LastLaunchAt: launchTime(p),
+		Ban:          passportBanProto(p, now),
 	}
 	if out.Access != passportAccessOK {
 		return out
@@ -3478,7 +3613,7 @@ func (uc *PassportUsecase) launchView(ctx context.Context, userID string, s *gen
 	return out
 }
 
-// LaunchServers 我能玩的服务器（和「我的游戏」一样按权限，游戏要支持客户端启动）：玩过的在前（按最近使用倒序），其余按服务器名称。
+// LaunchServers 我能玩的与我被封禁的服务器（和「我的游戏」一样，游戏要支持客户端启动）：玩过的在前（按最近使用倒序），其余按服务器名称。
 func (uc *PassportUsecase) LaunchServers(ctx context.Context, userID string) (*v1.ListPassportLaunchServersResponse, error) {
 	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
@@ -3495,9 +3630,10 @@ func (uc *PassportUsecase) LaunchServers(ctx context.Context, userID string) (*v
 	if err != nil {
 		return nil, err
 	}
+	now := time.Now()
 	var list []*gen.GameServer
 	for _, s := range all {
-		if passportServerUsable(s) && clientLaunchSupported(s) && passportAccessOf(s, grants[s.ID]) == passportAccessOK {
+		if passportServerUsable(s) && clientLaunchSupported(s) && passportAccessOf(s, grants[s.ID], plays[s.ID], now) != passportAccessNone {
 			list = append(list, s)
 		}
 	}
@@ -3513,12 +3649,12 @@ func (uc *PassportUsecase) LaunchServers(ctx context.Context, userID string) (*v
 	})
 	out := &v1.ListPassportLaunchServersResponse{Servers: []*v1.PassportLaunchServer{}}
 	for _, s := range list {
-		out.Servers = append(out.Servers, uc.launchView(ctx, userID, s, grants[s.ID], plays[s.ID], false))
+		out.Servers = append(out.Servers, uc.launchView(ctx, userID, s, grants[s.ID], plays[s.ID], false, now))
 	}
 	return out, nil
 }
 
-// LaunchServer 一台服务器（单服务器客户端）：不能用时照常返回，access 为 no_access。
+// LaunchServer 一台服务器（单服务器客户端）：不能用时照常返回，access 为 no_access 或 banned。
 func (uc *PassportUsecase) LaunchServer(ctx context.Context, userID, serverID string) (*v1.PassportLaunchServer, error) {
 	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
@@ -3531,17 +3667,14 @@ func (uc *PassportUsecase) LaunchServer(ctx context.Context, userID, serverID st
 	if err != nil {
 		return nil, err
 	}
-	p, err := uc.repo.PlayOf(ctx, userID, s.ID)
-	if err != nil && !gen.IsNotFound(err) {
-		return nil, ErrSystem(err)
-	}
+	p, err := playOf(ctx, uc.repo, userID, s.ID)
 	if err != nil {
-		p = nil
+		return nil, err
 	}
-	return uc.launchView(ctx, userID, s, g, p, true), nil
+	return uc.launchView(ctx, userID, s, g, p, true, time.Now()), nil
 }
 
-// launchable 用户能用的一台可以用客户端进入的服务器；不能用为 ErrPassportLaunchNoAccess。
+// launchable 用户能用的一台可以用客户端进入的服务器；封禁中为 ErrPassportLaunchBanned，没加入为 ErrPassportLaunchNoAccess。
 func (uc *PassportUsecase) launchable(ctx context.Context, userID, serverID string) (*gen.GameServer, error) {
 	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
@@ -3550,12 +3683,8 @@ func (uc *PassportUsecase) launchable(ctx context.Context, userID, serverID stri
 	if err != nil {
 		return nil, err
 	}
-	g, err := grantOf(ctx, uc.repo, userID, s.ID)
-	if err != nil {
+	if err := uc.requireLaunch(ctx, userID, s); err != nil {
 		return nil, err
-	}
-	if passportAccessOf(s, g) != passportAccessOK {
-		return nil, ErrPassportLaunchNoAccess
 	}
 	return s, nil
 }
@@ -3635,7 +3764,6 @@ const (
 	RedeemExhausted       = "exhausted"
 	RedeemDisabled        = "disabled"
 	RedeemNotEligible     = "not_eligible"
-	RedeemBanned          = "banned"
 	RedeemRateLimited     = "rate_limited"
 	RedeemNotFound        = "not_found"
 	RedeemCodeUsed        = "code_used"
@@ -3774,9 +3902,6 @@ func (uc *PassportUsecase) Redeem(ctx context.Context, userID, serverID, code st
 	player := detail.GetPlayer()
 	if player.GetName() != "" {
 		rec.Nickname = player.Name
-	}
-	if int64(player.GetBannedUntil()) > now.UnixMilli() {
-		return finish(RedeemBanned, "")
 	}
 	if b.Eligibility == entbatch.EligibilityCondition && b.RegisteredWithinDays > 0 {
 		since := now.AddDate(0, 0, -b.RegisteredWithinDays).UnixMilli()

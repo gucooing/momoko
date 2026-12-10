@@ -6,12 +6,10 @@
     ref="layout"
     class="game-skin"
     :player="row"
-    :ban-label="banLabel"
     :error="pageError"
     :tabs="layoutTabs"
     :current="current?.id || ''"
     :quick="quick"
-    :extra="PLAYER_PAGE_OPERATIONS"
     @refresh="reloadAll"
     @done="afterCommand"
   >
@@ -71,11 +69,10 @@ import type { PlayerDetail } from '@/games/gakumas/types'
 import type { GmPlayerPassport } from '@/types/v1/game_gm'
 import { provideGakumasContext } from '../context'
 import { useGmServer } from '../../server'
-import { PLAYER_PAGE_OPERATIONS } from '../operations'
 import { CLIENT_LOG_TAB, GM_LOG_TAB, providePlayerPage } from './context'
 import GmPlayerAvatar from '../../ui/GmPlayerAvatar.vue'
 import { idolCardAvatar } from './shared/game'
-import { catalogImage, charaBust, idolCardArt, isPermanentBan } from './shared/game'
+import { catalogImage, charaBust, idolCardArt } from './shared/game'
 import { useGmFormat } from '../../format'
 import { catalogLookupFor } from './shared/lookup'
 import { PLAYER_VIEWS, clientLogView, gmLogView } from './views'
@@ -86,7 +83,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const menuStore = useMenuStore()
-const { num, date, pct } = useGmFormat()
+const { num, pct } = useGmFormat()
 
 // 服务器与玩家编号在页面创建时取定：编号变了就是另一个页面，会重新创建
 const serverRef = ref(typeof route.params.serverId === 'string' ? route.params.serverId : '')
@@ -148,12 +145,6 @@ const expPct = computed(() => {
   return Math.min(100, pct(o.levelExp, o.nextLevelExp))
 })
 
-// 封禁时状态里的文字
-const banLabel = computed(() => {
-  const until = player.value?.bannedUntil
-  if (!until) return ''
-  return isPermanentBan(until) ? t('gmData.players.bannedForever') : t('gmData.players.bannedUntil', { date: date(until) })
-})
 /** 玩家框架要的摘要。 */
 const row = computed<GmPlayerRow | undefined>(() => {
   const p = player.value
@@ -166,7 +157,6 @@ const row = computed<GmPlayerRow | undefined>(() => {
     avatar: idolCardAvatar(p.avatarIdolCardId),
     level: p.level,
     online: p.online,
-    banned: !!p.bannedUntil,
     lastLoginAt: p.lastLoginAt,
     passport: link.value,
     raw: p,

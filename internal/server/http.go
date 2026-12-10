@@ -6,6 +6,7 @@ import (
 	"momoko/api/gen/v1"
 	azurpromiliav1 "momoko/api/gen/v1/azurpromilia"
 	gakumasv1 "momoko/api/gen/v1/gakumas"
+	overfieldv1 "momoko/api/gen/v1/overfield"
 
 	"momoko/internal/conf"
 	"momoko/internal/service"
@@ -44,6 +45,7 @@ func NewHTTPServer(c *conf.Server,
 	gameGMApi *service.GameGMService,
 	gakumasGMApi *service.GakumasGMService,
 	azurGMApi *service.AzurPromiliaGMService,
+	overfieldGMApi *service.OverfieldGMService,
 	passportAdminApi *service.PassportAdminService,
 	payApi *service.PayAdminService,
 	clientHookApi *service.ClientHookAdminService,
@@ -109,6 +111,7 @@ func NewHTTPServer(c *conf.Server,
 	v1.RegisterGameGMServiceHTTPServer(srv, gameGMApi)
 	gakumasv1.RegisterGakumasGMServiceHTTPServer(srv, gakumasGMApi)
 	azurpromiliav1.RegisterAzurPromiliaGMServiceHTTPServer(srv, azurGMApi)
+	overfieldv1.RegisterOverfieldGMServiceHTTPServer(srv, overfieldGMApi)
 	v1.RegisterPassportAdminServiceHTTPServer(srv, passportAdminApi)
 	v1.RegisterPayAdminServiceHTTPServer(srv, payApi)
 	v1.RegisterClientHookAdminServiceHTTPServer(srv, clientHookApi)

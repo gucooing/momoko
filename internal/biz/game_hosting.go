@@ -15,11 +15,9 @@ import (
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/data/ent/gen"
 	entgameserver "momoko/internal/data/ent/gen/gameserver"
-	entbackup "momoko/internal/data/ent/gen/gameserverbackup"
 	enthistory "momoko/internal/data/ent/gen/gameserverhistory"
 	entschema "momoko/internal/data/ent/schema"
 	"momoko/pkg/auth"
-	"momoko/pkg/backupzip"
 	"momoko/pkg/file"
 	"momoko/pkg/gobuild"
 	"momoko/pkg/jsondoc"
@@ -27,7 +25,6 @@ import (
 	"momoko/pkg/netprobe"
 	"momoko/pkg/response"
 	"momoko/pkg/servercore"
-	"momoko/pkg/sqlitesnap"
 	"momoko/pkg/task"
 	"net"
 	"net/url"
@@ -49,7 +46,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-// gameHostingDir 托管时 Momoko 在服务端目录里使用的子目录（备份、上传的构建、配置历史）。
+// gameHostingDir 托管时 Momoko 在服务端目录里使用的子目录（上传的构建、保留的旧程序、配置历史）。
 const gameHostingDir = ".momoko"
 
 const (
@@ -69,33 +66,18 @@ var (
 
 // gameHostingOptions 托管选项（存于 game_server.options）。
 type gameHostingOptions struct {
-	ConfigFile     string           `json:"configFile"`
-	AutoStart      bool             `json:"autoStart"`
-	AutoRestart    bool             `json:"autoRestart"`
-	ResourceServer bool             `json:"resourceServer"`
-	ResourceListen string           `json:"resourceListen"`
-	ResourceRoot   string           `json:"resourceRoot"`
-	Backup         gameBackupPolicy `json:"backup"`
-}
-
-// gameBackupPolicy 定时备份。
-type gameBackupPolicy struct {
-	Enabled       bool       `json:"enabled"`
-	IntervalHours int        `json:"intervalHours"`
-	Keep          int        `json:"keep"`
-	LastRun       *time.Time `json:"lastRun,omitempty"`
+	ConfigFile     string `json:"configFile"`
+	AutoStart      bool   `json:"autoStart"`
+	AutoRestart    bool   `json:"autoRestart"`
+	ResourceServer bool   `json:"resourceServer"`
+	ResourceListen string `json:"resourceListen"`
+	ResourceRoot   string `json:"resourceRoot"`
 }
 
 func hostingOptionsOf(s *gen.GameServer) *gameHostingOptions {
 	o := &gameHostingOptions{}
 	if s.Options != "" {
 		_ = json.Unmarshal([]byte(s.Options), o)
-	}
-	if o.Backup.IntervalHours <= 0 {
-		o.Backup.IntervalHours = 24
-	}
-	if o.Backup.Keep <= 0 {
-		o.Backup.Keep = 7
 	}
 	return o
 }
@@ -105,7 +87,7 @@ func (o *gameHostingOptions) encode() string {
 	return string(raw)
 }
 
-// gameHostAdapter 托管用例需要的适配器能力（学マス：gakumasHosting；蓝色星原：azurpromiliaHosting）。
+// gameHostAdapter 托管用例需要的适配器能力（学マス：gakumasHosting；蓝色星原：azurpromiliaHosting；开放空间：overfieldHosting）。
 type gameHostAdapter interface {
 	GameHostingDriver
 	detect(ctx context.Context, dir, configFile string, listens map[string]string, selfID string) (*v1.DetectGameServerDirResponse, error)
@@ -156,8 +138,6 @@ type gameHostLayout struct {
 	LogFile   bool
 	DBDriver  string
 	DBPath    string // sqlite 绝对路径
-	// BackupDirs 备份时与配置、数据库一起打包的目录（绝对路径，只取服务端目录内的）
-	BackupDirs []string
 	// StopTimeout 写入停止命令后等服务端自行退出的秒数
 	StopTimeout int
 	Executable  string
@@ -336,7 +316,7 @@ type cachedLayout struct {
 }
 
 // GameHostingUsecase 托管：服务端进程是本机的应用实例（复用控制台、自启动、崩溃重启），
-// 在其上提供专用设置、更新、资源、备份回档、文件与日志。只支持本机（node_id 为空）。
+// 在其上提供专用设置、更新、资源、文件与日志。只支持本机（node_id 为空）。
 type GameHostingUsecase struct {
 	servers   *GameServerUsecase
 	instances *InstanceUsecase
@@ -347,7 +327,7 @@ type GameHostingUsecase struct {
 	pay       *PayAdminUsecase
 
 	mu      sync.Mutex
-	busy    map[string]string // 服务器 → 进行中的独占任务（更新 / 回档 / 备份）
+	busy    map[string]string // 服务器 → 进行中的独占任务（更新）
 	resBusy map[string]string // 服务器 → 进行中的资源任务
 	pending map[string]string // 服务器/角色 → stopping / restarting（异步停止中）
 	layouts map[string]*cachedLayout
@@ -357,8 +337,6 @@ type GameHostingUsecase struct {
 const (
 	gameTaskBuild    = "game.server.build"
 	gameTaskResource = "game.server.resource"
-	gameTaskBackup   = "game.server.backup"
-	gameTaskRestore  = "game.server.restore"
 )
 
 func NewGameHostingUsecase(servers *GameServerUsecase, instances *InstanceUsecase, tasks *task.Manager, users UserRepo, config ConfigRepo, pay *PayAdminUsecase, logger log.Logger) *GameHostingUsecase {
@@ -382,6 +360,7 @@ func NewGameHostingUsecase(servers *GameServerUsecase, instances *InstanceUsecas
 	}{
 		{"gakumas", &gakumasHosting{h: h}},
 		{"azurpromilia", &azurpromiliaHosting{h: h}},
+		{"overfield", &overfieldHosting{h: h}},
 	} {
 		if a, ok := GameAdapterByID(d.game); ok {
 			next := *a
@@ -390,11 +369,10 @@ func NewGameHostingUsecase(servers *GameServerUsecase, instances *InstanceUsecas
 		}
 	}
 	ctx := context.Background()
-	_ = tasks.Resume(ctx, gameTaskBuild, gameTaskResource, gameTaskBackup, gameTaskRestore)
+	_ = tasks.Resume(ctx, gameTaskBuild, gameTaskResource)
 	if err := servers.repo.FailInterrupted(ctx, "interrupted"); err != nil {
 		h.log.Warnf("mark interrupted hosting records: %v", err)
 	}
-	go h.scheduleLoop()
 	servers.SetHostedSync(h.syncFromConfig)
 	return h
 }
@@ -1736,8 +1714,8 @@ func (h *GameHostingUsecase) runningTaskIDs(serverID string) []string {
 //     gateway.tcp_listen 为空则不开 TCP；
 //   - app.Version：构建时用 -ldflags "-X blue_loli/app.Version=..." 注入的版本；
 //   - pkg/log：日志按模块写 <log.directory>/<app|gateway|game|sdk|packet>.log（slog JSONL）；
-//   - db：database.driver 为 sqlite（WAL，database.path）或 postgres（database.dsn，外部数据库不在备份范围内）；运行中写入的只有数据库与日志，res（客户端导出资源）与 data（手写规则；
-//     data/hotupdate 是本地 CDN 的官方热更新文件，只整套替换）随服务端版本更换，不在备份范围内。
+//   - db：database.driver 为 sqlite（WAL，database.path）或 postgres（database.dsn）；运行中写入的只有数据库与日志，res（客户端导出资源）与 data（手写规则；
+//     data/hotupdate 是本地 CDN 的官方热更新文件，只整套替换）随服务端版本更换。
 
 const (
 	azurModule     = "blue_loli"
@@ -1770,7 +1748,7 @@ type azurpromiliaHosting struct {
 }
 
 func (a *azurpromiliaHosting) Capabilities() []string {
-	return []string{"console", "files", "logs", "settings", "update", "backup"}
+	return []string{"console", "files", "logs", "settings", "update"}
 }
 
 func (a *azurpromiliaHosting) Spec() GameHostingSpec {
@@ -1782,9 +1760,8 @@ func (a *azurpromiliaHosting) Spec() GameHostingSpec {
 		Roles: []*v1.GameAdapterRole{
 			{Key: "main", Executable: azurExecutable, Listens: listens},
 		},
-		ConfigFile:  azurConfigFile,
-		LogModules:  azurLogModules,
-		BackupScope: []string{azurConfigFile, "database"},
+		ConfigFile: azurConfigFile,
+		LogModules: azurLogModules,
 	}
 }
 
@@ -1849,7 +1826,6 @@ func (a *azurpromiliaHosting) fillLayout(l *gameHostLayout, doc *jsondoc.Object)
 			l.Probes = append(l.Probes, gameHostProbe{Key: k.role, Network: k.network, Listen: l.Listens[k.role]})
 		}
 	}
-	l.BackupDirs = nil
 	l.StopTimeout = azurStopTimeout
 	l.Executable = filepath.Join(l.Dir, exeName(azurExecutable))
 }
@@ -2126,501 +2102,377 @@ func (a *azurpromiliaHosting) settingsSchema() []*v1.GameSettingsSection {
 	}
 }
 
-const gameBackupDir = gameHostingDir + "/backups"
+// 开放空间服务端（Lolo，Go 模块 gucooing/lolo）的托管驱动。以下约定全部来自服务端源码：
+//   - main.go：`lolo -c <file>` 启动，`lolo mgp keygen` 生成 MGP 密钥；收到 Ctrl+C / SIGTERM 后关闭 HTTP 与 MGP（5 秒）和网关，
+//     全部玩家协程下线并提交存档，最后排空落库队列；正式构建要求 Momoko（Url、AppId、AppSecret）与支付密钥都已配置，否则启动失败；
+//   - config：配置以缺省值为底，文件里写了的字段覆盖缺省（config.DefaultConfig），未知字段忽略；相对路径相对工作目录（即服务端目录）；
+//     Mgp.KeyId 或 Mgp.Secret 非空才开 MGP；HTTP 只有 HttpNet.Listen 一个监听（HTTPS 由反向代理提供）；
+//   - 网关与日志服的监听为 GateWay.OuterAddr、LogServer.OuterAddr，下发给客户端的地址为 OuterIp、OuterPort；
+//   - db：DB.dbType 为 sqlite（DB.dsn 为文件路径加 ?参数）、mysql 或 postgres；运行中写入的只有数据库，
+//     Resource（客户端导出资源）与 data（手写规则）随服务端版本更换。
 
-// 备份文件里放在服务端目录之外的数据库的位置。
-const gameBackupExternalDB = "_external/database/"
+const (
+	ofModule     = "gucooing/lolo"
+	ofMainPath   = "gucooing/lolo"
+	ofVersionVar = "gucooing/lolo/pkg.ServerVersion"
+	ofExecutable = "lolo"
+	ofConfigFile = "config.json"
+	// ofStopTimeout HTTP 关闭 5 秒，玩家下线与存档、落库排空没有上限，留 60 秒。
+	ofStopTimeout = 60
+)
 
-// backupPlan 备份范围（适配器的布局决定）：配置文件、驱动给出的目录、SQLite 数据库（一致性快照）。
-type backupPlan struct {
-	// Paths 相对服务端目录打包的文件或目录（目录以 / 结尾）
-	Paths []string
-	// DBPath SQLite 数据库的绝对路径（空表示不备份数据库文件）
-	DBPath string
-	// DBName 数据库在备份里的位置
-	DBName string
-	// Notes 说明码：database_external（PostgreSQL 数据库不在备份范围内）
-	Notes []string
+// ofListens 配置里的监听：角色键、配置路径、网络与缺省值（config.DefaultConfig）。
+var ofListens = []struct {
+	role, path, network, def string
+}{
+	{"http", "HttpNet.Listen", "tcp", "0.0.0.0:8080"},
+	{"gate", "GateWay.OuterAddr", "tcp", "0.0.0.0:11000"},
+	{"log", "LogServer.OuterAddr", "tcp", "0.0.0.0:12000"},
+	{"mgp", "Mgp.Listen", "tcp", "127.0.0.1:8081"},
 }
 
-func relInside(base, path string) (string, bool) {
-	rel, err := filepath.Rel(base, path)
-	if err != nil || rel == "." || strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
-		return "", false
-	}
-	return filepath.ToSlash(rel), true
+type overfieldHosting struct {
+	h *GameHostingUsecase
 }
 
-func planBackup(l *gameHostLayout) backupPlan {
-	p := backupPlan{}
-	if rel, ok := relInside(l.Dir, l.ConfigPath); ok {
-		p.Paths = append(p.Paths, rel)
-	}
-	for _, d := range l.BackupDirs {
-		if rel, ok := relInside(l.Dir, d); ok {
-			p.Paths = append(p.Paths, rel+"/")
-		}
-	}
-	switch {
-	case l.DBDriver == "sqlite" && l.DBPath != "":
-		p.DBPath = l.DBPath
-		if rel, ok := relInside(l.Dir, l.DBPath); ok {
-			p.DBName = rel
-		} else {
-			p.DBName = gameBackupExternalDB + filepath.Base(l.DBPath)
-		}
-	case l.DBDriver != "sqlite":
-		p.Notes = append(p.Notes, "database_external")
-	}
-	return p
+func (a *overfieldHosting) Capabilities() []string {
+	return []string{"console", "files", "settings", "update"}
 }
 
-// scope 记录在备份上的范围：打包的路径 + 数据库位置（外部数据库为 external:<绝对路径>）。
-func (p backupPlan) scope() []string {
-	out := append([]string(nil), p.Paths...)
-	if p.DBPath != "" {
-		if strings.HasPrefix(p.DBName, gameBackupExternalDB) {
-			out = append(out, "external:"+p.DBPath)
-		} else {
-			out = append(out, p.DBName)
-		}
+func (a *overfieldHosting) Spec() GameHostingSpec {
+	listens := make([]string, 0, len(ofListens))
+	for _, k := range ofListens {
+		listens = append(listens, k.role)
 	}
-	return out
+	return GameHostingSpec{
+		Roles: []*v1.GameAdapterRole{
+			{Key: "main", Executable: ofExecutable, Listens: listens},
+		},
+		ConfigFile: ofConfigFile,
+	}
 }
 
-func toBackupInfo(b *gen.GameServerBackup) *v1.GameServerBackupInfo {
-	out := &v1.GameServerBackupInfo{
-		Id:           b.ID,
-		Trigger:      string(b.Trigger),
-		Scope:        b.Scope,
-		Size:         b.Size,
-		State:        string(b.State),
-		Note:         b.Note,
-		Error:        b.Error,
-		OperatorName: b.OperatorName,
-		CreateTime:   timestamppb.New(b.CreateTime),
-		FileName:     filepath.Base(b.Path),
-	}
-	if b.Path != "" {
-		if st, err := os.Stat(b.Path); err == nil && !st.IsDir() {
-			out.Exists = true
-		}
-	}
-	return out
+func (a *overfieldHosting) State(ctx context.Context, s *gen.GameServer) string {
+	return a.h.processState(s, "main")
 }
 
-// runBackup 做一次备份：SQLite 用 VACUUM INTO 做一致性快照（运行中也不阻塞写者），再与配置和驱动给出的目录一起打包。
-// 自动备份的保留份数由调用方在流程结束后清理（回档时不能在解压前删掉要恢复的那份）。
-func (h *GameHostingUsecase) runBackup(ctx context.Context, s *gen.GameServer, l *gameHostLayout, opts *gameHostingOptions, trigger, note string, r task.Reporter) (*gen.GameServerBackup, error) {
-	plan := planBackup(l)
-	uid, name := h.actor(ctx)
-	b := &gen.GameServerBackup{
-		ServerID:     s.ID,
-		Trigger:      entbackup.Trigger(trigger),
-		Scope:        plan.scope(),
-		State:        entbackup.StateRunning,
-		Note:         note,
-		OperatorID:   uid,
-		OperatorName: name,
+func (a *overfieldHosting) Describe(ctx context.Context, s *gen.GameServer, info *v1.GameServerInfo) {
+	a.h.describe(ctx, s, info)
+}
+
+func (a *overfieldHosting) configKeys() gameHostConfigKeys {
+	return gameHostConfigKeys{
+		MGPKeyID:        "Mgp.KeyId",
+		MGPSecret:       "Mgp.Secret",
+		MomokoURL:       "Momoko.Url",
+		MomokoAppID:     "Momoko.AppId",
+		MomokoAppSecret: "Momoko.AppSecret",
+		Pay: &gameHostPayKeys{
+			MerchantPrivateKey: "Pay.MerchantPrivateKey",
+			PlatformPublicKey:  "Pay.PlatformPublicKey",
+		},
 	}
-	b, err := h.servers.repo.CreateBackup(ctx, b)
+}
+
+// ofConfigDoc 读取配置；文件不存在时从空配置开始（服务端以缺省配置为底）。
+func ofConfigDoc(path string) (*jsondoc.Object, bool, error) {
+	raw, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		doc, err := jsondoc.Parse([]byte("{}"))
+		return doc, false, err
+	}
 	if err != nil {
-		return nil, ErrSystem(err)
+		return nil, false, err
 	}
-	now := time.Now()
-	dir := filepath.Join(s.InstallDir, filepath.FromSlash(gameBackupDir))
-	b.Path = filepath.Join(dir, fmt.Sprintf("%s-%s-%s.zip", now.Format("20060102-150405"), trigger, b.ID[:8]))
-	fail := func(err error) (*gen.GameServerBackup, error) {
-		b.State, b.Error = entbackup.StateFailed, err.Error()
-		_ = h.servers.repo.UpdateBackup(context.WithoutCancel(ctx), b)
-		h.history(ctx, s.ID, "backup", "create", map[string]string{"backupId": b.ID, "trigger": trigger}, "failed", err.Error())
+	doc, err := jsondoc.Parse(raw)
+	return doc, true, err
+}
+
+func (a *overfieldHosting) loadLayout(dir, configFile string) (*gameHostLayout, error) {
+	if configFile == "" {
+		configFile = ofConfigFile
+	}
+	l := &gameHostLayout{Dir: dir, ConfigFile: configFile, ConfigPath: filepath.Join(dir, configFile)}
+	raw, err := os.ReadFile(l.ConfigPath)
+	if err != nil {
 		return nil, err
 	}
-	zopt := backupzip.Options{}
-	if plan.DBPath != "" {
-		if r != nil {
-			r.Step(stepTitle("snapshot"), "")
-		}
-		snap := filepath.Join(s.InstallDir, gameHostingDir, "tmp", b.ID+".sqlite")
-		if err := sqlitesnap.Snapshot(ctx, plan.DBPath, snap); err != nil {
-			return fail(fmt.Errorf("snapshot: %w", err))
-		}
-		defer os.Remove(snap)
-		skip := map[string]bool{}
-		if rel, ok := relInside(l.Dir, plan.DBPath); ok {
-			skip[rel] = true
-			for _, c := range sqlitesnap.Companions(plan.DBPath) {
-				if crel, ok := relInside(l.Dir, c); ok {
-					skip[crel] = true
-				}
-			}
-		}
-		zopt.Skip = func(rel string) bool { return skip[rel] }
-		zopt.Extras = []backupzip.Extra{{Name: plan.DBName, Path: snap}}
-	}
-	if r != nil {
-		r.Step(stepTitle("archive"), "")
-		zopt.Progress = func(files int, bytes int64) { r.SetProgress(int64(files), 0, "") }
-	}
-	paths := make([]string, 0, len(plan.Paths))
-	for _, p := range plan.Paths {
-		paths = append(paths, strings.TrimSuffix(p, "/"))
-	}
-	files, size, err := backupzip.Create(ctx, s.InstallDir, paths, b.Path, zopt)
+	doc, err := jsondoc.Parse(raw)
 	if err != nil {
-		return fail(err)
+		return nil, err
 	}
-	b.State, b.Size = entbackup.StateReady, size
-	if err := h.servers.repo.UpdateBackup(context.WithoutCancel(ctx), b); err != nil {
-		return nil, ErrSystem(err)
-	}
-	if r != nil {
-		r.Log(task.LogSuccess, fmt.Sprintf("backup %s: %d files, %d bytes", filepath.Base(b.Path), files, size))
-	}
-	h.history(ctx, s.ID, "backup", "create", map[string]string{"backupId": b.ID, "trigger": trigger, "size": fmt.Sprint(size), "files": fmt.Sprint(files)}, "success", "")
-	return b, nil
+	a.fillLayout(l, doc)
+	return l, nil
 }
 
-// pruneBackups 自动备份（定时、更新前、回档前）只保留最新 keep 份；手动备份不自动删除。
-func (h *GameHostingUsecase) pruneBackups(ctx context.Context, s *gen.GameServer, keep int) {
-	if keep <= 0 {
-		return
+// ofSqlitePath SQLite 连接串（文件路径加 ?参数，可带 file: 前缀）里的文件路径。
+func ofSqlitePath(dsn string) string {
+	dsn = strings.TrimPrefix(dsn, "file:")
+	if i := strings.IndexByte(dsn, '?'); i >= 0 {
+		dsn = dsn[:i]
 	}
-	items, _, err := h.servers.repo.ListBackups(ctx, s.ID, 0, 0)
+	return dsn
+}
+
+func (a *overfieldHosting) fillLayout(l *gameHostLayout, doc *jsondoc.Object) {
+	l.Doc = doc
+	l.Listens = map[string]string{}
+	for _, k := range ofListens {
+		l.Listens[k.role] = docString(doc, k.path, k.def)
+	}
+	l.MGPKeyID = docString(doc, "Mgp.KeyId", "")
+	l.MGPSecret = docString(doc, "Mgp.Secret", "")
+	l.DataDir = l.relPath(docString(doc, "Resources.DataPath", "./data"))
+	l.ResDir = l.relPath(docString(doc, "Resources.ResourcePath", "./Resource"))
+	l.LogDir = l.relPath("log")
+	l.DBDriver = docString(doc, "DB.dbType", "sqlite")
+	l.DBPath = ""
+	if l.DBDriver == "sqlite" {
+		l.DBPath = l.relPath(ofSqlitePath(docString(doc, "DB.dsn", "./db/lolo.db")))
+	}
+	l.Probes = nil
+	for _, k := range ofListens {
+		if k.role != "mgp" && l.Listens[k.role] != "" {
+			l.Probes = append(l.Probes, gameHostProbe{Key: k.role, Network: k.network, Listen: l.Listens[k.role]})
+		}
+	}
+	l.StopTimeout = ofStopTimeout
+	l.Executable = filepath.Join(l.Dir, exeName(ofExecutable))
+}
+
+func (a *overfieldHosting) checkBuild(path string) *v1.GameServerBuildInfo {
+	return checkGoBuild(path, ofModule, ofMainPath, ofVersionVar)
+}
+
+func (a *overfieldHosting) resolveBuildPath(dir, path string) string {
+	return resolveExecutablePath(dir, path, ofExecutable)
+}
+
+// ofResourcesCheck 客户端导出资源：Excel 与 Config 两个子目录都在，表数为 Excel 下的 JSON 文件数。
+func ofResourcesCheck(root string) *v1.GameServerCheck {
+	for _, d := range []string{"Excel", "Config"} {
+		st, err := os.Stat(filepath.Join(root, d))
+		if err == nil && !st.IsDir() {
+			err = fmt.Errorf("%s is not a directory", d)
+		}
+		if err != nil {
+			return hostCheck("resources", "fail", map[string]string{"path": root}, err)
+		}
+	}
+	n, err := countTopFiles(filepath.Join(root, "Excel"), ".json")
+	if err != nil || n == 0 {
+		return hostCheck("resources", "fail", map[string]string{"path": root}, err)
+	}
+	return hostCheck("resources", "ok", map[string]string{"path": root, "files": strconv.Itoa(n)}, nil)
+}
+
+// detect 识别服务端目录：可执行文件、配置（没有时从空配置开始）、数据库、资源与手写数据、密钥、客户端应用凭据、端口占用。
+func (a *overfieldHosting) detect(ctx context.Context, dir, configFile string, listens map[string]string, selfID string) (*v1.DetectGameServerDirResponse, error) {
+	out := &v1.DetectGameServerDirResponse{Listens: map[string]string{}}
+	dir = strings.TrimSpace(dir)
+	if dir == "" || !filepath.IsAbs(dir) {
+		out.Checks = append(out.Checks, hostCheck("dir", "fail", map[string]string{"dir": dir}, errors.New("absolute path required")))
+		return out, nil
+	}
+	dir = filepath.Clean(dir)
+	out.InstallDir = dir
+	if st, err := os.Stat(dir); err != nil || !st.IsDir() {
+		out.Checks = append(out.Checks, hostCheck("dir", "fail", map[string]string{"dir": dir}, err))
+		return out, nil
+	}
+	out.Build = a.checkBuild(filepath.Join(dir, exeName(ofExecutable)))
+	out.Checks = append(out.Checks, executableCheck(out.Build))
+	if configFile == "" {
+		configFile = ofConfigFile
+	}
+	out.ConfigFile = configFile
+	l := &gameHostLayout{Dir: dir, ConfigFile: configFile, ConfigPath: filepath.Join(dir, configFile)}
+	doc, exists, err := ofConfigDoc(l.ConfigPath)
 	if err != nil {
-		return
+		out.Checks = append(out.Checks, hostCheck("config", "fail", map[string]string{"file": configFile}, err))
+		return out, nil
 	}
-	n := 0
-	for _, b := range items {
-		if b.Trigger == entbackup.TriggerManual || b.State != entbackup.StateReady {
+	out.ConfigExists = exists
+	out.Checks = append(out.Checks, hostCheck("config", "ok", map[string]string{"file": configFile}, nil))
+	a.fillLayout(l, doc)
+	switch l.DBDriver {
+	case "sqlite":
+		db := map[string]string{"driver": "sqlite", "path": l.DBPath}
+		if st, err := os.Stat(l.DBPath); err == nil {
+			db["size"] = strconv.FormatInt(st.Size(), 10)
+			out.Checks = append(out.Checks, hostCheck("database", "ok", db, nil))
+		} else {
+			out.Checks = append(out.Checks, hostCheck("database", "warn", db, nil))
+		}
+	default:
+		out.Checks = append(out.Checks, hostCheck("database", "ok", map[string]string{"driver": l.DBDriver}, nil))
+	}
+	out.Checks = append(out.Checks, ofResourcesCheck(l.ResDir))
+	if n, err := countTopFiles(l.DataDir, ".json"); err == nil && n > 0 {
+		out.Checks = append(out.Checks, hostCheck("data", "ok", map[string]string{"path": l.DataDir, "files": strconv.Itoa(n)}, nil))
+	} else {
+		out.Checks = append(out.Checks, hostCheck("data", "fail", map[string]string{"path": l.DataDir}, err))
+	}
+	out.MgpKeyPresent = l.MGPKeyID != "" && l.MGPSecret != ""
+	out.MgpKeyId = l.MGPKeyID
+	if out.MgpKeyPresent {
+		out.Checks = append(out.Checks, hostCheck("mgpKey", "ok", map[string]string{"keyId": l.MGPKeyID}, nil))
+	} else {
+		out.Checks = append(out.Checks, hostCheck("mgpKey", "pending", nil, nil))
+	}
+	keys := a.configKeys()
+	if appID := docString(doc, keys.MomokoAppID, ""); appID != "" && docString(doc, keys.MomokoAppSecret, "") != "" {
+		out.Checks = append(out.Checks, hostCheck("momokoApp", "ok", map[string]string{"appId": appID}, nil))
+	} else {
+		out.Checks = append(out.Checks, hostCheck("momokoApp", "pending", nil, nil))
+	}
+	for _, k := range ofListens {
+		out.Listens[k.role] = l.Listens[k.role]
+		if v := strings.TrimSpace(listens[k.role]); v != "" {
+			out.Listens[k.role] = v
+		}
+	}
+	selfRunning := selfID != "" && a.h.serverRunning(ctx, selfID)
+	for _, k := range ofListens {
+		addr := out.Listens[k.role]
+		if addr == "" {
 			continue
 		}
-		n++
-		if n > keep {
-			h.removeBackup(ctx, s, b)
-		}
-	}
-}
-
-func (h *GameHostingUsecase) removeBackup(ctx context.Context, s *gen.GameServer, b *gen.GameServerBackup) {
-	if b.Path != "" && h.backupPathAllowed(s, b.Path) {
-		_ = os.Remove(b.Path)
-	}
-	if err := h.servers.repo.DeleteBackup(ctx, b.ID); err != nil {
-		h.log.Warnf("delete backup %s: %v", b.ID, err)
-	}
-}
-
-// backupPathAllowed 只删除 / 读取服务端目录 .momoko/backups 下的文件。
-func (h *GameHostingUsecase) backupPathAllowed(s *gen.GameServer, path string) bool {
-	dir := filepath.Join(s.InstallDir, filepath.FromSlash(gameBackupDir))
-	_, ok := relInside(dir, path)
-	return ok
-}
-
-// extractBackup 把备份解回服务端目录：数据目录先整体移开（解压成功后删除，失败时移回），
-// SQLite 的 -wal / -shm 先删除，避免旧日志被重放到恢复的数据库上。
-func (h *GameHostingUsecase) extractBackup(ctx context.Context, s *gen.GameServer, l *gameHostLayout, b *gen.GameServerBackup) error {
-	if b.State != entbackup.StateReady || !h.backupPathAllowed(s, b.Path) {
-		return response.BadRequest("备份不可用")
-	}
-	if _, err := backupzip.Entries(b.Path); err != nil {
-		return fmt.Errorf("backup archive: %w", err)
-	}
-	trash := filepath.Join(s.InstallDir, gameHostingDir, "tmp", "restore-"+time.Now().Format("20060102-150405"))
-	type moved struct{ from, to string }
-	var moves []moved
-	undo := func() {
-		for _, m := range moves {
-			_ = os.RemoveAll(m.from)
-			_ = os.Rename(m.to, m.from)
-		}
-	}
-	var externalDB string
-	for _, sc := range b.Scope {
+		params := map[string]string{"role": k.role, "listen": addr}
 		switch {
-		case strings.HasPrefix(sc, "external:"):
-			externalDB = strings.TrimPrefix(sc, "external:")
-			for _, c := range sqlitesnap.Companions(externalDB) {
-				_ = os.Remove(c)
-			}
-		case strings.HasSuffix(sc, "/"):
-			src := filepath.Join(s.InstallDir, filepath.FromSlash(strings.TrimSuffix(sc, "/")))
-			if _, err := os.Stat(src); err != nil {
-				continue
-			}
-			dst := filepath.Join(trash, filepath.FromSlash(strings.TrimSuffix(sc, "/")))
-			if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
-				undo()
-				return err
-			}
-			if err := os.Rename(src, dst); err != nil {
-				undo()
-				return err
-			}
-			moves = append(moves, moved{from: src, to: dst})
+		case !validListen(addr):
+			out.Checks = append(out.Checks, hostCheck("port", "fail", params, errors.New("invalid listen address")))
+		case selfRunning:
+			out.Checks = append(out.Checks, hostCheck("port", "pending", params, nil))
 		default:
-			path := filepath.Join(s.InstallDir, filepath.FromSlash(sc))
-			for _, c := range sqlitesnap.Companions(path) {
-				_ = os.Remove(c)
+			if err := netprobe.Free(addr); err != nil {
+				out.Checks = append(out.Checks, hostCheck("port", "warn", params, err))
+			} else {
+				out.Checks = append(out.Checks, hostCheck("port", "ok", params, nil))
 			}
 		}
 	}
-	if _, err := backupzip.Extract(ctx, b.Path, s.InstallDir); err != nil {
-		undo()
-		return err
-	}
-	if externalDB != "" {
-		src := filepath.Join(s.InstallDir, filepath.FromSlash(gameBackupExternalDB+filepath.Base(externalDB)))
-		if err := copyFile(src, externalDB); err != nil {
-			undo()
-			return err
-		}
-		_ = os.RemoveAll(filepath.Join(s.InstallDir, "_external"))
-	}
-	_ = os.RemoveAll(trash)
-	h.forgetLayout(s.ID)
-	return nil
-}
-
-// ListBackups 备份列表、范围与定时策略。
-func (h *GameHostingUsecase) ListBackups(ctx context.Context, req *v1.ListGameServerBackupsRequest) (*v1.ListGameServerBackupsResponse, error) {
-	s, _, l, opts, err := h.hosted(ctx, req.Id)
-	if err != nil {
-		return nil, err
-	}
-	page, size := int(req.Page), int(req.PageSize)
-	if page <= 0 {
-		page = 1
-	}
-	if size <= 0 || size > 100 {
-		size = 20
-	}
-	items, total, err := h.servers.repo.ListBackups(ctx, s.ID, (page-1)*size, size)
-	if err != nil {
-		return nil, ErrSystem(err)
-	}
-	plan := planBackup(l)
-	out := &v1.ListGameServerBackupsResponse{
-		Total:  int32(total),
-		Policy: h.policyInfo(ctx, s, opts),
-		Scope:  plan.scope(),
-		Notes:  plan.Notes,
-		Dir:    gameBackupDir,
-	}
-	for _, b := range items {
-		out.Items = append(out.Items, toBackupInfo(b))
-	}
-	if all, _, err := h.servers.repo.ListBackups(ctx, s.ID, 0, 0); err == nil {
-		for _, b := range all {
-			out.TotalSize += b.Size
-		}
-	}
+	out.Ok = checksOK(out.Checks)
 	return out, nil
 }
 
-func (h *GameHostingUsecase) policyInfo(ctx context.Context, s *gen.GameServer, opts *gameHostingOptions) *v1.GameServerBackupPolicy {
-	p := opts.Backup
-	out := &v1.GameServerBackupPolicy{Enabled: p.Enabled, IntervalHours: int32(p.IntervalHours), Keep: int32(p.Keep)}
-	if p.LastRun != nil {
-		out.LastRunTime = timestamppb.New(*p.LastRun)
-	}
-	if p.Enabled {
-		base := time.Now()
-		if p.LastRun != nil {
-			base = *p.LastRun
-		}
-		out.NextRunTime = timestamppb.New(base.Add(time.Duration(p.IntervalHours) * time.Hour))
-	}
-	return out
-}
-
-// CreateBackup 立即备份（后台任务）。
-func (h *GameHostingUsecase) CreateBackup(ctx context.Context, req *v1.CreateGameServerBackupRequest) (string, error) {
-	s, _, l, opts, err := h.hosted(ctx, req.Id)
-	if err != nil {
-		return "", err
-	}
-	note := strings.TrimSpace(req.Note)
-	if len([]rune(note)) > 200 {
-		note = string([]rune(note)[:200])
-	}
-	return h.submitTask(ctx, s, gameTaskBackup, "备份", []string{"snapshot", "archive"}, false, 0, func(ctx context.Context, r task.Reporter) error {
-		_, err := h.runBackup(ctx, s, l, opts, "manual", note, r)
-		return err
-	})
-}
-
-// DeleteBackup 删除备份（文件与记录）。
-func (h *GameHostingUsecase) DeleteBackup(ctx context.Context, req *v1.DeleteGameServerBackupRequest) error {
-	s, err := h.servers.Get(ctx, req.Id)
-	if err != nil {
-		return err
-	}
-	b, err := h.servers.repo.GetBackup(ctx, req.BackupId)
-	if err != nil || b.ServerID != s.ID {
-		return response.BadRequest("备份不存在")
-	}
-	if b.State == entbackup.StateRunning {
-		return ErrGameHostingBusy
-	}
-	h.removeBackup(ctx, s, b)
-	h.history(ctx, s.ID, "backup", "delete", map[string]string{"backupId": b.ID, "file": filepath.Base(b.Path)}, "success", "")
-	return nil
-}
-
-// RestoreBackup 回档（后台任务）：停止 → 备份当前 → 解压 → 按原状态启动。
-func (h *GameHostingUsecase) RestoreBackup(ctx context.Context, req *v1.RestoreGameServerBackupRequest) (string, error) {
-	s, _, l, opts, err := h.hosted(ctx, req.Id)
-	if err != nil {
-		return "", err
-	}
-	b, err := h.servers.repo.GetBackup(ctx, req.BackupId)
-	if err != nil || b.ServerID != s.ID {
-		return "", response.BadRequest("备份不存在")
-	}
-	if b.State != entbackup.StateReady {
-		return "", response.BadRequest("备份不可用")
-	}
-	hist := h.history(ctx, s.ID, "backup", "restore", map[string]string{"backupId": b.ID, "file": filepath.Base(b.Path)}, "running", "")
-	return h.submitTask(ctx, s, gameTaskRestore, "回档", []string{"stop", "backup", "extract", "start"}, false, 0, func(ctx context.Context, r task.Reporter) error {
-		params := map[string]string{"backupId": b.ID, "file": filepath.Base(b.Path)}
-		wasRunning := h.processState(s, "main") == GameStateRunning
-		r.Step(stepTitle("stop"), "")
-		h.setPending(s.ID, "main", "stopping")
-		err := h.stopRoles(ctx, s, "main", false)
-		h.setPending(s.ID, "main", "")
-		if err != nil {
-			h.finishHistory(hist, "failed", err.Error(), params)
-			return err
-		}
-		r.Step(stepTitle("backup"), "")
-		cur, err := h.runBackup(ctx, s, l, opts, "restore", "", r)
-		if err != nil {
-			if wasRunning {
-				_ = h.startRoles(ctx, s, "main")
-			}
-			h.finishHistory(hist, "failed", err.Error(), params)
-			return err
-		}
-		params["previousBackupId"] = cur.ID
-		r.Step(stepTitle("extract"), filepath.Base(b.Path))
-		if err := h.extractBackup(ctx, s, l, b); err != nil {
-			if wasRunning {
-				_ = h.startRoles(context.WithoutCancel(ctx), s, "main")
-			}
-			h.finishHistory(hist, "failed", err.Error(), params)
-			return err
-		}
-		if wasRunning {
-			r.Step(stepTitle("start"), "")
-			if err := h.startRoles(ctx, s, "main"); err != nil {
-				h.finishHistory(hist, "failed", err.Error(), params)
-				return err
-			}
-		}
-		h.finishHistory(hist, "success", "", params)
-		h.pruneBackups(context.WithoutCancel(ctx), s, opts.Backup.Keep)
-		return nil
-	})
-}
-
-// DownloadBackup 备份文件的下载凭证。
-func (h *GameHostingUsecase) DownloadBackup(ctx context.Context, req *v1.DownloadGameServerBackupRequest) (*v1.FileDownload, error) {
-	s, err := h.servers.Get(ctx, req.Id)
+// configure 写服务端配置：不存在时从空配置开始，写入监听地址与 MGP 密钥（其余字段原样保留）。
+func (a *overfieldHosting) configure(dir string, spec *v1.GameServerHostedSpec, keyID, secret string) (*gameHostLayout, error) {
+	configFile := firstNonEmpty(spec.ConfigFile, ofConfigFile)
+	path := filepath.Join(dir, configFile)
+	doc, _, err := ofConfigDoc(path)
 	if err != nil {
 		return nil, err
 	}
-	b, err := h.servers.repo.GetBackup(ctx, req.BackupId)
-	if err != nil || b.ServerID != s.ID || !h.backupPathAllowed(s, b.Path) {
-		return nil, response.BadRequest("备份不存在")
+	for _, k := range ofListens {
+		v := strings.TrimSpace(spec.Listens[k.role])
+		if v == "" {
+			continue
+		}
+		if !validListen(v) {
+			return nil, fmt.Errorf("invalid listen address %q", v)
+		}
+		if err := doc.Assign(k.path, v); err != nil {
+			return nil, err
+		}
 	}
-	if st, err := os.Stat(b.Path); err != nil || st.IsDir() {
-		return nil, ErrFileNotExist
+	if keyID != "" {
+		keys := a.configKeys()
+		if err := doc.Assign(keys.MGPKeyID, keyID); err != nil {
+			return nil, err
+		}
+		if err := doc.Assign(keys.MGPSecret, secret); err != nil {
+			return nil, err
+		}
 	}
-	uid, _ := h.actor(ctx)
-	return h.instances.downloads.Issue(uid, Download{Path: b.Path})
-}
-
-// UpdateBackupPolicy 定时备份与保留份数。
-func (h *GameHostingUsecase) UpdateBackupPolicy(ctx context.Context, req *v1.UpdateGameServerBackupPolicyRequest) (*v1.GameServerBackupPolicy, error) {
-	s, _, _, opts, err := h.hosted(ctx, req.Id)
-	if err != nil {
+	if err := writeConfigDoc(dir, path, doc); err != nil {
 		return nil, err
 	}
-	if req.IntervalHours < 1 || req.IntervalHours > 24*30 || req.Keep < 1 || req.Keep > 200 {
-		return nil, ErrGameServerInvalid
-	}
-	opts.Backup.Enabled = req.Enabled
-	opts.Backup.IntervalHours = int(req.IntervalHours)
-	opts.Backup.Keep = int(req.Keep)
-	s.Options = opts.encode()
-	if _, err := h.servers.repo.Update(ctx, s); err != nil {
-		return nil, ErrSystem(err)
-	}
-	h.history(ctx, s.ID, "backup", "policy", map[string]string{
-		"enabled": boolStr(req.Enabled), "intervalHours": itoa(int(req.IntervalHours)), "keep": itoa(int(req.Keep)),
-	}, "success", "")
-	return h.policyInfo(ctx, s, opts), nil
+	l := &gameHostLayout{Dir: dir, ConfigFile: configFile, ConfigPath: path}
+	a.fillLayout(l, doc)
+	return l, nil
 }
 
-// scheduleLoop 定时备份：每 5 分钟检查一次到期的托管服务器。
-func (h *GameHostingUsecase) scheduleLoop() {
-	time.Sleep(time.Minute)
-	ticker := time.NewTicker(5 * time.Minute)
-	defer ticker.Stop()
-	for {
-		h.runSchedules()
-		<-ticker.C
+// processes 只有游戏服务端一个进程；Ctrl+C 停服时它下线全部玩家并保存后退出。
+func (a *overfieldHosting) processes(l *gameHostLayout, opts *gameHostingOptions) []gameHostProcess {
+	listens := map[string]string{}
+	for _, k := range ofListens {
+		if l.Listens[k.role] == "" || (k.role == "mgp" && l.MGPKeyID == "" && l.MGPSecret == "") {
+			continue
+		}
+		listens[k.role] = l.Listens[k.role]
 	}
+	return []gameHostProcess{{
+		Role:        "main",
+		Command:     exeName(ofExecutable) + " -c " + quoteArg(l.ConfigFile),
+		StopCommand: ctrlC,
+		StopTimeout: l.StopTimeout,
+		Listens:     listens,
+	}}
 }
 
-func (h *GameHostingUsecase) runSchedules() {
-	ctx := context.Background()
-	list, err := h.servers.repo.List(ctx)
-	if err != nil {
-		return
-	}
-	sort.SliceStable(list, func(i, j int) bool { return list[i].Name < list[j].Name })
-	now := time.Now()
-	for _, s := range list {
-		if s.Mode != entgameserver.ModeHosted || s.InstallDir == "" {
-			continue
-		}
-		opts := hostingOptionsOf(s)
-		p := opts.Backup
-		if !p.Enabled {
-			continue
-		}
-		if p.LastRun != nil && now.Sub(*p.LastRun) < time.Duration(p.IntervalHours)*time.Hour {
-			continue
-		}
-		if h.isBusy(s.ID) {
-			continue
-		}
-		ha, ok := hostAdapterOf(s.Game)
-		if !ok {
-			continue
-		}
-		l, err := h.layoutOf(s, ha, opts)
-		if err != nil {
-			continue
-		}
-		opts.Backup.LastRun = &now
-		s.Options = opts.encode()
-		if _, err := h.servers.repo.Update(ctx, s); err != nil {
-			continue
-		}
-		server, layout, o := s, l, opts
-		if _, err := h.submitTask(ctx, server, gameTaskBackup, "定时备份", []string{"snapshot", "archive"}, false, 0, func(ctx context.Context, r task.Reporter) error {
-			if _, err := h.runBackup(ctx, server, layout, o, "schedule", "", r); err != nil {
-				return err
-			}
-			h.pruneBackups(context.WithoutCancel(ctx), server, o.Backup.Keep)
-			return nil
-		}); err != nil {
-			h.log.Warnf("schedule backup of %s: %v", s.ID, err)
-		}
+// settingsSchema 配置字段的提示（config 包的结构与缺省值；时长为 Go duration 文本或秒数）。服务端只在启动时读取配置（资源与手写数据另有
+// 热重载），全部修改都要重启生效。
+func (a *overfieldHosting) settingsSchema() []*v1.GameSettingsSection {
+	return []*v1.GameSettingsSection{
+		{Key: "net", Fields: []*v1.GameSettingsField{
+			gsField("HttpNet.Listen", "listen"),
+			gsField("HttpNet.HotOssUrl", "string"),
+		}},
+		{Key: "gateway", Fields: []*v1.GameSettingsField{
+			gsField("GateWay.OuterAddr", "listen"),
+			gsField("GateWay.OuterIp", "string"),
+			gsField("GateWay.OuterPort", "int", gsRange(1, 65535)),
+			gsField("GateWay.MaxPlayerNum", "int", gsRange(0, 0)),
+			gsField("GateWay.WriteTimeout", "string"),
+			gsField("GateWay.SendQueueLimit", "int", gsRange(0, 0)),
+			gsField("GateWay.BlackCmd", "list"),
+		}},
+		{Key: "logserver", Fields: []*v1.GameSettingsField{
+			gsField("LogServer.OuterAddr", "listen"),
+			gsField("LogServer.OuterIp", "string"),
+			gsField("LogServer.OuterPort", "int", gsRange(1, 65535)),
+			gsField("LogServer.IsLogMsg", "bool"),
+		}},
+		{Key: "game", Fields: []*v1.GameSettingsField{
+			gsField("Game.PlayerSaveInterval", "string"),
+			gsField("Game.PlayerRetainTime", "string"),
+			gsField("Game.SlowTaskWarn", "string"),
+			gsField("Game.StallTimeout", "string"),
+			gsField("Game.MailboxLimit", "int", gsRange(0, 0)),
+		}},
+		{Key: "momoko", Fields: []*v1.GameSettingsField{
+			gsField("Momoko.Url", "url", gsRequired),
+			gsField("Momoko.AppId", "string", gsRequired),
+			gsField("Momoko.AppSecret", "secret", gsRequired),
+		}},
+		{Key: "pay", Fields: []*v1.GameSettingsField{
+			gsField("Pay.MerchantPrivateKey", "secret", gsRequired),
+			gsField("Pay.PlatformPublicKey", "string", gsRequired),
+			gsField("Pay.OrderExpire", "string"),
+		}},
+		{Key: "mgp", Fields: []*v1.GameSettingsField{
+			gsField("Mgp.Listen", "listen"),
+			gsField("Mgp.KeyId", "string"),
+			gsField("Mgp.Secret", "secret"),
+			gsField("Mgp.RequestDays", "int", gsRange(1, 0)),
+		}},
+		{Key: "database", Fields: []*v1.GameSettingsField{
+			gsField("DB.dbType", "enum", gsOptions("sqlite", "mysql", "postgres")),
+			gsField("DB.dsn", "secret"),
+			gsField("DB.readDsn", "list"),
+			gsField("DB.maxIdleConns", "int", gsRange(0, 0)),
+			gsField("DB.maxOpenConns", "int", gsRange(0, 0)),
+			gsField("DB.persistShardNum", "int", gsRange(0, 0)),
+		}},
+		{Key: "paths", Fields: []*v1.GameSettingsField{
+			gsField("Resources.ResourcePath", "path"),
+			gsField("Resources.DataPath", "path"),
+			gsField("Resources.ReloadCheckInterval", "string"),
+		}},
+		{Key: "other", Fields: []*v1.GameSettingsField{
+			gsField("mode", "enum", gsOptions("releases", "dev")),
+		}},
 	}
 }
 
@@ -3282,6 +3134,15 @@ func (h *GameHostingUsecase) CreateFileUpload(ctx context.Context, req *v1.Insta
 
 // ---- 日志 ----
 
+// relInside path 在 base 之内时返回相对路径（斜杠分隔）。
+func relInside(base, path string) (string, bool) {
+	rel, err := filepath.Rel(base, path)
+	if err != nil || rel == "." || strings.HasPrefix(rel, "..") || filepath.IsAbs(rel) {
+		return "", false
+	}
+	return filepath.ToSlash(rel), true
+}
+
 // ListLogs 服务端日志文件（<log.directory>/<模块>.log）。
 func (h *GameHostingUsecase) ListLogs(ctx context.Context, id string) (*v1.ListGameServerLogsResponse, error) {
 	s, ha, l, _, err := h.hosted(ctx, id)
@@ -3438,7 +3299,7 @@ type gakumasHosting struct {
 }
 
 func (g *gakumasHosting) Capabilities() []string {
-	return []string{"console", "files", "logs", "settings", "update", "resource", "backup"}
+	return []string{"console", "files", "logs", "settings", "update", "resource"}
 }
 
 func (g *gakumasHosting) Spec() GameHostingSpec {
@@ -3447,9 +3308,8 @@ func (g *gakumasHosting) Spec() GameHostingSpec {
 			{Key: "main", Executable: "gakumas-server", Listens: []string{"grpc", "http", "mgp"}},
 			{Key: "resource", Executable: "resource-server", Optional: true, Listens: []string{"resource"}},
 		},
-		ConfigFile:  gakumasConfigFile,
-		LogModules:  gakumasLogModules,
-		BackupScope: []string{gakumasConfigFile, "data/", "database"},
+		ConfigFile: gakumasConfigFile,
+		LogModules: gakumasLogModules,
 	}
 }
 
@@ -3549,7 +3409,6 @@ func (g *gakumasHosting) fillLayout(l *gameHostLayout, doc *jsondoc.Object) {
 		{Key: "grpc", Network: "tcp", Listen: l.Listens["grpc"]},
 		{Key: "http", Network: "tcp", Listen: l.Listens["http"]},
 	}
-	l.BackupDirs = []string{l.DataDir}
 	// 停服时保存全部玩家，单次落库期限是 game.save_timeout_seconds
 	l.StopTimeout = docInt(doc, "game.save_timeout_seconds", 15) + 15
 	l.Executable = filepath.Join(l.Dir, exeName("gakumas-server"))
@@ -3958,7 +3817,6 @@ func (g *gakumasHosting) settingsSchema() []*v1.GameSettingsSection {
 			gsField("game.save_timeout_seconds", "int", gsRange(1, 3600)),
 			gsField("game.response_cache_entries", "int", gsRange(1, 4096)),
 			gsField("game.response_cache_seconds", "int", gsRange(1, 86400)),
-			gsField("game.backup_keep", "int", gsRange(1, 100)),
 			gsField("game.login_log_days", "int", gsRange(1, 3650)),
 			gsField("game.gm_request_days", "int", gsRange(1, 3650)),
 			gsField("game.token_secret", "secret", gsRequired),
@@ -3996,14 +3854,10 @@ const (
 var gameTaskSteps = []struct{ key, title string }{
 	{"check", "检查新构建"},
 	{"stop", "停止服务端"},
-	{"backup", "备份"},
 	{"replace", "替换可执行文件"},
 	{"start", "启动服务端"},
 	{"health", "健康检查"},
 	{"rollback", "回滚"},
-	{"snapshot", "数据库快照"},
-	{"archive", "打包"},
-	{"extract", "解压"},
 	{"run", "运行资源服务器任务"},
 	{"restart", "重启资源服务器"},
 }
@@ -4319,10 +4173,10 @@ func (h *GameHostingUsecase) waitHealthy(ctx context.Context, s *gen.GameServer,
 	return "", fmt.Errorf("health_timeout: %v", last)
 }
 
-// UpdateBuild 更新服务端程序：检查 → 停止 → 备份（数据库、配置与驱动给出的目录）→ 替换 → 启动 → 健康检查；
-// 启动或健康检查失败时停止新版本、换回旧程序并从刚才的备份恢复数据，再按原状态启动。
+// UpdateBuild 更新服务端程序：检查 → 停止 → 替换（旧程序留在 .momoko/builds）→ 启动 → 健康检查；
+// 启动或健康检查失败时停止新版本、换回旧程序，再按原状态启动。
 func (h *GameHostingUsecase) UpdateBuild(ctx context.Context, req *v1.UpdateGameServerBuildRequest) (string, error) {
-	s, ha, l, opts, err := h.hosted(ctx, req.Id)
+	s, ha, l, _, err := h.hosted(ctx, req.Id)
 	if err != nil {
 		return "", err
 	}
@@ -4340,7 +4194,7 @@ func (h *GameHostingUsecase) UpdateBuild(ctx context.Context, req *v1.UpdateGame
 		timeout = 60 * time.Second
 	}
 	hist := h.history(ctx, s.ID, "server", "update", map[string]string{"from": cur.Version, "to": next.Version, "source": req.Path}, "running", "")
-	steps := []string{"check", "stop", "backup", "replace", "start", "health"}
+	steps := []string{"check", "stop", "replace", "start", "health"}
 	return h.submitTask(ctx, s, gameTaskBuild, "更新服务端", steps, false, 0, func(ctx context.Context, r task.Reporter) error {
 		params := map[string]string{"from": cur.Version, "to": next.Version, "source": req.Path}
 		fail := func(code string, err error) error {
@@ -4362,15 +4216,6 @@ func (h *GameHostingUsecase) UpdateBuild(ctx context.Context, req *v1.UpdateGame
 		if err != nil {
 			return fail("stop", err)
 		}
-		r.Step(stepTitle("backup"), "")
-		b, err := h.runBackup(ctx, s, l, opts, "update", "", r)
-		if err != nil {
-			if wasRunning {
-				_ = h.startRoles(ctx, s, "main")
-			}
-			return fail("backup", err)
-		}
-		params["backupId"] = b.ID
 		r.Step(stepTitle("replace"), "")
 		keep := filepath.Join(s.InstallDir, gameHostingDir, "builds", time.Now().Format("20060102-150405")+"-"+filepath.Base(l.Executable))
 		if err := copyFile(l.Executable, keep); err != nil {
@@ -4392,16 +4237,12 @@ func (h *GameHostingUsecase) UpdateBuild(ctx context.Context, req *v1.UpdateGame
 			if err := copyFile(keep, l.Executable); err != nil {
 				r.Log(task.LogError, "restore previous build: "+err.Error())
 			}
-			if err := h.extractBackup(context.WithoutCancel(ctx), s, l, b); err != nil {
-				r.Log(task.LogError, "restore data: "+err.Error())
-			}
 			if wasRunning {
 				if err := h.startRoles(context.WithoutCancel(ctx), s, "main"); err != nil {
 					r.Log(task.LogError, "start previous build: "+err.Error())
 				}
 			}
 			h.finishHistory(hist, "rolled_back", cause.Error(), params)
-			h.pruneBackups(context.WithoutCancel(ctx), s, opts.Backup.Keep)
 			return cause
 		}
 		r.Step(stepTitle("start"), "")
@@ -4425,7 +4266,6 @@ func (h *GameHostingUsecase) UpdateBuild(ctx context.Context, req *v1.UpdateGame
 			_ = os.Remove(abs)
 		}
 		h.finishHistory(hist, "success", "", params)
-		h.pruneBackups(context.WithoutCancel(ctx), s, opts.Backup.Keep)
 		return nil
 	})
 }

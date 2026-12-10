@@ -74,7 +74,7 @@ const srcRel = (id: string) => {
 /** 路径所在的功能区（外壳、views 下的目录、游戏、页面文案）；不在这些地方时为 undefined */
 const pathArea = (rel: string) => {
   if (rel.startsWith('layouts/')) return SHELL
-  const gm = rel.match(/^views\/game\/gm\/(gakumas|azurpromilia)\//)
+  const gm = rel.match(/^views\/game\/gm\/(gakumas|azurpromilia|overfield)\//)
   if (gm) return `gm-${gm[1]}`
   if (rel.startsWith('views/agent/code/')) return 'agent-code'
   if (rel.startsWith('views/instance/console/')) return 'instance-console'

@@ -44,7 +44,6 @@ export const executionOutcome = (e: GmExecution, op?: OperationDef): OperationOu
     errorCode: e.errorCode || undefined,
     errorMessage: e.errorMessage || undefined,
     dryRun: e.dryRun,
-    backupRef: e.backupRef || undefined,
     results: [],
   }
   if (e.targetKind === 'server') {

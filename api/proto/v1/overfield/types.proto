@@ -1,0 +1,334 @@
+syntax = "proto3";
+
+package v1.overfield;
+
+option go_package = "momoko/api/gen/v1/overfield;overfieldv1";
+
+// 开放空间 MGP 的数据结构。字段与 MGP 返回的 JSON 一一对应（字段名的 lowerCamel 即 JSON 名），
+// 由游戏服务端（Lolo）的数据直接解码；物品只带 ID，名称经 MGP /items 查询。
+// 时间均为 Unix 毫秒；可能超出 32 位的数值（时间、经验、数量、金额、合计）用 double。
+// 这里只有游戏数据本身：管理端（gm.proto）与用户通行证（passport.proto）各自定义请求与响应。
+
+// ---------------- 服务器 ----------------
+
+message ManifestGame {
+  string id = 1;
+  string name = 2;
+  string theme = 3;
+  string icon = 4;
+}
+
+message ResourceVersion {
+  // 目标客户端版本
+  string client = 1;
+}
+
+message ManifestServer {
+  // 服务端版本
+  string version = 1;
+  ResourceVersion resource = 2;
+}
+
+message Manifest {
+  int32 protocol = 1;
+  ManifestGame game = 2;
+  ManifestServer server = 3;
+}
+
+message Health {
+  string name = 1;
+  bool ok = 2;
+  string detail = 3;
+  double latency_ms = 4;
+}
+
+// 实时状态：在线为已登录且连接中的玩家数，注册与今日新增为玩家数。
+message Status {
+  double online = 1;
+  double registered = 2;
+  double new_today = 3;
+  double uptime_seconds = 4;
+  double now = 5;
+  string version = 6;
+  ResourceVersion resource = 7;
+  repeated Health health = 8;
+}
+
+// ---------------- 物品 ----------------
+
+// 物品：type 为背包种类（EBagItemTag 去掉前缀），quality 为品质。
+message Item {
+  int32 id = 1;
+  string name = 2;
+  string type = 3;
+  int32 quality = 4;
+}
+
+message ItemPage {
+  repeated Item items = 1;
+}
+
+// 物品与数量（邮件附件、兑换码奖励、寄送的实物）。
+message ItemNum {
+  int32 id = 1;
+  double num = 2;
+}
+
+// ---------------- 玩家 ----------------
+
+// 玩家条目：pid 为玩家 ID（游戏内显示的玩家 ID），sdk_uid 为登录账号 ID，account 为账号名；还没有建角色时 name 为空、level 为 0。
+message Player {
+  string pid = 1;
+  string sdk_uid = 2;
+  string account = 3;
+  // 账号属于的通行证用户 id（开发构建的账号密码账号为空）
+  string passport_uid = 4;
+  string name = 5;
+  int32 level = 6;
+  int32 world_level = 7;
+  // 性别（Lolo 个人信息的 sex）
+  int32 sex = 8;
+  // 头像（个人信息的 head）
+  int32 head = 9;
+  double created_at = 10;
+  double last_login_at = 11;
+  bool online = 12;
+}
+
+message PlayerCounts {
+  double all = 1;
+  double online = 2;
+}
+
+message PlayerPage {
+  repeated Player items = 1;
+  string next_cursor = 2;
+  double total = 3;
+  PlayerCounts summary = 4;
+}
+
+// 个人信息概览。
+message Overview {
+  string sign = 1;
+  string birthday = 2;
+  double exp = 3;
+  int32 account_type = 4;
+  // 玩家标签（客户端按位读取，如 GM 标签）
+  double tags = 5;
+  double garden_likes = 6;
+}
+
+// 一项限制：type 为 0 禁言、1 禁止搜索好友、2 禁止添加好友、3 静默禁言、4 不上深渊排行、5 不上联合演练排行。
+message Forbidden {
+  int32 type = 1;
+  double until = 2;
+  string reason = 3;
+  bool active = 4;
+}
+
+// 玩家条目、概览（没有建角色时为空）与各项限制。
+message PlayerDetail {
+  Player player = 1;
+  Overview overview = 2;
+  repeated Forbidden forbiddens = 3;
+}
+
+// ---------------- 订单 ----------------
+
+// 付费订单：amount 为人民币分（也是 Momoko 的 M 币最小单位）；status 为 created 待付款、paid 已付款待发货、delivered 已发货、
+// closed 已关闭、refunded 已退款；to_pid 为好友心愿单赠礼的收礼玩家。
+message PayOrder {
+  string order_id = 1;
+  string pid = 2;
+  string to_pid = 3;
+  int32 shop_id = 4;
+  int32 grid_id = 5;
+  string goods_id = 6;
+  int32 item_id = 7;
+  double item_num = 8;
+  double amount = 9;
+  string product_name = 10;
+  string status = 11;
+  string momoko_no = 12;
+  double created_at = 13;
+  double paid_at = 14;
+  double delivered_at = 15;
+  double closed_at = 16;
+  double refunded_at = 17;
+}
+
+message PayOrderPage {
+  repeated PayOrder items = 1;
+}
+
+// ---------------- 邮件与兑换码 ----------------
+
+// 全服邮件：days 为有效天数（0 为不过期）。
+message GlobalMail {
+  int32 id = 1;
+  string sender = 2;
+  string title = 3;
+  string content = 4;
+  int32 days = 5;
+  repeated ItemNum items = 6;
+}
+
+message GlobalMailPage {
+  repeated GlobalMail items = 1;
+  string next_cursor = 2;
+}
+
+// 兑换码：batch 为批次名称；start_at、end_at 为 0 不限；max_uses 为全服可兑换次数（0 不限），每名玩家一次。
+message Code {
+  string code = 1;
+  string batch = 2;
+  double start_at = 3;
+  double end_at = 4;
+  int32 max_uses = 5;
+  int32 used = 6;
+  bool disabled = 7;
+  repeated ItemNum items = 8;
+}
+
+message CodePage {
+  repeated Code items = 1;
+  string next_cursor = 2;
+  double total = 3;
+}
+
+message CodeUse {
+  string pid = 1;
+  double used_at = 2;
+}
+
+message CodeUsePage {
+  repeated CodeUse items = 1;
+}
+
+// ---------------- 运营 ----------------
+
+// 定时的滚动公告：start_at–end_at 内每 interval_seconds 秒推送一次（0 只推送一次）；start_at 为 0 的是烟火大会公告的文本。
+message RollNotice {
+  int32 id = 1;
+  string text = 2;
+  double start_at = 3;
+  double end_at = 4;
+  double interval_seconds = 5;
+}
+
+message RollNoticePage {
+  repeated RollNotice items = 1;
+}
+
+// 推荐的场景频道。
+message RecommendChannel {
+  int32 channel = 1;
+  string image_url = 2;
+  string image_id = 3;
+  string title = 4;
+}
+
+message RecommendChannelPage {
+  repeated RecommendChannel items = 1;
+}
+
+// 关闭的功能：module 为 1 卡池、2 活动（ids 为关闭的卡池、活动 ID），3 多人玩法、4 家园、5 照片、6 聊天、7 改名、8 签名（整个功能）。
+message ClosedModule {
+  int32 module = 1;
+  repeated int32 ids = 2;
+}
+
+message ClosedModulePage {
+  repeated ClosedModule items = 1;
+}
+
+message Questionnaire {
+  int32 id = 1;
+  string name = 2;
+  string url = 3;
+  double start_at = 4;
+  double end_at = 5;
+}
+
+message QuestionnairePage {
+  repeated Questionnaire items = 1;
+}
+
+// 举报：status 为 ReportStatus，chat_channel 为聊天频道类型，code 为被举报的照片分享码。
+message Report {
+  string id = 1;
+  string reporter_pid = 2;
+  string reported_pid = 3;
+  int32 status = 4;
+  int32 chat_channel = 5;
+  string role_name = 6;
+  int32 role_level = 7;
+  string reason = 8;
+  string chat_content = 9;
+  string code = 10;
+  double reported_at = 11;
+}
+
+message ReportPage {
+  repeated Report items = 1;
+  string next_cursor = 2;
+}
+
+// 收货地址：玩家为实物填写的收货信息与要寄送的物品；dispatch_at 为这批实物的寄送时段。
+message ExpressOrder {
+  string order_no = 1;
+  string pid = 2;
+  double dispatch_at = 3;
+  string name = 4;
+  string phone = 5;
+  string address = 6;
+  double created_at = 7;
+  repeated ItemNum items = 8;
+}
+
+message ExpressOrderPage {
+  repeated ExpressOrder items = 1;
+}
+
+// ---------------- 操作结果 ----------------
+
+message MailFailure {
+  string pid = 1;
+  string error = 2;
+}
+
+message KoiWinner {
+  string code = 1;
+  string pid = 2;
+}
+
+// GM 操作的结果（各操作只填自己的字段）。
+message OperationData {
+  // 作用的玩家
+  string pid = 1;
+  // mail.send：全服邮件 ID，或逐个发送的成功数与失败
+  int32 global_id = 2;
+  int32 sent = 3;
+  repeated MailFailure failed = 4;
+  // code.create：兑换码；code.disable / enable：兑换码
+  repeated string codes = 5;
+  string code = 6;
+  // 公告、问卷、活动的 ID 与文本
+  double id = 7;
+  string text = 8;
+  // pay.order.confirm / close：操作后的订单
+  PayOrder order = 9;
+  // activity.koi：中奖的抽奖码
+  repeated KoiWinner winners = 10;
+  // module.close / open
+  int32 module = 11;
+  repeated int32 ids = 12;
+  // photo.audit
+  optional bool pass = 13;
+  // activity.progress
+  double progress = 14;
+  // 试运行
+  bool dry_run = 15;
+  // player.kick：调用时玩家是否在线（不在线也成功，登录凭据照样作废）
+  bool online = 16;
+}

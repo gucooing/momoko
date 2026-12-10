@@ -7,16 +7,24 @@ option go_package = "momoko/api/gen/v1;v1";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 import "v1/file.proto";
+import "v1/game_common.proto";
 import "momoko/access.proto";
 
 // 管理后台的客户端 Hook：每个游戏、每个平台只有一个 Hook 包。上传的是明文包，Momoko 用这个版本新生成的密钥加密后保存，
 // 替换掉原来的（原来的文件与密钥一起删掉），玩家下次启动就用新的。只在主控上。
 service ClientHookAdminService {
-  // Momoko 认识的每个游戏的每个平台，各自现在的 Hook 包
+  // 已上传的 Hook 包（每个游戏、平台一个；没有上传的游戏、平台不出现）
   rpc ListClientHooks(ClientHookEmpty) returns (ListClientHooksResponse) {
     option (momoko.access) = {permission: "game:hook"};
     option (google.api.http) = {
       get: "/api/v1/game/client-hooks"
+    };
+  }
+  // 玩家下载 Hook 包、申请版本密钥的记录（成功与失败都有，保留 180 天），从新到旧
+  rpc ListClientHookAccesses(ListClientHookAccessesRequest) returns (ListClientHookAccessesResponse) {
+    option (momoko.access) = {permission: "game:hook"};
+    option (google.api.http) = {
+      get: "/api/v1/game/client-hooks/accesses"
     };
   }
   // 申请上传一个明文包：标准的分片上传，传进自己的暂存目录，上传完按 upload_id 取走
@@ -47,7 +55,7 @@ service ClientHookAdminService {
 message ClientHookEmpty {}
 
 message ClientHook {
-  // 游戏 ID（gakumas、azurpromilia）
+  // 游戏 ID（gakumas、azurpromilia、overfield）
   string game = 1;
   // windows / android
   string platform = 2;
@@ -60,19 +68,67 @@ message ClientHook {
   // 上传的后台用户名（用户已删除时为空）
   string uploader = 6;
   google.protobuf.Timestamp upload_time = 7;
-}
-
-message ClientHookSlot {
-  string game = 1;
-  // windows / android
-  string platform = 2;
-  // 还没有上传时为空
-  ClientHook hook = 3;
+  // 这个版本的 id（访问记录里的版本 id）
+  string id = 8;
 }
 
 message ListClientHooksResponse {
   // 按游戏、平台排列
-  repeated ClientHookSlot slots = 1;
+  repeated ClientHook hooks = 1;
+}
+
+message ListClientHookAccessesRequest {
+  // 游戏（空为全部）
+  string game = 1;
+  // windows / android（空为全部）
+  string platform = 2;
+  // download 下载 / key 申请密钥（空为全部）
+  string kind = 3;
+  // 通行证用户 id（空为全部）
+  string user_id = 4;
+  // 服务器 id（空为全部）
+  string server_id = 5;
+  // ok 成功 / fail 失败（空为全部）
+  string result = 6;
+  int32 page = 7;
+  // 默认 20，最大 100
+  int32 page_size = 8;
+}
+
+message ClientHookAccessUser {
+  string id = 1;
+  // 通行证用户名（已注销为空）
+  string username = 2;
+  // 通行证昵称
+  string name = 3;
+}
+
+// 一次下载或申请密钥。
+message ClientHookAccess {
+  string id = 1;
+  // download 下载加密包 / key 申请版本密钥
+  string kind = 2;
+  ClientHookAccessUser user = 3;
+  // 请求的服务器（已删除的只有 id）
+  GameServerBrief server = 4;
+  // 服务器所属的游戏（没能确定时为空）
+  string game = 5;
+  string platform = 6;
+  // 请求的版本 id
+  string hook_id = 7;
+  // 这个版本的 Hook 版本号（版本已被替换或不存在时为空）
+  string version = 8;
+  bool success = 9;
+  // 失败原因代码（如 PASSPORT_LAUNCH_NO_ACCESS、CLIENT_HOOK_NOT_FOUND、CLIENT_HOOK_KEY_REQUEST_INVALID）
+  string error_code = 10;
+  string ip = 11;
+  string user_agent = 12;
+  google.protobuf.Timestamp created_at = 13;
+}
+
+message ListClientHookAccessesResponse {
+  repeated ClientHookAccess items = 1;
+  int32 total = 2;
 }
 
 message CreateClientHookUploadRequest {

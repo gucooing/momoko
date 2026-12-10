@@ -400,7 +400,7 @@ service PassportService {
     };
   }
   // 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-  // 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+  // 没加入 400 PASSPORT_LAUNCH_NO_ACCESS；被封禁 400 PASSPORT_LAUNCH_BANNED；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE
   rpc IssuePassportLaunchTicket(PassportLaunchServerRequest) returns (PassportLaunchTicket) {
     option (momoko.access) = {login: true};
     option (google.api.http) = {
@@ -782,7 +782,15 @@ message PassportGameAccount {
   string avatar_asset = 6;
 }
 
-// 一台我能用的服务器。
+// 我在一台服务器上被封禁：封禁期间不能启动，游戏空间、自助、兑换码都用不了。
+message PassportBan {
+  // 截止时间（为空是永久）
+  google.protobuf.Timestamp until = 1;
+  // 原因
+  string reason = 2;
+}
+
+// 一台我能用或被封禁的服务器。
 message PassportGame {
   GameServerBrief server = 1;
   // 我在游戏里的号（还没进过游戏为空）
@@ -794,6 +802,8 @@ message PassportGame {
   google.protobuf.Timestamp last_launch_at = 5;
   // 这台服务器开放给玩家的自助指令数
   int32 self_service = 6;
+  // 封禁中时有：这台服务器打不开
+  PassportBan ban = 7;
 }
 
 message PassportGameKind {
@@ -947,7 +957,7 @@ message RedeemPassportGiftCodeRequest {
 }
 
 message RedeemPassportGiftCodeResponse {
-  // success / already_redeemed / expired / not_started / exhausted / disabled / not_eligible / banned / rate_limited / not_found / failed
+  // success / already_redeemed / expired / not_started / exhausted / disabled / not_eligible / rate_limited / not_found / failed
   string result = 1;
   repeated GameReward rewards = 2;
   string execution_id = 3;
@@ -972,12 +982,14 @@ message PassportLaunchServer {
   PassportLaunchEndpoints endpoints = 2;
   // 我在游戏里的号（没进过游戏、不能用或游戏没回答时为空）；第一次登录时游戏自动建号
   PassportGameAccount account = 3;
-  // 我能不能用：ok / no_access 不能用（引导去通行证网页 /invite 输入邀请码）
+  // 我能不能用：ok / no_access 没加入（引导去通行证网页 /invite 输入邀请码）/ banned 封禁中（见 ban）
   string access = 4;
   // 现在能不能启动：服务器还没准备好时为 false，客户端只提示暂时无法启动
   bool ready = 5;
   // 最近一次启动（没启动过为空）
   google.protobuf.Timestamp last_launch_at = 6;
+  // access 为 banned 时的封禁
+  PassportBan ban = 7;
 }
 
 message ListPassportLaunchServersResponse {

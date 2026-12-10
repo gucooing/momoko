@@ -181,19 +181,6 @@ const OPERATIONS: Record<string, { fields: FieldDef[]; params?: (p: Params) => P
     params: (p) => ({ exp: int(p.exp) }),
   },
   'player.kick': { fields: [] },
-  'player.ban': {
-    fields: [
-      { key: 'permanent', type: 'checkbox', labelKey: 'game.self.banPermanent' },
-      { key: 'until', type: 'datetime', labelKey: 'game.self.banUntil', required: true, showIf: (m) => !m.permanent },
-      { key: 'banReason', type: 'text', labelKey: 'game.self.banReason', maxLength: 256 },
-    ],
-    params: (p) => ({
-      permanent: !!p.permanent,
-      until: p.permanent ? 0 : new Date(str(p.until)).getTime() || 0,
-      reason: str(p.banReason),
-    }),
-  },
-  'player.unban': { fields: [] },
   'player.password': {
     fields: [{ key: 'password', type: 'password', labelKey: 'game.self.password', required: true }],
     params: (p) => ({ password: String(p.password ?? '') }),
@@ -342,10 +329,7 @@ const summarize = (command: string, data: Record<string, unknown> | undefined): 
     case 'supportCard.grantAll':
       return t('game.self.sum.supportCards', { n: n(data.gifts) })
     case 'player.kick':
-      return data.sessionEnded ? t('game.self.sum.kicked') : t('game.self.sum.notOnline')
-    case 'player.ban':
-    case 'player.unban':
-      return n(data.after) ? t('game.self.sum.bannedUntil', { time: fmtTime(n(data.after)) }) : t('game.self.sum.unbanned')
+      return data.online ? t('game.self.sum.kicked') : t('game.self.sum.notOnline')
     case 'player.password':
       return t('game.self.sum.password')
     case 'player.rename':

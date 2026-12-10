@@ -70,6 +70,7 @@ import type { GashaDraw, Memory, PlayerPvp, Session } from '@/games/gakumas/type
 import type { GmExecution } from '@/types/v1/game_gm'
 import { useGakumasContext } from '../../context'
 import { usePlayerPage } from '../context'
+import { banText } from '../../../passportBan'
 import { catalogImage, gradeLabel, rarityLabel } from '../shared/game'
 import { gmExecutionsQuery } from '../shared/executions'
 import { toMs, useGmFormat } from '../../../format'
@@ -80,7 +81,7 @@ const ctx = useGakumasContext()
 const page = usePlayerPage()
 const lookup = useCatalogLookup()
 const menuStore = useMenuStore()
-const { num, when, dateTime, date } = useGmFormat()
+const { num, when, dateTime } = useGmFormat()
 
 const o = computed(() => page.player.value?.overview)
 
@@ -157,9 +158,8 @@ const facts = computed(() => {
   const ov = o.value
   if (!p) return []
   const run = ov?.produce
-  const ban = p.bannedUntil
-    ? `${p.bannedUntil >= Number.MAX_SAFE_INTEGER ? t('gmData.players.bannedForever') : t('gmData.players.bannedUntil', { date: date(p.bannedUntil) })}${p.banReason ? ` · ${p.banReason}` : ''}`
-    : t('gmData.overview.none')
+  const passportBan = page.link.value?.ban
+  const ban = passportBan ? banText(passportBan, true) : t('gmData.overview.none')
   return [
     { key: 'created', label: t('gmData.overview.created'), value: dateTime(p.createdAt) },
     { key: 'logins', label: t('gmData.overview.logins'), value: t('gmData.overview.loginCount', { total: num(p.logins?.total), today: num(p.logins?.today) }) },

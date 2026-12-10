@@ -139,6 +139,26 @@ func SeenAt(v time.Time) predicate.PassportPlay {
 	return predicate.PassportPlay(sql.FieldEQ(FieldSeenAt, v))
 }
 
+// BanUntil applies equality check predicate on the "ban_until" field. It's identical to BanUntilEQ.
+func BanUntil(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEQ(FieldBanUntil, v))
+}
+
+// BanReason applies equality check predicate on the "ban_reason" field. It's identical to BanReasonEQ.
+func BanReason(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEQ(FieldBanReason, v))
+}
+
+// BannedBy applies equality check predicate on the "banned_by" field. It's identical to BannedByEQ.
+func BannedBy(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEQ(FieldBannedBy, v))
+}
+
+// BannedAt applies equality check predicate on the "banned_at" field. It's identical to BannedAtEQ.
+func BannedAt(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEQ(FieldBannedAt, v))
+}
+
 // CreateTimeEQ applies the EQ predicate on the "create_time" field.
 func CreateTimeEQ(v time.Time) predicate.PassportPlay {
 	return predicate.PassportPlay(sql.FieldEQ(FieldCreateTime, v))
@@ -967,6 +987,256 @@ func SeenAtLT(v time.Time) predicate.PassportPlay {
 // SeenAtLTE applies the LTE predicate on the "seen_at" field.
 func SeenAtLTE(v time.Time) predicate.PassportPlay {
 	return predicate.PassportPlay(sql.FieldLTE(FieldSeenAt, v))
+}
+
+// StatusEQ applies the EQ predicate on the "status" field.
+func StatusEQ(v Status) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEQ(FieldStatus, v))
+}
+
+// StatusNEQ applies the NEQ predicate on the "status" field.
+func StatusNEQ(v Status) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNEQ(FieldStatus, v))
+}
+
+// StatusIn applies the In predicate on the "status" field.
+func StatusIn(vs ...Status) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldIn(FieldStatus, vs...))
+}
+
+// StatusNotIn applies the NotIn predicate on the "status" field.
+func StatusNotIn(vs ...Status) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNotIn(FieldStatus, vs...))
+}
+
+// BanUntilEQ applies the EQ predicate on the "ban_until" field.
+func BanUntilEQ(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEQ(FieldBanUntil, v))
+}
+
+// BanUntilNEQ applies the NEQ predicate on the "ban_until" field.
+func BanUntilNEQ(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNEQ(FieldBanUntil, v))
+}
+
+// BanUntilIn applies the In predicate on the "ban_until" field.
+func BanUntilIn(vs ...time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldIn(FieldBanUntil, vs...))
+}
+
+// BanUntilNotIn applies the NotIn predicate on the "ban_until" field.
+func BanUntilNotIn(vs ...time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNotIn(FieldBanUntil, vs...))
+}
+
+// BanUntilGT applies the GT predicate on the "ban_until" field.
+func BanUntilGT(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldGT(FieldBanUntil, v))
+}
+
+// BanUntilGTE applies the GTE predicate on the "ban_until" field.
+func BanUntilGTE(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldGTE(FieldBanUntil, v))
+}
+
+// BanUntilLT applies the LT predicate on the "ban_until" field.
+func BanUntilLT(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldLT(FieldBanUntil, v))
+}
+
+// BanUntilLTE applies the LTE predicate on the "ban_until" field.
+func BanUntilLTE(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldLTE(FieldBanUntil, v))
+}
+
+// BanUntilIsNil applies the IsNil predicate on the "ban_until" field.
+func BanUntilIsNil() predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldIsNull(FieldBanUntil))
+}
+
+// BanUntilNotNil applies the NotNil predicate on the "ban_until" field.
+func BanUntilNotNil() predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNotNull(FieldBanUntil))
+}
+
+// BanReasonEQ applies the EQ predicate on the "ban_reason" field.
+func BanReasonEQ(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEQ(FieldBanReason, v))
+}
+
+// BanReasonNEQ applies the NEQ predicate on the "ban_reason" field.
+func BanReasonNEQ(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNEQ(FieldBanReason, v))
+}
+
+// BanReasonIn applies the In predicate on the "ban_reason" field.
+func BanReasonIn(vs ...string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldIn(FieldBanReason, vs...))
+}
+
+// BanReasonNotIn applies the NotIn predicate on the "ban_reason" field.
+func BanReasonNotIn(vs ...string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNotIn(FieldBanReason, vs...))
+}
+
+// BanReasonGT applies the GT predicate on the "ban_reason" field.
+func BanReasonGT(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldGT(FieldBanReason, v))
+}
+
+// BanReasonGTE applies the GTE predicate on the "ban_reason" field.
+func BanReasonGTE(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldGTE(FieldBanReason, v))
+}
+
+// BanReasonLT applies the LT predicate on the "ban_reason" field.
+func BanReasonLT(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldLT(FieldBanReason, v))
+}
+
+// BanReasonLTE applies the LTE predicate on the "ban_reason" field.
+func BanReasonLTE(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldLTE(FieldBanReason, v))
+}
+
+// BanReasonContains applies the Contains predicate on the "ban_reason" field.
+func BanReasonContains(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldContains(FieldBanReason, v))
+}
+
+// BanReasonHasPrefix applies the HasPrefix predicate on the "ban_reason" field.
+func BanReasonHasPrefix(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldHasPrefix(FieldBanReason, v))
+}
+
+// BanReasonHasSuffix applies the HasSuffix predicate on the "ban_reason" field.
+func BanReasonHasSuffix(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldHasSuffix(FieldBanReason, v))
+}
+
+// BanReasonEqualFold applies the EqualFold predicate on the "ban_reason" field.
+func BanReasonEqualFold(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEqualFold(FieldBanReason, v))
+}
+
+// BanReasonContainsFold applies the ContainsFold predicate on the "ban_reason" field.
+func BanReasonContainsFold(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldContainsFold(FieldBanReason, v))
+}
+
+// BannedByEQ applies the EQ predicate on the "banned_by" field.
+func BannedByEQ(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEQ(FieldBannedBy, v))
+}
+
+// BannedByNEQ applies the NEQ predicate on the "banned_by" field.
+func BannedByNEQ(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNEQ(FieldBannedBy, v))
+}
+
+// BannedByIn applies the In predicate on the "banned_by" field.
+func BannedByIn(vs ...string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldIn(FieldBannedBy, vs...))
+}
+
+// BannedByNotIn applies the NotIn predicate on the "banned_by" field.
+func BannedByNotIn(vs ...string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNotIn(FieldBannedBy, vs...))
+}
+
+// BannedByGT applies the GT predicate on the "banned_by" field.
+func BannedByGT(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldGT(FieldBannedBy, v))
+}
+
+// BannedByGTE applies the GTE predicate on the "banned_by" field.
+func BannedByGTE(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldGTE(FieldBannedBy, v))
+}
+
+// BannedByLT applies the LT predicate on the "banned_by" field.
+func BannedByLT(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldLT(FieldBannedBy, v))
+}
+
+// BannedByLTE applies the LTE predicate on the "banned_by" field.
+func BannedByLTE(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldLTE(FieldBannedBy, v))
+}
+
+// BannedByContains applies the Contains predicate on the "banned_by" field.
+func BannedByContains(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldContains(FieldBannedBy, v))
+}
+
+// BannedByHasPrefix applies the HasPrefix predicate on the "banned_by" field.
+func BannedByHasPrefix(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldHasPrefix(FieldBannedBy, v))
+}
+
+// BannedByHasSuffix applies the HasSuffix predicate on the "banned_by" field.
+func BannedByHasSuffix(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldHasSuffix(FieldBannedBy, v))
+}
+
+// BannedByEqualFold applies the EqualFold predicate on the "banned_by" field.
+func BannedByEqualFold(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEqualFold(FieldBannedBy, v))
+}
+
+// BannedByContainsFold applies the ContainsFold predicate on the "banned_by" field.
+func BannedByContainsFold(v string) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldContainsFold(FieldBannedBy, v))
+}
+
+// BannedAtEQ applies the EQ predicate on the "banned_at" field.
+func BannedAtEQ(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldEQ(FieldBannedAt, v))
+}
+
+// BannedAtNEQ applies the NEQ predicate on the "banned_at" field.
+func BannedAtNEQ(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNEQ(FieldBannedAt, v))
+}
+
+// BannedAtIn applies the In predicate on the "banned_at" field.
+func BannedAtIn(vs ...time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldIn(FieldBannedAt, vs...))
+}
+
+// BannedAtNotIn applies the NotIn predicate on the "banned_at" field.
+func BannedAtNotIn(vs ...time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNotIn(FieldBannedAt, vs...))
+}
+
+// BannedAtGT applies the GT predicate on the "banned_at" field.
+func BannedAtGT(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldGT(FieldBannedAt, v))
+}
+
+// BannedAtGTE applies the GTE predicate on the "banned_at" field.
+func BannedAtGTE(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldGTE(FieldBannedAt, v))
+}
+
+// BannedAtLT applies the LT predicate on the "banned_at" field.
+func BannedAtLT(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldLT(FieldBannedAt, v))
+}
+
+// BannedAtLTE applies the LTE predicate on the "banned_at" field.
+func BannedAtLTE(v time.Time) predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldLTE(FieldBannedAt, v))
+}
+
+// BannedAtIsNil applies the IsNil predicate on the "banned_at" field.
+func BannedAtIsNil() predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldIsNull(FieldBannedAt))
+}
+
+// BannedAtNotNil applies the NotNil predicate on the "banned_at" field.
+func BannedAtNotNil() predicate.PassportPlay {
+	return predicate.PassportPlay(sql.FieldNotNull(FieldBannedAt))
 }
 
 // And groups predicates with the AND operator between them.

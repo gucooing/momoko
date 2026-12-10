@@ -112,7 +112,7 @@ a{color:var(--pInk)}a:hover{color:var(--ink)}
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
       <div class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 8px">
         <span style="font-size: 16px; font-weight: 800">管理端：能进就能执行全部指令</span>
-        <span style="font-size: 13px; line-height: 1.75; color: var(--ink2)">沿用现有用户权限，只加一个权限项 <span class="mono">game:gm</span>（能否进入 GM 运营）。能进的管理员可以对任何服务器执行全部指令，不做按角色、按指令的授权。风险等级只决定交互：「高」要填原因，「危险」执行前自动备份；不做任何二次确认。</span>
+        <span style="font-size: 13px; line-height: 1.75; color: var(--ink2)">沿用现有用户权限，只加一个权限项 <span class="mono">game:gm</span>（能否进入 GM 运营）。能进的管理员可以对任何服务器执行全部指令，不做按角色、按指令的授权。风险等级只决定交互：「高」要填原因；不做任何二次确认。</span>
       </div>
       <div class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 8px">
         <span style="font-size: 16px; font-weight: 800">玩家端：自助开放</span>
@@ -257,7 +257,7 @@ const RISKS = [
   { t: '低', cls: 'risk-1', rule: '可撤销、影响小，直接执行。', ex: '强制下线、改名、回满体力' },
   { t: '中', cls: 'risk-2', rule: '发东西进礼物箱，执行前显示预览。', ex: '发送到礼物箱、邮件补偿' },
   { t: '高', cls: 'risk-3', rule: '直接改数值或影响很多人，必须填原因。', ex: '改钻石、封禁、全服补偿、发布卡池' },
-  { t: '危险', cls: 'risk-4', rule: '不可逆，执行前自动备份当前进度。', ex: '回档、批量全卡、删除账号' }
+  { t: '危险', cls: 'risk-4', rule: '不可逆。', ex: '批量全卡、删除账号' }
 ];
 const S = { has: ['ok', '已有'], easy: ['info', '可直接做'], add: ['warn', '需新增'] };
 const CMDS = [
@@ -280,7 +280,6 @@ const CMDS = [
   ['玩法', '研修：标记通关 / 重置进度', 'seminar.clear · seminar.reset', '中', 'risk-2', '不开放', 'Seminar.json 4 组 25 题；EndSeminarExam 的通关记录', 'easy'],
   ['玩法', '塔：重置本月进度', 'tower.reset', '中', 'risk-2', '不开放', 'TowerModel + 月度排名赛季（data/Tower.json）', 'easy'],
   ['存档', '导出存档（JSON）', 'archive.export', '中', 'risk-2', '可开放（自己）', '档案解压后按 PlayerData 序列化', 'easy'],
-  ['存档', '回档到快照', 'archive.restore', '危险', 'risk-4', '不开放', '保存时保留最近 N 份档案快照（新表）', 'add'],
   ['运营', '全服补偿 / 定向邮件', 'mail.broadcast', '高', 'risk-3', '不开放', '按注册 / 最后登录筛选，后台任务逐个 WithPlayer', 'add'],
   ['运营', '兑换码（批次、次数、期限）', 'giftcode.*', '中', 'risk-2', '玩家端「兑换」开放', '新表 gift_code；兑换走 sendGift', 'add'],
   ['运营', '发布卡池 / 活动 / 公告 / 登录奖励', 'config.publish', '高', 'risk-3', '不开放', 'data/Gasha.json 等 + gdconf 热重载', 'add'],
@@ -307,7 +306,7 @@ class Component extends DCLogic {
       toggleDark: () => this.setState({ dark: !dark }),
       concepts: [
         { t: '游戏', d: IC.layers, av: 'av-g', s: '一款被适配的游戏，例如学マス、Minecraft 基岩版。带名称、图标、主题色、素材来源。' },
-        { t: '适配器', d: IC.plug, av: 'av-p', s: '编进 Momoko 的游戏驱动：托管驱动（安装、设置表单、更新、状态、备份）+ GM 驱动（原生 MGP 或桥接）。' },
+        { t: '适配器', d: IC.plug, av: 'av-p', s: '编进 Momoko 的游戏驱动：托管驱动（安装、设置表单、更新、状态）+ GM 驱动（原生 MGP 或桥接）。' },
         { t: '服务器', d: IC.server, av: 'av-a2', s: '某个游戏的一个服务端实例。同一游戏可以接入任意多个服务器，彼此完全独立：玩家、配置、策略、绑定都不共享，名称只是名字。' },
         { t: '接入方式', d: IC.sliders, av: 'av-a', s: '托管：Momoko 运行进程并做 GM；仅 GM：服务端在别处，只对接 MGP。两者随时可切换。' },
         { t: '通行证', d: IC.idcard, av: 'av-p', s: 'Momoko 账号就是玩家的统一账号；一个通行证绑定多个游戏、多个服务器的游戏账号。' },

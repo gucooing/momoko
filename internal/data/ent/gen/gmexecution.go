@@ -68,8 +68,6 @@ type GmExecution struct {
 	SuccessCount int `json:"success_count,omitempty"`
 	// 失败的目标数
 	FailedCount int `json:"failed_count,omitempty"`
-	// 服务端自动备份的 id（危险指令）
-	BackupRef string `json:"backup_ref,omitempty"`
 	// 错误码
 	ErrorCode string `json:"error_code,omitempty"`
 	// 错误信息
@@ -104,7 +102,7 @@ func (*GmExecution) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case gmexecution.FieldSuccessCount, gmexecution.FieldFailedCount, gmexecution.FieldDurationMs:
 			values[i] = new(sql.NullInt64)
-		case gmexecution.FieldID, gmexecution.FieldServerID, gmexecution.FieldCommand, gmexecution.FieldCommandTitle, gmexecution.FieldCommandGroup, gmexecution.FieldRisk, gmexecution.FieldTargetKind, gmexecution.FieldActorID, gmexecution.FieldActorName, gmexecution.FieldActorKind, gmexecution.FieldChannel, gmexecution.FieldClientIP, gmexecution.FieldPlatform, gmexecution.FieldParams, gmexecution.FieldReason, gmexecution.FieldStatus, gmexecution.FieldResult, gmexecution.FieldBackupRef, gmexecution.FieldErrorCode, gmexecution.FieldErrorMessage, gmexecution.FieldRequestID, gmexecution.FieldSource, gmexecution.FieldReviewedBy, gmexecution.FieldReviewerName, gmexecution.FieldReviewNote:
+		case gmexecution.FieldID, gmexecution.FieldServerID, gmexecution.FieldCommand, gmexecution.FieldCommandTitle, gmexecution.FieldCommandGroup, gmexecution.FieldRisk, gmexecution.FieldTargetKind, gmexecution.FieldActorID, gmexecution.FieldActorName, gmexecution.FieldActorKind, gmexecution.FieldChannel, gmexecution.FieldClientIP, gmexecution.FieldPlatform, gmexecution.FieldParams, gmexecution.FieldReason, gmexecution.FieldStatus, gmexecution.FieldResult, gmexecution.FieldErrorCode, gmexecution.FieldErrorMessage, gmexecution.FieldRequestID, gmexecution.FieldSource, gmexecution.FieldReviewedBy, gmexecution.FieldReviewerName, gmexecution.FieldReviewNote:
 			values[i] = new(sql.NullString)
 		case gmexecution.FieldCreateTime, gmexecution.FieldUpdateTime, gmexecution.FieldReviewedAt, gmexecution.FieldFinishedAt:
 			values[i] = new(sql.NullTime)
@@ -279,12 +277,6 @@ func (_m *GmExecution) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.FailedCount = int(value.Int64)
 			}
-		case gmexecution.FieldBackupRef:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field backup_ref", values[i])
-			} else if value.Valid {
-				_m.BackupRef = value.String
-			}
 		case gmexecution.FieldErrorCode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field error_code", values[i])
@@ -453,9 +445,6 @@ func (_m *GmExecution) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("failed_count=")
 	builder.WriteString(fmt.Sprintf("%v", _m.FailedCount))
-	builder.WriteString(", ")
-	builder.WriteString("backup_ref=")
-	builder.WriteString(_m.BackupRef)
 	builder.WriteString(", ")
 	builder.WriteString("error_code=")
 	builder.WriteString(_m.ErrorCode)

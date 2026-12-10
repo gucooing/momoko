@@ -3,6 +3,7 @@
 // 学マス 的 ID → key 换算在 gakumas 命名空间里（gakumas.idolCardImage(skinId) 等）。
 import './gakumas/theme.css'
 import './azurpromilia/theme.css'
+import './overfield/theme.css'
 import {
   catalogEntryImage as gakumasCatalogImage,
   idolCardImage as gakumasIdolCardImage,

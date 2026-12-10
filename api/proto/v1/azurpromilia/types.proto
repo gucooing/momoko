@@ -77,8 +77,7 @@ message DailyStats {
 
 // ---------------- 玩家 ----------------
 
-// 玩家条目：pid 为账号 ID，display_id 为游戏内显示的玩家 ID（创角前为空）；
-// 封禁中时 banned 为 true，banned_until 为解封时间（0 为永久）。
+// 玩家条目：pid 为账号 ID，display_id 为游戏内显示的玩家 ID（创角前为空）。
 message Player {
   string pid = 1;
   string display_id = 2;
@@ -88,22 +87,18 @@ message Player {
   double created_at = 6;
   double last_login_at = 7;
   bool online = 8;
-  bool banned = 9;
-  double banned_until = 10;
-  string ban_reason = 11;
   // 性别：1 男、2 女（创角前为 0）
-  int32 sex = 12;
+  int32 sex = 9;
   // 名片的头像部件（playercard_dress ID，没有名片时为 0）
-  int32 head = 13;
+  int32 head = 10;
   // 这个账号属于的通行证用户 id（不是用通行证登录建的号为空）
-  string passport_uid = 14;
+  string passport_uid = 11;
 }
 
 // 各筛选的人数（带上其余筛选）。
 message PlayerCounts {
   double all = 1;
   double online = 2;
-  double banned = 3;
 }
 
 message PlayerPage {
@@ -248,11 +243,11 @@ message ItemChange {
   string resource_id = 8;
 }
 
-// 对一名玩家的操作结果（按操作只有对应的字段）：changes 为道具变化；kicked 为是否踢下线；
-// until、reason 为封禁；removed 为是否解除了封禁；name 为改后的昵称。
+// 对一名玩家的操作结果（按操作只有对应的字段）：changes 为道具变化；online 为踢下线时玩家是否在线（不在线也成功，登录令牌照样作废）；
+// until、reason 为禁言；removed 为是否解除了禁言；name 为改后的昵称。
 message OperationData {
   repeated ItemChange changes = 1;
-  bool kicked = 2;
+  bool online = 2;
   double until = 3;
   string reason = 4;
   bool removed = 5;

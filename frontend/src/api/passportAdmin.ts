@@ -3,14 +3,15 @@ import request from '@/utils/request'
 import { i18n, translate } from '@/locales'
 import type { SearchGameServersRequest, SearchGameServersResponse } from '@/types/v1/game_common'
 import type {
+  BanPassportUserGameRequest,
   CreatePassportInvitesRequest,
   CreatePassportInvitesResponse,
   GetPassportSettingsResponse,
   ListPassportInvitesRequest,
   ListPassportInvitesResponse,
   ListPassportInviteUsesResponse,
-  ListPassportServerMembersRequest,
-  ListPassportServerMembersResponse,
+  ListPassportServerUsersRequest,
+  ListPassportServerUsersResponse,
   ListPassportUserGamesResponse,
   ListPassportUserLoginLogsResponse,
   ListPassportUserSessionsResponse,
@@ -110,12 +111,19 @@ export const addPassportUserGame = (userId: string, serverId: string) =>
 /** 把他移出一台仅邀请的服务器：之后打不开它，正在玩的被踢下线；游戏里的号和数据保留。 */
 export const removePassportUserGame = (userId: string, serverId: string) => request.delete(`${users}/${seg(userId)}/games/${seg(serverId)}`, cfg())
 
-// ---------------- 服务器的成员 ----------------
+/** 封禁：禁止他使用一台服务器到 until（不填为永久），正在玩的被踢下线；已经封禁的改成这次的截止时间与原因。 */
+export const banPassportUserGame = (req: BanPassportUserGameRequest) =>
+  request.put(`${users}/${seg(req.userId)}/games/${seg(req.serverId)}/ban`, req, cfg())
 
-/** 加入了一台仅邀请服务器的人（新加入的在前）；加人、移出用 addPassportUserGame / removePassportUserGame。 */
-export const listPassportServerMembers = (params: ListPassportServerMembersRequest) => {
+/** 解除他在一台服务器上的封禁。 */
+export const unbanPassportUserGame = (userId: string, serverId: string) => request.delete(`${users}/${seg(userId)}/games/${seg(serverId)}/ban`, cfg())
+
+// ---------------- 服务器的用户 ----------------
+
+/** 用过一台服务器的通行证用户与各自在这台服务器上的状态（最近使用的在前）；加入、移出、封禁、解封用上面的接口。 */
+export const listPassportServerUsers = (params: ListPassportServerUsersRequest) => {
   const { serverId, ...rest } = params
-  return request.get<ListPassportServerMembersResponse>(`/game/passport/servers/${seg(serverId)}/members`, cfg({ params: rest }))
+  return request.get<ListPassportServerUsersResponse>(`/game/passport/servers/${seg(serverId)}/users`, cfg({ params: rest }))
 }
 
 // ---------------- 邀请 ----------------

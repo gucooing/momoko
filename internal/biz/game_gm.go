@@ -13,6 +13,7 @@ import (
 	"momoko/pkg/mgp"
 	"momoko/pkg/mgp/games"
 	"momoko/pkg/response"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -122,15 +123,17 @@ type GmRepo interface {
 type GmUsecase struct {
 	servers    *GameServerUsecase
 	repo       GmRepo
+	passports  PassportRepo
 	clientLogs GmClientLogRepo
 	users      UserRepo
 	log        *log.Helper
 }
 
-func NewGmUsecase(servers *GameServerUsecase, repo GmRepo, clientLogs GmClientLogRepo, users UserRepo, logger log.Logger) *GmUsecase {
+func NewGmUsecase(servers *GameServerUsecase, repo GmRepo, passports PassportRepo, clientLogs GmClientLogRepo, users UserRepo, logger log.Logger) *GmUsecase {
 	return &GmUsecase{
 		servers:    servers,
 		repo:       repo,
+		passports:  passports,
 		clientLogs: clientLogs,
 		users:      users,
 		log:        log.NewHelper(log.With(logger, "module", "biz/game_gm")),
@@ -181,13 +184,22 @@ func (uc *GmUsecase) Context(ctx context.Context, userID, serverID string) (*v1.
 	return out, nil
 }
 
-func gmPassportProto(p *GmPassport) *v1.GmPlayerPassport {
-	return &v1.GmPlayerPassport{
+func gmPassportProto(p *GmPassport, ban *gen.PassportPlay) *v1.GmPlayerPassport {
+	out := &v1.GmPlayerPassport{
 		Pid:            p.PID,
 		PassportUserId: p.PassportUserID,
 		Username:       p.Username,
 		Name:           p.Name,
 	}
+	if ban != nil {
+		out.Ban = &v1.GmPassportBan{
+			Until:    tsOrNil(ban.BanUntil),
+			Reason:   ban.BanReason,
+			Operator: ban.BannedBy,
+			BannedAt: tsOrNil(ban.BannedAt),
+		}
+	}
+	return out
 }
 
 // GmPlayerRef 玩家条目里的 pid 与游戏给出的通行证用户 id。
@@ -196,8 +208,8 @@ type GmPlayerRef struct {
 	PassportUID string
 }
 
-// Passports 这些玩家属于的通行证（游戏在玩家条目里给出 passportUid；没有的不返回）。
-func (uc *GmUsecase) Passports(ctx context.Context, players []GmPlayerRef) ([]*v1.GmPlayerPassport, error) {
+// Passports 这些玩家属于的通行证与通行证在这台服务器上的封禁（游戏在玩家条目里给出 passportUid；没有的不返回）。
+func (uc *GmUsecase) Passports(ctx context.Context, serverID string, players []GmPlayerRef) ([]*v1.GmPlayerPassport, error) {
 	ids := make([]string, 0, len(players))
 	for _, p := range players {
 		if p.PassportUID != "" {
@@ -212,6 +224,20 @@ func (uc *GmUsecase) Passports(ctx context.Context, players []GmPlayerRef) ([]*v
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
+	banned, _, err := uc.passports.ServerPlays(ctx, PassportServerUserFilter{
+		ServerID: serverID,
+		UserIDs:  ids,
+		State:    passportAccessBanned,
+		Now:      time.Now(),
+		Limit:    len(ids),
+	})
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	bans := make(map[string]*gen.PassportPlay, len(banned))
+	for _, b := range banned {
+		bans[b.UserID] = b
+	}
 	for _, p := range players {
 		if p.PassportUID == "" {
 			continue
@@ -220,9 +246,102 @@ func (uc *GmUsecase) Passports(ctx context.Context, players []GmPlayerRef) ([]*v
 		if u, ok := users[p.PassportUID]; ok {
 			gp.Username, gp.Name = u.Username, u.Name
 		}
-		out = append(out, gmPassportProto(gp))
+		out = append(out, gmPassportProto(gp, bans[p.PassportUID]))
 	}
 	return out, nil
+}
+
+// Momoko 自己执行的玩家操作（每款游戏都有）：封禁、解封作用于玩家属于的通行证在这台服务器上的使用权限
+// （passport_plays，与通行证页面的封禁是同一份），游戏服务端没有账号封禁；封禁后经 MGP 踢下线。
+// 被封禁的人用不了游戏空间与自助，所以不开放给玩家自助。
+const (
+	GmOpBan   = "player.ban"
+	GmOpUnban = "player.unban"
+)
+
+var gmPassportOps = []mgp.Operation{
+	{ID: GmOpBan, Title: "封禁", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers},
+	{ID: GmOpUnban, Title: "解封", Group: "账号", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers},
+}
+
+// gmOperations 一款游戏在 GM 里的全部操作：游戏的操作，加上 Momoko 自己执行的封禁、解封。
+func gmOperations(g mgp.Game) []mgp.Operation {
+	return append(slices.Clone(g.Operations()), gmPassportOps...)
+}
+
+// GmBanParams player.ban 的参数：Until 为截止时间（Unix 毫秒，0 为永久），Reason 为原因（玩家能看到）。
+type GmBanParams struct {
+	Until  int64  `json:"until"`
+	Reason string `json:"reason"`
+}
+
+// 封禁、解封对一名玩家失败的原因：玩家不属于任何通行证（不是用通行证登录建的号）、他属于的通行证已经不存在、解封时没在封禁。
+var (
+	gmNoPassport       = &mgp.Error{Code: "PLAYER_NO_PASSPORT", Message: "the player does not belong to a passport"}
+	gmPassportNotFound = &mgp.Error{Code: "PASSPORT_USER_NOT_FOUND", Message: "the passport of the player does not exist"}
+	gmNotBanned        = &mgp.Error{Code: "PASSPORT_NOT_BANNED", Message: "the passport is not banned on this server"}
+)
+
+// passportCall 封禁、解封对一名玩家的调用：向游戏查他属于的通行证，再封禁或解封这个通行证在这台服务器上的使用权限。
+func (uc *GmUsecase) passportCall(s *gen.GameServer, g mgp.Game, c *mgp.Client, command string, params json.RawMessage) (mgp.OperationCall, error) {
+	var until *time.Time
+	reason := ""
+	if command == GmOpBan {
+		p, err := mgp.Params[GmBanParams](params)
+		if err != nil {
+			return nil, err
+		}
+		if p.Until > 0 {
+			t := time.UnixMilli(p.Until)
+			until = &t
+		}
+		reason = strings.TrimSpace(p.Reason)
+		if p.Until < 0 || !passportBanValid(until, reason, time.Now()) {
+			return nil, mgp.ErrInvalidParams
+		}
+	}
+	return func(ctx context.Context, pid string, opt mgp.OperationOptions) (proto.Message, error) {
+		uid, err := g.PassportOf(ctx, c, pid)
+		if err != nil {
+			return nil, err
+		}
+		if uid == "" {
+			return nil, gmNoPassport
+		}
+		u, err := uc.passports.GetUser(ctx, uid)
+		if gen.IsNotFound(err) {
+			return nil, gmPassportNotFound
+		}
+		if err != nil {
+			return nil, ErrSystem(err)
+		}
+		out := &v1.GmPassportBanResult{PassportUserId: uid, Username: u.Username}
+		now := time.Now()
+		if command == GmOpUnban {
+			p, err := playOf(ctx, uc.passports, uid, s.ID)
+			if err != nil {
+				return nil, err
+			}
+			if !passportBanned(p, now) {
+				return nil, gmNotBanned
+			}
+			if opt.DryRun {
+				return out, nil
+			}
+			if _, err := uc.passports.UnbanPlay(ctx, uid, s.ID); err != nil {
+				return nil, ErrSystem(err)
+			}
+			return out, nil
+		}
+		if !passportBanValid(until, reason, now) {
+			return nil, ErrGmParams
+		}
+		out.Until, out.Reason = tsOrNil(until), reason
+		if opt.DryRun {
+			return out, nil
+		}
+		return out, passportBan(ctx, uc.servers, uc.passports, uc.log, s, uid, until, reason, opt.Operator, now)
+	}, nil
 }
 
 // MissingPassportPIDs 用户名或昵称匹配 q 的通行证在这台服务器上的 pid 里，不在 have 中的那些（玩家列表第一页的关键字搜索补上）。
@@ -376,11 +495,17 @@ func (uc *GmUsecase) prepare(ctx context.Context, s *gen.GameServer, command str
 	if err != nil {
 		return nil, err
 	}
-	op, ok := mgp.FindOperation(g.Operations(), command)
+	op, ok := mgp.FindOperation(gmOperations(g), command)
 	if !ok {
 		return nil, ErrGmCommandNotFound
 	}
-	call, err := g.Prepare(c, command, params)
+	var call mgp.OperationCall
+	switch command {
+	case GmOpBan, GmOpUnban:
+		call, err = uc.passportCall(s, g, c, command, params)
+	default:
+		call, err = g.Prepare(c, command, params)
+	}
 	if errors.Is(err, mgp.ErrUnknownOperation) {
 		return nil, ErrGmCommandNotFound
 	}
@@ -413,15 +538,6 @@ func (uc *GmUsecase) Run(ctx context.Context, actor GmActor, serverID, command s
 		return nil, nil, ErrSystem(err)
 	}
 	e, outcomes := uc.run(ctx, p.op, e, p.names, p.call)
-	if b, ok := p.game.(mgp.BackupRecorder); ok {
-		results := make([]proto.Message, 0, len(outcomes))
-		for _, o := range outcomes {
-			if o.Result != nil {
-				results = append(results, o.Result)
-			}
-		}
-		e = uc.SetBackupRef(ctx, e, b.BackupIDs(results))
-	}
 	return e, outcomes, nil
 }
 
@@ -500,20 +616,6 @@ func (uc *GmUsecase) run(ctx context.Context, op mgp.Operation, e *gen.GmExecuti
 		saved = e
 	}
 	return saved, outcomes
-}
-
-// SetBackupRef 记下操作产生的存档备份 id。
-func (uc *GmUsecase) SetBackupRef(ctx context.Context, e *gen.GmExecution, ids []string) *gen.GmExecution {
-	if len(ids) == 0 {
-		return e
-	}
-	e.BackupRef = strings.Join(ids, ",")
-	saved, err := uc.repo.SaveExecution(context.WithoutCancel(ctx), e)
-	if err != nil {
-		uc.log.Errorf("save gm execution %s: %v", e.ID, err)
-		return e
-	}
-	return saved
 }
 
 // ListExecutions GM 记录列表、时间范围内的计数与全部待审批。
@@ -603,7 +705,6 @@ func GmExecutionProto(e *gen.GmExecution, withResult bool) *v1.GmExecution {
 		Status:       string(e.Status),
 		SuccessCount: int32(e.SuccessCount),
 		FailedCount:  int32(e.FailedCount),
-		BackupRef:    e.BackupRef,
 		ErrorCode:    e.ErrorCode,
 		ErrorMessage: e.ErrorMessage,
 		RequestId:    e.RequestID,

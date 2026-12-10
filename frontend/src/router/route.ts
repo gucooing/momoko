@@ -88,7 +88,7 @@ export const staticRoutes = [
         meta: { title: '接入游戏服务器', titleKey: 'theme.routes.gameServerNew', icon: 'HOutline:ServerStackIcon' },
       },
       {
-        // 游戏服务器详情：概览 / 控制台 / 专用设置 / 更新 / 备份 / 文件 / 日志，?tab= 切换
+        // 游戏服务器详情：概览 / 控制台 / 专用设置 / 更新 / 文件 / 日志 / 接入设置，?tab= 切换
         path: '/game/servers/:id',
         name: 'GameServerDetailView',
         component: gameView('servers/detail'),
@@ -106,6 +106,13 @@ export const staticRoutes = [
         path: '/game/gm/:serverId/azurpromilia/players/:pid',
         name: 'GameGmAzurPlayerView',
         component: gameView('gm/azurpromilia/player'),
+        meta: { title: '玩家详情', titleKey: 'theme.routes.gameGmPlayer', icon: 'HOutline:UserIcon', tab: true },
+      },
+      {
+        // 开放空间玩家详情：/game/gm/:serverId/overfield/players/:pid?tab=…
+        path: '/game/gm/:serverId/overfield/players/:pid',
+        name: 'GameGmOverfieldPlayerView',
+        component: gameView('gm/overfield/player'),
         meta: { title: '玩家详情', titleKey: 'theme.routes.gameGmPlayer', icon: 'HOutline:UserIcon', tab: true },
       },
       {

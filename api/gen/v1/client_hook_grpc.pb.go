@@ -32,7 +32,7 @@ const (
 // 通行证端口上的客户端 Hook：能玩一台服务器的玩家，取这台服务器所属游戏现在的 Hook 包（启动器、安卓客户端用）。
 // 发给客户端的只有加密后的整包；包里的信息（游戏、平台、客户端版本号、版本）要解密后才看得到。客户端缓存加密包，
 // 版本 id 变了才重新下载；每次启动都向 Momoko 申请这个版本的密钥，申请用这个版本的 RSA 公钥加密，密钥不保存。
-// 能不能玩和申请启动票据是同一个判断；不能玩回 PASSPORT_LAUNCH_NO_ACCESS。
+// 能不能玩和申请启动票据是同一个判断；没加入回 PASSPORT_LAUNCH_NO_ACCESS，被封禁回 PASSPORT_LAUNCH_BANNED。
 type ClientHookServiceClient interface {
 	// 现在的 Hook 包是哪个版本（不含包里的信息）；这个游戏、平台没有上传的回 CLIENT_HOOK_NOT_FOUND
 	GetLaunchHook(ctx context.Context, in *GetLaunchHookRequest, opts ...grpc.CallOption) (*LaunchHook, error)
@@ -88,7 +88,7 @@ func (c *clientHookServiceClient) RequestLaunchHookKey(ctx context.Context, in *
 // 通行证端口上的客户端 Hook：能玩一台服务器的玩家，取这台服务器所属游戏现在的 Hook 包（启动器、安卓客户端用）。
 // 发给客户端的只有加密后的整包；包里的信息（游戏、平台、客户端版本号、版本）要解密后才看得到。客户端缓存加密包，
 // 版本 id 变了才重新下载；每次启动都向 Momoko 申请这个版本的密钥，申请用这个版本的 RSA 公钥加密，密钥不保存。
-// 能不能玩和申请启动票据是同一个判断；不能玩回 PASSPORT_LAUNCH_NO_ACCESS。
+// 能不能玩和申请启动票据是同一个判断；没加入回 PASSPORT_LAUNCH_NO_ACCESS，被封禁回 PASSPORT_LAUNCH_BANNED。
 type ClientHookServiceServer interface {
 	// 现在的 Hook 包是哪个版本（不含包里的信息）；这个游戏、平台没有上传的回 CLIENT_HOOK_NOT_FOUND
 	GetLaunchHook(context.Context, *GetLaunchHookRequest) (*LaunchHook, error)

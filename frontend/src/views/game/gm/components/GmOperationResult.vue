@@ -1,4 +1,4 @@
-<!-- 操作结果：逐个对象的状态、实际变化（变化项的名称与前后数值）、失败原因、其他返回内容与自动备份；服务器操作显示 summary。 -->
+<!-- 操作结果：逐个对象的状态、实际变化（变化项的名称与前后数值）、失败原因与其他返回内容；服务器操作显示 summary。 -->
 <template>
   <div class="gcr">
     <div v-if="outcome.dryRun" class="gcr__banner">{{ t('gm.result.dryRun') }}</div>
@@ -13,7 +13,7 @@
       <ul v-if="r.changes?.length" class="gcr__changes">
         <li v-for="(c, i) in r.changes" :key="i">
           <span class="gcr__kind">{{ ctx.changeLabel(c.kind, c.resourceId) }}</span>
-          <span class="gcr__delta m-num">{{ fmt(c.kind, c.before) }} → {{ fmt(c.kind, c.after) }}</span>
+          <span class="gcr__delta m-num">{{ fmt(c.before) }} → {{ fmt(c.after) }}</span>
         </li>
       </ul>
       <button v-if="exportable(r.detail)" type="button" class="gcr__link" @click="download(r.name, r.detail)">
@@ -21,7 +21,6 @@
       </button>
       <GenericData v-else-if="r.detail !== undefined" class="gcr__summary" :data="r.detail" />
     </div>
-    <div v-if="outcome.backupRef" class="gcr__backup">{{ t('gm.result.backup') }}</div>
     <GenericData v-if="hasSummary" class="gcr__summary" :data="outcome.summary" />
   </div>
 </template>
@@ -38,11 +37,7 @@ const props = defineProps<{ outcome: OperationOutcome }>()
 const { t } = useI18n()
 const ctx = useGmContext()
 
-// 封禁到期时间是毫秒时间戳（0 = 未封禁），其余是数值
-const fmt = (kind: string, v: unknown) => {
-  if (kind === 'bannedUntil') return typeof v === 'number' && v > 0 ? dayjs(v).format('YYYY-MM-DD HH:mm') : t('gm.change.notBanned')
-  return typeof v === 'number' ? v.toLocaleString() : String(v ?? '—')
-}
+const fmt = (v: unknown) => (typeof v === 'number' ? v.toLocaleString() : String(v ?? '—'))
 const hasSummary = computed(() => props.outcome.summary !== undefined && props.outcome.summary !== null)
 
 // archive.export 的结果在 detail.export 里是完整存档 JSON，提供下载；其他返回内容原样显示。
@@ -110,10 +105,6 @@ const download = (name: string | undefined, detail: { export: unknown }) => {
 }
 .gcr__kind {
   font-weight: 600;
-}
-.gcr__backup {
-  font-size: 13px;
-  color: var(--el-text-color-secondary);
 }
 .gcr__link {
   align-self: flex-start;

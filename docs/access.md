@@ -82,7 +82,7 @@
 | `agent:use` | 使用 Code：在服务器上运行 Agent（等于能在服务器上执行命令） |
 | `agent:manage` | 管理大家共用的运行时和官方账户 |
 | `agent:admin` | 查看和清理所有人的 Agent 会话与配置，添加共享的接口、MCP、技能 |
-| `game:server` | 游戏服务器：接入、托管、设置、更新、备份 |
+| `game:server` | 游戏服务器：接入、托管、设置、更新 |
 | `game:gm` | GM 运营：所有服务器的全部 GM 操作，审批玩家申请 |
 | `game:passport` | 用户通行证：玩家账号、邀请、通行证设置 |
 | `game:hook` | 客户端 Hook：上传、删除启动器与安卓客户端用的 Hook 包 |

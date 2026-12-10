@@ -1,5 +1,5 @@
 <!-- 执行一个 GM 操作（所有游戏共用）：上面是风险与对象，参数用这款游戏的参数表单（GmGame.paramsForm）；
-     支持试运行的操作可先预览变化；危险操作执行前服务端自动备份存档。
+     支持试运行的操作可先预览变化。
      执行结果逐个对象显示实际变化；每次执行都写进 GM 记录。操作对话框与「GM 操作」页的执行面板共用。 -->
 <template>
   <div v-if="operation" class="gcd">
@@ -16,7 +16,7 @@
     </div>
 
     <component
-      :is="ctx.paramsForm"
+      :is="isPassportOperation(operation.id) ? GmBanParams : ctx.paramsForm"
       :key="`${operation.id}-${resetKey}`"
       v-model="params"
       v-model:invalid="invalid"
@@ -50,8 +50,10 @@ import { getRequestErrorMessage } from '@/utils/request'
 import type { OperationDef, OperationOutcome } from '@/games/mgp'
 import { useGmContext } from '../context'
 import { runOperation } from '../runOperation'
+import GmBanParams from '../components/GmBanParams.vue'
 import GmOperationResult from '../components/GmOperationResult.vue'
 import GmRiskPill from '../components/GmRiskPill.vue'
+import { isPassportOperation } from '../passportBan'
 import type { GmTargetRef } from './types'
 
 const props = withDefaults(

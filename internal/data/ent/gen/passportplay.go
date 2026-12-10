@@ -47,7 +47,17 @@ type PassportPlay struct {
 	// 账号摘要最近一次从游戏读到的时间
 	SnapshotAt *time.Time `json:"snapshot_at,omitempty"`
 	// 最近一次在通行证里使用这台服务器（启动或进入游戏空间）的时间，排序用
-	SeenAt       time.Time `json:"seen_at,omitempty"`
+	SeenAt time.Time `json:"seen_at,omitempty"`
+	// 状态：normal 正常 / banned 封禁
+	Status passportplay.Status `json:"status,omitempty"`
+	// 封禁截止时间（为空是永久；过了截止时间的不再生效）
+	BanUntil *time.Time `json:"ban_until,omitempty"`
+	// 封禁原因（玩家能看到）
+	BanReason string `json:"ban_reason,omitempty"`
+	// 封禁的管理员
+	BannedBy string `json:"banned_by,omitempty"`
+	// 封禁的时间
+	BannedAt     *time.Time `json:"banned_at,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -58,9 +68,9 @@ func (*PassportPlay) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case passportplay.FieldLevel:
 			values[i] = new(sql.NullInt64)
-		case passportplay.FieldID, passportplay.FieldUserID, passportplay.FieldServerID, passportplay.FieldGame, passportplay.FieldPlayerID, passportplay.FieldDisplayID, passportplay.FieldAccount, passportplay.FieldNickname, passportplay.FieldAvatarAsset:
+		case passportplay.FieldID, passportplay.FieldUserID, passportplay.FieldServerID, passportplay.FieldGame, passportplay.FieldPlayerID, passportplay.FieldDisplayID, passportplay.FieldAccount, passportplay.FieldNickname, passportplay.FieldAvatarAsset, passportplay.FieldStatus, passportplay.FieldBanReason, passportplay.FieldBannedBy:
 			values[i] = new(sql.NullString)
-		case passportplay.FieldCreateTime, passportplay.FieldUpdateTime, passportplay.FieldFirstLaunchAt, passportplay.FieldLastLaunchAt, passportplay.FieldSnapshotAt, passportplay.FieldSeenAt:
+		case passportplay.FieldCreateTime, passportplay.FieldUpdateTime, passportplay.FieldFirstLaunchAt, passportplay.FieldLastLaunchAt, passportplay.FieldSnapshotAt, passportplay.FieldSeenAt, passportplay.FieldBanUntil, passportplay.FieldBannedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -176,6 +186,38 @@ func (_m *PassportPlay) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SeenAt = value.Time
 			}
+		case passportplay.FieldStatus:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field status", values[i])
+			} else if value.Valid {
+				_m.Status = passportplay.Status(value.String)
+			}
+		case passportplay.FieldBanUntil:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field ban_until", values[i])
+			} else if value.Valid {
+				_m.BanUntil = new(time.Time)
+				*_m.BanUntil = value.Time
+			}
+		case passportplay.FieldBanReason:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field ban_reason", values[i])
+			} else if value.Valid {
+				_m.BanReason = value.String
+			}
+		case passportplay.FieldBannedBy:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field banned_by", values[i])
+			} else if value.Valid {
+				_m.BannedBy = value.String
+			}
+		case passportplay.FieldBannedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field banned_at", values[i])
+			} else if value.Valid {
+				_m.BannedAt = new(time.Time)
+				*_m.BannedAt = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -262,6 +304,25 @@ func (_m *PassportPlay) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("seen_at=")
 	builder.WriteString(_m.SeenAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("status=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString(", ")
+	if v := _m.BanUntil; v != nil {
+		builder.WriteString("ban_until=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("ban_reason=")
+	builder.WriteString(_m.BanReason)
+	builder.WriteString(", ")
+	builder.WriteString("banned_by=")
+	builder.WriteString(_m.BannedBy)
+	builder.WriteString(", ")
+	if v := _m.BannedAt; v != nil {
+		builder.WriteString("banned_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

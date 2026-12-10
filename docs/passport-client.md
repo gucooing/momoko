@@ -31,7 +31,7 @@
 
 | 字段 | 说明 |
 | --- | --- |
-| `game` | 客户端所属的游戏（`gakumas`、`azurpromilia`）；Momoko 启动器本身为空 |
+| `game` | 客户端所属的游戏（`gakumas`、`azurpromilia`、`overfield`）；Momoko 启动器本身为空 |
 | `deviceId` | 客户端第一次运行时生成并保存的随机 ID；同一设备只保留一个会话 |
 | `device` | 设备名，显示在授权页和「登录设备」里 |
 | `serverId` | 客户端已经选好的服务器；`game` 不为空而它为空时，玩家在授权页选一台 |
@@ -81,12 +81,13 @@
 | `server` | 服务器 id、名称、游戏、运行状态、在线人数等 |
 | `endpoints` | 客户端连接的地址：`sdk`、`game`、`resource`（为空的用官方的） |
 | `account` | 玩家在这台服务器上的游戏账号；没进过游戏时为空 |
-| `access` | `ok` 能玩；`no_access` 不能玩（引导玩家去通行证网页输入邀请码） |
+| `access` | `ok` 能玩；`no_access` 没加入（引导玩家去通行证网页输入邀请码）；`banned` 被封禁（见 `ban`） |
+| `ban` | `access` 为 `banned` 时的封禁：`until` 截止时间（为空是永久）、`reason` 原因，照着显示给玩家 |
 | `ready` | false 时服务器暂时不能启动，只提示即可 |
 
-申请票据的错误：`PASSPORT_LAUNCH_NO_ACCESS` 不能玩这台服务器；`PASSPORT_GAME_UNAVAILABLE` 服务器暂时启动不了；`PASSPORT_SERVER_NOT_FOUND` 服务器不存在或游戏不支持客户端启动。
+申请票据的错误：`PASSPORT_LAUNCH_NO_ACCESS` 没加入这台服务器；`PASSPORT_LAUNCH_BANNED` 被禁止使用这台服务器；`PASSPORT_GAME_UNAVAILABLE` 服务器暂时启动不了；`PASSPORT_SERVER_NOT_FOUND` 服务器不存在或游戏不支持客户端启动。
 
-拿到票据后交给这台服务器的 SDK（游戏服务端的 `POST /passport/ticket-login`）换游戏会话。票据 120 秒内有效，只能用一次。玩家在游戏里被封禁，由游戏服务端在登录时拒绝。
+拿到票据后交给这台服务器的 SDK（游戏服务端的 `POST /passport/ticket-login`）换游戏会话。票据 120 秒内有效，只能用一次。封禁只在 Momoko：被封禁的通行证申请不到票据。
 
 ## 4. 启动票据（游戏服务端实现）
 
@@ -114,9 +115,9 @@ lt2.<b64url(payload)>.<b64url(HMAC-SHA256(应用密钥, "momoko-launch-ticket.v2
    - `iat` 不比现在晚 60 秒以上，`exp` 晚于现在，`0 < exp - iat ≤ 300`
    - `jti` 没用过（记到票据过期）
 2. 找 `uid` 对应的游戏账号，没有就新建一个，把 `uid` 记在账号上。一个 `uid` 在一台服务器上只对应一个账号，记上以后不变。
-3. 账号被封禁回 403；否则开会话。
+3. 开会话。
 
-能不能玩由 Momoko 在签发时判断，游戏服务端不用再查。
+能不能玩（加入、封禁）由 Momoko 在签发时判断，游戏服务端不用再查，也没有账号封禁。游戏服务端要提供 MGP 踢下线（`POST /players/{pid}/kick`）：作废这个号的全部登录凭据，在线的断开，不在线也成功；Momoko 在封禁、移出、停用或删除通行证时调用它，之后玩家要重新申请票据。
 
 ## 5. 上传客户端日志
 
@@ -124,7 +125,7 @@ lt2.<b64url(payload)>.<b64url(HMAC-SHA256(应用密钥, "momoko-launch-ticket.v2
 
 | 字段 | 说明 |
 | --- | --- |
-| `game` | `gakumas`、`azurpromilia` |
+| `game` | `gakumas`、`azurpromilia`、`overfield` |
 | `serverId` | 当前服务器，还没选时为空 |
 | `reason` | `exception` 异常、`crash` 崩溃、`fatal` 初始化失败（以上自动上传）；`manual` 玩家手动上传 |
 | `summary` | 摘要，最多 512 字 |

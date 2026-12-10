@@ -38,7 +38,6 @@ import type {
   UpdateGiftCodeBatchRequest,
 } from '@/types/v1/gakumas/gm'
 import type {
-  BackupList,
   Dashboard,
   GashaDrawPage,
   GashaStatList,
@@ -111,7 +110,6 @@ export const getPlayerMemory = (req: PlayerMemoryRequest) =>
 export const getPlayerMeishiImage = (serverId: string, pid: string) => get<MeishiImage>(`${player(serverId, pid)}/meishi-image`)
 export const getPlayerPvp = (serverId: string, pid: string) => get<PlayerPvp>(`${player(serverId, pid)}/pvp`)
 export const getPlayerSeminar = (serverId: string, pid: string) => get<PlayerSeminar>(`${player(serverId, pid)}/seminar`)
-export const listPlayerBackups = (serverId: string, pid: string) => get<BackupList>(`${player(serverId, pid)}/backups`)
 
 // ---------------- 全服 ----------------
 

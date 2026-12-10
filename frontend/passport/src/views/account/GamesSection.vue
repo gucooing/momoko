@@ -16,10 +16,11 @@
           {{ serverLabel(x.server) }}
           <span v-if="x.access === 'invite'" class="pp-tag pp-tag--p">{{ t('home.games.invited') }}</span>
         </span>
-        <span class="pp-hint">{{ line(x) }}</span>
+        <span class="pp-hint">{{ x.ban ? banText(x.ban) : line(x) }}</span>
       </span>
       <div class="pp-frow__actions">
-        <PButton size="sm" variant="soft" :to="`/games/${x.server?.id}`">{{ t('common.enter') }}</PButton>
+        <span v-if="x.ban" class="pp-tag">{{ t('game.ban.banned') }}</span>
+        <PButton v-else size="sm" variant="soft" :to="`/games/${x.server?.id}`">{{ t('common.enter') }}</PButton>
       </div>
     </div>
   </section>
@@ -35,6 +36,7 @@ import PEmpty from '@passport/components/PEmpty.vue'
 import * as api from '@passport/api/passport'
 import { errorText, fmtDate } from '@passport/utils/format'
 import { serverLabel } from '@passport/utils/messages'
+import { banText } from '@passport/utils/ban'
 import { useUiStore } from '@passport/stores/ui'
 import type { PassportGame } from '@/types/v1/passport'
 

@@ -16,6 +16,7 @@ import (
 	"momoko/internal/data/ent/gen/agentskill"
 	"momoko/internal/data/ent/gen/agentworkspace"
 	"momoko/internal/data/ent/gen/clienthook"
+	"momoko/internal/data/ent/gen/clienthookaccess"
 	"momoko/internal/data/ent/gen/clientlog"
 	"momoko/internal/data/ent/gen/emailtemplate"
 	"momoko/internal/data/ent/gen/fileshare"
@@ -27,7 +28,6 @@ import (
 	"momoko/internal/data/ent/gen/frptunnelstat"
 	"momoko/internal/data/ent/gen/gameconfigrevision"
 	"momoko/internal/data/ent/gen/gameserver"
-	"momoko/internal/data/ent/gen/gameserverbackup"
 	"momoko/internal/data/ent/gen/gameserverhistory"
 	"momoko/internal/data/ent/gen/giftcode"
 	"momoko/internal/data/ent/gen/giftcodebatch"
@@ -143,6 +143,7 @@ func checkColumn(t, c string) error {
 			agentskill.Table:         agentskill.ValidColumn,
 			agentworkspace.Table:     agentworkspace.ValidColumn,
 			clienthook.Table:         clienthook.ValidColumn,
+			clienthookaccess.Table:   clienthookaccess.ValidColumn,
 			clientlog.Table:          clientlog.ValidColumn,
 			emailtemplate.Table:      emailtemplate.ValidColumn,
 			fileshare.Table:          fileshare.ValidColumn,
@@ -154,7 +155,6 @@ func checkColumn(t, c string) error {
 			frptunnelstat.Table:      frptunnelstat.ValidColumn,
 			gameconfigrevision.Table: gameconfigrevision.ValidColumn,
 			gameserver.Table:         gameserver.ValidColumn,
-			gameserverbackup.Table:   gameserverbackup.ValidColumn,
 			gameserverhistory.Table:  gameserverhistory.ValidColumn,
 			giftcode.Table:           giftcode.ValidColumn,
 			giftcodebatch.Table:      giftcodebatch.ValidColumn,

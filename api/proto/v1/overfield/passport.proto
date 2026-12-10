@@ -1,0 +1,46 @@
+syntax = "proto3";
+
+package v1.overfield;
+
+option go_package = "momoko/api/gen/v1/overfield;overfieldv1";
+
+import "google/api/annotations.proto";
+import "v1/overfield/types.proto";
+import "momoko/access.proto";
+
+// 开放空间 用户通行证的游戏空间：玩家只能查看自己在这台服务器上的号（由游戏按通行证用户 id 给出）。只注册在用户通行证 server 上。
+// 自助操作统一经 PassportService.RunPassportSelfService 执行。
+service OverfieldPassportService {
+  // 我的玩家条目、概览与各项限制
+  rpc GetMyPlayer(MyRequest) returns (PlayerDetail) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {get: "/api/v1/overfield/games/{server_id}/player"};
+  }
+  // 我的付费订单（按下单时间倒序）
+  rpc ListMyPayOrders(MyPageRequest) returns (PayOrderPage) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {get: "/api/v1/overfield/games/{server_id}/pay-orders"};
+  }
+  // 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找（显示订单里的物品、自助发邮件时选附件）
+  rpc ListItems(MyItemsRequest) returns (ItemPage) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {get: "/api/v1/overfield/games/{server_id}/items"};
+  }
+}
+
+message MyRequest {
+  string server_id = 1;
+}
+
+message MyPageRequest {
+  string server_id = 1;
+  int32 limit = 2;
+}
+
+message MyItemsRequest {
+  string server_id = 1;
+  string q = 2;
+  repeated int32 ids = 3;
+  // 默认 20，最大 500
+  int32 limit = 4;
+}

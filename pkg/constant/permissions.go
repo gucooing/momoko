@@ -105,7 +105,7 @@ const (
 )
 
 const (
-	// GameServer 允许管理游戏服务器（接入、托管、专用设置、更新与备份）。
+	// GameServer 允许管理游戏服务器（接入、托管、专用设置与更新）。
 	GameServer Permissions = "game:server"
 	// GameGM 允许进入 GM 运营：能进的管理员可以对任何服务器执行全部 GM 指令，并处理玩家自助申请。
 	GameGM Permissions = "game:gm"

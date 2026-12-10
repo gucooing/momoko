@@ -154,11 +154,6 @@ func FailedCount(v int) predicate.GmExecution {
 	return predicate.GmExecution(sql.FieldEQ(FieldFailedCount, v))
 }
 
-// BackupRef applies equality check predicate on the "backup_ref" field. It's identical to BackupRefEQ.
-func BackupRef(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldEQ(FieldBackupRef, v))
-}
-
 // ErrorCode applies equality check predicate on the "error_code" field. It's identical to ErrorCodeEQ.
 func ErrorCode(v string) predicate.GmExecution {
 	return predicate.GmExecution(sql.FieldEQ(FieldErrorCode, v))
@@ -1312,71 +1307,6 @@ func FailedCountLT(v int) predicate.GmExecution {
 // FailedCountLTE applies the LTE predicate on the "failed_count" field.
 func FailedCountLTE(v int) predicate.GmExecution {
 	return predicate.GmExecution(sql.FieldLTE(FieldFailedCount, v))
-}
-
-// BackupRefEQ applies the EQ predicate on the "backup_ref" field.
-func BackupRefEQ(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldEQ(FieldBackupRef, v))
-}
-
-// BackupRefNEQ applies the NEQ predicate on the "backup_ref" field.
-func BackupRefNEQ(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldNEQ(FieldBackupRef, v))
-}
-
-// BackupRefIn applies the In predicate on the "backup_ref" field.
-func BackupRefIn(vs ...string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldIn(FieldBackupRef, vs...))
-}
-
-// BackupRefNotIn applies the NotIn predicate on the "backup_ref" field.
-func BackupRefNotIn(vs ...string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldNotIn(FieldBackupRef, vs...))
-}
-
-// BackupRefGT applies the GT predicate on the "backup_ref" field.
-func BackupRefGT(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldGT(FieldBackupRef, v))
-}
-
-// BackupRefGTE applies the GTE predicate on the "backup_ref" field.
-func BackupRefGTE(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldGTE(FieldBackupRef, v))
-}
-
-// BackupRefLT applies the LT predicate on the "backup_ref" field.
-func BackupRefLT(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldLT(FieldBackupRef, v))
-}
-
-// BackupRefLTE applies the LTE predicate on the "backup_ref" field.
-func BackupRefLTE(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldLTE(FieldBackupRef, v))
-}
-
-// BackupRefContains applies the Contains predicate on the "backup_ref" field.
-func BackupRefContains(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldContains(FieldBackupRef, v))
-}
-
-// BackupRefHasPrefix applies the HasPrefix predicate on the "backup_ref" field.
-func BackupRefHasPrefix(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldHasPrefix(FieldBackupRef, v))
-}
-
-// BackupRefHasSuffix applies the HasSuffix predicate on the "backup_ref" field.
-func BackupRefHasSuffix(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldHasSuffix(FieldBackupRef, v))
-}
-
-// BackupRefEqualFold applies the EqualFold predicate on the "backup_ref" field.
-func BackupRefEqualFold(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldEqualFold(FieldBackupRef, v))
-}
-
-// BackupRefContainsFold applies the ContainsFold predicate on the "backup_ref" field.
-func BackupRefContainsFold(v string) predicate.GmExecution {
-	return predicate.GmExecution(sql.FieldContainsFold(FieldBackupRef, v))
 }
 
 // ErrorCodeEQ applies the EQ predicate on the "error_code" field.

@@ -22,9 +22,6 @@ export type GiftState = 'unreceived' | 'received' | 'expired'
 /** 礼物来源名。 */
 export type GiftSourceName = 'gm' | 'mail' | 'code'
 
-/** 存档备份种类：1 手动、2 操作前自动、3 回档前自动。 */
-export type BackupKind = 1 | 2 | 3
-
 /** 稀有度：1 R、2 SR、3 SSR。 */
 export type Rarity = 1 | 2 | 3
 
@@ -65,7 +62,6 @@ export type {
   PvpStage,
   PvpBattle,
   PlayerPvp,
-  Backup,
   Change,
   GiftPreview,
   GiftSendResult,
@@ -91,7 +87,6 @@ export type {
   GashaDrawPage,
   MemoryPage,
   PlayerSeminar,
-  BackupList,
   GashaStatList,
   ProducePage,
   PvpRankingPage,
@@ -108,7 +103,7 @@ export type PlayerDetail = import('@/types/v1/gakumas/types').Player & {
 }
 
 /** 玩家列表筛选（unlinked 为未绑定通行证）。 */
-export type PlayerFilter = 'all' | 'online' | 'activeToday' | 'banned' | 'unlinked'
+export type PlayerFilter = 'all' | 'online' | 'activeToday' | 'unlinked'
 
 /** 礼物箱里的一件奖励（兑换码、邮件、发礼物共用）。 */
 export interface RewardParam {

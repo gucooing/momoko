@@ -35,7 +35,7 @@ type PayUserServiceHTTPServer interface {
 func RegisterPayUserServiceHTTPServer(s *http.Server, srv PayUserServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/v1/wallet/transactions", _PayUserService_ListWalletTransactions0_HTTP_Handler(srv))
-	r.GET("/api/v1/wallet/orders", _PayUserService_ListMyPayOrders0_HTTP_Handler(srv))
+	r.GET("/api/v1/wallet/orders", _PayUserService_ListMyPayOrders1_HTTP_Handler(srv))
 	r.GET("/api/v1/pay/orders/{order_no}", _PayUserService_GetCashierOrder0_HTTP_Handler(srv))
 	r.POST("/api/v1/pay/orders/{order_no}/pay", _PayUserService_PayCashierOrder0_HTTP_Handler(srv))
 }
@@ -59,7 +59,7 @@ func _PayUserService_ListWalletTransactions0_HTTP_Handler(srv PayUserServiceHTTP
 	}
 }
 
-func _PayUserService_ListMyPayOrders0_HTTP_Handler(srv PayUserServiceHTTPServer) func(ctx http.Context) error {
+func _PayUserService_ListMyPayOrders1_HTTP_Handler(srv PayUserServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in ListMyPayOrdersRequest
 		if err := ctx.BindQuery(&in); err != nil {

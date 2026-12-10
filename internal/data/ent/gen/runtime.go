@@ -13,6 +13,7 @@ import (
 	"momoko/internal/data/ent/gen/agentskill"
 	"momoko/internal/data/ent/gen/agentworkspace"
 	"momoko/internal/data/ent/gen/clienthook"
+	"momoko/internal/data/ent/gen/clienthookaccess"
 	"momoko/internal/data/ent/gen/clientlog"
 	"momoko/internal/data/ent/gen/emailtemplate"
 	"momoko/internal/data/ent/gen/fileshare"
@@ -24,7 +25,6 @@ import (
 	"momoko/internal/data/ent/gen/frptunnelstat"
 	"momoko/internal/data/ent/gen/gameconfigrevision"
 	"momoko/internal/data/ent/gen/gameserver"
-	"momoko/internal/data/ent/gen/gameserverbackup"
 	"momoko/internal/data/ent/gen/gameserverhistory"
 	"momoko/internal/data/ent/gen/giftcode"
 	"momoko/internal/data/ent/gen/giftcodebatch"
@@ -709,6 +709,77 @@ func init() {
 	clienthookDescID := clienthookFields[0].Descriptor()
 	// clienthook.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	clienthook.IDValidator = clienthookDescID.Validators[0].(func(string) error)
+	clienthookaccessMixin := schema.ClientHookAccess{}.Mixin()
+	clienthookaccessMixinFields0 := clienthookaccessMixin[0].Fields()
+	_ = clienthookaccessMixinFields0
+	clienthookaccessFields := schema.ClientHookAccess{}.Fields()
+	_ = clienthookaccessFields
+	// clienthookaccessDescCreateTime is the schema descriptor for create_time field.
+	clienthookaccessDescCreateTime := clienthookaccessMixinFields0[0].Descriptor()
+	// clienthookaccess.DefaultCreateTime holds the default value on creation for the create_time field.
+	clienthookaccess.DefaultCreateTime = clienthookaccessDescCreateTime.Default.(func() time.Time)
+	// clienthookaccessDescUpdateTime is the schema descriptor for update_time field.
+	clienthookaccessDescUpdateTime := clienthookaccessMixinFields0[1].Descriptor()
+	// clienthookaccess.DefaultUpdateTime holds the default value on creation for the update_time field.
+	clienthookaccess.DefaultUpdateTime = clienthookaccessDescUpdateTime.Default.(func() time.Time)
+	// clienthookaccess.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	clienthookaccess.UpdateDefaultUpdateTime = clienthookaccessDescUpdateTime.UpdateDefault.(func() time.Time)
+	// clienthookaccessDescUserID is the schema descriptor for user_id field.
+	clienthookaccessDescUserID := clienthookaccessFields[2].Descriptor()
+	// clienthookaccess.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
+	clienthookaccess.UserIDValidator = clienthookaccessDescUserID.Validators[0].(func(string) error)
+	// clienthookaccessDescServerID is the schema descriptor for server_id field.
+	clienthookaccessDescServerID := clienthookaccessFields[3].Descriptor()
+	// clienthookaccess.DefaultServerID holds the default value on creation for the server_id field.
+	clienthookaccess.DefaultServerID = clienthookaccessDescServerID.Default.(string)
+	// clienthookaccess.ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
+	clienthookaccess.ServerIDValidator = clienthookaccessDescServerID.Validators[0].(func(string) error)
+	// clienthookaccessDescGame is the schema descriptor for game field.
+	clienthookaccessDescGame := clienthookaccessFields[4].Descriptor()
+	// clienthookaccess.DefaultGame holds the default value on creation for the game field.
+	clienthookaccess.DefaultGame = clienthookaccessDescGame.Default.(string)
+	// clienthookaccess.GameValidator is a validator for the "game" field. It is called by the builders before save.
+	clienthookaccess.GameValidator = clienthookaccessDescGame.Validators[0].(func(string) error)
+	// clienthookaccessDescPlatform is the schema descriptor for platform field.
+	clienthookaccessDescPlatform := clienthookaccessFields[5].Descriptor()
+	// clienthookaccess.DefaultPlatform holds the default value on creation for the platform field.
+	clienthookaccess.DefaultPlatform = clienthookaccessDescPlatform.Default.(string)
+	// clienthookaccess.PlatformValidator is a validator for the "platform" field. It is called by the builders before save.
+	clienthookaccess.PlatformValidator = clienthookaccessDescPlatform.Validators[0].(func(string) error)
+	// clienthookaccessDescHookID is the schema descriptor for hook_id field.
+	clienthookaccessDescHookID := clienthookaccessFields[6].Descriptor()
+	// clienthookaccess.DefaultHookID holds the default value on creation for the hook_id field.
+	clienthookaccess.DefaultHookID = clienthookaccessDescHookID.Default.(string)
+	// clienthookaccess.HookIDValidator is a validator for the "hook_id" field. It is called by the builders before save.
+	clienthookaccess.HookIDValidator = clienthookaccessDescHookID.Validators[0].(func(string) error)
+	// clienthookaccessDescVersion is the schema descriptor for version field.
+	clienthookaccessDescVersion := clienthookaccessFields[7].Descriptor()
+	// clienthookaccess.DefaultVersion holds the default value on creation for the version field.
+	clienthookaccess.DefaultVersion = clienthookaccessDescVersion.Default.(string)
+	// clienthookaccess.VersionValidator is a validator for the "version" field. It is called by the builders before save.
+	clienthookaccess.VersionValidator = clienthookaccessDescVersion.Validators[0].(func(string) error)
+	// clienthookaccessDescErrorCode is the schema descriptor for error_code field.
+	clienthookaccessDescErrorCode := clienthookaccessFields[9].Descriptor()
+	// clienthookaccess.DefaultErrorCode holds the default value on creation for the error_code field.
+	clienthookaccess.DefaultErrorCode = clienthookaccessDescErrorCode.Default.(string)
+	// clienthookaccess.ErrorCodeValidator is a validator for the "error_code" field. It is called by the builders before save.
+	clienthookaccess.ErrorCodeValidator = clienthookaccessDescErrorCode.Validators[0].(func(string) error)
+	// clienthookaccessDescIP is the schema descriptor for ip field.
+	clienthookaccessDescIP := clienthookaccessFields[10].Descriptor()
+	// clienthookaccess.DefaultIP holds the default value on creation for the ip field.
+	clienthookaccess.DefaultIP = clienthookaccessDescIP.Default.(string)
+	// clienthookaccess.IPValidator is a validator for the "ip" field. It is called by the builders before save.
+	clienthookaccess.IPValidator = clienthookaccessDescIP.Validators[0].(func(string) error)
+	// clienthookaccessDescUserAgent is the schema descriptor for user_agent field.
+	clienthookaccessDescUserAgent := clienthookaccessFields[11].Descriptor()
+	// clienthookaccess.DefaultUserAgent holds the default value on creation for the user_agent field.
+	clienthookaccess.DefaultUserAgent = clienthookaccessDescUserAgent.Default.(string)
+	// clienthookaccess.UserAgentValidator is a validator for the "user_agent" field. It is called by the builders before save.
+	clienthookaccess.UserAgentValidator = clienthookaccessDescUserAgent.Validators[0].(func(string) error)
+	// clienthookaccessDescID is the schema descriptor for id field.
+	clienthookaccessDescID := clienthookaccessFields[0].Descriptor()
+	// clienthookaccess.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	clienthookaccess.IDValidator = clienthookaccessDescID.Validators[0].(func(string) error)
 	clientlogFields := schema.ClientLog{}.Fields()
 	_ = clientlogFields
 	// clientlogDescUserID is the schema descriptor for user_id field.
@@ -1201,53 +1272,6 @@ func init() {
 	gameserverDescID := gameserverFields[0].Descriptor()
 	// gameserver.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	gameserver.IDValidator = gameserverDescID.Validators[0].(func(string) error)
-	gameserverbackupMixin := schema.GameServerBackup{}.Mixin()
-	gameserverbackupMixinFields0 := gameserverbackupMixin[0].Fields()
-	_ = gameserverbackupMixinFields0
-	gameserverbackupFields := schema.GameServerBackup{}.Fields()
-	_ = gameserverbackupFields
-	// gameserverbackupDescCreateTime is the schema descriptor for create_time field.
-	gameserverbackupDescCreateTime := gameserverbackupMixinFields0[0].Descriptor()
-	// gameserverbackup.DefaultCreateTime holds the default value on creation for the create_time field.
-	gameserverbackup.DefaultCreateTime = gameserverbackupDescCreateTime.Default.(func() time.Time)
-	// gameserverbackupDescUpdateTime is the schema descriptor for update_time field.
-	gameserverbackupDescUpdateTime := gameserverbackupMixinFields0[1].Descriptor()
-	// gameserverbackup.DefaultUpdateTime holds the default value on creation for the update_time field.
-	gameserverbackup.DefaultUpdateTime = gameserverbackupDescUpdateTime.Default.(func() time.Time)
-	// gameserverbackup.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	gameserverbackup.UpdateDefaultUpdateTime = gameserverbackupDescUpdateTime.UpdateDefault.(func() time.Time)
-	// gameserverbackupDescServerID is the schema descriptor for server_id field.
-	gameserverbackupDescServerID := gameserverbackupFields[1].Descriptor()
-	// gameserverbackup.ServerIDValidator is a validator for the "server_id" field. It is called by the builders before save.
-	gameserverbackup.ServerIDValidator = gameserverbackupDescServerID.Validators[0].(func(string) error)
-	// gameserverbackupDescPath is the schema descriptor for path field.
-	gameserverbackupDescPath := gameserverbackupFields[4].Descriptor()
-	// gameserverbackup.DefaultPath holds the default value on creation for the path field.
-	gameserverbackup.DefaultPath = gameserverbackupDescPath.Default.(string)
-	// gameserverbackupDescSize is the schema descriptor for size field.
-	gameserverbackupDescSize := gameserverbackupFields[5].Descriptor()
-	// gameserverbackup.DefaultSize holds the default value on creation for the size field.
-	gameserverbackup.DefaultSize = gameserverbackupDescSize.Default.(int64)
-	// gameserverbackupDescNote is the schema descriptor for note field.
-	gameserverbackupDescNote := gameserverbackupFields[7].Descriptor()
-	// gameserverbackup.DefaultNote holds the default value on creation for the note field.
-	gameserverbackup.DefaultNote = gameserverbackupDescNote.Default.(string)
-	// gameserverbackupDescError is the schema descriptor for error field.
-	gameserverbackupDescError := gameserverbackupFields[8].Descriptor()
-	// gameserverbackup.DefaultError holds the default value on creation for the error field.
-	gameserverbackup.DefaultError = gameserverbackupDescError.Default.(string)
-	// gameserverbackupDescOperatorID is the schema descriptor for operator_id field.
-	gameserverbackupDescOperatorID := gameserverbackupFields[9].Descriptor()
-	// gameserverbackup.DefaultOperatorID holds the default value on creation for the operator_id field.
-	gameserverbackup.DefaultOperatorID = gameserverbackupDescOperatorID.Default.(string)
-	// gameserverbackupDescOperatorName is the schema descriptor for operator_name field.
-	gameserverbackupDescOperatorName := gameserverbackupFields[10].Descriptor()
-	// gameserverbackup.DefaultOperatorName holds the default value on creation for the operator_name field.
-	gameserverbackup.DefaultOperatorName = gameserverbackupDescOperatorName.Default.(string)
-	// gameserverbackupDescID is the schema descriptor for id field.
-	gameserverbackupDescID := gameserverbackupFields[0].Descriptor()
-	// gameserverbackup.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	gameserverbackup.IDValidator = gameserverbackupDescID.Validators[0].(func(string) error)
 	gameserverhistoryMixin := schema.GameServerHistory{}.Mixin()
 	gameserverhistoryMixinFields0 := gameserverhistoryMixin[0].Fields()
 	_ = gameserverhistoryMixinFields0
@@ -1535,40 +1559,36 @@ func init() {
 	gmexecutionDescFailedCount := gmexecutionFields[22].Descriptor()
 	// gmexecution.DefaultFailedCount holds the default value on creation for the failed_count field.
 	gmexecution.DefaultFailedCount = gmexecutionDescFailedCount.Default.(int)
-	// gmexecutionDescBackupRef is the schema descriptor for backup_ref field.
-	gmexecutionDescBackupRef := gmexecutionFields[23].Descriptor()
-	// gmexecution.DefaultBackupRef holds the default value on creation for the backup_ref field.
-	gmexecution.DefaultBackupRef = gmexecutionDescBackupRef.Default.(string)
 	// gmexecutionDescErrorCode is the schema descriptor for error_code field.
-	gmexecutionDescErrorCode := gmexecutionFields[24].Descriptor()
+	gmexecutionDescErrorCode := gmexecutionFields[23].Descriptor()
 	// gmexecution.DefaultErrorCode holds the default value on creation for the error_code field.
 	gmexecution.DefaultErrorCode = gmexecutionDescErrorCode.Default.(string)
 	// gmexecutionDescErrorMessage is the schema descriptor for error_message field.
-	gmexecutionDescErrorMessage := gmexecutionFields[25].Descriptor()
+	gmexecutionDescErrorMessage := gmexecutionFields[24].Descriptor()
 	// gmexecution.DefaultErrorMessage holds the default value on creation for the error_message field.
 	gmexecution.DefaultErrorMessage = gmexecutionDescErrorMessage.Default.(string)
 	// gmexecutionDescRequestID is the schema descriptor for request_id field.
-	gmexecutionDescRequestID := gmexecutionFields[26].Descriptor()
+	gmexecutionDescRequestID := gmexecutionFields[25].Descriptor()
 	// gmexecution.RequestIDValidator is a validator for the "request_id" field. It is called by the builders before save.
 	gmexecution.RequestIDValidator = gmexecutionDescRequestID.Validators[0].(func(string) error)
 	// gmexecutionDescSource is the schema descriptor for source field.
-	gmexecutionDescSource := gmexecutionFields[27].Descriptor()
+	gmexecutionDescSource := gmexecutionFields[26].Descriptor()
 	// gmexecution.DefaultSource holds the default value on creation for the source field.
 	gmexecution.DefaultSource = gmexecutionDescSource.Default.(string)
 	// gmexecutionDescReviewedBy is the schema descriptor for reviewed_by field.
-	gmexecutionDescReviewedBy := gmexecutionFields[28].Descriptor()
+	gmexecutionDescReviewedBy := gmexecutionFields[27].Descriptor()
 	// gmexecution.DefaultReviewedBy holds the default value on creation for the reviewed_by field.
 	gmexecution.DefaultReviewedBy = gmexecutionDescReviewedBy.Default.(string)
 	// gmexecutionDescReviewerName is the schema descriptor for reviewer_name field.
-	gmexecutionDescReviewerName := gmexecutionFields[29].Descriptor()
+	gmexecutionDescReviewerName := gmexecutionFields[28].Descriptor()
 	// gmexecution.DefaultReviewerName holds the default value on creation for the reviewer_name field.
 	gmexecution.DefaultReviewerName = gmexecutionDescReviewerName.Default.(string)
 	// gmexecutionDescReviewNote is the schema descriptor for review_note field.
-	gmexecutionDescReviewNote := gmexecutionFields[31].Descriptor()
+	gmexecutionDescReviewNote := gmexecutionFields[30].Descriptor()
 	// gmexecution.DefaultReviewNote holds the default value on creation for the review_note field.
 	gmexecution.DefaultReviewNote = gmexecutionDescReviewNote.Default.(string)
 	// gmexecutionDescDurationMs is the schema descriptor for duration_ms field.
-	gmexecutionDescDurationMs := gmexecutionFields[33].Descriptor()
+	gmexecutionDescDurationMs := gmexecutionFields[32].Descriptor()
 	// gmexecution.DefaultDurationMs holds the default value on creation for the duration_ms field.
 	gmexecution.DefaultDurationMs = gmexecutionDescDurationMs.Default.(int)
 	// gmexecutionDescID is the schema descriptor for id field.
@@ -2275,6 +2295,14 @@ func init() {
 	passportplayDescSeenAt := passportplayFields[13].Descriptor()
 	// passportplay.DefaultSeenAt holds the default value on creation for the seen_at field.
 	passportplay.DefaultSeenAt = passportplayDescSeenAt.Default.(func() time.Time)
+	// passportplayDescBanReason is the schema descriptor for ban_reason field.
+	passportplayDescBanReason := passportplayFields[16].Descriptor()
+	// passportplay.DefaultBanReason holds the default value on creation for the ban_reason field.
+	passportplay.DefaultBanReason = passportplayDescBanReason.Default.(string)
+	// passportplayDescBannedBy is the schema descriptor for banned_by field.
+	passportplayDescBannedBy := passportplayFields[17].Descriptor()
+	// passportplay.DefaultBannedBy holds the default value on creation for the banned_by field.
+	passportplay.DefaultBannedBy = passportplayDescBannedBy.Default.(string)
 	// passportplayDescID is the schema descriptor for id field.
 	passportplayDescID := passportplayFields[0].Descriptor()
 	// passportplay.IDValidator is a validator for the "id" field. It is called by the builders before save.

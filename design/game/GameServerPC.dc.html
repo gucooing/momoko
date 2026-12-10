@@ -200,7 +200,7 @@ a{color:var(--pInk)}a:hover{color:var(--ink)}
               <div><dt class="hint">数据库迁移</dt><dd style="margin: 0; font-weight: 700">sqlite · 09_game_sessions</dd></div>
               <div><dt class="hint">上次更新</dt><dd class="num" style="margin: 0; font-weight: 700">11-10 21:14</dd></div>
             </dl>
-            <span class="hint">更新流程：上传或指定新构建 → 停止前自动备份数据库与 data/ → 替换可执行文件 → 启动时服务端自动执行剩余 SQL 迁移 → 健康检查失败则回滚。</span>
+            <span class="hint">更新流程：上传或指定新构建 → 停止服务端 → 替换可执行文件 → 启动时服务端自动执行剩余 SQL 迁移 → 健康检查失败则换回旧程序。</span>
             <div style="display: flex; gap: 8px"><button class="btn btn-o btn-sm"><svg class="ic ic-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.upload}}"></path></svg>上传新构建</button><button class="btn btn-s btn-sm">从构建目录更新</button></div>
           </section>
           <section class="card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
@@ -306,8 +306,8 @@ class Component extends DCLogic {
     const dark = st.dark != null ? st.dark : (this.props.dark ?? false);
     const tab = st.tab || 'overview';
     const running = st.running != null ? st.running : true;
-    const tabs = [['overview', '概览', IC.pulse, ''], ['console', '控制台', IC.terminal, ''], ['settings', '专用设置', IC.sliders, '2'], ['update', '更新', IC.cloud, '1'], ['backup', '备份与回档', IC.archive, ''], ['files', '文件', IC.folder, ''], ['logs', '日志', IC.logs, '']];
-    const OTHER = { console: '控制台', backup: '备份与回档', files: '文件', logs: '日志' };
+    const tabs = [['overview', '概览', IC.pulse, ''], ['console', '控制台', IC.terminal, ''], ['settings', '专用设置', IC.sliders, '2'], ['update', '更新', IC.cloud, '1'], ['files', '文件', IC.folder, ''], ['logs', '日志', IC.logs, '']];
+    const OTHER = { console: '控制台', files: '文件', logs: '日志' };
     return {
       palette,
       mode: dark ? 'dark' : 'light',

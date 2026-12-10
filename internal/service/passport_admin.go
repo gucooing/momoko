@@ -97,8 +97,8 @@ func (s *PassportAdminService) ListPassportUserGames(ctx context.Context, req *v
 	return s.uc.ListUserGames(ctx, req.Id)
 }
 
-func (s *PassportAdminService) ListPassportServerMembers(ctx context.Context, req *v1.ListPassportServerMembersRequest) (*v1.ListPassportServerMembersResponse, error) {
-	return s.uc.ListServerMembers(ctx, req)
+func (s *PassportAdminService) ListPassportServerUsers(ctx context.Context, req *v1.ListPassportServerUsersRequest) (*v1.ListPassportServerUsersResponse, error) {
+	return s.uc.ListServerUsers(ctx, req)
 }
 
 func (s *PassportAdminService) AddPassportUserGame(ctx context.Context, req *v1.PassportUserGameRequest) (*v1.PassportAdminEmpty, error) {
@@ -107,6 +107,18 @@ func (s *PassportAdminService) AddPassportUserGame(ctx context.Context, req *v1.
 
 func (s *PassportAdminService) RemovePassportUserGame(ctx context.Context, req *v1.PassportUserGameRequest) (*v1.PassportAdminEmpty, error) {
 	return passportAdminDone(s.uc.RemoveUserGame(ctx, req.UserId, req.ServerId))
+}
+
+func (s *PassportAdminService) BanPassportUserGame(ctx context.Context, req *v1.BanPassportUserGameRequest) (*v1.PassportAdminEmpty, error) {
+	a, ok := auth.FromContext(ctx)
+	if !ok {
+		return nil, biz.ErrTokenInvalid
+	}
+	return passportAdminDone(s.uc.BanUserGame(ctx, a.UserID, req))
+}
+
+func (s *PassportAdminService) UnbanPassportUserGame(ctx context.Context, req *v1.PassportUserGameRequest) (*v1.PassportAdminEmpty, error) {
+	return passportAdminDone(s.uc.UnbanUserGame(ctx, req.UserId, req.ServerId))
 }
 
 // ---------------- 邀请 ----------------

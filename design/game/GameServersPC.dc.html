@@ -245,7 +245,7 @@ const SERVERS = [
     kv: [['在线 / 注册', '12 / 86'], ['服务端版本', '2026.11.10'], ['资源', 'Octo 705100 · r83'], ['MGP', '已连接 · 3 ms', 'ok']], caps: ['GM', '玩家端', '专用设置'] },
   { id: 2, n: '学マス · 测试服', game: '学園アイドルマスター', g: 'gk', m: 'remote', s: 'run', where: '10.0.0.12:8080', tags: ['开发'], cover: IMG.hskiL, coverPos: '50% 25%', coverAlt: '花海咲季 卡面', logo: IMG.logo,
     kv: [['在线 / 注册', '1 / 9'], ['服务端版本', 'dev-a3f9c1'], ['资源', 'Octo 705100 · r83'], ['MGP', '已连接 · 18 ms', 'ok']], caps: ['GM', '只读配置'] },
-  { id: 3, n: '基岩版 · 生存服', game: 'Minecraft 基岩版', g: 'mc', m: 'hosted', s: 'run', where: '节点 home-nas', tags: ['每日备份'], letter: 'MC',
+  { id: 3, n: '基岩版 · 生存服', game: 'Minecraft 基岩版', g: 'mc', m: 'hosted', s: 'run', where: '节点 home-nas', tags: ['朋友服'], letter: 'MC',
     kv: [['在线', '4 / 20'], ['版本', 'BDS [版本号]'], ['世界', 'Bedrock level'], ['GM 桥', '控制台 · 白名单', 'ok']], caps: ['GM 桥接', '专用设置'] },
   { id: 4, n: '基岩版 · 创造服', game: 'Minecraft 基岩版', g: 'mc', m: 'hosted', s: 'stop', where: '本机 DESKTOP-K5K9BBC', tags: [], letter: 'MC',
     kv: [['在线', '—'], ['版本', 'BDS [版本号]'], ['上次停止', '昨天 23:40'], ['GM 桥', '进程未运行', 'ink2']], caps: ['GM 桥接'] },
@@ -294,7 +294,7 @@ class Component extends DCLogic {
       servers,
       adapters: [
         { t: '学園アイドルマスター', sub: 'gakumas · 原生 MGP', img: IMG.logo, letter: '', caps: [capRow(true, '托管：进程、专用设置表单'), capRow(true, '更新：服务端构建 + 资源镜像'), capRow(true, 'GM：玩家、卡池、活动、公告'), capRow(true, '玩家端：通行证绑定、自助 GM'), capRow(true, '素材：头像、卡面、横幅、图标')] },
-        { t: 'Minecraft 基岩版', sub: 'bedrock · 适配器内置桥', img: '', letter: 'MC', av: 'av-ok', caps: [capRow(true, '托管：server.properties 表单'), capRow(true, '更新：官方 BDS 包，保留世界'), capRow(true, 'GM：白名单、OP、踢出、命令'), capRow(true, '备份：世界存档定时快照'), capRow(false, '玩家端：仅白名单申请')] },
+        { t: 'Minecraft 基岩版', sub: 'bedrock · 适配器内置桥', img: '', letter: 'MC', av: 'av-ok', caps: [capRow(true, '托管：server.properties 表单'), capRow(true, '更新：官方 BDS 包，保留世界'), capRow(true, 'GM：白名单、OP、踢出、命令'), capRow(false, '玩家端：仅白名单申请')] },
         { t: 'Minecraft Java 版', sub: 'java · 规划中', img: '', letter: 'J', av: 'av-a', caps: [capRow(true, '托管：复用应用实例'), capRow(false, '专用设置：待做'), capRow(false, 'GM：RCON 桥，待做'), capRow(false, '更新：待做'), capRow(false, '玩家端：待做')] },
         { t: '通用', sub: 'generic · 自研服务端', img: '', letter: 'G', av: 'av-a2', caps: [capRow(true, '托管：应用实例全部能力'), capRow(true, '服务端实现 MGP 即可接入 GM'), capRow(false, '专用设置：无（用文件编辑）'), capRow(false, '更新：无'), capRow(true, '玩家端：跟随 manifest')] }
       ]

@@ -99,18 +99,12 @@ type GameServerRepo interface {
 	ListHistory(ctx context.Context, serverID, kind string, offset, limit int) ([]*gen.GameServerHistory, int, error)
 	// LastHistory 最近一条匹配的记录（result 为空表示不限）。
 	LastHistory(ctx context.Context, serverID, kind, action, result string) (*gen.GameServerHistory, error)
-	// FailInterrupted 把重启前仍在进行中的记录与备份标记为失败。
+	// FailInterrupted 把重启前仍在进行中的记录标记为失败。
 	FailInterrupted(ctx context.Context, message string) error
 	// GetInstance 按 id 读取应用实例（不按用户过滤；托管进程由游戏服务器管理权限控制）。
 	GetInstance(ctx context.Context, id string) (*gen.Instance, error)
 	// ListHostedInstances 工作目录是 dir 的托管进程（Momoko 托管时创建、标签为 game 的应用实例）。
 	ListHostedInstances(ctx context.Context, dir string) ([]*gen.Instance, error)
-	CreateBackup(ctx context.Context, b *gen.GameServerBackup) (*gen.GameServerBackup, error)
-	UpdateBackup(ctx context.Context, b *gen.GameServerBackup) error
-	GetBackup(ctx context.Context, id string) (*gen.GameServerBackup, error)
-	// ListBackups 按时间倒序分页列出备份（limit <= 0 表示全部）。
-	ListBackups(ctx context.Context, serverID string, offset, limit int) ([]*gen.GameServerBackup, int, error)
-	DeleteBackup(ctx context.Context, id string) error
 }
 
 // GameServerUsecase 游戏服务器：接入信息、MGP 客户端、manifest / status 缓存与定时探测。
@@ -322,7 +316,7 @@ func (uc *GameServerUsecase) saveClientApp(ctx context.Context, s *gen.GameServe
 	return updated, nil
 }
 
-// Repo 暴露持久化（托管、更新与备份等同属游戏服务器管理的用例使用）。
+// Repo 暴露持久化（托管、更新等同属游戏服务器管理的用例使用）。
 func (uc *GameServerUsecase) Repo() GameServerRepo { return uc.repo }
 
 // MGPConfigured 判断服务器是否接入了 MGP。

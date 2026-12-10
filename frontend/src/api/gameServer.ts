@@ -5,7 +5,6 @@ import type {
   DeleteGameServerResponse,
   DetectGameServerDirRequest,
   DetectGameServerDirResponse,
-  GameServerBackupPolicy,
   GameServerClientAppResponse,
   GameServerPayResponse,
   PresignGameServerAppMediaResponse,
@@ -18,7 +17,6 @@ import type {
   GameServerTask,
   GameServerTaskResponse,
   ListGameAdaptersResponse,
-  ListGameServerBackupsResponse,
   ListGameServerHistoryResponse,
   ListGameServerLogsResponse,
   ListGameServersRequest,
@@ -159,26 +157,6 @@ export const cancelGameServerTask = (id: string, taskId: string) =>
 
 export const listGameServerHistory = (id: string, params: { kind?: string; page?: number; pageSize?: number }) =>
   request.get<ListGameServerHistoryResponse>(`${base(id)}/history`, { params })
-
-// ---- 备份 ----
-
-export const listGameServerBackups = (id: string, page = 1, pageSize = 20) =>
-  request.get<ListGameServerBackupsResponse>(`${base(id)}/backups`, { params: { page, pageSize } })
-
-export const createGameServerBackup = (id: string, note = '') =>
-  request.post<GameServerTaskResponse>(`${base(id)}/backups`, { id, note })
-
-export const deleteGameServerBackup = (id: string, backupId: string) =>
-  request.delete<void>(`${base(id)}/backups/${seg(backupId)}`)
-
-export const restoreGameServerBackup = (id: string, backupId: string) =>
-  request.post<GameServerTaskResponse>(`${base(id)}/backups/${seg(backupId)}/restore`, {})
-
-export const downloadGameServerBackup = (id: string, backupId: string) =>
-  request.post<FileDownload>(`${base(id)}/backups/${seg(backupId)}/downloads`, {})
-
-export const updateGameServerBackupPolicy = (id: string, data: { enabled: boolean; intervalHours: number; keep: number }) =>
-  request.put<GameServerBackupPolicy>(`${base(id)}/backup-policy`, { id, ...data })
 
 // ---- 日志 ----
 

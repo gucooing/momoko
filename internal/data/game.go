@@ -11,7 +11,6 @@ import (
 	"momoko/internal/data/ent/gen"
 	entrevision "momoko/internal/data/ent/gen/gameconfigrevision"
 	entgameserver "momoko/internal/data/ent/gen/gameserver"
-	entbackup "momoko/internal/data/ent/gen/gameserverbackup"
 	enthistory "momoko/internal/data/ent/gen/gameserverhistory"
 	entcode "momoko/internal/data/ent/gen/giftcode"
 	entbatch "momoko/internal/data/ent/gen/giftcodebatch"
@@ -136,9 +135,6 @@ func (r *gameServerRepo) Delete(ctx context.Context, id string) error {
 		if _, err := tx.GameServerHistory.Delete().Where(enthistory.ServerID(id)).Exec(ctx); err != nil {
 			return err
 		}
-		if _, err := tx.GameServerBackup.Delete().Where(entbackup.ServerID(id)).Exec(ctx); err != nil {
-			return err
-		}
 		return tx.GameServer.DeleteOneID(id).Exec(ctx)
 	})
 }
@@ -210,15 +206,9 @@ func (r *gameServerRepo) LastHistory(ctx context.Context, serverID, kind, action
 }
 
 func (r *gameServerRepo) FailInterrupted(ctx context.Context, message string) error {
-	if _, err := r.data.db.GameServerHistory.Update().
+	return r.data.db.GameServerHistory.Update().
 		Where(enthistory.ResultEQ(enthistory.ResultRunning)).
-		SetResult(enthistory.ResultFailed).SetMessage(message).Save(ctx); err != nil {
-		return err
-	}
-	_, err := r.data.db.GameServerBackup.Update().
-		Where(entbackup.StateEQ(entbackup.StateRunning)).
-		SetState(entbackup.StateFailed).SetError(message).Save(ctx)
-	return err
+		SetResult(enthistory.ResultFailed).SetMessage(message).Exec(ctx)
 }
 
 func (r *gameServerRepo) GetInstance(ctx context.Context, id string) (*gen.Instance, error) {
@@ -230,57 +220,6 @@ func (r *gameServerRepo) ListHostedInstances(ctx context.Context, dir string) ([
 		Where(entinstance.PathEQ(dir), entinstance.TagsEQ("game")).
 		WithUser().
 		All(ctx)
-}
-
-func (r *gameServerRepo) CreateBackup(ctx context.Context, b *gen.GameServerBackup) (*gen.GameServerBackup, error) {
-	if b.ID == "" {
-		b.ID = uuid.NewString()
-	}
-	return r.data.db.GameServerBackup.Create().
-		SetID(b.ID).
-		SetServerID(b.ServerID).
-		SetTrigger(b.Trigger).
-		SetScope(b.Scope).
-		SetPath(b.Path).
-		SetSize(b.Size).
-		SetState(b.State).
-		SetNote(b.Note).
-		SetError(b.Error).
-		SetOperatorID(b.OperatorID).
-		SetOperatorName(b.OperatorName).
-		Save(ctx)
-}
-
-func (r *gameServerRepo) UpdateBackup(ctx context.Context, b *gen.GameServerBackup) error {
-	return r.data.db.GameServerBackup.UpdateOneID(b.ID).
-		SetScope(b.Scope).
-		SetPath(b.Path).
-		SetSize(b.Size).
-		SetState(b.State).
-		SetError(b.Error).
-		Exec(ctx)
-}
-
-func (r *gameServerRepo) GetBackup(ctx context.Context, id string) (*gen.GameServerBackup, error) {
-	return r.data.db.GameServerBackup.Get(ctx, id)
-}
-
-func (r *gameServerRepo) ListBackups(ctx context.Context, serverID string, offset, limit int) ([]*gen.GameServerBackup, int, error) {
-	q := r.data.db.GameServerBackup.Query().Where(entbackup.ServerID(serverID))
-	total, err := q.Clone().Count(ctx)
-	if err != nil {
-		return nil, 0, err
-	}
-	q = q.Order(entbackup.ByCreateTime(sql.OrderDesc()))
-	if limit > 0 {
-		q = q.Offset(offset).Limit(limit)
-	}
-	items, err := q.All(ctx)
-	return items, total, err
-}
-
-func (r *gameServerRepo) DeleteBackup(ctx context.Context, id string) error {
-	return r.data.db.GameServerBackup.DeleteOneID(id).Exec(ctx)
 }
 
 // WithTx 在事务中执行 fn，出错回滚。

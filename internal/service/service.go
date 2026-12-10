@@ -28,6 +28,8 @@ var ProviderSet = wire.NewSet(
 	NewGakumasPassportService,
 	NewAzurPromiliaPassportService,
 	NewAzurPromiliaGMService,
+	NewOverfieldGMService,
+	NewOverfieldPassportService,
 	NewPassportService,
 	NewPassportAdminService,
 	NewPayUserService,

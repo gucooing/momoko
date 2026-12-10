@@ -50,12 +50,6 @@ const (
 	GameServerService_GetGameServerTask_FullMethodName              = "/v1.GameServerService/GetGameServerTask"
 	GameServerService_CancelGameServerTask_FullMethodName           = "/v1.GameServerService/CancelGameServerTask"
 	GameServerService_ListGameServerHistory_FullMethodName          = "/v1.GameServerService/ListGameServerHistory"
-	GameServerService_ListGameServerBackups_FullMethodName          = "/v1.GameServerService/ListGameServerBackups"
-	GameServerService_CreateGameServerBackup_FullMethodName         = "/v1.GameServerService/CreateGameServerBackup"
-	GameServerService_DeleteGameServerBackup_FullMethodName         = "/v1.GameServerService/DeleteGameServerBackup"
-	GameServerService_RestoreGameServerBackup_FullMethodName        = "/v1.GameServerService/RestoreGameServerBackup"
-	GameServerService_DownloadGameServerBackup_FullMethodName       = "/v1.GameServerService/DownloadGameServerBackup"
-	GameServerService_UpdateGameServerBackupPolicy_FullMethodName   = "/v1.GameServerService/UpdateGameServerBackupPolicy"
 	GameServerService_ListGameServerLogs_FullMethodName             = "/v1.GameServerService/ListGameServerLogs"
 	GameServerService_TailGameServerLog_FullMethodName              = "/v1.GameServerService/TailGameServerLog"
 	GameServerService_GetGameServerFileList_FullMethodName          = "/v1.GameServerService/GetGameServerFileList"
@@ -76,7 +70,7 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// 游戏服务器管理（权限 game:server）：接入（托管 / 仅 GM）、状态、进程、专用设置、更新、备份、文件与日志。
+// 游戏服务器管理（权限 game:server）：接入（托管 / 仅 GM）、状态、进程、专用设置、更新、文件与日志。
 // 托管服务器的进程是应用实例（本机），控制台 WebSocket：/api/v1/game/server-console/ws?id=&role=；
 // 实时动态（SSE，转发 MGP /events）：/api/v1/game/server-events/{id}。
 type GameServerServiceClient interface {
@@ -130,28 +124,18 @@ type GameServerServiceClient interface {
 	GetGameServerBuild(ctx context.Context, in *GetGameServerBuildRequest, opts ...grpc.CallOption) (*GameServerBuild, error)
 	// 检查候选构建（路径为服务端目录内的相对路径或本机绝对路径）
 	CheckGameServerBuild(ctx context.Context, in *CheckGameServerBuildRequest, opts ...grpc.CallOption) (*GameServerBuildInfo, error)
-	// 更新服务端程序（后台任务：检查 → 停止 → 备份 → 替换 → 启动 → 健康检查，失败自动回滚）
+	// 更新服务端程序（后台任务：检查 → 停止 → 替换 → 启动 → 健康检查，失败时换回旧程序）
 	UpdateGameServerBuild(ctx context.Context, in *UpdateGameServerBuildRequest, opts ...grpc.CallOption) (*GameServerTaskResponse, error)
 	// 资源镜像：清单、发布状态、下载进度与资源服务器 /health
 	GetGameServerResource(ctx context.Context, in *GetGameServerResourceRequest, opts ...grpc.CallOption) (*GameServerResource, error)
 	// 运行资源服务器的显式任务：verify 校验本地资源 / update 访问官方目录并下载
 	RunGameServerResourceTask(ctx context.Context, in *RunGameServerResourceTaskRequest, opts ...grpc.CallOption) (*GameServerTaskResponse, error)
-	// 查看一个托管任务（更新、资源、备份、回档）
+	// 查看一个托管任务（更新、资源）
 	GetGameServerTask(ctx context.Context, in *GetGameServerTaskRequest, opts ...grpc.CallOption) (*GameServerTask, error)
 	// 取消一个托管任务
 	CancelGameServerTask(ctx context.Context, in *CancelGameServerTaskRequest, opts ...grpc.CallOption) (*GameServerTask, error)
-	// 变更记录（服务端、资源、配置、备份、密钥、接入方式）
+	// 变更记录（服务端、资源、配置、密钥、接入方式、进程）
 	ListGameServerHistory(ctx context.Context, in *ListGameServerHistoryRequest, opts ...grpc.CallOption) (*ListGameServerHistoryResponse, error)
-	ListGameServerBackups(ctx context.Context, in *ListGameServerBackupsRequest, opts ...grpc.CallOption) (*ListGameServerBackupsResponse, error)
-	// 立即备份（后台任务）
-	CreateGameServerBackup(ctx context.Context, in *CreateGameServerBackupRequest, opts ...grpc.CallOption) (*GameServerTaskResponse, error)
-	DeleteGameServerBackup(ctx context.Context, in *DeleteGameServerBackupRequest, opts ...grpc.CallOption) (*DeleteGameServerBackupResponse, error)
-	// 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
-	RestoreGameServerBackup(ctx context.Context, in *RestoreGameServerBackupRequest, opts ...grpc.CallOption) (*GameServerTaskResponse, error)
-	// 下载备份（预签名下载地址）
-	DownloadGameServerBackup(ctx context.Context, in *DownloadGameServerBackupRequest, opts ...grpc.CallOption) (*FileDownload, error)
-	// 定时备份与保留份数
-	UpdateGameServerBackupPolicy(ctx context.Context, in *UpdateGameServerBackupPolicyRequest, opts ...grpc.CallOption) (*GameServerBackupPolicy, error)
 	// 服务端日志文件（适配器给出的模块）
 	ListGameServerLogs(ctx context.Context, in *ListGameServerLogsRequest, opts ...grpc.CallOption) (*ListGameServerLogsResponse, error)
 	// 读取一个日志模块的最近记录（从末尾向前，按级别与关键字筛选）
@@ -488,66 +472,6 @@ func (c *gameServerServiceClient) ListGameServerHistory(ctx context.Context, in 
 	return out, nil
 }
 
-func (c *gameServerServiceClient) ListGameServerBackups(ctx context.Context, in *ListGameServerBackupsRequest, opts ...grpc.CallOption) (*ListGameServerBackupsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListGameServerBackupsResponse)
-	err := c.cc.Invoke(ctx, GameServerService_ListGameServerBackups_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *gameServerServiceClient) CreateGameServerBackup(ctx context.Context, in *CreateGameServerBackupRequest, opts ...grpc.CallOption) (*GameServerTaskResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GameServerTaskResponse)
-	err := c.cc.Invoke(ctx, GameServerService_CreateGameServerBackup_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *gameServerServiceClient) DeleteGameServerBackup(ctx context.Context, in *DeleteGameServerBackupRequest, opts ...grpc.CallOption) (*DeleteGameServerBackupResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteGameServerBackupResponse)
-	err := c.cc.Invoke(ctx, GameServerService_DeleteGameServerBackup_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *gameServerServiceClient) RestoreGameServerBackup(ctx context.Context, in *RestoreGameServerBackupRequest, opts ...grpc.CallOption) (*GameServerTaskResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GameServerTaskResponse)
-	err := c.cc.Invoke(ctx, GameServerService_RestoreGameServerBackup_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *gameServerServiceClient) DownloadGameServerBackup(ctx context.Context, in *DownloadGameServerBackupRequest, opts ...grpc.CallOption) (*FileDownload, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(FileDownload)
-	err := c.cc.Invoke(ctx, GameServerService_DownloadGameServerBackup_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *gameServerServiceClient) UpdateGameServerBackupPolicy(ctx context.Context, in *UpdateGameServerBackupPolicyRequest, opts ...grpc.CallOption) (*GameServerBackupPolicy, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GameServerBackupPolicy)
-	err := c.cc.Invoke(ctx, GameServerService_UpdateGameServerBackupPolicy_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *gameServerServiceClient) ListGameServerLogs(ctx context.Context, in *ListGameServerLogsRequest, opts ...grpc.CallOption) (*ListGameServerLogsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListGameServerLogsResponse)
@@ -692,7 +616,7 @@ func (c *gameServerServiceClient) CreateGameServerFileUpload(ctx context.Context
 // All implementations must embed UnimplementedGameServerServiceServer
 // for forward compatibility.
 //
-// 游戏服务器管理（权限 game:server）：接入（托管 / 仅 GM）、状态、进程、专用设置、更新、备份、文件与日志。
+// 游戏服务器管理（权限 game:server）：接入（托管 / 仅 GM）、状态、进程、专用设置、更新、文件与日志。
 // 托管服务器的进程是应用实例（本机），控制台 WebSocket：/api/v1/game/server-console/ws?id=&role=；
 // 实时动态（SSE，转发 MGP /events）：/api/v1/game/server-events/{id}。
 type GameServerServiceServer interface {
@@ -746,28 +670,18 @@ type GameServerServiceServer interface {
 	GetGameServerBuild(context.Context, *GetGameServerBuildRequest) (*GameServerBuild, error)
 	// 检查候选构建（路径为服务端目录内的相对路径或本机绝对路径）
 	CheckGameServerBuild(context.Context, *CheckGameServerBuildRequest) (*GameServerBuildInfo, error)
-	// 更新服务端程序（后台任务：检查 → 停止 → 备份 → 替换 → 启动 → 健康检查，失败自动回滚）
+	// 更新服务端程序（后台任务：检查 → 停止 → 替换 → 启动 → 健康检查，失败时换回旧程序）
 	UpdateGameServerBuild(context.Context, *UpdateGameServerBuildRequest) (*GameServerTaskResponse, error)
 	// 资源镜像：清单、发布状态、下载进度与资源服务器 /health
 	GetGameServerResource(context.Context, *GetGameServerResourceRequest) (*GameServerResource, error)
 	// 运行资源服务器的显式任务：verify 校验本地资源 / update 访问官方目录并下载
 	RunGameServerResourceTask(context.Context, *RunGameServerResourceTaskRequest) (*GameServerTaskResponse, error)
-	// 查看一个托管任务（更新、资源、备份、回档）
+	// 查看一个托管任务（更新、资源）
 	GetGameServerTask(context.Context, *GetGameServerTaskRequest) (*GameServerTask, error)
 	// 取消一个托管任务
 	CancelGameServerTask(context.Context, *CancelGameServerTaskRequest) (*GameServerTask, error)
-	// 变更记录（服务端、资源、配置、备份、密钥、接入方式）
+	// 变更记录（服务端、资源、配置、密钥、接入方式、进程）
 	ListGameServerHistory(context.Context, *ListGameServerHistoryRequest) (*ListGameServerHistoryResponse, error)
-	ListGameServerBackups(context.Context, *ListGameServerBackupsRequest) (*ListGameServerBackupsResponse, error)
-	// 立即备份（后台任务）
-	CreateGameServerBackup(context.Context, *CreateGameServerBackupRequest) (*GameServerTaskResponse, error)
-	DeleteGameServerBackup(context.Context, *DeleteGameServerBackupRequest) (*DeleteGameServerBackupResponse, error)
-	// 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
-	RestoreGameServerBackup(context.Context, *RestoreGameServerBackupRequest) (*GameServerTaskResponse, error)
-	// 下载备份（预签名下载地址）
-	DownloadGameServerBackup(context.Context, *DownloadGameServerBackupRequest) (*FileDownload, error)
-	// 定时备份与保留份数
-	UpdateGameServerBackupPolicy(context.Context, *UpdateGameServerBackupPolicyRequest) (*GameServerBackupPolicy, error)
 	// 服务端日志文件（适配器给出的模块）
 	ListGameServerLogs(context.Context, *ListGameServerLogsRequest) (*ListGameServerLogsResponse, error)
 	// 读取一个日志模块的最近记录（从末尾向前，按级别与关键字筛选）
@@ -886,24 +800,6 @@ func (UnimplementedGameServerServiceServer) CancelGameServerTask(context.Context
 }
 func (UnimplementedGameServerServiceServer) ListGameServerHistory(context.Context, *ListGameServerHistoryRequest) (*ListGameServerHistoryResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListGameServerHistory not implemented")
-}
-func (UnimplementedGameServerServiceServer) ListGameServerBackups(context.Context, *ListGameServerBackupsRequest) (*ListGameServerBackupsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListGameServerBackups not implemented")
-}
-func (UnimplementedGameServerServiceServer) CreateGameServerBackup(context.Context, *CreateGameServerBackupRequest) (*GameServerTaskResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateGameServerBackup not implemented")
-}
-func (UnimplementedGameServerServiceServer) DeleteGameServerBackup(context.Context, *DeleteGameServerBackupRequest) (*DeleteGameServerBackupResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteGameServerBackup not implemented")
-}
-func (UnimplementedGameServerServiceServer) RestoreGameServerBackup(context.Context, *RestoreGameServerBackupRequest) (*GameServerTaskResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method RestoreGameServerBackup not implemented")
-}
-func (UnimplementedGameServerServiceServer) DownloadGameServerBackup(context.Context, *DownloadGameServerBackupRequest) (*FileDownload, error) {
-	return nil, status.Error(codes.Unimplemented, "method DownloadGameServerBackup not implemented")
-}
-func (UnimplementedGameServerServiceServer) UpdateGameServerBackupPolicy(context.Context, *UpdateGameServerBackupPolicyRequest) (*GameServerBackupPolicy, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateGameServerBackupPolicy not implemented")
 }
 func (UnimplementedGameServerServiceServer) ListGameServerLogs(context.Context, *ListGameServerLogsRequest) (*ListGameServerLogsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListGameServerLogs not implemented")
@@ -1526,114 +1422,6 @@ func _GameServerService_ListGameServerHistory_Handler(srv interface{}, ctx conte
 	return interceptor(ctx, in, info, handler)
 }
 
-func _GameServerService_ListGameServerBackups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListGameServerBackupsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameServerServiceServer).ListGameServerBackups(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameServerService_ListGameServerBackups_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameServerServiceServer).ListGameServerBackups(ctx, req.(*ListGameServerBackupsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _GameServerService_CreateGameServerBackup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateGameServerBackupRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameServerServiceServer).CreateGameServerBackup(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameServerService_CreateGameServerBackup_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameServerServiceServer).CreateGameServerBackup(ctx, req.(*CreateGameServerBackupRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _GameServerService_DeleteGameServerBackup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteGameServerBackupRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameServerServiceServer).DeleteGameServerBackup(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameServerService_DeleteGameServerBackup_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameServerServiceServer).DeleteGameServerBackup(ctx, req.(*DeleteGameServerBackupRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _GameServerService_RestoreGameServerBackup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RestoreGameServerBackupRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameServerServiceServer).RestoreGameServerBackup(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameServerService_RestoreGameServerBackup_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameServerServiceServer).RestoreGameServerBackup(ctx, req.(*RestoreGameServerBackupRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _GameServerService_DownloadGameServerBackup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DownloadGameServerBackupRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameServerServiceServer).DownloadGameServerBackup(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameServerService_DownloadGameServerBackup_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameServerServiceServer).DownloadGameServerBackup(ctx, req.(*DownloadGameServerBackupRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _GameServerService_UpdateGameServerBackupPolicy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateGameServerBackupPolicyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(GameServerServiceServer).UpdateGameServerBackupPolicy(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: GameServerService_UpdateGameServerBackupPolicy_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(GameServerServiceServer).UpdateGameServerBackupPolicy(ctx, req.(*UpdateGameServerBackupPolicyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _GameServerService_ListGameServerLogs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(ListGameServerLogsRequest)
 	if err := dec(in); err != nil {
@@ -2016,30 +1804,6 @@ var GameServerService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListGameServerHistory",
 			Handler:    _GameServerService_ListGameServerHistory_Handler,
-		},
-		{
-			MethodName: "ListGameServerBackups",
-			Handler:    _GameServerService_ListGameServerBackups_Handler,
-		},
-		{
-			MethodName: "CreateGameServerBackup",
-			Handler:    _GameServerService_CreateGameServerBackup_Handler,
-		},
-		{
-			MethodName: "DeleteGameServerBackup",
-			Handler:    _GameServerService_DeleteGameServerBackup_Handler,
-		},
-		{
-			MethodName: "RestoreGameServerBackup",
-			Handler:    _GameServerService_RestoreGameServerBackup_Handler,
-		},
-		{
-			MethodName: "DownloadGameServerBackup",
-			Handler:    _GameServerService_DownloadGameServerBackup_Handler,
-		},
-		{
-			MethodName: "UpdateGameServerBackupPolicy",
-			Handler:    _GameServerService_UpdateGameServerBackupPolicy_Handler,
 		},
 		{
 			MethodName: "ListGameServerLogs",

@@ -24,6 +24,28 @@ export interface GmServer {
 
 const GM_SERVER: InjectionKey<GmServer> = Symbol('gm-server')
 
+// 上次打开的服务器：记在本机，进 GM 运营没带服务器时回到它（见 index.vue）。
+const LAST_SERVER_KEY = 'gm-last-server'
+
+/** 上次在 GM 运营里打开的服务器 id；没有为空。 */
+export function lastGmServer(): string {
+  try {
+    return localStorage.getItem(LAST_SERVER_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+/** 记住或忘掉（id 为空）上次打开的服务器。 */
+export function rememberGmServer(id: string) {
+  try {
+    if (id) localStorage.setItem(LAST_SERVER_KEY, id)
+    else localStorage.removeItem(LAST_SERVER_KEY)
+  } catch {
+    // 本机存储不可用时不记
+  }
+}
+
 /** 创建并提供服务器状态（GM 页面与玩家详情页的外壳调用）。 */
 export function provideGmServer(serverId: Ref<string>): GmServer {
   const server = ref<GameServerBrief>()
@@ -46,6 +68,7 @@ export function provideGmServer(serverId: Ref<string>): GmServer {
       selfServiceEnabled.value = data.selfServiceEnabled || 0
       passportPlayers.value = data.passportPlayers || 0
       error.value = ''
+      rememberGmServer(id)
     } catch (e) {
       if (serverId.value !== id) return
       error.value = getRequestErrorMessage(e)

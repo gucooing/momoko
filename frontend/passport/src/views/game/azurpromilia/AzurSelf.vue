@@ -54,10 +54,6 @@
           <PField :label="t('game.azur.form.grant')"><AzurRewardPicker v-model="form.grant" /></PField>
           <PField :label="t('game.azur.form.take')"><AzurRewardPicker v-model="form.take" :types="takeTypes" /></PField>
         </template>
-        <template v-else-if="active.command === 'player.ban'">
-          <label class="azs__check"><input v-model="form.permanent" type="checkbox" /> {{ t('game.azur.form.permanent') }}</label>
-          <PField v-if="!form.permanent" :label="t('game.azur.form.until')"><input v-model="form.until" type="datetime-local" /></PField>
-        </template>
         <PField v-else-if="active.command === 'player.password'" :label="t('game.self.password')">
           <input v-model="form.password" type="password" autocomplete="new-password" maxlength="64" />
         </PField>
@@ -179,8 +175,6 @@ const form = reactive({
   rewards: [] as AzurReward[],
   grant: [] as AzurReward[],
   take: [] as AzurReward[],
-  permanent: false,
-  until: '',
   password: '',
   name: '',
   reason: '',
@@ -188,7 +182,7 @@ const form = reactive({
 })
 
 const open = (f: PassportSelfService) => {
-  Object.assign(form, { title: '', content: '', rewards: [], grant: [], take: [], permanent: false, until: '', password: '', name: '', reason: '', totp: '' })
+  Object.assign(form, { title: '', content: '', rewards: [], grant: [], take: [], password: '', name: '', reason: '', totp: '' })
   formError.value = ''
   active.value = f
 }
@@ -204,11 +198,6 @@ const paramsOf = (f: PassportSelfService): Record<string, unknown> | string => {
     case 'item.adjust':
       if (!form.grant.length && !form.take.length) return required(t('game.azur.form.rewards'))
       return { grant: form.grant, take: form.take }
-    case 'player.ban': {
-      const until = form.permanent ? 0 : new Date(form.until).getTime() || 0
-      if (!form.permanent && until <= Date.now()) return required(t('game.azur.form.until'))
-      return { until }
-    }
     case 'player.password':
       if (form.password.length < 6) return required(t('game.self.password'))
       return { password: form.password }

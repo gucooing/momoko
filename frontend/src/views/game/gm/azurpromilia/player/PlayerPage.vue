@@ -1,5 +1,5 @@
 <!-- 蓝色星原玩家详情的内容（外壳 ./index.vue 判断服务器能用后渲染；这里提供游戏上下文）。
-     玩家卡（昵称、ID、在线与封禁、常用操作）→ 分页：概览、道具、货币、角色、奇波、邮箱、登录记录、GM 记录。
+     玩家卡（昵称、ID、在线与通行证的封禁、常用操作）→ 分页：概览、道具、货币、角色、奇波、邮箱、登录记录、GM 记录。
      道具与货币点一行直接改数量：按差值执行「调整道具与货币」（增加为发放、减少为扣除，写 GM 记录）；
      只有货币与普通道具能扣除（服务端规则），其余种类只能改大。
      角色与奇波点一行直接改：角色的等级、突破、星级、好感（hero.set），奇波的等级、星魂、锁定、名字（pet.set），只提交改了的字段。
@@ -8,7 +8,6 @@
   <GmPlayerLayout
     ref="layout"
     :player="row"
-    :ban-label="banText"
     :error="error"
     :tabs="tabItems"
     :current="tab"
@@ -195,6 +194,7 @@ import {
   rankForLevel,
 } from '@/games/azurpromilia/growth'
 import { azurpromilia } from '@/games'
+import { banText } from '../../passportBan'
 import GameImage from '@/components/game/GameImage.vue'
 import AzurRewardList from '@/components/game/AzurRewardList.vue'
 import { fuzzyMatch } from '@/games/search'
@@ -229,12 +229,6 @@ const tabItems = computed<GmPlayerTab[]>(() => TABS.map((k) => ({ key: k, label:
 const overview = computed(() => detail.value?.overview)
 const emptyText = computed(() => (player.value?.displayId ? t('azurGm.common.empty') : t('azurGm.player.noData')))
 
-const banText = computed(() => {
-  const p = player.value
-  if (!p?.banned) return ''
-  return p.bannedUntil ? t('azurGm.player.banUntil', { time: fmtTime(p.bannedUntil) }) : t('azurGm.player.banForever')
-})
-
 // 能否用 GM 命令：只有建了角色才有（没有角色时游戏服务端不回）
 const gm = shallowRef<PlayerGm>()
 
@@ -261,7 +255,8 @@ const overviewItems = computed(() => {
     { label: t('azurGm.player.fields.lastLogin'), value: fmtTime(p.lastLoginAt) },
     { label: t('azurGm.player.fields.gmExecutions'), value: detail.value?.gmExecutions ?? 0 },
   ]
-  if (p.banned) items.push({ label: t('azurGm.player.fields.ban'), value: `${banText.value}${p.banReason ? ` · ${p.banReason}` : ''}` })
+  const ban = detail.value?.passport?.ban
+  if (ban) items.push({ label: t('azurGm.player.fields.ban'), value: banText(ban, true) })
   if (o) {
     items.push(
       { label: t('azurGm.player.fields.level'), value: p.level },

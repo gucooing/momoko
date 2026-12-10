@@ -2948,7 +2948,7 @@ paths:
                     type: string
                 - name: filter
                   in: query
-                  description: all / online / banned
+                  description: all / online
                   schema:
                     type: string
                 - name: pids
@@ -5860,7 +5860,7 @@ paths:
                     type: string
                 - name: filter
                   in: query
-                  description: all / online / activeToday / banned
+                  description: all / online / activeToday
                   schema:
                     type: string
                 - name: cursor
@@ -5904,29 +5904,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.gakumas.GetPlayerResponse'
-    /api/v1/gakumas/gm/{serverId}/players/{pid}/backups:
-        get:
-            tags:
-                - GakumasGMService
-            operationId: GakumasGMService_ListPlayerBackups
-            parameters:
-                - name: serverId
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-                - name: pid
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.gakumas.BackupList'
     /api/v1/gakumas/gm/{serverId}/players/{pid}/gasha-draws:
         get:
             tags:
@@ -6547,7 +6524,7 @@ paths:
         get:
             tags:
                 - ClientHookAdminService
-            description: Momoko 认识的每个游戏的每个平台，各自现在的 Hook 包
+            description: 已上传的 Hook 包（每个游戏、平台一个；没有上传的游戏、平台不出现）
             operationId: ClientHookAdminService_ListClientHooks
             responses:
                 "200":
@@ -6574,6 +6551,61 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.ClientHook'
+    /api/v1/game/client-hooks/accesses:
+        get:
+            tags:
+                - ClientHookAdminService
+            description: 玩家下载 Hook 包、申请版本密钥的记录（成功与失败都有，保留 180 天），从新到旧
+            operationId: ClientHookAdminService_ListClientHookAccesses
+            parameters:
+                - name: game
+                  in: query
+                  description: 游戏（空为全部）
+                  schema:
+                    type: string
+                - name: platform
+                  in: query
+                  description: windows / android（空为全部）
+                  schema:
+                    type: string
+                - name: kind
+                  in: query
+                  description: download 下载 / key 申请密钥（空为全部）
+                  schema:
+                    type: string
+                - name: userId
+                  in: query
+                  description: 通行证用户 id（空为全部）
+                  schema:
+                    type: string
+                - name: serverId
+                  in: query
+                  description: 服务器 id（空为全部）
+                  schema:
+                    type: string
+                - name: result
+                  in: query
+                  description: ok 成功 / fail 失败（空为全部）
+                  schema:
+                    type: string
+                - name: page
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageSize
+                  in: query
+                  description: 默认 20，最大 100
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListClientHookAccessesResponse'
     /api/v1/game/client-hooks/uploads:
         post:
             tags:
@@ -7401,12 +7433,14 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.SearchGameServersResponse'
-    /api/v1/game/passport/servers/{serverId}/members:
+    /api/v1/game/passport/servers/{serverId}/users:
         get:
             tags:
                 - PassportAdminService
-            description: 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
-            operationId: PassportAdminService_ListPassportServerMembers
+            description: |-
+                用过一台服务器的通行证用户（启动过或进过游戏空间），每人在这台服务器上的状态，最近使用的在前；
+                 加入、移出、封禁、解封用上面的接口
+            operationId: PassportAdminService_ListPassportServerUsers
             parameters:
                 - name: serverId
                   in: path
@@ -7415,7 +7449,12 @@ paths:
                     type: string
                 - name: q
                   in: query
-                  description: 用户名、昵称或邮箱
+                  description: 用户名、昵称、邮箱、id
+                  schema:
+                    type: string
+                - name: state
+                  in: query
+                  description: 空为全部 / ok 能玩 / banned 封禁中 / no_access 没加入（仅邀请）
                   schema:
                     type: string
                 - name: page
@@ -7435,7 +7474,7 @@ paths:
                     content:
                         application/json:
                             schema:
-                                $ref: '#/components/schemas/v1.ListPassportServerMembersResponse'
+                                $ref: '#/components/schemas/v1.ListPassportServerUsersResponse'
     /api/v1/game/passport/settings:
         get:
             tags:
@@ -7634,7 +7673,7 @@ paths:
         get:
             tags:
                 - PassportAdminService
-            description: 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
+            description: 加入过（接受邀请或管理员添加）或用过的服务器：他在每台上的状态、封禁、游戏里的号
             operationId: PassportAdminService_ListPassportUserGames
             parameters:
                 - name: id
@@ -7818,6 +7857,61 @@ paths:
                 - PassportAdminService
             description: 把他移出一台仅邀请的服务器：之后打不开这台服务器，正在玩的被踢下线；游戏里的号和数据保留
             operationId: PassportAdminService_RemovePassportUserGame
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PassportAdminEmpty'
+    /api/v1/game/passport/users/{userId}/games/{serverId}/ban:
+        put:
+            tags:
+                - PassportAdminService
+            description: |-
+                封禁：禁止他使用一台服务器到 until（不填为永久），记在他在这台服务器上的记录里。之后拿不到启动票据与 Hook 包，
+                 游戏空间、自助、兑换码都用不了，正在玩的被踢下线；游戏里的号和数据保留。已经封禁的改成这次的截止时间与原因
+            operationId: PassportAdminService_BanPassportUserGame
+            parameters:
+                - name: userId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.BanPassportUserGameRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.PassportAdminEmpty'
+        delete:
+            tags:
+                - PassportAdminService
+            description: 解除封禁
+            operationId: PassportAdminService_UnbanPassportUserGame
             parameters:
                 - name: userId
                   in: path
@@ -8074,166 +8168,6 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.GameServerInfo'
-    /api/v1/game/servers/{id}/backup-policy:
-        put:
-            tags:
-                - GameServerService
-            description: 定时备份与保留份数
-            operationId: GameServerService_UpdateGameServerBackupPolicy
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/v1.UpdateGameServerBackupPolicyRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.GameServerBackupPolicy'
-    /api/v1/game/servers/{id}/backups:
-        get:
-            tags:
-                - GameServerService
-            operationId: GameServerService_ListGameServerBackups
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-                - name: page
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-                - name: pageSize
-                  in: query
-                  schema:
-                    type: integer
-                    format: int32
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.ListGameServerBackupsResponse'
-        post:
-            tags:
-                - GameServerService
-            description: 立即备份（后台任务）
-            operationId: GameServerService_CreateGameServerBackup
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/v1.CreateGameServerBackupRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.GameServerTaskResponse'
-    /api/v1/game/servers/{id}/backups/{backupId}:
-        delete:
-            tags:
-                - GameServerService
-            operationId: GameServerService_DeleteGameServerBackup
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-                - name: backupId
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.DeleteGameServerBackupResponse'
-    /api/v1/game/servers/{id}/backups/{backupId}/downloads:
-        post:
-            tags:
-                - GameServerService
-            description: 下载备份（预签名下载地址）
-            operationId: GameServerService_DownloadGameServerBackup
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-                - name: backupId
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/v1.DownloadGameServerBackupRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.FileDownload'
-    /api/v1/game/servers/{id}/backups/{backupId}/restore:
-        post:
-            tags:
-                - GameServerService
-            description: 回档（后台任务：停止 → 备份当前 → 解压 → 启动）
-            operationId: GameServerService_RestoreGameServerBackup
-            parameters:
-                - name: id
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-                - name: backupId
-                  in: path
-                  required: true
-                  schema:
-                    type: string
-            requestBody:
-                content:
-                    application/json:
-                        schema:
-                            $ref: '#/components/schemas/v1.RestoreGameServerBackupRequest'
-                required: true
-            responses:
-                "200":
-                    description: OK
-                    content:
-                        application/json:
-                            schema:
-                                $ref: '#/components/schemas/v1.GameServerTaskResponse'
     /api/v1/game/servers/{id}/build:
         get:
             tags:
@@ -8282,7 +8216,7 @@ paths:
         post:
             tags:
                 - GameServerService
-            description: 更新服务端程序（后台任务：检查 → 停止 → 备份 → 替换 → 启动 → 健康检查，失败自动回滚）
+            description: 更新服务端程序（后台任务：检查 → 停止 → 替换 → 启动 → 健康检查，失败时换回旧程序）
             operationId: GameServerService_UpdateGameServerBuild
             parameters:
                 - name: id
@@ -8740,7 +8674,7 @@ paths:
         get:
             tags:
                 - GameServerService
-            description: 变更记录（服务端、资源、配置、备份、密钥、接入方式）
+            description: 变更记录（服务端、资源、配置、密钥、接入方式、进程）
             operationId: GameServerService_ListGameServerHistory
             parameters:
                 - name: id
@@ -8750,7 +8684,7 @@ paths:
                     type: string
                 - name: kind
                   in: query
-                  description: server / resource / config / backup / key / mode；空为全部
+                  description: server / resource / config / key / mode / process；空为全部
                   schema:
                     type: string
                 - name: page
@@ -9068,7 +9002,7 @@ paths:
         get:
             tags:
                 - GameServerService
-            description: 查看一个托管任务（更新、资源、备份、回档）
+            description: 查看一个托管任务（更新、资源）
             operationId: GameServerService_GetGameServerTask
             parameters:
                 - name: id
@@ -10439,7 +10373,7 @@ paths:
                 - PassportService
             description: |-
                 签发启动票据（v2，游戏服务端 SDK 用它开会话并按通行证用户 id 找到或新建游戏账号；有效 120 秒，只能用一次），并记一次启动。
-                 不能用 400 PASSPORT_LAUNCH_NO_ACCESS；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE（游戏里被封禁由游戏在登录时拒绝）
+                 没加入 400 PASSPORT_LAUNCH_NO_ACCESS；被封禁 400 PASSPORT_LAUNCH_BANNED；服务器暂时启动不了 400 PASSPORT_GAME_UNAVAILABLE
             operationId: PassportService_IssuePassportLaunchTicket
             parameters:
                 - name: serverId
@@ -11846,6 +11780,495 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.ShareSSHHostResponse'
+    /api/v1/overfield/games/{serverId}/items:
+        get:
+            tags:
+                - OverfieldPassportService
+            description: 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找（显示订单里的物品、自助发邮件时选附件）
+            operationId: OverfieldPassportService_ListItems
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: q
+                  in: query
+                  schema:
+                    type: string
+                - name: ids
+                  in: query
+                  schema:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+                - name: limit
+                  in: query
+                  description: 默认 20，最大 500
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.ItemPage'
+    /api/v1/overfield/games/{serverId}/pay-orders:
+        get:
+            tags:
+                - OverfieldPassportService
+            description: 我的付费订单（按下单时间倒序）
+            operationId: OverfieldPassportService_ListMyPayOrders
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.PayOrderPage'
+    /api/v1/overfield/games/{serverId}/player:
+        get:
+            tags:
+                - OverfieldPassportService
+            description: 我的玩家条目、概览与各项限制
+            operationId: OverfieldPassportService_GetMyPlayer
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.PlayerDetail'
+    /api/v1/overfield/gm/{serverId}/chat/recommend:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_ListRecommendChannels
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.RecommendChannelPage'
+    /api/v1/overfield/gm/{serverId}/codes:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_ListCodes
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: q
+                  in: query
+                  description: 兑换码或批次名称的一部分
+                  schema:
+                    type: string
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.CodePage'
+    /api/v1/overfield/gm/{serverId}/codes/{code}/uses:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_ListCodeUses
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: code
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.CodeUsePage'
+    /api/v1/overfield/gm/{serverId}/express-orders:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_ListExpressOrders
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: since
+                  in: query
+                  description: 起始时间（Unix 毫秒），0 为 30 天前
+                  schema:
+                    type: number
+                    format: double
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.ExpressOrderPage'
+    /api/v1/overfield/gm/{serverId}/items:
+        get:
+            tags:
+                - OverfieldGMService
+            description: 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找
+            operationId: OverfieldGMService_SearchItems
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: q
+                  in: query
+                  description: 名称的一部分或物品 ID
+                  schema:
+                    type: string
+                - name: ids
+                  in: query
+                  schema:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+                - name: limit
+                  in: query
+                  description: 默认 20，最大 500
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.ItemPage'
+    /api/v1/overfield/gm/{serverId}/mails:
+        get:
+            tags:
+                - OverfieldGMService
+            description: '---------------- 邮件与兑换码 ----------------'
+            operationId: OverfieldGMService_ListMails
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.GlobalMailPage'
+    /api/v1/overfield/gm/{serverId}/manifest:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_GetManifest
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.Manifest'
+    /api/v1/overfield/gm/{serverId}/modules:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_ListClosedModules
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.ClosedModulePage'
+    /api/v1/overfield/gm/{serverId}/notices/roll:
+        get:
+            tags:
+                - OverfieldGMService
+            description: '---------------- 运营 ----------------'
+            operationId: OverfieldGMService_ListRollNotices
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.RollNoticePage'
+    /api/v1/overfield/gm/{serverId}/pay-orders/{orderId}:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_GetPayOrder
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: orderId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.PayOrder'
+    /api/v1/overfield/gm/{serverId}/players:
+        get:
+            tags:
+                - OverfieldGMService
+            description: '---------------- 玩家 ----------------'
+            operationId: OverfieldGMService_ListPlayers
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: q
+                  in: query
+                  description: 玩家 ID、登录账号 ID、账号名或昵称的一部分
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: all / online
+                  schema:
+                    type: string
+                - name: pids
+                  in: query
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                - name: excludePids
+                  in: query
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  description: 默认 20，最大 100
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.ListPlayersResponse'
+    /api/v1/overfield/gm/{serverId}/players/{pid}:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_GetPlayer
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: pid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.GetPlayerResponse'
+    /api/v1/overfield/gm/{serverId}/players/{pid}/pay-orders:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_ListPlayerPayOrders
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: pid
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.PayOrderPage'
+    /api/v1/overfield/gm/{serverId}/questionnaires:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_ListQuestionnaires
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.QuestionnairePage'
+    /api/v1/overfield/gm/{serverId}/reports:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_ListReports
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
+                - name: limit
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.ReportPage'
+    /api/v1/overfield/gm/{serverId}/status:
+        get:
+            tags:
+                - OverfieldGMService
+            operationId: OverfieldGMService_GetStatus
+            parameters:
+                - name: serverId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.overfield.Status'
     /api/v1/pay/merchant/orders:
         post:
             tags:
@@ -15718,6 +16141,20 @@ components:
                     type: integer
                     description: 还在运行、没有归档的数量
                     format: int32
+        v1.BanPassportUserGameRequest:
+            type: object
+            properties:
+                userId:
+                    type: string
+                serverId:
+                    type: string
+                until:
+                    type: string
+                    description: 截止时间（不填为永久，须晚于现在）
+                    format: date-time
+                reason:
+                    type: string
+                    description: 原因（玩家能看到，最多 200 字）
         v1.BatchCompressFileSystemRequest:
             type: object
             properties:
@@ -16023,7 +16460,7 @@ components:
             properties:
                 game:
                     type: string
-                    description: 游戏 ID（gakumas、azurpromilia）
+                    description: 游戏 ID（gakumas、azurpromilia、overfield）
                 platform:
                     type: string
                     description: windows / android
@@ -16042,21 +16479,61 @@ components:
                 uploadTime:
                     type: string
                     format: date-time
+                id:
+                    type: string
+                    description: 这个版本的 id（访问记录里的版本 id）
+        v1.ClientHookAccess:
+            type: object
+            properties:
+                id:
+                    type: string
+                kind:
+                    type: string
+                    description: download 下载加密包 / key 申请版本密钥
+                user:
+                    $ref: '#/components/schemas/v1.ClientHookAccessUser'
+                server:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.GameServerBrief'
+                    description: 请求的服务器（已删除的只有 id）
+                game:
+                    type: string
+                    description: 服务器所属的游戏（没能确定时为空）
+                platform:
+                    type: string
+                hookId:
+                    type: string
+                    description: 请求的版本 id
+                version:
+                    type: string
+                    description: 这个版本的 Hook 版本号（版本已被替换或不存在时为空）
+                success:
+                    type: boolean
+                errorCode:
+                    type: string
+                    description: 失败原因代码（如 PASSPORT_LAUNCH_NO_ACCESS、CLIENT_HOOK_NOT_FOUND、CLIENT_HOOK_KEY_REQUEST_INVALID）
+                ip:
+                    type: string
+                userAgent:
+                    type: string
+                createdAt:
+                    type: string
+                    format: date-time
+            description: 一次下载或申请密钥。
+        v1.ClientHookAccessUser:
+            type: object
+            properties:
+                id:
+                    type: string
+                username:
+                    type: string
+                    description: 通行证用户名（已注销为空）
+                name:
+                    type: string
+                    description: 通行证昵称
         v1.ClientHookEmpty:
             type: object
             properties: {}
-        v1.ClientHookSlot:
-            type: object
-            properties:
-                game:
-                    type: string
-                platform:
-                    type: string
-                    description: windows / android
-                hook:
-                    allOf:
-                        - $ref: '#/components/schemas/v1.ClientHook'
-                    description: 还没有上传时为空
         v1.ClosePortForwardConnectionsRequest:
             type: object
             properties:
@@ -16616,13 +17093,6 @@ components:
                     type: string
                     description: 快速 hash（同一文件续传用）
             description: 开始或续传一次上传
-        v1.CreateGameServerBackupRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                note:
-                    type: string
         v1.CreateGameServerRequest:
             type: object
             properties:
@@ -17335,9 +17805,6 @@ components:
             type: object
             properties: {}
             description: 删除文件来源响应
-        v1.DeleteGameServerBackupResponse:
-            type: object
-            properties: {}
         v1.DeleteGameServerResponse:
             type: object
             properties: {}
@@ -18986,13 +19453,6 @@ components:
                 download:
                     $ref: '#/components/schemas/v1.DownloadInfo'
             description: 操作后的下载
-        v1.DownloadGameServerBackupRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                backupId:
-                    type: string
         v1.DownloadInfo:
             type: object
             properties:
@@ -19771,11 +20231,6 @@ components:
                     items:
                         type: string
                     description: 托管：日志模块
-                backupScope:
-                    type: array
-                    items:
-                        type: string
-                    description: 托管：备份范围（相对服务端目录）
                 clientEndpoints:
                     type: array
                     items:
@@ -19793,7 +20248,7 @@ components:
                 key:
                     type: string
                     description: |-
-                        能力 key：hosting 托管 / settings 专用设置 / update 服务端更新 / resource 资源镜像 / backup 备份 /
+                        能力 key：hosting 托管 / settings 专用设置 / update 服务端更新 / resource 资源镜像 /
                          logs 日志 / files 文件 / console 控制台 / gm / passport
                 enabled:
                     type: boolean
@@ -19843,58 +20298,6 @@ components:
                     type: string
                     description: 数量
             description: 一项奖励（与 MGP gift.send 的 rewards 相同）。
-        v1.GameServerBackupInfo:
-            type: object
-            properties:
-                id:
-                    type: string
-                trigger:
-                    type: string
-                    description: manual / schedule / update / restore
-                scope:
-                    type: array
-                    items:
-                        type: string
-                size:
-                    type: string
-                state:
-                    type: string
-                    description: running / ready / failed
-                note:
-                    type: string
-                error:
-                    type: string
-                operatorName:
-                    type: string
-                createTime:
-                    type: string
-                    format: date-time
-                fileName:
-                    type: string
-                    description: 备份文件名
-                exists:
-                    type: boolean
-                    description: 备份文件仍在磁盘上
-        v1.GameServerBackupPolicy:
-            type: object
-            properties:
-                enabled:
-                    type: boolean
-                intervalHours:
-                    type: integer
-                    description: 间隔（小时）
-                    format: int32
-                keep:
-                    type: integer
-                    description: 自动备份（定时、更新前、回档前）保留份数
-                    format: int32
-                lastRunTime:
-                    type: string
-                    format: date-time
-                nextRunTime:
-                    type: string
-                    format: date-time
-            description: 定时备份。
         v1.GameServerBrief:
             type: object
             properties:
@@ -20221,7 +20624,7 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/v1.GameServerTask'
-                    description: 进行中的托管任务（更新 / 资源 / 备份 / 回档）
+                    description: 进行中的托管任务（更新 / 资源）
                 clientSdkUrl:
                     type: string
                     description: |-
@@ -20488,7 +20891,7 @@ components:
                     type: string
                 kind:
                     type: string
-                    description: build.update / resource.verify / resource.update / backup / restore
+                    description: build / resource.verify / resource.update
                 status:
                     type: string
                     description: pending / running / success / failed / canceled
@@ -20519,7 +20922,7 @@ components:
                     format: date-time
                 userName:
                     type: string
-            description: 托管任务（更新、资源、备份、回档）。
+            description: 托管任务（更新、资源）。
         v1.GameServerTaskLog:
             type: object
             properties:
@@ -21525,9 +21928,6 @@ components:
                 failedCount:
                     type: integer
                     format: int32
-                backupRef:
-                    type: string
-                    description: 操作产生的存档备份 id
                 errorCode:
                     type: string
                 errorMessage:
@@ -21579,6 +21979,23 @@ components:
                     type: string
                     description: 游戏服务端返回的结果（JSON 文本，结构由操作决定；失败时为空）
             description: 操作对一个对象的结果。
+        v1.GmPassportBan:
+            type: object
+            properties:
+                until:
+                    type: string
+                    description: 截止时间（为空是永久）
+                    format: date-time
+                reason:
+                    type: string
+                    description: 原因（玩家能看到）
+                operator:
+                    type: string
+                    description: 封禁的人与时间
+                bannedAt:
+                    type: string
+                    format: date-time
+            description: 通行证在一台服务器上的封禁。
         v1.GmPlayerPassport:
             type: object
             properties:
@@ -21594,6 +22011,10 @@ components:
                 name:
                     type: string
                     description: 通行证昵称
+                ban:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.GmPassportBan'
+                    description: 这个通行证在这台服务器上的封禁（没在封禁中为空）；封禁由 Momoko 决定，游戏服务端没有账号封禁
             description: 游戏账号属于的通行证（游戏服务端在玩家条目里给出 passportUid）。
         v1.GmSelfServicePolicy:
             type: object
@@ -22542,13 +22963,23 @@ components:
                     items:
                         $ref: '#/components/schemas/v1.AgentUser'
                     description: all 时这些工作区的主人
+        v1.ListClientHookAccessesResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.ClientHookAccess'
+                total:
+                    type: integer
+                    format: int32
         v1.ListClientHooksResponse:
             type: object
             properties:
-                slots:
+                hooks:
                     type: array
                     items:
-                        $ref: '#/components/schemas/v1.ClientHookSlot'
+                        $ref: '#/components/schemas/v1.ClientHook'
                     description: 按游戏、平台排列
         v1.ListDockerContainerUsageResponse:
             type: object
@@ -22658,32 +23089,6 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/v1.GameAdapter'
-        v1.ListGameServerBackupsResponse:
-            type: object
-            properties:
-                items:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/v1.GameServerBackupInfo'
-                total:
-                    type: integer
-                    format: int32
-                policy:
-                    $ref: '#/components/schemas/v1.GameServerBackupPolicy'
-                scope:
-                    type: array
-                    items:
-                        type: string
-                    description: 备份范围（相对服务端目录）与说明码（如 postgres 数据库不在范围内：database_external）
-                notes:
-                    type: array
-                    items:
-                        type: string
-                dir:
-                    type: string
-                    description: 备份目录（相对服务端目录）与总占用
-                totalSize:
-                    type: string
         v1.ListGameServerHistoryResponse:
             type: object
             properties:
@@ -23011,16 +23416,22 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/v1.PassportSelfService'
-        v1.ListPassportServerMembersResponse:
+        v1.ListPassportServerUsersResponse:
             type: object
             properties:
                 items:
                     type: array
                     items:
-                        $ref: '#/components/schemas/v1.PassportServerMember'
+                        $ref: '#/components/schemas/v1.PassportServerUser'
                 total:
                     type: integer
                     format: int32
+                counts:
+                    type: object
+                    additionalProperties:
+                        type: integer
+                        format: int32
+                    description: 各状态的人数（all / ok / banned / no_access；只受 q 影响）
         v1.ListPassportUserGamesResponse:
             type: object
             properties:
@@ -24480,6 +24891,17 @@ components:
                 balance:
                     type: string
             description: 列表里的一个账号。
+        v1.PassportBan:
+            type: object
+            properties:
+                until:
+                    type: string
+                    description: 截止时间（为空是永久）
+                    format: date-time
+                reason:
+                    type: string
+                    description: 原因
+            description: 我在一台服务器上被封禁：封禁期间不能启动，游戏空间、自助、兑换码都用不了。
         v1.PassportClientAuth:
             type: object
             properties:
@@ -24602,7 +25024,11 @@ components:
                     type: integer
                     description: 这台服务器开放给玩家的自助指令数
                     format: int32
-            description: 一台我能用的服务器。
+                ban:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.PassportBan'
+                    description: 封禁中时有：这台服务器打不开
+            description: 一台我能用或被封禁的服务器。
         v1.PassportGameAccount:
             type: object
             properties:
@@ -24624,6 +25050,26 @@ components:
                     type: string
                     description: 头像资源
             description: 我在游戏里的号：游戏服务端按通行证用户 id 给出（Momoko 存的只是缓存，以游戏为准）。
+        v1.PassportGameBan:
+            type: object
+            properties:
+                until:
+                    type: string
+                    description: 截止时间（为空是永久；过了截止时间的不再生效）
+                    format: date-time
+                reason:
+                    type: string
+                    description: 原因（玩家能看到）
+                operator:
+                    type: string
+                    description: 封禁的管理员与时间
+                bannedAt:
+                    type: string
+                    format: date-time
+                active:
+                    type: boolean
+                    description: 现在是否生效
+            description: 他在一台服务器上的封禁。
         v1.PassportGameKind:
             type: object
             properties:
@@ -24809,7 +25255,7 @@ components:
                     description: 我在游戏里的号（没进过游戏、不能用或游戏没回答时为空）；第一次登录时游戏自动建号
                 access:
                     type: string
-                    description: 我能不能用：ok / no_access 不能用（引导去通行证网页 /invite 输入邀请码）
+                    description: 我能不能用：ok / no_access 没加入（引导去通行证网页 /invite 输入邀请码）/ banned 封禁中（见 ban）
                 ready:
                     type: boolean
                     description: 现在能不能启动：服务器还没准备好时为 false，客户端只提示暂时无法启动
@@ -24817,6 +25263,10 @@ components:
                     type: string
                     description: 最近一次启动（没启动过为空）
                     format: date-time
+                ban:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.PassportBan'
+                    description: access 为 banned 时的封禁
             description: 一个启动目标：一台服务器。
         v1.PassportLaunchServerRequest:
             type: object
@@ -25059,16 +25509,21 @@ components:
                 needTotp:
                     type: boolean
                     description: 执行前需要两步验证码（开启了两步验证且操作是高风险）
-        v1.PassportServerMember:
+        v1.PassportServerUser:
             type: object
             properties:
                 user:
+                    $ref: '#/components/schemas/v1.PassportAdminUser'
+                state:
+                    type: string
+                    description: ok 能玩 / banned 封禁中 / no_access 没加入（仅邀请）
+                ban:
                     allOf:
-                        - $ref: '#/components/schemas/v1.PassportUserBrief'
-                    description: 账号已删除时为空
+                        - $ref: '#/components/schemas/v1.PassportGameBan'
+                    description: 封禁（没封禁时为空；到期的 active 为 false）
                 joinedAt:
                     type: string
-                    description: 加入的时间与用的邀请码（管理员添加的为空）
+                    description: 加入的时间与用的邀请码（仅邀请的服务器；管理员添加的没有邀请码）
                     format: date-time
                 inviteCode:
                     type: string
@@ -25080,6 +25535,7 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/v1.PassportAdminGameAccount'
                     description: 游戏里的号（还没进过游戏为空）
+            description: 一个通行证用户在这台服务器上。
         v1.PassportSettings:
             type: object
             properties:
@@ -25168,9 +25624,9 @@ components:
                 serverAccess:
                     type: string
                     description: 服务器对通行证用户：public 公开（所有人都能玩）/ invite 仅邀请
-                canPlay:
-                    type: boolean
-                    description: 现在能不能玩
+                state:
+                    type: string
+                    description: 他在这台服务器上的状态：ok 能玩 / banned 封禁中 / no_access 没加入（仅邀请）；服务器已删除时为空
                 joinedAt:
                     type: string
                     description: 加入这台仅邀请服务器的时间（没加入过为空）与用的邀请码（管理员添加的为空）
@@ -25185,6 +25641,10 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/v1.PassportAdminGameAccount'
                     description: 游戏里的号（还没进过游戏为空）
+                ban:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.PassportGameBan'
+                    description: 封禁（没封禁时为空；到期的 active 为 false）
         v1.PassportUserGameRequest:
             type: object
             properties:
@@ -25989,7 +26449,7 @@ components:
             properties:
                 result:
                     type: string
-                    description: success / already_redeemed / expired / not_started / exhausted / disabled / not_eligible / banned / rate_limited / not_found / failed
+                    description: success / already_redeemed / expired / not_started / exhausted / disabled / not_eligible / rate_limited / not_found / failed
                 rewards:
                     type: array
                     items:
@@ -26314,13 +26774,6 @@ components:
             type: object
             properties: {}
             description: 重启实例响应
-        v1.RestoreGameServerBackupRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                backupId:
-                    type: string
         v1.RoleInfo:
             type: object
             properties:
@@ -29185,19 +29638,6 @@ components:
                     allOf:
                         - $ref: '#/components/schemas/v1.FrpsConfig'
                     description: frps 实例配置
-        v1.UpdateGameServerBackupPolicyRequest:
-            type: object
-            properties:
-                id:
-                    type: string
-                enabled:
-                    type: boolean
-                intervalHours:
-                    type: integer
-                    format: int32
-                keep:
-                    type: integer
-                    format: int32
         v1.UpdateGameServerBuildRequest:
             type: object
             properties:
@@ -30880,13 +31320,6 @@ components:
                     format: double
                 online:
                     type: boolean
-                banned:
-                    type: boolean
-                bannedUntil:
-                    type: number
-                    format: double
-                banReason:
-                    type: string
                 sex:
                     type: integer
                     description: 性别：1 男、2 女（创角前为 0）
@@ -30898,9 +31331,7 @@ components:
                 passportUid:
                     type: string
                     description: 这个账号属于的通行证用户 id（不是用通行证登录建的号为空）
-            description: |-
-                玩家条目：pid 为账号 ID，display_id 为游戏内显示的玩家 ID（创角前为空）；
-                 封禁中时 banned 为 true，banned_until 为解封时间（0 为永久）。
+            description: 玩家条目：pid 为账号 ID，display_id 为游戏内显示的玩家 ID（创角前为空）。
         v1.azurpromilia.PlayerCounts:
             type: object
             properties:
@@ -30908,9 +31339,6 @@ components:
                     type: number
                     format: double
                 online:
-                    type: number
-                    format: double
-                banned:
                     type: number
                     format: double
             description: 各筛选的人数（带上其余筛选）。
@@ -31011,31 +31439,6 @@ components:
                     items:
                         $ref: '#/components/schemas/v1.azurpromilia.Health'
             description: 实时状态：在线为已读档的玩家数；峰值、注册、今日新增与活跃取服务端的统计表。
-        v1.gakumas.Backup:
-            type: object
-            properties:
-                id:
-                    type: number
-                    format: double
-                kind:
-                    type: integer
-                    format: int32
-                note:
-                    type: string
-                revision:
-                    type: number
-                    format: double
-                createdAt:
-                    type: number
-                    format: double
-            description: 存档备份。
-        v1.gakumas.BackupList:
-            type: object
-            properties:
-                backups:
-                    type: array
-                    items:
-                        $ref: '#/components/schemas/v1.gakumas.Backup'
         v1.gakumas.CancelMailRequest:
             type: object
             properties:
@@ -31567,7 +31970,7 @@ components:
                     type: string
                 result:
                     type: string
-                    description: success / already_redeemed / expired / not_started / exhausted / disabled / not_eligible / banned / rate_limited / not_found / code_used / channel_closed / failed
+                    description: success / already_redeemed / expired / not_started / exhausted / disabled / not_eligible / rate_limited / not_found / code_used / channel_closed / failed
                 errorMessage:
                     type: string
                 executionId:
@@ -31843,9 +32246,6 @@ components:
                         $ref: '#/components/schemas/v1.GameTarget'
                 condition:
                     $ref: '#/components/schemas/v1.gakumas.MailCondition'
-                excludeBanned:
-                    type: boolean
-                    description: 跳过封禁玩家
                 message:
                     type: string
                     description: 礼物箱文案（玩家可见）
@@ -32361,12 +32761,6 @@ components:
                 avatarIdolCardId:
                     type: string
                     description: 出借记忆的偶像卡（没有出借为空）
-                bannedUntil:
-                    type: number
-                    description: 封禁到（未封禁为 0）
-                    format: double
-                banReason:
-                    type: string
                 passportUid:
                     type: string
                     description: 这个账号属于的通行证用户 id（不是用通行证登录建的号为空）
@@ -32381,9 +32775,6 @@ components:
                     type: integer
                     format: int32
                 activeToday:
-                    type: integer
-                    format: int32
-                banned:
                     type: integer
                     format: int32
             description: 各筛选的人数。
@@ -32846,8 +33237,6 @@ components:
                     description: 指定玩家的 pid
                 condition:
                     $ref: '#/components/schemas/v1.gakumas.MailCondition'
-                excludeBanned:
-                    type: boolean
                 message:
                     type: string
                 note:
@@ -33100,6 +33489,538 @@ components:
                         type: string
                 message:
                     type: string
+        v1.overfield.ClosedModule:
+            type: object
+            properties:
+                module:
+                    type: integer
+                    format: int32
+                ids:
+                    type: array
+                    items:
+                        type: integer
+                        format: int32
+            description: 关闭的功能：module 为 1 卡池、2 活动（ids 为关闭的卡池、活动 ID），3 多人玩法、4 家园、5 照片、6 聊天、7 改名、8 签名（整个功能）。
+        v1.overfield.ClosedModulePage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.ClosedModule'
+        v1.overfield.Code:
+            type: object
+            properties:
+                code:
+                    type: string
+                batch:
+                    type: string
+                startAt:
+                    type: number
+                    format: double
+                endAt:
+                    type: number
+                    format: double
+                maxUses:
+                    type: integer
+                    format: int32
+                used:
+                    type: integer
+                    format: int32
+                disabled:
+                    type: boolean
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.ItemNum'
+            description: 兑换码：batch 为批次名称；start_at、end_at 为 0 不限；max_uses 为全服可兑换次数（0 不限），每名玩家一次。
+        v1.overfield.CodePage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.Code'
+                nextCursor:
+                    type: string
+                total:
+                    type: number
+                    format: double
+        v1.overfield.CodeUse:
+            type: object
+            properties:
+                pid:
+                    type: string
+                usedAt:
+                    type: number
+                    format: double
+        v1.overfield.CodeUsePage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.CodeUse'
+        v1.overfield.ExpressOrder:
+            type: object
+            properties:
+                orderNo:
+                    type: string
+                pid:
+                    type: string
+                dispatchAt:
+                    type: number
+                    format: double
+                name:
+                    type: string
+                phone:
+                    type: string
+                address:
+                    type: string
+                createdAt:
+                    type: number
+                    format: double
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.ItemNum'
+            description: 收货地址：玩家为实物填写的收货信息与要寄送的物品；dispatch_at 为这批实物的寄送时段。
+        v1.overfield.ExpressOrderPage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.ExpressOrder'
+        v1.overfield.Forbidden:
+            type: object
+            properties:
+                type:
+                    type: integer
+                    format: int32
+                until:
+                    type: number
+                    format: double
+                reason:
+                    type: string
+                active:
+                    type: boolean
+            description: 一项限制：type 为 0 禁言、1 禁止搜索好友、2 禁止添加好友、3 静默禁言、4 不上深渊排行、5 不上联合演练排行。
+        v1.overfield.GetPlayerResponse:
+            type: object
+            properties:
+                player:
+                    $ref: '#/components/schemas/v1.overfield.Player'
+                overview:
+                    $ref: '#/components/schemas/v1.overfield.Overview'
+                forbiddens:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.Forbidden'
+                passport:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.GmPlayerPassport'
+                    description: 属于的通行证（没有为空）
+                gmExecutions:
+                    type: integer
+                    description: 涉及该玩家的 GM 记录数
+                    format: int32
+        v1.overfield.GlobalMail:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                sender:
+                    type: string
+                title:
+                    type: string
+                content:
+                    type: string
+                days:
+                    type: integer
+                    format: int32
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.ItemNum'
+            description: 全服邮件：days 为有效天数（0 为不过期）。
+        v1.overfield.GlobalMailPage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.GlobalMail'
+                nextCursor:
+                    type: string
+        v1.overfield.Health:
+            type: object
+            properties:
+                name:
+                    type: string
+                ok:
+                    type: boolean
+                detail:
+                    type: string
+                latencyMs:
+                    type: number
+                    format: double
+        v1.overfield.Item:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                type:
+                    type: string
+                quality:
+                    type: integer
+                    format: int32
+            description: 物品：type 为背包种类（EBagItemTag 去掉前缀），quality 为品质。
+        v1.overfield.ItemNum:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                num:
+                    type: number
+                    format: double
+            description: 物品与数量（邮件附件、兑换码奖励、寄送的实物）。
+        v1.overfield.ItemPage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.Item'
+        v1.overfield.ListPlayersResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.Player'
+                nextCursor:
+                    type: string
+                total:
+                    type: number
+                    format: double
+                summary:
+                    $ref: '#/components/schemas/v1.overfield.PlayerCounts'
+                passports:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.GmPlayerPassport'
+                    description: 本页玩家属于的通行证
+        v1.overfield.Manifest:
+            type: object
+            properties:
+                protocol:
+                    type: integer
+                    format: int32
+                game:
+                    $ref: '#/components/schemas/v1.overfield.ManifestGame'
+                server:
+                    $ref: '#/components/schemas/v1.overfield.ManifestServer'
+        v1.overfield.ManifestGame:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                theme:
+                    type: string
+                icon:
+                    type: string
+        v1.overfield.ManifestServer:
+            type: object
+            properties:
+                version:
+                    type: string
+                    description: 服务端版本
+                resource:
+                    $ref: '#/components/schemas/v1.overfield.ResourceVersion'
+        v1.overfield.Overview:
+            type: object
+            properties:
+                sign:
+                    type: string
+                birthday:
+                    type: string
+                exp:
+                    type: number
+                    format: double
+                accountType:
+                    type: integer
+                    format: int32
+                tags:
+                    type: number
+                    description: 玩家标签（客户端按位读取，如 GM 标签）
+                    format: double
+                gardenLikes:
+                    type: number
+                    format: double
+            description: 个人信息概览。
+        v1.overfield.PayOrder:
+            type: object
+            properties:
+                orderId:
+                    type: string
+                pid:
+                    type: string
+                toPid:
+                    type: string
+                shopId:
+                    type: integer
+                    format: int32
+                gridId:
+                    type: integer
+                    format: int32
+                goodsId:
+                    type: string
+                itemId:
+                    type: integer
+                    format: int32
+                itemNum:
+                    type: number
+                    format: double
+                amount:
+                    type: number
+                    format: double
+                productName:
+                    type: string
+                status:
+                    type: string
+                momokoNo:
+                    type: string
+                createdAt:
+                    type: number
+                    format: double
+                paidAt:
+                    type: number
+                    format: double
+                deliveredAt:
+                    type: number
+                    format: double
+                closedAt:
+                    type: number
+                    format: double
+                refundedAt:
+                    type: number
+                    format: double
+            description: |-
+                付费订单：amount 为人民币分（也是 Momoko 的 M 币最小单位）；status 为 created 待付款、paid 已付款待发货、delivered 已发货、
+                 closed 已关闭、refunded 已退款；to_pid 为好友心愿单赠礼的收礼玩家。
+        v1.overfield.PayOrderPage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.PayOrder'
+        v1.overfield.Player:
+            type: object
+            properties:
+                pid:
+                    type: string
+                sdkUid:
+                    type: string
+                account:
+                    type: string
+                passportUid:
+                    type: string
+                    description: 账号属于的通行证用户 id（开发构建的账号密码账号为空）
+                name:
+                    type: string
+                level:
+                    type: integer
+                    format: int32
+                worldLevel:
+                    type: integer
+                    format: int32
+                sex:
+                    type: integer
+                    description: 性别（Lolo 个人信息的 sex）
+                    format: int32
+                head:
+                    type: integer
+                    description: 头像（个人信息的 head）
+                    format: int32
+                createdAt:
+                    type: number
+                    format: double
+                lastLoginAt:
+                    type: number
+                    format: double
+                online:
+                    type: boolean
+            description: 玩家条目：pid 为玩家 ID（游戏内显示的玩家 ID），sdk_uid 为登录账号 ID，account 为账号名；还没有建角色时 name 为空、level 为 0。
+        v1.overfield.PlayerCounts:
+            type: object
+            properties:
+                all:
+                    type: number
+                    format: double
+                online:
+                    type: number
+                    format: double
+        v1.overfield.PlayerDetail:
+            type: object
+            properties:
+                player:
+                    $ref: '#/components/schemas/v1.overfield.Player'
+                overview:
+                    $ref: '#/components/schemas/v1.overfield.Overview'
+                forbiddens:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.Forbidden'
+            description: 玩家条目、概览（没有建角色时为空）与各项限制。
+        v1.overfield.Questionnaire:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                name:
+                    type: string
+                url:
+                    type: string
+                startAt:
+                    type: number
+                    format: double
+                endAt:
+                    type: number
+                    format: double
+        v1.overfield.QuestionnairePage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.Questionnaire'
+        v1.overfield.RecommendChannel:
+            type: object
+            properties:
+                channel:
+                    type: integer
+                    format: int32
+                imageUrl:
+                    type: string
+                imageId:
+                    type: string
+                title:
+                    type: string
+            description: 推荐的场景频道。
+        v1.overfield.RecommendChannelPage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.RecommendChannel'
+        v1.overfield.Report:
+            type: object
+            properties:
+                id:
+                    type: string
+                reporterPid:
+                    type: string
+                reportedPid:
+                    type: string
+                status:
+                    type: integer
+                    format: int32
+                chatChannel:
+                    type: integer
+                    format: int32
+                roleName:
+                    type: string
+                roleLevel:
+                    type: integer
+                    format: int32
+                reason:
+                    type: string
+                chatContent:
+                    type: string
+                code:
+                    type: string
+                reportedAt:
+                    type: number
+                    format: double
+            description: 举报：status 为 ReportStatus，chat_channel 为聊天频道类型，code 为被举报的照片分享码。
+        v1.overfield.ReportPage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.Report'
+                nextCursor:
+                    type: string
+        v1.overfield.ResourceVersion:
+            type: object
+            properties:
+                client:
+                    type: string
+                    description: 目标客户端版本
+        v1.overfield.RollNotice:
+            type: object
+            properties:
+                id:
+                    type: integer
+                    format: int32
+                text:
+                    type: string
+                startAt:
+                    type: number
+                    format: double
+                endAt:
+                    type: number
+                    format: double
+                intervalSeconds:
+                    type: number
+                    format: double
+            description: 定时的滚动公告：start_at–end_at 内每 interval_seconds 秒推送一次（0 只推送一次）；start_at 为 0 的是烟火大会公告的文本。
+        v1.overfield.RollNoticePage:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.RollNotice'
+        v1.overfield.Status:
+            type: object
+            properties:
+                online:
+                    type: number
+                    format: double
+                registered:
+                    type: number
+                    format: double
+                newToday:
+                    type: number
+                    format: double
+                uptimeSeconds:
+                    type: number
+                    format: double
+                now:
+                    type: number
+                    format: double
+                version:
+                    type: string
+                resource:
+                    $ref: '#/components/schemas/v1.overfield.ResourceVersion'
+                health:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.overfield.Health'
+            description: 实时状态：在线为已登录且连接中的玩家数，注册与今日新增为玩家数。
 tags:
     - name: AgentPublic
       description: 通知消息里的批准链接打开的公开页：凭一次性令牌查看和回答，不需要登录
@@ -33126,7 +34047,7 @@ tags:
         通行证端口上的客户端 Hook：能玩一台服务器的玩家，取这台服务器所属游戏现在的 Hook 包（启动器、安卓客户端用）。
          发给客户端的只有加密后的整包；包里的信息（游戏、平台、客户端版本号、版本）要解密后才看得到。客户端缓存加密包，
          版本 id 变了才重新下载；每次启动都向 Momoko 申请这个版本的密钥，申请用这个版本的 RSA 公钥加密，密钥不保存。
-         能不能玩和申请启动票据是同一个判断；不能玩回 PASSPORT_LAUNCH_NO_ACCESS。
+         能不能玩和申请启动票据是同一个判断；没加入回 PASSPORT_LAUNCH_NO_ACCESS，被封禁回 PASSPORT_LAUNCH_BANNED。
     - name: DockerManager
       description: Docker管理
     - name: FileManager
@@ -33147,7 +34068,7 @@ tags:
          （学マス：GakumasGMService，蓝色星原：AzurPromiliaGMService）。
     - name: GameServerService
       description: |-
-        游戏服务器管理（权限 game:server）：接入（托管 / 仅 GM）、状态、进程、专用设置、更新、备份、文件与日志。
+        游戏服务器管理（权限 game:server）：接入（托管 / 仅 GM）、状态、进程、专用设置、更新、文件与日志。
          托管服务器的进程是应用实例（本机），控制台 WebSocket：/api/v1/game/server-console/ws?id=&role=；
          实时动态（SSE，转发 MGP /events）：/api/v1/game/server-events/{id}。
     - name: IQCheckManager
@@ -33172,6 +34093,14 @@ tags:
       description: OIDC 服务端管理与授权服务
     - name: OpenSSHManager
       description: OpenSSH 管理
+    - name: OverfieldGMService
+      description: |-
+        开放空间 GM 运营的数据查询（权限 game:gm）：每个查询对应游戏服务端 MGP 的一个接口，筛选与分页由服务端完成。
+         改动数据的 GM 操作统一经 GameGMService.RunGmOperation 执行（操作见 pkg/mgp/overfield）。
+    - name: OverfieldPassportService
+      description: |-
+        开放空间 用户通行证的游戏空间：玩家只能查看自己在这台服务器上的号（由游戏按通行证用户 id 给出）。只注册在用户通行证 server 上。
+         自助操作统一经 PassportService.RunPassportSelfService 执行。
     - name: PassportAdminService
       description: |-
         用户通行证后台（主 server，权限 game:passport）。通行证是玩家的账号；游戏只用它登录（见 design/game/PASSPORT.md）。

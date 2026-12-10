@@ -1,70 +1,85 @@
-<!-- 游戏标签：选一个游戏（一台游戏服务器，?server=），管理谁能玩它。公开的游戏所有通行证用户都能玩，只给出说明；
-     仅邀请的游戏列出加入了的人（接受邀请或管理员添加），可以添加（不用邀请码）、移出（之后打不开，正在玩的被踢下线，
-     游戏里的号和数据保留）。加人、移出与账号详情页的「能玩的游戏」是同一个接口。 -->
+<!-- 游戏标签：选一个游戏（一台游戏服务器，?server=），列出用过它的通行证用户（启动过或进过游戏空间，即他在这台服务器上有记录），
+     每人在这台服务器上的状态：能玩、封禁中（到什么时候、原因）、没加入（仅邀请）；按状态筛选。这里列的是通行证用户，
+     游戏服务端里的玩家在 GM 运营的「玩家」里看（封禁两边是同一份，都记在通行证上）。
+     每行可以封禁、修改封禁、解封；仅邀请的游戏还可以加人（不用邀请码）、移出。与账号详情页的「能玩的服务器」是同一组接口。 -->
 <template>
   <div class="pms">
-    <ListToolbar v-model:keyword="keyword" :placeholder="t('passportAdmin.members.search')" @search="reload">
+    <ListToolbar v-model:keyword="keyword" :placeholder="t('passportAdmin.serverUsers.search')" @search="reload">
       <GameServerPicker :model-value="serverId || undefined" :selected="server" :search="searchServers" @select="onServer">
         <template #trigger="{ open, current }">
           <button type="button" class="pms__server" :class="{ 'is-on': !!serverId }" :aria-expanded="open">
             <ServerIcon v-if="current" :src="current.appIcon" :size="22" />
             <component :is="menuStore.iconComponents['HOutline:ServerStackIcon']" v-else class="pms__server-icon" />
-            <span class="pms__server-text">{{ current?.name || t('passportAdmin.members.pickServer') }}</span>
+            <span class="pms__server-text">{{ current?.name || t('passportAdmin.serverUsers.pickServer') }}</span>
             <component :is="menuStore.iconComponents['HOutline:ChevronUpDownIcon']" class="pms__server-icon" />
           </button>
         </template>
       </GameServerPicker>
-      <UButton v-if="server?.passportAccess === 'invite'" icon="i-lucide-user-plus" @click="openAdd">{{ t('passportAdmin.members.add') }}</UButton>
+      <AppSelect
+        v-if="serverId"
+        v-model="state"
+        :options="stateOptions"
+        fit
+        :aria-label="t('passportAdmin.serverUsers.stateLabel')"
+        @update:model-value="reload"
+      />
+      <UButton v-if="server?.passportAccess === 'invite'" icon="i-lucide-user-plus" @click="openAdd">{{ t('passportAdmin.serverUsers.add') }}</UButton>
     </ListToolbar>
 
-    <EmptyState v-if="!serverId" icon="HOutline:ServerStackIcon" :title="t('passportAdmin.members.noServer')" :description="t('passportAdmin.members.noServerDesc')" />
-    <EmptyState
-      v-else-if="server && server.passportAccess !== 'invite'"
-      icon="HOutline:GlobeAltIcon"
-      :title="t('passportAdmin.members.publicTitle')"
-      :description="t('passportAdmin.members.publicDesc')"
-    />
+    <EmptyState v-if="!serverId" icon="HOutline:ServerStackIcon" :title="t('passportAdmin.serverUsers.noServer')" :description="t('passportAdmin.serverUsers.noServerDesc')" />
     <template v-else>
       <DataTable
         :columns="columns"
         :rows="(items as unknown as Record<string, unknown>[])"
         :loading="loading"
-        :empty-text="keyword.trim() ? t('passportAdmin.members.emptyFiltered') : t('passportAdmin.members.empty')"
-        @row-click="(row) => openUser(asMember(row))"
+        :empty-text="filtered ? t('passportAdmin.serverUsers.emptyFiltered') : t('passportAdmin.serverUsers.empty')"
+        @row-click="(row) => openUser(asItem(row))"
       >
         <template #cell-user="{ row }">
           <div class="pms__user">
-            <PassportAvatar
-              :avatar="asMember(row).user?.avatar || ''"
-              :avatar-asset="asMember(row).user?.avatarAsset || ''"
-              :name="nameOf(asMember(row))"
-              :size="30"
-            />
+            <PassportAvatar :avatar="asItem(row).user?.avatar || ''" :avatar-asset="asItem(row).user?.avatarAsset || ''" :name="nameOf(asItem(row))" :size="30" />
             <span class="pms__user-text">
-              <span class="pms__name">{{ nameOf(asMember(row)) }}</span>
-              <span class="pms__sub m-mono">{{ asMember(row).user?.username || t('passportAdmin.members.deleted') }}</span>
+              <span class="pms__name">{{ nameOf(asItem(row)) }}</span>
+              <span class="pms__sub m-mono">{{ asItem(row).user?.username }}</span>
             </span>
+            <StatusPill v-if="asItem(row).user && userStatus(asItem(row).user!).variant !== 'success'" :variant="userStatus(asItem(row).user!).variant" :label="userStatus(asItem(row).user!).label" />
           </div>
         </template>
+        <template #cell-state="{ row }">
+          <span class="pms__state">
+            <StatusPill :variant="stateOf(asItem(row).state, asItem(row).ban).variant" :label="stateOf(asItem(row).state, asItem(row).ban).label" />
+            <span v-if="asItem(row).ban?.active && asItem(row).ban?.reason" class="pms__sub">{{ asItem(row).ban?.reason }}</span>
+          </span>
+        </template>
         <template #cell-joined="{ row }">
-          <span class="pms__sub">{{ joinLine(asMember(row)) }}</span>
+          <span class="pms__sub">{{ joinLine(asItem(row)) }}</span>
         </template>
         <template #cell-account="{ row }">
-          <span class="pms__sub">{{ accountLine(asMember(row)) }}</span>
+          <span class="pms__sub">{{ accountLine(asItem(row)) }}</span>
         </template>
         <template #cell-launched="{ row }">
-          <span class="pms__sub tnum">{{ asMember(row).lastLaunchAt ? ago(asMember(row).lastLaunchAt) : t('passportAdmin.games.neverLaunched') }}</span>
+          <span class="pms__sub tnum">{{ asItem(row).lastLaunchAt ? ago(asItem(row).lastLaunchAt) : t('passportAdmin.games.neverLaunched') }}</span>
         </template>
         <template #cell-actions="{ row }">
-          <ActionMenu :items="menuOf(asMember(row))" :label="t('passportAdmin.common.more')" @select="(key) => onMenu(key, asMember(row))" @click.stop />
+          <ActionMenu :items="menuOf(asItem(row))" :label="t('passportAdmin.common.more')" @select="(key) => onMenu(key, asItem(row))" @click.stop />
         </template>
       </DataTable>
       <Pagination v-if="total > pageSize" v-model:page="page" v-model:page-size="pageSize" :total="total" @change="load" />
     </template>
 
-    <FormDialog v-model="addOpen" :title="t('passportAdmin.members.addTitle', { server: server?.name || '' })" :width="520" :loading="adding" @confirm="add">
+    <PassportBanDialog
+      v-model="banOpen"
+      :user-id="banTarget?.user?.id || ''"
+      :user-name="banTarget ? nameOf(banTarget) : ''"
+      :server-id="server?.id || ''"
+      :server-name="server?.name || ''"
+      :current="banTarget?.ban"
+      @done="load"
+    />
+
+    <FormDialog v-model="addOpen" :title="t('passportAdmin.serverUsers.addTitle', { server: server?.name || '' })" :width="520" :loading="adding" @confirm="add">
       <div class="pms__form">
-        <p class="pms__sub">{{ t('passportAdmin.members.addHint') }}</p>
+        <p class="pms__sub">{{ t('passportAdmin.serverUsers.addHint') }}</p>
         <PassportUserPicker v-model="addUsers" />
       </div>
     </FormDialog>
@@ -75,19 +90,21 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
-import { addPassportUserGame, listPassportServerMembers, removePassportUserGame, searchPassportServers } from '@/api/passportAdmin'
+import { addPassportUserGame, listPassportServerUsers, removePassportUserGame, searchPassportServers, unbanPassportUserGame } from '@/api/passportAdmin'
 import ServerIcon from '@/components/game/ServerIcon.vue'
 import type { ActionMenuItem } from '@/components/ui/ActionMenu.vue'
 import type { DataTableColumn } from '@/components/ui/DataTable.vue'
 import type { GameServerBrief } from '@/types/v1/game_common'
-import type { PassportAdminUser, PassportServerMember } from '@/types/v1/passport_admin'
+import type { PassportAdminUser, PassportServerUser } from '@/types/v1/passport_admin'
 import { Dialog } from '@/utils/dialog'
 import GameServerPicker from '@/views/game/components/GameServerPicker.vue'
 import { gmPlayerPath } from '@/views/game/gm/links'
 import PassportAvatar from './PassportAvatar.vue'
+import PassportBanDialog from './PassportBanDialog.vue'
 import PassportUserPicker from './PassportUserPicker.vue'
 import { passportUserPath } from '../links'
-import { notifyError, usePassportTime } from '../shared'
+import { notifyError, usePassportTime, withCount } from '../shared'
+import { usePassportGameState, usePassportStatus } from '../status'
 
 const props = defineProps<{ serverId: string }>()
 const emit = defineEmits<{ server: [id: string] }>()
@@ -96,50 +113,71 @@ const { t } = useI18n()
 const router = useRouter()
 const menuStore = useMenuStore()
 const { ago, date } = usePassportTime()
+const stateOf = usePassportGameState()
+const userStatus = usePassportStatus()
+
+const STATES = ['', 'ok', 'banned', 'no_access'] as const
+type StateKey = (typeof STATES)[number]
 
 const server = ref<GameServerBrief>()
 const keyword = ref('')
+const state = ref<StateKey>('')
 const page = ref(1)
 const pageSize = ref(20)
-const items = ref<PassportServerMember[]>([])
+const items = ref<PassportServerUser[]>([])
 const total = ref(0)
+const counts = ref<Record<string, number>>({})
 const loading = ref(false)
 let seq = 0
+
+const filtered = computed(() => !!state.value || !!keyword.value.trim())
+// 公开的游戏没有「没加入」
+const stateOptions = computed(() =>
+  STATES.filter((s) => s !== 'no_access' || server.value?.passportAccess === 'invite').map((s) => ({
+    value: s,
+    label: withCount(t(`passportAdmin.serverUsers.state.${s || 'all'}`), counts.value[s || 'all']),
+  })),
+)
 
 const searchServers = async (q: string) => (await searchPassportServers({ q, limit: 20 })).data
 
 const columns = computed<DataTableColumn[]>(() => [
-  { key: 'user', title: t('passportAdmin.members.cols.user'), minWidth: 220 },
-  { key: 'joined', title: t('passportAdmin.members.cols.joined'), minWidth: 200 },
-  { key: 'account', title: t('passportAdmin.members.cols.account'), minWidth: 180 },
-  { key: 'launched', title: t('passportAdmin.members.cols.launched'), width: 130 },
+  { key: 'user', title: t('passportAdmin.serverUsers.cols.user'), minWidth: 220 },
+  { key: 'state', title: t('passportAdmin.serverUsers.cols.state'), minWidth: 200 },
+  { key: 'joined', title: t('passportAdmin.serverUsers.cols.joined'), minWidth: 180 },
+  { key: 'account', title: t('passportAdmin.serverUsers.cols.account'), minWidth: 180 },
+  { key: 'launched', title: t('passportAdmin.serverUsers.cols.launched'), width: 130 },
   { key: 'actions', title: '', width: 60 },
 ])
 
-const asMember = (row: Record<string, unknown>) => row as unknown as PassportServerMember
-const nameOf = (m: PassportServerMember) => m.user?.name || m.user?.username || t('passportAdmin.members.deleted')
+const asItem = (row: Record<string, unknown>) => row as unknown as PassportServerUser
+const nameOf = (m: PassportServerUser) => m.user?.name || m.user?.username || ''
 
-const joinLine = (m: PassportServerMember) =>
-  m.inviteCode
+const joinLine = (m: PassportServerUser) => {
+  if (server.value?.passportAccess !== 'invite') return t('passportAdmin.games.public')
+  if (!m.joinedAt) return t('passportAdmin.games.notJoined')
+  return m.inviteCode
     ? t('passportAdmin.games.joinedByCode', { code: m.inviteCode, date: date(m.joinedAt) })
     : t('passportAdmin.games.joinedByAdmin', { date: date(m.joinedAt) })
+}
 
-const accountLine = (m: PassportServerMember) => {
+const accountLine = (m: PassportServerUser) => {
   const a = m.account
-  if (!a) return t('passportAdmin.members.noAccount')
+  if (!a) return t('passportAdmin.serverUsers.noAccount')
   return [a.nickname || t('passportAdmin.games.noName'), a.level ? `Lv ${a.level}` : '', a.displayId ? `ID ${a.displayId}` : ''].filter(Boolean).join(' · ')
 }
 
 const load = async () => {
   const sid = props.serverId
-  if (!sid || server.value?.passportAccess !== 'invite') return
+  if (!sid) return
   const my = ++seq
   loading.value = true
   try {
-    const res = await listPassportServerMembers({ serverId: sid, q: keyword.value.trim(), page: page.value, pageSize: pageSize.value })
+    const res = await listPassportServerUsers({ serverId: sid, q: keyword.value.trim(), state: state.value, page: page.value, pageSize: pageSize.value })
     if (my !== seq) return
     items.value = res.data.items || []
     total.value = res.data.total || 0
+    counts.value = res.data.counts || {}
   } catch (e) {
     if (my === seq) notifyError(e)
   } finally {
@@ -157,6 +195,8 @@ watch(
   async (sid) => {
     items.value = []
     total.value = 0
+    counts.value = {}
+    state.value = ''
     if (!sid) {
       server.value = undefined
       return
@@ -179,42 +219,86 @@ const onServer = (s: GameServerBrief | undefined) => {
   emit('server', s?.id || '')
 }
 
-const openUser = (m: PassportServerMember) => {
+const openUser = (m: PassportServerUser) => {
   if (m.user?.id) void router.push(passportUserPath(m.user.id))
 }
 
-const menuOf = (m: PassportServerMember): ActionMenuItem[] =>
-  [
-    { key: 'user', label: t('passportAdmin.members.toUser'), icon: 'i-lucide-id-card', hidden: !m.user?.id },
+const menuOf = (m: PassportServerUser): ActionMenuItem[] => {
+  const invite = server.value?.passportAccess === 'invite'
+  const banned = !!m.ban?.active
+  return [
+    { key: 'user', label: t('passportAdmin.serverUsers.toUser'), icon: 'i-lucide-id-card' },
     { key: 'gm', label: t('passportAdmin.games.toGm'), icon: 'i-lucide-sparkles', hidden: !m.account?.playerId },
-    { key: 'remove', label: t('passportAdmin.games.remove'), icon: 'i-lucide-log-out', danger: true, hidden: !m.user?.id },
+    { key: 'ban', label: banned ? t('passportAdmin.ban.edit') : t('passportAdmin.ban.action'), icon: 'i-lucide-ban', danger: !banned },
+    { key: 'unban', label: t('passportAdmin.ban.unban'), icon: 'i-lucide-circle-check', hidden: !banned },
+    { key: 'join', label: t('passportAdmin.serverUsers.join'), icon: 'i-lucide-user-plus', hidden: !invite || !!m.joinedAt },
+    { key: 'remove', label: t('passportAdmin.games.remove'), icon: 'i-lucide-log-out', danger: true, hidden: !invite || !m.joinedAt },
   ].filter((it) => !it.hidden)
+}
 
-const onMenu = (key: string, m: PassportServerMember) => {
+const onMenu = (key: string, m: PassportServerUser) => {
   const s = server.value
+  const user = m.user
+  if (!s || !user) return
   if (key === 'user') openUser(m)
-  else if (key === 'gm' && s && m.account?.playerId) void router.push(gmPlayerPath(s.game, s.id, m.account.playerId))
-  else if (key === 'remove' && s && m.user) {
-    const user = m.user
-    Dialog.confirm({
-      title: t('passportAdmin.games.remove'),
-      content: t('passportAdmin.games.removeConfirm', { name: user.name || user.username, server: s.name }),
-      confirmText: t('passportAdmin.games.remove'),
-      cancelText: t('passportAdmin.common.cancel'),
-      onConfirm: async () => {
-        try {
-          await removePassportUserGame(user.id, s.id)
-          feedback.success(t('passportAdmin.games.removedUser', { name: user.name || user.username }))
-          void load()
-        } catch (e) {
-          notifyError(e)
-        }
-      },
-    })
+  else if (key === 'gm' && m.account?.playerId) void router.push(gmPlayerPath(s.game, s.id, m.account.playerId))
+  else if (key === 'ban') {
+    banTarget.value = m
+    banOpen.value = true
+  } else if (key === 'unban') confirmUnban(s, user)
+  else if (key === 'join') void join(s, user)
+  else if (key === 'remove') confirmRemove(s, user)
+}
+
+// 封禁 / 修改封禁
+const banOpen = ref(false)
+const banTarget = ref<PassportServerUser>()
+
+const confirmUnban = (s: GameServerBrief, user: PassportAdminUser) =>
+  Dialog.confirm({
+    title: t('passportAdmin.ban.unban'),
+    content: t('passportAdmin.ban.unbanConfirm', { name: user.name || user.username, server: s.name }),
+    confirmText: t('passportAdmin.ban.unban'),
+    cancelText: t('passportAdmin.common.cancel'),
+    onConfirm: async () => {
+      try {
+        await unbanPassportUserGame(user.id, s.id)
+        feedback.success(t('passportAdmin.ban.unbanned', { name: user.name || user.username }))
+        void load()
+      } catch (e) {
+        notifyError(e)
+      }
+    },
+  })
+
+const join = async (s: GameServerBrief, user: PassportAdminUser) => {
+  try {
+    await addPassportUserGame(user.id, s.id)
+    feedback.success(t('passportAdmin.serverUsers.added', { n: 1 }))
+    void load()
+  } catch (e) {
+    notifyError(e)
   }
 }
 
-// 添加：选一个或多个通行证账号，逐个加入（已经在里面的跳过）
+const confirmRemove = (s: GameServerBrief, user: PassportAdminUser) =>
+  Dialog.confirm({
+    title: t('passportAdmin.games.remove'),
+    content: t('passportAdmin.games.removeConfirm', { name: user.name || user.username, server: s.name }),
+    confirmText: t('passportAdmin.games.remove'),
+    cancelText: t('passportAdmin.common.cancel'),
+    onConfirm: async () => {
+      try {
+        await removePassportUserGame(user.id, s.id)
+        feedback.success(t('passportAdmin.games.removedUser', { name: user.name || user.username }))
+        void load()
+      } catch (e) {
+        notifyError(e)
+      }
+    },
+  })
+
+// 加人（仅邀请）：选一个或多个通行证账号，逐个加入（已经在里面的跳过）
 const addOpen = ref(false)
 const adding = ref(false)
 const addUsers = ref<PassportAdminUser[]>([])
@@ -225,7 +309,7 @@ const openAdd = () => {
 const add = async () => {
   const s = server.value
   if (!s || !addUsers.value.length) {
-    feedback.warning(t('passportAdmin.members.pickUser'))
+    feedback.warning(t('passportAdmin.serverUsers.pickUser'))
     return
   }
   adding.value = true
@@ -239,7 +323,7 @@ const add = async () => {
         notifyError(e)
       }
     }
-    if (done) feedback.success(t('passportAdmin.members.added', { n: done }))
+    if (done) feedback.success(t('passportAdmin.serverUsers.added', { n: done }))
     addOpen.value = false
     reload()
   } finally {
@@ -283,6 +367,12 @@ const add = async () => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.pms__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
 }
 .pms__user {
   display: flex;

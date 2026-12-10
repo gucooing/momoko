@@ -13,7 +13,7 @@ import { provideGmContext, type GmContext } from '../context'
 import type { GmServer } from '../server'
 import GakumasParams from './components/GakumasParams.vue'
 import GmGiftSend from './components/GmGiftSend.vue'
-import { DETAIL_OPERATIONS, gakumasOperations, PLAYER_PAGE_OPERATIONS, PRICE_OPERATIONS } from './operations'
+import { DETAIL_OPERATIONS, gakumasOperations, PRICE_OPERATIONS } from './operations'
 import { idolCardAvatar } from './player/shared/game'
 
 export const GAKUMAS = 'gakumas'
@@ -116,8 +116,8 @@ export function provideGakumasContext(gm: GmServer): GakumasContext {
     operations: gakumasOperations,
     paramsForm: GakumasParams,
     operationViews: { 'gift.send': GmGiftSend },
-    hiddenFromRun: [...DETAIL_OPERATIONS, ...PLAYER_PAGE_OPERATIONS, ...PRICE_OPERATIONS],
-    playerFilters: ['all', 'online', 'activeToday', 'banned'],
+    hiddenFromRun: [...DETAIL_OPERATIONS, ...PRICE_OPERATIONS],
+    playerFilters: ['all', 'online', 'activeToday'],
     listPlayers: async (q, filter, cursor, limit) => {
       const page = await api.listPlayers({ serverId: gm.serverId.value, q, filter, cursor, limit })
       const passports = new Map(page.passports.map((x) => [x.pid, x]))
@@ -130,7 +130,6 @@ export function provideGakumasContext(gm: GmServer): GakumasContext {
           avatar: idolCardAvatar(p.avatarIdolCardId),
           level: p.level,
           online: p.online,
-          banned: !!p.bannedUntil,
           lastLoginAt: p.lastLoginAt,
           lastLoginNote: [p.platform, p.device].filter(Boolean).join(' · '),
           passport: passports.get(p.pid),

@@ -70,7 +70,7 @@
         <span v-else class="gpl__dim">{{ t('gm.list.noPassport') }}</span>
       </template>
       <template #cell-status="{ row }">
-        <StatusPill :variant="statusOf(r(row)).variant" :label="statusOf(r(row)).label" :dot="!r(row).banned" />
+        <StatusPill :variant="statusOf(r(row)).variant" :label="statusOf(r(row)).label" :dot="!r(row).passport?.ban" />
       </template>
       <template #cell-op="{ row }">
         <div class="gpl__acts" @click.stop>
@@ -89,7 +89,7 @@
             <span class="gpl__name">{{ pl.name || t('gm.player.noName') }}</span>
             <span class="gpl__dim m-num">{{ idLine(pl) }} · Lv {{ pl.level }}</span>
           </span>
-          <StatusPill :variant="statusOf(pl).variant" :label="statusOf(pl).label" :dot="!pl.banned" />
+          <StatusPill :variant="statusOf(pl).variant" :label="statusOf(pl).label" :dot="!pl.passport?.ban" />
         </button>
       </div>
     </template>
@@ -205,7 +205,7 @@ const columns = computed<DataTableColumn[]>(() => [
 ])
 
 const statusOf = (p: GmPlayerRow): { variant: 'success' | 'error' | 'neutral'; label: string } =>
-  p.banned ? { variant: 'error', label: t('gm.list.banned') } : p.online ? { variant: 'success', label: t('gm.list.online') } : { variant: 'neutral', label: t('gm.list.offline') }
+  p.passport?.ban ? { variant: 'error', label: t('gm.list.banned') } : p.online ? { variant: 'success', label: t('gm.list.online') } : { variant: 'neutral', label: t('gm.list.offline') }
 
 // ---------- 勾选与操作 ----------
 const selected = ref<string[]>([])

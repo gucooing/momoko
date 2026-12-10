@@ -83,7 +83,7 @@
         <PButton :icon="ArrowPathIcon" :loading="loading" @click="load">{{ t('game.notEntered.refresh') }}</PButton>
       </PEmpty>
       <PEmpty
-        v-else-if="data && !player && !azPlayer"
+        v-else-if="data && !player && !azPlayer && !ofPlayer"
         :icon="SignalSlashIcon"
         :title="t('game.playerError.title')"
         :description="t('game.playerError.desc', { code: playerError || data.playerError || '—' })"
@@ -94,6 +94,7 @@
         <component :is="tabComponent" :key="tab" />
       </div>
       <AzurSpace v-else-if="data && azPlayer" :key="serverId" :server-id="serverId" :server-name="server?.name || ''" :detail="azPlayer" />
+      <OverfieldSpace v-else-if="data && ofPlayer" :key="serverId" :server-id="serverId" :server-name="server?.name || ''" :detail="ofPlayer" />
     </div>
 
     <PDialog v-model="switchOpen" :title="t('game.hero.switchTitle')" :width="440">
@@ -153,6 +154,7 @@ import PEmpty from '@passport/components/PEmpty.vue'
 import { getGame } from '@passport/api/passport'
 import * as gk from '@passport/api/gakumas'
 import * as azur from '@passport/api/azurpromilia'
+import * as ofApi from '@passport/api/overfield'
 import { PassportError } from '@passport/api/request'
 import { useUiStore } from '@passport/stores/ui'
 import { errorText, fmtNum } from '@passport/utils/format'
@@ -163,7 +165,9 @@ import { imageDataUrl } from '@/games/gakumas/display'
 import type { PlayerGame } from '@/types/v1/gakumas/passport'
 import type { PlayerDetail as MyPlayer } from '@/types/v1/gakumas/types'
 import type { PlayerDetail as AzurPlayer } from '@/types/v1/azurpromilia/types'
+import type { PlayerDetail as OfPlayer } from '@/types/v1/overfield/types'
 import AzurSpace from './azurpromilia/AzurSpace.vue'
+import OverfieldSpace from './overfield/OverfieldSpace.vue'
 import { createCatalogs, idolCardArt, modeTitleOf, provideGameContext, type GameTab } from './context'
 import GameHomeTab from './GameHomeTab.vue'
 import GameCardsTab from './GameCardsTab.vue'
@@ -183,6 +187,8 @@ const playerGame = ref<PlayerGame | null>(null)
 const me = ref<MyPlayer | null>(null)
 // 蓝色星原：我的玩家条目与概览
 const azPlayer = ref<AzurPlayer | null>(null)
+// 开放空间：我的玩家条目、概览与限制
+const ofPlayer = ref<OfPlayer | null>(null)
 const playerError = ref('')
 const loading = ref(false)
 const loadError = ref<unknown>(null)
@@ -199,7 +205,7 @@ const player = computed<PlayerDetail | null>(() =>
 const overview = computed(() => player.value?.overview ?? null)
 const timezone = computed(() => data.value?.timezone || '')
 const level = computed(
-  () => overview.value?.level ?? player.value?.level ?? azPlayer.value?.player?.level ?? account.value?.level ?? 0,
+  () => overview.value?.level ?? player.value?.level ?? azPlayer.value?.player?.level ?? ofPlayer.value?.player?.level ?? account.value?.level ?? 0,
 )
 // 要邀请才能玩 / 服务器不在了：不是出错，给出说明
 const ACCESS_ERRORS: Record<string, string> = {
@@ -294,6 +300,7 @@ async function load() {
     let game: PlayerGame | null = null
     let mine: MyPlayer | null = null
     let azMine: AzurPlayer | null = null
+    let ofMine: OfPlayer | null = null
     let mineError = ''
     const entered = !!space.game?.account
     if (entered && space.game?.server?.game === 'gakumas') {
@@ -307,12 +314,19 @@ async function load() {
       } catch (e) {
         mineError = e instanceof PassportError ? e.code : String(e)
       }
+    } else if (entered && space.game?.server?.game === 'overfield') {
+      try {
+        ofMine = await ofApi.getMyPlayer(id)
+      } catch (e) {
+        mineError = e instanceof PassportError ? e.code : String(e)
+      }
     }
     if (serverId.value !== id) return
     data.value = space
     playerGame.value = game
     me.value = mine
     azPlayer.value = azMine?.player ? azMine : null
+    ofPlayer.value = ofMine?.player ? ofMine : null
     playerError.value = mineError
   } catch (e) {
     loadError.value = e
@@ -320,6 +334,7 @@ async function load() {
     playerGame.value = null
     me.value = null
     azPlayer.value = null
+    ofPlayer.value = null
   } finally {
     loading.value = false
   }

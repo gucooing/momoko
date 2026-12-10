@@ -3,6 +3,7 @@
 package passportplay
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -43,6 +44,16 @@ const (
 	FieldSnapshotAt = "snapshot_at"
 	// FieldSeenAt holds the string denoting the seen_at field in the database.
 	FieldSeenAt = "seen_at"
+	// FieldStatus holds the string denoting the status field in the database.
+	FieldStatus = "status"
+	// FieldBanUntil holds the string denoting the ban_until field in the database.
+	FieldBanUntil = "ban_until"
+	// FieldBanReason holds the string denoting the ban_reason field in the database.
+	FieldBanReason = "ban_reason"
+	// FieldBannedBy holds the string denoting the banned_by field in the database.
+	FieldBannedBy = "banned_by"
+	// FieldBannedAt holds the string denoting the banned_at field in the database.
+	FieldBannedAt = "banned_at"
 	// Table holds the table name of the passportplay in the database.
 	Table = "passport_plays"
 )
@@ -65,6 +76,11 @@ var Columns = []string{
 	FieldAvatarAsset,
 	FieldSnapshotAt,
 	FieldSeenAt,
+	FieldStatus,
+	FieldBanUntil,
+	FieldBanReason,
+	FieldBannedBy,
+	FieldBannedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -104,9 +120,39 @@ var (
 	DefaultAvatarAsset string
 	// DefaultSeenAt holds the default value on creation for the "seen_at" field.
 	DefaultSeenAt func() time.Time
+	// DefaultBanReason holds the default value on creation for the "ban_reason" field.
+	DefaultBanReason string
+	// DefaultBannedBy holds the default value on creation for the "banned_by" field.
+	DefaultBannedBy string
 	// IDValidator is a validator for the "id" field. It is called by the builders before save.
 	IDValidator func(string) error
 )
+
+// Status defines the type for the "status" enum field.
+type Status string
+
+// StatusNormal is the default value of the Status enum.
+const DefaultStatus = StatusNormal
+
+// Status values.
+const (
+	StatusNormal Status = "normal"
+	StatusBanned Status = "banned"
+)
+
+func (s Status) String() string {
+	return string(s)
+}
+
+// StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
+func StatusValidator(s Status) error {
+	switch s {
+	case StatusNormal, StatusBanned:
+		return nil
+	default:
+		return fmt.Errorf("passportplay: invalid enum value for status field: %q", s)
+	}
+}
 
 // OrderOption defines the ordering options for the PassportPlay queries.
 type OrderOption func(*sql.Selector)
@@ -189,4 +235,29 @@ func BySnapshotAt(opts ...sql.OrderTermOption) OrderOption {
 // BySeenAt orders the results by the seen_at field.
 func BySeenAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSeenAt, opts...).ToFunc()
+}
+
+// ByStatus orders the results by the status field.
+func ByStatus(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+}
+
+// ByBanUntil orders the results by the ban_until field.
+func ByBanUntil(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBanUntil, opts...).ToFunc()
+}
+
+// ByBanReason orders the results by the ban_reason field.
+func ByBanReason(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBanReason, opts...).ToFunc()
+}
+
+// ByBannedBy orders the results by the banned_by field.
+func ByBannedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBannedBy, opts...).ToFunc()
+}
+
+// ByBannedAt orders the results by the banned_at field.
+func ByBannedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBannedAt, opts...).ToFunc()
 }

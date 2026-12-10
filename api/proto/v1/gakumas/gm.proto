@@ -93,10 +93,6 @@ service GakumasGMService {
     option (momoko.access) = {permission: "game:gm"};
     option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/seminar"};
   }
-  rpc ListPlayerBackups(PlayerRequest) returns (BackupList) {
-    option (momoko.access) = {permission: "game:gm"};
-    option (google.api.http) = {get: "/api/v1/gakumas/gm/{server_id}/players/{pid}/backups"};
-  }
 
   // ---------------- 全服 ----------------
 
@@ -276,7 +272,7 @@ message ListPlayersRequest {
   string server_id = 1;
   // 账号名、User ID、昵称（服务端）或通行证用户名 / 昵称（Momoko 找到通行证后向游戏查他的号）
   string q = 2;
-  // all / online / activeToday / banned
+  // all / online / activeToday
   string filter = 3;
   string cursor = 4;
   // 默认 20，最大 200
@@ -442,12 +438,10 @@ message Mail {
   string target = 3;
   repeated GameTarget players = 4;
   MailCondition condition = 5;
-  // 跳过封禁玩家
-  bool exclude_banned = 6;
   // 礼物箱文案（玩家可见）
-  string message = 7;
+  string message = 6;
   // 备注（只给管理员看）
-  string note = 8;
+  string note = 7;
   repeated v1.GameReward rewards = 9;
   // 领取期限（天，0 不过期），从开始投递时算起
   int32 expire_days = 10;
@@ -507,9 +501,8 @@ message SaveMailRequest {
   // 指定玩家的 pid
   repeated string players = 4;
   MailCondition condition = 5;
-  bool exclude_banned = 6;
-  string message = 7;
-  string note = 8;
+  string message = 6;
+  string note = 7;
   repeated v1.GameReward rewards = 9;
   int32 expire_days = 10;
   // 定时时间（草稿里为计划；定时邮件必须晚于现在）；为空表示不定时
@@ -642,7 +635,7 @@ message GiftCodeRedeem {
   // passport / game / admin
   string channel = 8;
   string platform = 9;
-  // success / already_redeemed / expired / not_started / exhausted / disabled / not_eligible / banned / rate_limited / not_found / code_used / channel_closed / failed
+  // success / already_redeemed / expired / not_started / exhausted / disabled / not_eligible / rate_limited / not_found / code_used / channel_closed / failed
   string result = 10;
   string error_message = 11;
   string execution_id = 12;

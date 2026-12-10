@@ -32,7 +32,6 @@ export function outcomeOf(e: GmExecution): OperationOutcome {
     errorCode: e.errorCode || undefined,
     errorMessage: e.errorMessage || undefined,
     dryRun: e.dryRun,
-    backupRef: e.backupRef || undefined,
     results: e.results.map((r): OperationRow => {
       const row: OperationRow = { pid: r.pid, name: r.name, status: r.status, code: r.code || undefined, message: r.message || undefined }
       const d = r.data ? (JSON.parse(r.data) as Partial<OperationData>) : undefined
@@ -45,7 +44,7 @@ export function outcomeOf(e: GmExecution): OperationOutcome {
         }))
       } else if (d) {
         const detail: Record<string, unknown> = {}
-        if (d.kicked) detail.kicked = true
+        if (d.online) detail.online = true
         if (d.reason || d.until) {
           detail.until = d.until ? fmtTime(Number(d.until)) : i18n.global.t('azurGm.common.permanent')
           if (d.reason) detail.reason = d.reason

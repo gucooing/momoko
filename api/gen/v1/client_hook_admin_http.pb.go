@@ -21,6 +21,7 @@ const _ = http.SupportPackageIsVersion1
 
 const OperationClientHookAdminServiceCreateClientHookUpload = "/v1.ClientHookAdminService/CreateClientHookUpload"
 const OperationClientHookAdminServiceDeleteClientHook = "/v1.ClientHookAdminService/DeleteClientHook"
+const OperationClientHookAdminServiceListClientHookAccesses = "/v1.ClientHookAdminService/ListClientHookAccesses"
 const OperationClientHookAdminServiceListClientHooks = "/v1.ClientHookAdminService/ListClientHooks"
 const OperationClientHookAdminServiceSaveClientHook = "/v1.ClientHookAdminService/SaveClientHook"
 
@@ -29,7 +30,9 @@ type ClientHookAdminServiceHTTPServer interface {
 	CreateClientHookUpload(context.Context, *CreateClientHookUploadRequest) (*UploadInfo, error)
 	// DeleteClientHook 删除一个游戏、平台的 Hook 包：删除后这个平台的玩家不能启动，直到再上传
 	DeleteClientHook(context.Context, *DeleteClientHookRequest) (*ClientHookEmpty, error)
-	// ListClientHooks Momoko 认识的每个游戏的每个平台，各自现在的 Hook 包
+	// ListClientHookAccesses 玩家下载 Hook 包、申请版本密钥的记录（成功与失败都有，保留 180 天），从新到旧
+	ListClientHookAccesses(context.Context, *ListClientHookAccessesRequest) (*ListClientHookAccessesResponse, error)
+	// ListClientHooks 已上传的 Hook 包（每个游戏、平台一个；没有上传的游戏、平台不出现）
 	ListClientHooks(context.Context, *ClientHookEmpty) (*ListClientHooksResponse, error)
 	// SaveClientHook 用传完的明文包替换包里写明的游戏、平台现在的 Hook 包
 	SaveClientHook(context.Context, *SaveClientHookRequest) (*ClientHook, error)
@@ -38,6 +41,7 @@ type ClientHookAdminServiceHTTPServer interface {
 func RegisterClientHookAdminServiceHTTPServer(s *http.Server, srv ClientHookAdminServiceHTTPServer) {
 	r := s.Route("/")
 	r.GET("/api/v1/game/client-hooks", _ClientHookAdminService_ListClientHooks0_HTTP_Handler(srv))
+	r.GET("/api/v1/game/client-hooks/accesses", _ClientHookAdminService_ListClientHookAccesses0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/client-hooks/uploads", _ClientHookAdminService_CreateClientHookUpload0_HTTP_Handler(srv))
 	r.POST("/api/v1/game/client-hooks", _ClientHookAdminService_SaveClientHook0_HTTP_Handler(srv))
 	r.DELETE("/api/v1/game/client-hooks/{game}/{platform}", _ClientHookAdminService_DeleteClientHook0_HTTP_Handler(srv))
@@ -58,6 +62,25 @@ func _ClientHookAdminService_ListClientHooks0_HTTP_Handler(srv ClientHookAdminSe
 			return err
 		}
 		reply := out.(*ListClientHooksResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _ClientHookAdminService_ListClientHookAccesses0_HTTP_Handler(srv ClientHookAdminServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ListClientHookAccessesRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationClientHookAdminServiceListClientHookAccesses)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ListClientHookAccesses(ctx, req.(*ListClientHookAccessesRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ListClientHookAccessesResponse)
 		return ctx.Result(200, reply)
 	}
 }
@@ -133,7 +156,9 @@ type ClientHookAdminServiceHTTPClient interface {
 	CreateClientHookUpload(ctx context.Context, req *CreateClientHookUploadRequest, opts ...http.CallOption) (rsp *UploadInfo, err error)
 	// DeleteClientHook 删除一个游戏、平台的 Hook 包：删除后这个平台的玩家不能启动，直到再上传
 	DeleteClientHook(ctx context.Context, req *DeleteClientHookRequest, opts ...http.CallOption) (rsp *ClientHookEmpty, err error)
-	// ListClientHooks Momoko 认识的每个游戏的每个平台，各自现在的 Hook 包
+	// ListClientHookAccesses 玩家下载 Hook 包、申请版本密钥的记录（成功与失败都有，保留 180 天），从新到旧
+	ListClientHookAccesses(ctx context.Context, req *ListClientHookAccessesRequest, opts ...http.CallOption) (rsp *ListClientHookAccessesResponse, err error)
+	// ListClientHooks 已上传的 Hook 包（每个游戏、平台一个；没有上传的游戏、平台不出现）
 	ListClientHooks(ctx context.Context, req *ClientHookEmpty, opts ...http.CallOption) (rsp *ListClientHooksResponse, err error)
 	// SaveClientHook 用传完的明文包替换包里写明的游戏、平台现在的 Hook 包
 	SaveClientHook(ctx context.Context, req *SaveClientHookRequest, opts ...http.CallOption) (rsp *ClientHook, err error)
@@ -175,7 +200,21 @@ func (c *ClientHookAdminServiceHTTPClientImpl) DeleteClientHook(ctx context.Cont
 	return &out, nil
 }
 
-// ListClientHooks Momoko 认识的每个游戏的每个平台，各自现在的 Hook 包
+// ListClientHookAccesses 玩家下载 Hook 包、申请版本密钥的记录（成功与失败都有，保留 180 天），从新到旧
+func (c *ClientHookAdminServiceHTTPClientImpl) ListClientHookAccesses(ctx context.Context, in *ListClientHookAccessesRequest, opts ...http.CallOption) (*ListClientHookAccessesResponse, error) {
+	var out ListClientHookAccessesResponse
+	pattern := "/api/v1/game/client-hooks/accesses"
+	path := binding.EncodeURL(pattern, in, true)
+	opts = append(opts, http.Operation(OperationClientHookAdminServiceListClientHookAccesses))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListClientHooks 已上传的 Hook 包（每个游戏、平台一个；没有上传的游戏、平台不出现）
 func (c *ClientHookAdminServiceHTTPClientImpl) ListClientHooks(ctx context.Context, in *ClientHookEmpty, opts ...http.CallOption) (*ListClientHooksResponse, error) {
 	var out ListClientHooksResponse
 	pattern := "/api/v1/game/client-hooks"

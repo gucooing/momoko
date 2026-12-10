@@ -15,7 +15,7 @@ func (GameServerHistory) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("id").NotEmpty().Unique().Comment("记录 id"),
 		field.String("server_id").NotEmpty().Comment("服务器 id"),
-		field.String("kind").NotEmpty().Comment("类型：server 服务端 / resource 资源 / config 配置 / backup 备份 / key 密钥"),
+		field.String("kind").NotEmpty().Comment("类型：server 服务端 / resource 资源 / config 配置 / key 密钥 / mode 接入方式 / process 进程"),
 		field.String("action").Default("").Comment("动作（前端据此本地化）"),
 		field.JSON("params", map[string]string{}).Optional().Comment("参数（版本、键名与新旧值等）"),
 		field.Enum("result").Values("success", "failed", "rolled_back", "running").Default("success").Comment("结果"),

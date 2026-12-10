@@ -65,7 +65,6 @@ func (GmExecution) Fields() []ent.Field {
 		field.Text("result").Default("").Comment("MGP 返回的结果（results / summary 的 JSON）"),
 		field.Int("success_count").Default(0).Comment("成功的目标数"),
 		field.Int("failed_count").Default(0).Comment("失败的目标数"),
-		field.String("backup_ref").Default("").Comment("服务端自动备份的 id（危险指令）"),
 		field.String("error_code").Default("").Comment("错误码"),
 		field.String("error_message").Default("").Comment("错误信息"),
 		field.String("request_id").NotEmpty().Comment("MGP requestId（幂等）"),

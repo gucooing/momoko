@@ -8,7 +8,7 @@ import (
 	"momoko/pkg/auth"
 )
 
-// ClientHookAdminService 管理后台的客户端 Hook：上传明文包替换一个游戏、平台的 Hook 包，或删掉它。
+// ClientHookAdminService 管理后台的客户端 Hook：上传明文包替换一个游戏、平台的 Hook 包，或删掉它；查看玩家下载与申请密钥的记录。
 type ClientHookAdminService struct {
 	v1.UnimplementedClientHookAdminServiceServer
 
@@ -31,6 +31,10 @@ func clientHookAdminID(ctx context.Context) (string, error) {
 
 func (s *ClientHookAdminService) ListClientHooks(ctx context.Context, _ *v1.ClientHookEmpty) (*v1.ListClientHooksResponse, error) {
 	return s.uc.List(ctx)
+}
+
+func (s *ClientHookAdminService) ListClientHookAccesses(ctx context.Context, req *v1.ListClientHookAccessesRequest) (*v1.ListClientHookAccessesResponse, error) {
+	return s.uc.ListAccesses(ctx, req)
 }
 
 func (s *ClientHookAdminService) CreateClientHookUpload(ctx context.Context, req *v1.CreateClientHookUploadRequest) (*v1.UploadInfo, error) {

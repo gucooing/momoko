@@ -8,6 +8,7 @@ import { lookupGameName } from '@/games/names'
 import type { OperationDef, OperationOutcome } from '@/games/mgp'
 import type { GmExecution, GmPlayerPassport } from '@/types/v1/game_gm'
 import { executionOutcome } from './runOperation'
+import { GM_PASSPORT_OPERATIONS } from './passportBan'
 import type { GmServer } from './server'
 import type { GameServerBrief } from '@/types/v1/game_common'
 
@@ -21,11 +22,10 @@ export interface GmPlayerRow {
   avatar: string
   level: number
   online: boolean
-  banned: boolean
   /** 最后登录（Unix 毫秒，没有为 0）与旁边的说明（例如设备） */
   lastLoginAt: number
   lastLoginNote?: string
-  /** 属于的通行证（没有为空） */
+  /** 属于的通行证（没有为空）；ban 为通行证在这台服务器上的封禁（封禁只在通行证上） */
   passport?: GmPlayerPassport
   /** 游戏自己的玩家条目（游戏加的列用） */
   raw: unknown
@@ -134,6 +134,8 @@ export function provideGmContext(gm: GmServer, game: GmGame): GmContext {
     return command && i18n.global.te(key) ? i18n.global.t(key) : fallback
   }
 
+  // 游戏的操作，加上 Momoko 自己执行的封禁、解封（作用于玩家属于的通行证）
+  const operations = [...game.operations, ...GM_PASSPORT_OPERATIONS]
   const ctx: GmContext = {
     serverId,
     server,
@@ -144,15 +146,15 @@ export function provideGmContext(gm: GmServer, game: GmGame): GmContext {
     game: gameId,
     gameName,
     refresh,
-    operations: game.operations,
-    operation: (id) => game.operations.find((op) => op.id === id),
+    operations,
+    operation: (id) => operations.find((op) => op.id === id),
     paramsForm: game.paramsForm,
     operationViews: game.operationViews || {},
     hiddenFromRun: game.hiddenFromRun || [],
     playerFilters: game.playerFilters,
     listPlayers: game.listPlayers,
     outcomeOf: (e) => {
-      const op = game.operations.find((o) => o.id === e.command)
+      const op = operations.find((o) => o.id === e.command)
       return game.outcomeOf ? game.outcomeOf(e, op) : executionOutcome(e, op)
     },
     name,

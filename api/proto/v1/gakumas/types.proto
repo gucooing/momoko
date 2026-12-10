@@ -110,11 +110,8 @@ message Player {
   string remote_addr = 14;
   // 出借记忆的偶像卡（没有出借为空）
   string avatar_idol_card_id = 15;
-  // 封禁到（未封禁为 0）
-  double banned_until = 16;
-  string ban_reason = 17;
   // 这个账号属于的通行证用户 id（不是用通行证登录建的号为空）
-  string passport_uid = 18;
+  string passport_uid = 16;
 }
 
 // 各筛选的人数。
@@ -122,7 +119,6 @@ message PlayerCounts {
   int32 all = 1;
   int32 online = 2;
   int32 active_today = 3;
-  int32 banned = 4;
 }
 
 // 记忆（培育结果、记忆礼物或研究记忆）。
@@ -387,15 +383,6 @@ message PlayerPvp {
   // 名次（未参赛为 0）
   double rank = 13;
   repeated PvpBattle battles = 14;
-}
-
-// 存档备份。
-message Backup {
-  double id = 1;
-  int32 kind = 2;
-  string note = 3;
-  double revision = 4;
-  double created_at = 5;
 }
 
 // 操作改变的一个值：kind 为 jewelFree / jewelPaid / item / actionPoint / exp / level / pvpRate / pvpRemainingPlays。
@@ -696,22 +683,14 @@ message SupportCardGrant {
   double copies = 2;
 }
 
-// 强制下线：玩家是否在线、是否结束了游戏会话。
+// 踢下线：游戏作废这个号的全部登录凭据并结束游戏会话，在线的下线；online 为调用时是否在线（不在线也成功）。
 message KickResult {
   bool online = 1;
-  bool session_ended = 2;
 }
 
-// 封禁前后（Unix 毫秒，0 未封禁）。
-message BanResult {
-  double before = 1;
-  double after = 2;
-  string reason = 3;
-}
-
-// 重置密码：是否结束了游戏会话。
+// 重置密码：同时踢下线；online 为调用时是否在线。
 message PasswordResult {
-  bool session_ended = 1;
+  bool online = 1;
 }
 
 // 改昵称前后。
@@ -749,12 +728,6 @@ message MailResult {
   int32 gifts = 4;
   int32 failed = 5;
   repeated string failed_pids = 6;
-}
-
-// 回档：回档用的备份与回档前的备份。
-message RestoreResult {
-  Backup restored = 1;
-  Backup kept = 2;
 }
 
 // ---------------- 列表与详情（MGP 的分页结果） ----------------
@@ -835,10 +808,6 @@ message MemoryCounts {
 
 message PlayerSeminar {
   repeated SeminarProgress groups = 1;
-}
-
-message BackupList {
-  repeated Backup backups = 1;
 }
 
 message GashaStatList {

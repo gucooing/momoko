@@ -44,7 +44,6 @@ const OperationGakumasGMServiceListGiftCodeRedeems = "/v1.gakumas.GakumasGMServi
 const OperationGakumasGMServiceListGiftCodes = "/v1.gakumas.GakumasGMService/ListGiftCodes"
 const OperationGakumasGMServiceListMails = "/v1.gakumas.GakumasGMService/ListMails"
 const OperationGakumasGMServiceListPayPrices = "/v1.gakumas.GakumasGMService/ListPayPrices"
-const OperationGakumasGMServiceListPlayerBackups = "/v1.gakumas.GakumasGMService/ListPlayerBackups"
 const OperationGakumasGMServiceListPlayerGashaDraws = "/v1.gakumas.GakumasGMService/ListPlayerGashaDraws"
 const OperationGakumasGMServiceListPlayerGifts = "/v1.gakumas.GakumasGMService/ListPlayerGifts"
 const OperationGakumasGMServiceListPlayerIdolCards = "/v1.gakumas.GakumasGMService/ListPlayerIdolCards"
@@ -103,7 +102,6 @@ type GakumasGMServiceHTTPServer interface {
 	// ListMails 邮件列表（含各组数量与本月投递完的邮件数）
 	ListMails(context.Context, *ListMailsRequest) (*ListMailsResponse, error)
 	ListPayPrices(context.Context, *ServerRequest) (*PayPricePage, error)
-	ListPlayerBackups(context.Context, *PlayerRequest) (*BackupList, error)
 	ListPlayerGashaDraws(context.Context, *ListGashaDrawsRequest) (*GashaDrawPage, error)
 	ListPlayerGifts(context.Context, *ListGiftsRequest) (*GiftPage, error)
 	ListPlayerIdolCards(context.Context, *ListIdolCardsRequest) (*IdolCardPage, error)
@@ -143,7 +141,6 @@ func RegisterGakumasGMServiceHTTPServer(s *http.Server, srv GakumasGMServiceHTTP
 	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/meishi-image", _GakumasGMService_GetPlayerMeishiImage0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/pvp", _GakumasGMService_GetPlayerPvp0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/seminar", _GakumasGMService_GetPlayerSeminar0_HTTP_Handler(srv))
-	r.GET("/api/v1/gakumas/gm/{server_id}/players/{pid}/backups", _GakumasGMService_ListPlayerBackups0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/gashas/stats", _GakumasGMService_GetGashaStats0_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/pay-prices", _GakumasGMService_ListPayPrices1_HTTP_Handler(srv))
 	r.GET("/api/v1/gakumas/gm/{server_id}/produces", _GakumasGMService_ListProduces0_HTTP_Handler(srv))
@@ -537,28 +534,6 @@ func _GakumasGMService_GetPlayerSeminar0_HTTP_Handler(srv GakumasGMServiceHTTPSe
 			return err
 		}
 		reply := out.(*PlayerSeminar)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _GakumasGMService_ListPlayerBackups0_HTTP_Handler(srv GakumasGMServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PlayerRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationGakumasGMServiceListPlayerBackups)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListPlayerBackups(ctx, req.(*PlayerRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*BackupList)
 		return ctx.Result(200, reply)
 	}
 }
@@ -1093,7 +1068,6 @@ type GakumasGMServiceHTTPClient interface {
 	// ListMails 邮件列表（含各组数量与本月投递完的邮件数）
 	ListMails(ctx context.Context, req *ListMailsRequest, opts ...http.CallOption) (rsp *ListMailsResponse, err error)
 	ListPayPrices(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *PayPricePage, err error)
-	ListPlayerBackups(ctx context.Context, req *PlayerRequest, opts ...http.CallOption) (rsp *BackupList, err error)
 	ListPlayerGashaDraws(ctx context.Context, req *ListGashaDrawsRequest, opts ...http.CallOption) (rsp *GashaDrawPage, err error)
 	ListPlayerGifts(ctx context.Context, req *ListGiftsRequest, opts ...http.CallOption) (rsp *GiftPage, err error)
 	ListPlayerIdolCards(ctx context.Context, req *ListIdolCardsRequest, opts ...http.CallOption) (rsp *IdolCardPage, err error)
@@ -1457,19 +1431,6 @@ func (c *GakumasGMServiceHTTPClientImpl) ListPayPrices(ctx context.Context, in *
 	pattern := "/api/v1/gakumas/gm/{server_id}/pay-prices"
 	path := binding.EncodeURL(pattern, in, true)
 	opts = append(opts, http.Operation(OperationGakumasGMServiceListPayPrices))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *GakumasGMServiceHTTPClientImpl) ListPlayerBackups(ctx context.Context, in *PlayerRequest, opts ...http.CallOption) (*BackupList, error) {
-	var out BackupList
-	pattern := "/api/v1/gakumas/gm/{server_id}/players/{pid}/backups"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationGakumasGMServiceListPlayerBackups))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {

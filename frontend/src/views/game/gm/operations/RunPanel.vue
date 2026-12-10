@@ -90,7 +90,7 @@
               </span>
             </span>
             <span class="gro__num m-num">{{ p.level }}</span>
-            <span class="gro__dim">{{ p.banned ? t('gmData.players.filter.banned') : p.online ? t('gmData.players.filter.online') : '—' }}</span>
+            <span class="gro__dim">{{ p.passport?.ban ? t('gm.list.banned') : p.online ? t('gm.list.online') : '—' }}</span>
           </label>
         </div>
         <div class="gro__foot">

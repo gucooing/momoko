@@ -23,13 +23,10 @@ type Game interface {
 	Names(ctx context.Context, c *Client, pids []string) (map[string]string, error)
 	// PlayerByPassport 通行证用户在这台服务器上的号；还没进过游戏时错误码为 CodePlayerNotFound。
 	PlayerByPassport(ctx context.Context, c *Client, uid string) (*Player, error)
-	// Kick 把玩家踢下线。
+	// PassportOf 玩家属于的通行证用户 id（不是用通行证登录建的号为空）；没有这个玩家时错误码为 CodePlayerNotFound。
+	PassportOf(ctx context.Context, c *Client, pid string) (string, error)
+	// Kick 踢下线：游戏作废这个号的登录凭据，在线的下线；不在线也成功。
 	Kick(ctx context.Context, c *Client, pid string, opt OperationOptions) error
-}
-
-// BackupRecorder 由会在操作时留下存档备份的游戏实现：从操作回复里取出备份 id，记到 GM 记录上（回档时用）。
-type BackupRecorder interface {
-	BackupIDs(results []proto.Message) []string
 }
 
 // ConfigEditor 由能在 Momoko 里编辑配置文档（游戏服务端的数据文件）的游戏实现：Momoko 保存草稿与版本，

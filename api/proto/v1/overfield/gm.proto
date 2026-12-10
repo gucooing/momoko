@@ -1,0 +1,173 @@
+syntax = "proto3";
+
+package v1.overfield;
+
+option go_package = "momoko/api/gen/v1/overfield;overfieldv1";
+
+import "google/api/annotations.proto";
+import "v1/game_gm.proto";
+import "v1/overfield/types.proto";
+import "momoko/access.proto";
+
+// 开放空间 GM 运营的数据查询（权限 game:gm）：每个查询对应游戏服务端 MGP 的一个接口，筛选与分页由服务端完成。
+// 改动数据的 GM 操作统一经 GameGMService.RunGmOperation 执行（操作见 pkg/mgp/overfield）。
+service OverfieldGMService {
+  rpc GetManifest(ServerRequest) returns (Manifest) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/manifest"};
+  }
+  rpc GetStatus(ServerRequest) returns (Status) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/status"};
+  }
+  // 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找
+  rpc SearchItems(SearchItemsRequest) returns (ItemPage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/items"};
+  }
+
+  // ---------------- 玩家 ----------------
+  rpc ListPlayers(ListPlayersRequest) returns (ListPlayersResponse) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/players"};
+  }
+  rpc GetPlayer(PlayerRequest) returns (GetPlayerResponse) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/players/{pid}"};
+  }
+  rpc ListPlayerPayOrders(PlayerPageRequest) returns (PayOrderPage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/players/{pid}/pay-orders"};
+  }
+
+  // ---------------- 邮件与兑换码 ----------------
+  rpc ListMails(PageRequest) returns (GlobalMailPage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/mails"};
+  }
+  rpc ListCodes(ListCodesRequest) returns (CodePage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/codes"};
+  }
+  rpc ListCodeUses(CodeRequest) returns (CodeUsePage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/codes/{code}/uses"};
+  }
+
+  // ---------------- 运营 ----------------
+  rpc ListRollNotices(ServerRequest) returns (RollNoticePage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/notices/roll"};
+  }
+  rpc ListRecommendChannels(ServerRequest) returns (RecommendChannelPage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/chat/recommend"};
+  }
+  rpc ListClosedModules(ServerRequest) returns (ClosedModulePage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/modules"};
+  }
+  rpc ListQuestionnaires(ServerRequest) returns (QuestionnairePage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/questionnaires"};
+  }
+  rpc ListReports(PageRequest) returns (ReportPage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/reports"};
+  }
+  rpc ListExpressOrders(ListExpressOrdersRequest) returns (ExpressOrderPage) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/express-orders"};
+  }
+  rpc GetPayOrder(PayOrderRequest) returns (PayOrder) {
+    option (momoko.access) = {permission: "game:gm"};
+    option (google.api.http) = {get: "/api/v1/overfield/gm/{server_id}/pay-orders/{order_id}"};
+  }
+}
+
+message ServerRequest {
+  string server_id = 1;
+}
+
+message SearchItemsRequest {
+  string server_id = 1;
+  // 名称的一部分或物品 ID
+  string q = 2;
+  repeated int32 ids = 3;
+  // 默认 20，最大 500
+  int32 limit = 4;
+}
+
+message PlayerRequest {
+  string server_id = 1;
+  string pid = 2;
+}
+
+message PlayerPageRequest {
+  string server_id = 1;
+  string pid = 2;
+  int32 limit = 3;
+}
+
+message PageRequest {
+  string server_id = 1;
+  string cursor = 2;
+  int32 limit = 3;
+}
+
+message ListPlayersRequest {
+  string server_id = 1;
+  // 玩家 ID、登录账号 ID、账号名或昵称的一部分
+  string q = 2;
+  // all / online
+  string filter = 3;
+  repeated string pids = 4;
+  repeated string exclude_pids = 5;
+  string cursor = 6;
+  // 默认 20，最大 100
+  int32 limit = 7;
+}
+
+message ListPlayersResponse {
+  repeated Player items = 1;
+  string next_cursor = 2;
+  double total = 3;
+  PlayerCounts summary = 4;
+  // 本页玩家属于的通行证
+  repeated v1.GmPlayerPassport passports = 5;
+}
+
+message GetPlayerResponse {
+  Player player = 1;
+  Overview overview = 2;
+  repeated Forbidden forbiddens = 3;
+  // 属于的通行证（没有为空）
+  v1.GmPlayerPassport passport = 4;
+  // 涉及该玩家的 GM 记录数
+  int32 gm_executions = 5;
+}
+
+message ListCodesRequest {
+  string server_id = 1;
+  // 兑换码或批次名称的一部分
+  string q = 2;
+  string cursor = 3;
+  int32 limit = 4;
+}
+
+message CodeRequest {
+  string server_id = 1;
+  string code = 2;
+  int32 limit = 3;
+}
+
+message ListExpressOrdersRequest {
+  string server_id = 1;
+  // 起始时间（Unix 毫秒），0 为 30 天前
+  double since = 2;
+}
+
+message PayOrderRequest {
+  string server_id = 1;
+  string order_id = 2;
+}

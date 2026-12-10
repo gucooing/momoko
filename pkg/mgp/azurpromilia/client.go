@@ -120,7 +120,7 @@ func (g *Client) DailyStats(ctx context.Context, days int32) (*az.DailyStats, er
 
 // ---------------- 玩家 ----------------
 
-// PlayerFilter GET /players 的筛选：Q 匹配账号名或昵称的一部分、pid 或玩家 ID；Filter 为 all / online / banned。
+// PlayerFilter GET /players 的筛选：Q 匹配账号名或昵称的一部分、pid 或玩家 ID；Filter 为 all / online。
 type PlayerFilter struct {
 	Q           string
 	Filter      string
@@ -287,21 +287,9 @@ func (g *Client) Mail(ctx context.Context, pid string, m Mail, opt mgp.Operation
 	return operate[az.OperationData](ctx, g.c, playerPath(pid)+"/mail", mailBody(m), opt)
 }
 
-// Kick 把在线玩家踢下线；不在线时错误码为 NOT_ONLINE。
+// Kick 踢下线：游戏作废这个号的登录令牌，在线的下线；不在线也成功，online 为调用时是否在线。
 func (g *Client) Kick(ctx context.Context, pid string, opt mgp.OperationOptions) (*az.OperationData, error) {
 	return operate[az.OperationData](ctx, g.c, playerPath(pid)+"/kick", map[string]any{}, opt)
-}
-
-// Ban 封禁到 until（Unix 毫秒，0 为永久），reason 为游戏内显示的原因。
-func (g *Client) Ban(ctx context.Context, pid string, until int64, reason string, opt mgp.OperationOptions) (*az.OperationData, error) {
-	return operate[az.OperationData](ctx, g.c, playerPath(pid)+"/ban", map[string]any{
-		"until":  until,
-		"reason": reason,
-	}, opt)
-}
-
-func (g *Client) Unban(ctx context.Context, pid string, opt mgp.OperationOptions) (*az.OperationData, error) {
-	return operate[az.OperationData](ctx, g.c, playerPath(pid)+"/unban", map[string]any{}, opt)
 }
 
 func (g *Client) ResetPassword(ctx context.Context, pid, password string, opt mgp.OperationOptions) (*az.OperationData, error) {

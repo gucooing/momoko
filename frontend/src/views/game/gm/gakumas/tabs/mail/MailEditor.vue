@@ -75,10 +75,6 @@
       </div>
 
       <div class="me__recip-foot">
-        <label class="me__check">
-          <input v-model="form.excludeBanned" type="checkbox" :disabled="!editable" />
-          {{ t('gmOps.mail.excludeBanned') }}
-        </label>
         <span class="me__spacer" />
         <template v-if="matchedKnown">
           <span class="me__hint">{{ t('gmOps.mail.matchedLabel') }}</span>
@@ -221,7 +217,6 @@ import { useI18n } from 'vue-i18n'
 import { useDebounceFn } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { cancelMail, deleteMail, dryRunMail, revokeMail, saveMail, sendMail } from '@/api/gakumas'
-import { listPlayers } from '@/api/gakumas'
 import { RESOURCE_JEWEL_PAID } from '@/games/gakumas/catalog'
 import type { GameReward, GameTarget } from '@/types/v1/game_common'
 import type { Mail, SaveMailRequest } from '@/types/v1/gakumas/gm'
@@ -274,7 +269,6 @@ const blank = () => ({
   target: 'all' as Target,
   players: [] as GameTarget[],
   conds: [] as CondRow[],
-  excludeBanned: true,
   expireDays: 14,
   when: 'now' as 'now' | 'later',
   startTime: '',
@@ -304,7 +298,6 @@ const fill = (m?: Mail) => {
     next.target = (['players', 'condition', 'all'].includes(m.target) ? m.target : 'all') as Target
     next.players = (m.players || []).map((p) => ({ ...p }))
     next.conds = condRowsOf(m)
-    next.excludeBanned = m.excludeBanned
     next.expireDays = m.expireDays
     // 草稿里的开始时间是计划的定时时间，定时邮件里是开始投递的时间
     const at = m.status === 'draft' || m.status === 'scheduled' ? toDate(m.startTime) : undefined
@@ -363,34 +356,17 @@ const conditionOf = () => {
 }
 
 const registered = computed(() => (typeof ctx.status.value?.registered === 'number' ? ctx.status.value.registered : -1))
-const bannedCount = ref(-1)
-const loadBanned = async () => {
-  try {
-    const data = await listPlayers({ serverId: ctx.serverId.value, q: '', filter: 'banned', cursor: '', limit: 1 })
-    bannedCount.value = data.summary ? data.summary.banned : -1
-  } catch {
-    bannedCount.value = -1
-  }
-}
-watch(
-  () => form.target,
-  (target) => {
-    if (target === 'all' && bannedCount.value < 0) void loadBanned()
-  },
-  { immediate: true },
-)
 const allHint = computed(() => {
   const parts: string[] = []
   if (registered.value >= 0) parts.push(t('gmOps.mail.allCount', { n: registered.value }))
-  if (bannedCount.value > 0) parts.push(t('gmOps.mail.allBanned', { n: bannedCount.value }))
   parts.push(t('gmOps.mail.allLater'))
   return parts.join(' ')
 })
 
 // 试运行匹配的人数：只在收件人和试运行时一样时有效（不保存，收件人改动后失效）。
-const recipientKey = (target: string, players: GameTarget[], cond: ReturnType<typeof conditionOf>, excludeBanned: boolean) =>
-  JSON.stringify([target, target === 'players' ? players.map((p) => p.pid) : [], target === 'condition' ? cond : null, excludeBanned])
-const currentRecipients = computed(() => recipientKey(form.target, form.players, conditionOf(), form.excludeBanned))
+const recipientKey = (target: string, players: GameTarget[], cond: ReturnType<typeof conditionOf>) =>
+  JSON.stringify([target, target === 'players' ? players.map((p) => p.pid) : [], target === 'condition' ? cond : null])
+const currentRecipients = computed(() => recipientKey(form.target, form.players, conditionOf()))
 const dryMatched = ref<{ key: string; n: number }>()
 const matchedKnown = computed(() => !!dryMatched.value && dryMatched.value.key === currentRecipients.value)
 const matchedCount = computed(() => dryMatched.value?.n ?? 0)
@@ -468,7 +444,6 @@ const payloadBody = () => ({
   target: form.target,
   players: form.target === 'players' ? form.players.map((p) => p.pid) : [],
   condition: conditionOf(),
-  excludeBanned: form.excludeBanned,
   expireDays: form.expireDays,
   startTime: form.when === 'later' ? fromLocalInput(form.startTime) : undefined,
 })
@@ -626,7 +601,6 @@ const duplicate = async () => {
       target: m.target,
       players: (m.players || []).map((p) => p.pid),
       condition: m.condition,
-      excludeBanned: m.excludeBanned,
       message: m.message,
       note: m.note,
       rewards: m.rewards,

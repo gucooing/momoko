@@ -192,18 +192,12 @@ export const historyText = (t: Translate, te: Te, h: GameServerHistoryEntry): st
     if (params.from) params.from = t(`gameServers.mode.${params.from}`)
     if (params.to) params.to = t(`gameServers.mode.${params.to}`)
   }
-  if (h.action === 'policy') params.enabled = onOff(params.enabled)
-  if (h.kind === 'backup' && h.action === 'create') {
-    params.trigger = t(`gameServers.backup.trigger.${params.trigger}`)
-    params.size = params.size ? fmtBytes(params.size as string) : '—'
-  }
   if (h.action === 'options') {
     params.autoStart = onOff(params.autoStart)
     params.autoRestart = onOff(params.autoRestart)
     params.resourceServer = onOff(params.resourceServer)
   }
   if (typeof params.keys === 'string') params.keys = (params.keys as string).split(',').join(', ')
-  if (h.kind === 'backup' && h.action === 'restore') return t('gameServers.history.restore', params)
   const key = `gameServers.history.action.${h.kind}.${h.action}`
   const text = te(key) ? t(key, params) : `${h.kind}.${h.action}`
   return text

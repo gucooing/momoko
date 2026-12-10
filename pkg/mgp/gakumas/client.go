@@ -208,21 +208,9 @@ func (g *Client) Sessions(ctx context.Context, pid, cursor string, limit int32) 
 	return get[gk.SessionPage](ctx, g.c, playerPath(pid)+"/sessions", Query{}.Page(cursor, limit))
 }
 
+// Kick 踢下线：游戏作废这个号的全部登录凭据并结束游戏会话，在线的下线；不在线也成功，online 为调用时是否在线。
 func (g *Client) Kick(ctx context.Context, pid string, opt mgp.OperationOptions) (*gk.KickResult, error) {
 	return operate[gk.KickResult](ctx, g.c, http.MethodPost, playerPath(pid)+"/kick", nil, opt)
-}
-
-// Ban 封禁到 until（Unix 毫秒）或永久；reason 为游戏内显示的原因。
-func (g *Client) Ban(ctx context.Context, pid string, until int64, permanent bool, reason string, opt mgp.OperationOptions) (*gk.BanResult, error) {
-	return operate[gk.BanResult](ctx, g.c, http.MethodPut, playerPath(pid)+"/ban", map[string]any{
-		"until":     until,
-		"permanent": permanent,
-		"reason":    reason,
-	}, opt)
-}
-
-func (g *Client) Unban(ctx context.Context, pid string, opt mgp.OperationOptions) (*gk.BanResult, error) {
-	return operate[gk.BanResult](ctx, g.c, http.MethodDelete, playerPath(pid)+"/ban", nil, opt)
 }
 
 func (g *Client) SetPassword(ctx context.Context, pid, password string, opt mgp.OperationOptions) (*gk.PasswordResult, error) {
@@ -378,15 +366,14 @@ type MailCondition struct {
 // StartTime（Unix 毫秒）在草稿里是计划的定时时间（0 不定时），在定时邮件里是开始投递的时间；
 // 领取期限 ExpireDays 从开始投递时算起。
 type MailContent struct {
-	Target        string         `json:"target"`
-	Players       []string       `json:"players,omitempty"`
-	Condition     *MailCondition `json:"condition,omitempty"`
-	ExcludeBanned bool           `json:"excludeBanned"`
-	Rewards       []Reward       `json:"rewards"`
-	Message       string         `json:"message,omitempty"`
-	Note          string         `json:"note,omitempty"`
-	ExpireDays    int32          `json:"expireDays"`
-	StartTime     int64          `json:"startTime,omitempty"`
+	Target     string         `json:"target"`
+	Players    []string       `json:"players,omitempty"`
+	Condition  *MailCondition `json:"condition,omitempty"`
+	Rewards    []Reward       `json:"rewards"`
+	Message    string         `json:"message,omitempty"`
+	Note       string         `json:"note,omitempty"`
+	ExpireDays int32          `json:"expireDays"`
+	StartTime  int64          `json:"startTime,omitempty"`
 }
 
 func (g *Client) mailOperation(ctx context.Context, path string, body any, opt mgp.OperationOptions) (*gk.MailResult, error) {
@@ -432,33 +419,32 @@ type MailPlayer struct {
 // RevokedAt 不为 0 表示已撤回，RevokeDoneAt 为撤回完成的时间，Revoked 为被撤回未领取礼物的玩家数。
 // *By 为执行者（X-MGP-Operator）。
 type MailView struct {
-	MailID        string        `json:"mailId"`
-	Status        string        `json:"status"`
-	Target        string        `json:"target"`
-	Players       []MailPlayer  `json:"players"`
-	Condition     MailCondition `json:"condition"`
-	ExcludeBanned bool          `json:"excludeBanned"`
-	Message       string        `json:"message"`
-	Note          string        `json:"note"`
-	Rewards       []Reward      `json:"rewards"`
-	ExpireDays    int32         `json:"expireDays"`
-	StartTime     int64         `json:"startTime"`
-	LimitTime     int64         `json:"limitTime"`
-	DeliveredAt   int64         `json:"deliveredAt"`
-	Matched       int32         `json:"matched"`
-	Done          int32         `json:"done"`
-	Failed        int32         `json:"failed"`
-	RevokedAt     int64         `json:"revokedAt"`
-	Revoked       int32         `json:"revoked"`
-	RevokeDoneAt  int64         `json:"revokeDoneAt"`
-	Recipients    int32         `json:"recipients"`
-	Received      int32         `json:"received"`
-	CreatedBy     string        `json:"createdBy"`
-	UpdatedBy     string        `json:"updatedBy"`
-	SentBy        string        `json:"sentBy"`
-	RevokedBy     string        `json:"revokedBy"`
-	CreatedAt     int64         `json:"createdAt"`
-	UpdatedAt     int64         `json:"updatedAt"`
+	MailID       string        `json:"mailId"`
+	Status       string        `json:"status"`
+	Target       string        `json:"target"`
+	Players      []MailPlayer  `json:"players"`
+	Condition    MailCondition `json:"condition"`
+	Message      string        `json:"message"`
+	Note         string        `json:"note"`
+	Rewards      []Reward      `json:"rewards"`
+	ExpireDays   int32         `json:"expireDays"`
+	StartTime    int64         `json:"startTime"`
+	LimitTime    int64         `json:"limitTime"`
+	DeliveredAt  int64         `json:"deliveredAt"`
+	Matched      int32         `json:"matched"`
+	Done         int32         `json:"done"`
+	Failed       int32         `json:"failed"`
+	RevokedAt    int64         `json:"revokedAt"`
+	Revoked      int32         `json:"revoked"`
+	RevokeDoneAt int64         `json:"revokeDoneAt"`
+	Recipients   int32         `json:"recipients"`
+	Received     int32         `json:"received"`
+	CreatedBy    string        `json:"createdBy"`
+	UpdatedBy    string        `json:"updatedBy"`
+	SentBy       string        `json:"sentBy"`
+	RevokedBy    string        `json:"revokedBy"`
+	CreatedAt    int64         `json:"createdAt"`
+	UpdatedAt    int64         `json:"updatedAt"`
 }
 
 // MailFilter 邮件列表的筛选：Status 为 draft、scheduled、sent（投递中、已发送、撤回中、已撤回）或空（全部）；
@@ -658,20 +644,6 @@ func (g *Client) ExportArchive(ctx context.Context, pid string) (*gk.ArchiveExpo
 	return &gk.ArchiveExport{
 		Archive: string(doc.Archive),
 	}, nil
-}
-
-func (g *Client) Backups(ctx context.Context, pid string) (*gk.BackupList, error) {
-	return get[gk.BackupList](ctx, g.c, playerPath(pid)+"/backups", nil)
-}
-
-func (g *Client) Backup(ctx context.Context, pid, note string, opt mgp.OperationOptions) (*gk.Backup, error) {
-	return operate[gk.Backup](ctx, g.c, http.MethodPost, playerPath(pid)+"/backups", map[string]any{
-		"note": note,
-	}, opt)
-}
-
-func (g *Client) Restore(ctx context.Context, pid string, backupID int64, opt mgp.OperationOptions) (*gk.RestoreResult, error) {
-	return operate[gk.RestoreResult](ctx, g.c, http.MethodPost, playerPath(pid)+"/backups/"+strconv.FormatInt(backupID, 10)+"/restore", nil, opt)
 }
 
 // ---------------- 数据文件 ----------------

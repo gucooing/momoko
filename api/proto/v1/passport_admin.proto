@@ -118,7 +118,7 @@ service PassportAdminService {
 
   // ---------------- 他能玩的服务器 ----------------
 
-  // 加入过（接受邀请或管理员添加）或玩过的服务器：现在能不能玩、游戏里的号（封禁等去 GM 玩家页）
+  // 加入过（接受邀请或管理员添加）或用过的服务器：他在每台上的状态、封禁、游戏里的号
   rpc ListPassportUserGames(PassportUserId) returns (ListPassportUserGamesResponse) {
     option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
@@ -138,6 +138,22 @@ service PassportAdminService {
     option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
       delete: "/api/v1/game/passport/users/{user_id}/games/{server_id}"
+    };
+  }
+  // 封禁：禁止他使用一台服务器到 until（不填为永久），记在他在这台服务器上的记录里。之后拿不到启动票据与 Hook 包，
+  // 游戏空间、自助、兑换码都用不了，正在玩的被踢下线；游戏里的号和数据保留。已经封禁的改成这次的截止时间与原因
+  rpc BanPassportUserGame(BanPassportUserGameRequest) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
+    option (google.api.http) = {
+      put: "/api/v1/game/passport/users/{user_id}/games/{server_id}/ban"
+      body: "*"
+    };
+  }
+  // 解除封禁
+  rpc UnbanPassportUserGame(PassportUserGameRequest) returns (PassportAdminEmpty) {
+    option (momoko.access) = {permission: "game:passport"};
+    option (google.api.http) = {
+      delete: "/api/v1/game/passport/users/{user_id}/games/{server_id}/ban"
     };
   }
 
@@ -187,17 +203,18 @@ service PassportAdminService {
     };
   }
 
-  // ---------------- 服务器的成员 ----------------
+  // ---------------- 服务器的用户 ----------------
 
-  // 加入了一台仅邀请服务器的人（接受邀请或管理员添加），新加入的在前；加人、移出用上面的 Add / RemovePassportUserGame
-  rpc ListPassportServerMembers(ListPassportServerMembersRequest) returns (ListPassportServerMembersResponse) {
+  // 用过一台服务器的通行证用户（启动过或进过游戏空间），每人在这台服务器上的状态，最近使用的在前；
+  // 加入、移出、封禁、解封用上面的接口
+  rpc ListPassportServerUsers(ListPassportServerUsersRequest) returns (ListPassportServerUsersResponse) {
     option (momoko.access) = {permission: "game:passport"};
     option (google.api.http) = {
-      get: "/api/v1/game/passport/servers/{server_id}/members"
+      get: "/api/v1/game/passport/servers/{server_id}/users"
     };
   }
 
-  // ---------------- 选服务器（建邀请、管理成员用） ----------------
+  // ---------------- 选服务器（建邀请、管理服务器的用户用） ----------------
 
   rpc SearchPassportServers(SearchGameServersRequest) returns (SearchGameServersResponse) {
     option (momoko.access) = {permission: "game:passport"};
@@ -370,13 +387,75 @@ message PassportAdminGameAccount {
   string avatar_asset = 5;
 }
 
+// 他在一台服务器上的封禁。
+message PassportGameBan {
+  // 截止时间（为空是永久；过了截止时间的不再生效）
+  google.protobuf.Timestamp until = 1;
+  // 原因（玩家能看到）
+  string reason = 2;
+  // 封禁的管理员与时间
+  string operator = 3;
+  google.protobuf.Timestamp banned_at = 4;
+  // 现在是否生效
+  bool active = 5;
+}
+
 message PassportUserGame {
   GameServerBrief server = 1;
   // 服务器对通行证用户：public 公开（所有人都能玩）/ invite 仅邀请
   string server_access = 2;
-  // 现在能不能玩
-  bool can_play = 3;
+  // 他在这台服务器上的状态：ok 能玩 / banned 封禁中 / no_access 没加入（仅邀请）；服务器已删除时为空
+  string state = 3;
   // 加入这台仅邀请服务器的时间（没加入过为空）与用的邀请码（管理员添加的为空）
+  google.protobuf.Timestamp joined_at = 4;
+  string invite_code = 5;
+  // 最近一次启动（没启动过为空）
+  google.protobuf.Timestamp last_launch_at = 6;
+  // 游戏里的号（还没进过游戏为空）
+  PassportAdminGameAccount account = 7;
+  // 封禁（没封禁时为空；到期的 active 为 false）
+  PassportGameBan ban = 8;
+}
+
+message PassportUserGameRequest {
+  string user_id = 1;
+  string server_id = 2;
+}
+
+message BanPassportUserGameRequest {
+  string user_id = 1;
+  string server_id = 2;
+  // 截止时间（不填为永久，须晚于现在）
+  google.protobuf.Timestamp until = 3;
+  // 原因（玩家能看到，最多 200 字）
+  string reason = 4;
+}
+
+message ListPassportUserGamesResponse {
+  repeated PassportUserGame items = 1;
+}
+
+// ---------------- 服务器的用户 ----------------
+
+message ListPassportServerUsersRequest {
+  string server_id = 1;
+  // 用户名、昵称、邮箱、id
+  string q = 2;
+  // 空为全部 / ok 能玩 / banned 封禁中 / no_access 没加入（仅邀请）
+  string state = 3;
+  int32 page = 4;
+  // 默认 20，最大 100
+  int32 page_size = 5;
+}
+
+// 一个通行证用户在这台服务器上。
+message PassportServerUser {
+  PassportAdminUser user = 1;
+  // ok 能玩 / banned 封禁中 / no_access 没加入（仅邀请）
+  string state = 2;
+  // 封禁（没封禁时为空；到期的 active 为 false）
+  PassportGameBan ban = 3;
+  // 加入的时间与用的邀请码（仅邀请的服务器；管理员添加的没有邀请码）
   google.protobuf.Timestamp joined_at = 4;
   string invite_code = 5;
   // 最近一次启动（没启动过为空）
@@ -385,41 +464,11 @@ message PassportUserGame {
   PassportAdminGameAccount account = 7;
 }
 
-message PassportUserGameRequest {
-  string user_id = 1;
-  string server_id = 2;
-}
-
-message ListPassportUserGamesResponse {
-  repeated PassportUserGame items = 1;
-}
-
-// ---------------- 服务器的成员 ----------------
-
-message ListPassportServerMembersRequest {
-  string server_id = 1;
-  // 用户名、昵称或邮箱
-  string q = 2;
-  int32 page = 3;
-  // 默认 20，最大 100
-  int32 page_size = 4;
-}
-
-message PassportServerMember {
-  // 账号已删除时为空
-  PassportUserBrief user = 1;
-  // 加入的时间与用的邀请码（管理员添加的为空）
-  google.protobuf.Timestamp joined_at = 2;
-  string invite_code = 3;
-  // 最近一次启动（没启动过为空）
-  google.protobuf.Timestamp last_launch_at = 4;
-  // 游戏里的号（还没进过游戏为空）
-  PassportAdminGameAccount account = 5;
-}
-
-message ListPassportServerMembersResponse {
-  repeated PassportServerMember items = 1;
+message ListPassportServerUsersResponse {
+  repeated PassportServerUser items = 1;
   int32 total = 2;
+  // 各状态的人数（all / ok / banned / no_access；只受 q 影响）
+  map<string, int32> counts = 3;
 }
 
 // ---------------- 邀请 ----------------

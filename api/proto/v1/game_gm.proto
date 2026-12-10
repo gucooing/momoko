@@ -256,6 +256,28 @@ message GmPlayerPassport {
   string username = 3;
   // 通行证昵称
   string name = 4;
+  // 这个通行证在这台服务器上的封禁（没在封禁中为空）；封禁由 Momoko 决定，游戏服务端没有账号封禁
+  GmPassportBan ban = 5;
+}
+
+// 通行证在一台服务器上的封禁。
+message GmPassportBan {
+  // 截止时间（为空是永久）
+  google.protobuf.Timestamp until = 1;
+  // 原因（玩家能看到）
+  string reason = 2;
+  // 封禁的人与时间
+  string operator = 3;
+  google.protobuf.Timestamp banned_at = 4;
+}
+
+// 封禁、解封（player.ban / player.unban）对一名玩家的结果：作用于他属于的通行证在这台服务器上的使用权限。
+message GmPassportBanResult {
+  string passport_user_id = 1;
+  string username = 2;
+  // player.ban：截止时间（为空是永久）与原因
+  google.protobuf.Timestamp until = 3;
+  string reason = 4;
 }
 
 // 操作对一个对象的结果。
@@ -302,8 +324,6 @@ message GmExecution {
   repeated GmExecutionResult results = 20;
   int32 success_count = 21;
   int32 failed_count = 22;
-  // 操作产生的存档备份 id
-  string backup_ref = 23;
   string error_code = 24;
   string error_message = 25;
   string request_id = 26;

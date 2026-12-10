@@ -24,7 +24,6 @@ export const azurPlayerRow = (p: Player, passport?: GmPlayerPassport): GmPlayerR
   avatar: azurAvatar(p),
   level: p.level,
   online: p.online,
-  banned: p.banned,
   lastLoginAt: p.lastLoginAt,
   passport,
   raw: p,
@@ -36,7 +35,7 @@ export function provideAzurContext(gm: GmServer): GmContext {
     operations: azurOperations,
     paramsForm: AzurParams,
     hiddenFromRun: [...AZUR_PLAYER_PAGE_OPERATIONS, ...AZUR_PRICE_OPERATIONS],
-    playerFilters: ['all', 'online', 'banned'],
+    playerFilters: ['all', 'online'],
     listPlayers: async (q, filter, cursor, limit) => {
       const page = await api.listPlayers({ serverId: gm.serverId.value, q, filter, cursor, limit })
       const passports = new Map(page.passports.map((x) => [x.pid, x]))
