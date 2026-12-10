@@ -13,7 +13,7 @@ declare module 'vue-router' {
   }
 }
 
-// 通行证的页面：首页、账号与安全、消息、游戏与游戏空间；登录、注册与找回密码；邀请页（不用登录也能看，
+// 通行证的页面：首页、账号与安全、消息、游戏与游戏空间、钱包、赞助；登录、注册与找回密码；邀请页（不用登录也能看，
 // 登录或注册后接受）；客户端（启动器、APK）的浏览器授权页（要登录，没登录时先登录再回来，?code= 保留）。
 export const routes: RouteRecordRaw[] = [
   { path: '/login', name: 'login', component: () => import('@passport/views/auth/LoginView.vue'), meta: { public: true } },
@@ -43,6 +43,7 @@ export const routes: RouteRecordRaw[] = [
       { path: 'games', name: 'games', component: () => import('@passport/views/GamesView.vue'), meta: { nav: 'games' } },
       { path: 'wallet', name: 'wallet', component: () => import('@passport/views/wallet/WalletView.vue'), meta: { nav: 'wallet' } },
       { path: 'pay/:orderNo', name: 'pay', component: () => import('@passport/views/PayView.vue'), meta: { nav: 'wallet' } },
+      { path: 'sponsor', name: 'sponsor', component: () => import('@passport/views/SponsorView.vue'), meta: { nav: 'sponsor' } },
       {
         path: 'games/:serverId',
         name: 'game',

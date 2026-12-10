@@ -75,6 +75,7 @@ import {
   ChevronDownIcon,
   LockClosedIcon,
   ExclamationTriangleIcon,
+  HeartIcon,
   HomeIcon,
   MoonIcon,
   PuzzlePieceIcon,
@@ -146,6 +147,7 @@ const topNav = computed(() => [
   { key: 'games', to: '/games', label: t('nav.games'), short: t('nav.gamesShort'), icon: PuzzlePieceIcon },
   { key: 'wallet', to: '/wallet', label: t('nav.wallet'), short: t('nav.wallet'), icon: WalletIcon },
   { key: 'account', to: '/account', label: t('nav.account'), short: t('nav.me'), icon: ShieldCheckIcon },
+  { key: 'sponsor', to: '/sponsor', label: t('nav.sponsor'), short: t('nav.sponsor'), icon: HeartIcon },
 ])
 </script>
 

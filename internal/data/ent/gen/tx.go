@@ -120,6 +120,10 @@ type Tx struct {
 	SSHHost *SSHHostClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
+	// SponsorChannel is the client for interacting with the SponsorChannel builders.
+	SponsorChannel *SponsorChannelClient
+	// SponsorCost is the client for interacting with the SponsorCost builders.
+	SponsorCost *SponsorCostClient
 	// SystemConfig is the client for interacting with the SystemConfig builders.
 	SystemConfig *SystemConfigClient
 	// Task is the client for interacting with the Task builders.
@@ -320,6 +324,8 @@ func (tx *Tx) init() {
 	tx.SQLMigration = NewSQLMigrationClient(tx.config)
 	tx.SSHHost = NewSSHHostClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
+	tx.SponsorChannel = NewSponsorChannelClient(tx.config)
+	tx.SponsorCost = NewSponsorCostClient(tx.config)
 	tx.SystemConfig = NewSystemConfigClient(tx.config)
 	tx.Task = NewTaskClient(tx.config)
 	tx.ThemeAsset = NewThemeAssetClient(tx.config)

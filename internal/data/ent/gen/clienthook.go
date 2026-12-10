@@ -26,8 +26,8 @@ type ClientHook struct {
 	Game string `json:"game,omitempty"`
 	// 平台
 	Platform clienthook.Platform `json:"platform,omitempty"`
-	// 对应的客户端版本号
-	Client int64 `json:"client,omitempty"`
+	// 对应的游戏客户端版本（如 1.1.12）
+	Client string `json:"client,omitempty"`
 	// Hook 版本号
 	Version string `json:"version,omitempty"`
 	// 加密后的包的 SHA-256（十六进制小写）
@@ -50,9 +50,9 @@ func (*ClientHook) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case clienthook.FieldClient, clienthook.FieldSize:
+		case clienthook.FieldSize:
 			values[i] = new(sql.NullInt64)
-		case clienthook.FieldID, clienthook.FieldGame, clienthook.FieldPlatform, clienthook.FieldVersion, clienthook.FieldSha256, clienthook.FieldContentKey, clienthook.FieldPrivateKey, clienthook.FieldPublicKey, clienthook.FieldUploadedBy:
+		case clienthook.FieldID, clienthook.FieldGame, clienthook.FieldPlatform, clienthook.FieldClient, clienthook.FieldVersion, clienthook.FieldSha256, clienthook.FieldContentKey, clienthook.FieldPrivateKey, clienthook.FieldPublicKey, clienthook.FieldUploadedBy:
 			values[i] = new(sql.NullString)
 		case clienthook.FieldCreateTime, clienthook.FieldUpdateTime:
 			values[i] = new(sql.NullTime)
@@ -102,10 +102,10 @@ func (_m *ClientHook) assignValues(columns []string, values []any) error {
 				_m.Platform = clienthook.Platform(value.String)
 			}
 		case clienthook.FieldClient:
-			if value, ok := values[i].(*sql.NullInt64); !ok {
+			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field client", values[i])
 			} else if value.Valid {
-				_m.Client = value.Int64
+				_m.Client = value.String
 			}
 		case clienthook.FieldVersion:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -198,7 +198,7 @@ func (_m *ClientHook) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.Platform))
 	builder.WriteString(", ")
 	builder.WriteString("client=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Client))
+	builder.WriteString(_m.Client)
 	builder.WriteString(", ")
 	builder.WriteString("version=")
 	builder.WriteString(_m.Version)

@@ -81,7 +81,7 @@ const passportSystemErrorCode = "PASSPORT_SYSTEM_ERROR"
 // 主题资源（背景图 / 字体）和管理后台同一份：通行证套用全站默认主题时从这里取。
 func NewPassportServer(c *conf.Passport, passportApi *service.PassportService, gakumasApi *service.GakumasPassportService,
 	azurApi *service.AzurPromiliaPassportService, overfieldApi *service.OverfieldPassportService, payUserApi *service.PayUserService, payMerchantApi *service.PayMerchantService,
-	clientHookApi *service.ClientHookService, pay *biz.PayUsecase, themeAssets *themeasset.Manager) *PassportServer {
+	clientHookApi *service.ClientHookService, sponsorApi *service.SponsorService, pay *biz.PayUsecase, themeAssets *themeasset.Manager) *PassportServer {
 	if !PassportEnabled(c) {
 		return nil
 	}
@@ -124,5 +124,6 @@ func NewPassportServer(c *conf.Passport, passportApi *service.PassportService, g
 	v1.RegisterPayUserServiceHTTPServer(srv, payUserApi)
 	v1.RegisterPayMerchantServiceHTTPServer(srv, payMerchantApi)
 	v1.RegisterClientHookServiceHTTPServer(srv, clientHookApi)
+	v1.RegisterSponsorServiceHTTPServer(srv, sponsorApi)
 	return &PassportServer{Server: srv}
 }

@@ -139,7 +139,7 @@ func (s *webdavStore) Read(ctx context.Context, p string, max int64) ([]byte, er
 	return io.ReadAll(io.LimitReader(rc, max))
 }
 
-func (s *webdavStore) Write(_ context.Context, p string, r io.Reader) error {
+func (s *webdavStore) Write(_ context.Context, p string, r io.Reader, _ int64) error {
 	_ = s.client.MkdirAll(path.Dir(s.p(p)), 0o777)
 	return s.client.WriteStream(s.p(p), r, 0o666)
 }

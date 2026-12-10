@@ -5,11 +5,9 @@ import (
 	"context"
 	"errors"
 	"io"
-	"maps"
 	"net/http"
 	"net/url"
 	"path"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -21,7 +19,7 @@ import (
 	v1 "momoko/api/gen/v1"
 )
 
-// UploadPresignTTL 是分片预签名直传 URL 的有效期，需覆盖单次上传会话的最长时长（与 biz 的 UploadPeriod 对齐）。
+// UploadPresignTTL 是直传地址（整文件 PUT 与各分片）的有效期；分片上传过期后续传时重签。
 const UploadPresignTTL = 2 * time.Hour
 
 // ossStore 基于 S3 兼容协议（minio-go），覆盖 AWS S3 / MinIO / 阿里云OSS(S3端点) / 腾讯COS / R2 等。
@@ -30,6 +28,10 @@ type ossStore struct {
 	client *minio.Client
 	bucket string
 	root   string // 规整后的前缀（无首尾斜杠），"" 表示桶根
+	// cacheControl 写入的对象都带上的 Cache-Control（公开访问时浏览器和 CDN 按它缓存、不回源）；空为不带
+	cacheControl string
+	// partSize 上传的分片大小（字节）：不超过它的文件整个一次 PUT
+	partSize uint64
 }
 
 // ossPublicStore 填了公开访问地址的对象存储来源：能给出文件的公开链接（实现 Publisher）。
@@ -55,9 +57,11 @@ func newOSSStore(cfg Config) (Store, error) {
 		return nil, err
 	}
 	s := &ossStore{
-		client: client,
-		bucket: cfg.Bucket,
-		root:   strings.Trim(strings.ReplaceAll(cfg.Prefix, "\\", "/"), "/"),
+		client:       client,
+		bucket:       cfg.Bucket,
+		root:         strings.Trim(strings.ReplaceAll(cfg.Prefix, "\\", "/"), "/"),
+		cacheControl: cacheControlOf(cfg.CacheMaxAge),
+		partSize:     ossPartSizeOf(cfg.PartSizeMB),
 	}
 	if cfg.PublicURL == "" {
 		return s, nil
@@ -66,6 +70,22 @@ func newOSSStore(cfg Config) (Store, error) {
 		ossStore:   s,
 		publicBase: strings.TrimRight(cfg.PublicURL, "/"),
 	}, nil
+}
+
+// ossPartSizeOf 来源设置的分片大小（MiB）对应的字节数；没设时用 DefaultOSSPartSizeMB。
+func ossPartSizeOf(mb int64) uint64 {
+	if mb <= 0 {
+		mb = DefaultOSSPartSizeMB
+	}
+	return uint64(mb) << 20
+}
+
+// cacheControlOf 缓存时长（秒）对应的 Cache-Control；0 为不带。
+func cacheControlOf(maxAge int64) string {
+	if maxAge <= 0 {
+		return ""
+	}
+	return "public, max-age=" + strconv.FormatInt(maxAge, 10)
 }
 
 // key 把逻辑路径转为对象 key。
@@ -223,8 +243,9 @@ func (s *ossStore) Read(ctx context.Context, p string, max int64) ([]byte, error
 	return io.ReadAll(io.LimitReader(obj, max))
 }
 
-func (s *ossStore) Write(ctx context.Context, p string, r io.Reader) error {
-	_, err := s.client.PutObject(ctx, s.bucket, s.key(p), r, -1, minio.PutObjectOptions{ContentType: "application/octet-stream"})
+// Write 大小已知，不超过 minio 的分片下限（16MiB，编辑器保存的文件都在此内）时一次 PUT。
+func (s *ossStore) Write(ctx context.Context, p string, r io.Reader, size int64) error {
+	_, err := s.client.PutObject(ctx, s.bucket, s.key(p), r, size, minio.PutObjectOptions{ContentType: "application/octet-stream", CacheControl: s.cacheControl})
 	return err
 }
 
@@ -234,7 +255,7 @@ func (s *ossStore) Create(ctx context.Context, item *v1.FileCreateItem) error {
 		_, err := s.client.PutObject(ctx, s.bucket, key+"/", bytes.NewReader(nil), 0, minio.PutObjectOptions{})
 		return err
 	}
-	_, err := s.client.PutObject(ctx, s.bucket, key, bytes.NewReader(item.Content), int64(len(item.Content)), minio.PutObjectOptions{})
+	_, err := s.client.PutObject(ctx, s.bucket, key, bytes.NewReader(item.Content), int64(len(item.Content)), minio.PutObjectOptions{CacheControl: s.cacheControl})
 	return err
 }
 
@@ -350,15 +371,22 @@ func (s *ossStore) Presign(ctx context.Context, p string, inline bool, ttl time.
 	return u.String(), nil
 }
 
-func (s *ossStore) PresignPut(ctx context.Context, p, contentType string, size int64, ttl time.Duration) (string, error) {
-	headers := http.Header{}
-	headers.Set("Content-Type", contentType)
-	headers.Set("Content-Length", strconv.FormatInt(size, 10))
-	u, err := s.client.PresignHeader(ctx, http.MethodPut, s.bucket, s.key(p), ttl, nil, headers)
-	if err != nil {
-		return "", err
+// PresignPut 签发 p 的整文件 PUT 直传：Content-Type、大小与缓存设置签进签名，浏览器须带上返回的请求头。
+func (s *ossStore) PresignPut(ctx context.Context, p, contentType string, size int64, ttl time.Duration) (*SignedRequest, error) {
+	send := map[string]string{"Content-Type": contentType}
+	if s.cacheControl != "" {
+		send["Cache-Control"] = s.cacheControl
 	}
-	return u.String(), nil
+	signed := http.Header{}
+	for k, v := range send {
+		signed.Set(k, v)
+	}
+	signed.Set("Content-Length", strconv.FormatInt(size, 10))
+	u, err := s.client.PresignHeader(ctx, http.MethodPut, s.bucket, s.key(p), ttl, nil, signed)
+	if err != nil {
+		return nil, err
+	}
+	return &SignedRequest{URL: u.String(), Headers: send}, nil
 }
 
 func (s *ossPublicStore) PublicURL(p string) string {
@@ -373,162 +401,73 @@ func (s *ossStore) Caps() Caps {
 	return Caps{Presign: true, Copy: true, Move: true, Compress: false, ResumableUpload: true}
 }
 
-// ---- 上传：浏览器直传 OSS，momoko 只签名（本地计算，不请求 OSS），不在数据路径。机制全部私有于本来源。----
-// R2 等对象存储按请求次数计费。小文件整个一次 PUT（1 次请求）；大文件分片上传（多线程并行、可断点续传），
-// 请求数为「创建 + 各分片 + 收尾时查分片 + 合并」，新上传不查已传分片，传完也不单独查状态。
+// ---- 上传：浏览器按标准 S3 预签名直接传进桶，momoko 只签名（本地计算），不请求 OSS，也不记这次上传。----
+// 不超过一片（来源设置的分片大小）的文件签一个整文件 PUT；更大的签一个建分片上传的 POST，浏览器拿到 UploadId 后
+// 再来签各片 PUT、合并 POST 与中止 DELETE，上传、合并、取消都由浏览器直接请求桶。
+// 来源设了缓存时长时，Cache-Control 签进整文件 PUT 或建分片上传的请求。
 
-// ossPartSize 一次 PUT 的上限，也是分片上传的最小分片（S3 单片最大 5GiB、最多 10000 片）。
-const ossPartSize = 64 << 20
+const (
+	// DefaultOSSPartSizeMB 来源没设分片大小时的分片大小（MiB）。
+	DefaultOSSPartSizeMB = 64
+	// MinOSSPartSizeMB / MaxOSSPartSizeMB 分片大小的范围（MiB）：S3 单片最小 5MiB、最大 5GiB（一次 PUT 也最大 5GiB）。
+	MinOSSPartSizeMB = 5
+	MaxOSSPartSizeMB = 5 << 10
+	// MaxOSSParts S3 一次分片上传最多的片数。
+	MaxOSSParts = 10000
+)
 
-// UploadPartSize 不超过一片的文件整个作为一片（一次 PUT），更大的至少 64MiB 一片。
-func (s *ossStore) UploadPartSize(fileSize uint64) uint64 {
-	if fileSize == 0 {
-		return minChunkSize // 空文件没有分片，收尾时写空对象
+// StartDirectUpload 不超过一片的文件签一个整文件 PUT；更大的签一个建分片上传的 POST（文件大到按设置的分片大小会超过
+// 10000 片时，分片加大到刚好不超过 10000 片）。
+func (s *ossStore) StartDirectUpload(ctx context.Context, p string, size uint64) (*DirectUpload, error) {
+	send := map[string]string{}
+	signed := http.Header{}
+	if s.cacheControl != "" {
+		send["Cache-Control"] = s.cacheControl
+		signed.Set("Cache-Control", s.cacheControl)
 	}
-	if fileSize <= ossPartSize {
-		return fileSize
-	}
-	return max(ossPartSize, (fileSize+9999)/10000)
-}
-
-// directPut 这次上传是整个文件一次 PUT（一片、没有建立分片上传句柄）。
-func directPut(u *Upload) bool { return u.TotalParts == 1 && u.Ref == "" }
-
-func (s *ossStore) core() minio.Core { return minio.Core{Client: s.client} }
-
-// PrepareUpload 小文件给一个整对象 PUT 预签名地址（本地签名，不请求 OSS）；大文件初始化（或复用）来源侧
-// multipart，按需建立续传句柄并逐片生成预签名直传 URL，已传分片以来源 ListObjectParts 为准（合并进 u.Uploaded）。
-func (s *ossStore) PrepareUpload(ctx context.Context, u *Upload) error {
-	if u.TotalParts == 0 { // 空文件无分片：收尾时直接写空对象，无需 multipart
-		u.PartURLs = map[uint64]string{}
-		return nil
-	}
-	objectPath := path.Join(u.Path, u.FileName)
-	// 直传到来源：传完直接收尾（查状态也要请求来源），缺片由收尾报错，重试时续传
-	u.SkipVerify = true
-	if directPut(u) {
-		signed, err := s.client.Presign(ctx, http.MethodPut, s.bucket, s.key(objectPath), UploadPresignTTL, nil)
-		if err != nil {
-			return err
-		}
-		u.PartURLs = map[uint64]string{1: signed.String()}
-		return nil
-	}
-	// 幂等建立来源侧 multipart uploadID（并发竞态由 SaveRef 收敛，败者中止自己的残留）。
-	// 本次新建的句柄不可能有已传分片，不用查；续传（或并发竞态里用了别人的句柄）才查。
-	fresh := false
-	if u.Ref == "" {
-		candidate, err := s.initMultipart(ctx, objectPath)
-		if err != nil {
-			return err
-		}
-		ref := candidate
-		if u.SaveRef != nil {
-			winner, err := u.SaveRef(ctx, candidate)
-			if err != nil {
-				_ = s.abortMultipart(ctx, objectPath, candidate)
-				return err
-			}
-			if winner != candidate {
-				_ = s.abortMultipart(ctx, objectPath, candidate)
-				ref = winner
-			}
-		}
-		u.Ref = ref
-		fresh = ref == candidate
-	}
-	partURLs := make(map[uint64]string, u.TotalParts)
-	for i := uint64(1); i <= u.TotalParts; i++ {
-		url, err := s.presignPart(ctx, objectPath, u.Ref, i)
-		if err != nil {
-			return err
-		}
-		partURLs[i] = url
-	}
-	u.PartURLs = partURLs
-	if fresh {
-		return nil
-	}
-	if uploaded, err := s.listParts(ctx, objectPath, u.Ref); err == nil {
-		if u.Uploaded == nil {
-			u.Uploaded = map[uint64]string{}
-		}
-		maps.Copy(u.Uploaded, uploaded)
-	}
-	return nil
-}
-
-// CompleteUpload 合并分片完成上传；一次 PUT 直传的已经写好（不再请求 OSS），空文件直接写空对象。
-func (s *ossStore) CompleteUpload(ctx context.Context, u *Upload) error {
-	objectPath := path.Join(u.Path, u.FileName)
-	if directPut(u) {
-		return nil
-	}
-	if u.Ref == "" { // 无 multipart 句柄（空文件）→ 写空对象
-		return s.Write(ctx, objectPath, bytes.NewReader(nil))
-	}
-	parts, err := s.listParts(ctx, objectPath, u.Ref)
-	if err != nil {
-		return err
-	}
-	if len(parts) == 0 {
-		return errors.New("没有已上传的分片")
-	}
-	nums := make([]int, 0, len(parts))
-	for n := range parts {
-		nums = append(nums, int(n))
-	}
-	sort.Ints(nums)
-	complete := make([]minio.CompletePart, 0, len(nums))
-	for _, n := range nums {
-		complete = append(complete, minio.CompletePart{PartNumber: n, ETag: parts[uint64(n)]})
-	}
-	_, err = s.core().CompleteMultipartUpload(ctx, s.bucket, s.key(objectPath), u.Ref, complete, minio.PutObjectOptions{})
-	return err
-}
-
-// CancelUpload 中止来源侧 multipart（无句柄则无操作）。
-func (s *ossStore) CancelUpload(ctx context.Context, u *Upload) error {
-	if u.Ref == "" {
-		return nil
-	}
-	return s.abortMultipart(ctx, path.Join(u.Path, u.FileName), u.Ref)
-}
-
-func (s *ossStore) initMultipart(ctx context.Context, objectPath string) (string, error) {
-	return s.core().NewMultipartUpload(ctx, s.bucket, s.key(objectPath), minio.PutObjectOptions{ContentType: "application/octet-stream"})
-}
-
-func (s *ossStore) presignPart(ctx context.Context, objectPath, uploadID string, part uint64) (string, error) {
-	reqParams := make(url.Values)
-	reqParams.Set("uploadId", uploadID)
-	reqParams.Set("partNumber", strconv.FormatUint(part, 10))
-	u, err := s.client.Presign(ctx, http.MethodPut, s.bucket, s.key(objectPath), UploadPresignTTL, reqParams)
-	if err != nil {
-		return "", err
-	}
-	return u.String(), nil
-}
-
-func (s *ossStore) listParts(ctx context.Context, objectPath, uploadID string) (map[uint64]string, error) {
-	parts := make(map[uint64]string)
-	marker := 0
-	for {
-		res, err := s.core().ListObjectParts(ctx, s.bucket, s.key(objectPath), uploadID, marker, 1000)
+	if size <= s.partSize {
+		u, err := s.client.PresignHeader(ctx, http.MethodPut, s.bucket, s.key(p), UploadPresignTTL, nil, signed)
 		if err != nil {
 			return nil, err
 		}
-		for _, op := range res.ObjectParts {
-			parts[uint64(op.PartNumber)] = op.ETag
-		}
-		if !res.IsTruncated {
-			break
-		}
-		marker = res.NextPartNumberMarker
+		return &DirectUpload{Put: &SignedRequest{URL: u.String(), Headers: send}, PartSize: size, TotalParts: 1}, nil
 	}
-	return parts, nil
+	u, err := s.client.PresignHeader(ctx, http.MethodPost, s.bucket, s.key(p), UploadPresignTTL, url.Values{"uploads": {""}}, signed)
+	if err != nil {
+		return nil, err
+	}
+	partSize := max(s.partSize, (size+MaxOSSParts-1)/MaxOSSParts)
+	return &DirectUpload{
+		Create:     &SignedRequest{URL: u.String(), Headers: send},
+		PartSize:   partSize,
+		TotalParts: (size + partSize - 1) / partSize,
+	}, nil
 }
 
-func (s *ossStore) abortMultipart(ctx context.Context, objectPath, uploadID string) error {
-	return s.core().AbortMultipartUpload(ctx, s.bucket, s.key(objectPath), uploadID)
+// PresignDirectParts 签各片 PUT、合并 POST 与中止 DELETE 的地址。
+func (s *ossStore) PresignDirectParts(ctx context.Context, p, uploadID string, totalParts uint64) (*DirectParts, error) {
+	sign := func(method string, params url.Values) (string, error) {
+		params.Set("uploadId", uploadID)
+		u, err := s.client.Presign(ctx, method, s.bucket, s.key(p), UploadPresignTTL, params)
+		if err != nil {
+			return "", err
+		}
+		return u.String(), nil
+	}
+	parts := &DirectParts{PartURLs: make(map[uint64]string, totalParts)}
+	for n := uint64(1); n <= totalParts; n++ {
+		u, err := sign(http.MethodPut, url.Values{"partNumber": {strconv.FormatUint(n, 10)}})
+		if err != nil {
+			return nil, err
+		}
+		parts.PartURLs[n] = u
+	}
+	var err error
+	if parts.CompleteURL, err = sign(http.MethodPost, url.Values{}); err != nil {
+		return nil, err
+	}
+	if parts.AbortURL, err = sign(http.MethodDelete, url.Values{}); err != nil {
+		return nil, err
+	}
+	return parts, nil
 }

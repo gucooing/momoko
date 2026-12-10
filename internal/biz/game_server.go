@@ -1259,7 +1259,7 @@ func (uc *GameServerUsecase) PresignAppMedia(ctx context.Context, req *v1.Presig
 	if store == nil {
 		return nil, ErrAppMediaStorage
 	}
-	uploadURL, key, err := presignMedia(ctx, store, AppMediaDir, appMediaExt(req.FileName), contentType, req.Size, appMediaPresignTTL)
+	put, key, err := presignMedia(ctx, store, AppMediaDir, appMediaExt(req.FileName), contentType, req.Size, appMediaPresignTTL)
 	if err != nil {
 		return nil, err
 	}
@@ -1271,7 +1271,7 @@ func (uc *GameServerUsecase) PresignAppMedia(ctx context.Context, req *v1.Presig
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	return &v1.PresignGameServerAppMediaResponse{UploadUrl: uploadURL, Token: token}, nil
+	return &v1.PresignGameServerAppMediaResponse{UploadUrl: put.URL, Token: token, UploadHeaders: put.Headers}, nil
 }
 
 // CompleteAppMedia 校验上传凭证（这台服务器、未过期）与文件（已上传、大小一致）后换上新文件。

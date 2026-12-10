@@ -312,7 +312,7 @@ var (
 		{Name: "update_time", Type: field.TypeTime},
 		{Name: "game", Type: field.TypeString, Size: 32},
 		{Name: "platform", Type: field.TypeEnum, Enums: []string{"windows", "android"}},
-		{Name: "client", Type: field.TypeInt64},
+		{Name: "client", Type: field.TypeString, Size: 32},
 		{Name: "version", Type: field.TypeString, Size: 64},
 		{Name: "sha256", Type: field.TypeString},
 		{Name: "size", Type: field.TypeInt64},
@@ -563,7 +563,6 @@ var (
 		{Name: "completed", Type: field.TypeBool, Default: false},
 		{Name: "cancel", Type: field.TypeBool, Default: false},
 		{Name: "source_id", Type: field.TypeString, Size: 64, Default: ""},
-		{Name: "provider_ref", Type: field.TypeString, Default: ""},
 		{Name: "buffer_local", Type: field.TypeBool, Default: false},
 		{Name: "active", Type: field.TypeBool, Nullable: true},
 		{Name: "user_id", Type: field.TypeString},
@@ -576,7 +575,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "file_uploads_users_user",
-				Columns:    []*schema.Column{FileUploadsColumns[15]},
+				Columns:    []*schema.Column{FileUploadsColumns[14]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -585,7 +584,7 @@ var (
 			{
 				Name:    "fileupload_source_id_path_file_name_hash_active",
 				Unique:  true,
-				Columns: []*schema.Column{FileUploadsColumns[11], FileUploadsColumns[4], FileUploadsColumns[5], FileUploadsColumns[3], FileUploadsColumns[14]},
+				Columns: []*schema.Column{FileUploadsColumns[11], FileUploadsColumns[4], FileUploadsColumns[5], FileUploadsColumns[3], FileUploadsColumns[13]},
 			},
 		},
 	}
@@ -1890,6 +1889,38 @@ var (
 			},
 		},
 	}
+	// SponsorChannelsColumns holds the columns for the "sponsor_channels" table.
+	SponsorChannelsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "description", Type: field.TypeString, Size: 800, Default: ""},
+		{Name: "url", Type: field.TypeString, Size: 512},
+		{Name: "sort", Type: field.TypeInt, Default: 0},
+	}
+	// SponsorChannelsTable holds the schema information for the "sponsor_channels" table.
+	SponsorChannelsTable = &schema.Table{
+		Name:       "sponsor_channels",
+		Columns:    SponsorChannelsColumns,
+		PrimaryKey: []*schema.Column{SponsorChannelsColumns[0]},
+	}
+	// SponsorCostsColumns holds the columns for the "sponsor_costs" table.
+	SponsorCostsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "name", Type: field.TypeString, Size: 128},
+		{Name: "description", Type: field.TypeString, Size: 800, Default: ""},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "sort", Type: field.TypeInt, Default: 0},
+	}
+	// SponsorCostsTable holds the schema information for the "sponsor_costs" table.
+	SponsorCostsTable = &schema.Table{
+		Name:       "sponsor_costs",
+		Columns:    SponsorCostsColumns,
+		PrimaryKey: []*schema.Column{SponsorCostsColumns[0]},
+	}
 	// ConfigsColumns holds the columns for the "configs" table.
 	ConfigsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -2295,6 +2326,8 @@ var (
 		SQLMigrationsTable,
 		SSHHostsTable,
 		SessionsTable,
+		SponsorChannelsTable,
+		SponsorCostsTable,
 		ConfigsTable,
 		TasksTable,
 		ThemeAssetsTable,

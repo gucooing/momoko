@@ -18,10 +18,10 @@ import (
 // 只保留颜色、数值、枚举和资源引用，其余一律丢弃（并计数，主题包导入时提示）。
 
 // ThemeDefaultKey 没选过主题、所选主题失效或主题内容里没有有效配色时用的内置配色（与前端 DEFAULT_PALETTE 一致）。
-const ThemeDefaultKey = "mono"
+const ThemeDefaultKey = "standard"
 
 var (
-	ThemeBuiltinKeys    = []string{"sakura", "mint", "volt", "grape", "sunset", "classic", "mono"}
+	ThemeBuiltinKeys    = []string{"standard", "sakura", "mint", "volt", "grape", "sunset", "classic"}
 	themeBackgroundType = []string{"theme", "solid", "pattern", "gradient", "image"}
 	themePatterns       = []string{"dots", "grid", "stripe", "polka", "wave"}
 	themePatternColors  = []string{"ink", "p", "a2"}

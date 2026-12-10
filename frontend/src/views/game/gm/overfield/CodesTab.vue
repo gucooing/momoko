@@ -355,7 +355,7 @@ void pages.reset()
   font-weight: 600;
 }
 .ofc__link {
-  color: var(--m-link);
+  color: var(--m-pInk);
   text-decoration: none;
 }
 .ofc__actions {

@@ -19,34 +19,35 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	FileManager_GetFileSystemList_FullMethodName       = "/v1.FileManager/GetFileSystemList"
-	FileManager_GetFileSystemTree_FullMethodName       = "/v1.FileManager/GetFileSystemTree"
-	FileManager_BatchDeleteFileSystem_FullMethodName   = "/v1.FileManager/BatchDeleteFileSystem"
-	FileManager_CreateFileSystem_FullMethodName        = "/v1.FileManager/CreateFileSystem"
-	FileManager_RenameFileSystem_FullMethodName        = "/v1.FileManager/RenameFileSystem"
-	FileManager_CopyFileSystem_FullMethodName          = "/v1.FileManager/CopyFileSystem"
-	FileManager_CutFileSystem_FullMethodName           = "/v1.FileManager/CutFileSystem"
-	FileManager_GetFileTask_FullMethodName             = "/v1.FileManager/GetFileTask"
-	FileManager_BatchCompressFileSystem_FullMethodName = "/v1.FileManager/BatchCompressFileSystem"
-	FileManager_UnzipFileSystem_FullMethodName         = "/v1.FileManager/UnzipFileSystem"
-	FileManager_EditFileSystemFile_FullMethodName      = "/v1.FileManager/EditFileSystemFile"
-	FileManager_CreateFileDownload_FullMethodName      = "/v1.FileManager/CreateFileDownload"
-	FileManager_CreateFileUpload_FullMethodName        = "/v1.FileManager/CreateFileUpload"
-	FileManager_GetFileUploadStatus_FullMethodName     = "/v1.FileManager/GetFileUploadStatus"
-	FileManager_CompleteFileUpload_FullMethodName      = "/v1.FileManager/CompleteFileUpload"
-	FileManager_CancelFileUpload_FullMethodName        = "/v1.FileManager/CancelFileUpload"
-	FileManager_CreateShare_FullMethodName             = "/v1.FileManager/CreateShare"
-	FileManager_ListShares_FullMethodName              = "/v1.FileManager/ListShares"
-	FileManager_UpdateShare_FullMethodName             = "/v1.FileManager/UpdateShare"
-	FileManager_DeleteShare_FullMethodName             = "/v1.FileManager/DeleteShare"
-	FileManager_GetShareMeta_FullMethodName            = "/v1.FileManager/GetShareMeta"
-	FileManager_CreateShareSession_FullMethodName      = "/v1.FileManager/CreateShareSession"
-	FileManager_ListShareDir_FullMethodName            = "/v1.FileManager/ListShareDir"
-	FileManager_ListFileSources_FullMethodName         = "/v1.FileManager/ListFileSources"
-	FileManager_CreateFileSource_FullMethodName        = "/v1.FileManager/CreateFileSource"
-	FileManager_UpdateFileSource_FullMethodName        = "/v1.FileManager/UpdateFileSource"
-	FileManager_DeleteFileSource_FullMethodName        = "/v1.FileManager/DeleteFileSource"
-	FileManager_TestFileSource_FullMethodName          = "/v1.FileManager/TestFileSource"
+	FileManager_GetFileSystemList_FullMethodName        = "/v1.FileManager/GetFileSystemList"
+	FileManager_GetFileSystemTree_FullMethodName        = "/v1.FileManager/GetFileSystemTree"
+	FileManager_BatchDeleteFileSystem_FullMethodName    = "/v1.FileManager/BatchDeleteFileSystem"
+	FileManager_CreateFileSystem_FullMethodName         = "/v1.FileManager/CreateFileSystem"
+	FileManager_RenameFileSystem_FullMethodName         = "/v1.FileManager/RenameFileSystem"
+	FileManager_CopyFileSystem_FullMethodName           = "/v1.FileManager/CopyFileSystem"
+	FileManager_CutFileSystem_FullMethodName            = "/v1.FileManager/CutFileSystem"
+	FileManager_GetFileTask_FullMethodName              = "/v1.FileManager/GetFileTask"
+	FileManager_BatchCompressFileSystem_FullMethodName  = "/v1.FileManager/BatchCompressFileSystem"
+	FileManager_UnzipFileSystem_FullMethodName          = "/v1.FileManager/UnzipFileSystem"
+	FileManager_EditFileSystemFile_FullMethodName       = "/v1.FileManager/EditFileSystemFile"
+	FileManager_CreateFileDownload_FullMethodName       = "/v1.FileManager/CreateFileDownload"
+	FileManager_CreateFileUpload_FullMethodName         = "/v1.FileManager/CreateFileUpload"
+	FileManager_GetFileUploadStatus_FullMethodName      = "/v1.FileManager/GetFileUploadStatus"
+	FileManager_CompleteFileUpload_FullMethodName       = "/v1.FileManager/CompleteFileUpload"
+	FileManager_CancelFileUpload_FullMethodName         = "/v1.FileManager/CancelFileUpload"
+	FileManager_PresignDirectUploadParts_FullMethodName = "/v1.FileManager/PresignDirectUploadParts"
+	FileManager_CreateShare_FullMethodName              = "/v1.FileManager/CreateShare"
+	FileManager_ListShares_FullMethodName               = "/v1.FileManager/ListShares"
+	FileManager_UpdateShare_FullMethodName              = "/v1.FileManager/UpdateShare"
+	FileManager_DeleteShare_FullMethodName              = "/v1.FileManager/DeleteShare"
+	FileManager_GetShareMeta_FullMethodName             = "/v1.FileManager/GetShareMeta"
+	FileManager_CreateShareSession_FullMethodName       = "/v1.FileManager/CreateShareSession"
+	FileManager_ListShareDir_FullMethodName             = "/v1.FileManager/ListShareDir"
+	FileManager_ListFileSources_FullMethodName          = "/v1.FileManager/ListFileSources"
+	FileManager_CreateFileSource_FullMethodName         = "/v1.FileManager/CreateFileSource"
+	FileManager_UpdateFileSource_FullMethodName         = "/v1.FileManager/UpdateFileSource"
+	FileManager_DeleteFileSource_FullMethodName         = "/v1.FileManager/DeleteFileSource"
+	FileManager_TestFileSource_FullMethodName           = "/v1.FileManager/TestFileSource"
 )
 
 // FileManagerClient is the client API for FileManager service.
@@ -79,7 +80,7 @@ type FileManagerClient interface {
 	EditFileSystemFile(ctx context.Context, in *EditFileSystemFileRequest, opts ...grpc.CallOption) (*EditFileSystemFileResponse, error)
 	// 登记一张下载凭证，返回下载地址（inline 为在浏览器里预览）
 	CreateFileDownload(ctx context.Context, in *CreateFileDownloadRequest, opts ...grpc.CallOption) (*FileDownload, error)
-	// 开始或续传一次上传
+	// 开始一次上传：对象存储来源给预签名直传（Momoko 只签名、不记这次上传），其余来源开始或续传上传会话
 	CreateFileUpload(ctx context.Context, in *CreateFileUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error)
 	// 获取上传状态
 	GetFileUploadStatus(ctx context.Context, in *GetFileUploadStatusRequest, opts ...grpc.CallOption) (*GetFileUploadStatusResponse, error)
@@ -87,6 +88,8 @@ type FileManagerClient interface {
 	CompleteFileUpload(ctx context.Context, in *CompleteFileUploadRequest, opts ...grpc.CallOption) (*CompleteFileUploadResponse, error)
 	// 取消文件上传
 	CancelFileUpload(ctx context.Context, in *CancelFileUploadRequest, opts ...grpc.CallOption) (*CancelFileUploadResponse, error)
+	// 给浏览器建好的对象存储分片上传签各片 PUT、合并 POST 与中止 DELETE 的地址（只签名，不请求桶）
+	PresignDirectUploadParts(ctx context.Context, in *PresignDirectUploadPartsRequest, opts ...grpc.CallOption) (*DirectUploadParts, error)
 	// 分享一个文件或文件夹
 	CreateShare(ctx context.Context, in *CreateShareRequest, opts ...grpc.CallOption) (*Share, error)
 	// 我的分享
@@ -281,6 +284,16 @@ func (c *fileManagerClient) CancelFileUpload(ctx context.Context, in *CancelFile
 	return out, nil
 }
 
+func (c *fileManagerClient) PresignDirectUploadParts(ctx context.Context, in *PresignDirectUploadPartsRequest, opts ...grpc.CallOption) (*DirectUploadParts, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DirectUploadParts)
+	err := c.cc.Invoke(ctx, FileManager_PresignDirectUploadParts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *fileManagerClient) CreateShare(ctx context.Context, in *CreateShareRequest, opts ...grpc.CallOption) (*Share, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Share)
@@ -431,7 +444,7 @@ type FileManagerServer interface {
 	EditFileSystemFile(context.Context, *EditFileSystemFileRequest) (*EditFileSystemFileResponse, error)
 	// 登记一张下载凭证，返回下载地址（inline 为在浏览器里预览）
 	CreateFileDownload(context.Context, *CreateFileDownloadRequest) (*FileDownload, error)
-	// 开始或续传一次上传
+	// 开始一次上传：对象存储来源给预签名直传（Momoko 只签名、不记这次上传），其余来源开始或续传上传会话
 	CreateFileUpload(context.Context, *CreateFileUploadRequest) (*UploadInfo, error)
 	// 获取上传状态
 	GetFileUploadStatus(context.Context, *GetFileUploadStatusRequest) (*GetFileUploadStatusResponse, error)
@@ -439,6 +452,8 @@ type FileManagerServer interface {
 	CompleteFileUpload(context.Context, *CompleteFileUploadRequest) (*CompleteFileUploadResponse, error)
 	// 取消文件上传
 	CancelFileUpload(context.Context, *CancelFileUploadRequest) (*CancelFileUploadResponse, error)
+	// 给浏览器建好的对象存储分片上传签各片 PUT、合并 POST 与中止 DELETE 的地址（只签名，不请求桶）
+	PresignDirectUploadParts(context.Context, *PresignDirectUploadPartsRequest) (*DirectUploadParts, error)
 	// 分享一个文件或文件夹
 	CreateShare(context.Context, *CreateShareRequest) (*Share, error)
 	// 我的分享
@@ -520,6 +535,9 @@ func (UnimplementedFileManagerServer) CompleteFileUpload(context.Context, *Compl
 }
 func (UnimplementedFileManagerServer) CancelFileUpload(context.Context, *CancelFileUploadRequest) (*CancelFileUploadResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CancelFileUpload not implemented")
+}
+func (UnimplementedFileManagerServer) PresignDirectUploadParts(context.Context, *PresignDirectUploadPartsRequest) (*DirectUploadParts, error) {
+	return nil, status.Error(codes.Unimplemented, "method PresignDirectUploadParts not implemented")
 }
 func (UnimplementedFileManagerServer) CreateShare(context.Context, *CreateShareRequest) (*Share, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateShare not implemented")
@@ -866,6 +884,24 @@ func _FileManager_CancelFileUpload_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _FileManager_PresignDirectUploadParts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PresignDirectUploadPartsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FileManagerServer).PresignDirectUploadParts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: FileManager_PresignDirectUploadParts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FileManagerServer).PresignDirectUploadParts(ctx, req.(*PresignDirectUploadPartsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _FileManager_CreateShare_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CreateShareRequest)
 	if err := dec(in); err != nil {
@@ -1152,6 +1188,10 @@ var FileManager_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CancelFileUpload",
 			Handler:    _FileManager_CancelFileUpload_Handler,
+		},
+		{
+			MethodName: "PresignDirectUploadParts",
+			Handler:    _FileManager_PresignDirectUploadParts_Handler,
 		},
 		{
 			MethodName: "CreateShare",

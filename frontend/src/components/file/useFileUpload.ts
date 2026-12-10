@@ -1,14 +1,16 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { translate as t } from '@/locales'
 import request from '@/utils/request'
-import { cancelFileUpload, completeFileUpload, getFileUploadStatus } from '@/api/file'
+import { cancelFileUpload, completeFileUpload, getFileUploadStatus, presignDirectUploadParts } from '@/api/file'
 import { waitFileTask } from '@/utils/fileTask'
 import { useFeedback } from '@/utils/feedback'
 import type { FileClient } from './types'
 
-// 分片并发上传队列：scope 无关。预签名走 client（系统/实例各自路由），分片 PUT 直传签名 URL
-// （OSS=来源预签名直链；本地/FTP/WebDAV=/api/v1/upload/pre，PUT 免 JWT，sign 自校验），完成/取消/状态走系统级共享会话端点。
-// 加入队列即开始上传：同时传 FILE_CONCURRENCY 个文件、文件内分片按 threads 并发；可暂停（中止在途分片，服务端会话保留）后断点续传。
+// 分片并发上传队列：scope 无关。开始上传走 client（系统/实例各自路由）：
+// - 本机、FTP、WebDAV：上传会话（记在库里），各片 PUT 到 momoko 的上传地址，校验后收尾；
+// - 对象存储：标准 S3 预签名直传，Momoko 只签名、不记这次上传。不超过一片的文件整个 PUT 到桶，成功即完成；
+//   更大的浏览器自己 POST 建分片上传、各片 PUT（记下 ETag）、POST 合并，取消时 DELETE 中止。
+// 加入队列即开始上传：同时传 FILE_CONCURRENCY 个文件、文件内分片按 threads 并发；可暂停（中止在途分片）后断点续传。
 // 一次可以加入整个文件夹（几万个文件）：取下一个文件用游标、状态计数和字节进度增量维护，不每次扫整个队列。
 
 export type UploadStatus =
@@ -25,6 +27,16 @@ export type UploadStatus =
 // 分片状态：0=未传 1=传输中 2=已完成
 export type PartState = 0 | 1 | 2
 
+// 一次上传要 PUT 的各片：上传会话（本机、FTP、WebDAV）或对象存储直传（整文件一片，或分片）
+interface PartPlan {
+  partSize: number
+  totalParts: number
+  partUrls: { [key: number]: string }
+  // 整文件直传要带上的请求头（已签进签名）
+  headers?: { [key: string]: string }
+  uploaded: Set<number>
+}
+
 export interface UploadItem {
   id: string
   file: File
@@ -38,7 +50,10 @@ export interface UploadItem {
   status: UploadStatus
   statusText: string
   progress: number
+  // 上传会话 id（本机、FTP、WebDAV）
   uploadId?: string
+  // 对象存储分片上传（浏览器自己建的）：UploadId、已传各片的 ETag、中止地址；暂停、重试时接着传，取消时中止
+  direct?: { uploadId: string; etags: Record<number, string>; abortUrl: string }
   error?: string
   partSize: number
   totalParts: number
@@ -325,18 +340,13 @@ export const useFileUpload = (
     return Math.max(0, Math.min(item.partSize, item.size - start))
   }
 
-  // 每片 PUT 到 part_urls[chunk]：OSS 为来源的预签名地址（绝对 URL，不带登录信息）；
+  // 每片 PUT 到 partUrls[chunk]：对象存储为桶的预签名地址（绝对 URL，不带登录信息），回桶给的 ETag；
   // 本机、FTP、WebDAV 为 momoko 的上传地址（相对路径，带登录信息与当前节点，经 request 发出）。
-  const putPart = async (
-    partUrls: { [key: number]: string },
-    chunk: number,
-    item: UploadItem,
-    signal: AbortSignal,
-  ) => {
+  const putPart = async (plan: PartPlan, chunk: number, item: UploadItem, signal: AbortSignal) => {
     const start = (chunk - 1) * item.partSize
     const end = Math.min(start + item.partSize, item.size)
     const blob = item.file.slice(start, end)
-    const raw = partUrls?.[chunk]
+    const raw = plan.partUrls?.[chunk]
     if (!raw) {
       throw new Error(t('fileManager.partUploadFailedHttp', { status: 0 }))
     }
@@ -347,12 +357,36 @@ export const useFileUpload = (
         silent: true,
         headers: { 'Content-Type': 'application/octet-stream' },
       })
-      return
+      return ''
     }
-    const res = await fetch(raw, { method: 'PUT', body: blob, signal })
+    const res = await fetch(raw, { method: 'PUT', body: blob, signal, headers: plan.headers })
     if (!res.ok) {
       throw new Error(t('fileManager.partUploadFailedHttp', { status: res.status }))
     }
+    return res.headers.get('ETag') ?? ''
+  }
+
+  // 对象存储分片上传：向 Momoko 要各片、合并、中止的签名地址
+  const signParts = async (item: UploadItem, uploadId: string) => {
+    const { data } = await presignDirectUploadParts({
+      sourceId: item.sourceId,
+      path: item.targetPath,
+      fileName: item.name,
+      uploadId,
+      totalParts: item.totalParts,
+    })
+    item.direct!.abortUrl = data.abortUrl
+    return data
+  }
+
+  // 请求桶，读回响应体；桶回错误（包括 200 但响应体是 <Error> 的）时抛错
+  const callBucket = async (url: string, init: RequestInit) => {
+    const res = await fetch(url, init)
+    const text = await res.text()
+    if (!res.ok || text.includes('<Error>')) {
+      throw new Error(t('fileManager.partUploadFailedHttp', { status: res.status }))
+    }
+    return text
   }
 
   const findMissingParts = async (uploadId: string, totalParts: number): Promise<number[]> => {
@@ -375,31 +409,74 @@ export const useFileUpload = (
 
     try {
       item.error = undefined
-      setStatus(item, 'hashing', t('fileManager.hashing'))
-      const hash = await computeFastHash(item.file)
-      if (signal.aborted) throw abortError()
+      let plan: PartPlan
+      // 0=上传会话 1=对象存储整文件 PUT 2=对象存储分片上传
+      let kind: 0 | 1 | 2
+      let completeUrl = ''
+      if (item.direct) {
+        // 对象存储分片上传暂停或失败过：重签各片，已传的片按条目上记的 ETag 跳过
+        setStatus(item, 'uploading', t('fileManager.chunkUploading'))
+        const parts = await signParts(item, item.direct.uploadId)
+        completeUrl = parts.completeUrl
+        plan = {
+          partSize: item.partSize,
+          totalParts: item.totalParts,
+          partUrls: parts.partUrls,
+          uploaded: new Set(Object.keys(item.direct.etags).map(Number)),
+        }
+        kind = 2
+      } else {
+        setStatus(item, 'hashing', t('fileManager.hashing'))
+        const hash = await computeFastHash(item.file)
+        if (signal.aborted) throw abortError()
 
-      setStatus(item, 'uploading', t('fileManager.chunkUploading'))
-      const info = await client.startUpload({
-        path: item.targetPath,
-        fileName: item.name,
-        fileSize: item.size,
-        hash,
-        sourceId: item.sourceId,
-      })
-      item.uploadId = info.uploadId
+        setStatus(item, 'uploading', t('fileManager.chunkUploading'))
+        const info = await client.startUpload({
+          path: item.targetPath,
+          fileName: item.name,
+          fileSize: item.size,
+          hash,
+          sourceId: item.sourceId,
+        })
+        item.uploadId = info.uploadId
 
-      if (info.completed) {
-        item.progress = 100
-        item.uploadedBytes = item.size
-        setStatus(item, 'done', t('fileManager.fileExistsDone'))
-        options.onUploaded?.(item)
-        return
+        if (info.completed) {
+          item.progress = 100
+          item.uploadedBytes = item.size
+          setStatus(item, 'done', t('fileManager.fileExistsDone'))
+          options.onUploaded?.(item)
+          return
+        }
+        const direct = info.direct
+        if (direct?.putUrl) {
+          plan = { partSize: item.size, totalParts: 1, partUrls: { 1: direct.putUrl }, headers: direct.headers, uploaded: new Set() }
+          kind = 1
+        } else if (direct) {
+          // 浏览器自己在桶上建分片上传，拿到 UploadId 再要各片的签名地址
+          item.partSize = Number(direct.partSize) || 0
+          item.totalParts = Number(direct.totalParts) || 0
+          const xml = await callBucket(direct.createUrl, { method: 'POST', headers: direct.headers, signal })
+          const uploadId = new DOMParser().parseFromString(xml, 'application/xml').querySelector('UploadId')?.textContent
+          if (!uploadId) throw new Error(t('fileManager.partUploadFailedHttp', { status: 0 }))
+          item.direct = { uploadId, etags: {}, abortUrl: '' }
+          const parts = await signParts(item, uploadId)
+          completeUrl = parts.completeUrl
+          plan = { partSize: item.partSize, totalParts: item.totalParts, partUrls: parts.partUrls, uploaded: new Set() }
+          kind = 2
+        } else {
+          plan = {
+            partSize: Number(info.partSize) || 0,
+            totalParts: Number(info.totalParts) || 0,
+            partUrls: info.partUrls,
+            uploaded: new Set(Object.keys(info.uploadedParts || {}).map(Number)),
+          }
+          kind = 0
+        }
       }
 
-      item.partSize = Number(info.partSize) || 0
-      item.totalParts = Number(info.totalParts) || 0
-      const done = new Set<number>(Object.keys(info.uploadedParts || {}).map(Number))
+      item.partSize = plan.partSize
+      item.totalParts = plan.totalParts
+      const done = plan.uploaded
       item.parts = Array.from({ length: item.totalParts }, (_, i) => (done.has(i + 1) ? 2 : 0))
       let completed = done.size
       item.uploadedBytes = [...done].reduce((sum, chunk) => sum + partBytes(item, chunk), 0)
@@ -419,7 +496,12 @@ export const useFileUpload = (
         if (signal.aborted) throw abortError()
         item.parts[chunk - 1] = 1
         try {
-          await putPart(info.partUrls, chunk, item, signal)
+          const etag = await putPart(plan, chunk, item, signal)
+          if (kind === 2) {
+            // 合并要用各片的 ETag：桶的跨域规则没暴露 ETag 响应头时读不到
+            if (!etag) throw new Error(t('fileManager.etagMissing'))
+            item.direct!.etags[chunk] = etag
+          }
         } catch (error) {
           item.parts[chunk - 1] = 0
           throw error
@@ -434,14 +516,25 @@ export const useFileUpload = (
       for (let chunk = 1; chunk <= item.totalParts; chunk += 1) {
         if (!done.has(chunk)) pending.push(chunk)
       }
-      item.statusText = t('fileManager.chunkUploadingWithThreads', { count: threads.value })
+      item.statusText =
+        kind === 1 ? t('fileManager.uploading') : t('fileManager.chunkUploadingWithThreads', { count: threads.value })
       await runPool(pending, threads.value, sendPart)
       if (signal.aborted) throw abortError()
 
-      // 校验并补传缺失分片（一轮）。直传到来源（OSS）时跳过：查状态也要请求来源（按次计费），缺片由收尾报错、重试续传
-      if (!info.skipVerify) {
+      if (kind === 2) {
+        // 分片上传：把各片序号与 ETag 交给桶合并
+        setStatus(item, 'finishing', t('fileManager.finishing'))
+        const etags = item.direct!.etags
+        const body = Array.from(
+          { length: item.totalParts },
+          (_, i) => `<Part><PartNumber>${i + 1}</PartNumber><ETag>${etags[i + 1]}</ETag></Part>`,
+        ).join('')
+        await callBucket(completeUrl, { method: 'POST', body: `<CompleteMultipartUpload>${body}</CompleteMultipartUpload>` })
+        item.direct = undefined
+      } else if (kind === 0) {
+        // 上传会话：校验并补传缺失分片（一轮），再收尾
         setStatus(item, 'verifying', t('fileManager.verifying'))
-        const missing = await findMissingParts(info.uploadId, item.totalParts)
+        const missing = await findMissingParts(item.uploadId!, item.totalParts)
         if (missing.length) {
           completed -= missing.length
           for (const chunk of missing) {
@@ -449,19 +542,20 @@ export const useFileUpload = (
             item.uploadedBytes -= partBytes(item, chunk)
           }
           await runPool(missing, threads.value, sendPart)
-          const stillMissing = await findMissingParts(info.uploadId, item.totalParts)
+          const stillMissing = await findMissingParts(item.uploadId!, item.totalParts)
           if (stillMissing.length) {
             throw new Error(t('fileManager.partVerifyFailed', { count: stillMissing.length }))
           }
         }
-      }
 
-      setStatus(item, 'finishing', t('fileManager.finishing'))
-      // 收尾：FTP/WebDAV 远端整流收尾会返回异步任务，轮询至终态；本地/OSS 瞬时收尾无任务。
-      const { data: completeData } = await completeFileUpload(info.uploadId)
-      if (completeData?.task?.taskId) {
-        await waitFileTask(completeData.task.taskId, { initialTask: completeData.task })
+        setStatus(item, 'finishing', t('fileManager.finishing'))
+        // 收尾：FTP/WebDAV 远端整流收尾会返回异步任务，轮询至终态；本地瞬时收尾无任务。
+        const { data: completeData } = await completeFileUpload(item.uploadId!)
+        if (completeData?.task?.taskId) {
+          await waitFileTask(completeData.task.taskId, { initialTask: completeData.task })
+        }
       }
+      // 整文件 PUT（kind 1）：PUT 成功即上传完成
 
       item.progress = 100
       item.speed = 0
@@ -580,12 +674,17 @@ export const useFileUpload = (
   const cancel = async (item: UploadItem) => {
     controllers.get(item.id)?.abort()
     setStatus(item, 'canceled', t('fileManager.uploadCanceled'))
-    if (item.uploadId) {
-      try {
+    try {
+      if (item.direct) {
+        // 对象存储分片上传：让桶丢掉已传的分片
+        const { abortUrl } = item.direct
+        item.direct = undefined
+        if (abortUrl) await fetch(abortUrl, { method: 'DELETE' })
+      } else if (item.uploadId) {
         await cancelFileUpload(item.uploadId)
-      } catch {
-        // best-effort
       }
+    } catch {
+      // best-effort
     }
   }
 

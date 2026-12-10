@@ -68,9 +68,9 @@ export const completeMyAvatarUpload = (data: CompleteMyAvatarUploadRequest) => {
   return request.post<CompleteMyAvatarUploadResponse>('/user/me/avatar/complete', data)
 }
 
-/** 把头像图片直接 PUT 到对象存储的预签名地址；Content-Type 须与申请时一致（已签进签名）。 */
-export const putAvatarToStorage = async (uploadUrl: string, file: File) => {
-  const res = await fetch(uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
+/** 把头像图片直接 PUT 到对象存储的预签名地址，带上申请时给的请求头（已签进签名）。 */
+export const putAvatarToStorage = async (uploadUrl: string, headers: Record<string, string>, file: File) => {
+  const res = await fetch(uploadUrl, { method: 'PUT', body: file, headers })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
 }
 

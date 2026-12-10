@@ -96,8 +96,6 @@ type FileRepo interface {
 	ListStaleUploads(ctx context.Context, before time.Time) ([]*gen.FileUpload, error)
 	DeleteUploadCascade(ctx context.Context, id string) error
 	SetUploadCompleted(ctx context.Context, id string) error
-	// SetUploadProviderRefIfEmpty 仅当 provider_ref 仍为空时写入（OSS multipart uploadID 初始化幂等/防竞态）。
-	SetUploadProviderRefIfEmpty(ctx context.Context, id, ref string) (bool, error)
 
 	CreateShare(ctx context.Context, rec ShareRecord) (*gen.FileShare, error)
 	ListShares(ctx context.Context, userID string, page, pageSize int64, keywords, status, kind string) ([]*gen.FileShare, int64, error)
@@ -191,20 +189,20 @@ func NewFileUsecase(repo FileRepo, config ConfigRepo, tasks *task.Manager, downl
 	uc.registerTaskFactories()
 	// 恢复本域未完成的一次性任务：复制/剪切=不可重入(重启即标失败)，远端上传收尾=可重入(重启续做)。
 	_ = tasks.Resume(context.Background(), file.TaskTypeCopy, file.TaskTypeMove, file.TaskTypeUploadFinalize)
-	// 上传会话清理改为定时单例任务（开机随任务管理器启动），清理时一并中止 OSS 残留 multipart。
+	// 上传会话清理是定时单例任务（开机随任务管理器启动），清理时一并删掉本地缓冲。
 	gcTask := file.NewUploadGCTask(repo, uploadGCInterval, 2*UploadPeriod, uc.cancelStaleUpload)
 	_ = tasks.EnsureSingleton(context.Background(), gcTask)
 	_ = tasks.EnsureSingleton(context.Background(), &shareCleanupTask{repo: repo})
 	return uc
 }
 
-// cancelStaleUpload 在清理残留上传会话时经来源中止其机制（删本地缓冲 / 中止 OSS multipart）。
+// cancelStaleUpload 清理残留上传会话时删掉它的本地缓冲。
 func (f *FileUsecase) cancelStaleUpload(ctx context.Context, row *gen.FileUpload) {
-	store, _, err := f.storeFor(ctx, row.SourceID)
+	uploader, err := f.uploaderFor(ctx, row.SourceID)
 	if err != nil {
 		return
 	}
-	_ = store.CancelUpload(ctx, uploadFromRow(row))
+	_ = uploader.CancelUpload(ctx, uploadFromRow(row))
 }
 
 // registerTaskFactories 注册文件传输任务的重建工厂；store 解析（含解密/实例本地根）留在 biz。
@@ -240,11 +238,11 @@ func (f *FileUsecase) registerTaskFactories() {
 		if err != nil {
 			return nil, err
 		}
-		store, _, err := f.storeFor(ctx, row.SourceID)
+		uploader, err := f.uploaderFor(ctx, row.SourceID)
 		if err != nil {
 			return nil, err
 		}
-		return file.NewFinalizeTask(metaFromRecord(rec), store, uploadFromRow(row), f.repo), nil
+		return file.NewFinalizeTask(metaFromRecord(rec), uploader, uploadFromRow(row), f.repo), nil
 	})
 }
 
@@ -608,7 +606,7 @@ func (f *FileUsecase) EditFileSystemFile(ctx context.Context, req *v1.EditFileSy
 	if len(req.Content) > file.MaxLoadFileSize {
 		return nil, ErrSystem(fmt.Errorf("文件太大"))
 	}
-	if err = store.Write(ctx, req.Path, bytes.NewReader(req.Content)); err != nil {
+	if err = store.Write(ctx, req.Path, bytes.NewReader(req.Content), int64(len(req.Content))); err != nil {
 		return nil, ErrSystem(err)
 	}
 	return &v1.EditFileSystemFileResponse{}, nil
@@ -657,7 +655,8 @@ func (f *FileUsecase) ServeDownload(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// CreateFileUpload 开始或续传文件管理里的一次上传。
+// CreateFileUpload 开始文件管理里的一次上传：对象存储来源给预签名直传（momoko 只签名，不记这次上传）；
+// 其余来源（上传经 momoko 落地）开始或续传上传会话。
 func (f *FileUsecase) CreateFileUpload(ctx context.Context, userID string, req *v1.CreateFileUploadRequest) (*v1.UploadInfo, error) {
 	if req.FileSize > math.MaxInt64 {
 		return nil, ErrUploadRequestInvalid
@@ -665,6 +664,27 @@ func (f *FileUsecase) CreateFileUpload(ctx context.Context, userID string, req *
 	store, _, err := f.storeFor(ctx, req.SourceId)
 	if err != nil {
 		return nil, err
+	}
+	if du, ok := store.(file.DirectUploader); ok {
+		d, err := du.StartDirectUpload(ctx, path.Join(req.Path, req.FileName), req.FileSize)
+		if err != nil {
+			return nil, ErrSystem(err)
+		}
+		direct := &v1.DirectUpload{
+			PartSize:   d.PartSize,
+			TotalParts: d.TotalParts,
+			ExpiredAt:  timestamppb.New(time.Now().Add(file.UploadPresignTTL)),
+		}
+		if d.Put != nil {
+			direct.PutUrl, direct.Headers = d.Put.URL, d.Put.Headers
+		} else {
+			direct.CreateUrl, direct.Headers = d.Create.URL, d.Create.Headers
+		}
+		return &v1.UploadInfo{FileSize: req.FileSize, Direct: direct}, nil
+	}
+	uploader, ok := store.(file.BufferedUploader)
+	if !ok {
+		return nil, ErrUploadRequestInvalid
 	}
 	// 本地类来源（整机 / 本机目录）落地到真实路径、分片缓冲在目标旁（便于原子 rename）；
 	// 远端来源用逻辑路径、分片缓冲在统一临时目录（来源在接口内自行处理）。
@@ -679,10 +699,6 @@ func (f *FileUsecase) CreateFileUpload(ctx context.Context, userID string, req *
 	}
 	seed := file.NewChunkedUpload(req.Hash, targetPath, req.FileName, req.FileSize, bufferLocal)
 	seed.SourceID = req.SourceId
-	// 按次计费的对象存储：小文件一次 PUT、大文件大分片，减少请求次数
-	if ps, ok := store.(file.PartSizer); ok {
-		seed.SetPartSize(ps.UploadPartSize(req.FileSize))
-	}
 	row, err := f.repo.GetOrCreate(ctx, userID, seed)
 	if err != nil {
 		return nil, ErrSystem(err)
@@ -690,20 +706,28 @@ func (f *FileUsecase) CreateFileUpload(ctx context.Context, userID string, req *
 	if row.Completed {
 		return toUploadInfo(row, &file.Upload{}), nil
 	}
-	u, err := buildUpload(f.repo, userID, row)
-	if err != nil {
-		return nil, err
-	}
-	// 盲调用：来源在接口内自行处理机制（OSS 预签名直传 / 本地·FTP·WebDAV momoko 缓冲）。
-	if err := store.PrepareUpload(ctx, u); err != nil {
+	u := buildUpload(userID, row)
+	if err := uploader.PrepareUpload(ctx, u); err != nil {
 		return nil, ErrSystem(err)
 	}
-	row.ProviderRef = u.Ref // 来源可能在 Prepare 内建立并持久化续传句柄，回写以保持内存行一致
 	uploadCache.Set(row.ID, &file.ChunkedUpload{FileUpload: row})
 	return toUploadInfo(row, u), nil
 }
 
-// uploadFromRow 由数据库行构造通用上传载体（不含签名/续传闭包，供取消/收尾的盲调用）。
+// uploaderFor 按来源 id 取上传经 momoko 落地的来源（本地、FTP、WebDAV）；对象存储来源是直传，没有上传会话。
+func (f *FileUsecase) uploaderFor(ctx context.Context, sourceID string) (file.BufferedUploader, error) {
+	store, _, err := f.storeFor(ctx, sourceID)
+	if err != nil {
+		return nil, err
+	}
+	uploader, ok := store.(file.BufferedUploader)
+	if !ok {
+		return nil, ErrUploadSessionNotFound
+	}
+	return uploader, nil
+}
+
+// uploadFromRow 由数据库行构造上传会话载体（不含分片地址，供取消/收尾的盲调用）。
 func uploadFromRow(row *gen.FileUpload) *file.Upload {
 	u := &file.Upload{
 		ID:         row.ID,
@@ -713,7 +737,6 @@ func uploadFromRow(row *gen.FileUpload) *file.Upload {
 		FileSize:   row.FileSize,
 		PartSize:   row.ChunkSize,
 		TotalParts: row.TotalChunks,
-		Ref:        row.ProviderRef,
 		Uploaded:   map[uint64]string{},
 	}
 	for _, c := range row.Edges.Chunks {
@@ -722,29 +745,14 @@ func uploadFromRow(row *gen.FileUpload) *file.Upload {
 	return u
 }
 
-// buildUpload 在 uploadFromRow 基础上注入分片上传地址与续传句柄持久化闭包（供准备/状态/收尾）。
-// PartURL 返回 momoko 上的分片地址（缓冲型来源用）；SaveRef 幂等持久化来源句柄并返回竞态胜出者。
-func buildUpload(repo FileRepo, userID string, row *gen.FileUpload) (*file.Upload, error) {
+// buildUpload 在 uploadFromRow 基础上注入各分片在 momoko 上的上传地址（供准备/状态）。
+func buildUpload(userID string, row *gen.FileUpload) *file.Upload {
 	u := uploadFromRow(row)
 	u.UserID = userID
 	u.PartURL = func(part uint64) string {
 		return fmt.Sprintf("%s%s/%d", UploadPrefix, row.ID, part)
 	}
-	u.SaveRef = func(ctx context.Context, ref string) (string, error) {
-		set, err := repo.SetUploadProviderRefIfEmpty(ctx, row.ID, ref)
-		if err != nil {
-			return "", err
-		}
-		if set {
-			return ref, nil
-		}
-		cur, err := repo.QueryByUserID(ctx, userID, row.ID)
-		if err != nil {
-			return "", err
-		}
-		return cur.ProviderRef, nil
-	}
-	return u, nil
+	return u
 }
 
 // getChunkedUpload 取 userID 自己的缓冲型上传会话（分片写进缓冲）。
@@ -768,8 +776,7 @@ func (f *FileUsecase) getChunkedUpload(ctx context.Context, uploadID, userID str
 	return upload, nil
 }
 
-// GetFileUploadStatus 返回上传会话的已传分片与分片直传地址（前端据此补传缺片）。
-// 盲调用 PrepareUpload：来源在接口内刷新 u.Uploaded（OSS 以来源为准，其余以本地分片表为准）。
+// GetFileUploadStatus 返回上传会话的已传分片（以库里的分片表为准）与各分片地址（前端据此补传缺片）。
 func (f *FileUsecase) GetFileUploadStatus(ctx context.Context, userID, uploadID string) (*v1.UploadInfo, error) {
 	row, err := f.repo.QueryByUserID(ctx, userID, uploadID)
 	if err != nil {
@@ -778,19 +785,19 @@ func (f *FileUsecase) GetFileUploadStatus(ctx context.Context, userID, uploadID 
 	if row.Completed || row.Cancel {
 		return toUploadInfo(row, uploadFromRow(row)), nil
 	}
-	u, err := buildUpload(f.repo, userID, row)
+	uploader, err := f.uploaderFor(ctx, row.SourceID)
 	if err != nil {
 		return nil, err
 	}
-	if store, _, err := f.storeFor(ctx, row.SourceID); err == nil {
-		_ = store.PrepareUpload(ctx, u)
-		row.ProviderRef = u.Ref
+	u := buildUpload(userID, row)
+	if err := uploader.PrepareUpload(ctx, u); err != nil {
+		return nil, ErrSystem(err)
 	}
 	return toUploadInfo(row, u), nil
 }
 
-// CompleteFileUpload 收尾上传：来源在接口内自处理（本地 rename / OSS 合并分片 / 远端整流推送）。
-// 收尾可能较慢的来源（缓冲型远端）放进任务管理器异步执行，返回非空 task 供前端轮询。
+// CompleteFileUpload 收尾上传会话：本地 rename 同步完成；FTP/WebDAV 要把缓冲整流推送过去，放进任务管理器异步执行，
+// 返回非空 task 供前端轮询。
 func (f *FileUsecase) CompleteFileUpload(ctx context.Context, userID, uploadID string) (*v1.FileTaskInfo, error) {
 	row, err := f.repo.QueryByUserID(ctx, userID, uploadID)
 	if err != nil {
@@ -799,18 +806,16 @@ func (f *FileUsecase) CompleteFileUpload(ctx context.Context, userID, uploadID s
 	if row.Completed {
 		return nil, nil
 	}
-	store, _, err := f.storeFor(ctx, row.SourceID)
+	uploader, err := f.uploaderFor(ctx, row.SourceID)
 	if err != nil {
 		return nil, err
 	}
-	// 收尾较慢的来源（缓冲型远端）→ 放进任务管理器用不超时 ctx 执行，前端轮询任务。
-	if fa, ok := store.(file.AsyncFinalizer); ok && fa.AsyncFinalize() {
+	if fa, ok := uploader.(file.AsyncFinalizer); ok && fa.AsyncFinalize() {
 		meta := task.Meta{UserID: userID, Title: "上传收尾「" + row.FileName + "」"}
-		t := file.NewFinalizeTask(meta, store, uploadFromRow(row), f.repo)
+		t := file.NewFinalizeTask(meta, uploader, uploadFromRow(row), f.repo)
 		return submitTransfer(ctx, f.tasks, t)
 	}
-	// 瞬时收尾（本地 rename / OSS 合并分片）：同步完成。
-	if err := store.CompleteUpload(ctx, uploadFromRow(row)); err != nil {
+	if err := uploader.CompleteUpload(ctx, uploadFromRow(row)); err != nil {
 		return nil, ErrSystem(err)
 	}
 	if err := f.repo.SetUploadCompleted(ctx, uploadID); err != nil {
@@ -820,14 +825,14 @@ func (f *FileUsecase) CompleteFileUpload(ctx context.Context, userID, uploadID s
 	return nil, nil
 }
 
-// CancelFileUpload 取消上传：盲调用来源 CancelUpload（删缓冲 / 中止远端句柄），再标记取消并清缓存。
+// CancelFileUpload 取消上传会话：删掉缓冲，再标记取消并清缓存。
 func (f *FileUsecase) CancelFileUpload(ctx context.Context, userID, uploadID string) error {
 	row, err := f.repo.QueryByUserID(ctx, userID, uploadID)
 	if err != nil {
 		return ErrSystem(err)
 	}
-	if store, _, err := f.storeFor(ctx, row.SourceID); err == nil {
-		_ = store.CancelUpload(ctx, uploadFromRow(row))
+	if uploader, err := f.uploaderFor(ctx, row.SourceID); err == nil {
+		_ = uploader.CancelUpload(ctx, uploadFromRow(row))
 	}
 	if err := f.repo.WithTx(ctx, func(tx *gen.Tx) error {
 		_, e := tx.FileUpload.UpdateOneID(uploadID).SetCancel(true).ClearActive().Save(ctx)
@@ -837,6 +842,31 @@ func (f *FileUsecase) CancelFileUpload(ctx context.Context, userID, uploadID str
 	}
 	uploadCache.Del(uploadID)
 	return nil
+}
+
+// PresignDirectUploadParts 给浏览器建好的对象存储分片上传签各片、合并与中止的地址（只签名，不请求桶）。
+func (f *FileUsecase) PresignDirectUploadParts(ctx context.Context, req *v1.PresignDirectUploadPartsRequest) (*v1.DirectUploadParts, error) {
+	if req.UploadId == "" || req.TotalParts == 0 || req.TotalParts > file.MaxOSSParts {
+		return nil, ErrUploadRequestInvalid
+	}
+	store, _, err := f.storeFor(ctx, req.SourceId)
+	if err != nil {
+		return nil, err
+	}
+	du, ok := store.(file.DirectUploader)
+	if !ok {
+		return nil, ErrUploadRequestInvalid
+	}
+	parts, err := du.PresignDirectParts(ctx, path.Join(req.Path, req.FileName), req.UploadId, req.TotalParts)
+	if err != nil {
+		return nil, ErrSystem(err)
+	}
+	return &v1.DirectUploadParts{
+		PartUrls:    parts.PartURLs,
+		CompleteUrl: parts.CompleteURL,
+		AbortUrl:    parts.AbortURL,
+		ExpiredAt:   timestamppb.New(time.Now().Add(file.UploadPresignTTL)),
+	}, nil
 }
 
 // ---- 业务模块的暂存上传 ----
@@ -901,10 +931,7 @@ func (f *FileUsecase) StageUpload(ctx context.Context, userID, fileName string, 
 			return nil, ErrSystem(err)
 		}
 	}
-	u, err := buildUpload(f.repo, userID, row)
-	if err != nil {
-		return nil, err
-	}
+	u := buildUpload(userID, row)
 	if err := store.PrepareUpload(ctx, u); err != nil {
 		return nil, ErrSystem(err)
 	}
@@ -1034,13 +1061,18 @@ func publicBaseOf(raw string) string {
 	return s
 }
 
-// checkPublicURL 规整并校验对象存储来源的公开访问地址（就地写回请求）；其他类型的来源不用这一项。
-func checkPublicURL(typ string, c *v1.FileSourceConfig) error {
+// maxCacheMaxAge 对象存储来源缓存时长的上限（一年）。
+const maxCacheMaxAge = 365 * 24 * 3600
+
+// checkOSSConfig 规整并校验对象存储来源独有的公开访问地址、缓存时长与分片大小（就地写回请求）；其他类型的来源不用这几项。
+func checkOSSConfig(typ string, c *v1.FileSourceConfig) error {
 	if c == nil {
 		return nil
 	}
 	if typ != "oss" {
 		c.PublicUrl = ""
+		c.CacheMaxAge = 0
+		c.PartSizeMb = 0
 		return nil
 	}
 	s, ok := httpBaseURL(c.PublicUrl)
@@ -1048,6 +1080,12 @@ func checkPublicURL(typ string, c *v1.FileSourceConfig) error {
 		return ErrFileSourcePublicURL
 	}
 	c.PublicUrl = s
+	if c.CacheMaxAge < 0 || c.CacheMaxAge > maxCacheMaxAge {
+		return ErrFileSourceCacheMaxAge
+	}
+	if c.PartSizeMb != 0 && (c.PartSizeMb < file.MinOSSPartSizeMB || c.PartSizeMb > file.MaxOSSPartSizeMB) {
+		return ErrFileSourcePartSize
+	}
 	return nil
 }
 
@@ -1057,21 +1095,23 @@ func (f *FileUsecase) buildStoredConfig(typ string, c *v1.FileSourceConfig, exis
 		c = &v1.FileSourceConfig{}
 	}
 	cfg := file.Config{
-		Type:      typ,
-		Endpoint:  c.GetEndpoint(),
-		Region:    c.GetRegion(),
-		Bucket:    c.GetBucket(),
-		AccessKey: c.GetAccessKey(),
-		Prefix:    c.GetPrefix(),
-		UseSSL:    c.GetUseSsl(),
-		PathStyle: c.GetPathStyle(),
-		PublicURL: c.GetPublicUrl(),
-		Host:      c.GetHost(),
-		Port:      int(c.GetPort()),
-		Username:  c.GetUsername(),
-		BasePath:  c.GetBasePath(),
-		TLS:       c.GetTls(),
-		URL:       c.GetUrl(),
+		Type:        typ,
+		Endpoint:    c.GetEndpoint(),
+		Region:      c.GetRegion(),
+		Bucket:      c.GetBucket(),
+		AccessKey:   c.GetAccessKey(),
+		Prefix:      c.GetPrefix(),
+		UseSSL:      c.GetUseSsl(),
+		PathStyle:   c.GetPathStyle(),
+		PublicURL:   c.GetPublicUrl(),
+		CacheMaxAge: c.GetCacheMaxAge(),
+		PartSizeMB:  c.GetPartSizeMb(),
+		Host:        c.GetHost(),
+		Port:        int(c.GetPort()),
+		Username:    c.GetUsername(),
+		BasePath:    c.GetBasePath(),
+		TLS:         c.GetTls(),
+		URL:         c.GetUrl(),
 	}
 	if c.GetSecretKey() != "" {
 		enc, err := f.box.Encrypt(c.GetSecretKey())
@@ -1101,23 +1141,25 @@ func requestToConfig(typ string, c *v1.FileSourceConfig) file.Config {
 		c = &v1.FileSourceConfig{}
 	}
 	return file.Config{
-		Type:      typ,
-		Endpoint:  c.GetEndpoint(),
-		Region:    c.GetRegion(),
-		Bucket:    c.GetBucket(),
-		AccessKey: c.GetAccessKey(),
-		SecretKey: c.GetSecretKey(),
-		Prefix:    c.GetPrefix(),
-		UseSSL:    c.GetUseSsl(),
-		PathStyle: c.GetPathStyle(),
-		PublicURL: publicBaseOf(c.GetPublicUrl()),
-		Host:      c.GetHost(),
-		Port:      int(c.GetPort()),
-		Username:  c.GetUsername(),
-		Password:  c.GetPassword(),
-		BasePath:  c.GetBasePath(),
-		TLS:       c.GetTls(),
-		URL:       c.GetUrl(),
+		Type:        typ,
+		Endpoint:    c.GetEndpoint(),
+		Region:      c.GetRegion(),
+		Bucket:      c.GetBucket(),
+		AccessKey:   c.GetAccessKey(),
+		SecretKey:   c.GetSecretKey(),
+		Prefix:      c.GetPrefix(),
+		UseSSL:      c.GetUseSsl(),
+		PathStyle:   c.GetPathStyle(),
+		PublicURL:   publicBaseOf(c.GetPublicUrl()),
+		CacheMaxAge: c.GetCacheMaxAge(),
+		PartSizeMB:  c.GetPartSizeMb(),
+		Host:        c.GetHost(),
+		Port:        int(c.GetPort()),
+		Username:    c.GetUsername(),
+		Password:    c.GetPassword(),
+		BasePath:    c.GetBasePath(),
+		TLS:         c.GetTls(),
+		URL:         c.GetUrl(),
 	}
 }
 
@@ -1139,20 +1181,22 @@ func (f *FileUsecase) toFileSourceInfo(rec *gen.FileSource) *v1.FileSourceInfo {
 		Enabled:      rec.Enabled,
 		Redirect_302: rec.Redirect302,
 		Config: &v1.FileSourceConfig{
-			Endpoint:  cfg.Endpoint,
-			Region:    cfg.Region,
-			Bucket:    cfg.Bucket,
-			AccessKey: cfg.AccessKey,
-			Prefix:    cfg.Prefix,
-			UseSsl:    cfg.UseSSL,
-			PathStyle: cfg.PathStyle,
-			PublicUrl: cfg.PublicURL,
-			Host:      cfg.Host,
-			Port:      int32(cfg.Port),
-			Username:  cfg.Username,
-			BasePath:  cfg.BasePath,
-			Tls:       cfg.TLS,
-			Url:       cfg.URL,
+			Endpoint:    cfg.Endpoint,
+			Region:      cfg.Region,
+			Bucket:      cfg.Bucket,
+			AccessKey:   cfg.AccessKey,
+			Prefix:      cfg.Prefix,
+			UseSsl:      cfg.UseSSL,
+			PathStyle:   cfg.PathStyle,
+			PublicUrl:   cfg.PublicURL,
+			CacheMaxAge: cfg.CacheMaxAge,
+			PartSizeMb:  cfg.PartSizeMB,
+			Host:        cfg.Host,
+			Port:        int32(cfg.Port),
+			Username:    cfg.Username,
+			BasePath:    cfg.BasePath,
+			Tls:         cfg.TLS,
+			Url:         cfg.URL,
 			// SecretKey / Password 不返回
 		},
 		Caps: &v1.FileSourceCaps{
@@ -1219,7 +1263,7 @@ func (f *FileUsecase) CreateFileSource(ctx context.Context, userID string, req *
 	if err := checkLocalSource(req.Type, req.Config); err != nil {
 		return nil, err
 	}
-	if err := checkPublicURL(req.Type, req.Config); err != nil {
+	if err := checkOSSConfig(req.Type, req.Config); err != nil {
 		return nil, err
 	}
 	cfgJSON, err := f.buildStoredConfig(req.Type, req.Config, nil)
@@ -1246,7 +1290,7 @@ func (f *FileUsecase) UpdateFileSource(ctx context.Context, req *v1.UpdateFileSo
 	if err := checkLocalSource(string(rec.Type), req.Config); err != nil {
 		return nil, err
 	}
-	if err := checkPublicURL(string(rec.Type), req.Config); err != nil {
+	if err := checkOSSConfig(string(rec.Type), req.Config); err != nil {
 		return nil, err
 	}
 	existing, _ := f.parseStoredConfig(rec)
@@ -1853,8 +1897,7 @@ func (f *FileUsecase) ServeShare(w http.ResponseWriter, r *http.Request) {
 	record(false)
 }
 
-// toUploadInfo 由数据库行 + 通用上传载体构造上传信息：part_urls/uploaded 来自来源在接口内填充的结果，
-// 来源透明（OSS=来源预签名直传地址；本地/FTP/WebDAV=momoko 上的分片地址）。
+// toUploadInfo 由数据库行 + 上传会话载体构造上传信息：part_urls 为各分片在 momoko 上的上传地址。
 func toUploadInfo(row *gen.FileUpload, u *file.Upload) *v1.UploadInfo {
 	info := &v1.UploadInfo{
 		UploadId:      row.ID,
@@ -1866,7 +1909,6 @@ func toUploadInfo(row *gen.FileUpload, u *file.Upload) *v1.UploadInfo {
 		Cancel:        row.Cancel,
 		ExpiredAt:     timestamppb.New(row.CreateTime.Add(UploadPeriod)),
 		PartUrls:      u.PartURLs,
-		SkipVerify:    u.SkipVerify,
 	}
 	if info.UploadedParts == nil {
 		info.UploadedParts = make(map[uint64]string)

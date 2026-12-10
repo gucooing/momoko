@@ -66,8 +66,8 @@ type ClientHook struct {
 	Game string `protobuf:"bytes,1,opt,name=game,proto3" json:"game,omitempty"`
 	// windows / android
 	Platform string `protobuf:"bytes,2,opt,name=platform,proto3" json:"platform,omitempty"`
-	// 对应的客户端版本号
-	Client int64 `protobuf:"varint,3,opt,name=client,proto3" json:"client,omitempty"`
+	// 对应的游戏客户端版本（如 1.1.12）
+	Client string `protobuf:"bytes,3,opt,name=client,proto3" json:"client,omitempty"`
 	// Hook 版本号
 	Version string `protobuf:"bytes,4,opt,name=version,proto3" json:"version,omitempty"`
 	// 加密后的大小（字节）
@@ -125,11 +125,11 @@ func (x *ClientHook) GetPlatform() string {
 	return ""
 }
 
-func (x *ClientHook) GetClient() int64 {
+func (x *ClientHook) GetClient() string {
 	if x != nil {
 		return x.Client
 	}
-	return 0
+	return ""
 }
 
 func (x *ClientHook) GetVersion() string {
@@ -748,7 +748,7 @@ const file_v1_client_hook_admin_proto_rawDesc = "" +
 	"ClientHook\x12\x12\n" +
 	"\x04game\x18\x01 \x01(\tR\x04game\x12\x1a\n" +
 	"\bplatform\x18\x02 \x01(\tR\bplatform\x12\x16\n" +
-	"\x06client\x18\x03 \x01(\x03R\x06client\x12\x18\n" +
+	"\x06client\x18\x03 \x01(\tR\x06client\x12\x18\n" +
 	"\aversion\x18\x04 \x01(\tR\aversion\x12\x12\n" +
 	"\x04size\x18\x05 \x01(\x03R\x04size\x12\x1a\n" +
 	"\buploader\x18\x06 \x01(\tR\buploader\x12;\n" +

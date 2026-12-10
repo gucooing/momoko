@@ -1200,11 +1200,11 @@ func (uc *PassportUsecase) PresignAvatar(ctx context.Context, userID, contentTyp
 	if _, err := uc.user(ctx, userID); err != nil {
 		return nil, err
 	}
-	url, token, err := uc.configUc.presignAvatar(ctx, avatarOwner(userID), contentType, size)
+	put, token, err := uc.configUc.presignAvatar(ctx, avatarOwner(userID), contentType, size)
 	if err != nil {
 		return nil, err
 	}
-	return &v1.PresignPassportAvatarResponse{UploadUrl: url, Token: token}, nil
+	return &v1.PresignPassportAvatarResponse{UploadUrl: put.URL, Token: token, UploadHeaders: put.Headers}, nil
 }
 
 // CompleteAvatar 确认直传的头像（替换素材头像与旧头像）。

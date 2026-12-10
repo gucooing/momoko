@@ -58,6 +58,8 @@ import (
 	"momoko/internal/data/ent/gen/predicate"
 	"momoko/internal/data/ent/gen/role"
 	"momoko/internal/data/ent/gen/session"
+	"momoko/internal/data/ent/gen/sponsorchannel"
+	"momoko/internal/data/ent/gen/sponsorcost"
 	"momoko/internal/data/ent/gen/sqlmigration"
 	"momoko/internal/data/ent/gen/sshhost"
 	"momoko/internal/data/ent/gen/systemconfig"
@@ -138,6 +140,8 @@ const (
 	TypeSQLMigration       = "SQLMigration"
 	TypeSSHHost            = "SSHHost"
 	TypeSession            = "Session"
+	TypeSponsorChannel     = "SponsorChannel"
+	TypeSponsorCost        = "SponsorCost"
 	TypeSystemConfig       = "SystemConfig"
 	TypeTask               = "Task"
 	TypeThemeAsset         = "ThemeAsset"
@@ -11121,8 +11125,7 @@ type ClientHookMutation struct {
 	update_time   *time.Time
 	game          *string
 	platform      *clienthook.Platform
-	client        *int64
-	addclient     *int64
+	client        *string
 	version       *string
 	sha256        *string
 	size          *int64
@@ -11386,13 +11389,12 @@ func (m *ClientHookMutation) ResetPlatform() {
 }
 
 // SetClient sets the "client" field.
-func (m *ClientHookMutation) SetClient(i int64) {
-	m.client = &i
-	m.addclient = nil
+func (m *ClientHookMutation) SetClient(s string) {
+	m.client = &s
 }
 
 // GetClient returns the value of the "client" field in the mutation.
-func (m *ClientHookMutation) GetClient() (r int64, exists bool) {
+func (m *ClientHookMutation) GetClient() (r string, exists bool) {
 	v := m.client
 	if v == nil {
 		return
@@ -11403,7 +11405,7 @@ func (m *ClientHookMutation) GetClient() (r int64, exists bool) {
 // OldClient returns the old "client" field's value of the ClientHook entity.
 // If the ClientHook object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ClientHookMutation) OldClient(ctx context.Context) (v int64, err error) {
+func (m *ClientHookMutation) OldClient(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldClient is only allowed on UpdateOne operations")
 	}
@@ -11417,28 +11419,9 @@ func (m *ClientHookMutation) OldClient(ctx context.Context) (v int64, err error)
 	return oldValue.Client, nil
 }
 
-// AddClient adds i to the "client" field.
-func (m *ClientHookMutation) AddClient(i int64) {
-	if m.addclient != nil {
-		*m.addclient += i
-	} else {
-		m.addclient = &i
-	}
-}
-
-// AddedClient returns the value that was added to the "client" field in this mutation.
-func (m *ClientHookMutation) AddedClient() (r int64, exists bool) {
-	v := m.addclient
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
 // ResetClient resets all changes to the "client" field.
 func (m *ClientHookMutation) ResetClient() {
 	m.client = nil
-	m.addclient = nil
 }
 
 // SetVersion sets the "version" field.
@@ -11887,7 +11870,7 @@ func (m *ClientHookMutation) SetField(name string, value ent.Value) error {
 		m.SetPlatform(v)
 		return nil
 	case clienthook.FieldClient:
-		v, ok := value.(int64)
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -11950,9 +11933,6 @@ func (m *ClientHookMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *ClientHookMutation) AddedFields() []string {
 	var fields []string
-	if m.addclient != nil {
-		fields = append(fields, clienthook.FieldClient)
-	}
 	if m.addsize != nil {
 		fields = append(fields, clienthook.FieldSize)
 	}
@@ -11964,8 +11944,6 @@ func (m *ClientHookMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *ClientHookMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case clienthook.FieldClient:
-		return m.AddedClient()
 	case clienthook.FieldSize:
 		return m.AddedSize()
 	}
@@ -11977,13 +11955,6 @@ func (m *ClientHookMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *ClientHookMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case clienthook.FieldClient:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddClient(v)
-		return nil
 	case clienthook.FieldSize:
 		v, ok := value.(int64)
 		if !ok {
@@ -17663,7 +17634,6 @@ type FileUploadMutation struct {
 	completed       *bool
 	cancel          *bool
 	source_id       *string
-	provider_ref    *string
 	buffer_local    *bool
 	active          *bool
 	clearedFields   map[string]struct{}
@@ -18273,42 +18243,6 @@ func (m *FileUploadMutation) ResetSourceID() {
 	m.source_id = nil
 }
 
-// SetProviderRef sets the "provider_ref" field.
-func (m *FileUploadMutation) SetProviderRef(s string) {
-	m.provider_ref = &s
-}
-
-// ProviderRef returns the value of the "provider_ref" field in the mutation.
-func (m *FileUploadMutation) ProviderRef() (r string, exists bool) {
-	v := m.provider_ref
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldProviderRef returns the old "provider_ref" field's value of the FileUpload entity.
-// If the FileUpload object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *FileUploadMutation) OldProviderRef(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldProviderRef is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldProviderRef requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldProviderRef: %w", err)
-	}
-	return oldValue.ProviderRef, nil
-}
-
-// ResetProviderRef resets all changes to the "provider_ref" field.
-func (m *FileUploadMutation) ResetProviderRef() {
-	m.provider_ref = nil
-}
-
 // SetBufferLocal sets the "buffer_local" field.
 func (m *FileUploadMutation) SetBufferLocal(b bool) {
 	m.buffer_local = &b
@@ -18509,7 +18443,7 @@ func (m *FileUploadMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *FileUploadMutation) Fields() []string {
-	fields := make([]string, 0, 15)
+	fields := make([]string, 0, 14)
 	if m.create_time != nil {
 		fields = append(fields, fileupload.FieldCreateTime)
 	}
@@ -18545,9 +18479,6 @@ func (m *FileUploadMutation) Fields() []string {
 	}
 	if m.source_id != nil {
 		fields = append(fields, fileupload.FieldSourceID)
-	}
-	if m.provider_ref != nil {
-		fields = append(fields, fileupload.FieldProviderRef)
 	}
 	if m.buffer_local != nil {
 		fields = append(fields, fileupload.FieldBufferLocal)
@@ -18587,8 +18518,6 @@ func (m *FileUploadMutation) Field(name string) (ent.Value, bool) {
 		return m.UserID()
 	case fileupload.FieldSourceID:
 		return m.SourceID()
-	case fileupload.FieldProviderRef:
-		return m.ProviderRef()
 	case fileupload.FieldBufferLocal:
 		return m.BufferLocal()
 	case fileupload.FieldActive:
@@ -18626,8 +18555,6 @@ func (m *FileUploadMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldUserID(ctx)
 	case fileupload.FieldSourceID:
 		return m.OldSourceID(ctx)
-	case fileupload.FieldProviderRef:
-		return m.OldProviderRef(ctx)
 	case fileupload.FieldBufferLocal:
 		return m.OldBufferLocal(ctx)
 	case fileupload.FieldActive:
@@ -18724,13 +18651,6 @@ func (m *FileUploadMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSourceID(v)
-		return nil
-	case fileupload.FieldProviderRef:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetProviderRef(v)
 		return nil
 	case fileupload.FieldBufferLocal:
 		v, ok := value.(bool)
@@ -18878,9 +18798,6 @@ func (m *FileUploadMutation) ResetField(name string) error {
 		return nil
 	case fileupload.FieldSourceID:
 		m.ResetSourceID()
-		return nil
-	case fileupload.FieldProviderRef:
-		m.ResetProviderRef()
 		return nil
 	case fileupload.FieldBufferLocal:
 		m.ResetBufferLocal()
@@ -58769,6 +58686,1315 @@ func (m *SessionMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Session edge %s", name)
+}
+
+// SponsorChannelMutation represents an operation that mutates the SponsorChannel nodes in the graph.
+type SponsorChannelMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *string
+	create_time   *time.Time
+	update_time   *time.Time
+	name          *string
+	description   *string
+	url           *string
+	sort          *int
+	addsort       *int
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*SponsorChannel, error)
+	predicates    []predicate.SponsorChannel
+}
+
+var _ ent.Mutation = (*SponsorChannelMutation)(nil)
+
+// sponsorchannelOption allows management of the mutation configuration using functional options.
+type sponsorchannelOption func(*SponsorChannelMutation)
+
+// newSponsorChannelMutation creates new mutation for the SponsorChannel entity.
+func newSponsorChannelMutation(c config, op Op, opts ...sponsorchannelOption) *SponsorChannelMutation {
+	m := &SponsorChannelMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSponsorChannel,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSponsorChannelID sets the ID field of the mutation.
+func withSponsorChannelID(id string) sponsorchannelOption {
+	return func(m *SponsorChannelMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SponsorChannel
+		)
+		m.oldValue = func(ctx context.Context) (*SponsorChannel, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SponsorChannel.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSponsorChannel sets the old SponsorChannel of the mutation.
+func withSponsorChannel(node *SponsorChannel) sponsorchannelOption {
+	return func(m *SponsorChannelMutation) {
+		m.oldValue = func(context.Context) (*SponsorChannel, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SponsorChannelMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SponsorChannelMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("gen: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SponsorChannel entities.
+func (m *SponsorChannelMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SponsorChannelMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SponsorChannelMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SponsorChannel.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreateTime sets the "create_time" field.
+func (m *SponsorChannelMutation) SetCreateTime(t time.Time) {
+	m.create_time = &t
+}
+
+// CreateTime returns the value of the "create_time" field in the mutation.
+func (m *SponsorChannelMutation) CreateTime() (r time.Time, exists bool) {
+	v := m.create_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreateTime returns the old "create_time" field's value of the SponsorChannel entity.
+// If the SponsorChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorChannelMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
+	}
+	return oldValue.CreateTime, nil
+}
+
+// ResetCreateTime resets all changes to the "create_time" field.
+func (m *SponsorChannelMutation) ResetCreateTime() {
+	m.create_time = nil
+}
+
+// SetUpdateTime sets the "update_time" field.
+func (m *SponsorChannelMutation) SetUpdateTime(t time.Time) {
+	m.update_time = &t
+}
+
+// UpdateTime returns the value of the "update_time" field in the mutation.
+func (m *SponsorChannelMutation) UpdateTime() (r time.Time, exists bool) {
+	v := m.update_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateTime returns the old "update_time" field's value of the SponsorChannel entity.
+// If the SponsorChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorChannelMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
+	}
+	return oldValue.UpdateTime, nil
+}
+
+// ResetUpdateTime resets all changes to the "update_time" field.
+func (m *SponsorChannelMutation) ResetUpdateTime() {
+	m.update_time = nil
+}
+
+// SetName sets the "name" field.
+func (m *SponsorChannelMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *SponsorChannelMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the SponsorChannel entity.
+// If the SponsorChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorChannelMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *SponsorChannelMutation) ResetName() {
+	m.name = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *SponsorChannelMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *SponsorChannelMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the SponsorChannel entity.
+// If the SponsorChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorChannelMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *SponsorChannelMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetURL sets the "url" field.
+func (m *SponsorChannelMutation) SetURL(s string) {
+	m.url = &s
+}
+
+// URL returns the value of the "url" field in the mutation.
+func (m *SponsorChannelMutation) URL() (r string, exists bool) {
+	v := m.url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldURL returns the old "url" field's value of the SponsorChannel entity.
+// If the SponsorChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorChannelMutation) OldURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldURL: %w", err)
+	}
+	return oldValue.URL, nil
+}
+
+// ResetURL resets all changes to the "url" field.
+func (m *SponsorChannelMutation) ResetURL() {
+	m.url = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *SponsorChannelMutation) SetSort(i int) {
+	m.sort = &i
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *SponsorChannelMutation) Sort() (r int, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the SponsorChannel entity.
+// If the SponsorChannel object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorChannelMutation) OldSort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds i to the "sort" field.
+func (m *SponsorChannelMutation) AddSort(i int) {
+	if m.addsort != nil {
+		*m.addsort += i
+	} else {
+		m.addsort = &i
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *SponsorChannelMutation) AddedSort() (r int, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *SponsorChannelMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// Where appends a list predicates to the SponsorChannelMutation builder.
+func (m *SponsorChannelMutation) Where(ps ...predicate.SponsorChannel) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SponsorChannelMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SponsorChannelMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SponsorChannel, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SponsorChannelMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SponsorChannelMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SponsorChannel).
+func (m *SponsorChannelMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SponsorChannelMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.create_time != nil {
+		fields = append(fields, sponsorchannel.FieldCreateTime)
+	}
+	if m.update_time != nil {
+		fields = append(fields, sponsorchannel.FieldUpdateTime)
+	}
+	if m.name != nil {
+		fields = append(fields, sponsorchannel.FieldName)
+	}
+	if m.description != nil {
+		fields = append(fields, sponsorchannel.FieldDescription)
+	}
+	if m.url != nil {
+		fields = append(fields, sponsorchannel.FieldURL)
+	}
+	if m.sort != nil {
+		fields = append(fields, sponsorchannel.FieldSort)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SponsorChannelMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case sponsorchannel.FieldCreateTime:
+		return m.CreateTime()
+	case sponsorchannel.FieldUpdateTime:
+		return m.UpdateTime()
+	case sponsorchannel.FieldName:
+		return m.Name()
+	case sponsorchannel.FieldDescription:
+		return m.Description()
+	case sponsorchannel.FieldURL:
+		return m.URL()
+	case sponsorchannel.FieldSort:
+		return m.Sort()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SponsorChannelMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case sponsorchannel.FieldCreateTime:
+		return m.OldCreateTime(ctx)
+	case sponsorchannel.FieldUpdateTime:
+		return m.OldUpdateTime(ctx)
+	case sponsorchannel.FieldName:
+		return m.OldName(ctx)
+	case sponsorchannel.FieldDescription:
+		return m.OldDescription(ctx)
+	case sponsorchannel.FieldURL:
+		return m.OldURL(ctx)
+	case sponsorchannel.FieldSort:
+		return m.OldSort(ctx)
+	}
+	return nil, fmt.Errorf("unknown SponsorChannel field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SponsorChannelMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case sponsorchannel.FieldCreateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreateTime(v)
+		return nil
+	case sponsorchannel.FieldUpdateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateTime(v)
+		return nil
+	case sponsorchannel.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case sponsorchannel.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case sponsorchannel.FieldURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetURL(v)
+		return nil
+	case sponsorchannel.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SponsorChannel field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SponsorChannelMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort != nil {
+		fields = append(fields, sponsorchannel.FieldSort)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SponsorChannelMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case sponsorchannel.FieldSort:
+		return m.AddedSort()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SponsorChannelMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case sponsorchannel.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SponsorChannel numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SponsorChannelMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SponsorChannelMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SponsorChannelMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown SponsorChannel nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SponsorChannelMutation) ResetField(name string) error {
+	switch name {
+	case sponsorchannel.FieldCreateTime:
+		m.ResetCreateTime()
+		return nil
+	case sponsorchannel.FieldUpdateTime:
+		m.ResetUpdateTime()
+		return nil
+	case sponsorchannel.FieldName:
+		m.ResetName()
+		return nil
+	case sponsorchannel.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case sponsorchannel.FieldURL:
+		m.ResetURL()
+		return nil
+	case sponsorchannel.FieldSort:
+		m.ResetSort()
+		return nil
+	}
+	return fmt.Errorf("unknown SponsorChannel field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SponsorChannelMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SponsorChannelMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SponsorChannelMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SponsorChannelMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SponsorChannelMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SponsorChannelMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SponsorChannelMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown SponsorChannel unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SponsorChannelMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown SponsorChannel edge %s", name)
+}
+
+// SponsorCostMutation represents an operation that mutates the SponsorCost nodes in the graph.
+type SponsorCostMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *string
+	create_time   *time.Time
+	update_time   *time.Time
+	name          *string
+	description   *string
+	amount        *int64
+	addamount     *int64
+	sort          *int
+	addsort       *int
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*SponsorCost, error)
+	predicates    []predicate.SponsorCost
+}
+
+var _ ent.Mutation = (*SponsorCostMutation)(nil)
+
+// sponsorcostOption allows management of the mutation configuration using functional options.
+type sponsorcostOption func(*SponsorCostMutation)
+
+// newSponsorCostMutation creates new mutation for the SponsorCost entity.
+func newSponsorCostMutation(c config, op Op, opts ...sponsorcostOption) *SponsorCostMutation {
+	m := &SponsorCostMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSponsorCost,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSponsorCostID sets the ID field of the mutation.
+func withSponsorCostID(id string) sponsorcostOption {
+	return func(m *SponsorCostMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SponsorCost
+		)
+		m.oldValue = func(ctx context.Context) (*SponsorCost, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SponsorCost.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSponsorCost sets the old SponsorCost of the mutation.
+func withSponsorCost(node *SponsorCost) sponsorcostOption {
+	return func(m *SponsorCostMutation) {
+		m.oldValue = func(context.Context) (*SponsorCost, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SponsorCostMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SponsorCostMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("gen: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of SponsorCost entities.
+func (m *SponsorCostMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SponsorCostMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SponsorCostMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SponsorCost.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreateTime sets the "create_time" field.
+func (m *SponsorCostMutation) SetCreateTime(t time.Time) {
+	m.create_time = &t
+}
+
+// CreateTime returns the value of the "create_time" field in the mutation.
+func (m *SponsorCostMutation) CreateTime() (r time.Time, exists bool) {
+	v := m.create_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreateTime returns the old "create_time" field's value of the SponsorCost entity.
+// If the SponsorCost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorCostMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
+	}
+	return oldValue.CreateTime, nil
+}
+
+// ResetCreateTime resets all changes to the "create_time" field.
+func (m *SponsorCostMutation) ResetCreateTime() {
+	m.create_time = nil
+}
+
+// SetUpdateTime sets the "update_time" field.
+func (m *SponsorCostMutation) SetUpdateTime(t time.Time) {
+	m.update_time = &t
+}
+
+// UpdateTime returns the value of the "update_time" field in the mutation.
+func (m *SponsorCostMutation) UpdateTime() (r time.Time, exists bool) {
+	v := m.update_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateTime returns the old "update_time" field's value of the SponsorCost entity.
+// If the SponsorCost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorCostMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
+	}
+	return oldValue.UpdateTime, nil
+}
+
+// ResetUpdateTime resets all changes to the "update_time" field.
+func (m *SponsorCostMutation) ResetUpdateTime() {
+	m.update_time = nil
+}
+
+// SetName sets the "name" field.
+func (m *SponsorCostMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *SponsorCostMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the SponsorCost entity.
+// If the SponsorCost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorCostMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *SponsorCostMutation) ResetName() {
+	m.name = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *SponsorCostMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *SponsorCostMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the SponsorCost entity.
+// If the SponsorCost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorCostMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *SponsorCostMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetAmount sets the "amount" field.
+func (m *SponsorCostMutation) SetAmount(i int64) {
+	m.amount = &i
+	m.addamount = nil
+}
+
+// Amount returns the value of the "amount" field in the mutation.
+func (m *SponsorCostMutation) Amount() (r int64, exists bool) {
+	v := m.amount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAmount returns the old "amount" field's value of the SponsorCost entity.
+// If the SponsorCost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorCostMutation) OldAmount(ctx context.Context) (v int64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAmount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAmount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAmount: %w", err)
+	}
+	return oldValue.Amount, nil
+}
+
+// AddAmount adds i to the "amount" field.
+func (m *SponsorCostMutation) AddAmount(i int64) {
+	if m.addamount != nil {
+		*m.addamount += i
+	} else {
+		m.addamount = &i
+	}
+}
+
+// AddedAmount returns the value that was added to the "amount" field in this mutation.
+func (m *SponsorCostMutation) AddedAmount() (r int64, exists bool) {
+	v := m.addamount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetAmount resets all changes to the "amount" field.
+func (m *SponsorCostMutation) ResetAmount() {
+	m.amount = nil
+	m.addamount = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *SponsorCostMutation) SetSort(i int) {
+	m.sort = &i
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *SponsorCostMutation) Sort() (r int, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the SponsorCost entity.
+// If the SponsorCost object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SponsorCostMutation) OldSort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds i to the "sort" field.
+func (m *SponsorCostMutation) AddSort(i int) {
+	if m.addsort != nil {
+		*m.addsort += i
+	} else {
+		m.addsort = &i
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *SponsorCostMutation) AddedSort() (r int, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *SponsorCostMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// Where appends a list predicates to the SponsorCostMutation builder.
+func (m *SponsorCostMutation) Where(ps ...predicate.SponsorCost) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SponsorCostMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SponsorCostMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SponsorCost, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SponsorCostMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SponsorCostMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SponsorCost).
+func (m *SponsorCostMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SponsorCostMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.create_time != nil {
+		fields = append(fields, sponsorcost.FieldCreateTime)
+	}
+	if m.update_time != nil {
+		fields = append(fields, sponsorcost.FieldUpdateTime)
+	}
+	if m.name != nil {
+		fields = append(fields, sponsorcost.FieldName)
+	}
+	if m.description != nil {
+		fields = append(fields, sponsorcost.FieldDescription)
+	}
+	if m.amount != nil {
+		fields = append(fields, sponsorcost.FieldAmount)
+	}
+	if m.sort != nil {
+		fields = append(fields, sponsorcost.FieldSort)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SponsorCostMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case sponsorcost.FieldCreateTime:
+		return m.CreateTime()
+	case sponsorcost.FieldUpdateTime:
+		return m.UpdateTime()
+	case sponsorcost.FieldName:
+		return m.Name()
+	case sponsorcost.FieldDescription:
+		return m.Description()
+	case sponsorcost.FieldAmount:
+		return m.Amount()
+	case sponsorcost.FieldSort:
+		return m.Sort()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SponsorCostMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case sponsorcost.FieldCreateTime:
+		return m.OldCreateTime(ctx)
+	case sponsorcost.FieldUpdateTime:
+		return m.OldUpdateTime(ctx)
+	case sponsorcost.FieldName:
+		return m.OldName(ctx)
+	case sponsorcost.FieldDescription:
+		return m.OldDescription(ctx)
+	case sponsorcost.FieldAmount:
+		return m.OldAmount(ctx)
+	case sponsorcost.FieldSort:
+		return m.OldSort(ctx)
+	}
+	return nil, fmt.Errorf("unknown SponsorCost field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SponsorCostMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case sponsorcost.FieldCreateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreateTime(v)
+		return nil
+	case sponsorcost.FieldUpdateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateTime(v)
+		return nil
+	case sponsorcost.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case sponsorcost.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case sponsorcost.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAmount(v)
+		return nil
+	case sponsorcost.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SponsorCost field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SponsorCostMutation) AddedFields() []string {
+	var fields []string
+	if m.addamount != nil {
+		fields = append(fields, sponsorcost.FieldAmount)
+	}
+	if m.addsort != nil {
+		fields = append(fields, sponsorcost.FieldSort)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SponsorCostMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case sponsorcost.FieldAmount:
+		return m.AddedAmount()
+	case sponsorcost.FieldSort:
+		return m.AddedSort()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SponsorCostMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case sponsorcost.FieldAmount:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAmount(v)
+		return nil
+	case sponsorcost.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SponsorCost numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SponsorCostMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SponsorCostMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SponsorCostMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown SponsorCost nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SponsorCostMutation) ResetField(name string) error {
+	switch name {
+	case sponsorcost.FieldCreateTime:
+		m.ResetCreateTime()
+		return nil
+	case sponsorcost.FieldUpdateTime:
+		m.ResetUpdateTime()
+		return nil
+	case sponsorcost.FieldName:
+		m.ResetName()
+		return nil
+	case sponsorcost.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case sponsorcost.FieldAmount:
+		m.ResetAmount()
+		return nil
+	case sponsorcost.FieldSort:
+		m.ResetSort()
+		return nil
+	}
+	return fmt.Errorf("unknown SponsorCost field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SponsorCostMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SponsorCostMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SponsorCostMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SponsorCostMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SponsorCostMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SponsorCostMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SponsorCostMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown SponsorCost unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SponsorCostMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown SponsorCost edge %s", name)
 }
 
 // SystemConfigMutation represents an operation that mutates the SystemConfig nodes in the graph.

@@ -342,6 +342,16 @@ export interface FileSourceConfig {
    */
   publicUrl: string;
   /**
+   * 缓存时长（秒）：Momoko 往这个来源写入的文件都带上 Cache-Control: public, max-age=<它>，公开访问时浏览器和 CDN
+   * 在这段时间内不回源；0 为不带。0 到 31536000（一年）
+   */
+  cacheMaxAge: number;
+  /**
+   * 上传的分片大小（MiB）：不超过一片的文件整个一次 PUT，更大的按它分片上传（文件大到会超过 10000 片时自动加大）。
+   * 5 到 5120，0 为默认 64
+   */
+  partSizeMb: number;
+  /**
    * —— FTP / WebDAV ——
    * 主机
    */
@@ -885,7 +895,7 @@ export interface CancelFileUploadResponse {
 
 /** 上传信息 */
 export interface UploadInfo {
-  /** 上传会话 id */
+  /** 上传会话 id；对象存储直传（direct）时为空 */
   uploadId: string;
   /** 实际分片大小（字节） */
   partSize: number;
@@ -903,16 +913,10 @@ export interface UploadInfo {
   expiredAt:
     | Date
     | undefined;
-  /**
-   * 各分片的上传地址（分片序号→地址）。本机、FTP、WebDAV 为 momoko 的 /api/v1/uploads/{上传}/{分片}（要登录），
-   * OSS 为来源自己的预签名地址。前端对每片 PUT 到这里。
-   */
+  /** 各分片在 momoko 上的上传地址 /api/v1/uploads/{上传}/{分片}（要登录）：前端对每片 PUT 到这里 */
   partUrls: { [key: number]: string };
-  /**
-   * 分片直传到来源（OSS）：查一次状态也要请求来源（按次计费），PUT 全部成功后直接收尾，不查状态补传；
-   * 缺片由收尾报错，重试时按已传分片续传
-   */
-  skipVerify: boolean;
+  /** 对象存储直传：有它时按它传，不用上面的会话字段 */
+  direct: DirectUpload | undefined;
 }
 
 export interface UploadInfo_UploadedPartsEntry {
@@ -921,6 +925,61 @@ export interface UploadInfo_UploadedPartsEntry {
 }
 
 export interface UploadInfo_PartUrlsEntry {
+  key: number;
+  value: string;
+}
+
+/**
+ * 对象存储预签名直传（标准 S3）：浏览器直接请求桶，Momoko 只签名、不记这次上传。
+ * 不超过一片的文件 PUT 到 put_url，成功即完成；更大的先 POST create_url 建分片上传（桶回 UploadId），
+ * 再用 PresignDirectUploadParts 签各片、合并、中止的地址。
+ */
+export interface DirectUpload {
+  /** 整文件 PUT 地址；分片上传时为空 */
+  putUrl: string;
+  /** 建分片上传的 POST 地址；整文件 PUT 时为空 */
+  createUrl: string;
+  /** 请求 put_url / create_url 时要带上的请求头（Cache-Control 等）：已签进签名 */
+  headers: { [key: string]: string };
+  /** 分片大小（字节） */
+  partSize: number;
+  /** 总分片数 */
+  totalParts: number;
+  /** 地址过期时间 */
+  expiredAt: Date | undefined;
+}
+
+export interface DirectUpload_HeadersEntry {
+  key: string;
+  value: string;
+}
+
+export interface PresignDirectUploadPartsRequest {
+  /** 文件来源 id（对象存储） */
+  sourceId: string;
+  /** 上传到的目录 */
+  path: string;
+  /** 文件名称 */
+  fileName: string;
+  /** 桶回的 UploadId */
+  uploadId: string;
+  /** 总分片数（1 到 10000） */
+  totalParts: number;
+}
+
+/** 分片上传各步的签名地址 */
+export interface DirectUploadParts {
+  /** 各片的 PUT 地址（分片序号→地址），桶在响应头 ETag 里回这片的标识 */
+  partUrls: { [key: number]: string };
+  /** 合并的 POST 地址：请求体为 CompleteMultipartUpload XML（各片序号与 ETag） */
+  completeUrl: string;
+  /** 中止的 DELETE 地址 */
+  abortUrl: string;
+  /** 地址过期时间 */
+  expiredAt: Date | undefined;
+}
+
+export interface DirectUploadParts_PartUrlsEntry {
   key: number;
   value: string;
 }

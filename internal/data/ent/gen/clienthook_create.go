@@ -64,7 +64,7 @@ func (_c *ClientHookCreate) SetPlatform(v clienthook.Platform) *ClientHookCreate
 }
 
 // SetClient sets the "client" field.
-func (_c *ClientHookCreate) SetClient(v int64) *ClientHookCreate {
+func (_c *ClientHookCreate) SetClient(v string) *ClientHookCreate {
 	_c.mutation.SetClient(v)
 	return _c
 }
@@ -308,7 +308,7 @@ func (_c *ClientHookCreate) createSpec() (*ClientHook, *sqlgraph.CreateSpec) {
 		_node.Platform = value
 	}
 	if value, ok := _c.mutation.GetClient(); ok {
-		_spec.SetField(clienthook.FieldClient, field.TypeInt64, value)
+		_spec.SetField(clienthook.FieldClient, field.TypeString, value)
 		_node.Client = value
 	}
 	if value, ok := _c.mutation.Version(); ok {

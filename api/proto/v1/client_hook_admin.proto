@@ -59,8 +59,8 @@ message ClientHook {
   string game = 1;
   // windows / android
   string platform = 2;
-  // 对应的客户端版本号
-  int64 client = 3;
+  // 对应的游戏客户端版本（如 1.1.12）
+  string client = 3;
   // Hook 版本号
   string version = 4;
   // 加密后的大小（字节）

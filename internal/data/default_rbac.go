@@ -91,6 +91,8 @@ var (
 		newDefaultMenu("menu_15_2_button_0", entmenu.TypeButton, "", "处理订单", "", new("menu_15_2"), 0, constant.PayOrderEdit, entmenu.StatusActive),
 		newDefaultMenu("menu_15_3", entmenu.TypeMenu, "/pay/merchants", "商户", "HOutline:BuildingStorefrontIcon", new("menu_15"), 0, constant.PayView, entmenu.StatusActive),
 		newDefaultMenu("menu_15_3_button_0", entmenu.TypeButton, "", "管理商户", "", new("menu_15_3"), 0, constant.PayMerchantEdit, entmenu.StatusActive),
+		// 赞助：通行证赞助页上的赞助渠道与每月成本
+		newDefaultMenu("menu_15_4", entmenu.TypeMenu, "/pay/sponsor", "赞助", "HOutline:HeartIcon", new("menu_15"), 3, constant.SponsorManage, entmenu.StatusActive),
 
 		// 文件：一个页面，标签 文件管理 / 分享 / 文件源（PC 侧边栏把标签展开成三个入口）
 		newDefaultMenu("menu_3", entmenu.TypeDirectory, "", "文件", "HOutline:InboxStackIcon", nil, 5, "", entmenu.StatusActive),

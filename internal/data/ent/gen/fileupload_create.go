@@ -137,20 +137,6 @@ func (_c *FileUploadCreate) SetNillableSourceID(v *string) *FileUploadCreate {
 	return _c
 }
 
-// SetProviderRef sets the "provider_ref" field.
-func (_c *FileUploadCreate) SetProviderRef(v string) *FileUploadCreate {
-	_c.mutation.SetProviderRef(v)
-	return _c
-}
-
-// SetNillableProviderRef sets the "provider_ref" field if the given value is not nil.
-func (_c *FileUploadCreate) SetNillableProviderRef(v *string) *FileUploadCreate {
-	if v != nil {
-		_c.SetProviderRef(*v)
-	}
-	return _c
-}
-
 // SetBufferLocal sets the "buffer_local" field.
 func (_c *FileUploadCreate) SetBufferLocal(v bool) *FileUploadCreate {
 	_c.mutation.SetBufferLocal(v)
@@ -260,10 +246,6 @@ func (_c *FileUploadCreate) defaults() {
 		v := fileupload.DefaultSourceID
 		_c.mutation.SetSourceID(v)
 	}
-	if _, ok := _c.mutation.ProviderRef(); !ok {
-		v := fileupload.DefaultProviderRef
-		_c.mutation.SetProviderRef(v)
-	}
 	if _, ok := _c.mutation.BufferLocal(); !ok {
 		v := fileupload.DefaultBufferLocal
 		_c.mutation.SetBufferLocal(v)
@@ -317,9 +299,6 @@ func (_c *FileUploadCreate) check() error {
 		if err := fileupload.SourceIDValidator(v); err != nil {
 			return &ValidationError{Name: "source_id", err: fmt.Errorf(`gen: validator failed for field "FileUpload.source_id": %w`, err)}
 		}
-	}
-	if _, ok := _c.mutation.ProviderRef(); !ok {
-		return &ValidationError{Name: "provider_ref", err: errors.New(`gen: missing required field "FileUpload.provider_ref"`)}
 	}
 	if _, ok := _c.mutation.BufferLocal(); !ok {
 		return &ValidationError{Name: "buffer_local", err: errors.New(`gen: missing required field "FileUpload.buffer_local"`)}
@@ -406,10 +385,6 @@ func (_c *FileUploadCreate) createSpec() (*FileUpload, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SourceID(); ok {
 		_spec.SetField(fileupload.FieldSourceID, field.TypeString, value)
 		_node.SourceID = value
-	}
-	if value, ok := _c.mutation.ProviderRef(); ok {
-		_spec.SetField(fileupload.FieldProviderRef, field.TypeString, value)
-		_node.ProviderRef = value
 	}
 	if value, ok := _c.mutation.BufferLocal(); ok {
 		_spec.SetField(fileupload.FieldBufferLocal, field.TypeBool, value)
@@ -651,18 +626,6 @@ func (u *FileUploadUpsert) SetSourceID(v string) *FileUploadUpsert {
 // UpdateSourceID sets the "source_id" field to the value that was provided on create.
 func (u *FileUploadUpsert) UpdateSourceID() *FileUploadUpsert {
 	u.SetExcluded(fileupload.FieldSourceID)
-	return u
-}
-
-// SetProviderRef sets the "provider_ref" field.
-func (u *FileUploadUpsert) SetProviderRef(v string) *FileUploadUpsert {
-	u.Set(fileupload.FieldProviderRef, v)
-	return u
-}
-
-// UpdateProviderRef sets the "provider_ref" field to the value that was provided on create.
-func (u *FileUploadUpsert) UpdateProviderRef() *FileUploadUpsert {
-	u.SetExcluded(fileupload.FieldProviderRef)
 	return u
 }
 
@@ -919,20 +882,6 @@ func (u *FileUploadUpsertOne) SetSourceID(v string) *FileUploadUpsertOne {
 func (u *FileUploadUpsertOne) UpdateSourceID() *FileUploadUpsertOne {
 	return u.Update(func(s *FileUploadUpsert) {
 		s.UpdateSourceID()
-	})
-}
-
-// SetProviderRef sets the "provider_ref" field.
-func (u *FileUploadUpsertOne) SetProviderRef(v string) *FileUploadUpsertOne {
-	return u.Update(func(s *FileUploadUpsert) {
-		s.SetProviderRef(v)
-	})
-}
-
-// UpdateProviderRef sets the "provider_ref" field to the value that was provided on create.
-func (u *FileUploadUpsertOne) UpdateProviderRef() *FileUploadUpsertOne {
-	return u.Update(func(s *FileUploadUpsert) {
-		s.UpdateProviderRef()
 	})
 }
 
@@ -1361,20 +1310,6 @@ func (u *FileUploadUpsertBulk) SetSourceID(v string) *FileUploadUpsertBulk {
 func (u *FileUploadUpsertBulk) UpdateSourceID() *FileUploadUpsertBulk {
 	return u.Update(func(s *FileUploadUpsert) {
 		s.UpdateSourceID()
-	})
-}
-
-// SetProviderRef sets the "provider_ref" field.
-func (u *FileUploadUpsertBulk) SetProviderRef(v string) *FileUploadUpsertBulk {
-	return u.Update(func(s *FileUploadUpsert) {
-		s.SetProviderRef(v)
-	})
-}
-
-// UpdateProviderRef sets the "provider_ref" field to the value that was provided on create.
-func (u *FileUploadUpsertBulk) UpdateProviderRef() *FileUploadUpsertBulk {
-	return u.Update(func(s *FileUploadUpsert) {
-		s.UpdateProviderRef()
 	})
 }
 

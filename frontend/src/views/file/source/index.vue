@@ -388,6 +388,8 @@ const emptyConfig = (): FileSourceConfig => ({
   useSsl: true,
   pathStyle: false,
   publicUrl: '',
+  cacheMaxAge: 0,
+  partSizeMb: 0,
   host: '',
   port: 21,
   username: '',

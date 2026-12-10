@@ -57,6 +57,8 @@ import (
 	"momoko/internal/data/ent/gen/portforwardstat"
 	"momoko/internal/data/ent/gen/role"
 	"momoko/internal/data/ent/gen/session"
+	"momoko/internal/data/ent/gen/sponsorchannel"
+	"momoko/internal/data/ent/gen/sponsorcost"
 	"momoko/internal/data/ent/gen/sqlmigration"
 	"momoko/internal/data/ent/gen/sshhost"
 	"momoko/internal/data/ent/gen/systemconfig"
@@ -186,6 +188,8 @@ func checkColumn(t, c string) error {
 			sqlmigration.Table:       sqlmigration.ValidColumn,
 			sshhost.Table:            sshhost.ValidColumn,
 			session.Table:            session.ValidColumn,
+			sponsorchannel.Table:     sponsorchannel.ValidColumn,
+			sponsorcost.Table:        sponsorcost.ValidColumn,
 			systemconfig.Table:       systemconfig.ValidColumn,
 			task.Table:               task.ValidColumn,
 			themeasset.Table:         themeasset.ValidColumn,

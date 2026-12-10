@@ -55,15 +55,16 @@ var (
 	ErrDecrypt    = errors.New("解密失败")
 	ErrKeyRequest = errors.New("取密钥的请求解不开")
 
-	gamePattern = regexp.MustCompile(`^[a-z0-9_-]{1,32}$`)
+	gamePattern   = regexp.MustCompile(`^[a-z0-9_-]{1,32}$`)
+	clientPattern = regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z._-]{0,31}$`)
 )
 
 // Manifest 包的信息。
 type Manifest struct {
 	Game     string `json:"game"`
 	Platform string `json:"platform"`
-	// Client 对应的客户端版本号
-	Client int64 `json:"client"`
+	// Client 对应的游戏客户端版本（游戏自己的版本号，如 1.1.12）
+	Client string `json:"client"`
 	// Version 给人看的 Hook 版本号
 	Version string `json:"version"`
 }
@@ -93,8 +94,8 @@ func (m Manifest) Check() error {
 	if m.Platform != PlatformWindows && m.Platform != PlatformAndroid {
 		return fmt.Errorf("平台只能是 windows 或 android：%q", m.Platform)
 	}
-	if m.Client < 1 {
-		return fmt.Errorf("客户端版本号要大于 0：%d", m.Client)
+	if !clientPattern.MatchString(m.Client) {
+		return fmt.Errorf("游戏客户端版本不对：%q", m.Client)
 	}
 	if v := strings.TrimSpace(m.Version); v == "" || v != m.Version || len(v) > 64 {
 		return fmt.Errorf("版本号不对：%q", m.Version)

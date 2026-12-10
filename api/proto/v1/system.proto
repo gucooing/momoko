@@ -1736,6 +1736,12 @@ enum OperationType {
   OperationTypePayOrderMarkPaid = 179;
   OperationTypeClientHookSave = 180;
   OperationTypeClientHookDelete = 181;
+  OperationTypeSponsorChannelCreate = 182;
+  OperationTypeSponsorChannelUpdate = 183;
+  OperationTypeSponsorChannelDelete = 184;
+  OperationTypeSponsorCostCreate = 185;
+  OperationTypeSponsorCostUpdate = 186;
+  OperationTypeSponsorCostDelete = 187;
 }
 
 message ListOperationLogsRequest {

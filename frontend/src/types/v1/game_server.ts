@@ -416,10 +416,17 @@ export interface PresignGameServerAppMediaRequest {
 }
 
 export interface PresignGameServerAppMediaResponse {
-  /** 浏览器用 PUT 把文件直接传到这个地址（Content-Type 与申请时相同） */
+  /** 浏览器用 PUT 把文件直接传到这个地址，带上 upload_headers */
   uploadUrl: string;
   /** 上传凭证：上传完成后原样交回 */
   token: string;
+  /** PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝 */
+  uploadHeaders: { [key: string]: string };
+}
+
+export interface PresignGameServerAppMediaResponse_UploadHeadersEntry {
+  key: string;
+  value: string;
 }
 
 export interface CompleteGameServerAppMediaRequest {

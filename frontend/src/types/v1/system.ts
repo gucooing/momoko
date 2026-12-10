@@ -362,6 +362,12 @@ export enum OperationType {
   OperationTypePayOrderMarkPaid = "OperationTypePayOrderMarkPaid",
   OperationTypeClientHookSave = "OperationTypeClientHookSave",
   OperationTypeClientHookDelete = "OperationTypeClientHookDelete",
+  OperationTypeSponsorChannelCreate = "OperationTypeSponsorChannelCreate",
+  OperationTypeSponsorChannelUpdate = "OperationTypeSponsorChannelUpdate",
+  OperationTypeSponsorChannelDelete = "OperationTypeSponsorChannelDelete",
+  OperationTypeSponsorCostCreate = "OperationTypeSponsorCostCreate",
+  OperationTypeSponsorCostUpdate = "OperationTypeSponsorCostUpdate",
+  OperationTypeSponsorCostDelete = "OperationTypeSponsorCostDelete",
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 

@@ -226,10 +226,17 @@ export interface PresignPassportAvatarRequest {
 }
 
 export interface PresignPassportAvatarResponse {
-  /** 预签名 PUT 地址（浏览器直传） */
+  /** 预签名 PUT 地址（浏览器直传，带上 upload_headers） */
   uploadUrl: string;
   /** 上传凭证（完成时原样带回） */
   token: string;
+  /** PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝 */
+  uploadHeaders: { [key: string]: string };
+}
+
+export interface PresignPassportAvatarResponse_UploadHeadersEntry {
+  key: string;
+  value: string;
 }
 
 export interface CompletePassportAvatarRequest {

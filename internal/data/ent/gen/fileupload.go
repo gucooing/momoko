@@ -43,8 +43,6 @@ type FileUpload struct {
 	UserID string `json:"user_id,omitempty"`
 	// 目标文件来源id，空=本地
 	SourceID string `json:"source_id,omitempty"`
-	// 来源侧上传句柄(如OSS multipart uploadID)
-	ProviderRef string `json:"provider_ref,omitempty"`
 	// 分片是否缓冲在目标目录旁(本地类来源)
 	BufferLocal bool `json:"buffer_local,omitempty"`
 	// 进行中=true，收尾或取消后为空
@@ -95,7 +93,7 @@ func (*FileUpload) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case fileupload.FieldFileSize, fileupload.FieldChunkSize, fileupload.FieldTotalChunks:
 			values[i] = new(sql.NullInt64)
-		case fileupload.FieldID, fileupload.FieldHash, fileupload.FieldPath, fileupload.FieldFileName, fileupload.FieldUserID, fileupload.FieldSourceID, fileupload.FieldProviderRef:
+		case fileupload.FieldID, fileupload.FieldHash, fileupload.FieldPath, fileupload.FieldFileName, fileupload.FieldUserID, fileupload.FieldSourceID:
 			values[i] = new(sql.NullString)
 		case fileupload.FieldCreateTime, fileupload.FieldUpdateTime:
 			values[i] = new(sql.NullTime)
@@ -192,12 +190,6 @@ func (_m *FileUpload) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SourceID = value.String
 			}
-		case fileupload.FieldProviderRef:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field provider_ref", values[i])
-			} else if value.Valid {
-				_m.ProviderRef = value.String
-			}
 		case fileupload.FieldBufferLocal:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field buffer_local", values[i])
@@ -292,9 +284,6 @@ func (_m *FileUpload) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source_id=")
 	builder.WriteString(_m.SourceID)
-	builder.WriteString(", ")
-	builder.WriteString("provider_ref=")
-	builder.WriteString(_m.ProviderRef)
 	builder.WriteString(", ")
 	builder.WriteString("buffer_local=")
 	builder.WriteString(fmt.Sprintf("%v", _m.BufferLocal))

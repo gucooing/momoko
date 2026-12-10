@@ -4289,6 +4289,25 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.CancelDockerTaskResponse'
+    /api/v1/file/direct-upload/parts:
+        post:
+            tags:
+                - FileManager
+            description: 给浏览器建好的对象存储分片上传签各片 PUT、合并 POST 与中止 DELETE 的地址（只签名，不请求桶）
+            operationId: FileManager_PresignDirectUploadParts
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.PresignDirectUploadPartsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.DirectUploadParts'
     /api/v1/file/downloads:
         post:
             tags:
@@ -4823,7 +4842,7 @@ paths:
         post:
             tags:
                 - FileManager
-            description: 开始或续传一次上传
+            description: 开始一次上传：对象存储来源给预签名直传（Momoko 只签名、不记这次上传），其余来源开始或续传上传会话
             operationId: FileManager_CreateFileUpload
             requestBody:
                 content:
@@ -13191,6 +13210,161 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/v1.AdminEditRoleResponse'
+    /api/v1/sponsor:
+        get:
+            tags:
+                - SponsorService
+            description: 赞助页要的全部内容：赞助渠道、每月成本与合计（都按管理后台的排序）
+            operationId: SponsorService_GetSponsorPage
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.SponsorPage'
+    /api/v1/sponsor/channels:
+        get:
+            tags:
+                - SponsorAdminService
+            description: 全部赞助渠道，按排序
+            operationId: SponsorAdminService_ListSponsorChannels
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListSponsorChannelsResponse'
+        post:
+            tags:
+                - SponsorAdminService
+            operationId: SponsorAdminService_CreateSponsorChannel
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.CreateSponsorChannelRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.SponsorChannel'
+    /api/v1/sponsor/channels/{id}:
+        put:
+            tags:
+                - SponsorAdminService
+            operationId: SponsorAdminService_UpdateSponsorChannel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.UpdateSponsorChannelRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.SponsorChannel'
+        delete:
+            tags:
+                - SponsorAdminService
+            operationId: SponsorAdminService_DeleteSponsorChannel
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.SponsorAdminEmpty'
+    /api/v1/sponsor/costs:
+        get:
+            tags:
+                - SponsorAdminService
+            description: 全部成本，按排序，带每月合计
+            operationId: SponsorAdminService_ListSponsorCosts
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.ListSponsorCostsResponse'
+        post:
+            tags:
+                - SponsorAdminService
+            operationId: SponsorAdminService_CreateSponsorCost
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.CreateSponsorCostRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.SponsorCost'
+    /api/v1/sponsor/costs/{id}:
+        put:
+            tags:
+                - SponsorAdminService
+            operationId: SponsorAdminService_UpdateSponsorCost
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/v1.UpdateSponsorCostRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.SponsorCost'
+        delete:
+            tags:
+                - SponsorAdminService
+            operationId: SponsorAdminService_DeleteSponsorCost
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/v1.SponsorAdminEmpty'
     /api/v1/system/downloads:
         get:
             tags:
@@ -16466,7 +16640,7 @@ components:
                     description: windows / android
                 client:
                     type: string
-                    description: 对应的客户端版本号
+                    description: 对应的游戏客户端版本（如 1.1.12）
                 version:
                     type: string
                     description: Hook 版本号
@@ -17595,6 +17769,31 @@ components:
                     type: string
                     description: 提取码（分享设了的话）
             description: 换访问会话
+        v1.CreateSponsorChannelRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+                url:
+                    type: string
+                sort:
+                    type: integer
+                    format: int32
+        v1.CreateSponsorCostRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+                amount:
+                    type: string
+                    description: 每月金额（分），不能为负
+                sort:
+                    type: integer
+                    format: int32
         v1.CreateThemeRequest:
             type: object
             properties:
@@ -17958,6 +18157,53 @@ components:
                     type: string
                     description: 当前会话id
             description: 获取登录设备响应
+        v1.DirectUpload:
+            type: object
+            properties:
+                putUrl:
+                    type: string
+                    description: 整文件 PUT 地址；分片上传时为空
+                createUrl:
+                    type: string
+                    description: 建分片上传的 POST 地址；整文件 PUT 时为空
+                headers:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: 请求 put_url / create_url 时要带上的请求头（Cache-Control 等）：已签进签名
+                partSize:
+                    type: string
+                    description: 分片大小（字节）
+                totalParts:
+                    type: string
+                    description: 总分片数
+                expiredAt:
+                    type: string
+                    description: 地址过期时间
+                    format: date-time
+            description: |-
+                对象存储预签名直传（标准 S3）：浏览器直接请求桶，Momoko 只签名、不记这次上传。
+                 不超过一片的文件 PUT 到 put_url，成功即完成；更大的先 POST create_url 建分片上传（桶回 UploadId），
+                 再用 PresignDirectUploadParts 签各片、合并、中止的地址。
+        v1.DirectUploadParts:
+            type: object
+            properties:
+                partUrls:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: 各片的 PUT 地址（分片序号→地址），桶在响应头 ETag 里回这片的标识
+                completeUrl:
+                    type: string
+                    description: 合并的 POST 地址：请求体为 CompleteMultipartUpload XML（各片序号与 ETag）
+                abortUrl:
+                    type: string
+                    description: 中止的 DELETE 地址
+                expiredAt:
+                    type: string
+                    description: 地址过期时间
+                    format: date-time
+            description: 分片上传各步的签名地址
         v1.DisablePassportTotpRequest:
             type: object
             properties:
@@ -19966,6 +20212,16 @@ components:
                     description: |-
                         公开访问地址：桶对外公开读取的地址（如 R2 的 r2.dev 或自定义域名、CDN 域名），对象的公开链接为它 + "/" + 对象 key；
                          为空表示这个来源不提供公开链接（不能用作头像与应用图片的储存）
+                cacheMaxAge:
+                    type: string
+                    description: |-
+                        缓存时长（秒）：Momoko 往这个来源写入的文件都带上 Cache-Control: public, max-age=<它>，公开访问时浏览器和 CDN
+                         在这段时间内不回源；0 为不带。0 到 31536000（一年）
+                partSizeMb:
+                    type: string
+                    description: |-
+                        上传的分片大小（MiB）：不超过一片的文件整个一次 PUT，更大的按它分片上传（文件大到会超过 10000 片时自动加大）。
+                         5 到 5120，0 为默认 64
                 host:
                     type: string
                     description: |-
@@ -23567,6 +23823,23 @@ components:
                         - $ref: '#/components/schemas/v1.ShareStats'
                     description: 统计
             description: 我的分享
+        v1.ListSponsorChannelsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.SponsorChannel'
+        v1.ListSponsorCostsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.SponsorCost'
+                total:
+                    type: string
+                    description: 每月合计（分）
         v1.ListTasksResponse:
             type: object
             properties:
@@ -26032,6 +26305,24 @@ components:
                     type: string
                     description: 累计出站流量(字节)
             description: 端口转发时间序列采样点
+        v1.PresignDirectUploadPartsRequest:
+            type: object
+            properties:
+                sourceId:
+                    type: string
+                    description: 文件来源 id（对象存储）
+                path:
+                    type: string
+                    description: 上传到的目录
+                fileName:
+                    type: string
+                    description: 文件名称
+                uploadId:
+                    type: string
+                    description: 桶回的 UploadId
+                totalParts:
+                    type: string
+                    description: 总分片数（1 到 10000）
         v1.PresignGameServerAppMediaRequest:
             type: object
             properties:
@@ -26053,10 +26344,15 @@ components:
             properties:
                 uploadUrl:
                     type: string
-                    description: 浏览器用 PUT 把文件直接传到这个地址（Content-Type 与申请时相同）
+                    description: 浏览器用 PUT 把文件直接传到这个地址，带上 upload_headers
                 token:
                     type: string
                     description: 上传凭证：上传完成后原样交回
+                uploadHeaders:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝
         v1.PresignMyAvatarUploadRequest:
             type: object
             properties:
@@ -26072,10 +26368,15 @@ components:
             properties:
                 uploadUrl:
                     type: string
-                    description: 预签名直传地址：PUT 文件内容，Content-Type 与文件大小须与申请时一致（已签进签名）
+                    description: 预签名直传地址：PUT 文件内容并带上 upload_headers，文件大小须与申请时一致（已签进签名）
                 uploadToken:
                     type: string
                     description: 上传凭证：上传成功后交给 CompleteMyAvatarUpload（加密，绑定本人与本次对象，限时有效）
+                uploadHeaders:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝
             description: 申请上传头像响应
         v1.PresignPassportAvatarRequest:
             type: object
@@ -26089,10 +26390,15 @@ components:
             properties:
                 uploadUrl:
                     type: string
-                    description: 预签名 PUT 地址（浏览器直传）
+                    description: 预签名 PUT 地址（浏览器直传，带上 upload_headers）
                 token:
                     type: string
                     description: 上传凭证（完成时原样带回）
+                uploadHeaders:
+                    type: object
+                    additionalProperties:
+                        type: string
+                    description: PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝
         v1.PromptAgentSessionRequest:
             type: object
             properties:
@@ -27704,6 +28010,93 @@ components:
                     format: date-time
                 updatedBy:
                     type: string
+        v1.SponsorAdminEmpty:
+            type: object
+            properties: {}
+        v1.SponsorChannel:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                    description: 名称（如「爱发电」），最多 32 个字
+                description:
+                    type: string
+                    description: 说明（如「支持支付宝、微信」），最多 200 个字，可以为空
+                url:
+                    type: string
+                    description: 赞助地址（http / https），玩家点开去这里
+                sort:
+                    type: integer
+                    description: 排序：小的在前，一样的先建的在前
+                    format: int32
+                createTime:
+                    type: string
+                    format: date-time
+                updateTime:
+                    type: string
+                    format: date-time
+            description: 一个赞助渠道。
+        v1.SponsorCost:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                    description: 名称（如「服务器」），最多 32 个字
+                description:
+                    type: string
+                    description: 说明（如「4 核 8G，按月付」），最多 200 个字，可以为空
+                amount:
+                    type: string
+                    description: 每月金额（分，人民币）
+                sort:
+                    type: integer
+                    description: 排序：小的在前，一样的先建的在前
+                    format: int32
+                createTime:
+                    type: string
+                    format: date-time
+                updateTime:
+                    type: string
+                    format: date-time
+            description: 一项每月成本。
+        v1.SponsorPage:
+            type: object
+            properties:
+                channels:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.SponsorPageChannel'
+                costs:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/v1.SponsorPageCost'
+                total:
+                    type: string
+                    description: 每月合计（分）
+        v1.SponsorPageChannel:
+            type: object
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+                url:
+                    type: string
+                    description: 赞助地址（http / https）
+        v1.SponsorPageCost:
+            type: object
+            properties:
+                name:
+                    type: string
+                description:
+                    type: string
+                amount:
+                    type: string
+                    description: 每月金额（分，人民币）
         v1.StartDockerContainerRequest:
             type: object
             properties:
@@ -28634,7 +29027,7 @@ components:
             properties:
                 base:
                     type: string
-                    description: 基于哪套内置配色（没改过的 token 取它的值）：sakura / mint / volt / grape / sunset / classic / mono
+                    description: 基于哪套内置配色（没改过的 token 取它的值）：standard / sakura / mint / volt / grape / sunset / classic
                 tokensLight:
                     type: object
                     additionalProperties:
@@ -30333,6 +30726,34 @@ components:
                 config:
                     $ref: '#/components/schemas/v1.SiteConfig'
             description: 更新站点常规配置响应
+        v1.UpdateSponsorChannelRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                url:
+                    type: string
+                sort:
+                    type: integer
+                    format: int32
+        v1.UpdateSponsorCostRequest:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                amount:
+                    type: string
+                sort:
+                    type: integer
+                    format: int32
         v1.UpdateStatus:
             type: object
             properties:
@@ -30489,7 +30910,7 @@ components:
             properties:
                 uploadId:
                     type: string
-                    description: 上传会话 id
+                    description: 上传会话 id；对象存储直传（direct）时为空
                 partSize:
                     type: string
                     description: 实际分片大小（字节）
@@ -30518,14 +30939,11 @@ components:
                     type: object
                     additionalProperties:
                         type: string
-                    description: |-
-                        各分片的上传地址（分片序号→地址）。本机、FTP、WebDAV 为 momoko 的 /api/v1/uploads/{上传}/{分片}（要登录），
-                         OSS 为来源自己的预签名地址。前端对每片 PUT 到这里。
-                skipVerify:
-                    type: boolean
-                    description: |-
-                        分片直传到来源（OSS）：查一次状态也要请求来源（按次计费），PUT 全部成功后直接收尾，不查状态补传；
-                         缺片由收尾报错，重试时按已传分片续传
+                    description: 各分片在 momoko 上的上传地址 /api/v1/uploads/{上传}/{分片}（要登录）：前端对每片 PUT 到这里
+                direct:
+                    allOf:
+                        - $ref: '#/components/schemas/v1.DirectUpload'
+                    description: 对象存储直传：有它时按它传，不用上面的会话字段
             description: 上传信息
         v1.UploadPassportClientLogRequest:
             type: object
@@ -30579,7 +30997,7 @@ components:
             properties:
                 theme:
                     type: string
-                    description: 当前主题：内置主题为配色键（sakura / mint / volt / grape / sunset / classic / mono），「我的主题」为主题 id
+                    description: 当前主题：内置主题为配色键（standard / sakura / mint / volt / grape / sunset / classic），「我的主题」为主题 id
                 mode:
                     type: string
                     description: 深浅色：light / dark / auto（跟随系统）
@@ -34112,6 +34530,10 @@ tags:
     - name: PayAdminService
     - name: PayMerchantService
     - name: PayUserService
+    - name: SponsorAdminService
+      description: 管理后台的赞助：配置通行证赞助页上的赞助渠道（玩家点开去赞助的地址）和每月成本。只在主控上。
+    - name: SponsorService
+      description: 通行证端口上的赞助页：赞助渠道（玩家点开去赞助）和每月成本，由管理后台「支付 → 赞助」配置。
     - name: System
       description: 系统管理
     - name: TaskManager

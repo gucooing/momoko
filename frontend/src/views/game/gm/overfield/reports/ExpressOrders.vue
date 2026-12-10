@@ -118,7 +118,7 @@ void load()
   color: var(--m-bad);
 }
 .ofe__link {
-  color: var(--m-link);
+  color: var(--m-pInk);
   text-decoration: none;
 }
 .ofe__stack {

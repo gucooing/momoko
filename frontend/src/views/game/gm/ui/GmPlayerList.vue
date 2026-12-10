@@ -297,7 +297,7 @@ const view = (p: GmPlayerRow) => void router.push(gmPlayerPath(ctx.game.value, c
   align-items: center;
   gap: 4px;
   max-width: 100%;
-  color: var(--m-link);
+  color: var(--m-pInk);
   text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;

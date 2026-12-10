@@ -71,6 +71,8 @@ var (
 	ErrFileSourceType            = response.BadRequest("文件来源类型不合法")
 	ErrStorageSourceType         = response.BadRequest("储存只能选择填写了公开访问地址的对象存储（S3）来源")
 	ErrFileSourcePublicURL       = response.BadRequest("公开访问地址需是 http:// 或 https:// 开头的完整地址（不带 ? 和 #）")
+	ErrFileSourceCacheMaxAge     = response.BadRequest("缓存时长需在 0 到一年之间")
+	ErrFileSourcePartSize        = response.BadRequest("分片大小需在 5 到 5120 MB 之间")
 	ErrShareSessionInvalid       = response.Unauthorized("分享访问已失效，请重新打开分享页")
 	ErrTaskNotFound              = response.BadRequest("任务不存在")
 	ErrOIDCClientName            = response.BadRequest("OIDC 客户端名称不能为空")

@@ -121,7 +121,7 @@ void load()
 }
 .ofgl__link {
   font-size: 13px;
-  color: var(--m-link);
+  color: var(--m-pInk);
   text-decoration: none;
 }
 </style>

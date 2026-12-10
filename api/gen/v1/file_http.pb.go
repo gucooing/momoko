@@ -42,6 +42,7 @@ const OperationFileManagerGetShareMeta = "/v1.FileManager/GetShareMeta"
 const OperationFileManagerListFileSources = "/v1.FileManager/ListFileSources"
 const OperationFileManagerListShareDir = "/v1.FileManager/ListShareDir"
 const OperationFileManagerListShares = "/v1.FileManager/ListShares"
+const OperationFileManagerPresignDirectUploadParts = "/v1.FileManager/PresignDirectUploadParts"
 const OperationFileManagerRenameFileSystem = "/v1.FileManager/RenameFileSystem"
 const OperationFileManagerTestFileSource = "/v1.FileManager/TestFileSource"
 const OperationFileManagerUnzipFileSystem = "/v1.FileManager/UnzipFileSystem"
@@ -65,7 +66,7 @@ type FileManagerHTTPServer interface {
 	CreateFileSource(context.Context, *CreateFileSourceRequest) (*CreateFileSourceResponse, error)
 	// CreateFileSystem 创建指定文件/文件夹(系统级)
 	CreateFileSystem(context.Context, *CreateFileSystemRequest) (*CreateFileSystemResponse, error)
-	// CreateFileUpload 开始或续传一次上传
+	// CreateFileUpload 开始一次上传：对象存储来源给预签名直传（Momoko 只签名、不记这次上传），其余来源开始或续传上传会话
 	CreateFileUpload(context.Context, *CreateFileUploadRequest) (*UploadInfo, error)
 	// CreateShare 分享一个文件或文件夹
 	CreateShare(context.Context, *CreateShareRequest) (*Share, error)
@@ -95,6 +96,8 @@ type FileManagerHTTPServer interface {
 	ListShareDir(context.Context, *ListShareDirRequest) (*ListShareDirResponse, error)
 	// ListShares 我的分享
 	ListShares(context.Context, *ListSharesRequest) (*ListSharesResponse, error)
+	// PresignDirectUploadParts 给浏览器建好的对象存储分片上传签各片 PUT、合并 POST 与中止 DELETE 的地址（只签名，不请求桶）
+	PresignDirectUploadParts(context.Context, *PresignDirectUploadPartsRequest) (*DirectUploadParts, error)
 	// RenameFileSystem 重命名指定文件/文件夹(系统级)
 	RenameFileSystem(context.Context, *RenameFileSystemRequest) (*RenameFileSystemResponse, error)
 	// TestFileSource 测试文件来源连通性(系统级)
@@ -125,6 +128,7 @@ func RegisterFileManagerHTTPServer(s *http.Server, srv FileManagerHTTPServer) {
 	r.GET("/api/v1/file/upload/status", _FileManager_GetFileUploadStatus0_HTTP_Handler(srv))
 	r.POST("/api/v1/file/upload/complete", _FileManager_CompleteFileUpload0_HTTP_Handler(srv))
 	r.POST("/api/v1/file/upload/cancel", _FileManager_CancelFileUpload0_HTTP_Handler(srv))
+	r.POST("/api/v1/file/direct-upload/parts", _FileManager_PresignDirectUploadParts0_HTTP_Handler(srv))
 	r.POST("/api/v1/file/shares", _FileManager_CreateShare0_HTTP_Handler(srv))
 	r.GET("/api/v1/file/shares", _FileManager_ListShares0_HTTP_Handler(srv))
 	r.PUT("/api/v1/file/shares/{id}", _FileManager_UpdateShare0_HTTP_Handler(srv))
@@ -482,6 +486,28 @@ func _FileManager_CancelFileUpload0_HTTP_Handler(srv FileManagerHTTPServer) func
 	}
 }
 
+func _FileManager_PresignDirectUploadParts0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in PresignDirectUploadPartsRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationFileManagerPresignDirectUploadParts)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.PresignDirectUploadParts(ctx, req.(*PresignDirectUploadPartsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DirectUploadParts)
+		return ctx.Result(200, reply)
+	}
+}
+
 func _FileManager_CreateShare0_HTTP_Handler(srv FileManagerHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
 		var in CreateShareRequest
@@ -763,7 +789,7 @@ type FileManagerHTTPClient interface {
 	CreateFileSource(ctx context.Context, req *CreateFileSourceRequest, opts ...http.CallOption) (rsp *CreateFileSourceResponse, err error)
 	// CreateFileSystem 创建指定文件/文件夹(系统级)
 	CreateFileSystem(ctx context.Context, req *CreateFileSystemRequest, opts ...http.CallOption) (rsp *CreateFileSystemResponse, err error)
-	// CreateFileUpload 开始或续传一次上传
+	// CreateFileUpload 开始一次上传：对象存储来源给预签名直传（Momoko 只签名、不记这次上传），其余来源开始或续传上传会话
 	CreateFileUpload(ctx context.Context, req *CreateFileUploadRequest, opts ...http.CallOption) (rsp *UploadInfo, err error)
 	// CreateShare 分享一个文件或文件夹
 	CreateShare(ctx context.Context, req *CreateShareRequest, opts ...http.CallOption) (rsp *Share, err error)
@@ -793,6 +819,8 @@ type FileManagerHTTPClient interface {
 	ListShareDir(ctx context.Context, req *ListShareDirRequest, opts ...http.CallOption) (rsp *ListShareDirResponse, err error)
 	// ListShares 我的分享
 	ListShares(ctx context.Context, req *ListSharesRequest, opts ...http.CallOption) (rsp *ListSharesResponse, err error)
+	// PresignDirectUploadParts 给浏览器建好的对象存储分片上传签各片 PUT、合并 POST 与中止 DELETE 的地址（只签名，不请求桶）
+	PresignDirectUploadParts(ctx context.Context, req *PresignDirectUploadPartsRequest, opts ...http.CallOption) (rsp *DirectUploadParts, err error)
 	// RenameFileSystem 重命名指定文件/文件夹(系统级)
 	RenameFileSystem(ctx context.Context, req *RenameFileSystemRequest, opts ...http.CallOption) (rsp *RenameFileSystemResponse, err error)
 	// TestFileSource 测试文件来源连通性(系统级)
@@ -925,7 +953,7 @@ func (c *FileManagerHTTPClientImpl) CreateFileSystem(ctx context.Context, in *Cr
 	return &out, nil
 }
 
-// CreateFileUpload 开始或续传一次上传
+// CreateFileUpload 开始一次上传：对象存储来源给预签名直传（Momoko 只签名、不记这次上传），其余来源开始或续传上传会话
 func (c *FileManagerHTTPClientImpl) CreateFileUpload(ctx context.Context, in *CreateFileUploadRequest, opts ...http.CallOption) (*UploadInfo, error) {
 	var out UploadInfo
 	pattern := "/api/v1/file/uploads"
@@ -1129,6 +1157,20 @@ func (c *FileManagerHTTPClientImpl) ListShares(ctx context.Context, in *ListShar
 	opts = append(opts, http.Operation(OperationFileManagerListShares))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// PresignDirectUploadParts 给浏览器建好的对象存储分片上传签各片 PUT、合并 POST 与中止 DELETE 的地址（只签名，不请求桶）
+func (c *FileManagerHTTPClientImpl) PresignDirectUploadParts(ctx context.Context, in *PresignDirectUploadPartsRequest, opts ...http.CallOption) (*DirectUploadParts, error) {
+	var out DirectUploadParts
+	pattern := "/api/v1/file/direct-upload/parts"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationFileManagerPresignDirectUploadParts))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
 		return nil, err
 	}

@@ -118,7 +118,7 @@ export const useUserStore = defineStore('user', () => {
   const uploadAvatar = async (file: File) => {
     const { data: presign } = await presignMyAvatarUpload({ contentType: file.type, size: file.size })
     if (!presign?.uploadUrl || !presign.uploadToken) throw new Error(translate('avatar.uploadFailed'))
-    await putAvatarToStorage(presign.uploadUrl, file)
+    await putAvatarToStorage(presign.uploadUrl, presign.uploadHeaders, file)
     const { data } = await completeMyAvatarUpload({ uploadToken: presign.uploadToken })
     if (data?.user) applyUserInfo(data.user)
     else await getUserInfo()

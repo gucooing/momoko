@@ -644,6 +644,30 @@ func (f SessionFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.SessionMutation", m)
 }
 
+// The SponsorChannelFunc type is an adapter to allow the use of ordinary
+// function as SponsorChannel mutator.
+type SponsorChannelFunc func(context.Context, *gen.SponsorChannelMutation) (gen.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SponsorChannelFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.SponsorChannelMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.SponsorChannelMutation", m)
+}
+
+// The SponsorCostFunc type is an adapter to allow the use of ordinary
+// function as SponsorCost mutator.
+type SponsorCostFunc func(context.Context, *gen.SponsorCostMutation) (gen.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SponsorCostFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.SponsorCostMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.SponsorCostMutation", m)
+}
+
 // The SystemConfigFunc type is an adapter to allow the use of ordinary
 // function as SystemConfig mutator.
 type SystemConfigFunc func(context.Context, *gen.SystemConfigMutation) (gen.Value, error)

@@ -2459,10 +2459,12 @@ func (x *PresignGameServerAppMediaRequest) GetFileName() string {
 
 type PresignGameServerAppMediaResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 浏览器用 PUT 把文件直接传到这个地址（Content-Type 与申请时相同）
+	// 浏览器用 PUT 把文件直接传到这个地址，带上 upload_headers
 	UploadUrl string `protobuf:"bytes,1,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
 	// 上传凭证：上传完成后原样交回
-	Token         string `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	Token string `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	// PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝
+	UploadHeaders map[string]string `protobuf:"bytes,3,rep,name=upload_headers,json=uploadHeaders,proto3" json:"upload_headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2509,6 +2511,13 @@ func (x *PresignGameServerAppMediaResponse) GetToken() string {
 		return x.Token
 	}
 	return ""
+}
+
+func (x *PresignGameServerAppMediaResponse) GetUploadHeaders() map[string]string {
+	if x != nil {
+		return x.UploadHeaders
+	}
+	return nil
 }
 
 type CompleteGameServerAppMediaRequest struct {
@@ -6009,11 +6018,15 @@ const file_v1_game_server_proto_rawDesc = "" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12!\n" +
 	"\fcontent_type\x18\x03 \x01(\tR\vcontentType\x12\x12\n" +
 	"\x04size\x18\x04 \x01(\x03R\x04size\x12\x1b\n" +
-	"\tfile_name\x18\x05 \x01(\tR\bfileName\"X\n" +
+	"\tfile_name\x18\x05 \x01(\tR\bfileName\"\xfb\x01\n" +
 	"!PresignGameServerAppMediaResponse\x12\x1d\n" +
 	"\n" +
 	"upload_url\x18\x01 \x01(\tR\tuploadUrl\x12\x14\n" +
-	"\x05token\x18\x02 \x01(\tR\x05token\"I\n" +
+	"\x05token\x18\x02 \x01(\tR\x05token\x12_\n" +
+	"\x0eupload_headers\x18\x03 \x03(\v28.v1.PresignGameServerAppMediaResponse.UploadHeadersEntryR\ruploadHeaders\x1a@\n" +
+	"\x12UploadHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"I\n" +
 	"!CompleteGameServerAppMediaRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05token\x18\x02 \x01(\tR\x05token\"E\n" +
@@ -6340,7 +6353,7 @@ func file_v1_game_server_proto_rawDescGZIP() []byte {
 	return file_v1_game_server_proto_rawDescData
 }
 
-var file_v1_game_server_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
+var file_v1_game_server_proto_msgTypes = make([]protoimpl.MessageInfo, 83)
 var file_v1_game_server_proto_goTypes = []any{
 	(*GameAdapterCapability)(nil),                 // 0: v1.GameAdapterCapability
 	(*GameAdapterRole)(nil),                       // 1: v1.GameAdapterRole
@@ -6422,56 +6435,57 @@ var file_v1_game_server_proto_goTypes = []any{
 	nil,                                           // 77: v1.GameServerCheck.ParamsEntry
 	nil,                                           // 78: v1.DetectGameServerDirRequest.ListensEntry
 	nil,                                           // 79: v1.DetectGameServerDirResponse.ListensEntry
-	nil,                                           // 80: v1.GameServerProbe.ParamsEntry
-	nil,                                           // 81: v1.GameServerHistoryEntry.ParamsEntry
-	(*GameServerBrief)(nil),                       // 82: v1.GameServerBrief
-	(*timestamppb.Timestamp)(nil),                 // 83: google.protobuf.Timestamp
-	(*structpb.Value)(nil),                        // 84: google.protobuf.Value
-	(*structpb.Struct)(nil),                       // 85: google.protobuf.Struct
-	(*GetInstanceFileListRequest)(nil),            // 86: v1.GetInstanceFileListRequest
-	(*GetInstanceFileTreeRequest)(nil),            // 87: v1.GetInstanceFileTreeRequest
-	(*CreateInstanceFileRequest)(nil),             // 88: v1.CreateInstanceFileRequest
-	(*RenameInstanceFileRequest)(nil),             // 89: v1.RenameInstanceFileRequest
-	(*CopyInstanceFileRequest)(nil),               // 90: v1.CopyInstanceFileRequest
-	(*CutInstanceFileRequest)(nil),                // 91: v1.CutInstanceFileRequest
-	(*BatchDeleteInstanceFileRequest)(nil),        // 92: v1.BatchDeleteInstanceFileRequest
-	(*BatchCompressInstanceFileRequest)(nil),      // 93: v1.BatchCompressInstanceFileRequest
-	(*UnzipInstanceFileRequest)(nil),              // 94: v1.UnzipInstanceFileRequest
-	(*EditInstanceFileRequest)(nil),               // 95: v1.EditInstanceFileRequest
-	(*InstanceFileDownloadRequest)(nil),           // 96: v1.InstanceFileDownloadRequest
-	(*InstanceFileUploadRequest)(nil),             // 97: v1.InstanceFileUploadRequest
-	(*GetInstanceFileListResponse)(nil),           // 98: v1.GetInstanceFileListResponse
-	(*GetInstanceFileTreeResponse)(nil),           // 99: v1.GetInstanceFileTreeResponse
-	(*CreateInstanceFileResponse)(nil),            // 100: v1.CreateInstanceFileResponse
-	(*RenameInstanceFileResponse)(nil),            // 101: v1.RenameInstanceFileResponse
-	(*CopyInstanceFileResponse)(nil),              // 102: v1.CopyInstanceFileResponse
-	(*CutInstanceFileResponse)(nil),               // 103: v1.CutInstanceFileResponse
-	(*BatchDeleteInstanceFileResponse)(nil),       // 104: v1.BatchDeleteInstanceFileResponse
-	(*BatchCompressInstanceFileResponse)(nil),     // 105: v1.BatchCompressInstanceFileResponse
-	(*UnzipInstanceFileResponse)(nil),             // 106: v1.UnzipInstanceFileResponse
-	(*EditInstanceFileResponse)(nil),              // 107: v1.EditInstanceFileResponse
-	(*FileDownload)(nil),                          // 108: v1.FileDownload
-	(*UploadInfo)(nil),                            // 109: v1.UploadInfo
+	nil,                                           // 80: v1.PresignGameServerAppMediaResponse.UploadHeadersEntry
+	nil,                                           // 81: v1.GameServerProbe.ParamsEntry
+	nil,                                           // 82: v1.GameServerHistoryEntry.ParamsEntry
+	(*GameServerBrief)(nil),                       // 83: v1.GameServerBrief
+	(*timestamppb.Timestamp)(nil),                 // 84: google.protobuf.Timestamp
+	(*structpb.Value)(nil),                        // 85: google.protobuf.Value
+	(*structpb.Struct)(nil),                       // 86: google.protobuf.Struct
+	(*GetInstanceFileListRequest)(nil),            // 87: v1.GetInstanceFileListRequest
+	(*GetInstanceFileTreeRequest)(nil),            // 88: v1.GetInstanceFileTreeRequest
+	(*CreateInstanceFileRequest)(nil),             // 89: v1.CreateInstanceFileRequest
+	(*RenameInstanceFileRequest)(nil),             // 90: v1.RenameInstanceFileRequest
+	(*CopyInstanceFileRequest)(nil),               // 91: v1.CopyInstanceFileRequest
+	(*CutInstanceFileRequest)(nil),                // 92: v1.CutInstanceFileRequest
+	(*BatchDeleteInstanceFileRequest)(nil),        // 93: v1.BatchDeleteInstanceFileRequest
+	(*BatchCompressInstanceFileRequest)(nil),      // 94: v1.BatchCompressInstanceFileRequest
+	(*UnzipInstanceFileRequest)(nil),              // 95: v1.UnzipInstanceFileRequest
+	(*EditInstanceFileRequest)(nil),               // 96: v1.EditInstanceFileRequest
+	(*InstanceFileDownloadRequest)(nil),           // 97: v1.InstanceFileDownloadRequest
+	(*InstanceFileUploadRequest)(nil),             // 98: v1.InstanceFileUploadRequest
+	(*GetInstanceFileListResponse)(nil),           // 99: v1.GetInstanceFileListResponse
+	(*GetInstanceFileTreeResponse)(nil),           // 100: v1.GetInstanceFileTreeResponse
+	(*CreateInstanceFileResponse)(nil),            // 101: v1.CreateInstanceFileResponse
+	(*RenameInstanceFileResponse)(nil),            // 102: v1.RenameInstanceFileResponse
+	(*CopyInstanceFileResponse)(nil),              // 103: v1.CopyInstanceFileResponse
+	(*CutInstanceFileResponse)(nil),               // 104: v1.CutInstanceFileResponse
+	(*BatchDeleteInstanceFileResponse)(nil),       // 105: v1.BatchDeleteInstanceFileResponse
+	(*BatchCompressInstanceFileResponse)(nil),     // 106: v1.BatchCompressInstanceFileResponse
+	(*UnzipInstanceFileResponse)(nil),             // 107: v1.UnzipInstanceFileResponse
+	(*EditInstanceFileResponse)(nil),              // 108: v1.EditInstanceFileResponse
+	(*FileDownload)(nil),                          // 109: v1.FileDownload
+	(*UploadInfo)(nil),                            // 110: v1.UploadInfo
 }
 var file_v1_game_server_proto_depIdxs = []int32{
 	0,   // 0: v1.GameAdapter.capabilities:type_name -> v1.GameAdapterCapability
 	1,   // 1: v1.GameAdapter.roles:type_name -> v1.GameAdapterRole
 	2,   // 2: v1.GameAdapter.client_endpoints:type_name -> v1.GameAdapterClientEndpoint
 	3,   // 3: v1.ListGameAdaptersResponse.items:type_name -> v1.GameAdapter
-	82,  // 4: v1.GameServerInfo.brief:type_name -> v1.GameServerBrief
-	83,  // 5: v1.GameServerInfo.key_rotated_at:type_name -> google.protobuf.Timestamp
-	83,  // 6: v1.GameServerInfo.probe_at:type_name -> google.protobuf.Timestamp
-	83,  // 7: v1.GameServerInfo.last_online_at:type_name -> google.protobuf.Timestamp
-	84,  // 8: v1.GameServerInfo.status:type_name -> google.protobuf.Value
-	83,  // 9: v1.GameServerInfo.status_at:type_name -> google.protobuf.Timestamp
+	83,  // 4: v1.GameServerInfo.brief:type_name -> v1.GameServerBrief
+	84,  // 5: v1.GameServerInfo.key_rotated_at:type_name -> google.protobuf.Timestamp
+	84,  // 6: v1.GameServerInfo.probe_at:type_name -> google.protobuf.Timestamp
+	84,  // 7: v1.GameServerInfo.last_online_at:type_name -> google.protobuf.Timestamp
+	85,  // 8: v1.GameServerInfo.status:type_name -> google.protobuf.Value
+	84,  // 9: v1.GameServerInfo.status_at:type_name -> google.protobuf.Timestamp
 	8,   // 10: v1.GameServerInfo.processes:type_name -> v1.GameServerProcessInfo
-	83,  // 11: v1.GameServerInfo.create_time:type_name -> google.protobuf.Timestamp
-	83,  // 12: v1.GameServerInfo.update_time:type_name -> google.protobuf.Timestamp
+	84,  // 11: v1.GameServerInfo.create_time:type_name -> google.protobuf.Timestamp
+	84,  // 12: v1.GameServerInfo.update_time:type_name -> google.protobuf.Timestamp
 	6,   // 13: v1.GameServerInfo.hosting:type_name -> v1.GameServerHostingOptions
 	54,  // 14: v1.GameServerInfo.running_tasks:type_name -> v1.GameServerTask
-	83,  // 15: v1.GameServerProcessInfo.start_time:type_name -> google.protobuf.Timestamp
+	84,  // 15: v1.GameServerProcessInfo.start_time:type_name -> google.protobuf.Timestamp
 	74,  // 16: v1.GameServerProcessInfo.listens:type_name -> v1.GameServerProcessInfo.ListensEntry
-	83,  // 17: v1.GameServerProcessInfo.stop_time:type_name -> google.protobuf.Timestamp
+	84,  // 17: v1.GameServerProcessInfo.stop_time:type_name -> google.protobuf.Timestamp
 	7,   // 18: v1.ListGameServersResponse.items:type_name -> v1.GameServerInfo
 	75,  // 19: v1.ListGameServersResponse.counts:type_name -> v1.ListGameServersResponse.CountsEntry
 	11,  // 20: v1.ListGameServersResponse.tags:type_name -> v1.GameServerTagCount
@@ -6485,139 +6499,140 @@ var file_v1_game_server_proto_depIdxs = []int32{
 	79,  // 28: v1.DetectGameServerDirResponse.listens:type_name -> v1.DetectGameServerDirResponse.ListensEntry
 	51,  // 29: v1.DetectGameServerDirResponse.build:type_name -> v1.GameServerBuildInfo
 	14,  // 30: v1.SwitchGameServerModeRequest.hosted:type_name -> v1.GameServerHostedSpec
-	7,   // 31: v1.GameServerClientAppResponse.info:type_name -> v1.GameServerInfo
-	7,   // 32: v1.GameServerPayResponse.info:type_name -> v1.GameServerInfo
-	7,   // 33: v1.RotateGameServerKeyResponse.info:type_name -> v1.GameServerInfo
-	83,  // 34: v1.GameServerProcessStats.start_time:type_name -> google.protobuf.Timestamp
-	80,  // 35: v1.GameServerProbe.params:type_name -> v1.GameServerProbe.ParamsEntry
-	42,  // 36: v1.GameServerOverview.processes:type_name -> v1.GameServerProcessStats
-	84,  // 37: v1.GameServerOverview.status:type_name -> google.protobuf.Value
-	43,  // 38: v1.GameServerOverview.probes:type_name -> v1.GameServerProbe
-	84,  // 39: v1.GameServerOverview.resource_health:type_name -> google.protobuf.Value
-	45,  // 40: v1.GameSettingsSection.fields:type_name -> v1.GameSettingsField
-	46,  // 41: v1.GameServerSettings.sections:type_name -> v1.GameSettingsSection
-	84,  // 42: v1.GameServerSettings.values:type_name -> google.protobuf.Value
-	83,  // 43: v1.GameServerSettings.modified_at:type_name -> google.protobuf.Timestamp
-	85,  // 44: v1.SaveGameServerSettingsRequest.values:type_name -> google.protobuf.Struct
-	83,  // 45: v1.GameServerBuildInfo.modified_at:type_name -> google.protobuf.Timestamp
-	83,  // 46: v1.GameServerBuildInfo.vcs_time:type_name -> google.protobuf.Timestamp
-	83,  // 47: v1.GameServerTaskLog.time:type_name -> google.protobuf.Timestamp
-	52,  // 48: v1.GameServerTask.steps:type_name -> v1.GameServerTaskStep
-	53,  // 49: v1.GameServerTask.logs:type_name -> v1.GameServerTaskLog
-	83,  // 50: v1.GameServerTask.create_time:type_name -> google.protobuf.Timestamp
-	83,  // 51: v1.GameServerTask.start_time:type_name -> google.protobuf.Timestamp
-	83,  // 52: v1.GameServerTask.end_time:type_name -> google.protobuf.Timestamp
-	51,  // 53: v1.GameServerBuild.current:type_name -> v1.GameServerBuildInfo
-	54,  // 54: v1.GameServerBuild.task:type_name -> v1.GameServerTask
-	83,  // 55: v1.GameServerBuild.last_update_time:type_name -> google.protobuf.Timestamp
-	51,  // 56: v1.GameServerBuild.uploads:type_name -> v1.GameServerBuildInfo
-	84,  // 57: v1.GameServerResource.progress:type_name -> google.protobuf.Value
-	84,  // 58: v1.GameServerResource.health:type_name -> google.protobuf.Value
-	84,  // 59: v1.GameServerResource.server_resource:type_name -> google.protobuf.Value
-	54,  // 60: v1.GameServerResource.task:type_name -> v1.GameServerTask
-	81,  // 61: v1.GameServerHistoryEntry.params:type_name -> v1.GameServerHistoryEntry.ParamsEntry
-	83,  // 62: v1.GameServerHistoryEntry.create_time:type_name -> google.protobuf.Timestamp
-	66,  // 63: v1.ListGameServerHistoryResponse.items:type_name -> v1.GameServerHistoryEntry
-	83,  // 64: v1.GameServerLogModule.modified_at:type_name -> google.protobuf.Timestamp
-	68,  // 65: v1.ListGameServerLogsResponse.modules:type_name -> v1.GameServerLogModule
-	83,  // 66: v1.GameServerLogEntry.time:type_name -> google.protobuf.Timestamp
-	85,  // 67: v1.GameServerLogEntry.attrs:type_name -> google.protobuf.Struct
-	72,  // 68: v1.TailGameServerLogResponse.items:type_name -> v1.GameServerLogEntry
-	4,   // 69: v1.GameServerService.ListGameAdapters:input_type -> v1.ListGameAdaptersRequest
-	9,   // 70: v1.GameServerService.ListGameServers:input_type -> v1.ListGameServersRequest
-	13,  // 71: v1.GameServerService.GetGameServer:input_type -> v1.GetGameServerRequest
-	15,  // 72: v1.GameServerService.CreateGameServer:input_type -> v1.CreateGameServerRequest
-	16,  // 73: v1.GameServerService.UpdateGameServer:input_type -> v1.UpdateGameServerRequest
-	17,  // 74: v1.GameServerService.DeleteGameServer:input_type -> v1.DeleteGameServerRequest
-	19,  // 75: v1.GameServerService.TestGameServer:input_type -> v1.TestGameServerRequest
-	22,  // 76: v1.GameServerService.RefreshGameServer:input_type -> v1.RefreshGameServerRequest
-	23,  // 77: v1.GameServerService.DetectGameServerDir:input_type -> v1.DetectGameServerDirRequest
-	25,  // 78: v1.GameServerService.SwitchGameServerMode:input_type -> v1.SwitchGameServerModeRequest
-	26,  // 79: v1.GameServerService.GenerateGameServerClientApp:input_type -> v1.GenerateGameServerClientAppRequest
-	31,  // 80: v1.GameServerService.ResetGameServerClientAppSecret:input_type -> v1.ResetGameServerClientAppSecretRequest
-	33,  // 81: v1.GameServerService.ConnectGameServerPay:input_type -> v1.ConnectGameServerPayRequest
-	27,  // 82: v1.GameServerService.PresignGameServerAppMedia:input_type -> v1.PresignGameServerAppMediaRequest
-	29,  // 83: v1.GameServerService.CompleteGameServerAppMedia:input_type -> v1.CompleteGameServerAppMediaRequest
-	30,  // 84: v1.GameServerService.DeleteGameServerAppMedia:input_type -> v1.DeleteGameServerAppMediaRequest
-	35,  // 85: v1.GameServerService.RotateGameServerKey:input_type -> v1.RotateGameServerKeyRequest
-	39,  // 86: v1.GameServerService.ControlGameServer:input_type -> v1.ControlGameServerRequest
-	37,  // 87: v1.GameServerService.ClearGameServerConsole:input_type -> v1.ClearGameServerConsoleRequest
-	40,  // 88: v1.GameServerService.UpdateGameServerHosting:input_type -> v1.UpdateGameServerHostingRequest
-	41,  // 89: v1.GameServerService.GetGameServerOverview:input_type -> v1.GetGameServerOverviewRequest
-	47,  // 90: v1.GameServerService.GetGameServerSettings:input_type -> v1.GetGameServerSettingsRequest
-	49,  // 91: v1.GameServerService.SaveGameServerSettings:input_type -> v1.SaveGameServerSettingsRequest
-	56,  // 92: v1.GameServerService.GetGameServerBuild:input_type -> v1.GetGameServerBuildRequest
-	58,  // 93: v1.GameServerService.CheckGameServerBuild:input_type -> v1.CheckGameServerBuildRequest
-	59,  // 94: v1.GameServerService.UpdateGameServerBuild:input_type -> v1.UpdateGameServerBuildRequest
-	60,  // 95: v1.GameServerService.GetGameServerResource:input_type -> v1.GetGameServerResourceRequest
-	62,  // 96: v1.GameServerService.RunGameServerResourceTask:input_type -> v1.RunGameServerResourceTaskRequest
-	63,  // 97: v1.GameServerService.GetGameServerTask:input_type -> v1.GetGameServerTaskRequest
-	64,  // 98: v1.GameServerService.CancelGameServerTask:input_type -> v1.CancelGameServerTaskRequest
-	65,  // 99: v1.GameServerService.ListGameServerHistory:input_type -> v1.ListGameServerHistoryRequest
-	69,  // 100: v1.GameServerService.ListGameServerLogs:input_type -> v1.ListGameServerLogsRequest
-	71,  // 101: v1.GameServerService.TailGameServerLog:input_type -> v1.TailGameServerLogRequest
-	86,  // 102: v1.GameServerService.GetGameServerFileList:input_type -> v1.GetInstanceFileListRequest
-	87,  // 103: v1.GameServerService.GetGameServerFileTree:input_type -> v1.GetInstanceFileTreeRequest
-	88,  // 104: v1.GameServerService.CreateGameServerFile:input_type -> v1.CreateInstanceFileRequest
-	89,  // 105: v1.GameServerService.RenameGameServerFile:input_type -> v1.RenameInstanceFileRequest
-	90,  // 106: v1.GameServerService.CopyGameServerFile:input_type -> v1.CopyInstanceFileRequest
-	91,  // 107: v1.GameServerService.CutGameServerFile:input_type -> v1.CutInstanceFileRequest
-	92,  // 108: v1.GameServerService.DeleteGameServerFiles:input_type -> v1.BatchDeleteInstanceFileRequest
-	93,  // 109: v1.GameServerService.CompressGameServerFiles:input_type -> v1.BatchCompressInstanceFileRequest
-	94,  // 110: v1.GameServerService.UnzipGameServerFile:input_type -> v1.UnzipInstanceFileRequest
-	95,  // 111: v1.GameServerService.EditGameServerFile:input_type -> v1.EditInstanceFileRequest
-	96,  // 112: v1.GameServerService.CreateGameServerFileDownload:input_type -> v1.InstanceFileDownloadRequest
-	97,  // 113: v1.GameServerService.CreateGameServerFileUpload:input_type -> v1.InstanceFileUploadRequest
-	5,   // 114: v1.GameServerService.ListGameAdapters:output_type -> v1.ListGameAdaptersResponse
-	12,  // 115: v1.GameServerService.ListGameServers:output_type -> v1.ListGameServersResponse
-	7,   // 116: v1.GameServerService.GetGameServer:output_type -> v1.GameServerInfo
-	7,   // 117: v1.GameServerService.CreateGameServer:output_type -> v1.GameServerInfo
-	7,   // 118: v1.GameServerService.UpdateGameServer:output_type -> v1.GameServerInfo
-	18,  // 119: v1.GameServerService.DeleteGameServer:output_type -> v1.DeleteGameServerResponse
-	21,  // 120: v1.GameServerService.TestGameServer:output_type -> v1.TestGameServerResponse
-	7,   // 121: v1.GameServerService.RefreshGameServer:output_type -> v1.GameServerInfo
-	24,  // 122: v1.GameServerService.DetectGameServerDir:output_type -> v1.DetectGameServerDirResponse
-	7,   // 123: v1.GameServerService.SwitchGameServerMode:output_type -> v1.GameServerInfo
-	32,  // 124: v1.GameServerService.GenerateGameServerClientApp:output_type -> v1.GameServerClientAppResponse
-	32,  // 125: v1.GameServerService.ResetGameServerClientAppSecret:output_type -> v1.GameServerClientAppResponse
-	34,  // 126: v1.GameServerService.ConnectGameServerPay:output_type -> v1.GameServerPayResponse
-	28,  // 127: v1.GameServerService.PresignGameServerAppMedia:output_type -> v1.PresignGameServerAppMediaResponse
-	7,   // 128: v1.GameServerService.CompleteGameServerAppMedia:output_type -> v1.GameServerInfo
-	7,   // 129: v1.GameServerService.DeleteGameServerAppMedia:output_type -> v1.GameServerInfo
-	36,  // 130: v1.GameServerService.RotateGameServerKey:output_type -> v1.RotateGameServerKeyResponse
-	7,   // 131: v1.GameServerService.ControlGameServer:output_type -> v1.GameServerInfo
-	38,  // 132: v1.GameServerService.ClearGameServerConsole:output_type -> v1.ClearGameServerConsoleResponse
-	7,   // 133: v1.GameServerService.UpdateGameServerHosting:output_type -> v1.GameServerInfo
-	44,  // 134: v1.GameServerService.GetGameServerOverview:output_type -> v1.GameServerOverview
-	48,  // 135: v1.GameServerService.GetGameServerSettings:output_type -> v1.GameServerSettings
-	50,  // 136: v1.GameServerService.SaveGameServerSettings:output_type -> v1.SaveGameServerSettingsResponse
-	57,  // 137: v1.GameServerService.GetGameServerBuild:output_type -> v1.GameServerBuild
-	51,  // 138: v1.GameServerService.CheckGameServerBuild:output_type -> v1.GameServerBuildInfo
-	55,  // 139: v1.GameServerService.UpdateGameServerBuild:output_type -> v1.GameServerTaskResponse
-	61,  // 140: v1.GameServerService.GetGameServerResource:output_type -> v1.GameServerResource
-	55,  // 141: v1.GameServerService.RunGameServerResourceTask:output_type -> v1.GameServerTaskResponse
-	54,  // 142: v1.GameServerService.GetGameServerTask:output_type -> v1.GameServerTask
-	54,  // 143: v1.GameServerService.CancelGameServerTask:output_type -> v1.GameServerTask
-	67,  // 144: v1.GameServerService.ListGameServerHistory:output_type -> v1.ListGameServerHistoryResponse
-	70,  // 145: v1.GameServerService.ListGameServerLogs:output_type -> v1.ListGameServerLogsResponse
-	73,  // 146: v1.GameServerService.TailGameServerLog:output_type -> v1.TailGameServerLogResponse
-	98,  // 147: v1.GameServerService.GetGameServerFileList:output_type -> v1.GetInstanceFileListResponse
-	99,  // 148: v1.GameServerService.GetGameServerFileTree:output_type -> v1.GetInstanceFileTreeResponse
-	100, // 149: v1.GameServerService.CreateGameServerFile:output_type -> v1.CreateInstanceFileResponse
-	101, // 150: v1.GameServerService.RenameGameServerFile:output_type -> v1.RenameInstanceFileResponse
-	102, // 151: v1.GameServerService.CopyGameServerFile:output_type -> v1.CopyInstanceFileResponse
-	103, // 152: v1.GameServerService.CutGameServerFile:output_type -> v1.CutInstanceFileResponse
-	104, // 153: v1.GameServerService.DeleteGameServerFiles:output_type -> v1.BatchDeleteInstanceFileResponse
-	105, // 154: v1.GameServerService.CompressGameServerFiles:output_type -> v1.BatchCompressInstanceFileResponse
-	106, // 155: v1.GameServerService.UnzipGameServerFile:output_type -> v1.UnzipInstanceFileResponse
-	107, // 156: v1.GameServerService.EditGameServerFile:output_type -> v1.EditInstanceFileResponse
-	108, // 157: v1.GameServerService.CreateGameServerFileDownload:output_type -> v1.FileDownload
-	109, // 158: v1.GameServerService.CreateGameServerFileUpload:output_type -> v1.UploadInfo
-	114, // [114:159] is the sub-list for method output_type
-	69,  // [69:114] is the sub-list for method input_type
-	69,  // [69:69] is the sub-list for extension type_name
-	69,  // [69:69] is the sub-list for extension extendee
-	0,   // [0:69] is the sub-list for field type_name
+	80,  // 31: v1.PresignGameServerAppMediaResponse.upload_headers:type_name -> v1.PresignGameServerAppMediaResponse.UploadHeadersEntry
+	7,   // 32: v1.GameServerClientAppResponse.info:type_name -> v1.GameServerInfo
+	7,   // 33: v1.GameServerPayResponse.info:type_name -> v1.GameServerInfo
+	7,   // 34: v1.RotateGameServerKeyResponse.info:type_name -> v1.GameServerInfo
+	84,  // 35: v1.GameServerProcessStats.start_time:type_name -> google.protobuf.Timestamp
+	81,  // 36: v1.GameServerProbe.params:type_name -> v1.GameServerProbe.ParamsEntry
+	42,  // 37: v1.GameServerOverview.processes:type_name -> v1.GameServerProcessStats
+	85,  // 38: v1.GameServerOverview.status:type_name -> google.protobuf.Value
+	43,  // 39: v1.GameServerOverview.probes:type_name -> v1.GameServerProbe
+	85,  // 40: v1.GameServerOverview.resource_health:type_name -> google.protobuf.Value
+	45,  // 41: v1.GameSettingsSection.fields:type_name -> v1.GameSettingsField
+	46,  // 42: v1.GameServerSettings.sections:type_name -> v1.GameSettingsSection
+	85,  // 43: v1.GameServerSettings.values:type_name -> google.protobuf.Value
+	84,  // 44: v1.GameServerSettings.modified_at:type_name -> google.protobuf.Timestamp
+	86,  // 45: v1.SaveGameServerSettingsRequest.values:type_name -> google.protobuf.Struct
+	84,  // 46: v1.GameServerBuildInfo.modified_at:type_name -> google.protobuf.Timestamp
+	84,  // 47: v1.GameServerBuildInfo.vcs_time:type_name -> google.protobuf.Timestamp
+	84,  // 48: v1.GameServerTaskLog.time:type_name -> google.protobuf.Timestamp
+	52,  // 49: v1.GameServerTask.steps:type_name -> v1.GameServerTaskStep
+	53,  // 50: v1.GameServerTask.logs:type_name -> v1.GameServerTaskLog
+	84,  // 51: v1.GameServerTask.create_time:type_name -> google.protobuf.Timestamp
+	84,  // 52: v1.GameServerTask.start_time:type_name -> google.protobuf.Timestamp
+	84,  // 53: v1.GameServerTask.end_time:type_name -> google.protobuf.Timestamp
+	51,  // 54: v1.GameServerBuild.current:type_name -> v1.GameServerBuildInfo
+	54,  // 55: v1.GameServerBuild.task:type_name -> v1.GameServerTask
+	84,  // 56: v1.GameServerBuild.last_update_time:type_name -> google.protobuf.Timestamp
+	51,  // 57: v1.GameServerBuild.uploads:type_name -> v1.GameServerBuildInfo
+	85,  // 58: v1.GameServerResource.progress:type_name -> google.protobuf.Value
+	85,  // 59: v1.GameServerResource.health:type_name -> google.protobuf.Value
+	85,  // 60: v1.GameServerResource.server_resource:type_name -> google.protobuf.Value
+	54,  // 61: v1.GameServerResource.task:type_name -> v1.GameServerTask
+	82,  // 62: v1.GameServerHistoryEntry.params:type_name -> v1.GameServerHistoryEntry.ParamsEntry
+	84,  // 63: v1.GameServerHistoryEntry.create_time:type_name -> google.protobuf.Timestamp
+	66,  // 64: v1.ListGameServerHistoryResponse.items:type_name -> v1.GameServerHistoryEntry
+	84,  // 65: v1.GameServerLogModule.modified_at:type_name -> google.protobuf.Timestamp
+	68,  // 66: v1.ListGameServerLogsResponse.modules:type_name -> v1.GameServerLogModule
+	84,  // 67: v1.GameServerLogEntry.time:type_name -> google.protobuf.Timestamp
+	86,  // 68: v1.GameServerLogEntry.attrs:type_name -> google.protobuf.Struct
+	72,  // 69: v1.TailGameServerLogResponse.items:type_name -> v1.GameServerLogEntry
+	4,   // 70: v1.GameServerService.ListGameAdapters:input_type -> v1.ListGameAdaptersRequest
+	9,   // 71: v1.GameServerService.ListGameServers:input_type -> v1.ListGameServersRequest
+	13,  // 72: v1.GameServerService.GetGameServer:input_type -> v1.GetGameServerRequest
+	15,  // 73: v1.GameServerService.CreateGameServer:input_type -> v1.CreateGameServerRequest
+	16,  // 74: v1.GameServerService.UpdateGameServer:input_type -> v1.UpdateGameServerRequest
+	17,  // 75: v1.GameServerService.DeleteGameServer:input_type -> v1.DeleteGameServerRequest
+	19,  // 76: v1.GameServerService.TestGameServer:input_type -> v1.TestGameServerRequest
+	22,  // 77: v1.GameServerService.RefreshGameServer:input_type -> v1.RefreshGameServerRequest
+	23,  // 78: v1.GameServerService.DetectGameServerDir:input_type -> v1.DetectGameServerDirRequest
+	25,  // 79: v1.GameServerService.SwitchGameServerMode:input_type -> v1.SwitchGameServerModeRequest
+	26,  // 80: v1.GameServerService.GenerateGameServerClientApp:input_type -> v1.GenerateGameServerClientAppRequest
+	31,  // 81: v1.GameServerService.ResetGameServerClientAppSecret:input_type -> v1.ResetGameServerClientAppSecretRequest
+	33,  // 82: v1.GameServerService.ConnectGameServerPay:input_type -> v1.ConnectGameServerPayRequest
+	27,  // 83: v1.GameServerService.PresignGameServerAppMedia:input_type -> v1.PresignGameServerAppMediaRequest
+	29,  // 84: v1.GameServerService.CompleteGameServerAppMedia:input_type -> v1.CompleteGameServerAppMediaRequest
+	30,  // 85: v1.GameServerService.DeleteGameServerAppMedia:input_type -> v1.DeleteGameServerAppMediaRequest
+	35,  // 86: v1.GameServerService.RotateGameServerKey:input_type -> v1.RotateGameServerKeyRequest
+	39,  // 87: v1.GameServerService.ControlGameServer:input_type -> v1.ControlGameServerRequest
+	37,  // 88: v1.GameServerService.ClearGameServerConsole:input_type -> v1.ClearGameServerConsoleRequest
+	40,  // 89: v1.GameServerService.UpdateGameServerHosting:input_type -> v1.UpdateGameServerHostingRequest
+	41,  // 90: v1.GameServerService.GetGameServerOverview:input_type -> v1.GetGameServerOverviewRequest
+	47,  // 91: v1.GameServerService.GetGameServerSettings:input_type -> v1.GetGameServerSettingsRequest
+	49,  // 92: v1.GameServerService.SaveGameServerSettings:input_type -> v1.SaveGameServerSettingsRequest
+	56,  // 93: v1.GameServerService.GetGameServerBuild:input_type -> v1.GetGameServerBuildRequest
+	58,  // 94: v1.GameServerService.CheckGameServerBuild:input_type -> v1.CheckGameServerBuildRequest
+	59,  // 95: v1.GameServerService.UpdateGameServerBuild:input_type -> v1.UpdateGameServerBuildRequest
+	60,  // 96: v1.GameServerService.GetGameServerResource:input_type -> v1.GetGameServerResourceRequest
+	62,  // 97: v1.GameServerService.RunGameServerResourceTask:input_type -> v1.RunGameServerResourceTaskRequest
+	63,  // 98: v1.GameServerService.GetGameServerTask:input_type -> v1.GetGameServerTaskRequest
+	64,  // 99: v1.GameServerService.CancelGameServerTask:input_type -> v1.CancelGameServerTaskRequest
+	65,  // 100: v1.GameServerService.ListGameServerHistory:input_type -> v1.ListGameServerHistoryRequest
+	69,  // 101: v1.GameServerService.ListGameServerLogs:input_type -> v1.ListGameServerLogsRequest
+	71,  // 102: v1.GameServerService.TailGameServerLog:input_type -> v1.TailGameServerLogRequest
+	87,  // 103: v1.GameServerService.GetGameServerFileList:input_type -> v1.GetInstanceFileListRequest
+	88,  // 104: v1.GameServerService.GetGameServerFileTree:input_type -> v1.GetInstanceFileTreeRequest
+	89,  // 105: v1.GameServerService.CreateGameServerFile:input_type -> v1.CreateInstanceFileRequest
+	90,  // 106: v1.GameServerService.RenameGameServerFile:input_type -> v1.RenameInstanceFileRequest
+	91,  // 107: v1.GameServerService.CopyGameServerFile:input_type -> v1.CopyInstanceFileRequest
+	92,  // 108: v1.GameServerService.CutGameServerFile:input_type -> v1.CutInstanceFileRequest
+	93,  // 109: v1.GameServerService.DeleteGameServerFiles:input_type -> v1.BatchDeleteInstanceFileRequest
+	94,  // 110: v1.GameServerService.CompressGameServerFiles:input_type -> v1.BatchCompressInstanceFileRequest
+	95,  // 111: v1.GameServerService.UnzipGameServerFile:input_type -> v1.UnzipInstanceFileRequest
+	96,  // 112: v1.GameServerService.EditGameServerFile:input_type -> v1.EditInstanceFileRequest
+	97,  // 113: v1.GameServerService.CreateGameServerFileDownload:input_type -> v1.InstanceFileDownloadRequest
+	98,  // 114: v1.GameServerService.CreateGameServerFileUpload:input_type -> v1.InstanceFileUploadRequest
+	5,   // 115: v1.GameServerService.ListGameAdapters:output_type -> v1.ListGameAdaptersResponse
+	12,  // 116: v1.GameServerService.ListGameServers:output_type -> v1.ListGameServersResponse
+	7,   // 117: v1.GameServerService.GetGameServer:output_type -> v1.GameServerInfo
+	7,   // 118: v1.GameServerService.CreateGameServer:output_type -> v1.GameServerInfo
+	7,   // 119: v1.GameServerService.UpdateGameServer:output_type -> v1.GameServerInfo
+	18,  // 120: v1.GameServerService.DeleteGameServer:output_type -> v1.DeleteGameServerResponse
+	21,  // 121: v1.GameServerService.TestGameServer:output_type -> v1.TestGameServerResponse
+	7,   // 122: v1.GameServerService.RefreshGameServer:output_type -> v1.GameServerInfo
+	24,  // 123: v1.GameServerService.DetectGameServerDir:output_type -> v1.DetectGameServerDirResponse
+	7,   // 124: v1.GameServerService.SwitchGameServerMode:output_type -> v1.GameServerInfo
+	32,  // 125: v1.GameServerService.GenerateGameServerClientApp:output_type -> v1.GameServerClientAppResponse
+	32,  // 126: v1.GameServerService.ResetGameServerClientAppSecret:output_type -> v1.GameServerClientAppResponse
+	34,  // 127: v1.GameServerService.ConnectGameServerPay:output_type -> v1.GameServerPayResponse
+	28,  // 128: v1.GameServerService.PresignGameServerAppMedia:output_type -> v1.PresignGameServerAppMediaResponse
+	7,   // 129: v1.GameServerService.CompleteGameServerAppMedia:output_type -> v1.GameServerInfo
+	7,   // 130: v1.GameServerService.DeleteGameServerAppMedia:output_type -> v1.GameServerInfo
+	36,  // 131: v1.GameServerService.RotateGameServerKey:output_type -> v1.RotateGameServerKeyResponse
+	7,   // 132: v1.GameServerService.ControlGameServer:output_type -> v1.GameServerInfo
+	38,  // 133: v1.GameServerService.ClearGameServerConsole:output_type -> v1.ClearGameServerConsoleResponse
+	7,   // 134: v1.GameServerService.UpdateGameServerHosting:output_type -> v1.GameServerInfo
+	44,  // 135: v1.GameServerService.GetGameServerOverview:output_type -> v1.GameServerOverview
+	48,  // 136: v1.GameServerService.GetGameServerSettings:output_type -> v1.GameServerSettings
+	50,  // 137: v1.GameServerService.SaveGameServerSettings:output_type -> v1.SaveGameServerSettingsResponse
+	57,  // 138: v1.GameServerService.GetGameServerBuild:output_type -> v1.GameServerBuild
+	51,  // 139: v1.GameServerService.CheckGameServerBuild:output_type -> v1.GameServerBuildInfo
+	55,  // 140: v1.GameServerService.UpdateGameServerBuild:output_type -> v1.GameServerTaskResponse
+	61,  // 141: v1.GameServerService.GetGameServerResource:output_type -> v1.GameServerResource
+	55,  // 142: v1.GameServerService.RunGameServerResourceTask:output_type -> v1.GameServerTaskResponse
+	54,  // 143: v1.GameServerService.GetGameServerTask:output_type -> v1.GameServerTask
+	54,  // 144: v1.GameServerService.CancelGameServerTask:output_type -> v1.GameServerTask
+	67,  // 145: v1.GameServerService.ListGameServerHistory:output_type -> v1.ListGameServerHistoryResponse
+	70,  // 146: v1.GameServerService.ListGameServerLogs:output_type -> v1.ListGameServerLogsResponse
+	73,  // 147: v1.GameServerService.TailGameServerLog:output_type -> v1.TailGameServerLogResponse
+	99,  // 148: v1.GameServerService.GetGameServerFileList:output_type -> v1.GetInstanceFileListResponse
+	100, // 149: v1.GameServerService.GetGameServerFileTree:output_type -> v1.GetInstanceFileTreeResponse
+	101, // 150: v1.GameServerService.CreateGameServerFile:output_type -> v1.CreateInstanceFileResponse
+	102, // 151: v1.GameServerService.RenameGameServerFile:output_type -> v1.RenameInstanceFileResponse
+	103, // 152: v1.GameServerService.CopyGameServerFile:output_type -> v1.CopyInstanceFileResponse
+	104, // 153: v1.GameServerService.CutGameServerFile:output_type -> v1.CutInstanceFileResponse
+	105, // 154: v1.GameServerService.DeleteGameServerFiles:output_type -> v1.BatchDeleteInstanceFileResponse
+	106, // 155: v1.GameServerService.CompressGameServerFiles:output_type -> v1.BatchCompressInstanceFileResponse
+	107, // 156: v1.GameServerService.UnzipGameServerFile:output_type -> v1.UnzipInstanceFileResponse
+	108, // 157: v1.GameServerService.EditGameServerFile:output_type -> v1.EditInstanceFileResponse
+	109, // 158: v1.GameServerService.CreateGameServerFileDownload:output_type -> v1.FileDownload
+	110, // 159: v1.GameServerService.CreateGameServerFileUpload:output_type -> v1.UploadInfo
+	115, // [115:160] is the sub-list for method output_type
+	70,  // [70:115] is the sub-list for method input_type
+	70,  // [70:70] is the sub-list for extension type_name
+	70,  // [70:70] is the sub-list for extension extendee
+	0,   // [0:70] is the sub-list for field type_name
 }
 
 func init() { file_v1_game_server_proto_init() }
@@ -6634,7 +6649,7 @@ func file_v1_game_server_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_game_server_proto_rawDesc), len(file_v1_game_server_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   82,
+			NumMessages:   83,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -13,6 +13,7 @@ import (
 	v1 "momoko/api/gen/v1"
 	"momoko/pkg/auth"
 	"momoko/pkg/common"
+	"momoko/pkg/file"
 	"momoko/pkg/response"
 	"momoko/pkg/secretbox"
 )
@@ -156,13 +157,13 @@ func (c *ConfigUsecase) AvatarUploadEnabled(ctx context.Context) bool {
 	return err == nil && store != nil
 }
 
-// presignMedia 在储存里为 dir/<uuid>.<ext> 签发直传地址，返回直传地址与文件路径。
-func presignMedia(ctx context.Context, store publicStore, dir, ext, contentType string, size int64, ttl time.Duration) (uploadURL, key string, err error) {
+// presignMedia 在储存里为 dir/<uuid>.<ext> 签发直传，返回直传（地址与要带的请求头）与文件路径。
+func presignMedia(ctx context.Context, store publicStore, dir, ext, contentType string, size int64, ttl time.Duration) (put *file.SignedRequest, key string, err error) {
 	key = dir + "/" + uuid.NewString() + "." + ext
-	if uploadURL, err = store.PresignPut(ctx, key, contentType, size, ttl); err != nil {
-		return "", "", response.BadRequest("签发上传地址失败: " + err.Error())
+	if put, err = store.PresignPut(ctx, key, contentType, size, ttl); err != nil {
+		return nil, "", response.BadRequest("签发上传地址失败: " + err.Error())
 	}
-	return uploadURL, key, nil
+	return put, key, nil
 }
 
 // uploaded 储存里的文件是否已上传完且大小一致。
@@ -206,38 +207,38 @@ type avatarTicket struct {
 	Exp  int64  `json:"e"` // 过期时间（unix 秒）
 }
 
-// presignAvatar 签发一次头像直传：校验类型与大小，返回预签名 PUT 地址和上传凭证。文件名是随机 uuid。
-func (c *ConfigUsecase) presignAvatar(ctx context.Context, userID, contentType string, size int64) (uploadURL, token string, err error) {
+// presignAvatar 签发一次头像直传：校验类型与大小，返回预签名 PUT（地址与要带的请求头）和上传凭证。文件名是随机 uuid。
+func (c *ConfigUsecase) presignAvatar(ctx context.Context, userID, contentType string, size int64) (put *file.SignedRequest, token string, err error) {
 	store, err := c.mediaStore(ctx)
 	if err != nil {
-		return "", "", err
+		return nil, "", err
 	}
 	if store == nil {
-		return "", "", ErrAvatarUploadDisabled
+		return nil, "", ErrAvatarUploadDisabled
 	}
 	contentType = strings.ToLower(strings.TrimSpace(contentType))
 	ext, ok := avatarImageTypes[contentType]
 	if !ok {
-		return "", "", ErrAvatarInvalidImage
+		return nil, "", ErrAvatarInvalidImage
 	}
 	if size <= 0 {
-		return "", "", ErrAvatarEmpty
+		return nil, "", ErrAvatarEmpty
 	}
 	if size > AvatarMaxSize {
-		return "", "", ErrAvatarTooLarge
+		return nil, "", ErrAvatarTooLarge
 	}
-	uploadURL, key, err := presignMedia(ctx, store, AvatarDir, ext, contentType, size, avatarPresignTTL)
+	put, key, err := presignMedia(ctx, store, AvatarDir, ext, contentType, size, avatarPresignTTL)
 	if err != nil {
-		return "", "", err
+		return nil, "", err
 	}
 	raw, err := json.Marshal(avatarTicket{User: userID, Key: key, Size: size, Exp: time.Now().Add(avatarPresignTTL).Unix()})
 	if err != nil {
-		return "", "", ErrSystem(err)
+		return nil, "", ErrSystem(err)
 	}
 	if token, err = secretbox.New(auth.AuthSecretKey).Encrypt(string(raw)); err != nil {
-		return "", "", ErrSystem(err)
+		return nil, "", ErrSystem(err)
 	}
-	return uploadURL, token, nil
+	return put, token, nil
 }
 
 // completeAvatar 校验上传凭证（本人、未过期）并确认文件已在储存里且大小一致，返回头像公开链接与文件路径。

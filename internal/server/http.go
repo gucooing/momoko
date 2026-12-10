@@ -49,6 +49,7 @@ func NewHTTPServer(c *conf.Server,
 	passportAdminApi *service.PassportAdminService,
 	payApi *service.PayAdminService,
 	clientHookApi *service.ClientHookAdminService,
+	sponsorApi *service.SponsorAdminService,
 	agentApi *service.AgentService,
 	mcpApi *service.McpService,
 ) (*http.Server, error) {
@@ -115,6 +116,7 @@ func NewHTTPServer(c *conf.Server,
 	v1.RegisterPassportAdminServiceHTTPServer(srv, passportAdminApi)
 	v1.RegisterPayAdminServiceHTTPServer(srv, payApi)
 	v1.RegisterClientHookAdminServiceHTTPServer(srv, clientHookApi)
+	v1.RegisterSponsorAdminServiceHTTPServer(srv, sponsorApi)
 	v1.RegisterAgentServiceHTTPServer(srv, agentApi)
 	v1.RegisterAgentPublicHTTPServer(srv, agentApi)
 	v1.RegisterMcpServiceHTTPServer(srv, mcpApi)

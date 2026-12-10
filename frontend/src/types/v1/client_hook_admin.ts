@@ -17,8 +17,8 @@ export interface ClientHook {
   game: string;
   /** windows / android */
   platform: string;
-  /** 对应的客户端版本号 */
-  client: number;
+  /** 对应的游戏客户端版本（如 1.1.12） */
+  client: string;
   /** Hook 版本号 */
   version: string;
   /** 加密后的大小（字节） */

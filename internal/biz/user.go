@@ -100,9 +100,13 @@ func (u *UserUsecase) UpdateMe(ctx context.Context, userId string, req *v1.Updat
 	return u.toUserInfo(info), nil
 }
 
-// PresignMyAvatarUpload 签发头像直传地址与上传凭证：浏览器把图片直接 PUT 到对象存储，再凭凭证完成上传。
-func (u *UserUsecase) PresignMyAvatarUpload(ctx context.Context, userId, contentType string, size int64) (uploadURL, token string, err error) {
-	return u.config.presignAvatar(ctx, userId, contentType, size)
+// PresignMyAvatarUpload 签发头像直传与上传凭证：浏览器把图片直接 PUT 到对象存储，再凭凭证完成上传。
+func (u *UserUsecase) PresignMyAvatarUpload(ctx context.Context, userId, contentType string, size int64) (*v1.PresignMyAvatarUploadResponse, error) {
+	put, token, err := u.config.presignAvatar(ctx, userId, contentType, size)
+	if err != nil {
+		return nil, err
+	}
+	return &v1.PresignMyAvatarUploadResponse{UploadUrl: put.URL, UploadToken: token, UploadHeaders: put.Headers}, nil
 }
 
 // CompleteMyAvatarUpload 凭上传凭证把对象存储里新传的图片设为自己的头像，并删除之前的头像。

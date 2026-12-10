@@ -38,8 +38,6 @@ const (
 	FieldUserID = "user_id"
 	// FieldSourceID holds the string denoting the source_id field in the database.
 	FieldSourceID = "source_id"
-	// FieldProviderRef holds the string denoting the provider_ref field in the database.
-	FieldProviderRef = "provider_ref"
 	// FieldBufferLocal holds the string denoting the buffer_local field in the database.
 	FieldBufferLocal = "buffer_local"
 	// FieldActive holds the string denoting the active field in the database.
@@ -81,7 +79,6 @@ var Columns = []string{
 	FieldCancel,
 	FieldUserID,
 	FieldSourceID,
-	FieldProviderRef,
 	FieldBufferLocal,
 	FieldActive,
 }
@@ -113,8 +110,6 @@ var (
 	DefaultSourceID string
 	// SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
 	SourceIDValidator func(string) error
-	// DefaultProviderRef holds the default value on creation for the "provider_ref" field.
-	DefaultProviderRef string
 	// DefaultBufferLocal holds the default value on creation for the "buffer_local" field.
 	DefaultBufferLocal bool
 )
@@ -185,11 +180,6 @@ func ByUserID(opts ...sql.OrderTermOption) OrderOption {
 // BySourceID orders the results by the source_id field.
 func BySourceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSourceID, opts...).ToFunc()
-}
-
-// ByProviderRef orders the results by the provider_ref field.
-func ByProviderRef(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldProviderRef, opts...).ToFunc()
 }
 
 // ByBufferLocal orders the results by the buffer_local field.

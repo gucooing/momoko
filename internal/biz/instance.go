@@ -1219,7 +1219,7 @@ func (i *InstanceUsecase) EditFile(ctx context.Context, userID string, req *v1.E
 	if len(req.Content) > file.MaxLoadFileSize {
 		return nil, ErrSystem(fmt.Errorf("文件太大"))
 	}
-	if err = store.Write(ctx, req.Path, bytes.NewReader(req.Content)); err != nil {
+	if err = store.Write(ctx, req.Path, bytes.NewReader(req.Content), int64(len(req.Content))); err != nil {
 		return nil, ErrSystem(err)
 	}
 	return &v1.EditInstanceFileResponse{}, nil
@@ -1262,12 +1262,9 @@ func (i *InstanceUsecase) CreateFileUpload(ctx context.Context, userID string, r
 	if row.Completed {
 		return toUploadInfo(row, &file.Upload{}), nil
 	}
-	u, err := buildUpload(i.fileRepo, userID, row)
-	if err != nil {
-		return nil, err
-	}
-	// 盲调用：实例文件为本地来源，store 在接口内填充 momoko 上的分片地址。
-	if err := store.PrepareUpload(ctx, u); err != nil {
+	u := buildUpload(userID, row)
+	// 实例文件为本地来源，store 填充 momoko 上的分片地址。
+	if err := store.(file.BufferedUploader).PrepareUpload(ctx, u); err != nil {
 		return nil, ErrSystem(err)
 	}
 	uploadCache.Set(row.ID, &file.ChunkedUpload{FileUpload: row})

@@ -166,7 +166,7 @@ const draw = async () => {
   }
 }
 .ofa__link {
-  color: var(--m-link);
+  color: var(--m-pInk);
   text-decoration: none;
 }
 .ofa__dim {

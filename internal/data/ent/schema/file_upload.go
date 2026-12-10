@@ -27,8 +27,6 @@ func (FileUpload) Fields() []ent.Field {
 		field.String("user_id").Comment("上传发起人"),
 		// 上传目标来源：空=本地磁盘，否则为 file_source.id；用于服务重启后重建上传会话并落地到正确来源。
 		field.String("source_id").MaxLen(64).Default("").Comment("目标文件来源id，空=本地"),
-		// 来源侧句柄：如 OSS 分片上传的 uploadID；用于浏览器直传 OSS 时重启续传/收尾/中止。
-		field.String("provider_ref").Default("").Comment("来源侧上传句柄(如OSS multipart uploadID)"),
 		// 分片缓冲位置：true=缓冲在目标目录旁（本地类来源，收尾原子 rename），false=缓冲在统一本地临时目录（远端来源）。
 		field.Bool("buffer_local").Default(false).Comment("分片是否缓冲在目标目录旁(本地类来源)"),
 		// 进行中标记：进行中为 true，收尾或取消后置空。唯一索引带上它，只约束进行中的会话

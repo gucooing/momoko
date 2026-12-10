@@ -10,7 +10,7 @@
 
 | 设置 | 选项 |
 | --- | --- |
-| 主题 | 内置配色：sakura、mint、volt、grape、sunset、classic、mono；或「我的主题」 |
+| 主题 | 内置配色：standard（标准：中性的浅色 / 深色，默认）、sakura、mint、volt、grape、sunset、classic；或「我的主题」 |
 | 深浅色 | 浅色、深色、跟随系统 |
 | 紧凑模式 | 开 / 关 |
 | 减少动效 | 开 / 关 |

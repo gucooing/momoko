@@ -268,6 +268,12 @@ var keyOperationTypes = map[string]v1.OperationType{
 	v1.OperationGameServerServiceConnectGameServerPay:     v1.OperationType_OperationTypeGameServerPayConnect,
 	v1.OperationClientHookAdminServiceSaveClientHook:      v1.OperationType_OperationTypeClientHookSave,
 	v1.OperationClientHookAdminServiceDeleteClientHook:    v1.OperationType_OperationTypeClientHookDelete,
+	v1.OperationSponsorAdminServiceCreateSponsorChannel:   v1.OperationType_OperationTypeSponsorChannelCreate,
+	v1.OperationSponsorAdminServiceUpdateSponsorChannel:   v1.OperationType_OperationTypeSponsorChannelUpdate,
+	v1.OperationSponsorAdminServiceDeleteSponsorChannel:   v1.OperationType_OperationTypeSponsorChannelDelete,
+	v1.OperationSponsorAdminServiceCreateSponsorCost:      v1.OperationType_OperationTypeSponsorCostCreate,
+	v1.OperationSponsorAdminServiceUpdateSponsorCost:      v1.OperationType_OperationTypeSponsorCostUpdate,
+	v1.OperationSponsorAdminServiceDeleteSponsorCost:      v1.OperationType_OperationTypeSponsorCostDelete,
 }
 
 // operationErrorText 取错误里给人看的部分（Kratos 错误取 message，其余取 Error()）。

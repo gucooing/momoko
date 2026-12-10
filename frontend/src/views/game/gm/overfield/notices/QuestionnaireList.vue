@@ -171,7 +171,7 @@ void load()
   color: var(--m-bad);
 }
 .ofq__link {
-  color: var(--m-link);
+  color: var(--m-pInk);
   text-decoration: none;
 }
 .ofq__acts {

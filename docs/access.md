@@ -88,6 +88,7 @@
 | `game:hook` | 客户端 Hook：上传、删除启动器与安卓客户端用的 Hook 包 |
 | `pay:view` | 查看商户、订单、钱包 |
 | `pay:merchant` `pay:order` `pay:wallet` | 管理商户；处理订单；调整余额 |
+| `sponsor:manage` | 赞助：通行证赞助页上的赞助渠道和每月成本 |
 
 只用于节点授权的两项（本机只要登录就能用，见[多节点](node.md)）：`system:status` 机器状态，`ssh:manage` SSH 主机与终端。
 

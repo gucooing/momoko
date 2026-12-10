@@ -3073,7 +3073,7 @@ func (h *GameHostingUsecase) EditFile(ctx context.Context, req *v1.EditInstanceF
 	if len(req.Content) > file.MaxLoadFileSize {
 		return nil, ErrSystem(fmt.Errorf("文件太大"))
 	}
-	if err := store.Write(ctx, req.Path, bytes.NewReader(req.Content)); err != nil {
+	if err := store.Write(ctx, req.Path, bytes.NewReader(req.Content), int64(len(req.Content))); err != nil {
 		return nil, ErrSystem(err)
 	}
 	h.forgetLayout(req.Id)
@@ -3121,11 +3121,8 @@ func (h *GameHostingUsecase) CreateFileUpload(ctx context.Context, req *v1.Insta
 	if row.Completed {
 		return toUploadInfo(row, &file.Upload{}), nil
 	}
-	u, err := buildUpload(h.instances.fileRepo, uid, row)
-	if err != nil {
-		return nil, err
-	}
-	if err := store.PrepareUpload(ctx, u); err != nil {
+	u := buildUpload(uid, row)
+	if err := store.(file.BufferedUploader).PrepareUpload(ctx, u); err != nil {
 		return nil, ErrSystem(err)
 	}
 	uploadCache.Set(row.ID, &file.ChunkedUpload{FileUpload: row})

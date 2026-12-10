@@ -267,7 +267,7 @@ defineExpose({ run })
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: var(--m-link);
+  color: var(--m-pInk);
   text-decoration: none;
 }
 .gpd__link svg {

@@ -244,7 +244,7 @@ func (x *MeInfoResponse) GetAvatarUploadEnabled() bool {
 // 个人外观偏好：只对自己生效，跟随账号同步到所有设备
 type UserAppearance struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 当前主题：内置主题为配色键（sakura / mint / volt / grape / sunset / classic / mono），「我的主题」为主题 id
+	// 当前主题：内置主题为配色键（standard / sakura / mint / volt / grape / sunset / classic），「我的主题」为主题 id
 	Theme string `protobuf:"bytes,1,opt,name=theme,proto3" json:"theme,omitempty"`
 	// 深浅色：light / dark / auto（跟随系统）
 	Mode string `protobuf:"bytes,2,opt,name=mode,proto3" json:"mode,omitempty"`
@@ -628,10 +628,12 @@ func (x *PresignMyAvatarUploadRequest) GetSize() int64 {
 // 申请上传头像响应
 type PresignMyAvatarUploadResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 预签名直传地址：PUT 文件内容，Content-Type 与文件大小须与申请时一致（已签进签名）
+	// 预签名直传地址：PUT 文件内容并带上 upload_headers，文件大小须与申请时一致（已签进签名）
 	UploadUrl string `protobuf:"bytes,1,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
 	// 上传凭证：上传成功后交给 CompleteMyAvatarUpload（加密，绑定本人与本次对象，限时有效）
-	UploadToken   string `protobuf:"bytes,2,opt,name=upload_token,json=uploadToken,proto3" json:"upload_token,omitempty"`
+	UploadToken string `protobuf:"bytes,2,opt,name=upload_token,json=uploadToken,proto3" json:"upload_token,omitempty"`
+	// PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝
+	UploadHeaders map[string]string `protobuf:"bytes,3,rep,name=upload_headers,json=uploadHeaders,proto3" json:"upload_headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -678,6 +680,13 @@ func (x *PresignMyAvatarUploadResponse) GetUploadToken() string {
 		return x.UploadToken
 	}
 	return ""
+}
+
+func (x *PresignMyAvatarUploadResponse) GetUploadHeaders() map[string]string {
+	if x != nil {
+		return x.UploadHeaders
+	}
+	return nil
 }
 
 // 完成上传头像请求
@@ -2345,11 +2354,15 @@ const file_v1_user_proto_rawDesc = "" +
 	"\x04user\x18\x01 \x01(\v2\f.v1.UserInfoR\x04user\"U\n" +
 	"\x1cPresignMyAvatarUploadRequest\x12!\n" +
 	"\fcontent_type\x18\x01 \x01(\tR\vcontentType\x12\x12\n" +
-	"\x04size\x18\x02 \x01(\x03R\x04size\"a\n" +
+	"\x04size\x18\x02 \x01(\x03R\x04size\"\x80\x02\n" +
 	"\x1dPresignMyAvatarUploadResponse\x12\x1d\n" +
 	"\n" +
 	"upload_url\x18\x01 \x01(\tR\tuploadUrl\x12!\n" +
-	"\fupload_token\x18\x02 \x01(\tR\vuploadToken\"B\n" +
+	"\fupload_token\x18\x02 \x01(\tR\vuploadToken\x12[\n" +
+	"\x0eupload_headers\x18\x03 \x03(\v24.v1.PresignMyAvatarUploadResponse.UploadHeadersEntryR\ruploadHeaders\x1a@\n" +
+	"\x12UploadHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"B\n" +
 	"\x1dCompleteMyAvatarUploadRequest\x12!\n" +
 	"\fupload_token\x18\x01 \x01(\tR\vuploadToken\"B\n" +
 	"\x1eCompleteMyAvatarUploadResponse\x12 \n" +
@@ -2512,7 +2525,7 @@ func file_v1_user_proto_rawDescGZIP() []byte {
 }
 
 var file_v1_user_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_v1_user_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_v1_user_proto_goTypes = []any{
 	(UserStatus)(0),                        // 0: v1.UserStatus
 	(LoginStatus)(0),                       // 1: v1.LoginStatus
@@ -2548,71 +2561,73 @@ var file_v1_user_proto_goTypes = []any{
 	(*BatchUpdateUserResponse)(nil),        // 31: v1.BatchUpdateUserResponse
 	(*ResetUserPasswordRequest)(nil),       // 32: v1.ResetUserPasswordRequest
 	(*ResetUserPasswordResponse)(nil),      // 33: v1.ResetUserPasswordResponse
-	(*Theme)(nil),                          // 34: v1.Theme
-	(*SiteTheme)(nil),                      // 35: v1.SiteTheme
-	(*ThemeBackground)(nil),                // 36: v1.ThemeBackground
-	(*timestamppb.Timestamp)(nil),          // 37: google.protobuf.Timestamp
+	nil,                                    // 34: v1.PresignMyAvatarUploadResponse.UploadHeadersEntry
+	(*Theme)(nil),                          // 35: v1.Theme
+	(*SiteTheme)(nil),                      // 36: v1.SiteTheme
+	(*ThemeBackground)(nil),                // 37: v1.ThemeBackground
+	(*timestamppb.Timestamp)(nil),          // 38: google.protobuf.Timestamp
 }
 var file_v1_user_proto_depIdxs = []int32{
 	20, // 0: v1.MeInfoResponse.user:type_name -> v1.UserInfo
 	4,  // 1: v1.MeInfoResponse.appearance:type_name -> v1.UserAppearance
-	34, // 2: v1.MeInfoResponse.current_theme:type_name -> v1.Theme
-	35, // 3: v1.MeInfoResponse.site_theme:type_name -> v1.SiteTheme
-	36, // 4: v1.UserAppearance.background:type_name -> v1.ThemeBackground
+	35, // 2: v1.MeInfoResponse.current_theme:type_name -> v1.Theme
+	36, // 3: v1.MeInfoResponse.site_theme:type_name -> v1.SiteTheme
+	37, // 4: v1.UserAppearance.background:type_name -> v1.ThemeBackground
 	4,  // 5: v1.UpdateMyAppearanceRequest.appearance:type_name -> v1.UserAppearance
 	4,  // 6: v1.UpdateMyAppearanceResponse.appearance:type_name -> v1.UserAppearance
 	20, // 7: v1.UpdateMeResponse.user:type_name -> v1.UserInfo
-	20, // 8: v1.CompleteMyAvatarUploadResponse.user:type_name -> v1.UserInfo
-	15, // 9: v1.MyLoginLogsResponse.logs:type_name -> v1.LoginLogInfo
-	37, // 10: v1.LoginLogInfo.time:type_name -> google.protobuf.Timestamp
-	0,  // 11: v1.ListUserRequest.status:type_name -> v1.UserStatus
-	20, // 12: v1.ListUserResponse.users:type_name -> v1.UserInfo
-	20, // 13: v1.UserInfoResponse.user:type_name -> v1.UserInfo
-	37, // 14: v1.UserInfo.create_time:type_name -> google.protobuf.Timestamp
-	0,  // 15: v1.UserInfo.status:type_name -> v1.UserStatus
-	37, // 16: v1.UserInfo.update_time:type_name -> google.protobuf.Timestamp
-	37, // 17: v1.UserInfo.last_login_time:type_name -> google.protobuf.Timestamp
-	37, // 18: v1.UserInfo.password_update_time:type_name -> google.protobuf.Timestamp
-	21, // 19: v1.UserInfo.roles:type_name -> v1.UserRole
-	37, // 20: v1.LoginInfo.time:type_name -> google.protobuf.Timestamp
-	1,  // 21: v1.LoginInfo.status:type_name -> v1.LoginStatus
-	0,  // 22: v1.AddUserRequest.status:type_name -> v1.UserStatus
-	20, // 23: v1.AddUserResponse.user:type_name -> v1.UserInfo
-	0,  // 24: v1.EditUserRequest.status:type_name -> v1.UserStatus
-	20, // 25: v1.EditUserResponse.user:type_name -> v1.UserInfo
-	0,  // 26: v1.BatchUpdateUserRequest.status:type_name -> v1.UserStatus
-	22, // 27: v1.BatchUpdateUserRequest.roles:type_name -> v1.UserRoleIds
-	2,  // 28: v1.UserService.MeInfo:input_type -> v1.MeInfoRequest
-	5,  // 29: v1.UserService.UpdateMe:input_type -> v1.UpdateMeRequest
-	9,  // 30: v1.UserService.PresignMyAvatarUpload:input_type -> v1.PresignMyAvatarUploadRequest
-	11, // 31: v1.UserService.CompleteMyAvatarUpload:input_type -> v1.CompleteMyAvatarUploadRequest
-	6,  // 32: v1.UserService.UpdateMyAppearance:input_type -> v1.UpdateMyAppearanceRequest
-	13, // 33: v1.UserService.MyLoginLogs:input_type -> v1.MyLoginLogsRequest
-	16, // 34: v1.UserService.ListUser:input_type -> v1.ListUserRequest
-	18, // 35: v1.UserService.UserInfo:input_type -> v1.UserInfoRequest
-	24, // 36: v1.UserService.AddUser:input_type -> v1.AddUserRequest
-	26, // 37: v1.UserService.EditUser:input_type -> v1.EditUserRequest
-	28, // 38: v1.UserService.DeleteUser:input_type -> v1.DeleteUserRequest
-	30, // 39: v1.UserService.BatchUpdateUser:input_type -> v1.BatchUpdateUserRequest
-	32, // 40: v1.UserService.ResetUserPassword:input_type -> v1.ResetUserPasswordRequest
-	3,  // 41: v1.UserService.MeInfo:output_type -> v1.MeInfoResponse
-	8,  // 42: v1.UserService.UpdateMe:output_type -> v1.UpdateMeResponse
-	10, // 43: v1.UserService.PresignMyAvatarUpload:output_type -> v1.PresignMyAvatarUploadResponse
-	12, // 44: v1.UserService.CompleteMyAvatarUpload:output_type -> v1.CompleteMyAvatarUploadResponse
-	7,  // 45: v1.UserService.UpdateMyAppearance:output_type -> v1.UpdateMyAppearanceResponse
-	14, // 46: v1.UserService.MyLoginLogs:output_type -> v1.MyLoginLogsResponse
-	17, // 47: v1.UserService.ListUser:output_type -> v1.ListUserResponse
-	19, // 48: v1.UserService.UserInfo:output_type -> v1.UserInfoResponse
-	25, // 49: v1.UserService.AddUser:output_type -> v1.AddUserResponse
-	27, // 50: v1.UserService.EditUser:output_type -> v1.EditUserResponse
-	29, // 51: v1.UserService.DeleteUser:output_type -> v1.DeleteUserResponse
-	31, // 52: v1.UserService.BatchUpdateUser:output_type -> v1.BatchUpdateUserResponse
-	33, // 53: v1.UserService.ResetUserPassword:output_type -> v1.ResetUserPasswordResponse
-	41, // [41:54] is the sub-list for method output_type
-	28, // [28:41] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	34, // 8: v1.PresignMyAvatarUploadResponse.upload_headers:type_name -> v1.PresignMyAvatarUploadResponse.UploadHeadersEntry
+	20, // 9: v1.CompleteMyAvatarUploadResponse.user:type_name -> v1.UserInfo
+	15, // 10: v1.MyLoginLogsResponse.logs:type_name -> v1.LoginLogInfo
+	38, // 11: v1.LoginLogInfo.time:type_name -> google.protobuf.Timestamp
+	0,  // 12: v1.ListUserRequest.status:type_name -> v1.UserStatus
+	20, // 13: v1.ListUserResponse.users:type_name -> v1.UserInfo
+	20, // 14: v1.UserInfoResponse.user:type_name -> v1.UserInfo
+	38, // 15: v1.UserInfo.create_time:type_name -> google.protobuf.Timestamp
+	0,  // 16: v1.UserInfo.status:type_name -> v1.UserStatus
+	38, // 17: v1.UserInfo.update_time:type_name -> google.protobuf.Timestamp
+	38, // 18: v1.UserInfo.last_login_time:type_name -> google.protobuf.Timestamp
+	38, // 19: v1.UserInfo.password_update_time:type_name -> google.protobuf.Timestamp
+	21, // 20: v1.UserInfo.roles:type_name -> v1.UserRole
+	38, // 21: v1.LoginInfo.time:type_name -> google.protobuf.Timestamp
+	1,  // 22: v1.LoginInfo.status:type_name -> v1.LoginStatus
+	0,  // 23: v1.AddUserRequest.status:type_name -> v1.UserStatus
+	20, // 24: v1.AddUserResponse.user:type_name -> v1.UserInfo
+	0,  // 25: v1.EditUserRequest.status:type_name -> v1.UserStatus
+	20, // 26: v1.EditUserResponse.user:type_name -> v1.UserInfo
+	0,  // 27: v1.BatchUpdateUserRequest.status:type_name -> v1.UserStatus
+	22, // 28: v1.BatchUpdateUserRequest.roles:type_name -> v1.UserRoleIds
+	2,  // 29: v1.UserService.MeInfo:input_type -> v1.MeInfoRequest
+	5,  // 30: v1.UserService.UpdateMe:input_type -> v1.UpdateMeRequest
+	9,  // 31: v1.UserService.PresignMyAvatarUpload:input_type -> v1.PresignMyAvatarUploadRequest
+	11, // 32: v1.UserService.CompleteMyAvatarUpload:input_type -> v1.CompleteMyAvatarUploadRequest
+	6,  // 33: v1.UserService.UpdateMyAppearance:input_type -> v1.UpdateMyAppearanceRequest
+	13, // 34: v1.UserService.MyLoginLogs:input_type -> v1.MyLoginLogsRequest
+	16, // 35: v1.UserService.ListUser:input_type -> v1.ListUserRequest
+	18, // 36: v1.UserService.UserInfo:input_type -> v1.UserInfoRequest
+	24, // 37: v1.UserService.AddUser:input_type -> v1.AddUserRequest
+	26, // 38: v1.UserService.EditUser:input_type -> v1.EditUserRequest
+	28, // 39: v1.UserService.DeleteUser:input_type -> v1.DeleteUserRequest
+	30, // 40: v1.UserService.BatchUpdateUser:input_type -> v1.BatchUpdateUserRequest
+	32, // 41: v1.UserService.ResetUserPassword:input_type -> v1.ResetUserPasswordRequest
+	3,  // 42: v1.UserService.MeInfo:output_type -> v1.MeInfoResponse
+	8,  // 43: v1.UserService.UpdateMe:output_type -> v1.UpdateMeResponse
+	10, // 44: v1.UserService.PresignMyAvatarUpload:output_type -> v1.PresignMyAvatarUploadResponse
+	12, // 45: v1.UserService.CompleteMyAvatarUpload:output_type -> v1.CompleteMyAvatarUploadResponse
+	7,  // 46: v1.UserService.UpdateMyAppearance:output_type -> v1.UpdateMyAppearanceResponse
+	14, // 47: v1.UserService.MyLoginLogs:output_type -> v1.MyLoginLogsResponse
+	17, // 48: v1.UserService.ListUser:output_type -> v1.ListUserResponse
+	19, // 49: v1.UserService.UserInfo:output_type -> v1.UserInfoResponse
+	25, // 50: v1.UserService.AddUser:output_type -> v1.AddUserResponse
+	27, // 51: v1.UserService.EditUser:output_type -> v1.EditUserResponse
+	29, // 52: v1.UserService.DeleteUser:output_type -> v1.DeleteUserResponse
+	31, // 53: v1.UserService.BatchUpdateUser:output_type -> v1.BatchUpdateUserResponse
+	33, // 54: v1.UserService.ResetUserPassword:output_type -> v1.ResetUserPasswordResponse
+	42, // [42:55] is the sub-list for method output_type
+	29, // [29:42] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_v1_user_proto_init() }
@@ -2632,7 +2647,7 @@ func file_v1_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_user_proto_rawDesc), len(file_v1_user_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   32,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -10,11 +10,19 @@ import './styles.css'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import uiPlugin from '@nuxt/ui/vue-plugin'
+import logoUrl from '@/assets/logo.svg?url'
 import App from './App.vue'
 import router from './router'
 import { i18n } from './locales'
 import { useUiStore } from './stores/ui'
 import { initSiteTheme } from './theme'
+
+// 标签页图标：和管理后台同一个 Momoko 图标
+const icon = document.createElement('link')
+icon.rel = 'icon'
+icon.type = 'image/svg+xml'
+icon.href = logoUrl
+document.head.appendChild(icon)
 
 const app = createApp(App)
 app.use(createPinia())

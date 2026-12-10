@@ -2,14 +2,13 @@
    Momoko Console · 设计令牌 (Design Tokens)
    ------------------------------------------------------------
    七套配色（data-palette）× 浅/深（html.dark），由 themeStore 写到 <html> 上；
-   不带 data-palette 时（首屏脚本执行前）用默认的黑白（mono），与 palettes.ts 的 DEFAULT_PALETTE 一致。
+   不带 data-palette 时（首屏脚本执行前）用默认的标准（standard），与 palettes.ts 的 DEFAULT_PALETTE 一致。
    每套只定义一组品牌原色 --m-*；下方统一映射为：
      · 自建语义色 --el-*（历史命名保留，全站组件读取）
      · Nuxt UI v4 的 --ui-*（U* 组件读取，覆盖其 @layer theme 默认值）
      · 自建 --app-*（圆角/阴影/hairline）
    --m-* 含义：
      p 主色 · pOn 主色上的文字 · pInk 主色文字(浅底上) · pSoft 主色淡底
-     link 链接文字（彩色配色就是 pInk；黑白配色的主色和正文同色，单给一个蓝色）
      a 强调色(黄/橙) · aOn · aSoft · a2 第二强调色 · a2Soft
      bg 页面底 · s 卡片面 · s2 次级面 · line 描边 · ink 主文字 · ink2 次文字
      ok/warn/bad (+Soft) 语义色
@@ -19,10 +18,22 @@
    ============================================================ */
 
 /* ---------- 浅色 ---------- */
+:root,
+:root[data-palette='standard'],
+[data-palette='standard'],
+html.dark [data-palette='standard'][data-scheme='light'] {
+  --m-p: #2563eb; --m-pOn: #ffffff; --m-pInk: #1d4ed8; --m-pSoft: #e6eeff;
+  --m-a: #f59e0b; --m-aOn: #1f2328; --m-aSoft: #fef3d7;
+  --m-a2: #0891b2; --m-a2Soft: #dff3f8;
+  --m-bg: #f5f6f8; --m-s: #ffffff; --m-s2: #f0f2f5; --m-line: #e3e6eb;
+  --m-ink: #1f2328; --m-ink2: #5b6472;
+  --m-ok: #0b7f57; --m-okSoft: #ddf5ea; --m-warn: #a35b00; --m-warnSoft: #fff2d6;
+  --m-bad: #d2263b; --m-badSoft: #ffe3e6;
+}
 :root[data-palette='sakura'],
 [data-palette='sakura'],
 html.dark [data-palette='sakura'][data-scheme='light'] {
-  --m-p: #d6245f; --m-pOn: #ffffff; --m-pInk: #c8195a; --m-pSoft: #ffe3ee; --m-link: var(--m-pInk);
+  --m-p: #d6245f; --m-pOn: #ffffff; --m-pInk: #c8195a; --m-pSoft: #ffe3ee;
   --m-a: #ffc93c; --m-aOn: #2a1630; --m-aSoft: #fff3cc;
   --m-a2: #7b5cff; --m-a2Soft: #ece6ff;
   --m-bg: #fff6f9; --m-s: #ffffff; --m-s2: #fff0f5; --m-line: #f6dce6;
@@ -33,7 +44,7 @@ html.dark [data-palette='sakura'][data-scheme='light'] {
 :root[data-palette='mint'],
 [data-palette='mint'],
 html.dark [data-palette='mint'][data-scheme='light'] {
-  --m-p: #00805f; --m-pOn: #ffffff; --m-pInk: #007a5a; --m-pSoft: #d9f7ec; --m-link: var(--m-pInk);
+  --m-p: #00805f; --m-pOn: #ffffff; --m-pInk: #007a5a; --m-pSoft: #d9f7ec;
   --m-a: #ffe14d; --m-aOn: #0f2a21; --m-aSoft: #fff8cc;
   --m-a2: #2e9bff; --m-a2Soft: #e0f0ff;
   --m-bg: #f3fbf7; --m-s: #ffffff; --m-s2: #eaf7f1; --m-line: #d3ede2;
@@ -44,7 +55,7 @@ html.dark [data-palette='mint'][data-scheme='light'] {
 :root[data-palette='volt'],
 [data-palette='volt'],
 html.dark [data-palette='volt'][data-scheme='light'] {
-  --m-p: #3450ff; --m-pOn: #ffffff; --m-pInk: #2a44e6; --m-pSoft: #e3e8ff; --m-link: var(--m-pInk);
+  --m-p: #3450ff; --m-pOn: #ffffff; --m-pInk: #2a44e6; --m-pSoft: #e3e8ff;
   --m-a: #ff7a1a; --m-aOn: #11163a; --m-aSoft: #ffe9d9;
   --m-a2: #00b8a9; --m-a2Soft: #d9f6f3;
   --m-bg: #f4f6ff; --m-s: #ffffff; --m-s2: #edf0ff; --m-line: #dde2f7;
@@ -55,7 +66,7 @@ html.dark [data-palette='volt'][data-scheme='light'] {
 :root[data-palette='grape'],
 [data-palette='grape'],
 html.dark [data-palette='grape'][data-scheme='light'] {
-  --m-p: #7c3aed; --m-pOn: #ffffff; --m-pInk: #6d28d9; --m-pSoft: #efe6ff; --m-link: var(--m-pInk);
+  --m-p: #7c3aed; --m-pOn: #ffffff; --m-pInk: #6d28d9; --m-pSoft: #efe6ff;
   --m-a: #ffd23f; --m-aOn: #1f1436; --m-aSoft: #fff6cc;
   --m-a2: #e8457a; --m-a2Soft: #ffe3ec;
   --m-bg: #f8f5ff; --m-s: #ffffff; --m-s2: #f2ecff; --m-line: #e4dafa;
@@ -66,7 +77,7 @@ html.dark [data-palette='grape'][data-scheme='light'] {
 :root[data-palette='sunset'],
 [data-palette='sunset'],
 html.dark [data-palette='sunset'][data-scheme='light'] {
-  --m-p: #c2410c; --m-pOn: #ffffff; --m-pInk: #b23a0a; --m-pSoft: #ffe6d6; --m-link: var(--m-pInk);
+  --m-p: #c2410c; --m-pOn: #ffffff; --m-pInk: #b23a0a; --m-pSoft: #ffe6d6;
   --m-a: #ffc93c; --m-aOn: #2b1708; --m-aSoft: #fff3cc;
   --m-a2: #2f6fed; --m-a2Soft: #e1ebff;
   --m-bg: #fff7f0; --m-s: #ffffff; --m-s2: #fff0e5; --m-line: #f7dfcc;
@@ -77,7 +88,7 @@ html.dark [data-palette='sunset'][data-scheme='light'] {
 :root[data-palette='classic'],
 [data-palette='classic'],
 html.dark [data-palette='classic'][data-scheme='light'] {
-  --m-p: #0f7f72; --m-pOn: #ffffff; --m-pInk: #0b7266; --m-pSoft: #ddf3ef; --m-link: var(--m-pInk);
+  --m-p: #0f7f72; --m-pOn: #ffffff; --m-pInk: #0b7266; --m-pSoft: #ddf3ef;
   --m-a: #ffb020; --m-aOn: #1b2333; --m-aSoft: #fff1d6;
   --m-a2: #5b6cff; --m-a2Soft: #e6e9ff;
   --m-bg: #f3f5f9; --m-s: #ffffff; --m-s2: #eef1f6; --m-line: #e2e7ee;
@@ -85,24 +96,24 @@ html.dark [data-palette='classic'][data-scheme='light'] {
   --m-ok: #0b7f57; --m-okSoft: #ddf5ea; --m-warn: #a35b00; --m-warnSoft: #fff2d6;
   --m-bad: #d2263b; --m-badSoft: #ffe3e6;
 }
-:root,
-:root[data-palette='mono'],
-[data-palette='mono'],
-html.dark [data-palette='mono'][data-scheme='light'] {
-  --m-p: #171717; --m-pOn: #ffffff; --m-pInk: #171717; --m-pSoft: #ececec; --m-link: #2563eb;
-  --m-a: #a3a3a3; --m-aOn: #171717; --m-aSoft: #f0f0f0;
-  --m-a2: #525252; --m-a2Soft: #ebebeb;
-  --m-bg: #f4f4f4; --m-s: #ffffff; --m-s2: #efefef; --m-line: #e3e3e3;
-  --m-ink: #171717; --m-ink2: #5f5f5f;
-  --m-ok: #0b7f57; --m-okSoft: #ddf5ea; --m-warn: #a35b00; --m-warnSoft: #fff2d6;
-  --m-bad: #d2263b; --m-badSoft: #ffe3e6;
-}
 
 /* ---------- 深色 ---------- */
+html.dark,
+html.dark[data-palette='standard'],
+html.dark [data-palette='standard'],
+[data-palette='standard'][data-scheme='dark'] {
+  --m-p: #4f8cff; --m-pOn: #0b1220; --m-pInk: #7aa7ff; --m-pSoft: #1b2a47;
+  --m-a: #fbbf24; --m-aOn: #16181d; --m-aSoft: #3a2e12;
+  --m-a2: #22b8cf; --m-a2Soft: #10303a;
+  --m-bg: #16181d; --m-s: #1e2127; --m-s2: #262a31; --m-line: #33373f;
+  --m-ink: #e6e8eb; --m-ink2: #9ba3af;
+  --m-ok: #3ddc97; --m-okSoft: #123326; --m-warn: #ffc14d; --m-warnSoft: #3a2e12;
+  --m-bad: #ff6b7d; --m-badSoft: #3a1820;
+}
 html.dark[data-palette='sakura'],
 html.dark [data-palette='sakura'],
 [data-palette='sakura'][data-scheme='dark'] {
-  --m-p: #ff4f8b; --m-pOn: #1a0b14; --m-pInk: #ff85ae; --m-pSoft: #3a1a2c; --m-link: var(--m-pInk);
+  --m-p: #ff4f8b; --m-pOn: #1a0b14; --m-pInk: #ff85ae; --m-pSoft: #3a1a2c;
   --m-a: #ffd25a; --m-aOn: #1a0b14; --m-aSoft: #3a3016;
   --m-a2: #a08bff; --m-a2Soft: #2a2245;
   --m-bg: #140e17; --m-s: #1e1622; --m-s2: #271d2c; --m-line: #33263a;
@@ -113,7 +124,7 @@ html.dark [data-palette='sakura'],
 html.dark[data-palette='mint'],
 html.dark [data-palette='mint'],
 [data-palette='mint'][data-scheme='dark'] {
-  --m-p: #1fd3a0; --m-pOn: #0c1512; --m-pInk: #4be3b6; --m-pSoft: #0f3329; --m-link: var(--m-pInk);
+  --m-p: #1fd3a0; --m-pOn: #0c1512; --m-pInk: #4be3b6; --m-pSoft: #0f3329;
   --m-a: #ffe14d; --m-aOn: #0c1512; --m-aSoft: #33300f;
   --m-a2: #5bb4ff; --m-a2Soft: #12283a;
   --m-bg: #0c1512; --m-s: #13201b; --m-s2: #192a23; --m-line: #22362e;
@@ -124,7 +135,7 @@ html.dark [data-palette='mint'],
 html.dark[data-palette='volt'],
 html.dark [data-palette='volt'],
 [data-palette='volt'][data-scheme='dark'] {
-  --m-p: #5b74ff; --m-pOn: #0d1024; --m-pInk: #8c9dff; --m-pSoft: #1c2350; --m-link: var(--m-pInk);
+  --m-p: #5b74ff; --m-pOn: #0d1024; --m-pInk: #8c9dff; --m-pSoft: #1c2350;
   --m-a: #ff8a33; --m-aOn: #0d1024; --m-aSoft: #3a2312;
   --m-a2: #2fd9c8; --m-a2Soft: #10302f;
   --m-bg: #0d1024; --m-s: #161a35; --m-s2: #1d2242; --m-line: #272d52;
@@ -135,7 +146,7 @@ html.dark [data-palette='volt'],
 html.dark[data-palette='grape'],
 html.dark [data-palette='grape'],
 [data-palette='grape'][data-scheme='dark'] {
-  --m-p: #a78bfa; --m-pOn: #120c1f; --m-pInk: #c4b1ff; --m-pSoft: #2a1f4a; --m-link: var(--m-pInk);
+  --m-p: #a78bfa; --m-pOn: #120c1f; --m-pInk: #c4b1ff; --m-pSoft: #2a1f4a;
   --m-a: #ffd23f; --m-aOn: #120c1f; --m-aSoft: #37300f;
   --m-a2: #ff7ba6; --m-a2Soft: #3a1a2a;
   --m-bg: #120c1f; --m-s: #1b1430; --m-s2: #241b3d; --m-line: #30264d;
@@ -146,7 +157,7 @@ html.dark [data-palette='grape'],
 html.dark[data-palette='sunset'],
 html.dark [data-palette='sunset'],
 [data-palette='sunset'][data-scheme='dark'] {
-  --m-p: #ff7a3d; --m-pOn: #1a0f08; --m-pInk: #ffa06e; --m-pSoft: #3a2114; --m-link: var(--m-pInk);
+  --m-p: #ff7a3d; --m-pOn: #1a0f08; --m-pInk: #ffa06e; --m-pSoft: #3a2114;
   --m-a: #ffd25a; --m-aOn: #1a0f08; --m-aSoft: #3a3016;
   --m-a2: #6ea0ff; --m-a2Soft: #172440;
   --m-bg: #150e09; --m-s: #22160e; --m-s2: #2c1d13; --m-line: #3a281b;
@@ -157,23 +168,11 @@ html.dark [data-palette='sunset'],
 html.dark[data-palette='classic'],
 html.dark [data-palette='classic'],
 [data-palette='classic'][data-scheme='dark'] {
-  --m-p: #2cc4ae; --m-pOn: #0e1116; --m-pInk: #5ed8c5; --m-pSoft: #12302c; --m-link: var(--m-pInk);
+  --m-p: #2cc4ae; --m-pOn: #0e1116; --m-pInk: #5ed8c5; --m-pSoft: #12302c;
   --m-a: #ffb020; --m-aOn: #0e1116; --m-aSoft: #3a2e12;
   --m-a2: #8c98ff; --m-a2Soft: #1e2348;
   --m-bg: #0e1116; --m-s: #171b22; --m-s2: #1c212b; --m-line: #2b323d;
   --m-ink: #e8ebf1; --m-ink2: #9aa2b1;
-  --m-ok: #3ddc97; --m-okSoft: #123326; --m-warn: #ffc14d; --m-warnSoft: #3a2e12;
-  --m-bad: #ff6b7d; --m-badSoft: #3a1820;
-}
-html.dark,
-html.dark[data-palette='mono'],
-html.dark [data-palette='mono'],
-[data-palette='mono'][data-scheme='dark'] {
-  --m-p: #f5f5f5; --m-pOn: #0a0a0a; --m-pInk: #fafafa; --m-pSoft: #2b2b2b; --m-link: #7cacf8;
-  --m-a: #8a8a8a; --m-aOn: #0a0a0a; --m-aSoft: #2e2e2e;
-  --m-a2: #bdbdbd; --m-a2Soft: #2a2a2a;
-  --m-bg: #0a0a0a; --m-s: #161616; --m-s2: #1e1e1e; --m-line: #2c2c2c;
-  --m-ink: #f2f2f2; --m-ink2: #a3a3a3;
   --m-ok: #3ddc97; --m-okSoft: #123326; --m-warn: #ffc14d; --m-warnSoft: #3a2e12;
   --m-bad: #ff6b7d; --m-badSoft: #3a1820;
 }

@@ -1538,10 +1538,12 @@ func (x *PresignPassportAvatarRequest) GetSize() int64 {
 
 type PresignPassportAvatarResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 预签名 PUT 地址（浏览器直传）
+	// 预签名 PUT 地址（浏览器直传，带上 upload_headers）
 	UploadUrl string `protobuf:"bytes,1,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
 	// 上传凭证（完成时原样带回）
-	Token         string `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	Token string `protobuf:"bytes,2,opt,name=token,proto3" json:"token,omitempty"`
+	// PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝
+	UploadHeaders map[string]string `protobuf:"bytes,3,rep,name=upload_headers,json=uploadHeaders,proto3" json:"upload_headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1588,6 +1590,13 @@ func (x *PresignPassportAvatarResponse) GetToken() string {
 		return x.Token
 	}
 	return ""
+}
+
+func (x *PresignPassportAvatarResponse) GetUploadHeaders() map[string]string {
+	if x != nil {
+		return x.UploadHeaders
+	}
+	return nil
 }
 
 type CompletePassportAvatarRequest struct {
@@ -4826,11 +4835,15 @@ const file_v1_passport_proto_rawDesc = "" +
 	"\fclear_avatar\x18\x06 \x01(\bR\vclearAvatar\"U\n" +
 	"\x1cPresignPassportAvatarRequest\x12!\n" +
 	"\fcontent_type\x18\x01 \x01(\tR\vcontentType\x12\x12\n" +
-	"\x04size\x18\x02 \x01(\x03R\x04size\"T\n" +
+	"\x04size\x18\x02 \x01(\x03R\x04size\"\xf3\x01\n" +
 	"\x1dPresignPassportAvatarResponse\x12\x1d\n" +
 	"\n" +
 	"upload_url\x18\x01 \x01(\tR\tuploadUrl\x12\x14\n" +
-	"\x05token\x18\x02 \x01(\tR\x05token\"5\n" +
+	"\x05token\x18\x02 \x01(\tR\x05token\x12[\n" +
+	"\x0eupload_headers\x18\x03 \x03(\v24.v1.PresignPassportAvatarResponse.UploadHeadersEntryR\ruploadHeaders\x1a@\n" +
+	"\x12UploadHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"5\n" +
 	"\x1dCompletePassportAvatarRequest\x12\x14\n" +
 	"\x05token\x18\x01 \x01(\tR\x05token\"e\n" +
 	"\x1dChangePassportPasswordRequest\x12!\n" +
@@ -5142,7 +5155,7 @@ func file_v1_passport_proto_rawDescGZIP() []byte {
 	return file_v1_passport_proto_rawDescData
 }
 
-var file_v1_passport_proto_msgTypes = make([]protoimpl.MessageInfo, 70)
+var file_v1_passport_proto_msgTypes = make([]protoimpl.MessageInfo, 71)
 var file_v1_passport_proto_goTypes = []any{
 	(*PassportEmpty)(nil),                     // 0: v1.PassportEmpty
 	(*GetPassportConfigRequest)(nil),          // 1: v1.GetPassportConfigRequest
@@ -5212,169 +5225,171 @@ var file_v1_passport_proto_goTypes = []any{
 	(*PassportLaunchTicket)(nil),              // 65: v1.PassportLaunchTicket
 	(*UploadPassportClientLogRequest)(nil),    // 66: v1.UploadPassportClientLogRequest
 	(*PassportClientLogReceipt)(nil),          // 67: v1.PassportClientLogReceipt
-	nil,                                       // 68: v1.PassportMessage.ParamsEntry
-	nil,                                       // 69: v1.PassportActivity.ParamsEntry
-	(*SiteTheme)(nil),                         // 70: v1.SiteTheme
-	(*timestamppb.Timestamp)(nil),             // 71: google.protobuf.Timestamp
-	(*GameServerBrief)(nil),                   // 72: v1.GameServerBrief
-	(*structpb.Struct)(nil),                   // 73: google.protobuf.Struct
-	(*GameReward)(nil),                        // 74: v1.GameReward
+	nil,                                       // 68: v1.PresignPassportAvatarResponse.UploadHeadersEntry
+	nil,                                       // 69: v1.PassportMessage.ParamsEntry
+	nil,                                       // 70: v1.PassportActivity.ParamsEntry
+	(*SiteTheme)(nil),                         // 71: v1.SiteTheme
+	(*timestamppb.Timestamp)(nil),             // 72: google.protobuf.Timestamp
+	(*GameServerBrief)(nil),                   // 73: v1.GameServerBrief
+	(*structpb.Struct)(nil),                   // 74: google.protobuf.Struct
+	(*GameReward)(nil),                        // 75: v1.GameReward
 }
 var file_v1_passport_proto_depIdxs = []int32{
-	70, // 0: v1.GetPassportConfigResponse.site_theme:type_name -> v1.SiteTheme
-	71, // 1: v1.PassportClientAuth.create_time:type_name -> google.protobuf.Timestamp
-	71, // 2: v1.PassportClientAuth.expire_time:type_name -> google.protobuf.Timestamp
-	72, // 3: v1.PassportClientAuth.server:type_name -> v1.GameServerBrief
-	62, // 4: v1.PassportClientAuth.choices:type_name -> v1.PassportLaunchServer
-	71, // 5: v1.PassportMe.password_updated_at:type_name -> google.protobuf.Timestamp
-	71, // 6: v1.PassportMe.create_time:type_name -> google.protobuf.Timestamp
-	71, // 7: v1.PassportMe.deletion_scheduled_at:type_name -> google.protobuf.Timestamp
-	71, // 8: v1.PassportDevice.create_time:type_name -> google.protobuf.Timestamp
-	71, // 9: v1.PassportDevice.last_active_time:type_name -> google.protobuf.Timestamp
-	71, // 10: v1.PassportDevice.expire_time:type_name -> google.protobuf.Timestamp
-	30, // 11: v1.ListPassportDevicesResponse.items:type_name -> v1.PassportDevice
-	68, // 12: v1.PassportMessage.params:type_name -> v1.PassportMessage.ParamsEntry
-	72, // 13: v1.PassportMessage.server:type_name -> v1.GameServerBrief
-	71, // 14: v1.PassportMessage.create_time:type_name -> google.protobuf.Timestamp
-	34, // 15: v1.ListPassportMessagesResponse.items:type_name -> v1.PassportMessage
-	71, // 16: v1.PassportActivity.time:type_name -> google.protobuf.Timestamp
-	72, // 17: v1.PassportActivity.server:type_name -> v1.GameServerBrief
-	69, // 18: v1.PassportActivity.params:type_name -> v1.PassportActivity.ParamsEntry
-	39, // 19: v1.ListPassportActivityResponse.items:type_name -> v1.PassportActivity
-	71, // 20: v1.PassportBan.until:type_name -> google.protobuf.Timestamp
-	72, // 21: v1.PassportGame.server:type_name -> v1.GameServerBrief
-	42, // 22: v1.PassportGame.account:type_name -> v1.PassportGameAccount
-	71, // 23: v1.PassportGame.first_launch_at:type_name -> google.protobuf.Timestamp
-	71, // 24: v1.PassportGame.last_launch_at:type_name -> google.protobuf.Timestamp
-	43, // 25: v1.PassportGame.ban:type_name -> v1.PassportBan
-	44, // 26: v1.ListPassportGamesResponse.items:type_name -> v1.PassportGame
-	45, // 27: v1.ListPassportGamesResponse.games:type_name -> v1.PassportGameKind
-	72, // 28: v1.PassportInviteInfo.server:type_name -> v1.GameServerBrief
-	71, // 29: v1.PassportInviteInfo.expires_at:type_name -> google.protobuf.Timestamp
-	44, // 30: v1.PassportGameResponse.game:type_name -> v1.PassportGame
-	44, // 31: v1.PassportGameResponse.others:type_name -> v1.PassportGame
-	71, // 32: v1.PassportSelfService.resets_at:type_name -> google.protobuf.Timestamp
-	71, // 33: v1.PassportSelfService.last_used_at:type_name -> google.protobuf.Timestamp
-	52, // 34: v1.ListPassportSelfServiceResponse.items:type_name -> v1.PassportSelfService
-	73, // 35: v1.RunPassportSelfServiceRequest.params:type_name -> google.protobuf.Struct
-	71, // 36: v1.PassportGameRecord.reviewed_at:type_name -> google.protobuf.Timestamp
-	71, // 37: v1.PassportGameRecord.create_time:type_name -> google.protobuf.Timestamp
-	71, // 38: v1.PassportGameRecord.finished_at:type_name -> google.protobuf.Timestamp
-	74, // 39: v1.PassportGameRecord.rewards:type_name -> v1.GameReward
-	57, // 40: v1.ListPassportGameRecordsResponse.items:type_name -> v1.PassportGameRecord
-	74, // 41: v1.RedeemPassportGiftCodeResponse.rewards:type_name -> v1.GameReward
-	72, // 42: v1.PassportLaunchServer.server:type_name -> v1.GameServerBrief
-	61, // 43: v1.PassportLaunchServer.endpoints:type_name -> v1.PassportLaunchEndpoints
-	42, // 44: v1.PassportLaunchServer.account:type_name -> v1.PassportGameAccount
-	71, // 45: v1.PassportLaunchServer.last_launch_at:type_name -> google.protobuf.Timestamp
-	43, // 46: v1.PassportLaunchServer.ban:type_name -> v1.PassportBan
-	62, // 47: v1.ListPassportLaunchServersResponse.servers:type_name -> v1.PassportLaunchServer
-	71, // 48: v1.PassportClientLogReceipt.created_at:type_name -> google.protobuf.Timestamp
-	1,  // 49: v1.PassportService.GetPassportConfig:input_type -> v1.GetPassportConfigRequest
-	3,  // 50: v1.PassportService.SendPassportRegisterCode:input_type -> v1.SendPassportEmailCodeRequest
-	5,  // 51: v1.PassportService.PassportRegister:input_type -> v1.PassportRegisterRequest
-	3,  // 52: v1.PassportService.SendPassportLoginCode:input_type -> v1.SendPassportEmailCodeRequest
-	6,  // 53: v1.PassportService.PassportLogin:input_type -> v1.PassportLoginRequest
-	7,  // 54: v1.PassportService.PassportLoginMfa:input_type -> v1.PassportLoginMfaRequest
-	8,  // 55: v1.PassportService.PassportRefresh:input_type -> v1.PassportRefreshRequest
-	3,  // 56: v1.PassportService.SendPassportResetCode:input_type -> v1.SendPassportEmailCodeRequest
-	10, // 57: v1.PassportService.PassportResetPassword:input_type -> v1.PassportResetPasswordRequest
-	11, // 58: v1.PassportService.StartPassportClientAuth:input_type -> v1.StartPassportClientAuthRequest
-	13, // 59: v1.PassportService.ClaimPassportClientAuth:input_type -> v1.ClaimPassportClientAuthRequest
-	15, // 60: v1.PassportService.GetPassportClientAuth:input_type -> v1.PassportClientAuthCodeRequest
-	15, // 61: v1.PassportService.ApprovePassportClientAuth:input_type -> v1.PassportClientAuthCodeRequest
-	15, // 62: v1.PassportService.DenyPassportClientAuth:input_type -> v1.PassportClientAuthCodeRequest
-	0,  // 63: v1.PassportService.PassportLogout:input_type -> v1.PassportEmpty
-	0,  // 64: v1.PassportService.GetPassportMe:input_type -> v1.PassportEmpty
-	18, // 65: v1.PassportService.UpdatePassportProfile:input_type -> v1.UpdatePassportProfileRequest
-	19, // 66: v1.PassportService.PresignPassportAvatar:input_type -> v1.PresignPassportAvatarRequest
-	21, // 67: v1.PassportService.CompletePassportAvatar:input_type -> v1.CompletePassportAvatarRequest
-	22, // 68: v1.PassportService.ChangePassportPassword:input_type -> v1.ChangePassportPasswordRequest
-	3,  // 69: v1.PassportService.SendPassportEmailChangeCode:input_type -> v1.SendPassportEmailCodeRequest
-	23, // 70: v1.PassportService.ChangePassportEmail:input_type -> v1.ChangePassportEmailRequest
-	24, // 71: v1.PassportService.SetPassportEmailLogin:input_type -> v1.SetPassportEmailLoginRequest
-	0,  // 72: v1.PassportService.SetupPassportTotp:input_type -> v1.PassportEmpty
-	26, // 73: v1.PassportService.EnablePassportTotp:input_type -> v1.EnablePassportTotpRequest
-	27, // 74: v1.PassportService.DisablePassportTotp:input_type -> v1.DisablePassportTotpRequest
-	28, // 75: v1.PassportService.RegeneratePassportRecoveryCodes:input_type -> v1.PassportTotpCodeRequest
-	0,  // 76: v1.PassportService.ListPassportDevices:input_type -> v1.PassportEmpty
-	32, // 77: v1.PassportService.RevokePassportDevice:input_type -> v1.RevokePassportDeviceRequest
-	0,  // 78: v1.PassportService.LogoutPassportOthers:input_type -> v1.PassportEmpty
-	33, // 79: v1.PassportService.RequestPassportDeletion:input_type -> v1.RequestPassportDeletionRequest
-	0,  // 80: v1.PassportService.CancelPassportDeletion:input_type -> v1.PassportEmpty
-	35, // 81: v1.PassportService.ListPassportMessages:input_type -> v1.ListPassportMessagesRequest
-	37, // 82: v1.PassportService.ReadPassportMessages:input_type -> v1.ReadPassportMessagesRequest
-	40, // 83: v1.PassportService.ListPassportActivity:input_type -> v1.ListPassportActivityRequest
-	46, // 84: v1.PassportService.ListPassportGames:input_type -> v1.ListPassportGamesRequest
-	48, // 85: v1.PassportService.GetPassportInvite:input_type -> v1.PassportInviteCodeRequest
-	48, // 86: v1.PassportService.CheckPassportInvite:input_type -> v1.PassportInviteCodeRequest
-	48, // 87: v1.PassportService.AcceptPassportInvite:input_type -> v1.PassportInviteCodeRequest
-	50, // 88: v1.PassportService.GetPassportGame:input_type -> v1.PassportGameRequest
-	50, // 89: v1.PassportService.GetPassportGameBrief:input_type -> v1.PassportGameRequest
-	50, // 90: v1.PassportService.ListPassportSelfService:input_type -> v1.PassportGameRequest
-	54, // 91: v1.PassportService.RunPassportSelfService:input_type -> v1.RunPassportSelfServiceRequest
-	56, // 92: v1.PassportService.ListPassportGameRequests:input_type -> v1.ListPassportGameRecordsRequest
-	56, // 93: v1.PassportService.ListPassportGameRecords:input_type -> v1.ListPassportGameRecordsRequest
-	59, // 94: v1.PassportService.RedeemPassportGiftCode:input_type -> v1.RedeemPassportGiftCodeRequest
-	0,  // 95: v1.PassportService.ListPassportLaunchServers:input_type -> v1.PassportEmpty
-	64, // 96: v1.PassportService.GetPassportLaunchServer:input_type -> v1.PassportLaunchServerRequest
-	64, // 97: v1.PassportService.IssuePassportLaunchTicket:input_type -> v1.PassportLaunchServerRequest
-	66, // 98: v1.PassportService.UploadPassportClientLog:input_type -> v1.UploadPassportClientLogRequest
-	2,  // 99: v1.PassportService.GetPassportConfig:output_type -> v1.GetPassportConfigResponse
-	4,  // 100: v1.PassportService.SendPassportRegisterCode:output_type -> v1.SendPassportEmailCodeResponse
-	9,  // 101: v1.PassportService.PassportRegister:output_type -> v1.PassportLoginResponse
-	4,  // 102: v1.PassportService.SendPassportLoginCode:output_type -> v1.SendPassportEmailCodeResponse
-	9,  // 103: v1.PassportService.PassportLogin:output_type -> v1.PassportLoginResponse
-	9,  // 104: v1.PassportService.PassportLoginMfa:output_type -> v1.PassportLoginResponse
-	9,  // 105: v1.PassportService.PassportRefresh:output_type -> v1.PassportLoginResponse
-	4,  // 106: v1.PassportService.SendPassportResetCode:output_type -> v1.SendPassportEmailCodeResponse
-	0,  // 107: v1.PassportService.PassportResetPassword:output_type -> v1.PassportEmpty
-	12, // 108: v1.PassportService.StartPassportClientAuth:output_type -> v1.StartPassportClientAuthResponse
-	14, // 109: v1.PassportService.ClaimPassportClientAuth:output_type -> v1.PassportClientToken
-	16, // 110: v1.PassportService.GetPassportClientAuth:output_type -> v1.PassportClientAuth
-	0,  // 111: v1.PassportService.ApprovePassportClientAuth:output_type -> v1.PassportEmpty
-	0,  // 112: v1.PassportService.DenyPassportClientAuth:output_type -> v1.PassportEmpty
-	0,  // 113: v1.PassportService.PassportLogout:output_type -> v1.PassportEmpty
-	17, // 114: v1.PassportService.GetPassportMe:output_type -> v1.PassportMe
-	17, // 115: v1.PassportService.UpdatePassportProfile:output_type -> v1.PassportMe
-	20, // 116: v1.PassportService.PresignPassportAvatar:output_type -> v1.PresignPassportAvatarResponse
-	17, // 117: v1.PassportService.CompletePassportAvatar:output_type -> v1.PassportMe
-	0,  // 118: v1.PassportService.ChangePassportPassword:output_type -> v1.PassportEmpty
-	4,  // 119: v1.PassportService.SendPassportEmailChangeCode:output_type -> v1.SendPassportEmailCodeResponse
-	17, // 120: v1.PassportService.ChangePassportEmail:output_type -> v1.PassportMe
-	17, // 121: v1.PassportService.SetPassportEmailLogin:output_type -> v1.PassportMe
-	25, // 122: v1.PassportService.SetupPassportTotp:output_type -> v1.SetupPassportTotpResponse
-	29, // 123: v1.PassportService.EnablePassportTotp:output_type -> v1.PassportRecoveryCodes
-	17, // 124: v1.PassportService.DisablePassportTotp:output_type -> v1.PassportMe
-	29, // 125: v1.PassportService.RegeneratePassportRecoveryCodes:output_type -> v1.PassportRecoveryCodes
-	31, // 126: v1.PassportService.ListPassportDevices:output_type -> v1.ListPassportDevicesResponse
-	0,  // 127: v1.PassportService.RevokePassportDevice:output_type -> v1.PassportEmpty
-	0,  // 128: v1.PassportService.LogoutPassportOthers:output_type -> v1.PassportEmpty
-	17, // 129: v1.PassportService.RequestPassportDeletion:output_type -> v1.PassportMe
-	17, // 130: v1.PassportService.CancelPassportDeletion:output_type -> v1.PassportMe
-	36, // 131: v1.PassportService.ListPassportMessages:output_type -> v1.ListPassportMessagesResponse
-	38, // 132: v1.PassportService.ReadPassportMessages:output_type -> v1.ReadPassportMessagesResponse
-	41, // 133: v1.PassportService.ListPassportActivity:output_type -> v1.ListPassportActivityResponse
-	47, // 134: v1.PassportService.ListPassportGames:output_type -> v1.ListPassportGamesResponse
-	49, // 135: v1.PassportService.GetPassportInvite:output_type -> v1.PassportInviteInfo
-	49, // 136: v1.PassportService.CheckPassportInvite:output_type -> v1.PassportInviteInfo
-	49, // 137: v1.PassportService.AcceptPassportInvite:output_type -> v1.PassportInviteInfo
-	51, // 138: v1.PassportService.GetPassportGame:output_type -> v1.PassportGameResponse
-	51, // 139: v1.PassportService.GetPassportGameBrief:output_type -> v1.PassportGameResponse
-	53, // 140: v1.PassportService.ListPassportSelfService:output_type -> v1.ListPassportSelfServiceResponse
-	55, // 141: v1.PassportService.RunPassportSelfService:output_type -> v1.RunPassportSelfServiceResponse
-	58, // 142: v1.PassportService.ListPassportGameRequests:output_type -> v1.ListPassportGameRecordsResponse
-	58, // 143: v1.PassportService.ListPassportGameRecords:output_type -> v1.ListPassportGameRecordsResponse
-	60, // 144: v1.PassportService.RedeemPassportGiftCode:output_type -> v1.RedeemPassportGiftCodeResponse
-	63, // 145: v1.PassportService.ListPassportLaunchServers:output_type -> v1.ListPassportLaunchServersResponse
-	62, // 146: v1.PassportService.GetPassportLaunchServer:output_type -> v1.PassportLaunchServer
-	65, // 147: v1.PassportService.IssuePassportLaunchTicket:output_type -> v1.PassportLaunchTicket
-	67, // 148: v1.PassportService.UploadPassportClientLog:output_type -> v1.PassportClientLogReceipt
-	99, // [99:149] is the sub-list for method output_type
-	49, // [49:99] is the sub-list for method input_type
-	49, // [49:49] is the sub-list for extension type_name
-	49, // [49:49] is the sub-list for extension extendee
-	0,  // [0:49] is the sub-list for field type_name
+	71,  // 0: v1.GetPassportConfigResponse.site_theme:type_name -> v1.SiteTheme
+	72,  // 1: v1.PassportClientAuth.create_time:type_name -> google.protobuf.Timestamp
+	72,  // 2: v1.PassportClientAuth.expire_time:type_name -> google.protobuf.Timestamp
+	73,  // 3: v1.PassportClientAuth.server:type_name -> v1.GameServerBrief
+	62,  // 4: v1.PassportClientAuth.choices:type_name -> v1.PassportLaunchServer
+	72,  // 5: v1.PassportMe.password_updated_at:type_name -> google.protobuf.Timestamp
+	72,  // 6: v1.PassportMe.create_time:type_name -> google.protobuf.Timestamp
+	72,  // 7: v1.PassportMe.deletion_scheduled_at:type_name -> google.protobuf.Timestamp
+	68,  // 8: v1.PresignPassportAvatarResponse.upload_headers:type_name -> v1.PresignPassportAvatarResponse.UploadHeadersEntry
+	72,  // 9: v1.PassportDevice.create_time:type_name -> google.protobuf.Timestamp
+	72,  // 10: v1.PassportDevice.last_active_time:type_name -> google.protobuf.Timestamp
+	72,  // 11: v1.PassportDevice.expire_time:type_name -> google.protobuf.Timestamp
+	30,  // 12: v1.ListPassportDevicesResponse.items:type_name -> v1.PassportDevice
+	69,  // 13: v1.PassportMessage.params:type_name -> v1.PassportMessage.ParamsEntry
+	73,  // 14: v1.PassportMessage.server:type_name -> v1.GameServerBrief
+	72,  // 15: v1.PassportMessage.create_time:type_name -> google.protobuf.Timestamp
+	34,  // 16: v1.ListPassportMessagesResponse.items:type_name -> v1.PassportMessage
+	72,  // 17: v1.PassportActivity.time:type_name -> google.protobuf.Timestamp
+	73,  // 18: v1.PassportActivity.server:type_name -> v1.GameServerBrief
+	70,  // 19: v1.PassportActivity.params:type_name -> v1.PassportActivity.ParamsEntry
+	39,  // 20: v1.ListPassportActivityResponse.items:type_name -> v1.PassportActivity
+	72,  // 21: v1.PassportBan.until:type_name -> google.protobuf.Timestamp
+	73,  // 22: v1.PassportGame.server:type_name -> v1.GameServerBrief
+	42,  // 23: v1.PassportGame.account:type_name -> v1.PassportGameAccount
+	72,  // 24: v1.PassportGame.first_launch_at:type_name -> google.protobuf.Timestamp
+	72,  // 25: v1.PassportGame.last_launch_at:type_name -> google.protobuf.Timestamp
+	43,  // 26: v1.PassportGame.ban:type_name -> v1.PassportBan
+	44,  // 27: v1.ListPassportGamesResponse.items:type_name -> v1.PassportGame
+	45,  // 28: v1.ListPassportGamesResponse.games:type_name -> v1.PassportGameKind
+	73,  // 29: v1.PassportInviteInfo.server:type_name -> v1.GameServerBrief
+	72,  // 30: v1.PassportInviteInfo.expires_at:type_name -> google.protobuf.Timestamp
+	44,  // 31: v1.PassportGameResponse.game:type_name -> v1.PassportGame
+	44,  // 32: v1.PassportGameResponse.others:type_name -> v1.PassportGame
+	72,  // 33: v1.PassportSelfService.resets_at:type_name -> google.protobuf.Timestamp
+	72,  // 34: v1.PassportSelfService.last_used_at:type_name -> google.protobuf.Timestamp
+	52,  // 35: v1.ListPassportSelfServiceResponse.items:type_name -> v1.PassportSelfService
+	74,  // 36: v1.RunPassportSelfServiceRequest.params:type_name -> google.protobuf.Struct
+	72,  // 37: v1.PassportGameRecord.reviewed_at:type_name -> google.protobuf.Timestamp
+	72,  // 38: v1.PassportGameRecord.create_time:type_name -> google.protobuf.Timestamp
+	72,  // 39: v1.PassportGameRecord.finished_at:type_name -> google.protobuf.Timestamp
+	75,  // 40: v1.PassportGameRecord.rewards:type_name -> v1.GameReward
+	57,  // 41: v1.ListPassportGameRecordsResponse.items:type_name -> v1.PassportGameRecord
+	75,  // 42: v1.RedeemPassportGiftCodeResponse.rewards:type_name -> v1.GameReward
+	73,  // 43: v1.PassportLaunchServer.server:type_name -> v1.GameServerBrief
+	61,  // 44: v1.PassportLaunchServer.endpoints:type_name -> v1.PassportLaunchEndpoints
+	42,  // 45: v1.PassportLaunchServer.account:type_name -> v1.PassportGameAccount
+	72,  // 46: v1.PassportLaunchServer.last_launch_at:type_name -> google.protobuf.Timestamp
+	43,  // 47: v1.PassportLaunchServer.ban:type_name -> v1.PassportBan
+	62,  // 48: v1.ListPassportLaunchServersResponse.servers:type_name -> v1.PassportLaunchServer
+	72,  // 49: v1.PassportClientLogReceipt.created_at:type_name -> google.protobuf.Timestamp
+	1,   // 50: v1.PassportService.GetPassportConfig:input_type -> v1.GetPassportConfigRequest
+	3,   // 51: v1.PassportService.SendPassportRegisterCode:input_type -> v1.SendPassportEmailCodeRequest
+	5,   // 52: v1.PassportService.PassportRegister:input_type -> v1.PassportRegisterRequest
+	3,   // 53: v1.PassportService.SendPassportLoginCode:input_type -> v1.SendPassportEmailCodeRequest
+	6,   // 54: v1.PassportService.PassportLogin:input_type -> v1.PassportLoginRequest
+	7,   // 55: v1.PassportService.PassportLoginMfa:input_type -> v1.PassportLoginMfaRequest
+	8,   // 56: v1.PassportService.PassportRefresh:input_type -> v1.PassportRefreshRequest
+	3,   // 57: v1.PassportService.SendPassportResetCode:input_type -> v1.SendPassportEmailCodeRequest
+	10,  // 58: v1.PassportService.PassportResetPassword:input_type -> v1.PassportResetPasswordRequest
+	11,  // 59: v1.PassportService.StartPassportClientAuth:input_type -> v1.StartPassportClientAuthRequest
+	13,  // 60: v1.PassportService.ClaimPassportClientAuth:input_type -> v1.ClaimPassportClientAuthRequest
+	15,  // 61: v1.PassportService.GetPassportClientAuth:input_type -> v1.PassportClientAuthCodeRequest
+	15,  // 62: v1.PassportService.ApprovePassportClientAuth:input_type -> v1.PassportClientAuthCodeRequest
+	15,  // 63: v1.PassportService.DenyPassportClientAuth:input_type -> v1.PassportClientAuthCodeRequest
+	0,   // 64: v1.PassportService.PassportLogout:input_type -> v1.PassportEmpty
+	0,   // 65: v1.PassportService.GetPassportMe:input_type -> v1.PassportEmpty
+	18,  // 66: v1.PassportService.UpdatePassportProfile:input_type -> v1.UpdatePassportProfileRequest
+	19,  // 67: v1.PassportService.PresignPassportAvatar:input_type -> v1.PresignPassportAvatarRequest
+	21,  // 68: v1.PassportService.CompletePassportAvatar:input_type -> v1.CompletePassportAvatarRequest
+	22,  // 69: v1.PassportService.ChangePassportPassword:input_type -> v1.ChangePassportPasswordRequest
+	3,   // 70: v1.PassportService.SendPassportEmailChangeCode:input_type -> v1.SendPassportEmailCodeRequest
+	23,  // 71: v1.PassportService.ChangePassportEmail:input_type -> v1.ChangePassportEmailRequest
+	24,  // 72: v1.PassportService.SetPassportEmailLogin:input_type -> v1.SetPassportEmailLoginRequest
+	0,   // 73: v1.PassportService.SetupPassportTotp:input_type -> v1.PassportEmpty
+	26,  // 74: v1.PassportService.EnablePassportTotp:input_type -> v1.EnablePassportTotpRequest
+	27,  // 75: v1.PassportService.DisablePassportTotp:input_type -> v1.DisablePassportTotpRequest
+	28,  // 76: v1.PassportService.RegeneratePassportRecoveryCodes:input_type -> v1.PassportTotpCodeRequest
+	0,   // 77: v1.PassportService.ListPassportDevices:input_type -> v1.PassportEmpty
+	32,  // 78: v1.PassportService.RevokePassportDevice:input_type -> v1.RevokePassportDeviceRequest
+	0,   // 79: v1.PassportService.LogoutPassportOthers:input_type -> v1.PassportEmpty
+	33,  // 80: v1.PassportService.RequestPassportDeletion:input_type -> v1.RequestPassportDeletionRequest
+	0,   // 81: v1.PassportService.CancelPassportDeletion:input_type -> v1.PassportEmpty
+	35,  // 82: v1.PassportService.ListPassportMessages:input_type -> v1.ListPassportMessagesRequest
+	37,  // 83: v1.PassportService.ReadPassportMessages:input_type -> v1.ReadPassportMessagesRequest
+	40,  // 84: v1.PassportService.ListPassportActivity:input_type -> v1.ListPassportActivityRequest
+	46,  // 85: v1.PassportService.ListPassportGames:input_type -> v1.ListPassportGamesRequest
+	48,  // 86: v1.PassportService.GetPassportInvite:input_type -> v1.PassportInviteCodeRequest
+	48,  // 87: v1.PassportService.CheckPassportInvite:input_type -> v1.PassportInviteCodeRequest
+	48,  // 88: v1.PassportService.AcceptPassportInvite:input_type -> v1.PassportInviteCodeRequest
+	50,  // 89: v1.PassportService.GetPassportGame:input_type -> v1.PassportGameRequest
+	50,  // 90: v1.PassportService.GetPassportGameBrief:input_type -> v1.PassportGameRequest
+	50,  // 91: v1.PassportService.ListPassportSelfService:input_type -> v1.PassportGameRequest
+	54,  // 92: v1.PassportService.RunPassportSelfService:input_type -> v1.RunPassportSelfServiceRequest
+	56,  // 93: v1.PassportService.ListPassportGameRequests:input_type -> v1.ListPassportGameRecordsRequest
+	56,  // 94: v1.PassportService.ListPassportGameRecords:input_type -> v1.ListPassportGameRecordsRequest
+	59,  // 95: v1.PassportService.RedeemPassportGiftCode:input_type -> v1.RedeemPassportGiftCodeRequest
+	0,   // 96: v1.PassportService.ListPassportLaunchServers:input_type -> v1.PassportEmpty
+	64,  // 97: v1.PassportService.GetPassportLaunchServer:input_type -> v1.PassportLaunchServerRequest
+	64,  // 98: v1.PassportService.IssuePassportLaunchTicket:input_type -> v1.PassportLaunchServerRequest
+	66,  // 99: v1.PassportService.UploadPassportClientLog:input_type -> v1.UploadPassportClientLogRequest
+	2,   // 100: v1.PassportService.GetPassportConfig:output_type -> v1.GetPassportConfigResponse
+	4,   // 101: v1.PassportService.SendPassportRegisterCode:output_type -> v1.SendPassportEmailCodeResponse
+	9,   // 102: v1.PassportService.PassportRegister:output_type -> v1.PassportLoginResponse
+	4,   // 103: v1.PassportService.SendPassportLoginCode:output_type -> v1.SendPassportEmailCodeResponse
+	9,   // 104: v1.PassportService.PassportLogin:output_type -> v1.PassportLoginResponse
+	9,   // 105: v1.PassportService.PassportLoginMfa:output_type -> v1.PassportLoginResponse
+	9,   // 106: v1.PassportService.PassportRefresh:output_type -> v1.PassportLoginResponse
+	4,   // 107: v1.PassportService.SendPassportResetCode:output_type -> v1.SendPassportEmailCodeResponse
+	0,   // 108: v1.PassportService.PassportResetPassword:output_type -> v1.PassportEmpty
+	12,  // 109: v1.PassportService.StartPassportClientAuth:output_type -> v1.StartPassportClientAuthResponse
+	14,  // 110: v1.PassportService.ClaimPassportClientAuth:output_type -> v1.PassportClientToken
+	16,  // 111: v1.PassportService.GetPassportClientAuth:output_type -> v1.PassportClientAuth
+	0,   // 112: v1.PassportService.ApprovePassportClientAuth:output_type -> v1.PassportEmpty
+	0,   // 113: v1.PassportService.DenyPassportClientAuth:output_type -> v1.PassportEmpty
+	0,   // 114: v1.PassportService.PassportLogout:output_type -> v1.PassportEmpty
+	17,  // 115: v1.PassportService.GetPassportMe:output_type -> v1.PassportMe
+	17,  // 116: v1.PassportService.UpdatePassportProfile:output_type -> v1.PassportMe
+	20,  // 117: v1.PassportService.PresignPassportAvatar:output_type -> v1.PresignPassportAvatarResponse
+	17,  // 118: v1.PassportService.CompletePassportAvatar:output_type -> v1.PassportMe
+	0,   // 119: v1.PassportService.ChangePassportPassword:output_type -> v1.PassportEmpty
+	4,   // 120: v1.PassportService.SendPassportEmailChangeCode:output_type -> v1.SendPassportEmailCodeResponse
+	17,  // 121: v1.PassportService.ChangePassportEmail:output_type -> v1.PassportMe
+	17,  // 122: v1.PassportService.SetPassportEmailLogin:output_type -> v1.PassportMe
+	25,  // 123: v1.PassportService.SetupPassportTotp:output_type -> v1.SetupPassportTotpResponse
+	29,  // 124: v1.PassportService.EnablePassportTotp:output_type -> v1.PassportRecoveryCodes
+	17,  // 125: v1.PassportService.DisablePassportTotp:output_type -> v1.PassportMe
+	29,  // 126: v1.PassportService.RegeneratePassportRecoveryCodes:output_type -> v1.PassportRecoveryCodes
+	31,  // 127: v1.PassportService.ListPassportDevices:output_type -> v1.ListPassportDevicesResponse
+	0,   // 128: v1.PassportService.RevokePassportDevice:output_type -> v1.PassportEmpty
+	0,   // 129: v1.PassportService.LogoutPassportOthers:output_type -> v1.PassportEmpty
+	17,  // 130: v1.PassportService.RequestPassportDeletion:output_type -> v1.PassportMe
+	17,  // 131: v1.PassportService.CancelPassportDeletion:output_type -> v1.PassportMe
+	36,  // 132: v1.PassportService.ListPassportMessages:output_type -> v1.ListPassportMessagesResponse
+	38,  // 133: v1.PassportService.ReadPassportMessages:output_type -> v1.ReadPassportMessagesResponse
+	41,  // 134: v1.PassportService.ListPassportActivity:output_type -> v1.ListPassportActivityResponse
+	47,  // 135: v1.PassportService.ListPassportGames:output_type -> v1.ListPassportGamesResponse
+	49,  // 136: v1.PassportService.GetPassportInvite:output_type -> v1.PassportInviteInfo
+	49,  // 137: v1.PassportService.CheckPassportInvite:output_type -> v1.PassportInviteInfo
+	49,  // 138: v1.PassportService.AcceptPassportInvite:output_type -> v1.PassportInviteInfo
+	51,  // 139: v1.PassportService.GetPassportGame:output_type -> v1.PassportGameResponse
+	51,  // 140: v1.PassportService.GetPassportGameBrief:output_type -> v1.PassportGameResponse
+	53,  // 141: v1.PassportService.ListPassportSelfService:output_type -> v1.ListPassportSelfServiceResponse
+	55,  // 142: v1.PassportService.RunPassportSelfService:output_type -> v1.RunPassportSelfServiceResponse
+	58,  // 143: v1.PassportService.ListPassportGameRequests:output_type -> v1.ListPassportGameRecordsResponse
+	58,  // 144: v1.PassportService.ListPassportGameRecords:output_type -> v1.ListPassportGameRecordsResponse
+	60,  // 145: v1.PassportService.RedeemPassportGiftCode:output_type -> v1.RedeemPassportGiftCodeResponse
+	63,  // 146: v1.PassportService.ListPassportLaunchServers:output_type -> v1.ListPassportLaunchServersResponse
+	62,  // 147: v1.PassportService.GetPassportLaunchServer:output_type -> v1.PassportLaunchServer
+	65,  // 148: v1.PassportService.IssuePassportLaunchTicket:output_type -> v1.PassportLaunchTicket
+	67,  // 149: v1.PassportService.UploadPassportClientLog:output_type -> v1.PassportClientLogReceipt
+	100, // [100:150] is the sub-list for method output_type
+	50,  // [50:100] is the sub-list for method input_type
+	50,  // [50:50] is the sub-list for extension type_name
+	50,  // [50:50] is the sub-list for extension extendee
+	0,   // [0:50] is the sub-list for field type_name
 }
 
 func init() { file_v1_passport_proto_init() }
@@ -5390,7 +5405,7 @@ func file_v1_passport_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_passport_proto_rawDesc), len(file_v1_passport_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   70,
+			NumMessages:   71,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -133,6 +133,10 @@ func (f *FileService) CompleteFileUpload(ctx context.Context, req *v1.CompleteFi
 	return &v1.CompleteFileUploadResponse{Task: taskInfo}, nil
 }
 
+func (f *FileService) PresignDirectUploadParts(ctx context.Context, req *v1.PresignDirectUploadPartsRequest) (*v1.DirectUploadParts, error) {
+	return f.uc.PresignDirectUploadParts(ctx, req)
+}
+
 func (f *FileService) CancelFileUpload(ctx context.Context, req *v1.CancelFileUploadRequest) (*v1.CancelFileUploadResponse, error) {
 	authCtx, ok := auth.FromContext(ctx)
 	if !ok {

@@ -631,10 +631,12 @@ message PresignPassportAvatarRequest {
 }
 
 message PresignPassportAvatarResponse {
-  // 预签名 PUT 地址（浏览器直传）
+  // 预签名 PUT 地址（浏览器直传，带上 upload_headers）
   string upload_url = 1;
   // 上传凭证（完成时原样带回）
   string token = 2;
+  // PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝
+  map<string, string> upload_headers = 3;
 }
 
 message CompletePassportAvatarRequest {

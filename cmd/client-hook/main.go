@@ -1,7 +1,7 @@
 // client-hook 把一个目录里的 Hook 文件打成一个 Hook 包（.mhook，格式见 pkg/clientpack：头部加各文件的原始字节，不压缩），
 // 上传给 Momoko。启动器和安卓 Hook 的构建脚本调它；加密由 Momoko 在上传后做，这里不加密。
 //
-//	client-hook -game gakumas -platform android -client 3 -version 2026.12.10 -out gakumas-android.mhook <文件目录>
+//	client-hook -game overfield -platform android -client 1.1.12 -version 2026.12.10.213045 -out overfield-android.mhook <文件目录>
 package main
 
 import (
@@ -26,12 +26,12 @@ func main() {
 func run() error {
 	game := flag.String("game", "", "游戏 ID，与 Momoko 的游戏适配器 ID 相同")
 	platform := flag.String("platform", "", "windows 或 android")
-	client := flag.Int64("client", 0, "对应的客户端版本号")
+	client := flag.String("client", "", "对应的游戏客户端版本（游戏自己的版本号，如 1.1.12）")
 	version := flag.String("version", "", "给人看的 Hook 版本号")
 	out := flag.String("out", "", "输出的 Hook 包（.mhook）")
 	flag.Parse()
 	if flag.NArg() != 1 || *out == "" {
-		return errors.New("用法：client-hook -game <游戏> -platform <windows|android> -client <客户端版本号> -version <版本> -out <包> <文件目录>")
+		return errors.New("用法：client-hook -game <游戏> -platform <windows|android> -client <游戏客户端版本> -version <版本> -out <包> <文件目录>")
 	}
 	files, err := collect(flag.Arg(0))
 	if err != nil {

@@ -80,7 +80,7 @@ func Game(v string) predicate.ClientHook {
 }
 
 // Client applies equality check predicate on the "client" field. It's identical to ClientEQ.
-func Client(v int64) predicate.ClientHook {
+func Client(v string) predicate.ClientHook {
 	return predicate.ClientHook(sql.FieldEQ(FieldClient, v))
 }
 
@@ -285,43 +285,68 @@ func PlatformNotIn(vs ...Platform) predicate.ClientHook {
 }
 
 // ClientEQ applies the EQ predicate on the "client" field.
-func ClientEQ(v int64) predicate.ClientHook {
+func ClientEQ(v string) predicate.ClientHook {
 	return predicate.ClientHook(sql.FieldEQ(FieldClient, v))
 }
 
 // ClientNEQ applies the NEQ predicate on the "client" field.
-func ClientNEQ(v int64) predicate.ClientHook {
+func ClientNEQ(v string) predicate.ClientHook {
 	return predicate.ClientHook(sql.FieldNEQ(FieldClient, v))
 }
 
 // ClientIn applies the In predicate on the "client" field.
-func ClientIn(vs ...int64) predicate.ClientHook {
+func ClientIn(vs ...string) predicate.ClientHook {
 	return predicate.ClientHook(sql.FieldIn(FieldClient, vs...))
 }
 
 // ClientNotIn applies the NotIn predicate on the "client" field.
-func ClientNotIn(vs ...int64) predicate.ClientHook {
+func ClientNotIn(vs ...string) predicate.ClientHook {
 	return predicate.ClientHook(sql.FieldNotIn(FieldClient, vs...))
 }
 
 // ClientGT applies the GT predicate on the "client" field.
-func ClientGT(v int64) predicate.ClientHook {
+func ClientGT(v string) predicate.ClientHook {
 	return predicate.ClientHook(sql.FieldGT(FieldClient, v))
 }
 
 // ClientGTE applies the GTE predicate on the "client" field.
-func ClientGTE(v int64) predicate.ClientHook {
+func ClientGTE(v string) predicate.ClientHook {
 	return predicate.ClientHook(sql.FieldGTE(FieldClient, v))
 }
 
 // ClientLT applies the LT predicate on the "client" field.
-func ClientLT(v int64) predicate.ClientHook {
+func ClientLT(v string) predicate.ClientHook {
 	return predicate.ClientHook(sql.FieldLT(FieldClient, v))
 }
 
 // ClientLTE applies the LTE predicate on the "client" field.
-func ClientLTE(v int64) predicate.ClientHook {
+func ClientLTE(v string) predicate.ClientHook {
 	return predicate.ClientHook(sql.FieldLTE(FieldClient, v))
+}
+
+// ClientContains applies the Contains predicate on the "client" field.
+func ClientContains(v string) predicate.ClientHook {
+	return predicate.ClientHook(sql.FieldContains(FieldClient, v))
+}
+
+// ClientHasPrefix applies the HasPrefix predicate on the "client" field.
+func ClientHasPrefix(v string) predicate.ClientHook {
+	return predicate.ClientHook(sql.FieldHasPrefix(FieldClient, v))
+}
+
+// ClientHasSuffix applies the HasSuffix predicate on the "client" field.
+func ClientHasSuffix(v string) predicate.ClientHook {
+	return predicate.ClientHook(sql.FieldHasSuffix(FieldClient, v))
+}
+
+// ClientEqualFold applies the EqualFold predicate on the "client" field.
+func ClientEqualFold(v string) predicate.ClientHook {
+	return predicate.ClientHook(sql.FieldEqualFold(FieldClient, v))
+}
+
+// ClientContainsFold applies the ContainsFold predicate on the "client" field.
+func ClientContainsFold(v string) predicate.ClientHook {
+	return predicate.ClientHook(sql.FieldContainsFold(FieldClient, v))
 }
 
 // VersionEQ applies the EQ predicate on the "version" field.

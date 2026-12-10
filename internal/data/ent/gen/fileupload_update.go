@@ -197,20 +197,6 @@ func (_u *FileUploadUpdate) SetNillableSourceID(v *string) *FileUploadUpdate {
 	return _u
 }
 
-// SetProviderRef sets the "provider_ref" field.
-func (_u *FileUploadUpdate) SetProviderRef(v string) *FileUploadUpdate {
-	_u.mutation.SetProviderRef(v)
-	return _u
-}
-
-// SetNillableProviderRef sets the "provider_ref" field if the given value is not nil.
-func (_u *FileUploadUpdate) SetNillableProviderRef(v *string) *FileUploadUpdate {
-	if v != nil {
-		_u.SetProviderRef(*v)
-	}
-	return _u
-}
-
 // SetBufferLocal sets the "buffer_local" field.
 func (_u *FileUploadUpdate) SetBufferLocal(v bool) *FileUploadUpdate {
 	_u.mutation.SetBufferLocal(v)
@@ -401,9 +387,6 @@ func (_u *FileUploadUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.SourceID(); ok {
 		_spec.SetField(fileupload.FieldSourceID, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.ProviderRef(); ok {
-		_spec.SetField(fileupload.FieldProviderRef, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.BufferLocal(); ok {
 		_spec.SetField(fileupload.FieldBufferLocal, field.TypeBool, value)
@@ -675,20 +658,6 @@ func (_u *FileUploadUpdateOne) SetNillableSourceID(v *string) *FileUploadUpdateO
 	return _u
 }
 
-// SetProviderRef sets the "provider_ref" field.
-func (_u *FileUploadUpdateOne) SetProviderRef(v string) *FileUploadUpdateOne {
-	_u.mutation.SetProviderRef(v)
-	return _u
-}
-
-// SetNillableProviderRef sets the "provider_ref" field if the given value is not nil.
-func (_u *FileUploadUpdateOne) SetNillableProviderRef(v *string) *FileUploadUpdateOne {
-	if v != nil {
-		_u.SetProviderRef(*v)
-	}
-	return _u
-}
-
 // SetBufferLocal sets the "buffer_local" field.
 func (_u *FileUploadUpdateOne) SetBufferLocal(v bool) *FileUploadUpdateOne {
 	_u.mutation.SetBufferLocal(v)
@@ -909,9 +878,6 @@ func (_u *FileUploadUpdateOne) sqlSave(ctx context.Context) (_node *FileUpload, 
 	}
 	if value, ok := _u.mutation.SourceID(); ok {
 		_spec.SetField(fileupload.FieldSourceID, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.ProviderRef(); ok {
-		_spec.SetField(fileupload.FieldProviderRef, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.BufferLocal(); ok {
 		_spec.SetField(fileupload.FieldBufferLocal, field.TypeBool, value)

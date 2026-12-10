@@ -1629,6 +1629,12 @@ type FileSourceConfig struct {
 	// 公开访问地址：桶对外公开读取的地址（如 R2 的 r2.dev 或自定义域名、CDN 域名），对象的公开链接为它 + "/" + 对象 key；
 	// 为空表示这个来源不提供公开链接（不能用作头像与应用图片的储存）
 	PublicUrl string `protobuf:"bytes,16,opt,name=public_url,json=publicUrl,proto3" json:"public_url,omitempty"`
+	// 缓存时长（秒）：Momoko 往这个来源写入的文件都带上 Cache-Control: public, max-age=<它>，公开访问时浏览器和 CDN
+	// 在这段时间内不回源；0 为不带。0 到 31536000（一年）
+	CacheMaxAge int64 `protobuf:"varint,17,opt,name=cache_max_age,json=cacheMaxAge,proto3" json:"cache_max_age,omitempty"`
+	// 上传的分片大小（MiB）：不超过一片的文件整个一次 PUT，更大的按它分片上传（文件大到会超过 10000 片时自动加大）。
+	// 5 到 5120，0 为默认 64
+	PartSizeMb int64 `protobuf:"varint,18,opt,name=part_size_mb,json=partSizeMb,proto3" json:"part_size_mb,omitempty"`
 	// —— FTP / WebDAV ——
 	// 主机
 	Host string `protobuf:"bytes,9,opt,name=host,proto3" json:"host,omitempty"`
@@ -1740,6 +1746,20 @@ func (x *FileSourceConfig) GetPublicUrl() string {
 		return x.PublicUrl
 	}
 	return ""
+}
+
+func (x *FileSourceConfig) GetCacheMaxAge() int64 {
+	if x != nil {
+		return x.CacheMaxAge
+	}
+	return 0
+}
+
+func (x *FileSourceConfig) GetPartSizeMb() int64 {
+	if x != nil {
+		return x.PartSizeMb
+	}
+	return 0
 }
 
 func (x *FileSourceConfig) GetHost() string {
@@ -4977,7 +4997,7 @@ func (*CancelFileUploadResponse) Descriptor() ([]byte, []int) {
 // 上传信息
 type UploadInfo struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 上传会话 id
+	// 上传会话 id；对象存储直传（direct）时为空
 	UploadId string `protobuf:"bytes,1,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
 	// 实际分片大小（字节）
 	PartSize uint64 `protobuf:"varint,3,opt,name=part_size,json=partSize,proto3" json:"part_size,omitempty"`
@@ -4993,12 +5013,10 @@ type UploadInfo struct {
 	Cancel bool `protobuf:"varint,8,opt,name=cancel,proto3" json:"cancel,omitempty"`
 	// 上传会话过期时间
 	ExpiredAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=expired_at,json=expiredAt,proto3" json:"expired_at,omitempty"`
-	// 各分片的上传地址（分片序号→地址）。本机、FTP、WebDAV 为 momoko 的 /api/v1/uploads/{上传}/{分片}（要登录），
-	// OSS 为来源自己的预签名地址。前端对每片 PUT 到这里。
+	// 各分片在 momoko 上的上传地址 /api/v1/uploads/{上传}/{分片}（要登录）：前端对每片 PUT 到这里
 	PartUrls map[uint64]string `protobuf:"bytes,10,rep,name=part_urls,json=partUrls,proto3" json:"part_urls,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// 分片直传到来源（OSS）：查一次状态也要请求来源（按次计费），PUT 全部成功后直接收尾，不查状态补传；
-	// 缺片由收尾报错，重试时按已传分片续传
-	SkipVerify    bool `protobuf:"varint,11,opt,name=skip_verify,json=skipVerify,proto3" json:"skip_verify,omitempty"`
+	// 对象存储直传：有它时按它传，不用上面的会话字段
+	Direct        *DirectUpload `protobuf:"bytes,11,opt,name=direct,proto3" json:"direct,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5096,11 +5114,258 @@ func (x *UploadInfo) GetPartUrls() map[uint64]string {
 	return nil
 }
 
-func (x *UploadInfo) GetSkipVerify() bool {
+func (x *UploadInfo) GetDirect() *DirectUpload {
 	if x != nil {
-		return x.SkipVerify
+		return x.Direct
 	}
-	return false
+	return nil
+}
+
+// 对象存储预签名直传（标准 S3）：浏览器直接请求桶，Momoko 只签名、不记这次上传。
+// 不超过一片的文件 PUT 到 put_url，成功即完成；更大的先 POST create_url 建分片上传（桶回 UploadId），
+// 再用 PresignDirectUploadParts 签各片、合并、中止的地址。
+type DirectUpload struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 整文件 PUT 地址；分片上传时为空
+	PutUrl string `protobuf:"bytes,1,opt,name=put_url,json=putUrl,proto3" json:"put_url,omitempty"`
+	// 建分片上传的 POST 地址；整文件 PUT 时为空
+	CreateUrl string `protobuf:"bytes,2,opt,name=create_url,json=createUrl,proto3" json:"create_url,omitempty"`
+	// 请求 put_url / create_url 时要带上的请求头（Cache-Control 等）：已签进签名
+	Headers map[string]string `protobuf:"bytes,3,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// 分片大小（字节）
+	PartSize uint64 `protobuf:"varint,4,opt,name=part_size,json=partSize,proto3" json:"part_size,omitempty"`
+	// 总分片数
+	TotalParts uint64 `protobuf:"varint,5,opt,name=total_parts,json=totalParts,proto3" json:"total_parts,omitempty"`
+	// 地址过期时间
+	ExpiredAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expired_at,json=expiredAt,proto3" json:"expired_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DirectUpload) Reset() {
+	*x = DirectUpload{}
+	mi := &file_v1_file_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DirectUpload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DirectUpload) ProtoMessage() {}
+
+func (x *DirectUpload) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_file_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DirectUpload.ProtoReflect.Descriptor instead.
+func (*DirectUpload) Descriptor() ([]byte, []int) {
+	return file_v1_file_proto_rawDescGZIP(), []int{69}
+}
+
+func (x *DirectUpload) GetPutUrl() string {
+	if x != nil {
+		return x.PutUrl
+	}
+	return ""
+}
+
+func (x *DirectUpload) GetCreateUrl() string {
+	if x != nil {
+		return x.CreateUrl
+	}
+	return ""
+}
+
+func (x *DirectUpload) GetHeaders() map[string]string {
+	if x != nil {
+		return x.Headers
+	}
+	return nil
+}
+
+func (x *DirectUpload) GetPartSize() uint64 {
+	if x != nil {
+		return x.PartSize
+	}
+	return 0
+}
+
+func (x *DirectUpload) GetTotalParts() uint64 {
+	if x != nil {
+		return x.TotalParts
+	}
+	return 0
+}
+
+func (x *DirectUpload) GetExpiredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiredAt
+	}
+	return nil
+}
+
+type PresignDirectUploadPartsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 文件来源 id（对象存储）
+	SourceId string `protobuf:"bytes,1,opt,name=source_id,json=sourceId,proto3" json:"source_id,omitempty"`
+	// 上传到的目录
+	Path string `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	// 文件名称
+	FileName string `protobuf:"bytes,3,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	// 桶回的 UploadId
+	UploadId string `protobuf:"bytes,4,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
+	// 总分片数（1 到 10000）
+	TotalParts    uint64 `protobuf:"varint,5,opt,name=total_parts,json=totalParts,proto3" json:"total_parts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PresignDirectUploadPartsRequest) Reset() {
+	*x = PresignDirectUploadPartsRequest{}
+	mi := &file_v1_file_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PresignDirectUploadPartsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PresignDirectUploadPartsRequest) ProtoMessage() {}
+
+func (x *PresignDirectUploadPartsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_file_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PresignDirectUploadPartsRequest.ProtoReflect.Descriptor instead.
+func (*PresignDirectUploadPartsRequest) Descriptor() ([]byte, []int) {
+	return file_v1_file_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *PresignDirectUploadPartsRequest) GetSourceId() string {
+	if x != nil {
+		return x.SourceId
+	}
+	return ""
+}
+
+func (x *PresignDirectUploadPartsRequest) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *PresignDirectUploadPartsRequest) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+func (x *PresignDirectUploadPartsRequest) GetUploadId() string {
+	if x != nil {
+		return x.UploadId
+	}
+	return ""
+}
+
+func (x *PresignDirectUploadPartsRequest) GetTotalParts() uint64 {
+	if x != nil {
+		return x.TotalParts
+	}
+	return 0
+}
+
+// 分片上传各步的签名地址
+type DirectUploadParts struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 各片的 PUT 地址（分片序号→地址），桶在响应头 ETag 里回这片的标识
+	PartUrls map[uint64]string `protobuf:"bytes,1,rep,name=part_urls,json=partUrls,proto3" json:"part_urls,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// 合并的 POST 地址：请求体为 CompleteMultipartUpload XML（各片序号与 ETag）
+	CompleteUrl string `protobuf:"bytes,2,opt,name=complete_url,json=completeUrl,proto3" json:"complete_url,omitempty"`
+	// 中止的 DELETE 地址
+	AbortUrl string `protobuf:"bytes,3,opt,name=abort_url,json=abortUrl,proto3" json:"abort_url,omitempty"`
+	// 地址过期时间
+	ExpiredAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expired_at,json=expiredAt,proto3" json:"expired_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DirectUploadParts) Reset() {
+	*x = DirectUploadParts{}
+	mi := &file_v1_file_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DirectUploadParts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DirectUploadParts) ProtoMessage() {}
+
+func (x *DirectUploadParts) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_file_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DirectUploadParts.ProtoReflect.Descriptor instead.
+func (*DirectUploadParts) Descriptor() ([]byte, []int) {
+	return file_v1_file_proto_rawDescGZIP(), []int{71}
+}
+
+func (x *DirectUploadParts) GetPartUrls() map[uint64]string {
+	if x != nil {
+		return x.PartUrls
+	}
+	return nil
+}
+
+func (x *DirectUploadParts) GetCompleteUrl() string {
+	if x != nil {
+		return x.CompleteUrl
+	}
+	return ""
+}
+
+func (x *DirectUploadParts) GetAbortUrl() string {
+	if x != nil {
+		return x.AbortUrl
+	}
+	return ""
+}
+
+func (x *DirectUploadParts) GetExpiredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiredAt
+	}
+	return nil
 }
 
 var File_v1_file_proto protoreflect.FileDescriptor
@@ -5235,7 +5500,7 @@ const file_v1_file_proto_rawDesc = "" +
 	"\x04copy\x18\x02 \x01(\bR\x04copy\x12\x12\n" +
 	"\x04move\x18\x03 \x01(\bR\x04move\x12\x1a\n" +
 	"\bcompress\x18\x04 \x01(\bR\bcompress\x12)\n" +
-	"\x10resumable_upload\x18\x05 \x01(\bR\x0fresumableUpload\"\xac\x03\n" +
+	"\x10resumable_upload\x18\x05 \x01(\bR\x0fresumableUpload\"\xf2\x03\n" +
 	"\x10FileSourceConfig\x12\x1a\n" +
 	"\bendpoint\x18\x01 \x01(\tR\bendpoint\x12\x16\n" +
 	"\x06region\x18\x02 \x01(\tR\x06region\x12\x16\n" +
@@ -5249,7 +5514,10 @@ const file_v1_file_proto_rawDesc = "" +
 	"\n" +
 	"path_style\x18\b \x01(\bR\tpathStyle\x12\x1d\n" +
 	"\n" +
-	"public_url\x18\x10 \x01(\tR\tpublicUrl\x12\x12\n" +
+	"public_url\x18\x10 \x01(\tR\tpublicUrl\x12\"\n" +
+	"\rcache_max_age\x18\x11 \x01(\x03R\vcacheMaxAge\x12 \n" +
+	"\fpart_size_mb\x18\x12 \x01(\x03R\n" +
+	"partSizeMb\x12\x12\n" +
 	"\x04host\x18\t \x01(\tR\x04host\x12\x12\n" +
 	"\x04port\x18\n" +
 	" \x01(\x05R\x04port\x12\x1a\n" +
@@ -5486,7 +5754,7 @@ const file_v1_file_proto_rawDesc = "" +
 	"\x04task\x18\x01 \x01(\v2\x10.v1.FileTaskInfoR\x04task\"6\n" +
 	"\x17CancelFileUploadRequest\x12\x1b\n" +
 	"\tupload_id\x18\x01 \x01(\tR\buploadId\"\x1a\n" +
-	"\x18CancelFileUploadResponse\"\x9a\x04\n" +
+	"\x18CancelFileUploadResponse\"\xa3\x04\n" +
 	"\n" +
 	"UploadInfo\x12\x1b\n" +
 	"\tupload_id\x18\x01 \x01(\tR\buploadId\x12\x1b\n" +
@@ -5500,12 +5768,40 @@ const file_v1_file_proto_rawDesc = "" +
 	"\n" +
 	"expired_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\texpiredAt\x129\n" +
 	"\tpart_urls\x18\n" +
-	" \x03(\v2\x1c.v1.UploadInfo.PartUrlsEntryR\bpartUrls\x12\x1f\n" +
-	"\vskip_verify\x18\v \x01(\bR\n" +
-	"skipVerify\x1a@\n" +
+	" \x03(\v2\x1c.v1.UploadInfo.PartUrlsEntryR\bpartUrls\x12(\n" +
+	"\x06direct\x18\v \x01(\v2\x10.v1.DirectUploadR\x06direct\x1a@\n" +
 	"\x12UploadedPartsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x04R\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a;\n" +
+	"\rPartUrlsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\x04R\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xb4\x02\n" +
+	"\fDirectUpload\x12\x17\n" +
+	"\aput_url\x18\x01 \x01(\tR\x06putUrl\x12\x1d\n" +
+	"\n" +
+	"create_url\x18\x02 \x01(\tR\tcreateUrl\x127\n" +
+	"\aheaders\x18\x03 \x03(\v2\x1d.v1.DirectUpload.HeadersEntryR\aheaders\x12\x1b\n" +
+	"\tpart_size\x18\x04 \x01(\x04R\bpartSize\x12\x1f\n" +
+	"\vtotal_parts\x18\x05 \x01(\x04R\n" +
+	"totalParts\x129\n" +
+	"\n" +
+	"expired_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\texpiredAt\x1a:\n" +
+	"\fHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xad\x01\n" +
+	"\x1fPresignDirectUploadPartsRequest\x12\x1b\n" +
+	"\tsource_id\x18\x01 \x01(\tR\bsourceId\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x1b\n" +
+	"\tfile_name\x18\x03 \x01(\tR\bfileName\x12\x1b\n" +
+	"\tupload_id\x18\x04 \x01(\tR\buploadId\x12\x1f\n" +
+	"\vtotal_parts\x18\x05 \x01(\x04R\n" +
+	"totalParts\"\x8d\x02\n" +
+	"\x11DirectUploadParts\x12@\n" +
+	"\tpart_urls\x18\x01 \x03(\v2#.v1.DirectUploadParts.PartUrlsEntryR\bpartUrls\x12!\n" +
+	"\fcomplete_url\x18\x02 \x01(\tR\vcompleteUrl\x12\x1b\n" +
+	"\tabort_url\x18\x03 \x01(\tR\babortUrl\x129\n" +
+	"\n" +
+	"expired_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiredAt\x1a;\n" +
 	"\rPartUrlsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\x04R\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01*S\n" +
@@ -5523,7 +5819,7 @@ const file_v1_file_proto_rawDesc = "" +
 	"\x18FILE_TASK_STATUS_PENDING\x10\x01\x12\x1c\n" +
 	"\x18FILE_TASK_STATUS_RUNNING\x10\x02\x12\x1c\n" +
 	"\x18FILE_TASK_STATUS_SUCCESS\x10\x03\x12\x1b\n" +
-	"\x17FILE_TASK_STATUS_FAILED\x10\x042\xae\x1b\n" +
+	"\x17FILE_TASK_STATUS_FAILED\x10\x042\xc2\x1c\n" +
 	"\vFileManager\x12{\n" +
 	"\x11GetFileSystemList\x12\x1c.v1.GetFileSystemListRequest\x1a\x1d.v1.GetFileSystemListResponse\")\xca\xf3\x18\n" +
 	"\x1a\bterminal\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/file/system\x12\x80\x01\n" +
@@ -5553,7 +5849,9 @@ const file_v1_file_proto_rawDesc = "" +
 	"\x1a\bterminal\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/file/uploads\x12\x80\x01\n" +
 	"\x13GetFileUploadStatus\x12\x1e.v1.GetFileUploadStatusRequest\x1a\x1f.v1.GetFileUploadStatusResponse\"(\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/file/upload/status\x12\x82\x01\n" +
 	"\x12CompleteFileUpload\x12\x1d.v1.CompleteFileUploadRequest\x1a\x1e.v1.CompleteFileUploadResponse\"-\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/file/upload/complete\x12z\n" +
-	"\x10CancelFileUpload\x12\x1b.v1.CancelFileUploadRequest\x1a\x1c.v1.CancelFileUploadResponse\"+\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/file/upload/cancel\x12`\n" +
+	"\x10CancelFileUpload\x12\x1b.v1.CancelFileUploadRequest\x1a\x1c.v1.CancelFileUploadResponse\"+\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/file/upload/cancel\x12\x91\x01\n" +
+	"\x18PresignDirectUploadParts\x12#.v1.PresignDirectUploadPartsRequest\x1a\x15.v1.DirectUploadParts\"9\xca\xf3\x18\n" +
+	"\x1a\bterminal\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/file/direct-upload/parts\x12`\n" +
 	"\vCreateShare\x12\x16.v1.CreateShareRequest\x1a\t.v1.Share\".\xca\xf3\x18\f\x1a\n" +
 	"file:share\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/v1/file/shares\x12h\n" +
 	"\n" +
@@ -5586,7 +5884,7 @@ func file_v1_file_proto_rawDescGZIP() []byte {
 }
 
 var file_v1_file_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_v1_file_proto_msgTypes = make([]protoimpl.MessageInfo, 71)
+var file_v1_file_proto_msgTypes = make([]protoimpl.MessageInfo, 76)
 var file_v1_file_proto_goTypes = []any{
 	(ShareKind)(0),                          // 0: v1.ShareKind
 	(FileSortField)(0),                      // 1: v1.FileSortField
@@ -5660,34 +5958,39 @@ var file_v1_file_proto_goTypes = []any{
 	(*CancelFileUploadRequest)(nil),         // 69: v1.CancelFileUploadRequest
 	(*CancelFileUploadResponse)(nil),        // 70: v1.CancelFileUploadResponse
 	(*UploadInfo)(nil),                      // 71: v1.UploadInfo
-	nil,                                     // 72: v1.UploadInfo.UploadedPartsEntry
-	nil,                                     // 73: v1.UploadInfo.PartUrlsEntry
-	(*timestamppb.Timestamp)(nil),           // 74: google.protobuf.Timestamp
+	(*DirectUpload)(nil),                    // 72: v1.DirectUpload
+	(*PresignDirectUploadPartsRequest)(nil), // 73: v1.PresignDirectUploadPartsRequest
+	(*DirectUploadParts)(nil),               // 74: v1.DirectUploadParts
+	nil,                                     // 75: v1.UploadInfo.UploadedPartsEntry
+	nil,                                     // 76: v1.UploadInfo.PartUrlsEntry
+	nil,                                     // 77: v1.DirectUpload.HeadersEntry
+	nil,                                     // 78: v1.DirectUploadParts.PartUrlsEntry
+	(*timestamppb.Timestamp)(nil),           // 79: google.protobuf.Timestamp
 }
 var file_v1_file_proto_depIdxs = []int32{
 	0,  // 0: v1.Share.kind:type_name -> v1.ShareKind
-	74, // 1: v1.Share.expires_at:type_name -> google.protobuf.Timestamp
-	74, // 2: v1.Share.create_time:type_name -> google.protobuf.Timestamp
-	74, // 3: v1.Share.update_time:type_name -> google.protobuf.Timestamp
-	74, // 4: v1.CreateShareRequest.expires_at:type_name -> google.protobuf.Timestamp
+	79, // 1: v1.Share.expires_at:type_name -> google.protobuf.Timestamp
+	79, // 2: v1.Share.create_time:type_name -> google.protobuf.Timestamp
+	79, // 3: v1.Share.update_time:type_name -> google.protobuf.Timestamp
+	79, // 4: v1.CreateShareRequest.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 5: v1.ListSharesRequest.kind:type_name -> v1.ShareKind
 	3,  // 6: v1.ListSharesResponse.items:type_name -> v1.Share
 	6,  // 7: v1.ListSharesResponse.stats:type_name -> v1.ShareStats
-	74, // 8: v1.UpdateShareRequest.expires_at:type_name -> google.protobuf.Timestamp
+	79, // 8: v1.UpdateShareRequest.expires_at:type_name -> google.protobuf.Timestamp
 	0,  // 9: v1.ShareMeta.kind:type_name -> v1.ShareKind
-	74, // 10: v1.ShareMeta.expires_at:type_name -> google.protobuf.Timestamp
-	74, // 11: v1.ShareMeta.create_time:type_name -> google.protobuf.Timestamp
-	74, // 12: v1.ShareMeta.locked_until:type_name -> google.protobuf.Timestamp
-	74, // 13: v1.ShareEntry.update_time:type_name -> google.protobuf.Timestamp
+	79, // 10: v1.ShareMeta.expires_at:type_name -> google.protobuf.Timestamp
+	79, // 11: v1.ShareMeta.create_time:type_name -> google.protobuf.Timestamp
+	79, // 12: v1.ShareMeta.locked_until:type_name -> google.protobuf.Timestamp
+	79, // 13: v1.ShareEntry.update_time:type_name -> google.protobuf.Timestamp
 	14, // 14: v1.ListShareDirResponse.items:type_name -> v1.ShareEntry
-	74, // 15: v1.ShareSession.expires_at:type_name -> google.protobuf.Timestamp
-	74, // 16: v1.ShareSession.locked_until:type_name -> google.protobuf.Timestamp
+	79, // 15: v1.ShareSession.expires_at:type_name -> google.protobuf.Timestamp
+	79, // 16: v1.ShareSession.locked_until:type_name -> google.protobuf.Timestamp
 	19, // 17: v1.FileSourceInfo.config:type_name -> v1.FileSourceConfig
 	18, // 18: v1.FileSourceInfo.caps:type_name -> v1.FileSourceCaps
-	74, // 19: v1.FileSourceInfo.create_time:type_name -> google.protobuf.Timestamp
-	74, // 20: v1.FileSourceInfo.update_time:type_name -> google.protobuf.Timestamp
+	79, // 19: v1.FileSourceInfo.create_time:type_name -> google.protobuf.Timestamp
+	79, // 20: v1.FileSourceInfo.update_time:type_name -> google.protobuf.Timestamp
 	21, // 21: v1.FileSourceInfo.last_test:type_name -> v1.FileSourceTestResult
-	74, // 22: v1.FileSourceTestResult.tested_at:type_name -> google.protobuf.Timestamp
+	79, // 22: v1.FileSourceTestResult.tested_at:type_name -> google.protobuf.Timestamp
 	20, // 23: v1.ListFileSourcesResponse.items:type_name -> v1.FileSourceInfo
 	19, // 24: v1.CreateFileSourceRequest.config:type_name -> v1.FileSourceConfig
 	20, // 25: v1.CreateFileSourceResponse.info:type_name -> v1.FileSourceInfo
@@ -5698,7 +6001,7 @@ var file_v1_file_proto_depIdxs = []int32{
 	1,  // 30: v1.GetFileSystemListRequest.sort_field:type_name -> v1.FileSortField
 	34, // 31: v1.GetFileSystemListResponse.directory:type_name -> v1.FileDirectoryInfo
 	35, // 32: v1.GetFileSystemListResponse.items:type_name -> v1.FileEntryInfo
-	74, // 33: v1.FileEntryInfo.update_time:type_name -> google.protobuf.Timestamp
+	79, // 33: v1.FileEntryInfo.update_time:type_name -> google.protobuf.Timestamp
 	36, // 34: v1.GetFileSystemTreeResponse.nodes:type_name -> v1.FileTreeNode
 	40, // 35: v1.BatchCalcFileSystemSizeResponse.items:type_name -> v1.FileSizeResult
 	59, // 36: v1.BatchDeleteFileSystemResponse.items:type_name -> v1.FileOperationResult
@@ -5708,75 +6011,82 @@ var file_v1_file_proto_depIdxs = []int32{
 	53, // 40: v1.GetFileTaskResponse.task:type_name -> v1.FileTaskInfo
 	2,  // 41: v1.FileTaskInfo.status:type_name -> v1.FileTaskStatus
 	59, // 42: v1.FileTaskInfo.items:type_name -> v1.FileOperationResult
-	74, // 43: v1.FileTaskInfo.create_time:type_name -> google.protobuf.Timestamp
-	74, // 44: v1.FileTaskInfo.update_time:type_name -> google.protobuf.Timestamp
-	74, // 45: v1.FileDownload.expires_at:type_name -> google.protobuf.Timestamp
+	79, // 43: v1.FileTaskInfo.create_time:type_name -> google.protobuf.Timestamp
+	79, // 44: v1.FileTaskInfo.update_time:type_name -> google.protobuf.Timestamp
+	79, // 45: v1.FileDownload.expires_at:type_name -> google.protobuf.Timestamp
 	71, // 46: v1.GetFileUploadStatusResponse.info:type_name -> v1.UploadInfo
 	53, // 47: v1.CompleteFileUploadResponse.task:type_name -> v1.FileTaskInfo
-	72, // 48: v1.UploadInfo.uploaded_parts:type_name -> v1.UploadInfo.UploadedPartsEntry
-	74, // 49: v1.UploadInfo.expired_at:type_name -> google.protobuf.Timestamp
-	73, // 50: v1.UploadInfo.part_urls:type_name -> v1.UploadInfo.PartUrlsEntry
-	32, // 51: v1.FileManager.GetFileSystemList:input_type -> v1.GetFileSystemListRequest
-	37, // 52: v1.FileManager.GetFileSystemTree:input_type -> v1.GetFileSystemTreeRequest
-	41, // 53: v1.FileManager.BatchDeleteFileSystem:input_type -> v1.BatchDeleteFileSystemRequest
-	43, // 54: v1.FileManager.CreateFileSystem:input_type -> v1.CreateFileSystemRequest
-	45, // 55: v1.FileManager.RenameFileSystem:input_type -> v1.RenameFileSystemRequest
-	47, // 56: v1.FileManager.CopyFileSystem:input_type -> v1.CopyFileSystemRequest
-	49, // 57: v1.FileManager.CutFileSystem:input_type -> v1.CutFileSystemRequest
-	51, // 58: v1.FileManager.GetFileTask:input_type -> v1.GetFileTaskRequest
-	54, // 59: v1.FileManager.BatchCompressFileSystem:input_type -> v1.BatchCompressFileSystemRequest
-	56, // 60: v1.FileManager.UnzipFileSystem:input_type -> v1.UnzipFileSystemRequest
-	60, // 61: v1.FileManager.EditFileSystemFile:input_type -> v1.EditFileSystemFileRequest
-	62, // 62: v1.FileManager.CreateFileDownload:input_type -> v1.CreateFileDownloadRequest
-	64, // 63: v1.FileManager.CreateFileUpload:input_type -> v1.CreateFileUploadRequest
-	65, // 64: v1.FileManager.GetFileUploadStatus:input_type -> v1.GetFileUploadStatusRequest
-	67, // 65: v1.FileManager.CompleteFileUpload:input_type -> v1.CompleteFileUploadRequest
-	69, // 66: v1.FileManager.CancelFileUpload:input_type -> v1.CancelFileUploadRequest
-	4,  // 67: v1.FileManager.CreateShare:input_type -> v1.CreateShareRequest
-	5,  // 68: v1.FileManager.ListShares:input_type -> v1.ListSharesRequest
-	8,  // 69: v1.FileManager.UpdateShare:input_type -> v1.UpdateShareRequest
-	9,  // 70: v1.FileManager.DeleteShare:input_type -> v1.ShareRequest
-	11, // 71: v1.FileManager.GetShareMeta:input_type -> v1.GetShareMetaRequest
-	16, // 72: v1.FileManager.CreateShareSession:input_type -> v1.CreateShareSessionRequest
-	13, // 73: v1.FileManager.ListShareDir:input_type -> v1.ListShareDirRequest
-	22, // 74: v1.FileManager.ListFileSources:input_type -> v1.ListFileSourcesRequest
-	24, // 75: v1.FileManager.CreateFileSource:input_type -> v1.CreateFileSourceRequest
-	26, // 76: v1.FileManager.UpdateFileSource:input_type -> v1.UpdateFileSourceRequest
-	28, // 77: v1.FileManager.DeleteFileSource:input_type -> v1.DeleteFileSourceRequest
-	30, // 78: v1.FileManager.TestFileSource:input_type -> v1.TestFileSourceRequest
-	33, // 79: v1.FileManager.GetFileSystemList:output_type -> v1.GetFileSystemListResponse
-	38, // 80: v1.FileManager.GetFileSystemTree:output_type -> v1.GetFileSystemTreeResponse
-	42, // 81: v1.FileManager.BatchDeleteFileSystem:output_type -> v1.BatchDeleteFileSystemResponse
-	44, // 82: v1.FileManager.CreateFileSystem:output_type -> v1.CreateFileSystemResponse
-	46, // 83: v1.FileManager.RenameFileSystem:output_type -> v1.RenameFileSystemResponse
-	48, // 84: v1.FileManager.CopyFileSystem:output_type -> v1.CopyFileSystemResponse
-	50, // 85: v1.FileManager.CutFileSystem:output_type -> v1.CutFileSystemResponse
-	52, // 86: v1.FileManager.GetFileTask:output_type -> v1.GetFileTaskResponse
-	55, // 87: v1.FileManager.BatchCompressFileSystem:output_type -> v1.BatchCompressFileSystemResponse
-	57, // 88: v1.FileManager.UnzipFileSystem:output_type -> v1.UnzipFileSystemResponse
-	61, // 89: v1.FileManager.EditFileSystemFile:output_type -> v1.EditFileSystemFileResponse
-	63, // 90: v1.FileManager.CreateFileDownload:output_type -> v1.FileDownload
-	71, // 91: v1.FileManager.CreateFileUpload:output_type -> v1.UploadInfo
-	66, // 92: v1.FileManager.GetFileUploadStatus:output_type -> v1.GetFileUploadStatusResponse
-	68, // 93: v1.FileManager.CompleteFileUpload:output_type -> v1.CompleteFileUploadResponse
-	70, // 94: v1.FileManager.CancelFileUpload:output_type -> v1.CancelFileUploadResponse
-	3,  // 95: v1.FileManager.CreateShare:output_type -> v1.Share
-	7,  // 96: v1.FileManager.ListShares:output_type -> v1.ListSharesResponse
-	3,  // 97: v1.FileManager.UpdateShare:output_type -> v1.Share
-	10, // 98: v1.FileManager.DeleteShare:output_type -> v1.DeleteShareResponse
-	12, // 99: v1.FileManager.GetShareMeta:output_type -> v1.ShareMeta
-	17, // 100: v1.FileManager.CreateShareSession:output_type -> v1.ShareSession
-	15, // 101: v1.FileManager.ListShareDir:output_type -> v1.ListShareDirResponse
-	23, // 102: v1.FileManager.ListFileSources:output_type -> v1.ListFileSourcesResponse
-	25, // 103: v1.FileManager.CreateFileSource:output_type -> v1.CreateFileSourceResponse
-	27, // 104: v1.FileManager.UpdateFileSource:output_type -> v1.UpdateFileSourceResponse
-	29, // 105: v1.FileManager.DeleteFileSource:output_type -> v1.DeleteFileSourceResponse
-	31, // 106: v1.FileManager.TestFileSource:output_type -> v1.TestFileSourceResponse
-	79, // [79:107] is the sub-list for method output_type
-	51, // [51:79] is the sub-list for method input_type
-	51, // [51:51] is the sub-list for extension type_name
-	51, // [51:51] is the sub-list for extension extendee
-	0,  // [0:51] is the sub-list for field type_name
+	75, // 48: v1.UploadInfo.uploaded_parts:type_name -> v1.UploadInfo.UploadedPartsEntry
+	79, // 49: v1.UploadInfo.expired_at:type_name -> google.protobuf.Timestamp
+	76, // 50: v1.UploadInfo.part_urls:type_name -> v1.UploadInfo.PartUrlsEntry
+	72, // 51: v1.UploadInfo.direct:type_name -> v1.DirectUpload
+	77, // 52: v1.DirectUpload.headers:type_name -> v1.DirectUpload.HeadersEntry
+	79, // 53: v1.DirectUpload.expired_at:type_name -> google.protobuf.Timestamp
+	78, // 54: v1.DirectUploadParts.part_urls:type_name -> v1.DirectUploadParts.PartUrlsEntry
+	79, // 55: v1.DirectUploadParts.expired_at:type_name -> google.protobuf.Timestamp
+	32, // 56: v1.FileManager.GetFileSystemList:input_type -> v1.GetFileSystemListRequest
+	37, // 57: v1.FileManager.GetFileSystemTree:input_type -> v1.GetFileSystemTreeRequest
+	41, // 58: v1.FileManager.BatchDeleteFileSystem:input_type -> v1.BatchDeleteFileSystemRequest
+	43, // 59: v1.FileManager.CreateFileSystem:input_type -> v1.CreateFileSystemRequest
+	45, // 60: v1.FileManager.RenameFileSystem:input_type -> v1.RenameFileSystemRequest
+	47, // 61: v1.FileManager.CopyFileSystem:input_type -> v1.CopyFileSystemRequest
+	49, // 62: v1.FileManager.CutFileSystem:input_type -> v1.CutFileSystemRequest
+	51, // 63: v1.FileManager.GetFileTask:input_type -> v1.GetFileTaskRequest
+	54, // 64: v1.FileManager.BatchCompressFileSystem:input_type -> v1.BatchCompressFileSystemRequest
+	56, // 65: v1.FileManager.UnzipFileSystem:input_type -> v1.UnzipFileSystemRequest
+	60, // 66: v1.FileManager.EditFileSystemFile:input_type -> v1.EditFileSystemFileRequest
+	62, // 67: v1.FileManager.CreateFileDownload:input_type -> v1.CreateFileDownloadRequest
+	64, // 68: v1.FileManager.CreateFileUpload:input_type -> v1.CreateFileUploadRequest
+	65, // 69: v1.FileManager.GetFileUploadStatus:input_type -> v1.GetFileUploadStatusRequest
+	67, // 70: v1.FileManager.CompleteFileUpload:input_type -> v1.CompleteFileUploadRequest
+	69, // 71: v1.FileManager.CancelFileUpload:input_type -> v1.CancelFileUploadRequest
+	73, // 72: v1.FileManager.PresignDirectUploadParts:input_type -> v1.PresignDirectUploadPartsRequest
+	4,  // 73: v1.FileManager.CreateShare:input_type -> v1.CreateShareRequest
+	5,  // 74: v1.FileManager.ListShares:input_type -> v1.ListSharesRequest
+	8,  // 75: v1.FileManager.UpdateShare:input_type -> v1.UpdateShareRequest
+	9,  // 76: v1.FileManager.DeleteShare:input_type -> v1.ShareRequest
+	11, // 77: v1.FileManager.GetShareMeta:input_type -> v1.GetShareMetaRequest
+	16, // 78: v1.FileManager.CreateShareSession:input_type -> v1.CreateShareSessionRequest
+	13, // 79: v1.FileManager.ListShareDir:input_type -> v1.ListShareDirRequest
+	22, // 80: v1.FileManager.ListFileSources:input_type -> v1.ListFileSourcesRequest
+	24, // 81: v1.FileManager.CreateFileSource:input_type -> v1.CreateFileSourceRequest
+	26, // 82: v1.FileManager.UpdateFileSource:input_type -> v1.UpdateFileSourceRequest
+	28, // 83: v1.FileManager.DeleteFileSource:input_type -> v1.DeleteFileSourceRequest
+	30, // 84: v1.FileManager.TestFileSource:input_type -> v1.TestFileSourceRequest
+	33, // 85: v1.FileManager.GetFileSystemList:output_type -> v1.GetFileSystemListResponse
+	38, // 86: v1.FileManager.GetFileSystemTree:output_type -> v1.GetFileSystemTreeResponse
+	42, // 87: v1.FileManager.BatchDeleteFileSystem:output_type -> v1.BatchDeleteFileSystemResponse
+	44, // 88: v1.FileManager.CreateFileSystem:output_type -> v1.CreateFileSystemResponse
+	46, // 89: v1.FileManager.RenameFileSystem:output_type -> v1.RenameFileSystemResponse
+	48, // 90: v1.FileManager.CopyFileSystem:output_type -> v1.CopyFileSystemResponse
+	50, // 91: v1.FileManager.CutFileSystem:output_type -> v1.CutFileSystemResponse
+	52, // 92: v1.FileManager.GetFileTask:output_type -> v1.GetFileTaskResponse
+	55, // 93: v1.FileManager.BatchCompressFileSystem:output_type -> v1.BatchCompressFileSystemResponse
+	57, // 94: v1.FileManager.UnzipFileSystem:output_type -> v1.UnzipFileSystemResponse
+	61, // 95: v1.FileManager.EditFileSystemFile:output_type -> v1.EditFileSystemFileResponse
+	63, // 96: v1.FileManager.CreateFileDownload:output_type -> v1.FileDownload
+	71, // 97: v1.FileManager.CreateFileUpload:output_type -> v1.UploadInfo
+	66, // 98: v1.FileManager.GetFileUploadStatus:output_type -> v1.GetFileUploadStatusResponse
+	68, // 99: v1.FileManager.CompleteFileUpload:output_type -> v1.CompleteFileUploadResponse
+	70, // 100: v1.FileManager.CancelFileUpload:output_type -> v1.CancelFileUploadResponse
+	74, // 101: v1.FileManager.PresignDirectUploadParts:output_type -> v1.DirectUploadParts
+	3,  // 102: v1.FileManager.CreateShare:output_type -> v1.Share
+	7,  // 103: v1.FileManager.ListShares:output_type -> v1.ListSharesResponse
+	3,  // 104: v1.FileManager.UpdateShare:output_type -> v1.Share
+	10, // 105: v1.FileManager.DeleteShare:output_type -> v1.DeleteShareResponse
+	12, // 106: v1.FileManager.GetShareMeta:output_type -> v1.ShareMeta
+	17, // 107: v1.FileManager.CreateShareSession:output_type -> v1.ShareSession
+	15, // 108: v1.FileManager.ListShareDir:output_type -> v1.ListShareDirResponse
+	23, // 109: v1.FileManager.ListFileSources:output_type -> v1.ListFileSourcesResponse
+	25, // 110: v1.FileManager.CreateFileSource:output_type -> v1.CreateFileSourceResponse
+	27, // 111: v1.FileManager.UpdateFileSource:output_type -> v1.UpdateFileSourceResponse
+	29, // 112: v1.FileManager.DeleteFileSource:output_type -> v1.DeleteFileSourceResponse
+	31, // 113: v1.FileManager.TestFileSource:output_type -> v1.TestFileSourceResponse
+	85, // [85:114] is the sub-list for method output_type
+	56, // [56:85] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_v1_file_proto_init() }
@@ -5797,7 +6107,7 @@ func file_v1_file_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_file_proto_rawDesc), len(file_v1_file_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   71,
+			NumMessages:   76,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

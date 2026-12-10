@@ -1,0 +1,148 @@
+syntax = "proto3";
+
+package v1;
+
+option go_package = "momoko/api/gen/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
+
+// 管理后台的赞助：配置通行证赞助页上的赞助渠道（玩家点开去赞助的地址）和每月成本。只在主控上。
+service SponsorAdminService {
+  // 全部赞助渠道，按排序
+  rpc ListSponsorChannels(SponsorAdminEmpty) returns (ListSponsorChannelsResponse) {
+    option (momoko.access) = {permission: "sponsor:manage"};
+    option (google.api.http) = {
+      get: "/api/v1/sponsor/channels"
+    };
+  }
+  rpc CreateSponsorChannel(CreateSponsorChannelRequest) returns (SponsorChannel) {
+    option (momoko.access) = {permission: "sponsor:manage"};
+    option (google.api.http) = {
+      post: "/api/v1/sponsor/channels"
+      body: "*"
+    };
+  }
+  rpc UpdateSponsorChannel(UpdateSponsorChannelRequest) returns (SponsorChannel) {
+    option (momoko.access) = {permission: "sponsor:manage"};
+    option (google.api.http) = {
+      put: "/api/v1/sponsor/channels/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteSponsorChannel(DeleteSponsorChannelRequest) returns (SponsorAdminEmpty) {
+    option (momoko.access) = {permission: "sponsor:manage"};
+    option (google.api.http) = {
+      delete: "/api/v1/sponsor/channels/{id}"
+    };
+  }
+  // 全部成本，按排序，带每月合计
+  rpc ListSponsorCosts(SponsorAdminEmpty) returns (ListSponsorCostsResponse) {
+    option (momoko.access) = {permission: "sponsor:manage"};
+    option (google.api.http) = {
+      get: "/api/v1/sponsor/costs"
+    };
+  }
+  rpc CreateSponsorCost(CreateSponsorCostRequest) returns (SponsorCost) {
+    option (momoko.access) = {permission: "sponsor:manage"};
+    option (google.api.http) = {
+      post: "/api/v1/sponsor/costs"
+      body: "*"
+    };
+  }
+  rpc UpdateSponsorCost(UpdateSponsorCostRequest) returns (SponsorCost) {
+    option (momoko.access) = {permission: "sponsor:manage"};
+    option (google.api.http) = {
+      put: "/api/v1/sponsor/costs/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteSponsorCost(DeleteSponsorCostRequest) returns (SponsorAdminEmpty) {
+    option (momoko.access) = {permission: "sponsor:manage"};
+    option (google.api.http) = {
+      delete: "/api/v1/sponsor/costs/{id}"
+    };
+  }
+}
+
+message SponsorAdminEmpty {}
+
+// 一个赞助渠道。
+message SponsorChannel {
+  string id = 1;
+  // 名称（如「爱发电」），最多 32 个字
+  string name = 2;
+  // 说明（如「支持支付宝、微信」），最多 200 个字，可以为空
+  string description = 3;
+  // 赞助地址（http / https），玩家点开去这里
+  string url = 4;
+  // 排序：小的在前，一样的先建的在前
+  int32 sort = 5;
+  google.protobuf.Timestamp create_time = 6;
+  google.protobuf.Timestamp update_time = 7;
+}
+
+message ListSponsorChannelsResponse {
+  repeated SponsorChannel items = 1;
+}
+
+message CreateSponsorChannelRequest {
+  string name = 1;
+  string description = 2;
+  string url = 3;
+  int32 sort = 4;
+}
+
+message UpdateSponsorChannelRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string url = 4;
+  int32 sort = 5;
+}
+
+message DeleteSponsorChannelRequest {
+  string id = 1;
+}
+
+// 一项每月成本。
+message SponsorCost {
+  string id = 1;
+  // 名称（如「服务器」），最多 32 个字
+  string name = 2;
+  // 说明（如「4 核 8G，按月付」），最多 200 个字，可以为空
+  string description = 3;
+  // 每月金额（分，人民币）
+  int64 amount = 4;
+  // 排序：小的在前，一样的先建的在前
+  int32 sort = 5;
+  google.protobuf.Timestamp create_time = 6;
+  google.protobuf.Timestamp update_time = 7;
+}
+
+message ListSponsorCostsResponse {
+  repeated SponsorCost items = 1;
+  // 每月合计（分）
+  int64 total = 2;
+}
+
+message CreateSponsorCostRequest {
+  string name = 1;
+  string description = 2;
+  // 每月金额（分），不能为负
+  int64 amount = 3;
+  int32 sort = 4;
+}
+
+message UpdateSponsorCostRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  int64 amount = 4;
+  int32 sort = 5;
+}
+
+message DeleteSponsorCostRequest {
+  string id = 1;
+}

@@ -62,6 +62,8 @@ import (
 	"momoko/internal/data/ent/gen/portforwardstat"
 	"momoko/internal/data/ent/gen/role"
 	"momoko/internal/data/ent/gen/session"
+	"momoko/internal/data/ent/gen/sponsorchannel"
+	"momoko/internal/data/ent/gen/sponsorcost"
 	"momoko/internal/data/ent/gen/sqlmigration"
 	"momoko/internal/data/ent/gen/sshhost"
 	"momoko/internal/data/ent/gen/systemconfig"
@@ -192,6 +194,10 @@ type Client struct {
 	SSHHost *SSHHostClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
+	// SponsorChannel is the client for interacting with the SponsorChannel builders.
+	SponsorChannel *SponsorChannelClient
+	// SponsorCost is the client for interacting with the SponsorCost builders.
+	SponsorCost *SponsorCostClient
 	// SystemConfig is the client for interacting with the SystemConfig builders.
 	SystemConfig *SystemConfigClient
 	// Task is the client for interacting with the Task builders.
@@ -272,6 +278,8 @@ func (c *Client) init() {
 	c.SQLMigration = NewSQLMigrationClient(c.config)
 	c.SSHHost = NewSSHHostClient(c.config)
 	c.Session = NewSessionClient(c.config)
+	c.SponsorChannel = NewSponsorChannelClient(c.config)
+	c.SponsorCost = NewSponsorCostClient(c.config)
 	c.SystemConfig = NewSystemConfigClient(c.config)
 	c.Task = NewTaskClient(c.config)
 	c.ThemeAsset = NewThemeAssetClient(c.config)
@@ -425,6 +433,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		SQLMigration:       NewSQLMigrationClient(cfg),
 		SSHHost:            NewSSHHostClient(cfg),
 		Session:            NewSessionClient(cfg),
+		SponsorChannel:     NewSponsorChannelClient(cfg),
+		SponsorCost:        NewSponsorCostClient(cfg),
 		SystemConfig:       NewSystemConfigClient(cfg),
 		Task:               NewTaskClient(cfg),
 		ThemeAsset:         NewThemeAssetClient(cfg),
@@ -505,6 +515,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		SQLMigration:       NewSQLMigrationClient(cfg),
 		SSHHost:            NewSSHHostClient(cfg),
 		Session:            NewSessionClient(cfg),
+		SponsorChannel:     NewSponsorChannelClient(cfg),
+		SponsorCost:        NewSponsorCostClient(cfg),
 		SystemConfig:       NewSystemConfigClient(cfg),
 		Task:               NewTaskClient(cfg),
 		ThemeAsset:         NewThemeAssetClient(cfg),
@@ -553,9 +565,9 @@ func (c *Client) Use(hooks ...Hook) {
 		c.OIDCClient, c.OperationLog, c.PassportGrant, c.PassportInvite,
 		c.PassportLoginLog, c.PassportMessage, c.PassportPlay, c.PassportSession,
 		c.PassportUser, c.PayMerchant, c.PayOrder, c.PortForward, c.PortForwardStat,
-		c.Role, c.SQLMigration, c.SSHHost, c.Session, c.SystemConfig, c.Task,
-		c.ThemeAsset, c.User, c.UserAPIKey, c.UserMessage, c.UserTheme,
-		c.WalletTransaction,
+		c.Role, c.SQLMigration, c.SSHHost, c.Session, c.SponsorChannel, c.SponsorCost,
+		c.SystemConfig, c.Task, c.ThemeAsset, c.User, c.UserAPIKey, c.UserMessage,
+		c.UserTheme, c.WalletTransaction,
 	} {
 		n.Use(hooks...)
 	}
@@ -576,9 +588,9 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.OIDCClient, c.OperationLog, c.PassportGrant, c.PassportInvite,
 		c.PassportLoginLog, c.PassportMessage, c.PassportPlay, c.PassportSession,
 		c.PassportUser, c.PayMerchant, c.PayOrder, c.PortForward, c.PortForwardStat,
-		c.Role, c.SQLMigration, c.SSHHost, c.Session, c.SystemConfig, c.Task,
-		c.ThemeAsset, c.User, c.UserAPIKey, c.UserMessage, c.UserTheme,
-		c.WalletTransaction,
+		c.Role, c.SQLMigration, c.SSHHost, c.Session, c.SponsorChannel, c.SponsorCost,
+		c.SystemConfig, c.Task, c.ThemeAsset, c.User, c.UserAPIKey, c.UserMessage,
+		c.UserTheme, c.WalletTransaction,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -693,6 +705,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SSHHost.mutate(ctx, m)
 	case *SessionMutation:
 		return c.Session.mutate(ctx, m)
+	case *SponsorChannelMutation:
+		return c.SponsorChannel.mutate(ctx, m)
+	case *SponsorCostMutation:
+		return c.SponsorCost.mutate(ctx, m)
 	case *SystemConfigMutation:
 		return c.SystemConfig.mutate(ctx, m)
 	case *TaskMutation:
@@ -8067,6 +8083,272 @@ func (c *SessionClient) mutate(ctx context.Context, m *SessionMutation) (Value, 
 	}
 }
 
+// SponsorChannelClient is a client for the SponsorChannel schema.
+type SponsorChannelClient struct {
+	config
+}
+
+// NewSponsorChannelClient returns a client for the SponsorChannel from the given config.
+func NewSponsorChannelClient(c config) *SponsorChannelClient {
+	return &SponsorChannelClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `sponsorchannel.Hooks(f(g(h())))`.
+func (c *SponsorChannelClient) Use(hooks ...Hook) {
+	c.hooks.SponsorChannel = append(c.hooks.SponsorChannel, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `sponsorchannel.Intercept(f(g(h())))`.
+func (c *SponsorChannelClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SponsorChannel = append(c.inters.SponsorChannel, interceptors...)
+}
+
+// Create returns a builder for creating a SponsorChannel entity.
+func (c *SponsorChannelClient) Create() *SponsorChannelCreate {
+	mutation := newSponsorChannelMutation(c.config, OpCreate)
+	return &SponsorChannelCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SponsorChannel entities.
+func (c *SponsorChannelClient) CreateBulk(builders ...*SponsorChannelCreate) *SponsorChannelCreateBulk {
+	return &SponsorChannelCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SponsorChannelClient) MapCreateBulk(slice any, setFunc func(*SponsorChannelCreate, int)) *SponsorChannelCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SponsorChannelCreateBulk{err: fmt.Errorf("calling to SponsorChannelClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SponsorChannelCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SponsorChannelCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SponsorChannel.
+func (c *SponsorChannelClient) Update() *SponsorChannelUpdate {
+	mutation := newSponsorChannelMutation(c.config, OpUpdate)
+	return &SponsorChannelUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SponsorChannelClient) UpdateOne(_m *SponsorChannel) *SponsorChannelUpdateOne {
+	mutation := newSponsorChannelMutation(c.config, OpUpdateOne, withSponsorChannel(_m))
+	return &SponsorChannelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SponsorChannelClient) UpdateOneID(id string) *SponsorChannelUpdateOne {
+	mutation := newSponsorChannelMutation(c.config, OpUpdateOne, withSponsorChannelID(id))
+	return &SponsorChannelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SponsorChannel.
+func (c *SponsorChannelClient) Delete() *SponsorChannelDelete {
+	mutation := newSponsorChannelMutation(c.config, OpDelete)
+	return &SponsorChannelDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SponsorChannelClient) DeleteOne(_m *SponsorChannel) *SponsorChannelDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SponsorChannelClient) DeleteOneID(id string) *SponsorChannelDeleteOne {
+	builder := c.Delete().Where(sponsorchannel.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SponsorChannelDeleteOne{builder}
+}
+
+// Query returns a query builder for SponsorChannel.
+func (c *SponsorChannelClient) Query() *SponsorChannelQuery {
+	return &SponsorChannelQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSponsorChannel},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SponsorChannel entity by its id.
+func (c *SponsorChannelClient) Get(ctx context.Context, id string) (*SponsorChannel, error) {
+	return c.Query().Where(sponsorchannel.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SponsorChannelClient) GetX(ctx context.Context, id string) *SponsorChannel {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SponsorChannelClient) Hooks() []Hook {
+	return c.hooks.SponsorChannel
+}
+
+// Interceptors returns the client interceptors.
+func (c *SponsorChannelClient) Interceptors() []Interceptor {
+	return c.inters.SponsorChannel
+}
+
+func (c *SponsorChannelClient) mutate(ctx context.Context, m *SponsorChannelMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SponsorChannelCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SponsorChannelUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SponsorChannelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SponsorChannelDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("gen: unknown SponsorChannel mutation op: %q", m.Op())
+	}
+}
+
+// SponsorCostClient is a client for the SponsorCost schema.
+type SponsorCostClient struct {
+	config
+}
+
+// NewSponsorCostClient returns a client for the SponsorCost from the given config.
+func NewSponsorCostClient(c config) *SponsorCostClient {
+	return &SponsorCostClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `sponsorcost.Hooks(f(g(h())))`.
+func (c *SponsorCostClient) Use(hooks ...Hook) {
+	c.hooks.SponsorCost = append(c.hooks.SponsorCost, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `sponsorcost.Intercept(f(g(h())))`.
+func (c *SponsorCostClient) Intercept(interceptors ...Interceptor) {
+	c.inters.SponsorCost = append(c.inters.SponsorCost, interceptors...)
+}
+
+// Create returns a builder for creating a SponsorCost entity.
+func (c *SponsorCostClient) Create() *SponsorCostCreate {
+	mutation := newSponsorCostMutation(c.config, OpCreate)
+	return &SponsorCostCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of SponsorCost entities.
+func (c *SponsorCostClient) CreateBulk(builders ...*SponsorCostCreate) *SponsorCostCreateBulk {
+	return &SponsorCostCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *SponsorCostClient) MapCreateBulk(slice any, setFunc func(*SponsorCostCreate, int)) *SponsorCostCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &SponsorCostCreateBulk{err: fmt.Errorf("calling to SponsorCostClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*SponsorCostCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &SponsorCostCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for SponsorCost.
+func (c *SponsorCostClient) Update() *SponsorCostUpdate {
+	mutation := newSponsorCostMutation(c.config, OpUpdate)
+	return &SponsorCostUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *SponsorCostClient) UpdateOne(_m *SponsorCost) *SponsorCostUpdateOne {
+	mutation := newSponsorCostMutation(c.config, OpUpdateOne, withSponsorCost(_m))
+	return &SponsorCostUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *SponsorCostClient) UpdateOneID(id string) *SponsorCostUpdateOne {
+	mutation := newSponsorCostMutation(c.config, OpUpdateOne, withSponsorCostID(id))
+	return &SponsorCostUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for SponsorCost.
+func (c *SponsorCostClient) Delete() *SponsorCostDelete {
+	mutation := newSponsorCostMutation(c.config, OpDelete)
+	return &SponsorCostDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *SponsorCostClient) DeleteOne(_m *SponsorCost) *SponsorCostDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *SponsorCostClient) DeleteOneID(id string) *SponsorCostDeleteOne {
+	builder := c.Delete().Where(sponsorcost.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &SponsorCostDeleteOne{builder}
+}
+
+// Query returns a query builder for SponsorCost.
+func (c *SponsorCostClient) Query() *SponsorCostQuery {
+	return &SponsorCostQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeSponsorCost},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a SponsorCost entity by its id.
+func (c *SponsorCostClient) Get(ctx context.Context, id string) (*SponsorCost, error) {
+	return c.Query().Where(sponsorcost.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *SponsorCostClient) GetX(ctx context.Context, id string) *SponsorCost {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *SponsorCostClient) Hooks() []Hook {
+	return c.hooks.SponsorCost
+}
+
+// Interceptors returns the client interceptors.
+func (c *SponsorCostClient) Interceptors() []Interceptor {
+	return c.inters.SponsorCost
+}
+
+func (c *SponsorCostClient) mutate(ctx context.Context, m *SponsorCostMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&SponsorCostCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&SponsorCostUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&SponsorCostUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&SponsorCostDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("gen: unknown SponsorCost mutation op: %q", m.Op())
+	}
+}
+
 // SystemConfigClient is a client for the SystemConfig schema.
 type SystemConfigClient struct {
 	config
@@ -9208,8 +9490,8 @@ type (
 		OperationLog, PassportGrant, PassportInvite, PassportLoginLog, PassportMessage,
 		PassportPlay, PassportSession, PassportUser, PayMerchant, PayOrder,
 		PortForward, PortForwardStat, Role, SQLMigration, SSHHost, Session,
-		SystemConfig, Task, ThemeAsset, User, UserAPIKey, UserMessage, UserTheme,
-		WalletTransaction []ent.Hook
+		SponsorChannel, SponsorCost, SystemConfig, Task, ThemeAsset, User, UserAPIKey,
+		UserMessage, UserTheme, WalletTransaction []ent.Hook
 	}
 	inters struct {
 		AgentEvent, AgentMcpServer, AgentNotify, AgentProvider, AgentRuntime,
@@ -9222,8 +9504,8 @@ type (
 		OperationLog, PassportGrant, PassportInvite, PassportLoginLog, PassportMessage,
 		PassportPlay, PassportSession, PassportUser, PayMerchant, PayOrder,
 		PortForward, PortForwardStat, Role, SQLMigration, SSHHost, Session,
-		SystemConfig, Task, ThemeAsset, User, UserAPIKey, UserMessage, UserTheme,
-		WalletTransaction []ent.Interceptor
+		SponsorChannel, SponsorCost, SystemConfig, Task, ThemeAsset, User, UserAPIKey,
+		UserMessage, UserTheme, WalletTransaction []ent.Interceptor
 	}
 )
 

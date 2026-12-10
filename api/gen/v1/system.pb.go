@@ -772,6 +772,12 @@ const (
 	OperationType_OperationTypePayOrderMarkPaid          OperationType = 179
 	OperationType_OperationTypeClientHookSave            OperationType = 180
 	OperationType_OperationTypeClientHookDelete          OperationType = 181
+	OperationType_OperationTypeSponsorChannelCreate      OperationType = 182
+	OperationType_OperationTypeSponsorChannelUpdate      OperationType = 183
+	OperationType_OperationTypeSponsorChannelDelete      OperationType = 184
+	OperationType_OperationTypeSponsorCostCreate         OperationType = 185
+	OperationType_OperationTypeSponsorCostUpdate         OperationType = 186
+	OperationType_OperationTypeSponsorCostDelete         OperationType = 187
 )
 
 // Enum value maps for OperationType.
@@ -903,6 +909,12 @@ var (
 		179: "OperationTypePayOrderMarkPaid",
 		180: "OperationTypeClientHookSave",
 		181: "OperationTypeClientHookDelete",
+		182: "OperationTypeSponsorChannelCreate",
+		183: "OperationTypeSponsorChannelUpdate",
+		184: "OperationTypeSponsorChannelDelete",
+		185: "OperationTypeSponsorCostCreate",
+		186: "OperationTypeSponsorCostUpdate",
+		187: "OperationTypeSponsorCostDelete",
 	}
 	OperationType_value = map[string]int32{
 		"OperationTypeUncategorized":                     0,
@@ -1031,6 +1043,12 @@ var (
 		"OperationTypePayOrderMarkPaid":                  179,
 		"OperationTypeClientHookSave":                    180,
 		"OperationTypeClientHookDelete":                  181,
+		"OperationTypeSponsorChannelCreate":              182,
+		"OperationTypeSponsorChannelUpdate":              183,
+		"OperationTypeSponsorChannelDelete":              184,
+		"OperationTypeSponsorCostCreate":                 185,
+		"OperationTypeSponsorCostUpdate":                 186,
+		"OperationTypeSponsorCostDelete":                 187,
 	}
 )
 
@@ -9319,7 +9337,7 @@ const file_v1_system_proto_rawDesc = "" +
 	"\x1fEmailTemplateType_PassportLogin\x10\x04\x12+\n" +
 	"'EmailTemplateType_PassportResetPassword\x10\x05\x12)\n" +
 	"%EmailTemplateType_PassportChangeEmail\x10\x06\x12(\n" +
-	"$EmailTemplateType_PassportGameInvite\x10\a*\xaa#\n" +
+	"$EmailTemplateType_PassportGameInvite\x10\a*\x91%\n" +
 	"\rOperationType\x12\x1e\n" +
 	"\x1aOperationTypeUncategorized\x10\x00\x12\x1a\n" +
 	"\x16OperationTypeAuthLogin\x10\x01\x12\x1b\n" +
@@ -9447,7 +9465,13 @@ const file_v1_system_proto_rawDesc = "" +
 	"&OperationTypePayOrderNotifyUndelivered\x10\xb2\x01\x12\"\n" +
 	"\x1dOperationTypePayOrderMarkPaid\x10\xb3\x01\x12 \n" +
 	"\x1bOperationTypeClientHookSave\x10\xb4\x01\x12\"\n" +
-	"\x1dOperationTypeClientHookDelete\x10\xb5\x012\xa3(\n" +
+	"\x1dOperationTypeClientHookDelete\x10\xb5\x01\x12&\n" +
+	"!OperationTypeSponsorChannelCreate\x10\xb6\x01\x12&\n" +
+	"!OperationTypeSponsorChannelUpdate\x10\xb7\x01\x12&\n" +
+	"!OperationTypeSponsorChannelDelete\x10\xb8\x01\x12#\n" +
+	"\x1eOperationTypeSponsorCostCreate\x10\xb9\x01\x12#\n" +
+	"\x1eOperationTypeSponsorCostUpdate\x10\xba\x01\x12#\n" +
+	"\x1eOperationTypeSponsorCostDelete\x10\xbb\x012\xa3(\n" +
 	"\x06System\x12j\n" +
 	"\rMePermissions\x12\x18.v1.MePermissionsRequest\x1a\x19.v1.MePermissionsResponse\"$\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/permissions/me\x12v\n" +
 	"\vCheckUpdate\x12\x16.v1.CheckUpdateRequest\x1a\x17.v1.CheckUpdateResponse\"6\xca\xf3\x18\x0f\x1a\rsystem:update\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/system/update/check\x12z\n" +

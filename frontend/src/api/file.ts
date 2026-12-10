@@ -16,6 +16,8 @@ import type {
   GetFileUploadStatusResponse,
   CompleteFileUploadResponse,
   CancelFileUploadResponse,
+  DirectUploadParts,
+  PresignDirectUploadPartsRequest,
 } from '@/types/v1/file'
 
 // 系统级文件管理 HTTP 封装（ts_proto 仅出类型，请求函数手写）。
@@ -69,7 +71,7 @@ export const editFileSystemFile = (path: string, content: string, sourceId = '')
 export const createFileDownload = (path: string, sourceId = '', inline = false) =>
   request.post<FileDownload>('/file/downloads', { path, sourceId, inline })
 
-// 开始或续传一次上传（分片）
+// 开始一次上传：对象存储来源回预签名直传（info.direct），其余来源开始或续传上传会话
 export const createFileUpload = (data: { path: string; fileName: string; fileSize: number; hash: string; sourceId?: string }) =>
   request.post<UploadInfo>('/file/uploads', data, { silent: true })
 
@@ -87,3 +89,7 @@ export const completeFileUpload = (uploadId: string) =>
 // 取消上传
 export const cancelFileUpload = (uploadId: string) =>
   request.post<CancelFileUploadResponse>('/file/upload/cancel', { uploadId }, { silent: true })
+
+// 对象存储分片上传（浏览器自己在桶上建的）：签各片 PUT、合并 POST、中止 DELETE 的地址
+export const presignDirectUploadParts = (data: PresignDirectUploadPartsRequest) =>
+  request.post<DirectUploadParts>('/file/direct-upload/parts', data, { silent: true })

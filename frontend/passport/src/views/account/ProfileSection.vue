@@ -192,7 +192,7 @@ const onFile = async (e: Event) => {
   uploading.value = true
   try {
     const ticket = await api.presignAvatar(file.type, file.size)
-    const res = await fetch(ticket.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type } })
+    const res = await fetch(ticket.uploadUrl, { method: 'PUT', body: file, headers: ticket.uploadHeaders })
     if (!res.ok) throw new Error(String(res.status))
     session.applyMe(await api.completeAvatar(ticket.token))
     form.avatarAsset = ''

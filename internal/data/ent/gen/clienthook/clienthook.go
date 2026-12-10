@@ -79,7 +79,7 @@ var (
 	// GameValidator is a validator for the "game" field. It is called by the builders before save.
 	GameValidator func(string) error
 	// ClientValidator is a validator for the "client" field. It is called by the builders before save.
-	ClientValidator func(int64) error
+	ClientValidator func(string) error
 	// VersionValidator is a validator for the "version" field. It is called by the builders before save.
 	VersionValidator func(string) error
 	// Sha256Validator is a validator for the "sha256" field. It is called by the builders before save.

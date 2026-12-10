@@ -158,4 +158,4 @@ lt2.<b64url(payload)>.<b64url(HMAC-SHA256(应用密钥, "momoko-launch-ticket.v2
 | `GET /api/v1/launch/servers/{serverId}/hooks/{platform}/{id}` | 下载加密包（`application/octet-stream`，不是 JSON 信封）；`id` 和缓存的一样时不用下载 |
 | `POST /api/v1/launch/servers/{serverId}/hooks/{platform}/{id}/key` | `{request}`：用 `publicKey` 加密的会话密钥；回 `{key}`：用会话密钥加密的版本密钥 |
 
-`platform` 为 `windows` 或 `android`。解密后读包头部的客户端版本号：等于自己时使用；大于自己时强制更新客户端；小于自己时 Hook 包还没跟上。包的格式、加密方式、每一步怎么做和错误代码见[客户端 Hook](client-hook.md#客户端怎么取)。
+`platform` 为 `windows` 或 `android`。解密后读包头部的 `client`（对应的游戏客户端版本，如 `1.1.12`）：安卓与安装包的游戏版本比较，相同时使用、比安装包新时提示更新安装包、比安装包旧时用安装包内置的 Hook；Windows 启动器不比较，只显示。包的格式、加密方式、每一步怎么做和错误代码见[客户端 Hook](client-hook.md#客户端怎么取)。

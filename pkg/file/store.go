@@ -26,30 +26,17 @@ type Store interface {
 	Open(ctx context.Context, path string) (io.ReadCloser, *v1.FileEntryInfo, error)
 	// Read 读取小文件全部内容（编辑器用），max<=0 表示用默认上限。
 	Read(ctx context.Context, path string, max int64) ([]byte, error)
-	// Write 以流写入/覆盖一个文件（保存、上传落地用）。
-	Write(ctx context.Context, path string, r io.Reader) error
+	// Write 以流写入/覆盖一个文件（保存、上传落地用），size 为写入的字节数。
+	Write(ctx context.Context, path string, r io.Reader, size int64) error
 	Create(ctx context.Context, item *v1.FileCreateItem) error
 	Delete(ctx context.Context, paths []string) []*v1.FileOperationResult
 	Rename(ctx context.Context, path, newName string) (string, error)
-	// PrepareUpload 准备一次分片上传：填充各分片的 PUT 直传地址（u.PartURLs）与已传分片（u.Uploaded）；
-	// 来源按需在内部建立并经 u.SaveRef 持久化续传句柄。各来源自行决定机制（直传/缓冲），调用方无需感知。
-	PrepareUpload(ctx context.Context, u *Upload) error
-	// CompleteUpload 收尾一次分片上传（合并/落地）。
-	CompleteUpload(ctx context.Context, u *Upload) error
-	// CancelUpload 中止并清理一次未完成的分片上传（删缓冲/中止远端句柄）。
-	CancelUpload(ctx context.Context, u *Upload) error
 	// Caps 返回该来源支持的能力，供前端隐藏/禁用不支持的动作。
 	Caps() Caps
 }
 
-// PartSizer 来源自定分片大小（可选）。按请求次数计费的对象存储（如 R2）用它让小文件一次 PUT、
-// 大文件用大分片，减少请求次数；没实现的来源按默认规则分片。
-type PartSizer interface {
-	UploadPartSize(fileSize uint64) uint64
-}
-
-// Upload 是一次分片上传会话的通用载体：biz 在 PrepareUpload/CompleteUpload/CancelUpload 间盲传它，
-// 各来源在接口内部自行处理机制（OSS=预签名直传多分片；本地/FTP/WebDAV=分片经 momoko 的上传地址落本地缓冲后放置）。
+// Upload 是一次经 momoko 落地的分片上传会话（本地、FTP、WebDAV；会话记在库里，可断点续传）：
+// 分片经 momoko 的上传地址写进本地缓冲，收尾时放进来源。biz 在 PrepareUpload/CompleteUpload/CancelUpload 间盲传它。
 type Upload struct {
 	ID         string // 上传会话 id（= file_upload 行 id）
 	UserID     string // 发起用户
@@ -59,22 +46,13 @@ type Upload struct {
 	PartSize   uint64
 	TotalParts uint64
 
-	// Ref 是来源侧续传句柄（如 S3 multipart uploadID），对调用方不透明；为空表示尚未建立。
-	// 续传/收尾/取消前由 biz 预填入；来源在 PrepareUpload 内按需建立并经 SaveRef 持久化。
-	Ref string
-
-	// PartURL 由 biz 注入：某分片在 momoko 上的上传地址（要登录，缓冲型来源用，OSS 忽略）。
+	// PartURL 由 biz 注入：某分片在 momoko 上的上传地址（要登录）。
 	PartURL func(part uint64) string
-	// SaveRef 由 biz 注入：幂等持久化来源续传句柄并返回最终生效值（并发竞态下的胜出者）。
-	SaveRef func(ctx context.Context, ref string) (string, error)
 
-	// PartURLs 由来源在 PrepareUpload 内填充：分片号→PUT 直传地址（前端逐片直传，来源透明）。
+	// PartURLs 由来源在 PrepareUpload 内填充：分片号→PUT 地址。
 	PartURLs map[uint64]string
-	// Uploaded 已完成分片号→标识(hash/etag)：biz 先以本地分片表预填，来源可在 PrepareUpload 内补充（OSS 以远端为准）。
+	// Uploaded 已完成分片号→hash：biz 以库里的分片表预填。
 	Uploaded map[uint64]string
-	// SkipVerify 由来源在 PrepareUpload 内设置：分片直传到来源（OSS），查一次状态也要请求来源（按次计费），
-	// 前端 PUT 全部成功后直接收尾；缺片由收尾报错，重试时按已传分片续传。
-	SkipVerify bool
 }
 
 // Caps 描述一个来源支持的可选能力。
@@ -84,6 +62,28 @@ type Caps struct {
 	Move            bool // 支持移动/剪切
 	Compress        bool // 支持压缩/解压
 	ResumableUpload bool // 支持断点续传上传
+}
+
+// SignedRequest 一个签好的请求：浏览器直接请求 URL 并带上 Headers（已签进签名，不带或不符会被来源拒绝）。
+type SignedRequest struct {
+	URL     string
+	Headers map[string]string
+}
+
+// DirectUpload 一次直传的开头：整文件 PUT（Put），或浏览器自己 POST Create 建分片上传（拿到 UploadId 后再签各片）。
+type DirectUpload struct {
+	Put    *SignedRequest
+	Create *SignedRequest
+	// PartSize / TotalParts 分片上传的分片大小与片数
+	PartSize   uint64
+	TotalParts uint64
+}
+
+// DirectParts 一个分片上传各步的签名地址：各片 PUT、合并 POST（请求体为各片 ETag 的 XML）、中止 DELETE。
+type DirectParts struct {
+	PartURLs    map[uint64]string
+	CompleteURL string
+	AbortURL    string
 }
 
 // CapsForType 返回某来源类型的静态能力（供前端隐藏/禁用动作；与各 Store.Caps() 一致）。
@@ -110,10 +110,26 @@ type (
 	}
 	// Publisher 能让浏览器把单个文件直传进来源、并给出文件的公开链接（头像、应用图标这类公开图片用；只有填了公开访问地址的对象存储来源支持）。
 	Publisher interface {
-		// PresignPut 签发单个文件的直传 PUT 地址；Content-Type 与大小签进签名，上传时不符会被来源拒绝。
-		PresignPut(ctx context.Context, path, contentType string, size int64, ttl time.Duration) (string, error)
+		// PresignPut 签发单个文件的直传 PUT；Content-Type、大小与来源的缓存设置签进签名，上传时不符会被来源拒绝。
+		PresignPut(ctx context.Context, path, contentType string, size int64, ttl time.Duration) (*SignedRequest, error)
 		// PublicURL 返回文件的公开链接：公开访问地址 + 对象 key。
 		PublicURL(path string) string
+	}
+	// BufferedUploader 上传经 momoko 落地（本地、FTP、WebDAV）：分片写进本地缓冲，收尾时放进来源，会话记在库里可断点续传。
+	BufferedUploader interface {
+		// PrepareUpload 填充各分片在 momoko 上的上传地址（u.PartURLs）。
+		PrepareUpload(ctx context.Context, u *Upload) error
+		// CompleteUpload 收尾：把缓冲放进来源。
+		CompleteUpload(ctx context.Context, u *Upload) error
+		// CancelUpload 中止并删掉缓冲。
+		CancelUpload(ctx context.Context, u *Upload) error
+	}
+	// DirectUploader 浏览器按标准 S3 预签名直接传进来源（对象存储）：momoko 只签名，不请求来源，也不记这次上传。
+	DirectUploader interface {
+		// StartDirectUpload 不超过一片的文件签一个整文件 PUT；更大的签一个建分片上传的 POST。
+		StartDirectUpload(ctx context.Context, path string, size uint64) (*DirectUpload, error)
+		// PresignDirectParts 给浏览器建好的分片上传（uploadID）签各片、合并与中止的地址。
+		PresignDirectParts(ctx context.Context, path, uploadID string, totalParts uint64) (*DirectParts, error)
 	}
 	// Copier 支持把若干文件/目录复制进目标目录。
 	Copier interface {
@@ -150,6 +166,10 @@ type Config struct {
 	PathStyle bool
 	// PublicURL 桶对外公开读取的地址（不带尾斜杠）；为空时这个来源不提供公开链接
 	PublicURL string
+	// CacheMaxAge 写入的对象带上 Cache-Control: public, max-age=<秒>，公开访问时浏览器和 CDN 在这段时间内不回源；0 为不带
+	CacheMaxAge int64
+	// PartSizeMB 上传的分片大小（MiB）：不超过一片的文件整个一次 PUT，更大的按它分片；0 为 DefaultOSSPartSizeMB
+	PartSizeMB int64
 
 	// FTP / WebDAV（BasePath 同时是本机目录来源的根目录）
 	Host     string
@@ -316,7 +336,7 @@ func (s *LocalStore) Read(_ context.Context, path string, _ int64) ([]byte, erro
 	return s.oper.LoadFile(path)
 }
 
-func (s *LocalStore) Write(_ context.Context, path string, r io.Reader) error {
+func (s *LocalStore) Write(_ context.Context, path string, r io.Reader, _ int64) error {
 	realDir, err := s.oper.ResolveRealPath(filepath.Dir(path))
 	if err != nil {
 		return err
@@ -429,7 +449,7 @@ func verifyBuffer(bufPath string, partCount, totalParts, fileSize uint64) error 
 func completeBufferedRemote(ctx context.Context, dst Store, u *Upload) error {
 	finalPath := path.Join(u.Path, u.FileName)
 	if u.TotalParts == 0 { // 空文件直接写空对象
-		return dst.Write(ctx, finalPath, strings.NewReader(""))
+		return dst.Write(ctx, finalPath, strings.NewReader(""), 0)
 	}
 	bufPath := bufferPath(false, u.Path, u.FileName, u.ID)
 	if err := verifyBuffer(bufPath, uint64(len(u.Uploaded)), u.TotalParts, u.FileSize); err != nil {
@@ -439,7 +459,7 @@ func completeBufferedRemote(ctx context.Context, dst Store, u *Upload) error {
 	if err != nil {
 		return fmt.Errorf("打开临时文件失败: %w", err)
 	}
-	if err := dst.Write(ctx, finalPath, f); err != nil {
+	if err := dst.Write(ctx, finalPath, f, int64(u.FileSize)); err != nil {
 		_ = f.Close()
 		return fmt.Errorf("上传到来源失败: %w", err)
 	}

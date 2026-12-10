@@ -101,7 +101,7 @@ export const uploadGameServerAppMedia = async (id: string, kind: AppMediaKind, f
     size: file.size,
     fileName: file.name,
   })
-  const res = await fetch(data.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': contentType } })
+  const res = await fetch(data.uploadUrl, { method: 'PUT', body: file, headers: data.uploadHeaders })
   if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return request.post<GameServerInfo>(`${base(id)}/app-media/complete`, { id, token: data.token })
 }

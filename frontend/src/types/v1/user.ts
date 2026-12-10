@@ -55,7 +55,7 @@ export interface MeInfoResponse {
 
 /** 个人外观偏好：只对自己生效，跟随账号同步到所有设备 */
 export interface UserAppearance {
-  /** 当前主题：内置主题为配色键（sakura / mint / volt / grape / sunset / classic / mono），「我的主题」为主题 id */
+  /** 当前主题：内置主题为配色键（standard / sakura / mint / volt / grape / sunset / classic），「我的主题」为主题 id */
   theme: string;
   /** 深浅色：light / dark / auto（跟随系统） */
   mode: string;
@@ -125,10 +125,17 @@ export interface PresignMyAvatarUploadRequest {
 
 /** 申请上传头像响应 */
 export interface PresignMyAvatarUploadResponse {
-  /** 预签名直传地址：PUT 文件内容，Content-Type 与文件大小须与申请时一致（已签进签名） */
+  /** 预签名直传地址：PUT 文件内容并带上 upload_headers，文件大小须与申请时一致（已签进签名） */
   uploadUrl: string;
   /** 上传凭证：上传成功后交给 CompleteMyAvatarUpload（加密，绑定本人与本次对象，限时有效） */
   uploadToken: string;
+  /** PUT 时要带上的请求头（Content-Type、Cache-Control 等）：已签进签名，不带或不符会被储存拒绝 */
+  uploadHeaders: { [key: string]: string };
+}
+
+export interface PresignMyAvatarUploadResponse_UploadHeadersEntry {
+  key: string;
+  value: string;
 }
 
 /** 完成上传头像请求 */

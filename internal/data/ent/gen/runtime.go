@@ -54,6 +54,8 @@ import (
 	"momoko/internal/data/ent/gen/portforwardstat"
 	"momoko/internal/data/ent/gen/role"
 	"momoko/internal/data/ent/gen/session"
+	"momoko/internal/data/ent/gen/sponsorchannel"
+	"momoko/internal/data/ent/gen/sponsorcost"
 	"momoko/internal/data/ent/gen/sqlmigration"
 	"momoko/internal/data/ent/gen/sshhost"
 	"momoko/internal/data/ent/gen/systemconfig"
@@ -662,7 +664,21 @@ func init() {
 	// clienthookDescClient is the schema descriptor for client field.
 	clienthookDescClient := clienthookFields[3].Descriptor()
 	// clienthook.ClientValidator is a validator for the "client" field. It is called by the builders before save.
-	clienthook.ClientValidator = clienthookDescClient.Validators[0].(func(int64) error)
+	clienthook.ClientValidator = func() func(string) error {
+		validators := clienthookDescClient.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(client string) error {
+			for _, fn := range fns {
+				if err := fn(client); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
 	// clienthookDescVersion is the schema descriptor for version field.
 	clienthookDescVersion := clienthookFields[4].Descriptor()
 	// clienthook.VersionValidator is a validator for the "version" field. It is called by the builders before save.
@@ -994,12 +1010,8 @@ func init() {
 	fileupload.DefaultSourceID = fileuploadDescSourceID.Default.(string)
 	// fileupload.SourceIDValidator is a validator for the "source_id" field. It is called by the builders before save.
 	fileupload.SourceIDValidator = fileuploadDescSourceID.Validators[0].(func(string) error)
-	// fileuploadDescProviderRef is the schema descriptor for provider_ref field.
-	fileuploadDescProviderRef := fileuploadFields[11].Descriptor()
-	// fileupload.DefaultProviderRef holds the default value on creation for the provider_ref field.
-	fileupload.DefaultProviderRef = fileuploadDescProviderRef.Default.(string)
 	// fileuploadDescBufferLocal is the schema descriptor for buffer_local field.
-	fileuploadDescBufferLocal := fileuploadFields[12].Descriptor()
+	fileuploadDescBufferLocal := fileuploadFields[11].Descriptor()
 	// fileupload.DefaultBufferLocal holds the default value on creation for the buffer_local field.
 	fileupload.DefaultBufferLocal = fileuploadDescBufferLocal.Default.(bool)
 	fileuploadchunkMixin := schema.FileUploadChunk{}.Mixin()
@@ -2827,6 +2839,122 @@ func init() {
 	sessionDescID := sessionFields[0].Descriptor()
 	// session.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	session.IDValidator = sessionDescID.Validators[0].(func(string) error)
+	sponsorchannelMixin := schema.SponsorChannel{}.Mixin()
+	sponsorchannelMixinFields0 := sponsorchannelMixin[0].Fields()
+	_ = sponsorchannelMixinFields0
+	sponsorchannelFields := schema.SponsorChannel{}.Fields()
+	_ = sponsorchannelFields
+	// sponsorchannelDescCreateTime is the schema descriptor for create_time field.
+	sponsorchannelDescCreateTime := sponsorchannelMixinFields0[0].Descriptor()
+	// sponsorchannel.DefaultCreateTime holds the default value on creation for the create_time field.
+	sponsorchannel.DefaultCreateTime = sponsorchannelDescCreateTime.Default.(func() time.Time)
+	// sponsorchannelDescUpdateTime is the schema descriptor for update_time field.
+	sponsorchannelDescUpdateTime := sponsorchannelMixinFields0[1].Descriptor()
+	// sponsorchannel.DefaultUpdateTime holds the default value on creation for the update_time field.
+	sponsorchannel.DefaultUpdateTime = sponsorchannelDescUpdateTime.Default.(func() time.Time)
+	// sponsorchannel.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	sponsorchannel.UpdateDefaultUpdateTime = sponsorchannelDescUpdateTime.UpdateDefault.(func() time.Time)
+	// sponsorchannelDescName is the schema descriptor for name field.
+	sponsorchannelDescName := sponsorchannelFields[1].Descriptor()
+	// sponsorchannel.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	sponsorchannel.NameValidator = func() func(string) error {
+		validators := sponsorchannelDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// sponsorchannelDescDescription is the schema descriptor for description field.
+	sponsorchannelDescDescription := sponsorchannelFields[2].Descriptor()
+	// sponsorchannel.DefaultDescription holds the default value on creation for the description field.
+	sponsorchannel.DefaultDescription = sponsorchannelDescDescription.Default.(string)
+	// sponsorchannel.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	sponsorchannel.DescriptionValidator = sponsorchannelDescDescription.Validators[0].(func(string) error)
+	// sponsorchannelDescURL is the schema descriptor for url field.
+	sponsorchannelDescURL := sponsorchannelFields[3].Descriptor()
+	// sponsorchannel.URLValidator is a validator for the "url" field. It is called by the builders before save.
+	sponsorchannel.URLValidator = func() func(string) error {
+		validators := sponsorchannelDescURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(url string) error {
+			for _, fn := range fns {
+				if err := fn(url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// sponsorchannelDescSort is the schema descriptor for sort field.
+	sponsorchannelDescSort := sponsorchannelFields[4].Descriptor()
+	// sponsorchannel.DefaultSort holds the default value on creation for the sort field.
+	sponsorchannel.DefaultSort = sponsorchannelDescSort.Default.(int)
+	// sponsorchannelDescID is the schema descriptor for id field.
+	sponsorchannelDescID := sponsorchannelFields[0].Descriptor()
+	// sponsorchannel.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	sponsorchannel.IDValidator = sponsorchannelDescID.Validators[0].(func(string) error)
+	sponsorcostMixin := schema.SponsorCost{}.Mixin()
+	sponsorcostMixinFields0 := sponsorcostMixin[0].Fields()
+	_ = sponsorcostMixinFields0
+	sponsorcostFields := schema.SponsorCost{}.Fields()
+	_ = sponsorcostFields
+	// sponsorcostDescCreateTime is the schema descriptor for create_time field.
+	sponsorcostDescCreateTime := sponsorcostMixinFields0[0].Descriptor()
+	// sponsorcost.DefaultCreateTime holds the default value on creation for the create_time field.
+	sponsorcost.DefaultCreateTime = sponsorcostDescCreateTime.Default.(func() time.Time)
+	// sponsorcostDescUpdateTime is the schema descriptor for update_time field.
+	sponsorcostDescUpdateTime := sponsorcostMixinFields0[1].Descriptor()
+	// sponsorcost.DefaultUpdateTime holds the default value on creation for the update_time field.
+	sponsorcost.DefaultUpdateTime = sponsorcostDescUpdateTime.Default.(func() time.Time)
+	// sponsorcost.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	sponsorcost.UpdateDefaultUpdateTime = sponsorcostDescUpdateTime.UpdateDefault.(func() time.Time)
+	// sponsorcostDescName is the schema descriptor for name field.
+	sponsorcostDescName := sponsorcostFields[1].Descriptor()
+	// sponsorcost.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	sponsorcost.NameValidator = func() func(string) error {
+		validators := sponsorcostDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// sponsorcostDescDescription is the schema descriptor for description field.
+	sponsorcostDescDescription := sponsorcostFields[2].Descriptor()
+	// sponsorcost.DefaultDescription holds the default value on creation for the description field.
+	sponsorcost.DefaultDescription = sponsorcostDescDescription.Default.(string)
+	// sponsorcost.DescriptionValidator is a validator for the "description" field. It is called by the builders before save.
+	sponsorcost.DescriptionValidator = sponsorcostDescDescription.Validators[0].(func(string) error)
+	// sponsorcostDescAmount is the schema descriptor for amount field.
+	sponsorcostDescAmount := sponsorcostFields[3].Descriptor()
+	// sponsorcost.AmountValidator is a validator for the "amount" field. It is called by the builders before save.
+	sponsorcost.AmountValidator = sponsorcostDescAmount.Validators[0].(func(int64) error)
+	// sponsorcostDescSort is the schema descriptor for sort field.
+	sponsorcostDescSort := sponsorcostFields[4].Descriptor()
+	// sponsorcost.DefaultSort holds the default value on creation for the sort field.
+	sponsorcost.DefaultSort = sponsorcostDescSort.Default.(int)
+	// sponsorcostDescID is the schema descriptor for id field.
+	sponsorcostDescID := sponsorcostFields[0].Descriptor()
+	// sponsorcost.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	sponsorcost.IDValidator = sponsorcostDescID.Validators[0].(func(string) error)
 	systemconfigMixin := schema.SystemConfig{}.Mixin()
 	systemconfigMixinFields0 := systemconfigMixin[0].Fields()
 	_ = systemconfigMixinFields0

@@ -37,6 +37,8 @@ var ProviderSet = wire.NewSet(
 	NewPayAdminService,
 	NewClientHookService,
 	NewClientHookAdminService,
+	NewSponsorService,
+	NewSponsorAdminService,
 	NewAgentService,
 	NewMcpService,
 )

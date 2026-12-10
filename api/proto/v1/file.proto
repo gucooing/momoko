@@ -103,7 +103,7 @@ service FileManager {
       body: "*"
     };
   }
-  // 开始或续传一次上传
+  // 开始一次上传：对象存储来源给预签名直传（Momoko 只签名、不记这次上传），其余来源开始或续传上传会话
   rpc CreateFileUpload(CreateFileUploadRequest) returns (UploadInfo) {
     option (momoko.access) = {permission: "terminal"};
     option (google.api.http) = {
@@ -131,6 +131,14 @@ service FileManager {
     option (momoko.access) = {login: true};
     option (google.api.http) = {
       post: "/api/v1/file/upload/cancel"
+      body: "*"
+    };
+  }
+  // 给浏览器建好的对象存储分片上传签各片 PUT、合并 POST 与中止 DELETE 的地址（只签名，不请求桶）
+  rpc PresignDirectUploadParts(PresignDirectUploadPartsRequest) returns (DirectUploadParts) {
+    option (momoko.access) = {permission: "terminal"};
+    option (google.api.http) = {
+      post: "/api/v1/file/direct-upload/parts"
       body: "*"
     };
   }
@@ -504,6 +512,12 @@ message FileSourceConfig {
   // 公开访问地址：桶对外公开读取的地址（如 R2 的 r2.dev 或自定义域名、CDN 域名），对象的公开链接为它 + "/" + 对象 key；
   // 为空表示这个来源不提供公开链接（不能用作头像与应用图片的储存）
   string public_url = 16;
+  // 缓存时长（秒）：Momoko 往这个来源写入的文件都带上 Cache-Control: public, max-age=<它>，公开访问时浏览器和 CDN
+  // 在这段时间内不回源；0 为不带。0 到 31536000（一年）
+  int64 cache_max_age = 17;
+  // 上传的分片大小（MiB）：不超过一片的文件整个一次 PUT，更大的按它分片上传（文件大到会超过 10000 片时自动加大）。
+  // 5 到 5120，0 为默认 64
+  int64 part_size_mb = 18;
   // —— FTP / WebDAV ——
   // 主机
   string host = 9;
@@ -1038,7 +1052,7 @@ message CancelFileUploadResponse {}
 
 // 上传信息
 message UploadInfo {
-  // 上传会话 id
+  // 上传会话 id；对象存储直传（direct）时为空
   string upload_id = 1;
   // 实际分片大小（字节）
   uint64 part_size = 3;
@@ -1054,10 +1068,51 @@ message UploadInfo {
   bool cancel = 8;
   // 上传会话过期时间
   google.protobuf.Timestamp expired_at = 9;
-  // 各分片的上传地址（分片序号→地址）。本机、FTP、WebDAV 为 momoko 的 /api/v1/uploads/{上传}/{分片}（要登录），
-  // OSS 为来源自己的预签名地址。前端对每片 PUT 到这里。
+  // 各分片在 momoko 上的上传地址 /api/v1/uploads/{上传}/{分片}（要登录）：前端对每片 PUT 到这里
   map<uint64, string> part_urls = 10;
-  // 分片直传到来源（OSS）：查一次状态也要请求来源（按次计费），PUT 全部成功后直接收尾，不查状态补传；
-  // 缺片由收尾报错，重试时按已传分片续传
-  bool skip_verify = 11;
+  // 对象存储直传：有它时按它传，不用上面的会话字段
+  DirectUpload direct = 11;
+}
+
+// 对象存储预签名直传（标准 S3）：浏览器直接请求桶，Momoko 只签名、不记这次上传。
+// 不超过一片的文件 PUT 到 put_url，成功即完成；更大的先 POST create_url 建分片上传（桶回 UploadId），
+// 再用 PresignDirectUploadParts 签各片、合并、中止的地址。
+message DirectUpload {
+  // 整文件 PUT 地址；分片上传时为空
+  string put_url = 1;
+  // 建分片上传的 POST 地址；整文件 PUT 时为空
+  string create_url = 2;
+  // 请求 put_url / create_url 时要带上的请求头（Cache-Control 等）：已签进签名
+  map<string, string> headers = 3;
+  // 分片大小（字节）
+  uint64 part_size = 4;
+  // 总分片数
+  uint64 total_parts = 5;
+  // 地址过期时间
+  google.protobuf.Timestamp expired_at = 6;
+}
+
+message PresignDirectUploadPartsRequest {
+  // 文件来源 id（对象存储）
+  string source_id = 1;
+  // 上传到的目录
+  string path = 2;
+  // 文件名称
+  string file_name = 3;
+  // 桶回的 UploadId
+  string upload_id = 4;
+  // 总分片数（1 到 10000）
+  uint64 total_parts = 5;
+}
+
+// 分片上传各步的签名地址
+message DirectUploadParts {
+  // 各片的 PUT 地址（分片序号→地址），桶在响应头 ETag 里回这片的标识
+  map<uint64, string> part_urls = 1;
+  // 合并的 POST 地址：请求体为 CompleteMultipartUpload XML（各片序号与 ETag）
+  string complete_url = 2;
+  // 中止的 DELETE 地址
+  string abort_url = 3;
+  // 地址过期时间
+  google.protobuf.Timestamp expired_at = 4;
 }

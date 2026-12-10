@@ -128,6 +128,12 @@ export const operationTypeLabelKeys: Record<string, string> = {
   [OperationType.OperationTypePayOrderMarkPaid]: 'systemV2.audit.types.payOrderMarkPaid',
   [OperationType.OperationTypeClientHookSave]: 'systemV2.audit.types.clientHookSave',
   [OperationType.OperationTypeClientHookDelete]: 'systemV2.audit.types.clientHookDelete',
+  [OperationType.OperationTypeSponsorChannelCreate]: 'systemV2.audit.types.sponsorChannelCreate',
+  [OperationType.OperationTypeSponsorChannelUpdate]: 'systemV2.audit.types.sponsorChannelUpdate',
+  [OperationType.OperationTypeSponsorChannelDelete]: 'systemV2.audit.types.sponsorChannelDelete',
+  [OperationType.OperationTypeSponsorCostCreate]: 'systemV2.audit.types.sponsorCostCreate',
+  [OperationType.OperationTypeSponsorCostUpdate]: 'systemV2.audit.types.sponsorCostUpdate',
+  [OperationType.OperationTypeSponsorCostDelete]: 'systemV2.audit.types.sponsorCostDelete',
   [OperationType.UNRECOGNIZED]: 'system.operation.types.unrecognized',
 }
 
@@ -154,6 +160,7 @@ export const OPERATION_MODULES: OperationModule[] = [
   { key: 'Pay', labelKey: 'system.audit.modules.pay', icon: 'HOutline:WalletIcon', tone: 'ok' },
   { key: 'GameServer', labelKey: 'system.audit.modules.gameServer', icon: 'HOutline:ServerStackIcon', tone: 'a' },
   { key: 'ClientHook', labelKey: 'system.audit.modules.clientHook', icon: 'HOutline:CubeIcon', tone: 'p' },
+  { key: 'Sponsor', labelKey: 'system.audit.modules.sponsor', icon: 'HOutline:HeartIcon', tone: 'p' },
 ]
 
 const FALLBACK_MODULE: OperationModule = {

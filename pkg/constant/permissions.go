@@ -117,6 +117,8 @@ const (
 	PayWalletEdit   Permissions = "pay:wallet"
 	PayOrderEdit    Permissions = "pay:order"
 	PayMerchantEdit Permissions = "pay:merchant"
+	// SponsorManage 允许管理通行证赞助页：赞助渠道与每月成本。
+	SponsorManage Permissions = "sponsor:manage"
 )
 
 const (

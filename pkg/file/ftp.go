@@ -174,7 +174,7 @@ func (s *ftpStore) Read(ctx context.Context, p string, max int64) ([]byte, error
 	return io.ReadAll(io.LimitReader(rc, max))
 }
 
-func (s *ftpStore) Write(_ context.Context, p string, r io.Reader) error {
+func (s *ftpStore) Write(_ context.Context, p string, r io.Reader, _ int64) error {
 	c, err := s.conn()
 	if err != nil {
 		return err

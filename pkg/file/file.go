@@ -486,7 +486,7 @@ type ChunkedUpload struct {
 }
 
 const (
-	minChunkSize = 5 * 1024 * 1024  // 5MiB（S3 分片上传最小分片大小，统一取此下限）
+	minChunkSize = 5 * 1024 * 1024  // 5MiB
 	maxChunkSize = 64 * 1024 * 1024 // 64MB
 	targetChunks = 100
 
@@ -532,15 +532,6 @@ func NewChunkedUpload(hash, path, name string, fileSize uint64, bufferLocal bool
 		},
 		fileSync: sync.RWMutex{},
 	}
-}
-
-// SetPartSize 改用来源指定的分片大小（见 PartSizer），并重算分片数；0 表示不改。
-func (u *ChunkedUpload) SetPartSize(size uint64) {
-	if size == 0 {
-		return
-	}
-	u.ChunkSize = size
-	u.TotalChunks = (size + u.FileSize - 1) / size
 }
 
 func calcChunkSize(fileSize uint64) uint64 {

@@ -102,6 +102,21 @@
           <span class="sf-fld"><input v-model="form.config.publicUrl" class="m-mono" placeholder="https://pub-xxxx.r2.dev" autocomplete="off" /></span>
           <span class="sf-hint">{{ t('fileSource.publicUrlHint') }}</span>
         </label>
+        <div class="sf-grid">
+          <label class="sf-field">
+            <span class="sf-field__label">{{ t('fileSource.partSize') }}</span>
+            <span class="sf-fld" :class="{ 'is-error': errors.partSizeMb }">
+              <input v-model.number="form.config.partSizeMb" class="m-mono" type="number" min="5" max="5120" step="1" />
+            </span>
+            <span v-if="errors.partSizeMb" class="sf-err">{{ errors.partSizeMb }}</span>
+          </label>
+          <div class="sf-field">
+            <span class="sf-field__label">{{ t('fileSource.cacheMaxAge') }}</span>
+            <AppSelect v-model="form.config.cacheMaxAge" :options="cacheOptions" />
+          </div>
+        </div>
+        <span class="sf-hint">{{ t('fileSource.partSizeHint') }}</span>
+        <span class="sf-hint">{{ t('fileSource.cacheMaxAgeHint') }}</span>
         <div class="sf-opts">
           <label class="sf-opt"><AppSwitch v-model="form.config.useSsl" /> HTTPS</label>
           <label class="sf-opt"><AppSwitch v-model="form.config.pathStyle" /> Path-Style</label>
@@ -252,6 +267,8 @@ const emptyConfig = (): FileSourceConfig => ({
   useSsl: true,
   pathStyle: false,
   publicUrl: '',
+  cacheMaxAge: 0,
+  partSizeMb: 64,
   host: '',
   port: 21,
   username: '',
@@ -271,6 +288,16 @@ const getDefaultForm = () => ({
 })
 const form = ref(getDefaultForm())
 const title = computed(() => (form.value.id ? t('fileSource.editTitle') : t('fileSource.addTitle')))
+
+// 对象存储写入的文件带的缓存时长（秒）
+const cacheOptions = computed(() => [
+  { label: t('fileSource.cacheNone'), value: 0 },
+  { label: t('fileSource.cacheHour'), value: 3600 },
+  { label: t('fileSource.cacheDay'), value: 86400 },
+  { label: t('fileSource.cacheWeek'), value: 7 * 86400 },
+  { label: t('fileSource.cacheMonth'), value: 30 * 86400 },
+  { label: t('fileSource.cacheYear'), value: 365 * 86400 },
+])
 
 // 仅对象存储支持预签名直链(302)。
 const supportsRedirect = computed(() => form.value.type === 'oss')
@@ -302,6 +329,8 @@ const validate = () => {
   } else if (form.value.type === 'oss') {
     if (!c.endpoint.trim()) e.endpoint = t('fileSource.endpoint')
     if (!c.bucket.trim()) e.bucket = t('fileSource.bucket')
+    const part = Number(c.partSizeMb)
+    if (part !== 0 && (!Number.isInteger(part) || part < 5 || part > 5120)) e.partSizeMb = t('fileSource.partSizeRange')
   } else if (form.value.type === 'ftp') {
     if (!c.host.trim()) e.host = t('fileSource.host')
   } else if (form.value.type === 'webdav') {

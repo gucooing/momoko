@@ -138,15 +138,6 @@ func (f *fileRepo) SetUploadCompleted(ctx context.Context, id string) error {
 	return f.data.db.FileUpload.UpdateOneID(id).SetCompleted(true).ClearActive().Exec(ctx)
 }
 
-// SetUploadProviderRefIfEmpty 仅当 provider_ref 仍为空时写入，返回是否写入成功（OSS uploadID 初始化幂等/防竞态）。
-func (f *fileRepo) SetUploadProviderRefIfEmpty(ctx context.Context, id, ref string) (bool, error) {
-	n, err := f.data.db.FileUpload.Update().
-		Where(fileupload.IDEQ(id), fileupload.ProviderRefEQ("")).
-		SetProviderRef(ref).
-		Save(ctx)
-	return n > 0, err
-}
-
 func (f *fileRepo) CreateShare(ctx context.Context, rec biz.ShareRecord) (*gen.FileShare, error) {
 	builder := f.data.db.FileShare.Create().
 		SetID(uuid.NewString()).

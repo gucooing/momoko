@@ -165,6 +165,12 @@ type SSHHost func(*sql.Selector)
 // Session is the predicate function for session builders.
 type Session func(*sql.Selector)
 
+// SponsorChannel is the predicate function for sponsorchannel builders.
+type SponsorChannel func(*sql.Selector)
+
+// SponsorCost is the predicate function for sponsorcost builders.
+type SponsorCost func(*sql.Selector)
+
 // SystemConfig is the predicate function for systemconfig builders.
 type SystemConfig func(*sql.Selector)
 

@@ -63,11 +63,7 @@ func (u *UserService) PresignMyAvatarUpload(ctx context.Context, req *v1.Presign
 	if !ok {
 		return nil, biz.ErrTokenInvalid
 	}
-	uploadURL, token, err := u.uc.PresignMyAvatarUpload(ctx, authCtx.UserID, req.GetContentType(), req.GetSize())
-	if err != nil {
-		return nil, err
-	}
-	return &v1.PresignMyAvatarUploadResponse{UploadUrl: uploadURL, UploadToken: token}, nil
+	return u.uc.PresignMyAvatarUpload(ctx, authCtx.UserID, req.GetContentType(), req.GetSize())
 }
 
 func (u *UserService) CompleteMyAvatarUpload(ctx context.Context, req *v1.CompleteMyAvatarUploadRequest) (*v1.CompleteMyAvatarUploadResponse, error) {

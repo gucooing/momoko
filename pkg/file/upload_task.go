@@ -36,13 +36,13 @@ type FinalizePayload struct {
 // 这是「长任务」：用不超时 ctx 在任务管理器内执行，重启可按 rerun 续做。
 type finalizeTask struct {
 	meta   task.Meta
-	store  Store
+	store  BufferedUploader
 	upload *Upload
 	db     UploadStore
 }
 
 // NewFinalizeTask 构造一个远端上传收尾任务（store 自行处理收尾机制，db 标记完成态）。
-func NewFinalizeTask(meta task.Meta, store Store, upload *Upload, db UploadStore) task.Task {
+func NewFinalizeTask(meta task.Meta, store BufferedUploader, upload *Upload, db UploadStore) task.Task {
 	meta.Type = TaskTypeUploadFinalize
 	meta.Kind = task.KindOneShot
 	meta.Resume = task.ResumeRerun

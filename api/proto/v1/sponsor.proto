@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package v1;
+
+option go_package = "momoko/api/gen/v1;v1";
+
+import "google/api/annotations.proto";
+import "momoko/access.proto";
+
+// 通行证端口上的赞助页：赞助渠道（玩家点开去赞助）和每月成本，由管理后台「支付 → 赞助」配置。
+service SponsorService {
+  // 赞助页要的全部内容：赞助渠道、每月成本与合计（都按管理后台的排序）
+  rpc GetSponsorPage(SponsorPageRequest) returns (SponsorPage) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {
+      get: "/api/v1/sponsor"
+    };
+  }
+}
+
+message SponsorPageRequest {}
+
+message SponsorPageChannel {
+  string name = 1;
+  string description = 2;
+  // 赞助地址（http / https）
+  string url = 3;
+}
+
+message SponsorPageCost {
+  string name = 1;
+  string description = 2;
+  // 每月金额（分，人民币）
+  int64 amount = 3;
+}
+
+message SponsorPage {
+  repeated SponsorPageChannel channels = 1;
+  repeated SponsorPageCost costs = 2;
+  // 每月合计（分）
+  int64 total = 3;
+}
