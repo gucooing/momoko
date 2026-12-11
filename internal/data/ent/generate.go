@@ -1,3 +1,3 @@
 package ent
 
-//go:generate go run -mod=mod entgo.io/ent/cmd/ent generate --feature sql/execquery --feature sql/upsert  --target ./gen ./schema
+//go:generate go tool ent generate --feature sql/execquery --feature sql/upsert --target ./gen ./schema
