@@ -14,4 +14,4 @@
 
 ## Agent：Code 与 Agent 管理（新功能）
 
-- `agent/`：通过 ACP 在网页里控制服务器上的 Claude Code、Codex 等 Agent 写代码的全部原型（Code 页、新会话、手机端，以及会话、工作区、模型供应商、MCP、技能、运行时、通知七个管理页），文件清单见 `agent/README.md`，实现规范见 `agent/IMPL_AGENT.md`。导出于 2026-11-19。
+- `agent/`：Agent 重构：网页里的客户端，只认服务器上装好的 Agent，Claude Code 走 Go 写的 Agent SDK 客户端、Codex 走 codex app-server、其它走 ACP。原型是工作区（Agent / IDE 两个模式）和设置两个页面，文件清单见 `agent/README.md`，实现规范见 `agent/IMPL_AGENT.md`。导出于 2026-12-11，替换 2026-11-19 那版。

@@ -1,15 +1,16 @@
-# Momoko · Agent（Code 与 Agent 管理）原型
+# Momoko · Agent 重构原型
 
-通过 ACP（Agent Client Protocol）在 Momoko 网页里控制服务器上的 Claude Code、Codex 等 Agent 写代码，并管理会话、工作区、模型供应商、MCP、技能、运行时和通知。
+把 Agent 功能改成「网页里的客户端」：只认这台服务器上装好的 Agent，Claude Code 和 Codex 走各自的接口，其它走 ACP。工作区一个页面（Agent / IDE 两个模式），设置单独一个页面。
 
 - `*.dc.html`：页面原型，格式和 `../project/` 一样（自定义模板语法的 HTML 源码，不能直接用浏览器打开；直接读文本：模板部分是布局，`renderVals()` 里的数据和处理函数是页面要展示的信息和每个控件的行为）。
-  - `Main.dc.html`：Code · 会话进行中（PC）。注意这里的 `Main` 是 Code 页，不是配色总览。
-  - `AgentNewPC.dc.html`：Code · 新会话（PC）。
-  - `AgentMobile.dc.html`：Code · 手机。
-  - `AgentSessionsPC.dc.html`、`AgentWorkspacesPC.dc.html`、`AgentProvidersPC.dc.html`、`AgentMcpPC.dc.html`、`AgentSkillsPC.dc.html`、`AgentRuntimesPC.dc.html`、`AgentNotifyPC.dc.html`：「Agent 管理」的七个标签页（会话、工作区、模型供应商、MCP、技能、运行时、通知）。弹窗都画在各自的页面里，点对应按钮打开。
-- `canvas.json`：画布上的画板排布与标题。
-- `IMPL_AGENT.md`：给本机 Claude Code 的实现规范，包含用户反馈过的硬性要求、架构、ACP 能力对照和需要实测的清单。
+  - `Main.dc.html`：工作区（PC，1440 宽）。顶栏切换 Agent / IDE 模式；左边会话栏，中间对话或编辑器，右边面板（Git、任务、上下文），下面终端。新会话、子 Agent、批准、提问、计划确认、审查、退回和复刻都画在这一页里。
+  - `Settings.dc.html`：设置（PC，1440 宽）。左边两组导航：本机 Agent、模型供应商、MCP 服务器、技能、子智能体、钩子、批准和模式；工作区、会话、运行和进程、通知、编辑器。改动都在弹窗里做。
+- `canvas.json`：画布排布，`notes` 里三张便签要读：
+  - `n-why`：原型里每处可以点的地方和整体方向。
+  - `n-own`：Claude Code 和 Codex 各自特有的功能在原型里哪里点。
+  - `n-via`：每家怎么接、核对过官方文档的地方，以及还要在真机上确认的事。
+- `IMPL_AGENT.md`：给本机 Agent 的实现规范：用户定下的硬性要求、架构改动、每家接口对照、实施顺序和实测清单。
 
-原型里的会话、路径、账号、数字都是示例数据；`[版本号]`、`[模型名]`、`[授权链接]` 这类方括号是占位，实现时用真实值。侧边栏里指向 Momoko 其它页面的链接是 `#`，只有 Code 和 Agent 管理之间可以互相跳转。管理页还没有手机版原型。
+原型里的会话、路径、账号、数字都是示例数据；`[版本号]`、`[模型 A]`、`[套餐名]` 这类方括号是占位，实现时用真实值。手机版这次没画。
 
-原型来源：claude.ai 上的 Design 画布「Momoko Agent 原型」，导出于 2026-11-19。
+原型来源：claude.ai 上的 Design 画布「Momoko Agent 重构原型」，导出于 2026-12-11，替换 2026-11-19 那版（全部走 ACP 的 Code 页和七个管理页）。
