@@ -1,0 +1,1770 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Momoko 设置</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.th-dark{--bg:#15111A;--s:#1B1620;--s2:#251E2B;--s3:#2E2535;--line:#2F2637;--ink:#EDE6F1;--ink2:#A99CB1;--p:#FF4F8B;--pOn:#1A0B14;--pInk:#FF85AE;--pSoft:#3A1A2C;--ok:#3DDC97;--okSoft:#14301F;--warn:#FFB547;--warnSoft:#3A2A12;--bad:#FF6B81;--badSoft:#3A1720;--a2Soft:#2A2245;--aSoft:#4A3A12;--shade:rgba(5,2,8,.55)}
+.th-light{--bg:#FFFFFF;--s:#FFF6F9;--s2:#FFEDF3;--s3:#FBE3EC;--line:#F0DAE3;--ink:#2A1630;--ink2:#6E5A72;--p:#D6245F;--pOn:#FFFFFF;--pInk:#C8195A;--pSoft:#FFE3EE;--ok:#0B7F57;--okSoft:#DDF5EA;--warn:#A35B00;--warnSoft:#FFF0D9;--bad:#D21F3C;--badSoft:#FFE2E6;--a2Soft:#ECE6FF;--aSoft:#FFE9A8;--shade:rgba(42,22,48,.3)}
+.root{font-family:'Segoe UI','PingFang SC','Microsoft YaHei UI',system-ui,sans-serif;font-size:13px;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}.root *{box-sizing:border-box}
+.mono{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;border:0;background:transparent;color:var(--ink2);cursor:pointer;flex:none}.ib:hover{background:var(--s2);color:var(--ink)}a.btn,a.cl{text-decoration:none}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:30px;padding:0 14px;border-radius:999px;border:0;font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap;flex:none}.btn-p{background:var(--p);color:var(--pOn)}.btn-s{background:var(--s2);color:var(--ink)}.btn-s:hover{background:var(--pSoft);color:var(--pInk)}.btn-d{background:var(--bad);color:#fff}
+.cl{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 9px;border-radius:8px;border:0;background:transparent;color:var(--ink2);font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap;flex:none}.cl:hover{background:var(--s2);color:var(--ink)}
+.am{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;font-size:13px;font-weight:700;flex:none;color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;padding:2px;border-radius:9px;background:var(--s2)}.segb{display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:0 12px;border:0;border-radius:7px;background:transparent;font:inherit;font-size:12.5px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.fld{min-height:32px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font:inherit;font-size:12.5px;color:var(--ink);outline:none;min-width:0}.fld:focus{border-color:var(--p)}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ink2)}.hint{font-size:12px;line-height:1.6;color:var(--ink2)}h1{margin:0 0 6px;font-size:20px;font-weight:700}h2{margin:0;font-size:14px;font-weight:600}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}.row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}.row:first-child{border-top:0}
+.nav{display:flex;align-items:center;gap:9px;width:100%;min-height:34px;padding:0 10px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13px;color:var(--ink);text-align:left;cursor:pointer}.nav:hover{background:var(--s2)}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font:inherit;color:var(--ink);text-align:left;cursor:pointer}.opt:hover{border-color:var(--pInk)}
+.fr{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start}.fl{padding-top:7px;font-weight:600;font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:2px;height:26px;padding:0 3px 0 10px;border-radius:8px;background:var(--s2);font-size:12px}
+.pulse{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+.tg{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;line-height:18px;padding:0 8px;border-radius:999px;white-space:nowrap;flex:none}
+.ov{position:absolute;inset:0;background:var(--shade);display:flex;justify-content:center}
+.dlg{max-width:calc(100% - 48px);max-height:calc(100% - 96px);border-radius:16px;border:1px solid var(--line);background:var(--bg);box-shadow:0 24px 60px -20px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.dlg-b{flex:1;min-height:0;overflow:auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+.vf{display:flex;flex-direction:column;gap:6px;min-width:0}.vl{font-size:12.5px;font-weight:600}
+.cb{width:16px;height:16px;margin:0;accent-color:var(--p);flex:none;cursor:pointer}
+.menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:210px;padding:4px;border-radius:12px;border:1px solid var(--line);background:var(--bg);box-shadow:0 12px 30px -10px rgba(0,0,0,.5)}
+.mi{display:flex;align-items:center;gap:8px;width:100%;min-height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:12.5px;color:var(--ink);text-align:left;cursor:pointer}.mi:hover{background:var(--s2)}
+.rb{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:0 10px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:12.5px;color:var(--ink);text-align:left;cursor:pointer}.rb:hover{background:var(--s2)}
+</style>
+</helmet>
+<div class="root th-{{theme}}" style="height: 100vh; min-height: 860px; display: flex; flex-direction: column; position: relative">
+
+  <header style="flex: none; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 10px; background: var(--s); border-bottom: 1px solid var(--line)">
+    <a href="Main.dc.html" title="回到工作区" aria-label="回到工作区" style="width: 26px; height: 26px; border-radius: 8px; background: var(--p); color: var(--pOn); display: flex; align-items: center; justify-content: center; font-family: Outfit, sans-serif; font-size: 15px; font-weight: 800; text-decoration: none; transform: rotate(-6deg); margin-right: 4px; flex: none">M</a>
+    <span style="font-weight: 600">设置</span>
+    <span style="font-size: 12px; color: var(--ink2)">这台电脑上的 Momoko · 改动马上生效</span>
+    <span style="flex: 1"></span>
+    <a class="btn btn-s" href="Main.dc.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.back}}"></path></svg>回到工作区</a>
+  </header>
+
+  <div style="flex: 1; min-height: 0; display: flex">
+    <nav aria-label="设置分类" style="flex: none; width: 236px; padding: 14px 10px; background: var(--s); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; overflow: auto">
+      <span class="lbl" style="padding: 4px 10px 6px">AGENT</span>
+      <sc-for list="{{navA}}" as="n" hint-placeholder-count="5"><button class="nav" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="{{n.st}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span style="flex: 1">{{n.t}}</span><span style="font-size: 11.5px; color: var(--ink2)">{{n.sub}}</span></button></sc-for>
+      <span class="lbl" style="padding: 16px 10px 6px">工作区</span>
+      <sc-for list="{{navB}}" as="n" hint-placeholder-count="5"><button class="nav" aria-current="{{n.cur}}" onClick="{{n.pick}}" style="{{n.st}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{n.d}}"></path></svg><span style="flex: 1">{{n.t}}</span><span style="font-size: 11.5px; color: var(--ink2)">{{n.sub}}</span></button></sc-for>
+      <span style="flex: 1"></span>
+      <p class="hint" style="margin: 0; padding: 10px">设置存在这台电脑上。Agent 自己的登录和配置文件 Momoko 不会去改，Momoko 加的东西在启动会话时带进去。</p>
+    </nav>
+
+    <main style="flex: 1; min-width: 0; overflow: auto">
+      <div style="max-width: 900px; margin: 0 auto; padding: 28px 40px 64px">
+
+        <sc-if value="{{secAgents}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; align-items: flex-end; gap: 10px; margin-bottom: 18px">
+            <div style="flex: 1; margin-right: 6px"><h1>本机 Agent</h1><p class="hint" style="margin: 0">Momoko 只用这台电脑上的 Agent。有自己接口的用它自己的接口接，没有的走 ACP，两种不叠加。每个会话启动一个 Agent 进程。标签是这种接法能用的功能，工作区按它决定显示哪些按钮。</p></div>
+            <button class="btn btn-s" onClick="{{rescan}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.refresh}}"></path></svg>重新扫描</button>
+            <button class="btn btn-p" onClick="{{openAcp}}" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>添加 ACP Agent</button>
+          </div>
+          <div class="card">
+            <sc-for list="{{agents}}" as="a" hint-placeholder-count="3">
+              <div class="row" style="flex-direction: column; align-items: stretch; gap: 10px">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <span class="am" style="background: {{a.bg}}">{{a.k}}</span>
+                  <div style="flex: 1; min-width: 0">
+                    <div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600">{{a.t}}</span><span class="tg" style="background: {{a.stBg}}; color: {{a.stC}}">{{a.stT}}</span><span class="tg" title="{{a.viaTip}}" style="border: 1px solid var(--line); color: var(--ink2)">{{a.via}}</span></div>
+                    <div class="mono ell" style="font-size: 11.5px; color: var(--ink2); margin-top: 3px">{{a.line}}</div>
+                    <div style="display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px"><sc-for list="{{a.caps}}" as="c" hint-placeholder-count="4"><span style="font-size: 11px; line-height: 18px; padding: 0 7px; border-radius: 6px; background: {{c.bg}}; color: {{c.c}}">{{c.t}}</span></sc-for></div>
+                  </div>
+                  <sc-if value="{{a.canLogin}}" hint-placeholder-val="{{false}}"><button class="btn btn-p" onClick="{{a.login}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.term}}"></path></svg>登录</button></sc-if>
+                </div>
+                <div style="display: flex; align-items: center; gap: 2px; padding-left: 42px; flex-wrap: wrap">
+                  <sc-if value="{{a.builtin}}" hint-placeholder-val="{{true}}"><span class="seg" role="radiogroup" aria-label="{{a.t}} 安装方式" style="margin-right: 10px"><sc-for list="{{a.inst}}" as="o" hint-placeholder-count="2"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></sc-if>
+                  <span class="hint">{{a.seenT}}</span>
+                  <span style="flex: 1"></span>
+                  <button class="cl" onClick="{{a.check}}"><svg class="{{a.chkCls}}" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.refresh}}"></path></svg>重新检测</button>
+                  <sc-if value="{{a.builtin}}" hint-placeholder-val="{{true}}"><button class="cl" onClick="{{a.update}}"><svg class="{{a.updCls}}" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.down}}"></path></svg>检查更新</button></sc-if>
+                  <sc-if value="{{a.hasDir}}" hint-placeholder-val="{{true}}"><button class="cl" onClick="{{a.openDir}}">打开配置目录</button></sc-if>
+                  <sc-if value="{{a.canImp}}" hint-placeholder-val="{{false}}"><button class="cl" onClick="{{a.imp}}" aria-haspopup="dialog">从别的 Agent 导入配置</button></sc-if>
+                  <button class="cl" onClick="{{a.editCmd}}" aria-haspopup="dialog">改启动命令</button>
+                  <sc-if value="{{a.custom}}" hint-placeholder-val="{{false}}"><button class="cl" onClick="{{a.remove}}" style="color: var(--bad)">移除</button></sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <h2 style="margin: 28px 0 4px">沙箱</h2>
+          <p class="hint" style="margin: 0 0 10px">配了代理的官方登录和第三方接口在沙箱里跑。只有 Linux 能用沙箱，别的系统上不显示代理。</p>
+          <div class="card">
+            <div class="row">
+              <div style="flex: 1; min-width: 0">
+                <div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600">sing-box</span><span class="tg mono" style="background: {{sbxBg}}; color: {{sbxC}}">{{sbxT}}</span></div>
+                <div class="hint" style="margin-top: 3px">{{sbxDesc}}</div>
+              </div>
+              <button class="btn btn-s" onClick="{{sbxRun}}"><svg class="{{sbxCls}}" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.down}}"></path></svg>{{sbxBtn}}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{provList}}" hint-placeholder-val="{{true}}">
+          <h1>模型供应商</h1>
+          <p class="hint" style="margin: 0">决定 Agent 用哪个账户调模型。本机登录就是 Agent 自己的登录。第三方接口由 Momoko 启动 Agent 时带进去：Claude Code 通过 Agent SDK 传环境变量，Codex 启动 app-server 时加启动参数和一个环境变量，不改 Agent 自己的配置文件。换账户要重启 Agent，再接着原来的会话。</p>
+
+          <h2 style="margin: 24px 0 4px">本机登录</h2>
+          <p class="hint" style="margin: 0 0 10px">用 Agent 自己的账户。「登录」在右下角打开登录终端；「配置」里能给它配代理，看它给的模型，改推理等级。</p>
+          <div class="card">
+            <sc-for list="{{locals}}" as="a" hint-placeholder-count="3">
+              <div class="row" style="flex-direction: column; align-items: stretch; gap: 8px">
+                <div style="display: flex; align-items: center; gap: 12px">
+                <span class="am" style="background: {{a.bg}}">{{a.k}}</span>
+                <div style="flex: 1; min-width: 0"><div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span style="font-weight: 600">{{a.t}}</span><sc-if value="{{a.hasPx}}" hint-placeholder-val="{{true}}"><span class="tg mono" title="{{a.pxTip}}" style="background: var(--pSoft); color: var(--pInk)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><path d="{{i.shield}}"></path></svg>{{a.pxLabel}}</span></sc-if></div><div class="hint">{{a.sub}}</div></div>
+                <sc-if value="{{a.ok}}" hint-placeholder-val="{{true}}"><span class="tg" style="background: var(--okSoft); color: var(--ok)">可以用</span></sc-if>
+                <sc-if value="{{a.need}}" hint-placeholder-val="{{false}}"><span class="tg" style="background: var(--warnSoft); color: var(--warn)">没登录</span></sc-if>
+                <button class="{{a.loginCls}}" onClick="{{a.login}}" aria-label="{{a.loginA}}">登录</button>
+                <button class="cl" onClick="{{a.config}}" aria-haspopup="dialog" aria-label="{{a.configA}}">配置</button>
+                </div>
+                <sc-if value="{{a.hasAcct}}" hint-placeholder-val="{{true}}">
+                  <div style="display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; padding-left: 42px; font-size: 12px; color: var(--ink2)" aria-label="{{a.acctA}}">
+                    <sc-for list="{{a.bits}}" as="b" hint-placeholder-count="2"><span>{{b.t}}</span></sc-for>
+                    <sc-for list="{{a.lims}}" as="l" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 6px">{{l.t}}<span role="meter" aria-label="{{l.aria}}" aria-valuenow="{{l.n}}" aria-valuemin="0" aria-valuemax="100" style="width: 80px; height: 6px; border-radius: 3px; background: var(--s3); overflow: hidden"><span style="display: block; height: 100%; width: {{l.w}}; background: {{l.c}}"></span></span><span class="mono" style="color: var(--ink)">{{l.pct}}</span><span>{{l.reset}}</span></span></sc-for>
+                    <span style="flex: 1"></span>
+                    <sc-if value="{{a.hasLim}}" hint-placeholder-val="{{false}}"><button class="cl" onClick="{{a.refresh}}"><svg class="{{a.refCls}}" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.refresh}}"></path></svg>刷新用量</button></sc-if>
+                    <sc-if value="{{a.canOut}}" hint-placeholder-val="{{true}}"><button class="cl" onClick="{{a.logout}}" aria-label="{{a.outA}}" style="color: var(--bad)">退出登录</button></sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 12px; margin: 28px 0 8px">
+            <h2 style="flex: 1">第三方接口</h2>
+            <button class="btn btn-p" onClick="{{openAdd}}" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>添加第三方接口</button>
+          </div>
+          <div class="card">
+            <sc-for list="{{provRows}}" as="p" hint-placeholder-count="2">
+              <div class="row" style="flex-direction: column; align-items: stretch; gap: 8px">
+                <div style="display: flex; align-items: center; gap: 12px">
+                  <span class="am" style="background: var(--pSoft); color: var(--pInk)">{{p.k}}</span>
+                  <div style="flex: 1; min-width: 0">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span style="font-weight: 600">{{p.t}}</span><span class="tg" style="background: var(--s2); color: var(--ink2)">{{p.typeT}}</span><span style="font-size: 12px; color: var(--ink2)">给 {{p.forT}} 用</span><sc-if value="{{p.hasPx}}" hint-placeholder-val="{{false}}"><span class="tg" title="{{p.pxTip}}" style="background: var(--pSoft); color: var(--pInk)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><path d="{{i.shield}}"></path></svg>代理</span></sc-if></div>
+                    <div class="mono ell" style="font-size: 11.5px; color: var(--ink2); margin-top: 3px">{{p.url}}</div>
+                  </div>
+                  <span class="{{p.stCls}}" style="font-size: 12px; color: {{p.stC}}; white-space: nowrap; margin-right: 4px">{{p.stT}}</span>
+                  <button class="cl" onClick="{{p.test}}">测试</button>
+                  <button class="cl" onClick="{{p.edit}}" aria-haspopup="dialog">编辑</button>
+                  <button class="cl" onClick="{{p.del}}" style="color: var(--bad)">删除</button>
+                </div>
+                <div style="display: flex; gap: 18px; flex-wrap: wrap; padding-left: 42px; font-size: 12px; color: var(--ink2)">
+                  <span>密钥 <span class="mono">{{p.keyT}}</span></span><span>模型 {{p.modelsT}}</span><sc-if value="{{p.hasBal}}" hint-placeholder-val="{{false}}"><span>余额 {{p.bal}}</span></sc-if><span>{{p.usedT}}</span>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{noProv}}" hint-placeholder-val="{{false}}"><div style="padding: 28px 16px; text-align: center" class="hint">还没有第三方接口。中转站、自建网关、DeepSeek 都可以加进来。</div></sc-if>
+          </div>
+
+          <h2 style="margin: 28px 0 4px">每个 Agent 默认用哪个账户</h2>
+          <p class="hint" style="margin: 0 0 10px">新建会话时默认用这里选的，在输入框的模型菜单里还能换。</p>
+          <div class="card">
+            <sc-for list="{{defRows}}" as="d" hint-placeholder-count="3">
+              <div class="row">
+                <span class="am" style="background: {{d.bg}}">{{d.k}}</span>
+                <span style="width: 130px; font-weight: 600">{{d.t}}</span>
+                <sc-if value="{{d.has}}" hint-placeholder-val="{{true}}"><span class="seg" role="radiogroup" aria-label="{{d.t}} 默认用的账户"><sc-for list="{{d.opts}}" as="o" hint-placeholder-count="2"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></sc-if>
+                <sc-if value="{{d.none}}" hint-placeholder-val="{{false}}"><span class="hint">还没有能用的账户</span><button class="cl" onClick="{{d.go}}" style="color: var(--pInk)">登录</button></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{secMcp}}" hint-placeholder-val="{{false}}">
+          <h1>MCP 服务器</h1>
+          <p class="hint" style="margin: 0">分两部分：Agent 自己配置的照常生效，Momoko 不去改；Momoko 加的存在这里，启动会话时一起带进去。</p>
+
+          <h2 style="margin: 24px 0 4px">Agent 自己配置的</h2>
+          <p class="hint" style="margin: 0 0 10px">只读，写在各家 Agent 自己的配置里，只有那个 Agent 能用。要改就打开它的配置文件。</p>
+          <div class="card">
+            <sc-for list="{{ownMcp}}" as="g" hint-placeholder-count="3">
+              <div class="row" style="align-items: flex-start">
+                <span class="am" style="background: {{g.bg}}">{{g.k}}</span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px; min-height: 30px"><span style="font-weight: 600">{{g.t}}</span><span class="mono hint">{{g.where}}</span></div>
+                  <sc-for list="{{g.items}}" as="x" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 8px; margin-top: 4px"><span class="mono" style="font-weight: 600">{{x.t}}</span><span class="tg" style="background: var(--s2); color: var(--ink2)">{{x.trT}}</span><span class="mono ell" style="font-size: 11.5px; color: var(--ink2)">{{x.line}}</span><span class="hint" style="flex: none">{{x.tools}}</span></div></sc-for>
+                  <sc-if value="{{g.none}}" hint-placeholder-val="{{false}}"><div class="hint">没有配置 MCP 服务器</div></sc-if>
+                </div>
+                <button class="cl" onClick="{{g.open}}">打开配置文件</button>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px; margin: 28px 0 4px">
+            <h2 style="flex: 1">Momoko 加的</h2>
+            <button class="btn btn-s" onClick="{{openMcpJson}}" aria-haspopup="dialog">粘贴 JSON 导入</button>
+            <button class="btn btn-p" onClick="{{openMcpAdd}}" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>添加 MCP 服务器</button>
+          </div>
+          <p class="hint" style="margin: 0 0 10px">{{mcpCount}}，所有 Agent 都能用。勾了「新会话默认开启」的，新建会话时自动打开，别的可以在会话里手动打开。</p>
+          <div class="card">
+            <sc-for list="{{mcpRows}}" as="m" hint-placeholder-count="2">
+              <div class="row">
+                <span class="am" style="background: var(--s2); color: var(--ink2)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.plug}}"></path></svg></span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span class="mono" style="font-weight: 600">{{m.t}}</span><span class="tg" style="background: var(--s2); color: var(--ink2)">{{m.trT}}</span><span class="hint ell">{{m.desc}}</span></div>
+                  <div class="mono ell" style="font-size: 11.5px; color: var(--ink2); margin-top: 3px">{{m.line}}</div>
+                </div>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); cursor: pointer; white-space: nowrap"><input type="checkbox" class="cb" checked="{{m.def}}" onChange="{{m.tog}}" aria-label="{{m.defA}}">新会话默认开启</label>
+                <button class="cl" onClick="{{m.edit}}" aria-label="{{m.editA}}" aria-haspopup="dialog">编辑</button>
+                <button class="cl" onClick="{{m.del}}" aria-label="{{m.delA}}" style="color: var(--bad)">删除</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{noMcp}}" hint-placeholder-val="{{false}}"><div style="padding: 28px 16px; text-align: center" class="hint">还没有 MCP 服务器</div></sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{secSkills}}" hint-placeholder-val="{{false}}">
+          <h1>技能</h1>
+          <p class="hint" style="margin: 0">技能是一个带 SKILL.md 的目录，Agent 按里面的说明判断什么时候用。和 MCP 一样分两部分：Agent 自己的照常生效，Momoko 加的启用后在启动会话时带进去。</p>
+
+          <h2 style="margin: 24px 0 4px">Agent 自己的</h2>
+          <p class="hint" style="margin: 0 0 10px">只读，放在各家 Agent 自己的技能目录里。</p>
+          <div class="card">
+            <sc-for list="{{ownSk}}" as="g" hint-placeholder-count="2">
+              <div class="row" style="align-items: flex-start">
+                <span class="am" style="background: {{g.bg}}">{{g.k}}</span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px; min-height: 30px"><span style="font-weight: 600">{{g.t}}</span><span class="mono hint">{{g.where}}</span></div>
+                  <sc-for list="{{g.items}}" as="x" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 8px; margin-top: 4px"><span class="mono" style="font-weight: 600">{{x.t}}</span><span class="hint ell">{{x.desc}}</span></div></sc-for>
+                  <sc-if value="{{g.none}}" hint-placeholder-val="{{false}}"><div class="hint">没有技能</div></sc-if>
+                </div>
+                <button class="cl" onClick="{{g.open}}">打开目录</button>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px; margin: 28px 0 4px">
+            <h2 style="flex: 1">Momoko 加的</h2>
+            <div style="position: relative">
+              <button class="btn btn-s" onClick="{{tSkMenu}}" aria-haspopup="menu" aria-expanded="{{skMenuA}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.upload}}"></path></svg>导入</button>
+              <sc-if value="{{skMenuOn}}" hint-placeholder-val="{{false}}">
+                <div class="menu" role="menu" aria-label="导入技能" onKeyDown="{{menuKeys}}">
+                  <sc-for list="{{skImports}}" as="o" hint-placeholder-count="3"><button class="mi" role="menuitem" onClick="{{o.pick}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{o.d}}"></path></svg>{{o.t}}</button></sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <button class="btn btn-p" onClick="{{openSkNew}}" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>新建技能</button>
+          </div>
+          <p class="hint" style="margin: 0 0 10px">{{skCount}}</p>
+          <div class="card">
+            <sc-for list="{{skRows}}" as="k" hint-placeholder-count="2">
+              <div class="row">
+                <span class="am" style="background: var(--s2); color: var(--ink2)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.book}}"></path></svg></span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span class="mono" style="font-weight: 600">{{k.t}}</span><span class="hint ell">{{k.desc}}</span></div>
+                  <div class="hint" style="margin-top: 2px">{{k.meta}}</div>
+                </div>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); cursor: pointer"><input type="checkbox" class="cb" checked="{{k.on}}" onChange="{{k.tog}}" aria-label="{{k.onA}}">启用</label>
+                <button class="cl" onClick="{{k.edit}}" aria-label="{{k.editA}}" aria-haspopup="dialog">编辑</button>
+                <button class="cl" onClick="{{k.del}}" aria-label="{{k.delA}}" style="color: var(--bad)">删除</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{noSk}}" hint-placeholder-val="{{false}}"><div style="padding: 28px 16px; text-align: center" class="hint">还没有技能</div></sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{secSubs}}" hint-placeholder-val="{{false}}">
+          <h1>子智能体</h1>
+          <p class="hint" style="margin: 0">Claude Code 干活时可以把一部分事交给子智能体去做，每个有自己的提示词、工具和模型。和 MCP、技能一样分两部分：Claude Code 自己配置的照常生效，Momoko 加的在启动 Claude Code 会话时带进去。</p>
+
+          <h2 style="margin: 24px 0 4px">Claude Code 自己配置的</h2>
+          <p class="hint" style="margin: 0 0 10px">只读，放在 ~/.claude/agents 和工作区的 .claude/agents 里，一个文件一个。要改就打开它的文件。</p>
+          <div class="card">
+            <sc-for list="{{ownSubs}}" as="x" hint-placeholder-count="2">
+              <div class="row">
+                <span class="am" style="background: var(--aSoft)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.bot}}"></path></svg></span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span class="mono" style="font-weight: 600">{{x.t}}</span><span class="tg" style="background: var(--s2); color: var(--ink2)">{{x.scope}}</span><span class="hint ell">{{x.desc}}</span></div>
+                  <div class="hint ell" style="margin-top: 2px">{{x.meta}}</div>
+                </div>
+                <button class="cl" onClick="{{x.view}}" aria-haspopup="dialog" aria-label="{{x.viewA}}">查看</button>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; align-items: center; gap: 8px; margin: 28px 0 4px">
+            <h2 style="flex: 1">Momoko 加的</h2>
+            <button class="btn btn-p" onClick="{{openSubNew}}" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>新建子智能体</button>
+          </div>
+          <p class="hint" style="margin: 0 0 10px">{{subCount}}</p>
+          <div class="card">
+            <sc-for list="{{subRows}}" as="x" hint-placeholder-count="2">
+              <div class="row">
+                <span class="am" style="background: var(--s2); color: var(--ink2)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.bot}}"></path></svg></span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span class="mono" style="font-weight: 600">{{x.t}}</span><span class="hint ell">{{x.desc}}</span></div>
+                  <div class="hint ell" style="margin-top: 2px">{{x.meta}}</div>
+                </div>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); cursor: pointer"><input type="checkbox" class="cb" checked="{{x.on}}" onChange="{{x.tog}}" aria-label="{{x.onA}}">启用</label>
+                <button class="cl" onClick="{{x.edit}}" aria-label="{{x.editA}}" aria-haspopup="dialog">编辑</button>
+                <button class="cl" onClick="{{x.del}}" aria-label="{{x.delA}}" style="color: var(--bad)">删除</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{noSub}}" hint-placeholder-val="{{false}}"><div style="padding: 28px 16px; text-align: center" class="hint">还没有子智能体</div></sc-if>
+          </div>
+          <p class="hint" style="margin: 12px 0 0">Codex 和 Gemini CLI 会不会派子 Agent 由它们自己决定，这里没法定义。</p>
+        </sc-if>
+
+        <sc-if value="{{secHooks}}" hint-placeholder-val="{{false}}">
+          <h1>钩子</h1>
+          <p class="hint" style="margin: 0">钩子是在固定时刻自动跑的命令，比如改完文件后格式化、一轮结束时发个提醒。Agent 自己配置的照常生效，Momoko 加的只对 Claude Code 会话生效。</p>
+          <sc-for list="{{ownHooks}}" as="g" hint-placeholder-count="2">
+            <h2 style="margin: 24px 0 4px">{{g.t}}</h2>
+            <p class="hint" style="margin: 0 0 10px">{{g.sub}}</p>
+            <div class="card">
+              <sc-for list="{{g.items}}" as="h" hint-placeholder-count="1">
+                <div class="row">
+                  <span class="am" style="background: {{g.bg}}">{{g.k}}</span>
+                  <div style="flex: 1; min-width: 0">
+                    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-weight: 600">{{h.evT}}</span><span class="tg mono" style="background: var(--s2); color: var(--ink2)">{{h.ev}}</span><sc-if value="{{h.hasMatch}}" hint-placeholder-val="{{true}}"><span class="tg mono" title="只管这些工具" style="border: 1px solid var(--line); color: var(--ink2)">{{h.match}}</span></sc-if><span class="hint ell">{{h.where}}</span></div>
+                    <div class="mono ell" style="font-size: 11.5px; color: var(--ink2); margin-top: 3px">{{h.cmd}}</div>
+                  </div>
+                </div>
+              </sc-for>
+              <sc-if value="{{g.none}}" hint-placeholder-val="{{false}}"><div class="row hint">没有配置钩子</div></sc-if>
+            </div>
+          </sc-for>
+
+          <div style="display: flex; align-items: center; gap: 8px; margin: 28px 0 4px">
+            <h2 style="flex: 1">Momoko 加的</h2>
+            <button class="btn btn-p" onClick="{{openHookNew}}" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>添加钩子</button>
+          </div>
+          <p class="hint" style="margin: 0 0 10px">{{hookCount}}</p>
+          <div class="card">
+            <sc-for list="{{hookRows}}" as="h" hint-placeholder-count="2">
+              <div class="row">
+                <span class="am" style="background: var(--s2); color: var(--ink2)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.hook}}"></path></svg></span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="font-weight: 600">{{h.evT}}</span><span class="tg mono" style="background: var(--s2); color: var(--ink2)">{{h.ev}}</span><sc-if value="{{h.hasMatch}}" hint-placeholder-val="{{false}}"><span class="tg mono" title="只管这些工具" style="border: 1px solid var(--line); color: var(--ink2)">{{h.match}}</span></sc-if><span class="hint">{{h.meta}}</span></div>
+                  <div class="mono ell" style="font-size: 11.5px; color: var(--ink2); margin-top: 3px">{{h.cmd}}</div>
+                </div>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); cursor: pointer"><input type="checkbox" class="cb" checked="{{h.on}}" onChange="{{h.tog}}" aria-label="{{h.onA}}">启用</label>
+                <button class="cl" onClick="{{h.edit}}" aria-label="{{h.editA}}" aria-haspopup="dialog">编辑</button>
+                <button class="cl" onClick="{{h.del}}" aria-label="{{h.delA}}" style="color: var(--bad)">删除</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{noHook}}" hint-placeholder-val="{{false}}"><div style="padding: 28px 16px; text-align: center" class="hint">还没有钩子</div></sc-if>
+          </div>
+          <p class="hint" style="margin: 12px 0 0">Gemini CLI 和自己加的 ACP Agent 读不到钩子，也带不进去。</p>
+        </sc-if>
+
+        <sc-if value="{{secWs}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; align-items: flex-end; gap: 16px; margin-bottom: 18px">
+            <div style="flex: 1"><h1>工作区</h1><p class="hint" style="margin: 0">{{wsCount}}。工作区是这台电脑上的一个目录，会话在里面跑。新会话默认用的模型、推理强度、权限模式和 MCP 服务器按工作区设。</p></div>
+            <button class="btn btn-p" onClick="{{openWsNew}}" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>新建工作区</button>
+          </div>
+          <div class="card">
+            <sc-for list="{{wsRows}}" as="w" hint-placeholder-count="4">
+              <div class="row">
+                <span class="am" style="background: var(--s2); color: var(--ink2)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.folder}}"></path></svg></span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600">{{w.t}}</span><span class="tg {{w.stCls}}" style="background: {{w.stBg}}; color: {{w.stC}}">{{w.stT}}</span></div>
+                  <div class="mono ell" style="font-size: 11.5px; color: var(--ink2); margin-top: 3px">{{w.dir}}</div>
+                  <div class="hint">{{w.meta}}</div>
+                </div>
+                <sc-if value="{{w.canView}}" hint-placeholder-val="{{true}}"><a class="cl" href="Main.dc.html" aria-label="{{w.viewA}}">查看文件</a></sc-if>
+                <button class="cl" onClick="{{w.edit}}" aria-label="{{w.editA}}" aria-haspopup="dialog">编辑</button>
+                <button class="cl" onClick="{{w.del}}" aria-label="{{w.delA}}" style="color: var(--bad)">移除</button>
+              </div>
+            </sc-for>
+            <sc-if value="{{noWs}}" hint-placeholder-val="{{false}}"><div style="padding: 28px 16px; text-align: center" class="hint">还没有工作区</div></sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{secSess}}" hint-placeholder-val="{{false}}">
+          <h1>会话</h1>
+          <p class="hint" style="margin: 0">{{sessCounts}}。在这里批量导出、归档和清理；打开会话回工作区。</p>
+          <div style="display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; flex-wrap: wrap">
+            <span class="seg" role="radiogroup" aria-label="按状态筛选"><sc-for list="{{sessFilters}}" as="o" hint-placeholder-count="5"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}<span style="margin-left: 5px; font-size: 11px; color: var(--ink2)">{{o.n}}</span></button></sc-for></span>
+            <span style="flex: 1"></span>
+            <input class="fld" type="search" value="{{sessQ}}" onChange="{{setSessQ}}" placeholder="搜索标题" aria-label="搜索会话" style="width: 220px">
+          </div>
+          <sc-if value="{{sessSelOn}}" hint-placeholder-val="{{false}}">
+            <div role="toolbar" aria-label="批量操作" style="display: flex; align-items: center; gap: 4px; margin-bottom: 10px; padding: 6px 8px 6px 14px; border-radius: 12px; background: var(--pSoft); color: var(--pInk)">
+              <span style="font-weight: 600; flex: 1">{{sessSelT}}</span>
+              <button class="cl" onClick="{{sessExport}}" style="color: inherit">导出</button>
+              <button class="cl" onClick="{{sessBulkArch}}" style="color: inherit">{{sessBulkArchT}}</button>
+              <button class="cl" onClick="{{sessBulkDel}}" style="color: var(--bad)">删除</button>
+              <button class="cl" onClick="{{sessClear}}" style="color: inherit">取消选择</button>
+            </div>
+          </sc-if>
+          <div class="card">
+            <div class="row" style="padding-top: 8px; padding-bottom: 8px; background: var(--s)"><input type="checkbox" class="cb" checked="{{sessAll}}" onChange="{{sessTogAll}}" aria-label="选择这一页的全部会话"><span class="lbl" style="flex: 1">会话</span><span class="lbl" style="width: 230px">AGENT 进程</span><span style="width: 120px"></span></div>
+            <sc-for list="{{sessRows}}" as="x" hint-placeholder-count="5">
+              <div class="row">
+                <input type="checkbox" class="cb" checked="{{x.sel}}" onChange="{{x.tog}}" aria-label="{{x.selA}}">
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><a class="ell" href="Main.dc.html" style="font-weight: 600; color: var(--ink); text-decoration: none">{{x.t}}</a><span class="tg" style="background: {{x.stBg}}; color: {{x.stC}}">{{x.stT}}</span></div>
+                  <div class="hint ell">{{x.meta}}</div>
+                </div>
+                <div style="width: 230px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap" aria-label="{{x.procA}}">
+                  <sc-if value="{{x.alive}}" hint-placeholder-val="{{true}}"><span class="tg mono" style="background: var(--s2); color: var(--ink)">{{x.procT}}</span></sc-if>
+                  <sc-if value="{{x.hasSub}}" hint-placeholder-val="{{false}}"><span class="tg" style="background: var(--a2Soft); color: var(--ink)">{{x.subT}}</span></sc-if>
+                  <sc-if value="{{x.dead}}" hint-placeholder-val="{{false}}"><span class="hint">Agent 进程已经结束</span></sc-if>
+                </div>
+                <div style="width: 120px; display: flex; justify-content: flex-end">
+                  <button class="cl" onClick="{{x.arch}}" aria-label="{{x.archA}}">{{x.archT}}</button>
+                  <button class="cl" onClick="{{x.del}}" aria-label="{{x.delA}}" style="color: var(--bad)">删除</button>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{noSess}}" hint-placeholder-val="{{false}}"><div style="padding: 28px 16px; text-align: center" class="hint">没有符合条件的会话</div></sc-if>
+          </div>
+          <sc-if value="{{hasArch}}" hint-placeholder-val="{{true}}">
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: 14px">
+              <span class="hint" style="flex: 1">{{archT}}</span>
+              <button class="btn btn-s" onClick="{{purge}}" style="color: var(--bad)">删除全部归档会话</button>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{secRules}}" hint-placeholder-val="{{false}}">
+          <h1>批准和模式</h1>
+          <p class="hint" style="margin: 0">在会话里点「总是允许」，规则记在各家自己的配置里：Claude Code 写进项目的 .claude/settings.local.json，Codex 和 Gemini CLI 由它们自己记。这里不另存一份，只告诉你去哪里改。</p>
+          <div class="card" style="margin-top: 18px">
+            <sc-for list="{{permRows}}" as="r" hint-placeholder-count="3"><div class="row"><span class="am" style="background: {{r.bg}}">{{r.k}}</span><div style="flex: 1; min-width: 0"><div style="font-weight: 600">{{r.t}}</div><div class="hint mono ell">{{r.where}}</div></div><button class="cl" onClick="{{r.open}}">打开</button></div></sc-for>
+          </div>
+          <h2 style="margin: 28px 0 4px">新会话默认用的模式</h2>
+          <p class="hint" style="margin: 0 0 10px">模式是 Agent 给的，每家不一样。新建会话时 Momoko 会替你切到这里选的模式，会话里还能再换。工作区里设了默认权限模式的，按工作区的来。</p>
+          <div class="card">
+            <sc-for list="{{modeRows}}" as="r" hint-placeholder-count="3"><div class="row"><span class="am" style="background: {{r.bg}}">{{r.k}}</span><div style="flex: 1; min-width: 0"><div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span style="font-weight: 600">{{r.t}}</span><span class="tg" style="background: {{r.tagBg}}; color: {{r.tagC}}">{{r.modeT}}</span></div><div class="hint">{{r.desc}}</div><sc-if value="{{r.hasExtra}}" hint-placeholder-val="{{true}}"><div class="hint">{{r.extra}}</div></sc-if></div><button class="cl" onClick="{{r.edit}}" aria-haspopup="dialog" aria-label="{{r.editA}}">改</button></div></sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{secRun}}" hint-placeholder-val="{{false}}">
+          <h1>运行和进程</h1>
+          <p class="hint" style="margin: 0">每个会话是一个 Agent 进程，跑在这台电脑上。每个会话的进程占多少内存，在「会话」里看。</p>
+          <div class="card" style="margin-top: 18px">
+            <div class="row"><div style="flex: 1"><div style="font-weight: 600">同时运行的 Agent 进程上限</div><div class="hint">达到上限后，新会话要等别的会话空闲或结束。现在有 {{liveProcT}} 在跑</div></div><span class="seg" role="radiogroup" aria-label="进程上限"><sc-for list="{{procOpts}}" as="o" hint-placeholder-count="4"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-width: 40px; {{o.st}}">{{o.t}}</button></sc-for></span></div>
+            <div class="row"><div style="flex: 1"><div style="font-weight: 600">空闲后结束进程</div><div class="hint">结束后会话记录不会丢，下一条消息会重新启动 Agent 并恢复上下文</div></div><span class="seg" role="radiogroup" aria-label="空闲多久结束"><sc-for list="{{idleOpts}}" as="o" hint-placeholder-count="4"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></div>
+            <div class="row"><div style="flex: 1"><div style="font-weight: 600">工作树放在哪</div><div class="hint">会话选「新工作树」时建在这里，归档会话时一起清理</div></div><input class="fld mono" value="{{wtDir}}" onChange="{{setWtDir}}" aria-label="工作树目录" style="width: 300px"></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{secNotify}}" hint-placeholder-val="{{false}}">
+          <div style="display: flex; align-items: flex-end; gap: 16px">
+            <div style="flex: 1"><h1>通知</h1><p class="hint" style="margin: 0">浏览器通知已经打开。你在别的标签页时，下面这些时候会弹通知；配好的通知方式也会收到。</p></div>
+            <button class="btn btn-s" onClick="{{testNotify}}">发一条试试</button>
+          </div>
+          <h2 style="margin: 24px 0 10px">什么时候通知</h2>
+          <div class="card">
+            <sc-for list="{{notifs}}" as="n" hint-placeholder-count="3"><label class="row" style="cursor: pointer"><div style="flex: 1"><div style="font-weight: 600">{{n.t}}</div><div class="hint">{{n.sub}}</div></div><input type="checkbox" class="cb" checked="{{n.on}}" onChange="{{n.tog}}"></label></sc-for>
+          </div>
+          <h2 style="margin: 28px 0 4px">通知发到哪</h2>
+          <p class="hint" style="margin: 0 0 10px">{{chanSub}}。不在电脑前也能收到，密钥加密保存在这台电脑上。</p>
+          <div class="card">
+            <sc-for list="{{chanRows}}" as="c" hint-placeholder-count="4">
+              <div class="row">
+                <span class="am" style="background: var(--s2)">{{c.k}}</span>
+                <div style="flex: 1; min-width: 0">
+                  <div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 600">{{c.t}}</span><span class="tg" style="background: {{c.stBg}}; color: {{c.stC}}">{{c.stT}}</span></div>
+                  <div class="hint ell">{{c.sub}}</div>
+                </div>
+                <sc-if value="{{c.set}}" hint-placeholder-val="{{true}}">
+                  <button class="cl" onClick="{{c.test}}">发一条测试</button>
+                  <button class="cl" onClick="{{c.edit}}" aria-haspopup="dialog">修改</button>
+                  <button class="cl" onClick="{{c.del}}" aria-label="{{c.delA}}" style="color: var(--bad)">移除</button>
+                  <input type="checkbox" class="cb" checked="{{c.on}}" onChange="{{c.tog}}" aria-label="{{c.onA}}" style="margin-left: 8px">
+                </sc-if>
+                <sc-if value="{{c.unset}}" hint-placeholder-val="{{false}}"><button class="btn btn-s" onClick="{{c.edit}}" aria-haspopup="dialog">配置</button></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{secEditor}}" hint-placeholder-val="{{false}}">
+          <h1>编辑器</h1>
+          <p class="hint" style="margin: 0">IDE 模式里的编辑器。</p>
+          <div class="card" style="margin-top: 18px">
+            <div class="row"><span style="flex: 1; font-weight: 600">字号</span><span class="seg" role="radiogroup" aria-label="字号"><sc-for list="{{fontOpts}}" as="o" hint-placeholder-count="3"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="min-width: 40px; {{o.st}}">{{o.t}}</button></sc-for></span></div>
+            <div class="row"><span style="flex: 1; font-weight: 600">Tab 宽度</span><span class="seg" role="radiogroup" aria-label="Tab 宽度"><sc-for list="{{tabOpts}}" as="o" hint-placeholder-count="2"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></div>
+            <label class="row" style="cursor: pointer"><div style="flex: 1"><div style="font-weight: 600">自动保存</div><div class="hint">停下输入一秒后保存，Agent 改的文件不受影响</div></div><input type="checkbox" class="cb" checked="{{autoSave}}" onChange="{{tAutoSave}}"></label>
+            <div class="row" style="flex-direction: column; align-items: stretch; gap: 8px"><span class="lbl">预览</span><pre class="mono" style="margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--s2); font-size: {{fontPx}}; line-height: 1.6; tab-size: {{tabV}}; white-space: pre">{{sample}}</pre></div>
+          </div>
+        </sc-if>
+
+      </div>
+    </main>
+  </div>
+
+  <sc-if value="{{dockOn}}" hint-placeholder-val="{{false}}">
+    <section aria-label="{{dockTitle}}" style="position: absolute; right: 20px; bottom: 20px; z-index: 30; width: 470px; border-radius: 14px; border: 1px solid var(--line); background: var(--s); box-shadow: 0 18px 50px -18px rgba(0,0,0,.6); overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; background: var(--s2)">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.term}}"></path></svg>
+        <span style="font-weight: 600">{{dockTitle}}</span>
+        <span class="tg {{dockStCls}}" style="background: var(--warnSoft); color: var(--warn)">等待登录</span>
+        <span style="flex: 1"></span>
+        <button class="ib" onClick="{{dockMin}}" aria-label="{{dockMinT}}" title="{{dockMinT}}" aria-expanded="{{dockOpenA}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{dockMinD}}"></path></svg></button>
+        <button class="ib" onClick="{{dockClose}}" aria-label="关闭登录终端" title="关闭"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.x}}"></path></svg></button>
+      </div>
+      <sc-if value="{{dockBody}}" hint-placeholder-val="{{true}}">
+        <div style="padding: 10px 14px 12px">
+          <sc-if value="{{dockHasWays}}" hint-placeholder-val="{{false}}"><div style="margin-bottom: 8px"><span class="seg" role="radiogroup" aria-label="登录方式"><sc-for list="{{dockWays}}" as="o" hint-placeholder-count="3"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></div></sc-if>
+          <sc-for list="{{dockLines}}" as="l" hint-placeholder-count="4"><div class="mono {{l.cls}}" style="font-size: 12px; line-height: 1.75; color: {{l.c}}; white-space: pre-wrap">{{l.t}}</div></sc-for>
+          <sc-if value="{{dockCodeOn}}" hint-placeholder-val="{{false}}"><div class="mono" aria-label="设备码" style="margin: 6px 0 2px; font-size: 22px; font-weight: 700; letter-spacing: .12em">{{dockCode}}</div></sc-if>
+          <sc-if value="{{dockKeyOn}}" hint-placeholder-val="{{false}}"><div style="display: flex; gap: 6px; margin-top: 8px"><input type="{{dockKeyType}}" class="fld mono" value="{{dockKey}}" onChange="{{setDockKey}}" onKeyDown="{{dockKeyKeys}}" placeholder="sk-…" aria-label="Codex 的 API key" autoComplete="off" spellCheck="false" style="flex: 1"><button class="ib" onClick="{{tDockShow}}" aria-label="{{dockShowT}}" title="{{dockShowT}}" style="width: 32px; height: 32px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{dockEyeD}}"></path></svg></button></div></sc-if>
+          <sc-if value="{{dockErrOn}}" hint-placeholder-val="{{false}}"><div role="alert" style="margin-top: 6px; font-size: 12px; color: var(--bad)">{{dockErr}}</div></sc-if>
+          <div style="display: flex; gap: 8px; margin-top: 10px"><button class="btn btn-p" onClick="{{dockDone}}">{{dockDoneT}}</button><button class="btn btn-s" onClick="{{dockClose}}">取消</button></div>
+        </div>
+      </sc-if>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{dlgOn}}" hint-placeholder-val="{{false}}">
+    <div class="ov" style="z-index: 50; align-items: flex-start; padding-top: 48px">
+      <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-t" onKeyDown="{{dlgKeys}}" style="width: {{dlgW}}">
+        <div style="display: flex; align-items: center; gap: 8px; padding: 14px 12px 12px 20px; border-bottom: 1px solid var(--line)"><h2 id="dlg-t" style="flex: 1; font-size: 15px">{{dlgTitle}}</h2><button class="ib" onClick="{{dlgClose}}" aria-label="关闭" title="关闭"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.x}}"></path></svg></button></div>
+        <div class="dlg-b">
+
+          <sc-if value="{{dCmd}}" hint-placeholder-val="{{false}}">
+            <div class="vf"><label class="vl" for="d-cmd">启动命令</label><input id="d-cmd" class="fld mono" value="{{dCmdV}}" onChange="{{setDCmd}}" onKeyDown="{{enterOk}}" autoFocus spellCheck="false" autoComplete="off"><span class="hint">{{dCmdHint}}</span></div>
+          </sc-if>
+
+          <sc-if value="{{dAcp}}" hint-placeholder-val="{{false}}">
+            <p class="hint" style="margin: 0">给没有自己接口、但支持 ACP 的 Agent 用。Claude Code、Codex 这些有自己接口的不用在这里加。</p>
+            <div class="vf"><label class="vl" for="d-an">名称</label><input id="d-an" class="fld" value="{{dAnT}}" onChange="{{setDAnT}}" onKeyDown="{{enterOk}}" autoFocus placeholder="在会话里显示的名字" autoComplete="off"></div>
+            <div class="vf"><label class="vl" for="d-ac">启动命令</label><input id="d-ac" class="fld mono" value="{{dAnCmd}}" onChange="{{setDAnCmd}}" onKeyDown="{{enterOk}}" placeholder="能在这台电脑上直接运行、并以 ACP 方式启动的命令" spellCheck="false" autoComplete="off"><span class="hint">看 Agent 的文档，一般是它的命令加上 acp 参数。</span></div>
+          </sc-if>
+
+          <sc-if value="{{dAcct}}" hint-placeholder-val="{{false}}">
+            <div class="seg" role="tablist" aria-label="配置分类" style="align-self: flex-start"><sc-for list="{{acctTabs}}" as="o" hint-placeholder-count="2"><button class="segb" role="tab" aria-selected="{{o.on}}" onClick="{{o.pick}}" style="gap: 6px; {{o.st}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{o.d}}"></path></svg>{{o.t}}</button></sc-for></div>
+          </sc-if>
+
+          <sc-if value="{{dProv}}" hint-placeholder-val="{{false}}">
+            <ol aria-label="步骤" style="list-style: none; display: flex; gap: 8px; padding: 0; margin: 0">
+              <sc-for list="{{steps}}" as="st" hint-placeholder-count="4"><li aria-current="{{st.cur}}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; {{st.st}}"><span style="width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex: none; {{st.nst}}">{{st.n}}</span><span style="font-weight: 600; flex: none">{{st.t}}</span><span class="ell" style="font-size: 12px; color: var(--ink2)">{{st.sub}}</span></li></sc-for>
+            </ol>
+          </sc-if>
+
+          <sc-if value="{{fs1}}" hint-placeholder-val="{{false}}">
+            <div class="lbl">兼容接口</div>
+            <div role="radiogroup" aria-label="兼容接口" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+              <sc-for list="{{typesA}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}"><span style="font-weight: 600">{{o.t}}</span><span class="hint">{{o.sub}}</span><span class="mono" style="font-size: 11.5px; color: var(--ink2)">{{o.ex}}</span></button></sc-for>
+            </div>
+            <div class="lbl">官方接口</div>
+            <div role="radiogroup" aria-label="官方接口" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+              <sc-for list="{{typesB}}" as="o" hint-placeholder-count="1"><button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}"><span style="font-weight: 600">{{o.t}}</span><span class="hint">{{o.sub}}</span><span class="mono" style="font-size: 11.5px; color: var(--ink2)">{{o.ex}}</span></button></sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{fs2}}" hint-placeholder-val="{{false}}">
+            <div class="fr"><span class="fl">类型</span><div style="padding-top: 7px">{{fTypeT}}<span class="hint">　给 {{fForT}} 用{{fTypeSub}}</span></div></div>
+            <div class="fr"><label class="fl" for="pv-name">名称</label><input id="pv-name" class="fld" value="{{fT}}" onChange="{{setFT}}" onKeyDown="{{enterOk}}" autoFocus placeholder="比如 公司中转" style="width: 320px"></div>
+            <sc-if value="{{needUrl}}" hint-placeholder-val="{{true}}"><div class="fr"><label class="fl" for="pv-url">接口地址</label><div><input id="pv-url" class="fld mono" value="{{fUrl}}" onChange="{{setFUrl}}" placeholder="{{urlPh}}" style="width: 100%"><div class="hint" style="margin-top: 4px">{{urlHint}}</div></div></div></sc-if>
+            <sc-if value="{{fixedUrl}}" hint-placeholder-val="{{false}}"><div class="fr"><span class="fl">接口地址</span><div style="padding-top: 7px"><span class="mono">{{dsUrl}}</span><span class="hint">　官方地址，不用填</span></div></div></sc-if>
+            <div class="fr"><label class="fl" for="pv-key">API Key</label><div><div style="display: flex; gap: 6px"><input id="pv-key" type="{{keyType}}" class="fld mono" value="{{fKey}}" onChange="{{setFKey}}" placeholder="{{keyPh}}" autoComplete="off" spellCheck="false" style="flex: 1"><button class="ib" onClick="{{tShowKey}}" aria-label="{{showKeyT}}" title="{{showKeyT}}" style="width: 32px; height: 32px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{eyeD}}"></path></svg></button></div><div class="hint" style="margin-top: 4px">加密保存。保存之后页面和日志里只显示后四位。</div></div></div>
+            <div class="fr"><span class="fl">模型目录</span><div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 26px">
+                <sc-for list="{{fModels}}" as="m" hint-placeholder-count="2"><span class="chip mono">{{m.t}}<button class="ib" onClick="{{m.del}}" aria-label="从目录里移除 {{m.t}}" style="width: 20px; height: 20px; border-radius: 6px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 12px; height: 12px"><path d="{{i.x}}"></path></svg></button></span></sc-for>
+                <sc-if value="{{noModels}}" hint-placeholder-val="{{false}}"><span class="hint">还没有模型，点「获取可用模型」或者手动加</span></sc-if>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 8px"><input class="fld mono" value="{{addM}}" onChange="{{setAddM}}" onKeyDown="{{addMKeys}}" placeholder="手动添加模型名，回车确认" aria-label="手动添加模型名" style="flex: 1"><button class="btn btn-s" onClick="{{fetchModels}}"><svg class="{{fetchCls}}" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.refresh}}"></path></svg>{{fetchT}}</button></div>
+            </div></div>
+            <sc-if value="{{hasModels}}" hint-placeholder-val="{{true}}">
+              <div class="fr"><span class="fl">{{mainLbl}}</span><div><span class="seg" role="radiogroup" aria-label="{{mainLbl}}"><sc-for list="{{mainOpts}}" as="o" hint-placeholder-count="2"><button class="segb mono" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span><div class="hint" style="margin-top: 4px">{{mainHint}}</div></div></div>
+              <sc-if value="{{twoModels}}" hint-placeholder-val="{{true}}"><div class="fr"><span class="fl">快速模型</span><div><span class="seg" role="radiogroup" aria-label="快速模型"><sc-for list="{{fastOpts}}" as="o" hint-placeholder-count="2"><button class="segb mono" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span><div class="hint" style="margin-top: 4px">起标题、做摘要这类小任务用</div></div></div></sc-if>
+            </sc-if>
+            <div class="fr"><span class="fl">额外环境变量</span><div>
+              <sc-for list="{{envRows}}" as="e" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px"><input class="fld mono" value="{{e.k}}" onChange="{{e.setK}}" placeholder="名称" aria-label="环境变量名称" style="width: 200px"><span class="mono" style="color: var(--ink2)">=</span><input class="fld mono" value="{{e.v}}" onChange="{{e.setV}}" placeholder="值" aria-label="环境变量的值" style="flex: 1"><button class="ib" onClick="{{e.del}}" aria-label="删除这一行"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.trash}}"></path></svg></button></div></sc-for>
+              <button class="cl" onClick="{{addEnv}}" style="color: var(--pInk); margin-left: -9px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>添加一行</button><span class="hint">　比如 API_TIMEOUT_MS=600000</span>
+            </div></div>
+            <div style="border-radius: 12px; background: var(--s2); padding: 14px 16px">
+              <div class="lbl">启动 Agent 时会带上这些设置</div>
+              <sc-for list="{{envPrev}}" as="g" hint-placeholder-count="1"><div style="margin-top: 10px"><div class="hint">{{g.t}}</div><sc-for list="{{g.lines}}" as="l" hint-placeholder-count="4"><div class="mono ell" style="font-size: 12px; line-height: 1.75">{{l}}</div></sc-for><sc-if value="{{g.hasNote}}" hint-placeholder-val="{{false}}"><div class="hint">{{g.note}}</div></sc-if></div></sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{pxShow}}" hint-placeholder-val="{{false}}">
+            <div class="vf">
+              <label class="vl" for="px-node">节点</label>
+              <textarea id="px-node" class="fld mono" rows="4" value="{{pxNode}}" onChange="{{setPxNode}}" autoFocus placeholder="留空不走代理。粘贴分享链接，或者 sing-box 的出站 JSON" spellCheck="false" autoComplete="off" aria-invalid="{{pxBadA}}" style="padding: 8px 10px; min-height: 84px; resize: vertical; line-height: 1.5; font-size: 12px; word-break: break-all; {{pxNodeSt}}"></textarea>
+              <span style="font-size: 12px; line-height: 1.6; color: {{pxFmtC}}">{{pxFmt}}</span>
+            </div>
+            <sc-if value="{{pxActive}}" hint-placeholder-val="{{true}}">
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px">
+                <div class="vf"><label class="vl" for="px-tz">时区</label><input id="px-tz" class="fld mono" list="px-tzs" value="{{pxTz}}" onChange="{{setPxTz}}" onKeyDown="{{enterOk}}" placeholder="跟服务器一样" autoComplete="off" spellCheck="false" style="{{pxTzSt}}"></div>
+                <div class="vf"><label class="vl" for="px-loc">语言</label><input id="px-loc" class="fld mono" list="px-locs" value="{{pxLoc}}" onChange="{{setPxLoc}}" onKeyDown="{{enterOk}}" placeholder="跟服务器一样" autoComplete="off" spellCheck="false" style="{{pxLocSt}}"></div>
+              </div>
+              <span style="font-size: 12px; line-height: 1.6; color: {{pxEnvC}}">{{pxEnvT}}</span>
+              <datalist id="px-tzs"><sc-for list="{{tzList}}" as="z" hint-placeholder-count="3"><option value="{{z}}"></option></sc-for></datalist>
+              <datalist id="px-locs"><sc-for list="{{locList}}" as="z" hint-placeholder-count="3"><option value="{{z}}"></option></sc-for></datalist>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                <button class="btn btn-s" onClick="{{pxTest}}" style="{{pxTestSt}}"><svg class="{{pxTestCls}}" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.radar}}"></path></svg>测试代理</button>
+                <sc-if value="{{pxOk}}" hint-placeholder-val="{{false}}"><span role="status" class="mono" style="font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--okSoft); color: var(--ok)">{{pxOkT}}</span></sc-if>
+                <sc-if value="{{pxFail}}" hint-placeholder-val="{{false}}"><span role="status" title="{{pxErrT}}" style="font-size: 12px; padding: 2px 10px; border-radius: 999px; background: var(--badSoft); color: var(--bad)">不通</span></sc-if>
+              </div>
+              <sc-if value="{{pxFail}}" hint-placeholder-val="{{false}}"><span role="alert" class="mono" style="font-size: 12px; color: var(--bad); overflow-wrap: anywhere">{{pxErrT}}</span></sc-if>
+            </sc-if>
+            <p style="display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--s2); color: var(--ink2); font-size: 12px; line-height: 1.55"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; margin-top: 2px"><path d="{{pxNoteD}}"></path></svg><span>{{pxNote}}</span></p>
+            <sc-if value="{{pxWarnOn}}" hint-placeholder-val="{{false}}"><p role="alert" style="display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--warnSoft); color: var(--warn); font-size: 12px; line-height: 1.55"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; margin-top: 2px"><path d="{{i.warn}}"></path></svg><span>{{pxWarnT}}</span></p></sc-if>
+          </sc-if>
+
+          <sc-if value="{{dAcctM}}" hint-placeholder-val="{{false}}">
+            <sc-if value="{{acctNoModels}}" hint-placeholder-val="{{false}}"><div style="padding: 32px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: var(--ink2)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 22px; height: 22px"><path d="{{i.box}}"></path></svg><span>{{acctEmptyT}}</span></div></sc-if>
+            <sc-if value="{{acctHasModels}}" hint-placeholder-val="{{true}}">
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span class="seg" role="radiogroup" aria-label="模型"><sc-for list="{{acctModels}}" as="o" hint-placeholder-count="3"><button class="segb mono" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}<span style="margin-left: 6px; font-size: 11px; color: var(--ink2)">{{o.n}}</span></button></sc-for></span>
+                <span style="flex: 1"></span>
+                <button class="btn btn-s" onClick="{{lvSync}}" title="按 Agent 现在给这个模型的等级重新填"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.refresh}}"></path></svg>同步</button>
+              </div>
+              <div class="card">
+                <div class="row" style="padding-top: 8px; padding-bottom: 8px; background: var(--s)"><span class="lbl" style="width: 180px">推理等级</span><span class="lbl" style="flex: 1">交给 Agent 的值</span><span style="width: 28px"></span></div>
+                <sc-for list="{{lvRows}}" as="l" hint-placeholder-count="3"><div class="row" style="padding-top: 8px; padding-bottom: 8px"><input class="fld" value="{{l.n}}" onChange="{{l.setN}}" aria-label="{{l.nA}}" placeholder="等级名" style="width: 180px"><input class="fld mono" value="{{l.v}}" onChange="{{l.setV}}" aria-label="{{l.vA}}" placeholder="{{l.vPh}}" style="flex: 1"><button class="ib" onClick="{{l.del}}" aria-label="{{l.delA}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.trash}}"></path></svg></button></div></sc-for>
+                <sc-if value="{{noLv}}" hint-placeholder-val="{{false}}"><div class="row hint">这个模型一个等级都没有，会话里就不出现推理等级。</div></sc-if>
+              </div>
+              <button class="cl" onClick="{{lvAdd}}" style="align-self: flex-start; color: var(--pInk); margin-left: -9px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>添加一个等级</button>
+              <p class="hint" style="margin: 0">每一行是会话里能选的一个推理等级；右边是选中它时交给 Agent 的值，留空和等级名相同。「同步」按 Agent 现在给这个模型的等级重新填。检查时只给新出现的模型带上 Agent 给的等级，这里设的不会被覆盖。</p>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{fs4}}" hint-placeholder-val="{{false}}">
+            <p style="margin: 0">发一条消息试试，确认地址、密钥和模型都对。<span class="hint">{{testSub}}</span></p>
+            <div style="display: flex; gap: 8px"><input class="fld" value="{{tMsg}}" onChange="{{setTMsg}}" onKeyDown="{{tMsgKeys}}" autoFocus aria-label="测试消息" style="flex: 1"><button class="btn btn-p" onClick="{{runTest}}">{{runT}}</button></div>
+            <sc-for list="{{tRes}}" as="r" hint-placeholder-count="1">
+              <div style="padding: 12px 14px; border-radius: 10px; background: {{r.bg}}">
+                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="font-weight: 600; color: {{r.c}}">{{r.head}}</span><span style="flex: 1"></span><span class="mono" style="color: var(--ink2)">{{r.meta}}</span></div>
+                <div class="{{r.cls}}" style="margin-top: 6px">{{r.t}}</div>
+              </div>
+            </sc-for>
+          </sc-if>
+
+          <sc-if value="{{dMcp}}" hint-placeholder-val="{{false}}">
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px">
+              <div class="vf"><label class="vl" for="d-mn">名称</label><input id="d-mn" class="fld mono" value="{{mT}}" onChange="{{setMT}}" autoFocus placeholder="比如 postgres-dev" spellCheck="false" autoComplete="off"></div>
+              <div class="vf"><label class="vl" for="d-md">说明（可选）</label><input id="d-md" class="fld" value="{{mDesc}}" onChange="{{setMDesc}}" placeholder="这个服务器是干什么的"></div>
+            </div>
+            <div class="vf"><span class="vl">传输方式</span><span class="seg" role="radiogroup" aria-label="传输方式" style="align-self: flex-start"><sc-for list="{{mTrOpts}}" as="o" hint-placeholder-count="2"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></div>
+            <sc-if value="{{dMcpStdio}}" hint-placeholder-val="{{true}}">
+              <div style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px">
+                <div class="vf"><label class="vl" for="d-mc">命令</label><input id="d-mc" class="fld mono" value="{{mCmd}}" onChange="{{setMCmd}}" placeholder="比如 node、npx、python" spellCheck="false" autoComplete="off"></div>
+                <div class="vf"><label class="vl" for="d-ma">参数（用空格分开）</label><input id="d-ma" class="fld mono" value="{{mArgs}}" onChange="{{setMArgs}}" placeholder="比如 /opt/mcp/server.js --readonly" spellCheck="false" autoComplete="off"></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{dMcpHttp}}" hint-placeholder-val="{{false}}">
+              <div class="vf"><label class="vl" for="d-mu">地址</label><input id="d-mu" class="fld mono" value="{{mUrl}}" onChange="{{setMUrl}}" placeholder="https://…/mcp" spellCheck="false" autoComplete="off"></div>
+            </sc-if>
+            <div class="vf"><span class="vl">{{mKvT}}</span>
+              <sc-for list="{{mKv}}" as="e" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 6px"><input class="fld mono" value="{{e.k}}" onChange="{{e.setK}}" placeholder="{{e.kPh}}" aria-label="{{e.kPh}}" style="width: 200px"><input class="fld mono" type="password" value="{{e.v}}" onChange="{{e.setV}}" placeholder="{{e.vPh}}" aria-label="{{e.vA}}" autoComplete="off" style="flex: 1"><button class="ib" onClick="{{e.del}}" aria-label="删除这一行"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.trash}}"></path></svg></button></div></sc-for>
+              <button class="cl" onClick="{{mKvAdd}}" style="align-self: flex-start; color: var(--pInk); margin-left: -9px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>添加一行</button>
+              <span class="hint">{{mKvHint}}</span>
+            </div>
+            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer"><input type="checkbox" class="cb" checked="{{mDef}}" onChange="{{tMDef}}" style="margin-top: 2px"><span><span style="font-weight: 600">新建会话默认开启</span><span class="hint" style="display: block">关闭后仍然可以在新会话里手动打开</span></span></label>
+          </sc-if>
+
+          <sc-if value="{{dMcpJson}}" hint-placeholder-val="{{false}}">
+            <div class="vf"><label class="vl" for="d-mj">MCP 配置 JSON</label><textarea id="d-mj" class="fld mono" rows="10" value="{{mjV}}" onChange="{{setMjV}}" autoFocus spellCheck="false" placeholder="{{mjPh}}" style="padding: 8px 10px; line-height: 1.5; font-size: 12px; resize: vertical"></textarea><span class="hint">认 mcpServers 这种写法，也可以只贴里面那一层。导入的服务器新建会话默认开启，导入后可以再改。</span></div>
+          </sc-if>
+
+          <sc-if value="{{dSkill}}" hint-placeholder-val="{{false}}">
+            <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px">
+              <div class="vf"><label class="vl" for="d-sn">名称</label><input id="d-sn" class="fld mono" value="{{skT}}" onChange="{{setSkT}}" autoFocus placeholder="比如 sql-review" spellCheck="false" autoComplete="off"></div>
+              <div class="vf"><label class="vl" for="d-sd">说明</label><input id="d-sd" class="fld" value="{{skDesc}}" onChange="{{setSkDesc}}" placeholder="Agent 靠这句话判断什么时候该用这个技能"></div>
+            </div>
+            <div class="vf"><span class="vl">技能里的文件</span>
+              <div style="display: flex; gap: 12px; min-height: 250px">
+                <div role="listbox" aria-label="技能里的文件" style="width: 200px; flex: none; display: flex; flex-direction: column; gap: 2px">
+                  <sc-for list="{{skFiles}}" as="x" hint-placeholder-count="3"><button class="rb mono" role="option" aria-selected="{{x.on}}" onClick="{{x.pick}}" style="font-size: 12px; {{x.st}}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.file}}"></path></svg><span class="ell" style="flex: 1">{{x.p}}</span></button></sc-for>
+                  <button class="cl" onClick="{{skAddFile}}" style="color: var(--pInk)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.plus}}"></path></svg>添加文件</button>
+                </div>
+                <sc-if value="{{skHasFile}}" hint-placeholder-val="{{true}}">
+                  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+                    <div style="display: flex; gap: 6px"><input class="fld mono" value="{{skPath}}" onChange="{{setSkPath}}" aria-label="文件路径" spellCheck="false" style="flex: 1"><button class="ib" onClick="{{skDelFile}}" aria-label="删除这个文件" title="删除这个文件" style="width: 32px; height: 32px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="{{i.trash}}"></path></svg></button></div>
+                    <textarea class="fld mono" value="{{skBody}}" onChange="{{setSkBody}}" aria-label="文件内容" spellCheck="false" style="flex: 1; min-height: 210px; padding: 8px 10px; font-size: 12px; line-height: 1.6; resize: vertical"></textarea>
+                  </div>
+                </sc-if>
+                <sc-if value="{{skNoFile}}" hint-placeholder-val="{{false}}"><div class="hint" style="flex: 1; padding-top: 6px">还没有文件。技能里要有一个 SKILL.md。</div></sc-if>
+              </div>
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; cursor: pointer"><input type="checkbox" class="cb" checked="{{skOn}}" onChange="{{tSkOn}}"><span style="font-weight: 600">启用这个技能</span></label>
+          </sc-if>
+
+          <sc-if value="{{dSkZip}}" hint-placeholder-val="{{false}}">
+            <p class="hint" style="margin: 0">压缩包里每个带 SKILL.md 的目录算一个技能，压缩包不能超过 64 MB。</p>
+            <div style="display: flex; align-items: center; gap: 10px"><button class="btn btn-s" onClick="{{skPickZip}}" autoFocus><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px"><path d="{{i.upload}}"></path></svg>选择压缩包</button><span class="mono hint">{{skZipT}}</span></div>
+          </sc-if>
+
+          <sc-if value="{{dSkGit}}" hint-placeholder-val="{{false}}">
+            <div class="vf"><label class="vl" for="d-sg">Git 地址</label><input id="d-sg" class="fld mono" value="{{skGitV}}" onChange="{{setSkGitV}}" onKeyDown="{{enterOk}}" autoFocus placeholder="https:// 或 git@ 开头的地址" spellCheck="false" autoComplete="off"><span class="hint">仓库里每个带 SKILL.md 的目录算一个技能。私有仓库用这台电脑上已经配好的 Git 凭证。</span></div>
+          </sc-if>
+
+          <sc-if value="{{dSkDir}}" hint-placeholder-val="{{false}}">
+            <div class="vf"><label class="vl" for="d-sdir">目录</label><input id="d-sdir" class="fld mono" value="{{skDirV}}" onChange="{{setSkDirV}}" onKeyDown="{{enterOk}}" autoFocus placeholder="技能所在的目录，比如 ~/skills/release-notes" spellCheck="false" autoComplete="off"><span class="hint">会复制一份到 Momoko 的技能目录，原来的目录不动。</span></div>
+          </sc-if>
+
+          <sc-if value="{{dWs}}" hint-placeholder-val="{{false}}">
+            <sc-if value="{{dWsSrc}}" hint-placeholder-val="{{true}}"><div class="vf"><span class="vl">目录从哪来</span><span class="seg" role="radiogroup" aria-label="目录从哪来" style="align-self: flex-start"><sc-for list="{{wsSrcOpts}}" as="o" hint-placeholder-count="2"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></div></sc-if>
+            <sc-if value="{{dWsDir}}" hint-placeholder-val="{{true}}">
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px">
+                <div class="vf"><label class="vl" for="d-wn">名称</label><input id="d-wn" class="fld" value="{{wT}}" onChange="{{setWT}}" placeholder="例如 blog-api" autoComplete="off"></div>
+                <div class="vf"><label class="vl" for="d-wd">目录</label><sc-if value="{{wDirEdit}}" hint-placeholder-val="{{true}}"><input id="d-wd" class="fld mono" value="{{wDir}}" onChange="{{setWDir}}" autoFocus placeholder="/srv/…" spellCheck="false" autoComplete="off"></sc-if><sc-if value="{{wDirFixed}}" hint-placeholder-val="{{false}}"><span id="d-wd" class="mono" style="padding-top: 7px">{{wDir}}</span></sc-if></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{dWsGit}}" hint-placeholder-val="{{false}}">
+              <div class="vf"><label class="vl" for="d-wu">仓库地址</label><input id="d-wu" class="fld mono" value="{{wUrl}}" onChange="{{setWUrl}}" autoFocus placeholder="https://…/….git" spellCheck="false" autoComplete="off"></div>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+                <div class="vf"><label class="vl" for="d-wb">分支</label><input id="d-wb" class="fld mono" value="{{wBr}}" onChange="{{setWBr}}" placeholder="默认分支" spellCheck="false"></div>
+                <div class="vf"><label class="vl" for="d-wt">克隆到</label><input id="d-wt" class="fld mono" value="{{wTo}}" onChange="{{setWTo}}" placeholder="/srv" spellCheck="false"></div>
+                <div class="vf"><label class="vl" for="d-wr">仓库名</label><input id="d-wr" class="fld mono" value="{{wRepo}}" onChange="{{setWRepo}}" placeholder="{{wRepoPh}}" spellCheck="false"></div>
+              </div>
+              <span class="hint">{{wGitHint}}</span>
+            </sc-if>
+            <div class="vf"><span class="vl">默认模型</span>
+              <div role="radiogroup" aria-label="默认模型" style="max-height: 188px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; padding: 4px">
+                <button class="rb" role="radio" aria-checked="{{wDefOn}}" onClick="{{wPickDef}}" style="{{wDefSt}}">Agent 默认<span class="hint" style="margin-left: auto">每个 Agent 用自己的默认模型</span></button>
+                <sc-for list="{{wModelGroups}}" as="g" hint-placeholder-count="3"><div class="lbl" style="padding: 8px 10px 4px">{{g.t}}</div><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="2"><button class="rb mono" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></sc-for>
+              </div>
+              <span class="hint">{{wRunBy}}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px">
+              <div class="vf"><span class="vl">默认推理强度</span><sc-if value="{{wHasEff}}" hint-placeholder-val="{{true}}"><span class="seg" role="radiogroup" aria-label="默认推理强度" style="align-self: flex-start"><sc-for list="{{wEffOpts}}" as="o" hint-placeholder-count="3"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></sc-if><sc-if value="{{wNoEff}}" hint-placeholder-val="{{false}}"><span class="hint">{{wNoEffT}}</span></sc-if></div>
+              <div class="vf"><span class="vl">默认权限模式</span><sc-if value="{{wHasMode}}" hint-placeholder-val="{{true}}"><span class="seg" role="radiogroup" aria-label="默认权限模式" style="align-self: flex-start"><sc-for list="{{wModeOpts}}" as="o" hint-placeholder-count="3"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></sc-if><sc-if value="{{wNoMode}}" hint-placeholder-val="{{false}}"><span class="hint">先选默认模型，才知道是哪个 Agent 的模式</span></sc-if></div>
+            </div>
+            <div class="vf"><span class="vl">新会话默认开启的 MCP 服务器</span>
+              <div style="display: flex; gap: 16px; flex-wrap: wrap"><sc-for list="{{wMcp}}" as="m" hint-placeholder-count="2"><label style="display: flex; align-items: center; gap: 6px; cursor: pointer"><input type="checkbox" class="cb" checked="{{m.on}}" onChange="{{m.tog}}"><span class="mono">{{m.t}}</span></label></sc-for><sc-if value="{{wNoMcp}}" hint-placeholder-val="{{false}}"><span class="hint">还没有 MCP 服务器</span></sc-if></div>
+              <span class="hint">只列 Momoko 加的。Agent 自己配置的照常生效。</span>
+            </div>
+            <sc-if value="{{wHasDocs}}" hint-placeholder-val="{{true}}">
+              <div class="vf"><span class="vl">项目指令</span>
+                <div class="card">
+                  <sc-for list="{{wDocs}}" as="d" hint-placeholder-count="2"><div class="row" style="flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px"><div style="display: flex; align-items: center; gap: 8px"><span class="mono" style="font-weight: 600">{{d.t}}</span><span class="tg" style="background: {{d.bg}}; color: {{d.c}}">{{d.st}}</span><span class="hint" style="flex: 1">{{d.who}}</span><button class="cl" onClick="{{d.act}}" aria-expanded="{{d.openA}}">{{d.btn}}</button></div><sc-if value="{{d.open}}" hint-placeholder-val="{{false}}"><textarea class="fld mono" rows="6" value="{{d.v}}" onChange="{{d.set}}" aria-label="{{d.aria}}" spellCheck="false" style="padding: 8px 10px; font-size: 12px; line-height: 1.6; resize: vertical"></textarea></sc-if></div></sc-for>
+                </div>
+                <span class="hint">Agent 每次会话都会先读这些文件，适合写项目约定。Codex 读 AGENTS.md，Claude Code 读 CLAUDE.md；点「创建」会生成一份直接引用 AGENTS.md 的 CLAUDE.md。</span>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{dSubView}}" hint-placeholder-val="{{false}}">
+            <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 12px; font-size: 12.5px">
+              <sc-for list="{{svRows}}" as="r" hint-placeholder-count="5"><span style="color: var(--ink2)">{{r.k}}</span><span class="{{r.cls}}">{{r.v}}</span></sc-for>
+            </div>
+            <div class="vf"><span class="vl">提示词</span><pre class="mono" style="margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--s2); font-size: 12px; line-height: 1.6; white-space: pre-wrap">{{svPrompt}}</pre></div>
+            <p class="hint" style="margin: 0">这是 Claude Code 自己的文件，Momoko 只读出来给你看。</p>
+          </sc-if>
+
+          <sc-if value="{{dSub}}" hint-placeholder-val="{{false}}">
+            <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 12px">
+              <div class="vf"><label class="vl" for="d-un">名字</label><input id="d-un" class="fld mono" value="{{suT}}" onChange="{{setSuT}}" autoFocus placeholder="比如 test-writer" spellCheck="false" autoComplete="off"></div>
+              <div class="vf"><label class="vl" for="d-ud">什么时候用它</label><input id="d-ud" class="fld" value="{{suDesc}}" onChange="{{setSuDesc}}" placeholder="Claude Code 靠这句话决定什么时候派它去做"></div>
+            </div>
+            <div class="vf"><label class="vl" for="d-up">提示词</label><textarea id="d-up" class="fld mono" rows="6" value="{{suPrompt}}" onChange="{{setSuPrompt}}" spellCheck="false" placeholder="它是谁、要做什么、做完交回什么" style="padding: 8px 10px; font-size: 12px; line-height: 1.6; resize: vertical"></textarea></div>
+            <div class="vf"><span class="vl">能用的工具</span>
+              <span class="seg" role="radiogroup" aria-label="能用的工具" style="align-self: flex-start"><sc-for list="{{suToolModes}}" as="o" hint-placeholder-count="2"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span>
+              <sc-if value="{{suPick}}" hint-placeholder-val="{{false}}"><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 4px"><sc-for list="{{suTools}}" as="x" hint-placeholder-count="6"><label style="display: flex; align-items: center; gap: 8px; cursor: pointer"><input type="checkbox" class="cb" checked="{{x.on}}" onChange="{{x.tog}}"><span>{{x.t}}</span><span class="mono hint">{{x.raw}}</span></label></sc-for></div></sc-if>
+              <span class="hint">{{suToolHint}}</span>
+            </div>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px">
+              <div class="vf"><span class="vl">模型</span><span class="seg" role="radiogroup" aria-label="子智能体的模型" style="align-self: flex-start"><sc-for list="{{suModels}}" as="o" hint-placeholder-count="3"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></div>
+              <div class="vf"><span class="vl">推理强度</span><span class="seg" role="radiogroup" aria-label="子智能体的推理强度" style="align-self: flex-start"><sc-for list="{{suEffs}}" as="o" hint-placeholder-count="6"><button class="segb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}</button></sc-for></span></div>
+            </div>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px">
+              <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer"><input type="checkbox" class="cb" checked="{{suBg}}" onChange="{{tSuBg}}" style="margin-top: 2px"><span><span style="font-weight: 600">后台运行</span><span class="hint" style="display: block">派出去之后主会话不用等它，它做完再回来报</span></span></label>
+              <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer"><input type="checkbox" class="cb" checked="{{suNoMd}}" onChange="{{tSuNoMd}}" style="margin-top: 2px"><span><span style="font-weight: 600">不带 CLAUDE.md</span><span class="hint" style="display: block">要的东西都在派它时给的任务里，省一点上下文</span></span></label>
+            </div>
+            <div class="vf"><label class="vl" for="d-utn">最多轮数</label><input id="d-utn" class="fld" inputMode="numeric" value="{{suTurns}}" onChange="{{setSuTurns}}" placeholder="留空不限" style="width: 140px"><span class="hint">它和模型来回一次算一轮，到了就停下交回结果。</span></div>
+          </sc-if>
+
+          <sc-if value="{{dHook}}" hint-placeholder-val="{{false}}">
+            <div class="vf"><span class="vl">什么时候</span>
+              <div role="radiogroup" aria-label="什么时候跑" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 4px">
+                <sc-for list="{{hkEvs}}" as="o" hint-placeholder-count="10"><button class="rb" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.st}}">{{o.t}}<span class="mono hint" style="margin-left: auto">{{o.raw}}</span></button></sc-for>
+              </div>
+            </div>
+            <sc-if value="{{hkTool}}" hint-placeholder-val="{{true}}"><div class="vf"><label class="vl" for="d-hm">只管这些工具</label><input id="d-hm" class="fld mono" value="{{hkMatch}}" onChange="{{setHkMatch}}" placeholder="比如 Edit|Write，留空表示所有工具" spellCheck="false" autoComplete="off"><span class="hint">按工具名匹配，多个用竖线隔开。</span></div></sc-if>
+            <div class="vf"><label class="vl" for="d-hc">要跑的命令</label><input id="d-hc" class="fld mono" value="{{hkCmd}}" onChange="{{setHkCmd}}" onKeyDown="{{enterOk}}" autoFocus placeholder="在这台电脑上跑，工作目录是会话所在的工作区" spellCheck="false" autoComplete="off"><span class="hint">这一刻的详情会以 JSON 从标准输入传给命令。</span></div>
+            <div style="display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; align-items: end">
+              <div class="vf"><label class="vl" for="d-ht">超时秒数</label><input id="d-ht" class="fld" inputMode="numeric" value="{{hkTimeout}}" onChange="{{setHkTimeout}}" placeholder="60"></div>
+              <label style="display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer"><input type="checkbox" class="cb" checked="{{hkOn}}" onChange="{{tHkOn}}"><span style="font-weight: 600">启用这个钩子</span></label>
+            </div>
+            <p class="hint" style="margin: 0">只对 Claude Code 会话生效，启动会话时带进去，不改 Claude Code 自己的 settings.json。</p>
+          </sc-if>
+
+          <sc-if value="{{dMode}}" hint-placeholder-val="{{false}}">
+            <sc-for list="{{mdGroups}}" as="g" hint-placeholder-count="2">
+              <div class="vf"><span class="vl">{{g.t}}</span>
+                <div role="radiogroup" aria-label="{{g.t}}" style="display: grid; grid-template-columns: {{g.cols}}; gap: 8px">
+                  <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3"><button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="padding: 10px 12px; {{o.st}}"><span style="display: flex; align-items: center; gap: 8px; width: 100%"><span style="font-weight: 600">{{o.t}}</span><span class="mono hint" style="margin-left: auto">{{o.raw}}</span></span><span class="hint">{{o.sub}}</span></button></sc-for>
+                </div>
+                <sc-if value="{{g.hasNote}}" hint-placeholder-val="{{false}}"><span class="hint">{{g.note}}</span></sc-if>
+              </div>
+            </sc-for>
+          </sc-if>
+
+          <sc-if value="{{dImp}}" hint-placeholder-val="{{false}}">
+            <p style="margin: 0; line-height: 1.6">Codex 会读出 Claude Code 里它也能用的配置。导入会写进 Codex 自己的配置目录 <span class="mono">~/.codex</span>，Claude Code 那边不动，以后两边各改各的。</p>
+            <sc-if value="{{impScan}}" hint-placeholder-val="{{false}}"><div role="status" class="pulse hint" style="padding: 18px 0">正在找可以导入的配置…</div></sc-if>
+            <sc-if value="{{impNone}}" hint-placeholder-val="{{false}}"><div role="status" class="hint" style="padding: 18px 0">Claude Code 那边没有新的配置可以导入了。</div></sc-if>
+            <sc-if value="{{impList}}" hint-placeholder-val="{{true}}">
+              <div class="card">
+                <sc-for list="{{impItems}}" as="x" hint-placeholder-count="3">
+                  <label class="row" style="cursor: {{x.cur}}">
+                    <sc-if value="{{x.pickable}}" hint-placeholder-val="{{true}}"><input type="checkbox" class="cb" checked="{{x.on}}" onChange="{{x.tog}}" aria-label="{{x.a}}"></sc-if>
+                    <div style="flex: 1; min-width: 0"><div style="font-weight: 600">{{x.t}}</div><div class="mono ell" style="font-size: 11.5px; color: var(--ink2); margin-top: 2px">{{x.path}}</div></div>
+                    <sc-if value="{{x.hasSt}}" hint-placeholder-val="{{false}}"><span class="tg {{x.stCls}}" style="background: {{x.stBg}}; color: {{x.stC}}">{{x.st}}</span></sc-if>
+                  </label>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{impDone}}" hint-placeholder-val="{{false}}"><p role="status" style="margin: 0; color: var(--ok)">{{impDoneT}}</p></sc-if>
+          </sc-if>
+
+          <sc-if value="{{dChan}}" hint-placeholder-val="{{false}}">
+            <p class="hint" style="margin: 0">{{chDesc}}</p>
+            <sc-for list="{{chFields}}" as="x" hint-placeholder-count="2"><div class="vf"><label class="vl" for="{{x.id}}">{{x.t}}</label><input id="{{x.id}}" type="{{x.type}}" class="fld mono" value="{{x.v}}" onChange="{{x.set}}" onKeyDown="{{enterOk}}" placeholder="{{x.ph}}" autoComplete="off" spellCheck="false"></div></sc-for>
+          </sc-if>
+
+        </div>
+        <sc-if value="{{hasDlgErr}}" hint-placeholder-val="{{false}}"><div role="alert" style="padding: 0 20px 10px; font-size: 12.5px; color: var(--bad)">{{dlgErr}}</div></sc-if>
+        <div style="display: flex; align-items: center; gap: 8px; padding: 12px 20px 16px; border-top: 1px solid var(--line)">
+          <sc-for list="{{dlgFootL}}" as="b" hint-placeholder-count="1"><button class="{{b.cls}}" onClick="{{b.run}}">{{b.t}}</button></sc-for>
+          <span style="flex: 1"></span>
+          <sc-for list="{{dlgFootR}}" as="b" hint-placeholder-count="2"><button class="{{b.cls}}" onClick="{{b.run}}">{{b.t}}</button></sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{askOn}}" hint-placeholder-val="{{false}}">
+    <div class="ov" style="z-index: 60; align-items: center">
+      <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="ask-t" aria-describedby="ask-m" onKeyDown="{{askKeys}}" style="width: 420px; padding: 20px 20px 16px">
+        <h2 id="ask-t" style="font-size: 15px">{{askTitle}}</h2>
+        <p id="ask-m" style="margin: 8px 0 0; line-height: 1.6; color: var(--ink2)">{{askMsg}}</p>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px"><button class="btn btn-s" onClick="{{askNo}}" autoFocus>取消</button><button class="btn btn-d" onClick="{{askYes}}">{{askOk}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{toastOn}}" hint-placeholder-val="{{false}}"><div role="status" style="position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); z-index: 70; padding: 8px 16px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 12.5px; box-shadow: 0 12px 30px -10px rgba(0,0,0,.5)">{{toast}}</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"light":{"editor":"boolean","default":false},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const L3 = [['低', 'low'], ['中', 'medium'], ['高', 'high']];
+    this.state = {
+      sec: 'prov', f: null, dlg: null, ask: null, dock: null, menu: '', testing: {}, busy: {}, pSeq: 0, seq: 0,
+      provs: [
+        { id: 'ds', t: 'DeepSeek', type: 'ds', url: 'https://api.deepseek.com', key4: 'a3f9', models: ['[模型 F]', '[模型 G]'], main: '[模型 F]', fast: '[模型 G]', env: [], proxy: null, st: 'ok', ms: 182, bal: '42.18 元', used: 1 },
+        { id: 'relay', t: '公司中转', type: 'an', url: 'https://api.example.com/anthropic', key4: '7c21', models: ['[模型 A]', '[模型 B]'], main: '[模型 A]', fast: '[模型 B]', env: [['API_TIMEOUT_MS', '600000']], proxy: { node: 'trojan://8c41d2f0e9b7@jp.example.com:443?sni=jp.example.com#东京', tz: '', loc: '' }, st: 'ok', ms: 236, bal: '', used: 1 }
+      ],
+      defAcct: { cc: 'local', cx: 'local', gm: '' },
+      agents: [
+        { id: 'cc', k: 'C', t: 'Claude Code', bg: 'var(--aSoft)', via: 'Agent SDK', cmd: 'claude', ver: '[版本号]', dir: '~/.claude', login: true, inst: 'managed', seen: '10:02' },
+        { id: 'cx', k: 'X', t: 'Codex', bg: 'var(--a2Soft)', via: 'codex app-server', cmd: 'codex app-server', ver: '[版本号]', dir: '~/.codex', login: true, inst: 'system', seen: '10:02' },
+        { id: 'gm', k: 'G', t: 'Gemini CLI', bg: 'var(--okSoft)', via: 'ACP', cmd: 'gemini --acp', ver: '[版本号]', dir: '~/.gemini', login: false, inst: 'system', seen: '10:02' }
+      ],
+      // 本机登录的代理（只有 Linux）：一个节点（分享链接或 sing-box 出站 JSON），连同沙箱里的时区和语言；配了就在沙箱里跑，只经这个节点联网
+      lpx: { cc: { node: 'vless://3f6c2a90-8d1e-4b7a-9c55-2e1f0a7b6d43@hk.example.com:443?encryption=none&security=tls&type=ws#香港', tz: 'America/Los_Angeles', loc: 'en_US.UTF-8' } },
+      pxF: { node: '', tz: '', loc: '' }, pxRes: null, pxTesting: false,
+      // 本机登录的模型和推理等级：检查时 Agent 给的，可以改；[模型 A] 多加了一个自己设的等级
+      lv: {
+        cc: [{ m: '[模型 A]', lv: L3.concat([['最高', 'max']]) }, { m: '[模型 B]', lv: L3.map((x) => x.slice()) }, { m: '[模型 C]', lv: [] }],
+        cx: [{ m: '[模型 C]', lv: L3.concat([['最高', 'xhigh']]) }, { m: '[模型 D]', lv: L3.map((x) => x.slice()) }],
+        gm: []
+      },
+      // 沙箱用的 sing-box，由 Momoko 下载和更新
+      sbx: { ver: '1.12.4', busy: false, why: '' },
+      // 新会话默认：Claude Code 的权限模式；Codex 的沙箱（下标）和什么时候问你；Gemini CLI 只有 ACP 报的模式
+      defMode: { cc: 1, cx: 1, gm: 1 }, ccStyle: 'default', cxAppr: 'onRequest',
+      // 本机登录的账户：Claude Code 从 accountInfo 读，Codex 从 account/read 和 account/rateLimits/read 读
+      acct: {
+        cc: { email: 'you@example.com', org: '[组织名]', plan: '[套餐名]' },
+        cx: { how: 'chatgpt', email: 'you@example.com', plan: '[套餐名]', k4: '', lim: [['5 小时', 32, '今天 14:20 重置'], ['每周', 61, '12 月 15 日 09:00 重置']] }
+      },
+      // Codex 从别的 Agent 导入过的配置
+      cxImp: {},
+      // Momoko 加的子智能体（AgentDefinition），只带进 Claude Code 会话
+      subs: [
+        { id: 'test-writer', t: 'test-writer', desc: '改完代码要补测试时用它，只写测试，不改业务代码', prompt: '你只负责写测试。\n先读这次改动涉及的代码，再在对应的测试文件里补用例。\n不要改业务代码。写完跑一遍测试，把结果和没覆盖到的地方交回来。', all: false, tools: ['read', 'edit', 'bash', 'search'], model: '', eff: '', bg: false, noMd: false, turns: '20', on: true }
+      ],
+      // Momoko 加的钩子，只带进 Claude Code 会话
+      hooks: [
+        { id: 'h1', ev: 'Stop', match: '', cmd: 'notify-send "Momoko" "这一轮做完了"', timeout: '10', on: true }
+      ],
+      maxProc: '4', idleMin: '5', wtDir: '/srv/momoko/.worktrees',
+      notify: { appr: true, done: true, err: true },
+      // 通知方式：密钥只记后四位
+      chans: { telegram: { on: true, v: { token: 'Qx7k', chat: '123456789' } } },
+      // Momoko 加的 MCP 服务器（环境变量和请求头的值只记后四位），启动会话时带进去
+      mcps: [
+        { id: 'postgres', t: 'postgres', desc: '查开发库的表结构和数据，只读', tr: 'stdio', cmd: 'npx', args: '-y @example/mcp-postgres --readonly', url: '', env: [['DATABASE_URL', 'b7e2']], hdr: [], def: true },
+        { id: 'sentry', t: 'sentry', desc: '看线上报错和调用栈', tr: 'http', cmd: '', args: '', url: 'https://mcp.sentry.example.com/mcp', env: [], hdr: [['Authorization', '9d41']], def: false }
+      ],
+      skills: [
+        { id: 'go-review', t: 'go-review', desc: '审 Go 代码时按团队约定检查错误处理和并发', src: 'git', on: true, files: [
+          { p: 'SKILL.md', c: '---\nname: go-review\ndescription: 审 Go 代码时按团队约定检查错误处理和并发\n---\n\n1. 先看返回的错误有没有带上下文。\n2. 再看每个 goroutine 有没有办法退出。\n3. 按 checklist.md 逐条过一遍。' },
+          { p: 'checklist.md', c: '* 错误用 fmt.Errorf 加 %w 包一层\n* 库代码里不 panic\n* channel 由发送方关闭' },
+          { p: 'examples/errwrap.go', c: 'package examples\n\nimport "fmt"\n\nfunc load(id string) error {\n\tif err := read(id); err != nil {\n\t\treturn fmt.Errorf("load %s: %w", id, err)\n\t}\n\treturn nil\n}' }] },
+        { id: 'vue-style', t: 'vue-style', desc: '写 Vue 组件时用的命名和目录约定', src: 'local', on: false, files: [
+          { p: 'SKILL.md', c: '---\nname: vue-style\ndescription: 写 Vue 组件时用的命名和目录约定\n---\n\n组件文件用 PascalCase，放在 components 下面，一个文件一个组件。' }] }
+      ],
+      // 工作区，和工作区页的项目一致
+      wss: [
+        { id: 'momoko', t: 'momoko', dir: '/srv/momoko', st: 'git', br: 'feat/vlist', when: '10:15', model: 'cc|local|[模型 A]', eff: '中', mode: 1, mcp: { postgres: true, sentry: false }, docs: { 'CLAUDE.md': null, 'AGENTS.md': '# momoko\n\n后端是 Go，前端是 Vue 3。\n提交前跑 make check。' } },
+        { id: 'docs-site', t: 'docs-site', dir: '/home/chao/docs-site', st: 'plain', br: '', when: '上周', model: '', eff: '', mode: -1, mcp: {}, docs: { 'CLAUDE.md': null, 'AGENTS.md': null } },
+        { id: 'new-site', t: 'new-site', dir: '/srv/new-site', st: 'cloning', br: '', when: '', model: '', eff: '', mode: -1, mcp: {}, docs: { 'CLAUDE.md': null, 'AGENTS.md': null } },
+        { id: 'launcher', t: 'launcher', dir: '/srv/launcher', st: 'missing', br: '', when: '3 周前', model: '', eff: '', mode: -1, mcp: {}, docs: { 'CLAUDE.md': null, 'AGENTS.md': null } }
+      ],
+      // 会话，和工作区页的会话一致；mem 为空表示 Agent 进程已经结束
+      sess: [
+        { id: 's5', t: '节点页加暗色主题', ag: 'cc', ws: 'momoko', br: 'agent/dark-theme', st: 'run', when: '10:15', mem: '388 MB', up: '6 分钟', sub: 2 },
+        { id: 's1', t: '节点列表改成虚拟滚动', ag: 'cc', ws: 'momoko', br: 'feat/vlist', st: 'wait', when: '10:02', mem: '412 MB', up: '23 分钟', sub: 0 },
+        { id: 's2', t: '终端粘贴中文乱码', ag: 'cx', ws: 'momoko', br: 'fix/term-utf8', st: 'idle', when: '昨天', mem: '', up: '', sub: 0 },
+        { id: 's3', t: '检查 go vet 警告', ag: 'cx', ws: 'momoko', br: 'feat/vlist', st: 'idle', when: '3 天前', mem: '', up: '', sub: 0 },
+        { id: 'a1', t: '调研虚拟滚动的几种做法', ag: 'cc', ws: 'momoko', br: 'feat/vlist', st: 'idle', when: '上周', mem: '', up: '', sub: 0, arch: true },
+        { id: 'a2', t: '文档站换主题色', ag: 'cc', ws: 'docs-site', br: '', st: 'idle', when: '上周', mem: '', up: '', sub: 0, arch: true }
+      ],
+      sSel: {}, sF: 'all', sQ: '',
+      fontSz: '13', tab: '2', autoSave: false, toast: ''
+    };
+  }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o);
+    const toast = (t) => { this.setState({ toast: t }); clearTimeout(this._tt); this._tt = setTimeout(() => this.setState({ toast: '' }), 2000); };
+    const later = (ms, fn) => setTimeout(fn, ms);
+    const i = { back: 'M15 6l-6 6 6 6', refresh: 'M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6', plus: 'M12 5v14M5 12h14', x: 'M6 6l12 12M18 6L6 18', chevR: 'M9 6l6 6-6 6', trash: 'M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12',
+      cpu: 'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4', down: 'M12 4v11M7 10l5 5 5-5M5 20h14', radar: 'M12 12l6-6M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5',
+      shieldOk: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4', globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z', warn: 'M12 4l9 16H3zM12 10v4M12 17v.5', key: 'M15.5 7.5l2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4M21 2l-9.6 9.6M2 15.5a5.5 5.5 0 1 0 11 0 5.5 5.5 0 1 0-11 0z',
+      shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', sliders: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4', bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0', code: 'M9 7l-5 5 5 5M15 7l5 5-5 5',
+      eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', eyeOff: 'M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3 3.6M6.6 6.6C3.9 8.3 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2',
+      term: 'M4 5h16v14H4zM8 9l3 3-3 3M13 15h4', min: 'M6 9l6 6 6-6', max: 'M6 15l6-6 6 6', folder: 'M3 6h6l2 2h10v11H3z', plug: 'M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0zM12 16v5',
+      book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11', chat: 'M4 5h16v11H9l-5 4z', upload: 'M12 20V9M7 14l5-5 5 5M5 4h14', git: 'M6 4v12M18 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 8c0 5-6 4-12 8',
+      file: 'M6 3h8l4 4v14H6zM14 3v4h4', box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',
+      bot: 'M6 8h12v10H6zM12 4v4M9 13h.01M15 13h.01M3 12v3M21 12v3', hook: 'M7 4v9a5 5 0 0 0 10 0v-2M17 11l-2.5 2.5M17 11l2.5 2.5M7 4h3' };
+    const ON = 'background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.2)';
+    const ROW_ON = 'background: var(--pSoft); color: var(--pInk)';
+    const DS_URL = 'https://api.deepseek.com', AGN = { cc: 'Claude Code', cx: 'Codex', gm: 'Gemini CLI' };
+    // Agent 在 initialize 里报的能力：1 支持，2 实验或草案，0 不支持
+    const CAP = { cc: [['恢复会话', 1], ['会话列表', 1], ['复刻', 1], ['退回对话和文件', 1], ['改旧消息再发', 1], ['子智能体', 1], ['图片', 1], ['用量和费用', 1]],
+      cx: [['恢复会话', 1], ['会话列表', 1], ['复刻', 1], ['退回对话', 1], ['改旧消息再发', 1], ['图片', 1], ['文件用 Momoko 检查点还原', 0]],
+      gm: [['加载历史会话', 1], ['图片', 1], ['不支持复刻', 0], ['只能还原文件', 0]] };
+    const VIA = { 'Agent SDK': '照 Anthropic 官方 Agent SDK 的做法，Momoko 用 Go 启动本机的 claude，走流式 JSON', 'codex app-server': 'OpenAI 官方的 app-server，JSON-RPC 走标准输入输出', ACP: '没有自己的接口，按 ACP 协议接' };
+    const CAPC = [['transparent', 'var(--ink2)'], ['var(--s2)', 'var(--ink)'], ['var(--warnSoft)', 'var(--warn)']];
+    // 新会话默认的模式。Claude Code 是 permissionMode；Codex 这里是沙箱；Gemini CLI 是它在 ACP 里报的模式
+    const MODES = { cc: ['每次询问', '自动接受编辑', '只做计划', '自动判断', '不问就拒绝', '全部放行'], cx: ['只读', '可以改工作区', '完全访问'], gm: ['每次询问', '自动'] };
+    const MODE_RAW = { cc: ['default', 'acceptEdits', 'plan', 'auto', 'dontAsk', 'bypassPermissions'], cx: ['readOnly', 'workspaceWrite', 'dangerFullAccess'], gm: ['', ''] };
+    const MODE_SUB = {
+      cc: ['改文件、跑命令之前都先问你', '改文件不问，跑命令还是要问', '只读代码、出方案，不改文件也不跑命令', '由一个模型看每一步，安全的直接放行，有风险的再问你', '本来要问你的一律拒绝，只做规则里允许的事', '什么都不问，只有你明确写了要问的规则还会问'],
+      cx: ['只能读文件，改文件和联网都不行', '能改工作区里的文件，工作区外面只读，默认不联网', '不用沙箱，能改任何文件，也能联网'],
+      gm: ['改文件、跑命令之前都先问你', '按 Gemini CLI 自己的规则放行']
+    };
+    const RISKY = { cc: 5, cx: 2 };
+    const STYLES = [['default', '默认', '把事做完就好，话少'], ['explanatory', '解释型', '边做边讲为什么这样做'], ['learning', '学习型', '留一些小地方让你自己动手写']];
+    const APPR = [['untrusted', '不在信任列表里的命令都问', '只有读文件这类安全的命令直接跑'], ['onRequest', '需要时由 Codex 提出', 'Codex 觉得要越过沙箱时才来问你'], ['never', '从不问', '沙箱里做不了的就直接失败，不来问你']];
+    // 子智能体能用的工具：[键, 名称, 实际的工具]
+    const TOOLS = [['read', '读文件', 'Read'], ['edit', '改文件', 'Edit、Write'], ['bash', '运行命令', 'Bash'], ['search', '搜索', 'Grep、Glob'], ['web', '网页', 'WebFetch、WebSearch'], ['mcp', 'MCP', 'mcp__*']];
+    const SUB_MODELS = [['', '继承主会话'], ['[模型 A]', '[模型 A]'], ['[模型 B]', '[模型 B]']];
+    const SUB_EFFS = [['', '继承'], ['low', '低'], ['medium', '中'], ['high', '高'], ['xhigh', '更高'], ['max', '最高']];
+    // Claude Code 自己配置的子智能体（只读）：名字、范围、文件、什么时候用、工具（null 是继承全部）、模型、推理强度、后台、最多轮数、提示词
+    const OWN_SUB = [
+      { t: 'code-reviewer', scope: '全局', path: '~/.claude/agents/code-reviewer.md', desc: '改完代码后审一遍，找出明显的问题', tools: ['read', 'search'], model: '', eff: '', bg: false, turns: '', prompt: '你是代码审查员。\n只看这次改动，按严重程度列出问题，每条写清楚在哪个文件哪一行、为什么有问题、怎么改。\n不要自己动手改代码。' },
+      { t: 'db-migrator', scope: '项目 momoko', path: '/srv/momoko/.claude/agents/db-migrator.md', desc: '写数据库迁移和回滚脚本', tools: null, model: '[模型 B]', eff: 'high', bg: true, turns: '30', prompt: '你负责写数据库迁移。\n每个迁移都要有对应的回滚，先在开发库上跑一遍再交回来。' }
+    ];
+    const toolsT = (all, tools) => (all ? '全部工具' : tools.length ? TOOLS.filter((x) => tools.includes(x[0])).map((x) => x[1]).join('、') : '没有工具');
+    const effT = (v) => (SUB_EFFS.find((x) => x[0] === v) || SUB_EFFS[0])[1];
+    const subMeta = (x, all) => [toolsT(all, x.tools || []), x.model ? '模型 ' + x.model : '模型跟着主会话'].concat(x.eff ? ['推理' + effT(x.eff)] : [], x.bg ? ['后台运行'] : [], x.turns ? ['最多 ' + x.turns + ' 轮'] : []).join(' · ');
+    // 钩子的时机：[名字, 说法, 要不要指定工具]
+    const EVS = [['PreToolUse', '用工具前', 1], ['PostToolUse', '用工具后', 1], ['UserPromptSubmit', '你发消息时', 0], ['Stop', '一轮结束时', 0], ['SubagentStop', '子 Agent 结束时', 0], ['PermissionRequest', '要批准时', 1], ['PreCompact', '压缩前', 0], ['SessionStart', '会话开始', 0], ['SessionEnd', '会话结束', 0], ['Notification', '通知', 0]];
+    const evOf = (ev) => EVS.find((x) => x[0] === ev) || EVS[0];
+    // Agent 自己配置的钩子（只读）
+    const OWN_HOOK = [
+      ['cc', 'Claude Code 自己配置的', '只读，在 ~/.claude/settings.json 和项目的 .claude/settings.json 里。', [['PostToolUse', 'Edit|Write', "jq -r '.tool_input.file_path' | xargs npx prettier --write", '全局'], ['PreToolUse', 'Bash', '.claude/hooks/block-rm.sh', '项目 momoko']]],
+      ['cx', 'Codex 自己配置的', '只读，Momoko 向 Codex 要来的列表。', []]
+    ];
+    // Codex 能从 Claude Code 导入的配置
+    const IMP = [['mcp', 'MCP 服务器 github', '~/.claude.json 里的 github → ~/.codex/config.toml'], ['skill', '技能 commit-msg', '~/.claude/skills/commit-msg → ~/.codex/skills/commit-msg'], ['md', '你写给 Claude Code 的全局说明', '~/.claude/CLAUDE.md → ~/.codex/AGENTS.md']];
+    const LIM_WARN = 80;
+    const CX_WAYS = [['chatgpt', 'ChatGPT 账户'], ['device', '设备码'], ['apikey', 'API key']];
+    const WHERE = { cc: '项目的 .claude/settings.local.json，全局的在 ~/.claude/settings.json', cx: '~/.codex/config.toml 的 approval_policy 和 sandbox_mode', gm: '~/.gemini/settings.json 的工具设置' };
+    // 检查时 Agent 给每个模型的推理等级，「同步」按这个重新填
+    const L3 = [['低', 'low'], ['中', 'medium'], ['高', 'high']];
+    const AGM = { cc: [['[模型 A]', L3], ['[模型 B]', L3], ['[模型 C]', []]], cx: [['[模型 C]', L3.concat([['最高', 'xhigh']])], ['[模型 D]', L3]], gm: [['[模型 E]', [['低', 'low'], ['高', 'high']]]] };
+    const agLv = (id, m) => { const x = (AGM[id] || []).find((r) => r[0] === m); return x ? x[1].map((l) => l.slice()) : []; };
+    // 登录终端里先跑的命令
+    const LOGIN = { cc: [['$ claude', 'var(--ok)'], ['> /login', 'var(--ink)'], ['? 怎么登录  › 用 Claude 账户登录', 'var(--ink)']], cx: [['$ codex login', 'var(--ok)']], gm: [['$ gemini', 'var(--ok)'], ['? 怎么登录  › 用 Google 账户登录', 'var(--ink)']] };
+    // Agent 自己配置的 MCP 服务器和技能（只读，Momoko 只读出来给你看）
+    const OWN_MCP = { cc: ['~/.claude.json', [['github', 'stdio', 'github-mcp-server stdio', '6 个工具']]], cx: ['~/.codex/config.toml', s.cxImp.mcp ? [['github', 'stdio', 'github-mcp-server stdio', '6 个工具']] : []], gm: ['~/.gemini/settings.json', []] };
+    const OWN_SK = { cc: ['~/.claude/skills', [['commit-msg', '按仓库约定写提交信息']]], cx: ['~/.codex/skills', s.cxImp.skill ? [['commit-msg', '按仓库约定写提交信息']] : []] };
+    const SK_SRC = { local: '在这里写的', git: '从 Git 导入', zip: '上传的压缩包', dir: '从这台电脑导入' };
+    const SK_TPL = '---\nname: \ndescription: \n---\n\n# 新技能\n\n什么时候用、按什么步骤做，写在这里。';
+    const MJ_PH = '{\n  "mcpServers": {\n    "名称": {\n      "command": "npx",\n      "args": ["-y", "包名"]\n    }\n  }\n}';
+    // 通知方式：[字段, 名称, 提示, 必填, 是密钥]
+    const CH = [
+      { id: 'discord', k: 'D', t: 'Discord', desc: '用频道的 Webhook 发消息', fields: [['url', 'Webhook 地址', 'https://…/api/webhooks/…', 1, 1]] },
+      { id: 'telegram', k: 'T', t: 'Telegram', desc: '用你自己的机器人发消息', fields: [['token', 'Bot Token', '从 @BotFather 拿到的那一串', 1, 1], ['chat', 'Chat ID', '接收通知的用户或群的 ID', 1, 0]] },
+      { id: 'feishu', k: '飞', t: '飞书', desc: '用群里的自定义机器人发消息', fields: [['url', '机器人 Webhook 地址', 'https://…/hook/…', 1, 1], ['secret', '签名密钥（可选）', '机器人开了签名校验才需要填', 0, 1]] },
+      { id: 'qq', k: 'Q', t: 'QQBot', desc: '用 QQ 机器人发消息', fields: [['appid', 'AppID', '机器人的 AppID', 1, 0], ['secret', 'AppSecret', '机器人的 AppSecret', 1, 1], ['to', '发给谁', '用户的 openid；发到群写 group: 加群的 openid', 1, 0]] }
+    ];
+    const TY = {
+      an: { t: 'Anthropic 兼容', sub: '给 Claude Code 用。中转站、自建网关都算这一类', ex: 'https://…/anthropic', for: ['cc'], hint: '填到 /v1/messages 之前的那一段', ph: 'https://api.example.com/anthropic', protos: ['Anthropic 协议'], fetch: ['[模型 A]', '[模型 B]', '[模型 C]'] },
+      oa: { t: 'OpenAI 兼容', sub: '给 Codex 用，走 Responses 接口', ex: 'https://…/v1', for: ['cx'], hint: '填到 /responses 之前的那一段', ph: 'https://api.example.com/v1', protos: ['OpenAI 协议'], fetch: ['[模型 C]', '[模型 D]'] },
+      ds: { t: 'DeepSeek', sub: '一个密钥 Claude Code 和 Codex 都能用，还能查余额', ex: 'api.deepseek.com', for: ['cc', 'cx'], hint: '', ph: '', protos: ['Anthropic 协议', 'OpenAI 协议'], fetch: ['[模型 F]', '[模型 G]'] }
+    };
+    const forT = (type) => TY[type].for.map((a) => AGN[a]).join(' 和 ');
+    const typeT = (type) => (type === 'ds' ? 'DeepSeek 官方接口' : TY[type].t);
+    const agOf = (id) => s.agents.find((a) => a.id === id);
+    const optsFor = (a) => (agOf(a) && agOf(a).login ? [{ k: 'local', t: '本机登录' }] : []).concat(s.provs.filter((p) => TY[p.type].for.includes(a)).map((p) => ({ k: p.id, t: p.t })));
+    const effAcct = (a) => { const o = optsFor(a); return o.some((x) => x.k === s.defAcct[a]) ? s.defAcct[a] : o.length ? o[0].k : ''; };
+    const go = (sec, extra) => set({ sec, f: null, dlg: null, ask: null, menu: '', pxRes: null, pxTesting: false, sSel: {}, ...(extra || {}) });
+    const seg = (key, list, msg) => list.map(([v, t]) => ({ t, on: s[key] === v, st: s[key] === v ? ON : '', pick: () => { set({ [key]: v }); if (msg) toast(msg(t)); } }));
+    const NAV = (list) => list.map(([id, t, d, sub]) => ({ t, d, sub, cur: s.sec === id ? 'page' : 'false', st: s.sec === id ? 'background: var(--pSoft); color: var(--pInk)' : '', pick: () => go(id) }));
+    const tail = (v) => (v ? '…' + v : '');
+
+    // 代理（和 Momoko 现在的一样）：节点留空不走代理；填分享链接或 sing-box 的出站 JSON，保存时后端再用 sing-box 检查一遍
+    const SCHEMES = ['vless', 'vmess', 'trojan', 'ss', 'hysteria2', 'hy2', 'hysteria', 'tuic', 'anytls', 'wireguard', 'wg', 'socks', 'socks5', 'socks5h'];
+    const PXT = { ss: 'shadowsocks', hy2: 'hysteria2', socks5: 'socks', socks5h: 'socks', wg: 'wireguard' };
+    const TZ_RE = /^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+)*$/, LOC_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,39}$/;
+    const TZS = ['America/Los_Angeles', 'America/New_York', 'America/Chicago', 'Europe/London', 'Europe/Berlin', 'Asia/Tokyo', 'Asia/Singapore', 'Asia/Hong_Kong', 'Asia/Taipei', 'UTC'];
+    const LOCS = ['en_US.UTF-8', 'en_GB.UTF-8', 'ja_JP.UTF-8', 'zh_TW.UTF-8', 'zh_HK.UTF-8', 'C.UTF-8'];
+    const PX_FMT = '支持 vless://、vmess://、trojan://、ss://、hysteria2://、hy2://、hysteria://、tuic://、anytls://、wireguard://、socks5:// 分享链接，也可以直接贴 sing-box 的出站 JSON。保存时会用 sing-box 检查一遍。';
+    const PX_NOTE_ACC = ' 的检查、登录、会话（连同它执行的命令和 MCP 服务器）都在沙箱里跑，只经这个节点联网。保存后，正在运行的会话会重启。';
+    const PX_NOTE_PROV = '用这个接口的会话都在沙箱里跑，只经这个节点联网；测试、拉模型、查余额也经它。保存后，正在运行的会话会重启。';
+    // 测试代理时请求哪里：官方账户是这一系 Agent 的官方地址，第三方接口是接口地址
+    const PXTGT = { cc: 'https://api.anthropic.com/', cx: 'https://chatgpt.com/' }, PXMS = { 'https://api.anthropic.com/': 268, 'https://chatgpt.com/': 301, 'https://www.google.com/': 154 };
+    const BLANK_PX = { node: '', tz: '', loc: '' };
+    const pxJson = (n) => { try { const o = JSON.parse(n); return o && typeof o.type === 'string' ? o : null; } catch (e) { return null; } };
+    const nodeOk = (n) => { const t = (n || '').trim(); if (!t) return true; if (t.startsWith('{')) return !!pxJson(t); const m = /^([a-z0-9]+):\/\//i.exec(t); return !!m && SCHEMES.includes(m[1].toLowerCase()); };
+    const tzOk = (z) => !z.trim() || TZ_RE.test(z.trim()), locOk = (l) => !l.trim() || LOC_RE.test(l.trim());
+    const pxReady = (p) => nodeOk(p.node) && tzOk(p.tz) && locOk(p.loc);
+    // 认出来的协议（sing-box 的 type）和节点的「主机:端口」，不带密钥
+    const pxParse = (n) => {
+      const t = (n || '').trim(); if (!t || !nodeOk(t)) return null;
+      if (t.startsWith('{')) { const o = pxJson(t); return { protocol: o.type, server: o.server ? o.server + (o.server_port ? ':' + o.server_port : '') : '' }; }
+      const m = /^([a-z0-9]+):\/\/(.*)$/i.exec(t), sc = m[1].toLowerCase(), protocol = PXT[sc] || sc;
+      if (sc === 'vmess') return { protocol, server: '' };
+      const auth = m[2].split(/[/?#]/)[0], hp = auth.slice(auth.lastIndexOf('@') + 1);
+      return { protocol, server: /:\d+$/.test(hp) ? hp : '' };
+    };
+    const pxLabel = (p) => { const r = p ? pxParse(p.node) : null; return !r ? '' : r.server ? r.protocol + '://' + r.server : r.protocol; };
+    const sbxRun = () => {
+      if (s.sbx.busy) return;
+      const had = s.sbx.ver; set({ sbx: { ...s.sbx, busy: true } });
+      later(900, () => { this.setState({ sbx: { ver: '1.12.4', busy: false, why: '' } }); toast(had ? 'sing-box 已是最新版本 1.12.4' : 'sing-box 已更新到 1.12.4'); });
+    };
+
+    // 弹窗和确认框（一个弹窗壳子，按 kind 换内容；删除和移除都走同一个确认框）
+    const d = s.dlg, dk = d ? d.k : s.f ? 'prov' : '';
+    const setD = (o) => set({ dlg: { ...s.dlg, err: '', ...o } });
+    const isDk = (k) => !!d && d.k === k;
+    const closeDlg = () => set({ dlg: null, f: null, pxRes: null, pxTesting: false });
+    const open = (o) => set({ menu: '', f: null, pxRes: null, pxTesting: false, dlg: { err: '', ...o } });
+    const ask = (k, id) => set({ ask: { k, id }, menu: '' });
+
+    // 登录终端（右下角浮着，可以收起，换页也还在）
+    const openDock = (id) => set({ dock: { id, min: false, way: 'chatgpt', key: '', show: false, err: '' } });
+    const dockA = s.dock ? agOf(s.dock.id) : null;
+    const setDock = (o) => set({ dock: { ...s.dock, err: '', ...o } });
+    const dockWay = dockA && dockA.id === 'cx' ? s.dock.way : '';
+    const dockDone = () => {
+      const id = s.dock.id, a = agOf(id), was = a.login, k = (s.dock.key || '').trim();
+      if (dockWay === 'apikey' && !k) { setDock({ err: '先贴上 API key' }); return; }
+      if (dockWay === 'apikey' && k.length < 12) { setDock({ err: '这个 key 太短了，看看有没有复制全' }); return; }
+      const ac = id === 'cc' ? { email: 'you@example.com', org: '[组织名]', plan: '[套餐名]' }
+        : id === 'cx' ? (dockWay === 'apikey' ? { how: 'apikey', email: '', plan: '', k4: k.slice(-4), lim: [] } : { how: 'chatgpt', email: 'you@example.com', plan: '[套餐名]', k4: '', lim: [['5 小时', 0, '还没用'], ['每周', 0, '还没用']] }) : null;
+      const acct = { ...s.acct }; if (ac) acct[id] = ac;
+      set({ agents: s.agents.map((x) => (x.id === id ? { ...x, login: true, seen: '刚刚' } : x)), dock: null, acct, lv: s.lv[id] && s.lv[id].length ? s.lv : { ...s.lv, [id]: (AGM[id] || []).map((r) => ({ m: r[0], lv: agLv(id, r[0]) })) } });
+      toast(a.t + (dockWay === 'apikey' ? ' 用 API key 登录好了' : was ? ' 重新登录好了' : ' 登录好了，新会话可以用它了'));
+    };
+    const refreshLim = (a) => busyOn(a.id + ':lim', 700, () => {
+      const c = this.state.acct[a.id]; if (!c) return;
+      this.setState({ acct: { ...this.state.acct, [a.id]: { ...c, lim: c.lim.map(([t, n, r]) => [t, Math.min(100, n + 1), r]) } } });
+      toast(a.t + ' 的用量刷新好了');
+    });
+
+    // 本机 Agent：检测、更新、启动命令、ACP
+    const busyOn = (k, ms, fn) => { if (s.busy[k]) return; set({ busy: { ...s.busy, [k]: true } }); later(ms, () => { this.setState({ busy: { ...this.state.busy, [k]: false } }); fn(); }); };
+    const checkAg = (a) => busyOn(a.id + ':chk', 700, () => {
+      this.setState({ agents: this.state.agents.map((x) => (x.id === a.id ? { ...x, seen: '刚刚' } : x)) });
+      toast(a.custom ? a.t + '：能启动' : a.login ? a.t + '：检测通过' : a.t + '：能启动，还没登录');
+    });
+    const updAg = (a) => busyOn(a.id + ':upd', 900, () => toast(a.inst === 'managed' ? a.t + '：已经是最新版本' : a.t + '：有新版本 [新版本号]（当前 [版本号]），在这台电脑上更新它，或者改成「Momoko 下载并更新」'));
+    const INST = [['managed', 'Momoko 下载并更新'], ['system', '用这台电脑上已有的命令']];
+    const saveCmd = () => {
+      const v = d.v.trim(), a = agOf(d.id);
+      if (!v) { setD({ err: '启动命令不能是空的' }); return; }
+      set({ agents: s.agents.map((x) => (x.id === d.id ? { ...x, cmd: v } : x)), dlg: null });
+      toast('已保存，下次启动 ' + a.t + ' 时用新命令');
+    };
+    const addAgent = () => {
+      const t = d.t.trim(), cmd = d.cmd.trim();
+      if (!t) { setD({ err: '先填名称' }); return; }
+      if (!cmd) { setD({ err: '先填启动命令' }); return; }
+      if (s.agents.some((a) => a.t === t)) { setD({ err: '已经有叫「' + t + '」的 Agent 了' }); return; }
+      set({ agents: s.agents.concat([{ id: 'u-' + t, k: t.slice(0, 1).toUpperCase(), t, bg: 'var(--s3)', via: 'ACP', cmd, ver: '', dir: '', login: false, custom: true, seen: '刚刚' }]), dlg: null });
+      toast('已添加「' + t + '」，新建会话时可以选它');
+    };
+
+    // 本机登录的「配置」：代理和模型两页
+    const openAcct = (id, tab) => { const p = s.lpx[id]; set({ menu: '', f: null, dlg: { k: 'acct', id, tab: tab || 'px', m: 0, lv: (s.lv[id] || []).map((x) => ({ m: x.m, lv: x.lv.map((l) => l.slice()) })), err: '' }, pxF: p ? { node: p.node, tz: p.tz, loc: p.loc } : { ...BLANK_PX }, pxRes: null, pxTesting: false }); };
+    const acctSave = () => {
+      const id = d.id;
+      if (!pxReady(s.pxF)) { setD({ tab: 'px', err: '代理设置有误，改好再保存' }); return; }
+      const node = s.pxF.node.trim(), lpx = { ...s.lpx };
+      if (node) lpx[id] = { node, tz: s.pxF.tz.trim(), loc: s.pxF.loc.trim() }; else delete lpx[id];
+      const lv = { ...s.lv, [id]: d.lv.map((x) => ({ m: x.m, lv: x.lv.filter((l) => l[0].trim()).map((l) => [l[0].trim(), l[1].trim()]) })) };
+      set({ lpx, lv, dlg: null, pxRes: null, pxTesting: false });
+      toast('已保存 ' + agOf(id).t + ' 的配置');
+    };
+    const acM = d && d.k === 'acct' ? d.lv[d.m] || null : null;
+    const setLv = (lvs) => setD({ lv: d.lv.map((x, n) => (n === d.m ? { ...x, lv: lvs } : x)) });
+
+    // 第三方接口：列表
+    const testProv = (p) => {
+      if (s.testing[p.id]) return;
+      set({ testing: { ...s.testing, [p.id]: true } });
+      later(900, () => { const st = this.state; this.setState({ testing: { ...st.testing, [p.id]: false }, provs: st.provs.map((x) => (x.id === p.id ? { ...x, st: 'ok', ms: 140 + ((x.ms * 7) % 130) } : x)) }); });
+    };
+    const blank = { mode: 'add', id: '', step: 1, type: '', t: '', url: '', key: '', key4: '', showKey: false, models: [], main: '', fast: '', env: [], px: { ...BLANK_PX }, err: '', fetching: false, addM: '', msg: 'hello', res: null };
+    const openAdd = () => set({ f: { ...blank }, dlg: null, menu: '', pxRes: null, pxTesting: false });
+    const openEdit = (p) => set({ dlg: null, menu: '', pxRes: null, pxTesting: false, f: { ...blank, mode: 'edit', id: p.id, step: 2, type: p.type, t: p.t, url: p.type === 'ds' ? '' : p.url, key4: p.key4, models: p.models.slice(), main: p.main, fast: p.fast, env: p.env.map((e) => e.slice()), px: p.proxy ? { node: p.proxy.node, tz: p.proxy.tz, loc: p.proxy.loc } : { ...BLANK_PX } } });
+
+    // 第三方接口：添加和编辑（四步的弹窗）
+    const f = s.f, ft = f && f.type ? TY[f.type] : null;
+    const setF = (o) => set({ f: { ...s.f, ...o } });
+    const tested = !!f && Array.isArray(f.res) && f.res.every((r) => r.ok);
+    const failed = !!f && Array.isArray(f.res) && !tested;
+    const validate = () => {
+      if (!f.t.trim()) return '先填一个名称';
+      if (s.provs.some((p) => p.t === f.t.trim() && p.id !== f.id)) return '已经有叫「' + f.t.trim() + '」的接口了，换个名称';
+      if (f.type !== 'ds' && !f.url.trim()) return '先填接口地址';
+      if (f.type !== 'ds' && !/^https?:\/\//.test(f.url.trim())) return '接口地址要以 http:// 或 https:// 开头';
+      if (f.mode === 'add' && !f.key.trim()) return '先填 API Key';
+      if (!f.models.length) return '模型目录里至少要有一个模型';
+      return '';
+    };
+    const save = () => {
+      const old = s.provs.find((p) => p.id === f.id), key = f.key.trim();
+      const np = { id: old ? old.id : 'p' + (s.pSeq + 1), t: f.t.trim(), type: f.type, url: f.type === 'ds' ? DS_URL : f.url.trim().replace(/\/+$/, ''), key4: key ? key.slice(-4) : f.key4,
+        models: f.models.slice(), main: f.main || f.models[0], fast: f.fast || f.main || f.models[0], env: f.env.filter((e) => e[0].trim()), proxy: f.px.node.trim() ? { node: f.px.node.trim(), tz: f.px.tz.trim(), loc: f.px.loc.trim() } : null,
+        st: tested ? 'ok' : failed ? 'bad' : 'none', ms: tested ? f.res[0].ms : 0, bal: f.type === 'ds' ? (old && old.bal ? old.bal : '20.00 元') : '', used: old ? old.used : 0 };
+      set({ provs: old ? s.provs.map((p) => (p.id === old.id ? np : p)) : s.provs.concat([np]), pSeq: old ? s.pSeq : s.pSeq + 1, f: null, pxRes: null });
+      toast(old ? '已保存「' + np.t + '」，在用它的会话下一条消息开始用新配置' : '已添加「' + np.t + '」，新会话可以选它了');
+    };
+    const next = () => {
+      if (f.step === 1) { if (!f.type) { setF({ err: '先选一种类型' }); return; } setF({ step: 2, err: '', t: f.t || (f.type === 'ds' ? (s.provs.some((p) => p.t === 'DeepSeek') ? 'DeepSeek 2' : 'DeepSeek') : '') }); return; }
+      if (f.step === 2) { const e = validate(); if (e) { setF({ err: e }); return; } set({ f: { ...f, step: 3, err: '', res: null }, pxRes: null, pxTesting: false }); return; }
+      if (f.step === 3) { if (!pxReady(f.px)) { setF({ err: '代理设置有误，改好再保存' }); return; } setF({ step: 4, err: '', res: null }); return; }
+      save();
+    };
+    const runTest = () => {
+      if (f.res === 'run') return;
+      if (!f.msg.trim()) { setF({ err: '先写一句要发的话' }); return; }
+      setF({ res: 'run', err: '' });
+      later(900, () => {
+        const cur = this.state.f; if (!cur) return;
+        const bad = cur.mode === 'add' && cur.key.trim().length < 12;
+        const res = TY[cur.type].protos.map((proto, n) => (bad ? { proto, ok: false, t: '401：密钥不对。回第二步改一下 API Key' } : { proto, ok: true, t: '你好！有什么可以帮你的？', ms: 420 + n * 130, model: cur.main || cur.models[0] }));
+        this.setState({ f: { ...cur, res } });
+      });
+    };
+    const fetchModels = () => {
+      if (f.fetching) return;
+      if ((f.type !== 'ds' && !f.url.trim()) || (f.mode === 'add' && !f.key.trim())) { setF({ err: f.type === 'ds' ? '先填 API Key，才能获取模型' : '先填接口地址和 API Key，才能获取模型' }); return; }
+      setF({ fetching: true, err: '' });
+      later(700, () => {
+        const cur = this.state.f; if (!cur) return;
+        const got = TY[cur.type].fetch, models = cur.models.concat(got.filter((m) => !cur.models.includes(m)));
+        this.setState({ f: { ...cur, fetching: false, models, main: cur.main || models[0], fast: cur.fast || models[1] || models[0] } });
+        toast('接口返回了 ' + got.length + ' 个模型');
+      });
+    };
+    const addMKeys = (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const m = f.addM.trim(); if (!m) return;
+      if (f.models.includes(m)) { setF({ err: '模型目录里已经有 ' + m + ' 了' }); return; }
+      setF({ models: f.models.concat([m]), addM: '', err: '', main: f.main || m, fast: f.fast || m });
+    };
+    const delModel = (m) => () => { const models = f.models.filter((x) => x !== m); setF({ models, main: f.main === m ? models[0] || '' : f.main, fast: f.fast === m ? models[0] || '' : f.fast }); };
+    const pickRow = (key) => (f ? f.models.map((m) => ({ t: m, on: f[key] === m, st: f[key] === m ? ON : '', pick: () => setF({ [key]: m }) })) : []);
+    const mask = (k, k4) => (k ? '…' + k.slice(-4) : k4 ? '…' + k4 : '（还没填）');
+    const envPrev = ft ? ft.for.map((a) => {
+      const url = f.type === 'ds' ? (a === 'cc' ? DS_URL + '/anthropic' : DS_URL) : f.url.trim().replace(/\/+$/, '') || '（还没填）', key = mask(f.key.trim(), f.key4);
+      const base = a === 'cc' ? ['ANTHROPIC_BASE_URL=' + url, 'ANTHROPIC_AUTH_TOKEN=' + key, 'ANTHROPIC_MODEL=' + (f.main || '（先选主模型）'), 'ANTHROPIC_SMALL_FAST_MODEL=' + (f.fast || f.main || '（先选快速模型）')]
+        : ['-c model_provider="momoko"', '-c model_providers.momoko.base_url="' + url + '"', '-c model_providers.momoko.wire_api="responses"', '-c model_providers.momoko.env_key="MOMOKO_API_KEY"', '-c model="' + (f.main || '（先选默认模型）') + '"', 'MOMOKO_API_KEY=' + key];
+      const lines = base.concat(f.env.filter((e) => e[0].trim()).map((e) => e[0].trim() + '=' + e[1]));
+      return { t: a === 'cc' ? '给 Claude Code · 通过 Agent SDK 传的环境变量' : '给 Codex · 启动 app-server 时的参数和环境变量', lines, hasNote: a === 'cx', note: '只在这个进程里生效，不写进 ~/.codex/config.toml' };
+    }) : [];
+    const stepRows = f ? [['1', '类型'], ['2', '配置'], ['3', '代理'], ['4', '测试']].map(([n, t], k) => {
+      const at = k + 1, cur = f.step === at, done = f.step > at, pr = k === 2 ? pxParse(f.px.node) : null;
+      return { n: done ? '✓' : n, t, cur: cur ? 'step' : 'false', sub: k === 0 && ft ? typeT(f.type) : k === 2 && pr ? pr.protocol : k === 3 && tested ? '通过' : '',
+        st: cur ? 'background: var(--pSoft); color: var(--pInk)' : 'background: var(--s); color: ' + (done ? 'var(--ink)' : 'var(--ink2)'),
+        nst: cur ? 'background: var(--p); color: var(--pOn)' : done ? 'background: var(--okSoft); color: var(--ok)' : 'background: var(--s3); color: var(--ink2)' };
+    }) : [];
+    const typeCard = (k) => ({ t: TY[k].t, sub: TY[k].sub, ex: TY[k].ex, on: !!f && f.type === k, st: f && f.type === k ? 'border-color: var(--p); background: var(--pSoft)' : '', pick: () => setF({ type: k, err: '' }) });
+    const editingProv = f && f.mode === 'edit' ? s.provs.find((p) => p.id === f.id) : null;
+
+    // 代理编辑框（本机登录「配置」的代理页和第三方接口的第三步共用）
+    const pxCtx = f && f.step === 3 ? 'prov' : d && d.k === 'acct' && d.tab === 'px' ? 'loc' : '';
+    const pf = pxCtx === 'prov' ? f.px : pxCtx === 'loc' ? s.pxF : BLANK_PX;
+    const setPx = (o) => (pxCtx === 'prov' ? set({ f: { ...f, px: { ...f.px, ...o }, res: null, err: '' }, pxRes: null }) : set({ pxF: { ...s.pxF, ...o }, pxRes: null, dlg: { ...s.dlg, err: '' } }));
+    const pxTarget = () => (pxCtx === 'prov' ? (f.type === 'ds' ? DS_URL : f.url.trim()) : PXTGT[d.id] || 'https://www.google.com/');
+    const pxTest = () => {
+      if (s.pxTesting || !pxCtx || !pf.node.trim() || !nodeOk(pf.node)) return;
+      const target = pxTarget(), r = pxParse(pf.node), host = r && r.server ? r.server.replace(/:\d+$/, '') : '';
+      set({ pxTesting: true, pxRes: null });
+      later(900, () => this.setState({ pxTesting: false, pxRes: /\.invalid$/i.test(host) ? { ok: false, target, error: 'dial tcp: lookup ' + host + ': no such host' } : { ok: true, target, ms: PXMS[target] || 236 } }));
+    };
+    const pfNodeOk = nodeOk(pf.node), pfTzOk = tzOk(pf.tz), pfLocOk = locOk(pf.loc), pfOn = !!pf.node.trim();
+
+    // MCP 服务器（Momoko 加的）
+    const openMcp = (m) => open(m ? { k: 'mcp', id: m.id, t: m.t, desc: m.desc, tr: m.tr, cmd: m.cmd, args: m.args, url: m.url, env: m.env.map((e) => [e[0], '', e[1]]), hdr: m.hdr.map((e) => [e[0], '', e[1]]), def: m.def }
+      : { k: 'mcp', id: '', t: '', desc: '', tr: 'stdio', cmd: '', args: '', url: '', env: [], hdr: [], def: true });
+    const kvKeep = (rows) => rows.filter((r) => r[0].trim()).map((r) => [r[0].trim(), r[1] ? r[1].slice(-4) : r[2] || '']);
+    const mcpSave = () => {
+      const t = d.t.trim();
+      if (!t) { setD({ err: '先填一个名称' }); return; }
+      if (s.mcps.some((m) => m.t === t && m.id !== d.id)) { setD({ err: '已经有叫 ' + t + ' 的 MCP 服务器了' }); return; }
+      if (d.tr === 'stdio' && !d.cmd.trim()) { setD({ err: '先填命令' }); return; }
+      if (d.tr === 'http' && !d.url.trim()) { setD({ err: '先填地址' }); return; }
+      if (d.tr === 'http' && !/^https?:\/\//.test(d.url.trim())) { setD({ err: '地址要以 http:// 或 https:// 开头' }); return; }
+      const st = d.tr === 'stdio', nm = { id: d.id || 'm' + (s.seq + 1), t, desc: d.desc.trim(), tr: d.tr, cmd: st ? d.cmd.trim() : '', args: st ? d.args.trim() : '', url: st ? '' : d.url.trim(), env: st ? kvKeep(d.env) : [], hdr: st ? [] : kvKeep(d.hdr), def: d.def };
+      set({ mcps: d.id ? s.mcps.map((m) => (m.id === d.id ? nm : m)) : s.mcps.concat([nm]), seq: d.id ? s.seq : s.seq + 1, dlg: null });
+      toast(d.id ? '已保存 ' + t : '已添加 ' + t);
+    };
+    const mcpImport = () => {
+      const v = d.v.trim();
+      if (!v) { setD({ err: '先粘贴一段 JSON' }); return; }
+      let o = null;
+      try { o = JSON.parse(v); } catch (e) { setD({ err: '这段 JSON 读不出来，检查一下括号和引号' }); return; }
+      const src = o && typeof o === 'object' && o.mcpServers && typeof o.mcpServers === 'object' ? o.mcpServers : o;
+      const names = src && typeof src === 'object' && !Array.isArray(src) ? Object.keys(src).filter((k) => src[k] && typeof src[k] === 'object' && (src[k].command || src[k].url)) : [];
+      if (!names.length) { setD({ err: '没找到 MCP 服务器，每一个要有 command 或者 url' }); return; }
+      let seq = s.seq;
+      const taken = s.mcps.map((m) => m.t);
+      const add = names.map((k) => {
+        const x = src[k], kv = (o2) => Object.keys(o2 || {}).map((e) => [e, String(o2[e]).slice(-4)]);
+        let t = k, n = 2; while (taken.includes(t)) { t = k + '-' + n; n += 1; } taken.push(t); seq += 1;
+        return { id: 'm' + seq, t, desc: '', tr: x.url ? 'http' : 'stdio', cmd: x.command || '', args: Array.isArray(x.args) ? x.args.join(' ') : '', url: x.url || '', env: kv(x.env), hdr: kv(x.headers), def: true };
+      });
+      set({ mcps: s.mcps.concat(add), seq, dlg: null });
+      toast('已导入 ' + add.length + ' 个 MCP 服务器');
+    };
+    const mRows = d && d.k === 'mcp' ? (d.tr === 'stdio' ? d.env : d.hdr) : [], mKey = d && d.k === 'mcp' && d.tr === 'http' ? 'hdr' : 'env';
+
+    // 技能（Momoko 加的）
+    const openSkill = (k) => open(k ? { k: 'skill', id: k.id, t: k.t, desc: k.desc, on: k.on, src: k.src, files: k.files.map((x) => ({ ...x })), cur: 0 }
+      : { k: 'skill', id: '', t: '', desc: '', on: true, src: 'local', files: [{ p: 'SKILL.md', c: SK_TPL }], cur: 0 });
+    const skSave = () => {
+      const t = d.t.trim(), paths = d.files.map((x) => x.p.trim());
+      if (!t) { setD({ err: '先填一个名称' }); return; }
+      if (!/^[a-z0-9._-]+$/.test(t)) { setD({ err: '名称只能用小写字母、数字、点、横线和下划线' }); return; }
+      if (s.skills.some((k) => k.t === t && k.id !== d.id)) { setD({ err: '已经有叫 ' + t + ' 的技能了' }); return; }
+      if (paths.some((p, n) => !p || paths.indexOf(p) !== n)) { setD({ err: '文件路径不能为空或重复' }); return; }
+      if (!paths.includes('SKILL.md')) { setD({ err: '技能里要有一个 SKILL.md' }); return; }
+      const nk = { id: d.id || t, t, desc: d.desc.trim(), src: d.src, on: d.on, files: d.files.map((x) => ({ p: x.p.trim(), c: x.c })) };
+      set({ skills: d.id ? s.skills.map((k) => (k.id === d.id ? nk : k)) : s.skills.concat([nk]), dlg: null });
+      toast(d.id ? '已保存技能 ' + t : '已新建技能 ' + t);
+    };
+    const skFile = d && d.k === 'skill' ? d.files[d.cur] || null : null;
+    const setSkFile = (o) => setD({ files: d.files.map((x, n) => (n === d.cur ? { ...x, ...o } : x)) });
+    const skAdd = (names, src) => {
+      const fresh = names.filter((n) => !s.skills.some((k) => k.t === n));
+      if (!fresh.length) { setD({ err: '没有找到可以导入的技能，同名的已经有了' }); return; }
+      set({ skills: s.skills.concat(fresh.map((t) => ({ id: t, t, desc: '', src, on: true, files: [{ p: 'SKILL.md', c: '---\nname: ' + t + '\ndescription: \n---\n' }] }))), dlg: null });
+      toast('已导入技能 ' + fresh.join('、'));
+    };
+    const baseName = (p) => p.replace(/\.git$/, '').replace(/\/+$/, '').split(/[/:]/).pop().toLowerCase().replace(/[^a-z0-9._-]/g, '-');
+    const skImport = () => {
+      if (d.k === 'skZip') { if (!d.file) { setD({ err: '先选一个压缩包' }); return; } skAdd(['sql-review', 'release-notes'], 'zip'); return; }
+      if (d.k === 'skGit') { const v = d.v.trim(); if (!v) { setD({ err: '先填 Git 地址' }); return; } if (!/^(https:\/\/|git@)/.test(v)) { setD({ err: '地址要以 https:// 或 git@ 开头' }); return; } skAdd([baseName(v)], 'git'); return; }
+      const v = d.v.trim(); if (!v) { setD({ err: '先选一个目录' }); return; } skAdd([baseName(v)], 'dir');
+    };
+
+    // 工作区
+    const wsMcpOn = (w, m) => (w.mcp && m.id in w.mcp ? w.mcp[m.id] : m.def);
+    const openWs = (w) => open(w ? { k: 'ws', id: w.id, src: 'dir', t: w.t, dir: w.dir, url: '', br: '', to: '/srv', repo: '', model: w.model, eff: w.eff, mode: w.mode, mcp: Object.fromEntries(s.mcps.map((m) => [m.id, wsMcpOn(w, m)])), docs: { ...w.docs }, docOpen: '' }
+      : { k: 'ws', id: '', src: 'dir', t: '', dir: '', url: '', br: '', to: '/srv', repo: '', model: '', eff: '', mode: -1, mcp: Object.fromEntries(s.mcps.map((m) => [m.id, m.def])), docs: { 'CLAUDE.md': null, 'AGENTS.md': null }, docOpen: '' });
+    // 默认模型：本机登录的模型和第三方接口的模型，按「Agent · 账户」分组
+    const MGROUPS = [];
+    s.agents.filter((a) => !a.custom).forEach((a) => {
+      if (a.login && s.lv[a.id] && s.lv[a.id].length) MGROUPS.push({ ag: a.id, acct: 'local', t: a.t + ' · 本机登录', models: s.lv[a.id].map((x) => x.m) });
+      s.provs.filter((p) => TY[p.type].for.includes(a.id)).forEach((p) => MGROUPS.push({ ag: a.id, acct: p.id, t: a.t + ' · ' + p.t, models: p.models }));
+    });
+    const wParse = (k) => { const [ag, acct, m] = (k || '').split('|'); return k ? { ag, acct, m } : null; };
+    const wSel = d && d.k === 'ws' ? wParse(d.model) : null;
+    const wLevels = wSel ? (wSel.acct === 'local' ? ((s.lv[wSel.ag] || []).find((x) => x.m === wSel.m) || { lv: [] }).lv.map((l) => l[0]) : []) : [];
+    const wsSave = () => {
+      const git = !d.id && d.src === 'git';
+      let t = d.t.trim(), dir = d.dir.trim();
+      if (git) {
+        const url = d.url.trim();
+        if (!url) { setD({ err: '先填仓库地址' }); return; }
+        if (!/^(https?:\/\/|git@)/.test(url)) { setD({ err: '仓库地址要以 https:// 或 git@ 开头' }); return; }
+        const repo = d.repo.trim() || baseName(url);
+        t = t || repo; dir = (d.to.trim() || '/srv').replace(/\/+$/, '') + '/' + repo;
+      } else {
+        if (!dir) { setD({ err: '先选一个目录' }); return; }
+        if (!/^[/~]/.test(dir)) { setD({ err: '目录要写完整路径，比如 /srv/blog-api' }); return; }
+        dir = dir.replace(/(.)\/+$/, '$1'); t = t || dir.split('/').pop();
+      }
+      if (s.wss.some((w) => w.t === t && w.id !== d.id)) { setD({ err: '已经有叫「' + t + '」的工作区了' }); return; }
+      const old = s.wss.find((w) => w.id === d.id);
+      const nw = { ...(old || { id: 'w-' + t, st: git ? 'cloning' : /^\/srv\//.test(dir) ? 'git' : 'plain', br: '', when: '' }), t, dir, model: d.model, eff: d.eff, mode: d.mode, mcp: { ...d.mcp }, docs: { ...d.docs } };
+      if (!old && !git && nw.st === 'git') nw.br = 'main';
+      set({ wss: old ? s.wss.map((w) => (w.id === old.id ? nw : w)) : s.wss.concat([nw]), dlg: null });
+      toast(old ? '已保存工作区 ' + t : '已新建工作区 ' + t);
+      if (git) later(1500, () => this.setState({ wss: this.state.wss.map((w) => (w.id === nw.id ? { ...w, st: 'git', br: d.br.trim() || 'main' } : w)) }));
+    };
+    const WS_ST = { git: ['var(--s2)', 'var(--ink)'], plain: ['var(--s2)', 'var(--ink2)'], cloning: ['var(--warnSoft)', 'var(--warn)'], missing: ['var(--badSoft)', 'var(--bad)'] };
+
+    // 会话
+    const SST = { run: ['运行中', 'var(--okSoft)', 'var(--ok)'], wait: ['等待批准', 'var(--warnSoft)', 'var(--warn)'], idle: ['空闲', 'var(--s2)', 'var(--ink2)'], arch: ['已归档', 'var(--s2)', 'var(--ink2)'] };
+    const sKey = (x) => (x.arch ? 'arch' : x.st), running = (x) => !x.arch && (x.st === 'run' || x.st === 'wait');
+    const q = s.sQ.trim().toLowerCase();
+    const shown = s.sess.filter((x) => (s.sF === 'all' || sKey(x) === s.sF) && (!q || x.t.toLowerCase().includes(q)));
+    const selIds = s.sess.filter((x) => s.sSel[x.id]).map((x) => x.id), selAllArch = selIds.length > 0 && selIds.every((id) => s.sess.find((x) => x.id === id).arch);
+    const archN = s.sess.filter((x) => x.arch).length;
+    const wsName = (id) => { const w = s.wss.find((x) => x.id === id); return w ? w.t : id; };
+    const archOne = (x) => {
+      if (x.arch) { set({ sess: s.sess.map((y) => (y.id === x.id ? { ...y, arch: false } : y)) }); toast('已取消归档「' + x.t + '」'); return; }
+      if (running(x)) { toast('这个会话还在运行，先在会话里停下来再归档'); return; }
+      set({ sess: s.sess.map((y) => (y.id === x.id ? { ...y, arch: true } : y)) }); toast('已归档「' + x.t + '」');
+    };
+    const bulkArch = () => {
+      if (selAllArch) { set({ sess: s.sess.map((y) => (s.sSel[y.id] ? { ...y, arch: false } : y)), sSel: {} }); toast('已取消归档 ' + selIds.length + ' 个会话'); return; }
+      const ok = s.sess.filter((y) => s.sSel[y.id] && !y.arch && !running(y)).map((y) => y.id), skip = s.sess.filter((y) => s.sSel[y.id] && running(y)).length;
+      set({ sess: s.sess.map((y) => (ok.includes(y.id) ? { ...y, arch: true } : y)), sSel: {} });
+      toast(skip ? '已归档 ' + ok.length + ' 个会话，' + skip + ' 个还在运行没有归档' : '已归档 ' + ok.length + ' 个会话');
+    };
+
+    // 通知方式
+    const chOf = (id) => CH.find((c) => c.id === id);
+    const openChan = (c) => { const cur = s.chans[c.id]; open({ k: 'chan', id: c.id, v: Object.fromEntries(c.fields.map((x) => [x[0], cur && !x[4] ? cur.v[x[0]] || '' : ''])) }); };
+    const chanSave = () => {
+      const c = chOf(d.id), cur = s.chans[c.id];
+      const miss = c.fields.some((x) => x[3] && !d.v[x[0]].trim() && !(x[4] && cur && cur.v[x[0]]));
+      if (miss) { setD({ err: '还有必填项没填' }); return; }
+      const v = Object.fromEntries(c.fields.map((x) => { const val = d.v[x[0]].trim(); return [x[0], x[4] ? (val ? val.slice(-4) : cur ? cur.v[x[0]] || '' : '') : val]; }));
+      set({ chans: { ...s.chans, [c.id]: { on: true, v } }, dlg: null });
+      toast('已保存并启用 ' + c.t + ' 通知');
+    };
+    const chanSubOf = (c, v) => (c.id === 'telegram' ? 'Chat ID ' + v.chat : c.id === 'qq' ? 'AppID ' + v.appid + ' · 发给 ' + v.to : 'Webhook ' + tail(v.url));
+
+    // 子智能体（AgentDefinition）
+    const openSub = (x) => open(x ? { k: 'sub', id: x.id, t: x.t, desc: x.desc, prompt: x.prompt, all: x.all, tools: x.tools.slice(), model: x.model, eff: x.eff, bg: x.bg, noMd: x.noMd, turns: x.turns, on: x.on }
+      : { k: 'sub', id: '', t: '', desc: '', prompt: '', all: true, tools: ['read', 'search'], model: '', eff: '', bg: false, noMd: false, turns: '', on: true });
+    const subSave = () => {
+      const t = d.t.trim(), turns = d.turns.trim();
+      if (!t) { setD({ err: '先填名字' }); return; }
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(t)) { setD({ err: '名字只能用小写字母、数字和横线，开头不能是横线' }); return; }
+      if (OWN_SUB.some((x) => x.t === t)) { setD({ err: 'Claude Code 自己已经配了叫 ' + t + ' 的子智能体' }); return; }
+      if (s.subs.some((x) => x.t === t && x.id !== d.id)) { setD({ err: '已经有叫 ' + t + ' 的子智能体了' }); return; }
+      if (!d.desc.trim()) { setD({ err: '先写什么时候用它' }); return; }
+      if (!d.prompt.trim()) { setD({ err: '先写提示词' }); return; }
+      if (!d.all && !d.tools.length) { setD({ err: '至少勾一个工具，或者改成继承全部' }); return; }
+      if (turns && (!/^\d+$/.test(turns) || +turns < 1 || +turns > 200)) { setD({ err: '最多轮数填 1 到 200 之间的整数，或者留空' }); return; }
+      const nx = { id: d.id || t, t, desc: d.desc.trim(), prompt: d.prompt.trim(), all: d.all, tools: d.all ? [] : TOOLS.map((x) => x[0]).filter((k) => d.tools.includes(k)), model: d.model, eff: d.eff, bg: d.bg, noMd: d.noMd, turns, on: d.on };
+      set({ subs: d.id ? s.subs.map((x) => (x.id === d.id ? nx : x)) : s.subs.concat([nx]), dlg: null });
+      toast((d.id ? '已保存子智能体 ' : '已添加子智能体 ') + t);
+    };
+    const svX = isDk('subView') ? OWN_SUB[d.n] : null;
+
+    // 钩子（只对 Claude Code 会话）
+    const openHook = (h) => open(h ? { k: 'hook', id: h.id, ev: h.ev, match: h.match, cmd: h.cmd, timeout: h.timeout, on: h.on } : { k: 'hook', id: '', ev: 'PostToolUse', match: '', cmd: '', timeout: '', on: true });
+    const hookSave = () => {
+      const cmd = d.cmd.trim(), to = d.timeout.trim(), tool = !!evOf(d.ev)[2];
+      if (!cmd) { setD({ err: '先填要跑的命令' }); return; }
+      if (to && (!/^\d+$/.test(to) || +to < 1 || +to > 600)) { setD({ err: '超时填 1 到 600 之间的秒数，或者留空用默认的 60 秒' }); return; }
+      const nx = { id: d.id || 'h' + (s.hooks.reduce((m, h) => Math.max(m, +h.id.slice(1) || 0), 0) + 1), ev: d.ev, match: tool ? d.match.trim() : '', cmd, timeout: to, on: d.on };
+      set({ hooks: d.id ? s.hooks.map((h) => (h.id === d.id ? nx : h)) : s.hooks.concat([nx]), dlg: null });
+      toast((d.id ? '已保存钩子：' : '已添加钩子：') + evOf(nx.ev)[1]);
+    };
+
+    // 新会话默认的模式（每家一个弹窗）
+    const openMode = (a) => open({ k: 'mode', id: a.id, mode: s.defMode[a.id], style: s.ccStyle, appr: s.cxAppr });
+    const pickMode = (n) => { if (RISKY[d.id] === n && d.mode !== n) { set({ ask: { k: 'risky', id: d.id, n } }); return; } setD({ mode: n }); };
+    const modeSave = () => {
+      const a = agOf(d.id), o = { defMode: { ...s.defMode, [d.id]: d.mode }, dlg: null };
+      if (d.id === 'cc') o.ccStyle = d.style; if (d.id === 'cx') o.cxAppr = d.appr;
+      set(o); toast(a.t + ' 的新会话默认用「' + MODES[d.id][d.mode] + '」');
+    };
+    const mOpt = (on, t, raw, sub, pick) => ({ t, raw, sub, on, st: on ? 'border-color: var(--p); background: var(--pSoft)' : '', pick });
+    const mdGroups = !isDk('mode') ? [] : d.id === 'cc'
+      ? [{ t: '权限模式', cols: 'repeat(2, minmax(0, 1fr))', opts: MODES.cc.map((t, n) => mOpt(d.mode === n, t, MODE_RAW.cc[n], MODE_SUB.cc[n], () => pickMode(n))), hasNote: true, note: '工作区里设了默认权限模式的，按工作区的来。' },
+        { t: '回复风格', cols: 'repeat(3, minmax(0, 1fr))', opts: STYLES.map(([k, t, sub]) => mOpt(d.style === k, t, '', sub, () => setD({ style: k }))), hasNote: true, note: '只改 Momoko 开的会话，Claude Code 自己的设置不动。' }]
+      : d.id === 'cx'
+        ? [{ t: '沙箱', cols: 'repeat(3, minmax(0, 1fr))', opts: MODES.cx.map((t, n) => mOpt(d.mode === n, t, MODE_RAW.cx[n], MODE_SUB.cx[n], () => pickMode(n))), hasNote: false, note: '' },
+          { t: '什么时候问你', cols: 'repeat(3, minmax(0, 1fr))', opts: APPR.map(([k, t, sub]) => mOpt(d.appr === k, t, '', sub, () => setD({ appr: k }))), hasNote: true, note: '沙箱管 Codex 能碰什么，这一项管它什么时候停下来问你。' }]
+        : [{ t: '模式', cols: 'repeat(2, minmax(0, 1fr))', opts: (MODES[d.id] || []).map((t, n) => mOpt(d.mode === n, t, '', MODE_SUB[d.id] ? MODE_SUB[d.id][n] : '', () => setD({ mode: n }))), hasNote: true, note: '这几种是 Gemini CLI 通过 ACP 报给 Momoko 的，ACP 没有沙箱、回复风格这类设置。' }];
+
+    // Codex 从别的 Agent 导入配置（先找，再勾，再导入）
+    const openImp = () => {
+      open({ k: 'cxImp', ph: 'scan', sel: {}, st: {} });
+      later(700, () => {
+        const g = this.state.dlg; if (!g || g.k !== 'cxImp' || g.ph !== 'scan') return;
+        const left = IMP.filter((x) => !this.state.cxImp[x[0]]);
+        this.setState({ dlg: { ...g, ph: left.length ? 'pick' : 'none', sel: Object.fromEntries(left.map((x) => [x[0], true])) } });
+      });
+    };
+    const impRun = () => {
+      const ids = IMP.map((x) => x[0]).filter((k) => d.sel[k]);
+      if (!ids.length) { setD({ err: '至少勾一项' }); return; }
+      setD({ ph: 'run', st: Object.fromEntries(ids.map((k, n) => [k, n ? 'wait' : 'doing'])) });
+      const step = (n) => later(500, () => {
+        const k = ids[n], g = this.state.dlg, here = !!g && g.k === 'cxImp' && g.ph === 'run';
+        const st = here ? { ...g.st, [k]: 'done' } : null; if (st && ids[n + 1]) st[ids[n + 1]] = 'doing';
+        const last = n === ids.length - 1;
+        this.setState({ cxImp: { ...this.state.cxImp, [k]: true }, ...(here ? { dlg: { ...g, st, ph: last ? 'done' : 'run', n: ids.length } } : {}) });
+        if (last) toast('Codex 导入好了 ' + ids.length + ' 项配置'); else step(n + 1);
+      });
+      step(0);
+    };
+    const IMP_ST = { wait: ['等着', 'var(--s2)', 'var(--ink2)', ''], doing: ['正在导入', 'var(--warnSoft)', 'var(--warn)', 'pulse'], done: ['好了', 'var(--okSoft)', 'var(--ok)', ''] };
+
+    // 确认框的内容按当前状态算，删除前再看一眼
+    const askInfo = (() => {
+      const a = s.ask; if (!a) return null;
+      const done = (o, t) => { set({ ask: null, ...o }); toast(t); };
+      if (a.k === 'prov') { const p = s.provs.find((x) => x.id === a.id); return p && { title: '删除第三方接口「' + p.t + '」？', msg: p.used ? '有 ' + p.used + ' 个会话在用它，删除后这些会话要换一个账户才能继续。' : '删除后新会话不能再选它。', ok: '删除', run: () => done({ provs: s.provs.filter((x) => x.id !== p.id) }, '已删除「' + p.t + '」') }; }
+      if (a.k === 'agent') { const g = agOf(a.id); return g && { title: '移除 ' + g.t + '？', msg: '移除之后，新会话里不能再选它。已有的会话记录还在。', ok: '移除', run: () => done({ agents: s.agents.filter((x) => x.id !== g.id) }, '已移除「' + g.t + '」') }; }
+      if (a.k === 'mcp') { const m = s.mcps.find((x) => x.id === a.id); return m && { title: '删除 MCP 服务器 ' + m.t + '？', msg: '删除 ' + m.t + ' 后，新会话里不能再开启它。正在运行的会话不受影响。', ok: '删除', run: () => done({ mcps: s.mcps.filter((x) => x.id !== m.id) }, '已删除 ' + m.t) }; }
+      if (a.k === 'skill') { const k = s.skills.find((x) => x.id === a.id); return k && { title: '删除技能 ' + k.t + '？', msg: '删除 ' + k.t + ' 后不能恢复。', ok: '删除', run: () => done({ skills: s.skills.filter((x) => x.id !== k.id) }, '已删除技能 ' + k.t) }; }
+      if (a.k === 'ws') { const w = s.wss.find((x) => x.id === a.id); return w && { title: '移除工作区 ' + w.t + '？', msg: '只移除记录，' + w.dir + ' 里的文件不会删除。', ok: '移除', run: () => done({ wss: s.wss.filter((x) => x.id !== w.id) }, '已移除工作区 ' + w.t + '，目录里的文件没有删除') }; }
+      if (a.k === 'sess') { const x = s.sess.find((y) => y.id === a.id); return x && { title: '删除这个会话？', msg: '「' + x.t + '」的对话记录会被永久删除，不能恢复。会话自己的工作树、附件和临时文件一起删掉，工作区里的文件不受影响。', ok: '删除', run: () => { const sSel = { ...s.sSel }; delete sSel[x.id]; done({ sess: s.sess.filter((y) => y.id !== x.id), sSel }, '已删除会话「' + x.t + '」'); } }; }
+      if (a.k === 'sessBulk') { const n = selIds.length; return n > 0 && { title: '删除选中的 ' + n + ' 个会话？', msg: '对话记录会被永久删除，不能恢复。会话自己的工作树、附件和临时文件一起删掉，工作区里的文件不受影响。', ok: '删除', run: () => done({ sess: s.sess.filter((y) => !s.sSel[y.id]), sSel: {} }, '已删除 ' + n + ' 个会话') }; }
+      if (a.k === 'purge') { return archN > 0 && { title: '删除全部 ' + archN + ' 个归档会话？', msg: '对话记录会一起删除，不能恢复。会话自己的工作树、附件和临时文件一起删掉，工作区里的文件不受影响。', ok: '全部删除', run: () => done({ sess: s.sess.filter((y) => !y.arch), sSel: {} }, '已删除 ' + archN + ' 个归档会话') }; }
+      if (a.k === 'sub') { const x = s.subs.find((y) => y.id === a.id); return x && { title: '删除子智能体 ' + x.t + '？', msg: '删除后新的 Claude Code 会话里不再有它。正在运行的会话不受影响。', ok: '删除', run: () => done({ subs: s.subs.filter((y) => y.id !== x.id) }, '已删除子智能体 ' + x.t) }; }
+      if (a.k === 'hook') { const h = s.hooks.find((y) => y.id === a.id); return h && { title: '删除这个钩子？', msg: '删除后「' + evOf(h.ev)[1] + '」时不再跑 ' + h.cmd + '。正在运行的会话不受影响。', ok: '删除', run: () => done({ hooks: s.hooks.filter((y) => y.id !== h.id) }, '已删除钩子：' + evOf(h.ev)[1]) }; }
+      if (a.k === 'logout') { const g = agOf(a.id); return g && g.login && { title: '退出 ' + g.t + ' 的登录？', msg: '会在 ' + g.dir + ' 里退出这个账户。用本机登录的会话要重新登录才能继续，第三方接口不受影响。', ok: '退出登录', run: () => { const acct = { ...s.acct }; delete acct[g.id]; done({ agents: s.agents.map((x) => (x.id === g.id ? { ...x, login: false } : x)), acct }, g.t + ' 已退出登录'); } }; }
+      if (a.k === 'risky') { return isDk('mode') && d.id === a.id && (a.id === 'cc'
+        ? { title: '新会话默认全部放行？', msg: 'Claude Code 改文件、跑命令都不再问你，只有你明确写了要问的规则还会问。只在你信得过的环境里这样用。', ok: '仍然选它', run: () => set({ ask: null, dlg: { ...d, mode: a.n } }) }
+        : { title: '新会话默认完全访问？', msg: 'Codex 不再用沙箱，能改这台电脑上的任何文件，也能随便联网。只在你信得过的环境里这样用。', ok: '仍然选它', run: () => set({ ask: null, dlg: { ...d, mode: a.n } }) }); }
+      if (a.k === 'chan') { const c = chOf(a.id); return c && s.chans[c.id] && { title: '移除 ' + c.t + ' 通知？', msg: '这份配置会删掉，之后不再通过它通知你。要用时重新配置就行。', ok: '移除', run: () => { const chans = { ...s.chans }; delete chans[c.id]; done({ chans }, '已移除 ' + c.t + ' 通知'); } }; }
+      return null;
+    })();
+
+    // 弹窗的标题、宽度、按钮
+    const dA = d && (d.k === 'cmd' || d.k === 'acct') ? agOf(d.id) : null;
+    const BTN_S = 'btn btn-s', BTN_P = 'btn btn-p';
+    const cancelB = { t: '取消', cls: BTN_S, run: closeDlg };
+    const SPEC = {
+      cmd: () => ({ title: (dA ? dA.t : '') + ' 的启动命令', w: '520px', ok: saveCmd, okT: '保存' }),
+      acp: () => ({ title: '添加 ACP Agent', w: '520px', ok: addAgent, okT: '添加' }),
+      acct: () => ({ title: '配置 ' + (dA ? dA.t : ''), w: '640px', ok: acctSave, okT: '保存' }),
+      prov: () => ({ title: f ? (editingProv ? '编辑「' + editingProv.t + '」' : '添加第三方接口') : '', w: '780px', ok: next }),
+      mcp: () => ({ title: d.id ? '编辑 MCP 服务器' : '添加 MCP 服务器', w: '620px', ok: mcpSave, okT: d.id ? '保存' : '添加' }),
+      mcpJson: () => ({ title: '粘贴 JSON 导入', w: '560px', ok: mcpImport, okT: '导入' }),
+      skill: () => ({ title: d.id ? '编辑技能' : '新建技能', w: '780px', ok: skSave, okT: d.id ? '保存' : '新建' }),
+      skZip: () => ({ title: '上传压缩包导入技能', w: '500px', ok: skImport, okT: '导入' }),
+      skGit: () => ({ title: '从 Git 地址导入技能', w: '540px', ok: skImport, okT: '导入' }),
+      skDir: () => ({ title: '从这台电脑上的目录导入技能', w: '540px', ok: skImport, okT: '导入' }),
+      ws: () => ({ title: d.id ? '编辑工作区' : '新建工作区', w: '660px', ok: wsSave, okT: d.id ? '保存' : '新建' }),
+      chan: () => ({ title: '配置 ' + chOf(d.id).t + ' 通知', w: '520px', ok: chanSave, okT: '保存并启用' }),
+      subView: () => ({ title: '子智能体 ' + svX.t, w: '600px', ok: closeDlg, okT: '关闭', foot: [{ t: '打开文件', cls: BTN_S, run: () => toast('会在 IDE 模式里打开 ' + svX.path) }, { t: '关闭', cls: BTN_P, run: closeDlg }] }),
+      sub: () => ({ title: d.id ? '编辑子智能体' : '新建子智能体', w: '680px', ok: subSave, okT: d.id ? '保存' : '添加' }),
+      hook: () => ({ title: d.id ? '编辑钩子' : '添加钩子', w: '620px', ok: hookSave, okT: d.id ? '保存' : '添加' }),
+      mode: () => ({ title: agOf(d.id).t + ' 新会话的默认设置', w: d.id === 'cc' ? '720px' : '660px', ok: modeSave, okT: '保存' }),
+      cxImp: () => ({ title: '从别的 Agent 导入配置到 Codex', w: '600px', ok: d.ph === 'pick' ? impRun : closeDlg, okT: '导入',
+        foot: d.ph === 'pick' ? [cancelB, { t: '导入选中的 ' + IMP.filter((x) => d.sel[x[0]]).length + ' 项', cls: BTN_P, run: impRun }]
+          : d.ph === 'run' ? [{ t: '在后台继续', cls: BTN_S, run: closeDlg }]
+            : d.ph === 'scan' ? [cancelB] : [{ t: d.ph === 'done' ? '完成' : '关闭', cls: BTN_P, run: closeDlg }] })
+    };
+    const spec = dk ? SPEC[dk]() : null;
+    const dlgOk = () => { if (spec) spec.ok(); };
+    const footR = !spec ? [] : spec.foot ? spec.foot : dk === 'prov'
+      ? (f.step > (f.mode === 'edit' ? 2 : 1) ? [{ t: '上一步', cls: BTN_S, run: () => set({ f: { ...f, step: f.step - 1, err: '' }, pxRes: null, pxTesting: false }) }] : []).concat([{ t: f.step === 1 ? '下一步' : f.step === 2 ? '下一步：代理' : f.step === 3 ? '下一步：测试' : tested ? '保存' : failed ? '仍然保存' : '不测试，直接保存', cls: f.step === 4 && !tested ? BTN_S : BTN_P, run: next }])
+      : [cancelB, { t: spec.okT, cls: BTN_P, run: dlgOk }];
+    const dlgErr = dk === 'prov' ? f.err : d ? d.err : '';
+
+    const isD = (k) => !!d && d.k === k;
+    const liveN = s.sess.filter((x) => x.mem && !x.arch).length;
+
+    return {
+      theme: this.props.light ? 'light' : 'dark', i,
+      navA: NAV([['agents', '本机 Agent', i.cpu, s.agents.length + ' 个'], ['prov', '模型供应商', i.key, s.provs.length + ' 个接口'], ['mcp', 'MCP 服务器', i.plug, s.mcps.length + ' 个'], ['skills', '技能', i.book, s.skills.length + ' 个'], ['subs', '子智能体', i.bot, s.subs.length + ' 个'], ['hooks', '钩子', i.hook, s.hooks.length + ' 个'], ['rules', '批准和模式', i.shield, '']]),
+      navB: NAV([['ws', '工作区', i.folder, s.wss.length + ' 个'], ['sess', '会话', i.chat, liveN + ' 个在跑'], ['run', '运行和进程', i.sliders, ''], ['notify', '通知', i.bell, ''], ['editor', '编辑器', i.code, '']]),
+      secAgents: s.sec === 'agents', provList: s.sec === 'prov', secMcp: s.sec === 'mcp', secSkills: s.sec === 'skills', secSubs: s.sec === 'subs', secHooks: s.sec === 'hooks', secRules: s.sec === 'rules',
+      secWs: s.sec === 'ws', secSess: s.sec === 'sess', secRun: s.sec === 'run', secNotify: s.sec === 'notify', secEditor: s.sec === 'editor',
+
+      // 本机 Agent
+      rescan: () => toast('扫描好了，找到 ' + s.agents.filter((a) => !a.custom).length + ' 个装好的 Agent'),
+      openAcp: () => open({ k: 'acp', t: '', cmd: '' }),
+      agents: s.agents.map((a) => ({ k: a.k, bg: a.bg, t: a.t, via: a.via, viaTip: VIA[a.via] || '', caps: (CAP[a.id] || [['第一次启动时读取能力', 0]]).map(([t, lv]) => ({ t, bg: CAPC[lv][0], c: CAPC[lv][1] })),
+        line: a.custom ? a.cmd + ' · 自己添加的' : a.cmd + ' · ' + (a.inst === 'managed' ? 'Momoko 下载的 ' : '') + a.ver + ' · 配置在 ' + a.dir,
+        stT: a.login ? '已登录' : a.custom ? '已添加' : '没登录', stBg: a.login ? 'var(--okSoft)' : a.custom ? 'var(--s2)' : 'var(--warnSoft)', stC: a.login ? 'var(--ok)' : a.custom ? 'var(--ink2)' : 'var(--warn)',
+        canLogin: !a.login && !a.custom, custom: !!a.custom, builtin: !a.custom, hasDir: !a.custom,
+        inst: INST.map(([v, t]) => ({ t, on: a.inst === v, st: a.inst === v ? ON : '', pick: () => { if (a.inst === v) return; set({ agents: s.agents.map((x) => (x.id === a.id ? { ...x, inst: v } : x)) }); toast(a.t + '：已切换为「' + t + '」'); } })),
+        seenT: s.busy[a.id + ':chk'] ? '正在检测…' : s.busy[a.id + ':upd'] ? '正在检查更新…' : '上次检测 ' + a.seen,
+        chkCls: s.busy[a.id + ':chk'] ? 'ic pulse' : 'ic', updCls: s.busy[a.id + ':upd'] ? 'ic pulse' : 'ic',
+        login: () => openDock(a.id), check: () => checkAg(a), update: () => updAg(a),
+        canImp: a.id === 'cx', imp: openImp,
+        openDir: () => toast('会在 IDE 模式里打开 ' + a.dir), editCmd: () => open({ k: 'cmd', id: a.id, v: a.cmd }), remove: () => ask('agent', a.id) })),
+      sbxT: s.sbx.busy ? '正在安装' : s.sbx.why ? '不可用' : s.sbx.ver ? s.sbx.ver : '未下载',
+      sbxBg: s.sbx.why ? 'var(--badSoft)' : s.sbx.ver && !s.sbx.busy ? 'var(--okSoft)' : 'var(--warnSoft)', sbxC: s.sbx.why ? 'var(--bad)' : s.sbx.ver && !s.sbx.busy ? 'var(--ok)' : 'var(--warn)',
+      sbxDesc: s.sbx.why || '配了代理的 Agent 在沙箱里跑，网络由 sing-box 接管，只经节点联网', sbxBtn: s.sbx.ver ? '检查更新' : '下载', sbxCls: s.sbx.busy ? 'ic pulse' : 'ic', sbxRun,
+
+      // 模型供应商
+      locals: s.agents.filter((a) => !a.custom).map((a) => {
+        const lb = pxLabel(s.lpx[a.id]), n = (s.lv[a.id] || []).length, c = s.acct[a.id];
+        return { k: a.k, bg: a.bg, t: a.t, sub: a.login ? '用 ' + a.dir + ' 里的登录 · ' + n + ' 个模型' : '没登录，登录之后就能用', ok: a.login, need: !a.login,
+          hasPx: !!lb, pxLabel: lb, pxTip: lb ? '经节点 ' + lb + ' 联网' : '',
+          loginCls: a.login ? 'cl' : 'btn btn-s', loginA: '登录 ' + a.t, configA: '配置 ' + a.t,
+          login: () => openDock(a.id), config: () => openAcct(a.id), go: () => openDock(a.id),
+          hasAcct: a.login && !!c, acctA: a.t + ' 的账户', bits: !c ? [] : (a.id === 'cc' ? [c.email, '组织 ' + c.org, '订阅 ' + c.plan] : c.how === 'apikey' ? ['用 API key 登录 …' + c.k4] : ['ChatGPT 账户 ' + c.email, '套餐 ' + c.plan]).map((t) => ({ t })),
+          lims: c && c.lim ? c.lim.map(([t, n, reset]) => ({ t, n: String(n), pct: n + '%', w: n + '%', c: n >= LIM_WARN ? 'var(--warn)' : 'var(--p)', reset, aria: t + '限额已用 ' + n + '%' })) : [],
+          hasLim: !!c && !!c.lim && c.lim.length > 0, refresh: () => refreshLim(a), refCls: s.busy[a.id + ':lim'] ? 'pulse' : '',
+          canOut: a.login && !!c, outA: '退出 ' + a.t + ' 的登录', logout: () => ask('logout', a.id) };
+      }),
+      openAdd, noProv: !s.provs.length,
+      provRows: s.provs.map((p) => {
+        const tst = !!s.testing[p.id], lb = pxLabel(p.proxy);
+        return { k: p.t.slice(0, 1).toUpperCase(), t: p.t, typeT: typeT(p.type), forT: forT(p.type), url: p.url, hasPx: !!lb, pxTip: lb ? '经节点 ' + lb + ' 联网' : '', keyT: '…' + p.key4, modelsT: p.models[0] + (p.models.length > 1 ? ' 等 ' + p.models.length + ' 个' : ''),
+          hasBal: !!p.bal, bal: p.bal, usedT: p.used ? p.used + ' 个会话在用' : '还没有会话在用',
+          stT: tst ? '测试中…' : p.st === 'ok' ? '正常 · ' + p.ms + ' ms' : p.st === 'bad' ? '连接失败' : '还没测试', stC: tst ? 'var(--ink2)' : p.st === 'ok' ? 'var(--ok)' : p.st === 'bad' ? 'var(--bad)' : 'var(--ink2)', stCls: tst ? 'pulse' : '',
+          test: () => testProv(p), edit: () => openEdit(p), del: () => ask('prov', p.id) };
+      }),
+      defRows: ['cc', 'cx', 'gm'].filter((a) => agOf(a)).map((a) => {
+        const A = agOf(a), o = optsFor(a), cur = effAcct(a);
+        return { k: A.k, bg: A.bg, t: A.t, has: o.length > 0, none: !o.length, go: () => openDock(a),
+          opts: o.map((x) => ({ t: x.t, on: x.k === cur, st: x.k === cur ? ON : '', pick: () => { set({ defAcct: { ...s.defAcct, [a]: x.k } }); toast(A.t + ' 的新会话默认用' + x.t); } })) };
+      }),
+
+      // MCP 服务器
+      ownMcp: s.agents.filter((a) => OWN_MCP[a.id]).map((a) => { const [where, items] = OWN_MCP[a.id]; return { k: a.k, bg: a.bg, t: a.t, where, none: !items.length, items: items.map(([t, tr, line, tools]) => ({ t, trT: tr === 'http' ? 'HTTP' : 'stdio', line, tools })), open: () => toast('会在 IDE 模式里打开 ' + where) }; }),
+      openMcpJson: () => open({ k: 'mcpJson', v: '' }), openMcpAdd: () => openMcp(null),
+      mcpCount: '共 ' + s.mcps.length + ' 个，' + s.mcps.filter((m) => m.def).length + ' 个新会话默认开启', noMcp: !s.mcps.length,
+      mcpRows: s.mcps.map((m) => ({ t: m.t, desc: m.desc || '没有说明', trT: m.tr === 'http' ? 'HTTP' : 'stdio', line: m.tr === 'http' ? m.url + (m.hdr.length ? ' · 请求头 ' + m.hdr.map((h) => h[0]).join('、') : '') : m.cmd + ' ' + m.args + (m.env.length ? ' · ' + m.env.map((e) => e[0] + '=' + tail(e[1])).join(' ') : ''),
+        def: m.def, defA: '新会话默认开启 ' + m.t, editA: '编辑 ' + m.t, delA: '删除 ' + m.t,
+        tog: () => { set({ mcps: s.mcps.map((x) => (x.id === m.id ? { ...x, def: !x.def } : x)) }); toast(m.def ? '新会话不再默认开启 ' + m.t : '新会话默认开启 ' + m.t); },
+        edit: () => openMcp(m), del: () => ask('mcp', m.id) })),
+
+      // 技能
+      ownSk: s.agents.filter((a) => OWN_SK[a.id]).map((a) => { const [where, items] = OWN_SK[a.id]; return { k: a.k, bg: a.bg, t: a.t, where, none: !items.length, items: items.map(([t, desc]) => ({ t, desc })), open: () => toast('会在 IDE 模式里打开 ' + where) }; }),
+      skMenuOn: s.menu === 'sk', skMenuA: s.menu === 'sk' ? 'true' : 'false', tSkMenu: () => set({ menu: s.menu === 'sk' ? '' : 'sk' }),
+      menuKeys: (e) => { if (e.key === 'Escape') set({ menu: '' }); },
+      skImports: [['skZip', '上传压缩包', i.upload], ['skGit', '从 Git 地址', i.git], ['skDir', '这台电脑上已有的目录', i.folder]].map(([k, t, dd]) => ({ t, d: dd, pick: () => open(k === 'skZip' ? { k, file: '' } : { k, v: '' }) })),
+      openSkNew: () => openSkill(null), noSk: !s.skills.length,
+      skCount: '共 ' + s.skills.length + ' 个技能，' + s.skills.filter((k) => k.on).length + ' 个已启用。所有 Agent 都能用。',
+      skRows: s.skills.map((k) => ({ t: k.t, desc: k.desc || '没有说明', meta: SK_SRC[k.src] + ' · ' + k.files.length + ' 个文件', on: k.on, onA: '启用 ' + k.t, editA: '编辑 ' + k.t, delA: '删除 ' + k.t,
+        tog: () => { set({ skills: s.skills.map((x) => (x.id === k.id ? { ...x, on: !x.on } : x)) }); toast(k.on ? '已停用技能 ' + k.t : '已启用技能 ' + k.t); },
+        edit: () => openSkill(k), del: () => ask('skill', k.id) })),
+
+      // 子智能体
+      ownSubs: OWN_SUB.map((x, n) => ({ t: x.t, scope: x.scope, desc: x.desc, meta: subMeta(x, !x.tools) + ' · ' + x.path, viewA: '查看 ' + x.t, view: () => open({ k: 'subView', n }) })),
+      openSubNew: () => openSub(null), noSub: !s.subs.length,
+      subCount: '共 ' + s.subs.length + ' 个，' + s.subs.filter((x) => x.on).length + ' 个已启用。只带进 Claude Code 会话。',
+      subRows: s.subs.map((x) => ({ t: x.t, desc: x.desc, meta: subMeta(x, x.all), on: x.on, onA: '启用 ' + x.t, editA: '编辑 ' + x.t, delA: '删除 ' + x.t,
+        tog: () => { set({ subs: s.subs.map((y) => (y.id === x.id ? { ...y, on: !y.on } : y)) }); toast(x.on ? '已停用子智能体 ' + x.t : '已启用子智能体 ' + x.t); },
+        edit: () => openSub(x), del: () => ask('sub', x.id) })),
+
+      // 钩子
+      ownHooks: OWN_HOOK.filter(([id]) => agOf(id)).map(([id, t, sub, items]) => ({ t, sub, k: agOf(id).k, bg: agOf(id).bg, none: !items.length,
+        items: items.map(([ev, match, cmd, where]) => ({ ev, evT: evOf(ev)[1], hasMatch: !!match, match, cmd, where })) })),
+      openHookNew: () => openHook(null), noHook: !s.hooks.length,
+      hookCount: '共 ' + s.hooks.length + ' 个，' + s.hooks.filter((h) => h.on).length + ' 个已启用。只带进 Claude Code 会话。',
+      hookRows: s.hooks.map((h) => { const evt = evOf(h.ev)[1]; return { ev: h.ev, evT: evt, hasMatch: !!h.match, match: h.match, cmd: h.cmd, meta: '超时 ' + (h.timeout || '60') + ' 秒', on: h.on, onA: '启用「' + evt + '」时的钩子', editA: '编辑「' + evt + '」时的钩子', delA: '删除「' + evt + '」时的钩子',
+        tog: () => { set({ hooks: s.hooks.map((y) => (y.id === h.id ? { ...y, on: !y.on } : y)) }); toast((h.on ? '已停用钩子：' : '已启用钩子：') + evt); },
+        edit: () => openHook(h), del: () => ask('hook', h.id) }; }),
+
+      // 工作区
+      wsCount: '共 ' + s.wss.length + ' 个工作区', openWsNew: () => openWs(null), noWs: !s.wss.length,
+      wsRows: s.wss.map((w) => {
+        const n = s.sess.filter((x) => x.ws === w.id).length, c = WS_ST[w.st];
+        return { t: w.t, dir: w.dir, stT: w.st === 'git' ? '分支 ' + w.br : w.st === 'plain' ? '不是 Git 仓库' : w.st === 'cloning' ? '正在克隆' : '目录不存在', stBg: c[0], stC: c[1], stCls: w.st === 'cloning' ? 'pulse' : '',
+          meta: w.st === 'cloning' ? '克隆好之前不能新建会话' : n ? n + ' 个会话 · 最近活动 ' + w.when : '还没有会话',
+          canView: w.st === 'git' || w.st === 'plain', viewA: '查看 ' + w.t + ' 里的文件', editA: '编辑 ' + w.t, delA: '移除 ' + w.t, edit: () => openWs(w), del: () => ask('ws', w.id) };
+      }),
+
+      // 会话
+      sessCounts: '共 ' + s.sess.length + ' 个会话 · ' + s.sess.filter((x) => sKey(x) === 'run').length + ' 个运行中 · ' + s.sess.filter((x) => sKey(x) === 'wait').length + ' 个等待批准',
+      sessFilters: [['all', '全部'], ['run', '运行中'], ['wait', '等待批准'], ['idle', '空闲'], ['arch', '已归档']].map(([k, t]) => ({ t, n: k === 'all' ? s.sess.length : s.sess.filter((x) => sKey(x) === k).length, on: s.sF === k, st: s.sF === k ? ON : '', pick: () => set({ sF: k, sSel: {} }) })),
+      sessQ: s.sQ, setSessQ: (e) => set({ sQ: e.target.value }),
+      sessSelOn: selIds.length > 0, sessSelT: '已选 ' + selIds.length + ' 个', sessBulkArchT: selAllArch ? '取消归档' : '归档',
+      sessExport: () => toast('已导出 ' + selIds.length + ' 个会话的记录'), sessBulkArch: bulkArch, sessBulkDel: () => ask('sessBulk', ''), sessClear: () => set({ sSel: {} }),
+      sessAll: shown.length > 0 && shown.every((x) => s.sSel[x.id]),
+      sessTogAll: () => { const all = shown.length > 0 && shown.every((x) => s.sSel[x.id]), sSel = { ...s.sSel }; shown.forEach((x) => { if (all) delete sSel[x.id]; else sSel[x.id] = true; }); set({ sSel }); },
+      sessRows: shown.map((x) => {
+        const k = sKey(x), alive = !!x.mem && !x.arch, ag = agOf(x.ag);
+        return { t: x.t, stT: SST[k][0], stBg: SST[k][1], stC: SST[k][2], meta: (ag ? ag.t : AGN[x.ag] || x.ag) + ' · ' + wsName(x.ws) + (x.br ? ' · ' + x.br : '') + ' · ' + x.when,
+          sel: !!s.sSel[x.id], selA: '选择 ' + x.t, tog: () => { const sSel = { ...s.sSel }; if (sSel[x.id]) delete sSel[x.id]; else sSel[x.id] = true; set({ sSel }); },
+          alive, dead: !alive, procT: alive ? '内存 ' + x.mem + ' · 已运行 ' + x.up : '', hasSub: alive && x.sub > 0, subT: '子智能体 ' + x.sub, procA: x.t + ' 的 Agent 进程',
+          archT: x.arch ? '取消归档' : '归档', archA: (x.arch ? '取消归档 ' : '归档 ') + x.t, arch: () => archOne(x), delA: '删除 ' + x.t, del: () => ask('sess', x.id) };
+      }),
+      noSess: !shown.length, hasArch: archN > 0, archT: '有 ' + archN + ' 个归档会话，占着工作树和附件的空间。', purge: () => ask('purge', ''),
+
+      // 批准和模式
+      permRows: s.agents.filter((a) => WHERE[a.id]).map((a) => ({ k: a.k, bg: a.bg, t: a.t, where: WHERE[a.id], open: () => toast('会在 IDE 模式里打开 ' + WHERE[a.id].split(' ')[0]) })),
+      modeRows: s.agents.filter((a) => MODES[a.id]).map((a) => { const n = s.defMode[a.id], risky = RISKY[a.id] === n; return { k: a.k, bg: a.bg, t: a.t, modeT: (a.id === 'cx' ? '沙箱：' : '') + MODES[a.id][n], desc: MODE_SUB[a.id][n],
+        tagBg: risky ? 'var(--warnSoft)' : 'var(--s2)', tagC: risky ? 'var(--warn)' : 'var(--ink)', hasExtra: true,
+        extra: a.id === 'cc' ? '回复风格：' + STYLES.find((x) => x[0] === s.ccStyle)[1] : a.id === 'cx' ? '什么时候问你：' + APPR.find((x) => x[0] === s.cxAppr)[1] : 'ACP 只给这几种模式，别的设置带不过去。',
+        editA: '改 ' + a.t + ' 新会话的默认设置', edit: () => openMode(a) }; }),
+      // 运行和进程
+      liveProcT: liveN + ' 个',
+      procOpts: seg('maxProc', [['2', '2'], ['4', '4'], ['6', '6'], ['8', '8']], (t) => '同时最多跑 ' + t + ' 个 Agent 进程，正在跑的不受影响'),
+      idleOpts: seg('idleMin', [['5', '5 分钟'], ['15', '15 分钟'], ['30', '30 分钟'], ['0', '不结束']]),
+      wtDir: s.wtDir, setWtDir: (e) => set({ wtDir: e.target.value }),
+      // 通知
+      notifs: [['appr', '等待批准时', 'Agent 停下来等你批准，或者有问题要问你的时候'], ['done', '一轮结束时', 'Agent 做完这一轮、等你下一句话的时候'], ['err', '出错时', 'Agent 进程异常退出，或者登录过期的时候，会附上最后几行输出']].map(([k, t, sub]) => ({ t, sub, on: s.notify[k], tog: () => set({ notify: { ...s.notify, [k]: !s.notify[k] } }) })),
+      testNotify: () => toast('发了一条测试通知'),
+      chanSub: CH.length + ' 种通知方式 · ' + CH.filter((c) => s.chans[c.id] && s.chans[c.id].on).length + ' 种已启用',
+      chanRows: CH.map((c) => {
+        const cur = s.chans[c.id];
+        return { k: c.k, t: c.t, set: !!cur, unset: !cur, on: !!cur && cur.on, onA: '启用 ' + c.t, delA: '移除 ' + c.t,
+          stT: !cur ? '未配置' : cur.on ? '已启用' : '已停用', stBg: cur && cur.on ? 'var(--okSoft)' : 'var(--s2)', stC: cur && cur.on ? 'var(--ok)' : 'var(--ink2)',
+          sub: cur ? c.desc + ' · ' + chanSubOf(c, cur.v) : c.desc,
+          test: () => toast('已向 ' + c.t + ' 发了一条测试消息'), edit: () => openChan(c), del: () => ask('chan', c.id),
+          tog: () => { set({ chans: { ...s.chans, [c.id]: { ...cur, on: !cur.on } } }); toast(cur.on ? '已停用 ' + c.t + ' 通知' : '已启用 ' + c.t + ' 通知'); } };
+      }),
+      // 编辑器
+      fontOpts: seg('fontSz', [['12', '12'], ['13', '13'], ['14', '14']]), tabOpts: seg('tab', [['2', '2 个空格'], ['4', '4 个空格']]),
+      autoSave: s.autoSave, tAutoSave: () => set({ autoSave: !s.autoSave }), fontPx: s.fontSz + 'px', tabV: s.tab,
+      sample: 'func main() {\n\tif err := server.Run(); err != nil {\n\t\tlog.Fatal(err)\n\t}\n}',
+
+      // 登录终端
+      dockOn: !!dockA, dockTitle: dockA ? '登录 · ' + dockA.t : '', dockStCls: 'pulse', dockBody: !!s.dock && !s.dock.min,
+      dockMinT: s.dock && s.dock.min ? '展开登录终端' : '收起登录终端', dockOpenA: s.dock && !s.dock.min ? 'true' : 'false', dockMinD: s.dock && s.dock.min ? i.max : i.min,
+      dockMin: () => set({ dock: { ...s.dock, min: !s.dock.min } }), dockClose: () => set({ dock: null }), dockDone,
+      dockLines: !dockA ? [] : (LOGIN[dockA.id] || [['$ ' + dockA.cmd, 'var(--ok)']]).concat(pxLabel(s.lpx[dockA.id]) ? [['（在沙箱里，经节点 ' + pxLabel(s.lpx[dockA.id]) + ' 联网）', 'var(--ink2)']] : [])
+        .map(([t, c]) => ({ t, c, cls: '' })).concat(dockWay === 'apikey' ? [{ t: '把 API key 贴在下面。它只存在 ~/.codex 里，Momoko 不另外保存。', c: 'var(--ink2)', cls: '' }]
+          : dockWay === 'device' ? [{ t: '在手机或另一台电脑上打开 https://auth.example.com/codex/device ，输入下面的码：', c: 'var(--ink)', cls: '' }]
+            : [{ t: '已在浏览器里打开登录页，登录完回到这里。', c: 'var(--ink2)', cls: '' }]).concat(dockWay === 'apikey' ? [] : [{ t: '等待登录完成…', c: 'var(--warn)', cls: 'pulse' }]),
+      dockHasWays: !!dockA && dockA.id === 'cx', dockWays: dockA && dockA.id === 'cx' ? CX_WAYS.map(([k, t]) => ({ t, on: s.dock.way === k, st: s.dock.way === k ? ON : '', pick: () => setDock({ way: k }) })) : [],
+      dockCodeOn: dockWay === 'device', dockCode: 'K7QX-82MD',
+      dockKeyOn: dockWay === 'apikey', dockKey: s.dock ? s.dock.key || '' : '', setDockKey: (e) => setDock({ key: e.target.value }), dockKeyKeys: (e) => { if (e.key === 'Enter') { e.preventDefault(); dockDone(); } },
+      dockKeyType: s.dock && s.dock.show ? 'text' : 'password', tDockShow: () => set({ dock: { ...s.dock, show: !s.dock.show } }), dockShowT: s.dock && s.dock.show ? '隐藏 key' : '显示 key', dockEyeD: s.dock && s.dock.show ? i.eyeOff : i.eye,
+      dockErrOn: !!s.dock && !!s.dock.err, dockErr: s.dock ? s.dock.err || '' : '', dockDoneT: dockWay === 'apikey' ? '保存' : '登录好了',
+
+      // 弹窗壳子
+      dlgOn: !!spec, dlgTitle: spec ? spec.title : '', dlgW: spec ? spec.w : '520px', dlgClose: closeDlg, dlgOk,
+      dlgKeys: (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeDlg(); } },
+      enterOk: (e) => { if (e.key === 'Enter') { e.preventDefault(); dlgOk(); } },
+      hasDlgErr: !!dlgErr, dlgErr: dlgErr || '', dlgFootL: dk === 'prov' ? [cancelB] : [], dlgFootR: footR,
+      // 启动命令、ACP
+      dCmd: isD('cmd'), dCmdV: isD('cmd') ? d.v : '', setDCmd: (e) => setD({ v: e.target.value }), dCmdHint: dA ? '下次启动 ' + dA.t + ' 时用新命令，正在运行的会话不受影响。' : '',
+      dAcp: isD('acp'), dAnT: isD('acp') ? d.t : '', setDAnT: (e) => setD({ t: e.target.value }), dAnCmd: isD('acp') ? d.cmd : '', setDAnCmd: (e) => setD({ cmd: e.target.value }),
+      // 配置本机登录
+      dAcct: isD('acct'), dAcctM: isD('acct') && d.tab === 'models',
+      acctTabs: isD('acct') ? [['px', '代理', i.shield], ['models', '模型', i.box]].map(([k, t, dd]) => ({ t, d: dd, on: d.tab === k, st: d.tab === k ? ON : '', pick: () => set({ dlg: { ...d, tab: k }, pxRes: null, pxTesting: false }) })) : [],
+      acctNoModels: isD('acct') && !d.lv.length, acctHasModels: isD('acct') && d.lv.length > 0, acctEmptyT: dA ? dA.t + ' 登录并检查后，这里会列出能用的模型，可以设推理等级等。' : '',
+      acctModels: isD('acct') ? d.lv.map((x, n) => ({ t: x.m, n: x.lv.length ? x.lv.length + ' 级' : '', on: d.m === n, st: d.m === n ? ON : '', pick: () => setD({ m: n }) })) : [],
+      lvRows: acM ? acM.lv.map((l, n) => ({ n: l[0], v: l[1], vPh: l[0] || '和等级名相同', nA: '第 ' + (n + 1) + ' 个等级的名称', vA: (l[0] || '这个等级') + ' 交给 Agent 的值', delA: '删除 ' + (l[0] || '这个等级'),
+        setN: (e) => setLv(acM.lv.map((x, j) => (j === n ? [e.target.value, x[1]] : x))), setV: (e) => setLv(acM.lv.map((x, j) => (j === n ? [x[0], e.target.value] : x))), del: () => setLv(acM.lv.filter((_, j) => j !== n)) })) : [],
+      noLv: !!acM && !acM.lv.length, lvAdd: () => setLv(acM.lv.concat([['', '']])),
+      lvSync: () => { const got = agLv(d.id, acM.m); setLv(got); toast(got.length ? '按 ' + dA.t + ' 现在给的等级重新填了 ' + got.length + ' 个' : dA.t + ' 没给 ' + acM.m + ' 推理等级'); },
+      // 第三方接口弹窗
+      dProv: dk === 'prov', steps: stepRows,
+      fs1: !!f && f.step === 1, fs2: !!f && f.step === 2, fs4: !!f && f.step === 4,
+      typesA: f ? ['an', 'oa'].map(typeCard) : [], typesB: f ? ['ds'].map(typeCard) : [],
+      fTypeT: ft ? typeT(f.type) : '', fForT: ft ? forT(f.type) : '', fTypeSub: f && f.mode === 'edit' ? '，类型建好之后不能改' : '',
+      fT: f ? f.t : '', setFT: (e) => setF({ t: e.target.value }),
+      needUrl: !!f && f.type !== 'ds', fixedUrl: !!f && f.type === 'ds', dsUrl: DS_URL,
+      fUrl: f ? f.url : '', setFUrl: (e) => setF({ url: e.target.value }), urlPh: ft ? ft.ph : '', urlHint: ft ? ft.hint : '',
+      fKey: f ? f.key : '', setFKey: (e) => setF({ key: e.target.value }), keyType: f && f.showKey ? 'text' : 'password', tShowKey: () => setF({ showKey: !f.showKey }),
+      showKeyT: f && f.showKey ? '隐藏密钥' : '显示密钥', eyeD: f && f.showKey ? i.eyeOff : i.eye, keyPh: f && f.mode === 'edit' ? '留空不改，现在是 …' + f.key4 : 'sk-…',
+      fModels: f ? f.models.map((m) => ({ t: m, del: delModel(m) })) : [], noModels: !f || !f.models.length, hasModels: !!f && f.models.length > 0,
+      addM: f ? f.addM : '', setAddM: (e) => setF({ addM: e.target.value }), addMKeys, fetchModels, fetchT: f && f.fetching ? '获取中…' : '获取可用模型', fetchCls: f && f.fetching ? 'ic pulse' : 'ic',
+      twoModels: !!f && f.type !== 'oa', mainLbl: f && f.type === 'oa' ? '默认模型' : '主模型', mainHint: f && f.type === 'oa' ? 'Codex 新会话用这个模型' : '写代码、推理用的模型',
+      mainOpts: pickRow('main'), fastOpts: pickRow('fast'),
+      envRows: f ? f.env.map((e, n) => ({ k: e[0], v: e[1], setK: (ev) => setF({ env: f.env.map((x, j) => (j === n ? [ev.target.value, x[1]] : x)) }), setV: (ev) => setF({ env: f.env.map((x, j) => (j === n ? [x[0], ev.target.value] : x)) }), del: () => setF({ env: f.env.filter((_, j) => j !== n) }) })) : [],
+      addEnv: () => setF({ env: f.env.concat([['', '']]) }), envPrev,
+      testSub: ft ? (ft.protos.length > 1 ? '两种协议各发一次。' : '用 ' + ft.protos[0] + ' 发一次。') + (pxLabel(f.px) ? '请求在沙箱里经节点 ' + pxLabel(f.px) + ' 出去。' : '') : '',
+      tMsg: f ? f.msg : '', setTMsg: (e) => setF({ msg: e.target.value }), tMsgKeys: (e) => { if (e.key === 'Enter') runTest(); }, runTest, runT: f && f.res === 'run' ? '发送中…' : '发送',
+      tRes: !f || !f.res ? [] : f.res === 'run' ? ft.protos.map((proto) => ({ head: proto, meta: '', t: '等回复…', c: 'var(--ink2)', bg: 'var(--s2)', cls: 'pulse' }))
+        : f.res.map((r) => ({ head: r.proto + (r.ok ? ' · 正常' : ' · 失败'), meta: r.ok ? r.model + ' · 输入 8 · 输出 12 token · ' + r.ms + ' ms' : '', t: r.t, c: r.ok ? 'var(--ok)' : 'var(--bad)', bg: r.ok ? 'var(--okSoft)' : 'var(--badSoft)', cls: '' })),
+      // 代理编辑框
+      pxShow: !!pxCtx, pxNode: pf.node, setPxNode: (e) => setPx({ node: e.target.value }), pxBadA: pfNodeOk ? 'false' : 'true', pxNodeSt: pfNodeOk ? '' : 'border-color: var(--bad)',
+      pxFmt: pfNodeOk ? PX_FMT : '认不出这个节点：要填分享链接或 sing-box 的出站 JSON', pxFmtC: pfNodeOk ? 'var(--ink2)' : 'var(--bad)', pxActive: pfOn,
+      pxTz: pf.tz, setPxTz: (e) => setPx({ tz: e.target.value }), pxTzSt: pfTzOk ? '' : 'border-color: var(--bad)',
+      pxLoc: pf.loc, setPxLoc: (e) => setPx({ loc: e.target.value }), pxLocSt: pfLocOk ? '' : 'border-color: var(--bad)',
+      pxEnvT: !pfTzOk ? '时区要写成 America/Los_Angeles 这样的名称' : !pfLocOk ? '语言要写成 en_US.UTF-8 这样的名称' : '沙箱里的 Agent 看到的时区（TZ、/etc/localtime）和语言（LANG），比如 America/Los_Angeles、en_US.UTF-8。',
+      pxEnvC: pfTzOk && pfLocOk ? 'var(--ink2)' : 'var(--bad)', tzList: TZS, locList: LOCS,
+      pxTest, pxTestCls: s.pxTesting ? 'ic pulse' : 'ic', pxTestSt: pfNodeOk ? '' : 'opacity: .5',
+      pxOk: !!s.pxRes && s.pxRes.ok, pxFail: !!s.pxRes && !s.pxRes.ok,
+      pxOkT: s.pxRes && s.pxRes.ok ? '通了 · ' + s.pxRes.target + ' · ' + s.pxRes.ms + ' ms' : '', pxErrT: s.pxRes && !s.pxRes.ok ? s.pxRes.error : '',
+      pxNote: !pfOn ? '不走代理，直接联网。' : pxCtx === 'prov' ? PX_NOTE_PROV : (dA ? dA.t : '') + PX_NOTE_ACC, pxNoteD: pfOn ? i.shieldOk : i.globe,
+      pxWarnOn: !!pxCtx && !s.sbx.ver, pxWarnT: '现在用不了：沙箱要用的 sing-box 还没下载，到「本机 Agent」里下载后才能用代理',
+      // MCP 弹窗
+      dMcp: isD('mcp'), mT: isD('mcp') ? d.t : '', setMT: (e) => setD({ t: e.target.value }), mDesc: isD('mcp') ? d.desc : '', setMDesc: (e) => setD({ desc: e.target.value }),
+      mTrOpts: isD('mcp') ? [['stdio', 'stdio · 在这台电脑上启动一个命令'], ['http', 'HTTP · 连接一个地址']].map(([k, t]) => ({ t, on: d.tr === k, st: d.tr === k ? ON : '', pick: () => setD({ tr: k }) })) : [],
+      dMcpStdio: isD('mcp') && d.tr === 'stdio', dMcpHttp: isD('mcp') && d.tr === 'http',
+      mCmd: isD('mcp') ? d.cmd : '', setMCmd: (e) => setD({ cmd: e.target.value }), mArgs: isD('mcp') ? d.args : '', setMArgs: (e) => setD({ args: e.target.value }),
+      mUrl: isD('mcp') ? d.url : '', setMUrl: (e) => setD({ url: e.target.value }),
+      mKvT: mKey === 'hdr' ? '请求头' : '环境变量',
+      mKvHint: mKey === 'hdr' ? '请求头的值加密保存。HTTP 类型要 Agent 支持，不支持的 Agent 会在新会话里把它标成不可用。' : '变量值加密保存。命令由 Agent 在这台电脑上启动，工作目录是会话所在的工作区。',
+      mKv: mRows.map((r, n) => ({ k: r[0], v: r[1], kPh: mKey === 'hdr' ? '请求头名称' : '变量名', vA: (r[0] || '这一行') + ' 的值', vPh: r[2] ? '已保存 …' + r[2] + '，留空表示不修改' : mKey === 'hdr' ? '请求头的值' : '变量值',
+        setK: (e) => setD({ [mKey]: mRows.map((x, j) => (j === n ? [e.target.value, x[1], x[2]] : x)) }), setV: (e) => setD({ [mKey]: mRows.map((x, j) => (j === n ? [x[0], e.target.value, x[2]] : x)) }), del: () => setD({ [mKey]: mRows.filter((_, j) => j !== n) }) })),
+      mKvAdd: () => setD({ [mKey]: mRows.concat([['', '', '']]) }),
+      mDef: isD('mcp') && d.def, tMDef: () => setD({ def: !d.def }),
+      dMcpJson: isD('mcpJson'), mjV: isD('mcpJson') ? d.v : '', setMjV: (e) => setD({ v: e.target.value }), mjPh: MJ_PH,
+      // 技能弹窗
+      dSkill: isD('skill'), skT: isD('skill') ? d.t : '', setSkT: (e) => setD({ t: e.target.value }), skDesc: isD('skill') ? d.desc : '', setSkDesc: (e) => setD({ desc: e.target.value }),
+      skFiles: isD('skill') ? d.files.map((x, n) => ({ p: x.p || '（没有路径）', on: d.cur === n, st: d.cur === n ? ROW_ON : '', pick: () => setD({ cur: n }) })) : [],
+      skAddFile: () => { let n = 1; while (d.files.some((x) => x.p === 'notes' + (n > 1 ? n : '') + '.md')) n += 1; setD({ files: d.files.concat([{ p: 'notes' + (n > 1 ? n : '') + '.md', c: '' }]), cur: d.files.length }); },
+      skHasFile: !!skFile, skNoFile: isD('skill') && !skFile, skPath: skFile ? skFile.p : '', setSkPath: (e) => setSkFile({ p: e.target.value }), skBody: skFile ? skFile.c : '', setSkBody: (e) => setSkFile({ c: e.target.value }),
+      skDelFile: () => setD({ files: d.files.filter((_, n) => n !== d.cur), cur: Math.max(0, d.cur - 1) }),
+      skOn: isD('skill') && d.on, tSkOn: () => setD({ on: !d.on }),
+      dSkZip: isD('skZip'), skPickZip: () => setD({ file: 'team-skills.zip' }), skZipT: isD('skZip') && d.file ? d.file + ' · 12 KB' : '还没选',
+      dSkGit: isD('skGit'), skGitV: isD('skGit') ? d.v : '', setSkGitV: (e) => setD({ v: e.target.value }),
+      dSkDir: isD('skDir'), skDirV: isD('skDir') ? d.v : '', setSkDirV: (e) => setD({ v: e.target.value }),
+      // 工作区弹窗
+      dWs: isD('ws'), dWsSrc: isD('ws') && !d.id, dWsDir: isD('ws') && (!!d.id || d.src === 'dir'), dWsGit: isD('ws') && !d.id && d.src === 'git',
+      wsSrcOpts: isD('ws') ? [['dir', '这台电脑上已有的目录'], ['git', '从 Git 克隆']].map(([k, t]) => ({ t, on: d.src === k, st: d.src === k ? ON : '', pick: () => setD({ src: k }) })) : [],
+      wT: isD('ws') ? d.t : '', setWT: (e) => setD({ t: e.target.value }), wDir: isD('ws') ? d.dir : '', setWDir: (e) => setD({ dir: e.target.value }), wDirEdit: isD('ws') && !d.id, wDirFixed: isD('ws') && !!d.id,
+      wUrl: isD('ws') ? d.url : '', setWUrl: (e) => setD({ url: e.target.value }), wBr: isD('ws') ? d.br : '', setWBr: (e) => setD({ br: e.target.value }),
+      wTo: isD('ws') ? d.to : '', setWTo: (e) => setD({ to: e.target.value }), wRepo: isD('ws') ? d.repo : '', setWRepo: (e) => setD({ repo: e.target.value }),
+      wRepoPh: isD('ws') && d.url.trim() ? baseName(d.url.trim()) : '例如 new-site',
+      wGitHint: isD('ws') ? '会克隆到 ' + (d.to.trim() || '/srv').replace(/\/+$/, '') + '/' + (d.repo.trim() || (d.url.trim() ? baseName(d.url.trim()) : '仓库名')) + '。保存后在后台克隆，完成之前这个工作区显示为「正在克隆」。私有仓库用这台电脑上已经配好的 Git 凭证。' : '',
+      wDefOn: isD('ws') && !d.model, wDefSt: isD('ws') && !d.model ? ROW_ON : '', wPickDef: () => setD({ model: '', eff: '', mode: -1 }),
+      wModelGroups: isD('ws') ? MGROUPS.map((g) => ({ t: g.t, opts: g.models.map((m) => { const k = g.ag + '|' + g.acct + '|' + m; return { t: m, on: d.model === k, st: d.model === k ? ROW_ON : '', pick: () => setD({ model: k, eff: '', mode: wSel && wSel.ag === g.ag ? d.mode : -1 }) }; }) })) : [],
+      wRunBy: wSel ? '由 ' + (AGN[wSel.ag] || wSel.ag) + ' 运行' + (wSel.acct === 'local' ? '，用它自己的登录' : '，经第三方接口「' + ((s.provs.find((p) => p.id === wSel.acct) || { t: '' }).t) + '」') : '新会话用各家 Agent 自己的默认模型。',
+      wHasEff: wLevels.length > 0, wNoEff: isD('ws') && !wLevels.length, wNoEffT: wSel ? '这个模型没有推理等级' : '先选默认模型',
+      wEffOpts: wLevels.length ? [''].concat(wLevels).map((t) => ({ t: t || 'Agent 默认', on: (d.eff || '') === t, st: (d.eff || '') === t ? ON : '', pick: () => setD({ eff: t }) })) : [],
+      wHasMode: !!wSel && !!MODES[wSel.ag], wNoMode: isD('ws') && !wSel,
+      wModeOpts: wSel && MODES[wSel.ag] ? [-1].concat(MODES[wSel.ag].map((_, n) => n)).map((n) => ({ t: n < 0 ? '跟着全局' : MODES[wSel.ag][n], on: d.mode === n, st: d.mode === n ? ON : '', pick: () => setD({ mode: n }) })) : [],
+      wMcp: isD('ws') ? s.mcps.map((m) => ({ t: m.t, on: !!d.mcp[m.id], tog: () => setD({ mcp: { ...d.mcp, [m.id]: !d.mcp[m.id] } }) })) : [], wNoMcp: !s.mcps.length,
+      wHasDocs: isD('ws') && (!!d.id || d.src === 'dir'),
+      wDocs: isD('ws') ? ['CLAUDE.md', 'AGENTS.md'].map((t) => {
+        const v = d.docs[t], has = v !== null && v !== undefined, op = d.docOpen === t;
+        return { t, st: has ? '已存在' : '没有', bg: has ? 'var(--okSoft)' : 'var(--s2)', c: has ? 'var(--ok)' : 'var(--ink2)', who: t === 'CLAUDE.md' ? 'Claude Code 读' : 'Codex 读', open: has && op, openA: has && op ? 'true' : 'false',
+          btn: !has ? '创建' : op ? '收起' : '编辑', v: has ? v : '', aria: t + ' 的内容', set: (e) => setD({ docs: { ...d.docs, [t]: e.target.value } }),
+          act: () => (!has ? setD({ docs: { ...d.docs, [t]: t === 'CLAUDE.md' && d.docs['AGENTS.md'] !== null ? '@AGENTS.md\n' : '# ' + (d.t || '项目名') + '\n\n' }, docOpen: t }) : setD({ docOpen: op ? '' : t })) };
+      }) : [],
+      // 通知方式弹窗
+      dSubView: isD('subView'), svPrompt: svX ? svX.prompt : '',
+      svRows: svX ? [['什么时候用它', svX.desc, ''], ['能用的工具', toolsT(!svX.tools, svX.tools || []), ''], ['模型', svX.model || '跟着主会话', ''], ['推理强度', effT(svX.eff), ''], ['后台运行', svX.bg ? '是' : '否', ''], ['最多轮数', svX.turns ? svX.turns + ' 轮' : '不限', ''], ['范围', svX.scope, ''], ['文件', svX.path, 'mono']].map(([k, v, cls]) => ({ k, v, cls })) : [],
+
+      dSub: isD('sub'), suT: isD('sub') ? d.t : '', setSuT: (e) => setD({ t: e.target.value }), suDesc: isD('sub') ? d.desc : '', setSuDesc: (e) => setD({ desc: e.target.value }),
+      suPrompt: isD('sub') ? d.prompt : '', setSuPrompt: (e) => setD({ prompt: e.target.value }),
+      suToolModes: isD('sub') ? [[true, '继承全部'], [false, '只用勾选的']].map(([v, t]) => ({ t, on: d.all === v, st: d.all === v ? ON : '', pick: () => setD({ all: v }) })) : [],
+      suPick: isD('sub') && !d.all, suToolHint: isD('sub') && d.all ? '和主会话能用的工具一样，包括 MCP 服务器的工具。' : '只能用勾选的这些，别的工具它看不到。',
+      suTools: isD('sub') ? TOOLS.map(([k, t, raw]) => ({ t, raw, on: d.tools.includes(k), tog: () => setD({ tools: d.tools.includes(k) ? d.tools.filter((x) => x !== k) : d.tools.concat([k]) }) })) : [],
+      suModels: isD('sub') ? SUB_MODELS.map(([k, t]) => ({ t, on: d.model === k, st: d.model === k ? ON : '', pick: () => setD({ model: k }) })) : [],
+      suEffs: isD('sub') ? SUB_EFFS.map(([k, t]) => ({ t, on: d.eff === k, st: d.eff === k ? ON : '', pick: () => setD({ eff: k }) })) : [],
+      suBg: isD('sub') && d.bg, tSuBg: () => setD({ bg: !d.bg }), suNoMd: isD('sub') && d.noMd, tSuNoMd: () => setD({ noMd: !d.noMd }),
+      suTurns: isD('sub') ? d.turns : '', setSuTurns: (e) => setD({ turns: e.target.value }),
+
+      dHook: isD('hook'), hkTool: isD('hook') && !!evOf(d.ev)[2],
+      hkEvs: isD('hook') ? EVS.map(([k, t]) => ({ t, raw: k, on: d.ev === k, st: d.ev === k ? ROW_ON : '', pick: () => setD({ ev: k }) })) : [],
+      hkMatch: isD('hook') ? d.match : '', setHkMatch: (e) => setD({ match: e.target.value }), hkCmd: isD('hook') ? d.cmd : '', setHkCmd: (e) => setD({ cmd: e.target.value }),
+      hkTimeout: isD('hook') ? d.timeout : '', setHkTimeout: (e) => setD({ timeout: e.target.value }), hkOn: isD('hook') && d.on, tHkOn: () => setD({ on: !d.on }),
+
+      dMode: isD('mode'), mdGroups,
+
+      dImp: isD('cxImp'), impScan: isD('cxImp') && d.ph === 'scan', impNone: isD('cxImp') && d.ph === 'none',
+      impList: isD('cxImp') && (d.ph === 'pick' || d.ph === 'run' || d.ph === 'done'), impDone: isD('cxImp') && d.ph === 'done',
+      impDoneT: isD('cxImp') && d.ph === 'done' ? '导入好了 ' + d.n + ' 项，新开的 Codex 会话就能用。' : '',
+      impItems: isD('cxImp') ? IMP.filter((x) => (d.ph === 'pick' ? !s.cxImp[x[0]] : !!d.st[x[0]])).map(([k, t, path]) => { const pk = d.ph === 'pick', st = IMP_ST[d.st[k]]; return { t, path, a: '导入 ' + t, pickable: pk, on: !!d.sel[k], cur: pk ? 'pointer' : 'default',
+        tog: () => setD({ sel: { ...d.sel, [k]: !d.sel[k] } }), hasSt: !pk && !!st, st: st ? st[0] : '', stBg: st ? st[1] : '', stC: st ? st[2] : '', stCls: st ? st[3] : '' }; }) : [],
+
+      dChan: isD('chan'), chDesc: isD('chan') ? chOf(d.id).desc + '。保存后马上启用，可以先发一条测试。' : '',
+      chFields: isD('chan') ? chOf(d.id).fields.map(([k, t, ph, , sec]) => { const cur = s.chans[d.id]; return { id: 'd-ch-' + k, t, type: sec ? 'password' : 'text', v: d.v[k], ph: sec && cur && cur.v[k] ? '已保存 …' + cur.v[k] + '，留空表示不修改' : ph, set: (e) => setD({ v: { ...d.v, [k]: e.target.value } }) }; }) : [],
+      // 确认框
+      askOn: !!askInfo, askTitle: askInfo ? askInfo.title : '', askMsg: askInfo ? askInfo.msg : '', askOk: askInfo ? askInfo.ok : '删除',
+      askYes: () => { if (askInfo) askInfo.run(); }, askNo: () => set({ ask: null }), askKeys: (e) => { if (e.key === 'Escape') { e.stopPropagation(); set({ ask: null }); } },
+      toastOn: !!s.toast, toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>

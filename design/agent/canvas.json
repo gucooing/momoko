@@ -2,9 +2,9 @@
   "v": 3,
   "createdOnFiles": {
     "v": 1,
-    "at": "2026-11-18T14:20:00Z"
+    "at": "2026-12-11T01:40:00Z"
   },
-  "title": "Momoko Agent 原型",
+  "title": "Momoko Agent 重构原型",
   "launch": {
     "view": "canvas"
   },
@@ -14,118 +14,56 @@
       "x": 0,
       "y": 0,
       "w": 1440,
-      "h": 1100,
-      "title": "Code · 会话进行中 · PC",
+      "h": 900,
+      "title": "工作区 · Agent / IDE 两个模式 · PC",
       "expand": "fill",
       "is_interactive": true
     },
-    "AgentNewPC.dc.html": {
+    "Settings.dc.html": {
       "x": 1520,
       "y": 0,
       "w": 1440,
-      "h": 1100,
-      "title": "Code · 新会话 · PC",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "AgentMobile.dc.html": {
-      "x": 3040,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "Code · 手机",
-      "is_interactive": true
-    },
-    "AgentSessionsPC.dc.html": {
-      "x": 0,
-      "y": 1560,
-      "w": 1440,
-      "h": 1440,
-      "title": "Agent 管理 · 会话 · PC",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "AgentWorkspacesPC.dc.html": {
-      "x": 1520,
-      "y": 1560,
-      "w": 1440,
-      "h": 1440,
-      "title": "Agent 管理 · 工作区 · PC",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "AgentProvidersPC.dc.html": {
-      "x": 0,
-      "y": 3120,
-      "w": 1440,
-      "h": 1440,
-      "title": "Agent 管理 · 模型供应商 · PC",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "AgentRuntimesPC.dc.html": {
-      "x": 1520,
-      "y": 3120,
-      "w": 1440,
-      "h": 1440,
-      "title": "Agent 管理 · 运行时 · PC",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "AgentMcpPC.dc.html": {
-      "x": 0,
-      "y": 4680,
-      "w": 1440,
-      "h": 1440,
-      "title": "Agent 管理 · MCP · PC",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "AgentSkillsPC.dc.html": {
-      "x": 1520,
-      "y": 4680,
-      "w": 1440,
-      "h": 1440,
-      "title": "Agent 管理 · 技能 · PC",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "AgentNotifyPC.dc.html": {
-      "x": 3040,
-      "y": 3120,
-      "w": 1440,
-      "h": 1440,
-      "title": "Agent 管理 · 通知 · PC",
+      "h": 900,
+      "title": "设置 · 本机 Agent、模型供应商、批准和模式 · PC",
       "expand": "fill",
       "is_interactive": true
     }
   },
   "order": [
     "Main.dc.html",
-    "AgentNewPC.dc.html",
-    "AgentMobile.dc.html",
-    "AgentSessionsPC.dc.html",
-    "AgentWorkspacesPC.dc.html",
-    "AgentProvidersPC.dc.html",
-    "AgentRuntimesPC.dc.html",
-    "AgentNotifyPC.dc.html",
-    "AgentMcpPC.dc.html",
-    "AgentSkillsPC.dc.html"
+    "Settings.dc.html"
   ],
   "notes": {
     "t-code": {
       "x": 0,
       "y": -300,
-      "text": "Code",
+      "text": "Momoko Agent：工作区一个页面，设置单独一个页面",
       "kind": "title1",
-      "maxW": 3430
+      "maxW": 2960
     },
-    "t-manage": {
-      "x": 0,
-      "y": 1260,
-      "text": "Agent 管理：会话、工作区、供应商、运行时、通知、MCP、技能",
-      "kind": "title1",
-      "maxW": 4480
+    "n-why": {
+      "x": 3040,
+      "y": 0,
+      "w": 640,
+      "size": "m",
+      "fill": "orange",
+      "text": "可以点的地方\n\n1. 两个页面互相跳：工作区右上角的齿轮、左下角的「设置」、模型菜单里的「管理模型供应商」都打开设置页；设置页左上角的 M 和「回到工作区」回来。\n2. 工作区只留干活的东西：Agent / IDE 一键切换，会话、文件、终端、Git、后台都在这里。\n3. 输入框的模型菜单最上面是「用哪个账户」：本机登录或者第三方接口。会话中途换账户，下一条消息会用新账户重启 Agent，再接着原来的会话。\n4. 子 Agent：「节点页加暗色主题」里主会话派了两个子 Agent，一个做完了，一个在等你批准。点那一行在中间打开它的对话，顶上能切回主会话，右边面板跟着换成它改的文件和任务；完成后它交回主会话的话也显示在对话里。\n5. 提问和排队：「节点页加批量操作」先问你几个问题再列计划。一轮没跑完时发的消息会排队，可以撤回、立即发送，或点「插入」补进正在跑的这一轮。每轮下面显示用了多少 token、缓存率和速度。\n6. 新会话：可以选在临时目录里跑、加别的文件夹、这次带哪些 MCP 服务器（Agent 自己配置的锁定打开，Momoko 加的能开关）。\n7. 右边面板三个标签：Git、任务（进行中的命令、子 Agent、开发进程和已完成的）、上下文（只有 Claude Code 的会话有，标签上直接显示用了百分之多少）。\n8. 上下文明细：点输入框右边的「上下文 38%」也会打开，能看到系统提示、工具、MCP、记忆文件、消息各占多少，也能直接压缩，每轮结束后自动更新。\n9. 退回和改旧消息：「节点列表改成虚拟滚动」先点允许，再点最后的「退回这一轮」，可以选对话和文件都退回，或者只还原文件。用户消息上的笔是「改这条再发」，发出后从那条开始的对话和文件改动都退回。Claude Code 和 Codex 的会话都能复刻。\n10. Git：右边面板的「Git」标签照 Momoko 现在的 Git 面板做，顶栏的分支菜单用的是同一份状态。最上面是分支（能搜、切换、新建，每个分支的 ⋯ 里有合并、变基、重命名、删除）、同步按钮（↓落后 ↑领先，一致时点一下获取，有差别时拉取再推送）、刷新和更多操作（获取、拉取、推送、强制推送、远程仓库、复制补丁）。「更改」里写提交说明，能让 Agent 写，能修改上一次提交，提交按钮旁边有提交并推送、提交并同步、撤销上一次提交；文件分合并冲突、已暂存、更改三组，点文件在下面看差异，能按段暂存、取消暂存、撤销，文件的 ⋯ 能看这个文件的历史、只储藏它、加进 .gitignore、添加到对话。「历史」能搜提交说明，看当前分支或所有分支，⋯ 里能切换、新建分支、打标签、拣选、还原、重置。「储藏」能储藏、应用、删除。想看冲突：在分支菜单里把 main 合并进来，node.ts 会冲突，标记为已解决再点继续。和原版不同的一处：原版点提交或储藏在中间打开，这里 Agent 模式中间是对话，所以先在面板里展开。\n11. 设置页的改动都在弹窗里做，页面上只列结果，删除前统一再确认一次。左边分两组：跟 Agent 有关的（本机 Agent、模型供应商、MCP 服务器、技能、子智能体、钩子、批准和模式）和 Momoko 自己的（工作区、会话、运行和进程、通知、编辑器）。\n12. 设置 › 模型供应商：本机登录和第三方接口分开列。本机登录的行能看到账户和套餐，Codex 还有 5 小时和每周的用量限额；点「登录」在右下角的小窗里登录，Codex 可以选 ChatGPT 账户、设备码或 API key。每一行点「配置」能配代理：填分享链接（vless、vmess、trojan、ss、hysteria2、tuic、anytls、wireguard、socks5）或 sing-box 的出站 JSON，可以再配沙箱里的时区和语言，先「测试代理」看通不通。配了之后它的检查、登录、会话都在沙箱里跑，只经这个节点联网。\n13. 添加第三方接口分四步：选类型、填地址密钥和模型目录、配代理（和本机登录一样的写法，可以不填）、发一条消息测试。配置页底下能看到启动时带上的设置：Claude Code 是通过 Agent SDK 传的环境变量，Codex 是启动 app-server 时的 -c 参数加一个密钥变量。密钥少于 12 位会测试失败。\n14. 设置 › 本机 Agent：每个 Agent 标出接法（Agent SDK、codex app-server、ACP）和这种接法能用的功能，改启动命令、添加 ACP Agent 都在弹窗里。Codex 可以从 Claude Code 导入配置，导入的内容写进 ~/.codex，以后两边各改各的。Gemini CLI 没登录，点「在终端里登录」再点「登录好了」。最下面是沙箱：代理要用的 sing-box 在这里下载和更新，只有 Linux 有。\n15. MCP 服务器、技能、子智能体、钩子都分两组：Agent 自己配置的只能看，Momoko 加的在启动会话时带进去，不改 Agent 自己的文件。子智能体能设什么时候用、提示词、能用的工具、模型、推理强度、要不要在后台跑。Momoko 加的钩子只对 Claude Code 会话生效。\n16. 设置 › 批准和模式：每个 Agent 新会话的默认设置都在弹窗里改。Claude Code 有六种权限模式和三种回复风格，Codex 分开设沙箱和什么时候问你，Gemini CLI 只有 ACP 给的那几种。选全部放行或完全访问之前会先问你一次。「总是允许」记在哪里也写在这一页（Claude Code 写进项目的 .claude/settings.local.json）。\n17. 工作区、会话、运行和进程、通知、编辑器各占一页，通知能发到 Discord、Telegram、飞书和 QQBot。\n\n方向\n\n只认这台电脑上装好的 Agent。有自己接口的用自己的：Claude Code 走 Agent SDK，Codex 走 codex app-server。没有的（Gemini CLI 和设置里自己加的）走 ACP。两种不叠加，不拿 ACP 兜底。登录和批准规则用 Agent 自己的配置。MCP 服务器和技能分两组：Agent 自己配置的只读给你看，Momoko 加的在启动会话时带进去，不改 Agent 自己的配置。"
+    },
+    "n-via": {
+      "x": 3760,
+      "y": 0,
+      "w": 680,
+      "size": "m",
+      "fill": "blue",
+      "text": "每家怎么接，核对过的地方\n\nClaude Code · Agent SDK\n官方只有 Python 和 TypeScript 版，但它本身只是启动本机的 claude，走标准输入输出的流式 JSON。Momoko 用 Go 照这个做法自己实现，不用 Node。恢复和复刻会话有公开的启动参数；批准回调、按消息还原文件、中途打断走 SDK 内部的控制消息，没有公开文档，要固定 Claude Code 的版本范围，跟着官方 SDK 的更新改。能用：恢复和列出会话，从某条消息复刻（forkSession 加 resumeSessionAt），退回对话（resumeSessionAt），按消息还原文件（rewindFiles，要开文件检查点），批准回调里的「总是允许」写进 .claude/settings.local.json，命令和模型列表，和 /context 一样的上下文明细（get_context_usage），中途打断，用量和费用，六种权限模式（default、acceptEdits、plan、auto、dontAsk、bypassPermissions，中途用 setPermissionMode 换），计划确认（ExitPlanMode），钩子（hooks，开始和结束都有消息），下一句建议（promptSuggestions），自定义子 Agent（agents，列表用 supportedAgents，进度用 agentProgressSummaries），花费上限（maxBudgetUsd，客户端估算），回复风格（outputStyle，写在 settings 里），账户信息（accountInfo）。第三方接口用 SDK 的 env 传。\n\nCodex · codex app-server\nJSON-RPC 走标准输入输出，Go 直接接。能用：thread/start、resume、fork、list，thread/revert 退回对话（不动文件，所以文件用 Momoko 自己的检查点还原），turn/interrupt，model/list，turn/steer 在一轮进行中补话（原型里的「插入」），命令批准（允许、本会话都允许、拒绝、取消、改执行规则），review/start 审查，account/read 和 account/rateLimits/read 看套餐和限额，account/login/start 登录（ChatGPT 账户、设备码、API key），thread/goal 目标，webSearch 条目，item/permissions/requestApproval 申请联网和目录权限，externalAgentConfig 从别的 Agent 导入配置，hooks/list 看钩子。\n\nGemini CLI · ACP\n没有自己的接口，用 gemini --acp。不能复刻，也不能退回对话，只能用 Momoko 的检查点还原文件。设置里自己加的 Agent 也走 ACP。\n\n要注意：Anthropic 不允许第三方产品提供 claude.ai 账号登录。Momoko 如果给别人用，Claude Code 这边要用 API 密钥。\n\n代理：照 Momoko 现在的做法，不用 HTTPS_PROXY 这些环境变量。配了代理的 Agent 进程（连同它执行的命令和 MCP 服务器）关在只经这个节点联网的沙箱里，网络由 sing-box 接管，代理断了就没网，不会改成直连；Momoko 自己的测试、拉模型、查余额也在沙箱里发。只有 Linux 能用，Momoko 要以 root 运行才建得了沙箱，sing-box 在「本机 Agent」的沙箱里下载和更新；别的系统上不显示代理。\n\n还要在真机上确认：codex app-server 是否接受 -c 覆盖（app-server 文档没列这个参数），各 Agent 实际的命令列表，Codex 限额窗口实际有哪几个（原型按 5 小时和每周画），Codex 钩子的事件名，导入配置实际会搬哪些东西，Codex 派子 Agent 在接口里的样子，Claude Code 三种回复风格的正式名字。"
+    },
+    "n-own": {
+      "x": 4520,
+      "y": 0,
+      "w": 640,
+      "size": "m",
+      "fill": "green",
+      "text": "Claude Code 和 Codex 各自特有的，原型里能点\n\nClaude Code\n1. 六种权限模式：每次询问、自动接受编辑、只做计划、自动判断、不问就拒绝、全部放行，每种下面一句话说明。全部放行是红色的，要再确认一次；在输入框里按 Shift+Tab 在前四种之间切换。\n2. 计划确认：「节点页加批量操作」在只做计划模式里，答完问题写好计划会停下来问你，可以选自动接受编辑开始、每次询问开始，或者让它接着改计划。\n3. 钩子：「节点列表改成虚拟滚动」里，改完文件后和跑命令前的钩子各显示一行，被拦下的那条标红并写明原因，点开能看输出。\n4. 下一句建议：一轮结束后输入框里出现一句灰色的建议，按 Tab 或点「用这句」填进去。\n5. 子 Agent 那一行写它用的是哪个子智能体定义、从哪来，跑的时候有一句进度。新建 Claude Code 会话可以设花费上限（估算），会话里显示已花多少和上限。\n\nCodex\n6. 审查：在 Codex 的会话里打 /review，或在 Git 面板点「让 Codex 审查」，可以审未提交的改动、和某个分支比、某个提交，或者按你写的要求审。结果按高中低列出，点位置在编辑器里打开那一行，点「让它改」交给 Codex 去改。\n7. 限额：用本机账号登录时输入框下面显示限额，点开看 5 小时和每周两个窗口各用了多少、什么时候重置。\n8. 目标：「升级前端依赖」顶上有目标条，能设目标和 token 预算，可以改也可以清除。\n9. 权限申请：同一个会话里 Codex 要联网和写缓存目录时弹一张卡片，你勾选给哪几项、只给这一轮还是整个会话，也可以拒绝。\n10. 网页搜索：「终端粘贴中文乱码」里，搜网页、打开页面、在页面里找字各显示一行。"
     }
   },
   "designSystems": []

@@ -1,184 +1,158 @@
-# Agent（Code 与 Agent 管理）· 实现规范（本地版）
+# Agent 重构 · 实现规范（本地版）
 
-给本机 Claude Code 用。仓库根目录是 Momoko（Go Kratos 后端 + `frontend/` Vue 3 前端）。
-这是一个**新功能**：Momoko 作为 ACP（Agent Client Protocol）客户端，在服务器上启动并控制 Claude Code、Codex 等 Agent，用户直接在 Momoko 网页里写代码；同时管理会话、工作区、模型供应商（官方账号和第三方接口）、MCP、技能、运行时和通知。
+给本机的 Claude Code / Codex 用。仓库根目录是 Momoko（Go Kratos 后端 + `frontend/` Vue 3 前端）。
+这是对现有 Agent 功能的**重构**，不是新功能：会话引擎、事件分发、进程看管、Git 面板、沙箱代理、通知、技能这些已经做好的，能复用的都复用，按原型改到一致。
 
 ## 0. 先读
 
-1. 本目录的原型（清单见 `README.md`）。原型已经和用户逐条确认过，布局、信息和每个控件的行为以原型为准。
-2. `../IMPL_BRIEF.md`：前端通用规范（令牌只用 `--m-*`、通用组件、三语文案写在 `frontend/src/locales/extra/<模块>.ts`、`?tab=` 页内标签、检查命令）。这里全部沿用。和它冲突的只有第 1 节的「尺寸和字」：Agent 页面的内容区比其它页面紧凑。
-3. 原型的读法同 `../project/`：不要搬 HTML 或 CSS 类，用项目组件实现同样的布局和信息。原型里的数据是示例；用户能看到、有意义的信息，后端没有就补上，不写兼容分支。
-4. 第 3 节的 ACP 对照表和第 9 节的实测清单。**原型里有几处依赖 ACP 里还没定稿、或者适配器未必支持的能力**，实现前先实测，Agent 不给的东西界面上就不显示，不估算、不编数字。
+1. 本目录的原型（清单见 `README.md`），以及 `canvas.json` 里 `n-why`、`n-own`、`n-via` 三张便签。原型已经和用户逐条确认过，布局、信息和每个控件的行为以原型为准。
+2. `../IMPL_BRIEF.md`：前端通用规范（令牌只用 `--m-*`、通用组件、三语文案写在 `frontend/src/locales/extra/<模块>.ts`、检查命令）照旧。
+3. 原型的读法：不要搬 HTML 或 CSS 类，用项目组件实现同样的布局和信息。模板是布局，`renderVals()` 里每个处理函数就是那个控件该有的效果。原型里的数据是示例；用户能看到、有意义的信息，后端没有就补上，不写兼容分支。
+4. 第 6 节的实测清单。原型里有几处依赖还没在真机上确认的接口能力，Agent 不给的东西界面上就不显示，不估算、不编数字。
 
-## 1. 用户反馈过的硬性要求（实现时逐条自查）
+## 1. 用户这次定下的硬性要求（实现时逐条自查）
 
-**外壳和观感**
-- **不动 Momoko 的外壳**：侧边栏、顶部搜索栏、通知铃铛、页头和标签页都用项目现有的。Code 页用收起成图标栏的侧边栏，Agent 管理用展开的侧边栏。只改内容区。
-- **内容区紧凑且圆角**，参考 Codex / Claude 桌面端的密度和层级，但用 Momoko 自己的圆角形状，不要方角：按钮高约 30（小号 26）、胶囊形；图标按钮 26–30、圆角 8–9；输入框和表单字段 32、圆角 10；开关 34×20；列表行约 50；菜单项 30、菜单圆角 12；卡片和面板圆角 14–16；弹窗宽约 560、圆角 16、标题 15 左右。
-- **字要小、要轻**：内容区正文和行标题 13，说明 12，标签类 11.5；字重最多到 600，只给标题、当前项、行名称；按钮和标签 500。内容区用普通界面字体（Segoe UI / 微软雅黑 UI / 苹方），外壳保持 Outfit。
-- **层级**：分组标题 → 圆角列表卡片 → 一行一项（名称加一行说明，操作在行尾）。不用大卡片、贴纸头像和成块的键值说明。
-- **不放「这是怎么工作的」说明块**，页头副标题只放数量。
-- **同一件事只在一个地方决定**，不重复加限制：没有「工作区范围」、没有「哪些工作区能用这个 MCP / 技能」、没有全局的「允许跳过全部确认」开关、工作区不单独选默认 Agent 和默认供应商（选了默认模型就定了）。
-- **弹窗画在页面里**，每个画出来的控件都要有真实效果。
-- 菜单里这个功能叫 **Code**，管理入口叫 **Agent 管理**。
+**整体**
+- **不再按多用户设计**：只认这台服务器上装好的 Agent，每个都用服务器上的命令和它自己的登录（像 T3 Code）。登录、批准规则用 Agent 自己的配置。
+- **网页里的客户端**：主体还是 Agent，但能看代码、改代码、执行命令。工作区顶栏一键切换 **Agent / IDE 两个模式**；看文件时整页都是编辑器，不是挤在侧边。
+- **工作区和设置分开**：工作区只留干活的东西，设置单独一个页面，不往工作区里塞。工作区是独立的整页，左上角的 M 回到 Momoko 面板。
+- **能配第三方 API**：设置 › 模型供应商里「本机登录」和「第三方接口」分开列，每个 Agent 选默认账户；会话里模型菜单最上面选用哪个账户。
 
-**Code 页（`Main.dc.html`、`AgentNewPC.dc.html`、`AgentMobile.dc.html`）**
-- 三栏：会话栏、中间（标签页 + 对话或文件）、右侧面板；左右两栏都能收起。
-- 会话栏按「工作区 → 会话」分层：工作区一行，可折叠，名称后面带 Git 分支；悬停出现「⋯」（信息卡：分支、会话数、目录、编辑工作区）和「+」（在这个工作区新建会话）。会话每条一行：状态点、标题、Agent 标记；超过 4 个先显示 4 个，下面「展开显示」。不属于任何工作区的会话归在「无工作区」。
-- 会话菜单：重命名、**复刻对话**、**在新工作树里复刻**、（移到外层）、导出记录、归档、删除。复刻的是对话；「在新工作树里复刻」是把复刻出来的对话放到一个新工作树里跑，工作树名字自动生成，不让用户填。复刻出来的会话缩进排在主会话下面；可以「移到外层」，之后不再缩进、删主会话时也不带上它，但会话信息里保留「复刻自」。删除主会话时询问是否连同复刻出来的会话一起删，不勾就把它们移到外层保留。**没有**「切换或新建分支」。
-- 中间上方是标签：第一个是对话，后面是打开的文件和子 Agent 的会话。标签多的时候不挤压别的组件，用右侧的「全部标签」菜单切换。
-- 对话里：思考过程可展开收起；工具调用一行一个；改动有内联 diff；需要批准时出批准卡片；一轮结束有一行摘要，带可展开的 token 用量。
-- 输入框：进行中且输入为空时，发送按钮变成停止，有输入才变回发送；附件、`@` 引用文件、`/` 命令。**在输入框开头打 `/` 就弹出命令提示**并按输入过滤，回车选第一项。命令分三组：Momoko 内置、Agent 自己的命令、技能（见第 7 节）。
-- 输入框下面一行是无边框的选择器：上下文占用（点开看已用 / 上限的具体数值）、权限模式（包含「自动」）、模型和推理强度。模型选择是紧凑的级联菜单：当前供应商下的模型 → 更多模型 → 推理强度。**每个模型能选的推理强度不一样**。
-- 右侧面板四个标签：改动、文件、任务、会话。任务是后台任务（进行中 / 已完成），不是终端；**子 Agent 点开是它自己的会话**（只读，开在中间的标签里），命令类任务点开看输出。「会话」标签里有：状态、Agent、分支、上下文卡片（分类明细）、Token 用量卡片（输入、输出、缓存命中、思考、缓存写入、缓存命中率、最近一轮）、信息列表（工作区、分支、工作树、复刻自……）、本会话的 MCP（只显示名称）和技能。
-- 新会话页：输入框在最下面；右侧「本次会话的设置」里选工作区（包含「不用工作区」，下拉最后一项是**在本页弹窗里添加工作区**，不是跳去管理页）、**添加文件夹**（一次会话可以带多个目录）、是否在独立工作树里运行、本次开启哪些 MCP（只显示名称和开关）。新建时直接套用工作区的默认配置，要改再点开选择器。
+**接法**
+- **有自己接口的用自己的**：Claude Code 走 Go 写的 Agent SDK 客户端（不要 Node），Codex 走 codex app-server。没有自己接口的（Gemini CLI、现有的 Antigravity、设置里自己加的）走 ACP。
+- **两种不叠加**：有自己接法的不再加一层 ACP 兜底。迁移期间旧的 ACP 接法可以先留着，新接法跑稳后删掉，不长期并存。
 
-**Agent 管理（七个标签，一个菜单一个页面，页内用 `?tab=`）**
-- 会话：状态筛选带数量、按标题搜索、每行归档 / 取消归档和删除、勾选后批量归档 / 导出 / 删除；「已归档」筛选下有带确认的「删除全部归档会话」。运行中或等待批准的会话可以展开看进程信息（命令、PID、内存、已运行），只读。**这一页不能停止会话、不能结束进程**，停止只在会话里做；还在运行的会话不能归档。
-- 工作区：一行一个，行内「新会话」「查看文件」（本页弹窗浏览目录，只读）「编辑」「⋯」。**没有打开终端**。弹窗：目录从哪来（服务器上已有的目录 / 从 Git 克隆）、名称、目录、默认模型、默认推理强度、默认权限模式、默认开启的 MCP、项目指令（AGENTS.md / CLAUDE.md）。
-- 模型供应商：分「官方账号」和「第三方接口」两组。官方账号的登录由 Momoko 保管，同一家可以登录多个账号，各自作为一个供应商被选择；行上显示额度（5 小时、本周，各带重置时间和已用百分比）。第三方接口的表单见第 4.3 节。
-- MCP：名称、说明、传输方式（stdio：命令、参数、环境变量；HTTP：地址、请求头）、新会话默认开启、测试连接；支持粘贴 `mcpServers` JSON 导入。
-- 技能：列表带启用开关；编辑器是文件列表加文本框，可以增删文件、改路径；可以从压缩包、Git 地址、服务器目录导入。
-- 运行时：每个 Agent 一行（安装方式：Momoko 下载并更新 / 用服务器上已有的命令；重新检测；检查更新），可以添加其它 ACP Agent（名称 + 启动命令）。「同时运行的 Agent 进程上限」和「空闲后结束进程」都是**自己输入数字**（后者单位分钟，0 表示不自动结束）。
-- 通知：因为 Agent 在服务器上跑，关了网页还在继续，所以要能通知到人。三个时机开关（等待批准时、一轮结束时、出错时）和四种方式（Discord、Telegram、飞书、QQBot），见第 8 节。
+**工作区（`Main.dc.html`）**
+- 右边面板三个标签：**Git、任务、上下文**。不要「会话」标签，不要预览面板，不加内置浏览器。
+- **Git 标签就是 Momoko 现在的 Git 面板**（`frontend/src/views/agent/code/git`、`locales/extra/agent-git.ts`、`pkg/agentgit`），顶栏的分支菜单用同一份状态。原版点提交或储藏在中间打开，这里 Agent 模式中间是对话，所以在面板里展开。
+- **上下文标签只有 Claude Code 的会话有**，标签上直接显示百分比，内容和在 Claude Code 里输入 `/context` 看到的一样（系统提示、工具、MCP、记忆文件、消息各占多少），能直接压缩，每轮结束后自动更新。输入框右边的「上下文 N%」也打开它。
+- **要有子 Agent**：主会话派出的子 Agent 在对话里一行，点开在中间标签里看它自己的对话（顶上能切回主会话），右边面板跟着换成它改的文件和任务；等待批准、完成、停止都有状态。
+- 一轮没跑完时发的消息排队，能撤回、立即发送，或「插入」补进正在跑的这一轮。每轮结束一行摘要：token、缓存率、速度。
+- 提问卡片（Agent 问你问题）、批准卡片、计划确认、退回这一轮、改旧消息再发、复刻都按原型做。
 
-## 2. 架构
+**设置（`Settings.dc.html`）**
+- **多用弹窗，不要全部展开**：页面上只列结果，新建、编辑、配置都在弹窗里；删除统一再确认一次。
+- MCP 服务器、技能、子智能体、钩子都**分两组**：Agent 自己配置的只读给你看；Momoko 加的在启动会话时带进去，**不改 Agent 自己的配置文件**。
+- **本机登录也要能配代理**，代理照 Momoko 现在的做法：sing-box 节点加沙箱（`pkg/agentsandbox`、`pkg/agentproxy`），不用 `HTTPS_PROXY` 这类环境变量。配了代理的 Agent 进程连同它跑的命令和 MCP 服务器都关在沙箱里，代理断了就没网，不会改成直连。只有 Linux 有。
+- 选「全部放行」（Claude Code）或「完全访问」（Codex）当默认模式前要再确认一次。
+
+**尺寸和字**：照旧版的紧凑规范：按钮高约 30（小号 26）、胶囊形；图标按钮 26 到 30、圆角 8 到 9；输入框 32、圆角 10；菜单项 30；弹窗宽约 560、圆角 16。正文 13，说明 12，标签类 11.5，字重最多 600。
+
+## 2. 架构改动
 
 ```
-浏览器 ──HTTP / WebSocket──► Momoko 主 server
-                              ├─ 会话服务：会话、记录、权限请求、事件广播
-                              ├─ ACP 客户端（JSON-RPC over stdio）
-                              │     └─ Agent 进程运行器（管道，不是 PTY）
-                              │           ├─ claude-agent-acp ──► Claude Code
-                              │           ├─ codex-acp ────────► Codex
-                              │           └─ 其它 ACP Agent
-                              ├─ 配置：工作区 / 供应商 / MCP / 技能 / 运行时 / 通知
-                              └─ 通知发送：Discord / Telegram / 飞书 / QQBot
+浏览器 ──HTTP / WebSocket──► Momoko server
+                              ├─ 会话引擎 pkg/agentrun（统一的会话接口，事件落库带序号）
+                              │    ├─ Claude Code：Go 写的 Agent SDK 客户端 ── stdin/stdout 流式 JSON ──► 本机 claude
+                              │    ├─ Codex：app-server 客户端（pkg/jsonrpc）── JSON-RPC ──► codex app-server
+                              │    └─ ACP 客户端（pkg/acp）──► Gemini CLI、Antigravity、自己加的 Agent
+                              ├─ 事件分发 pkg/agenthub，进程看管 pkg/agentproc（管道，不是 PTY）
+                              ├─ 沙箱 pkg/agentsandbox + sing-box
+                              └─ Git pkg/agentgit、文件 pkg/agentfs、通知 pkg/agentnotify
 ```
 
-- **ACP 客户端**：Go 实现，调研时找到的 SDK 是 `github.com/coder/acp-go-sdk`（`acp.NewClientSideConnection`），`go.mod` 里还没有，需要加。
-- **进程运行器要新写**：`pkg/servercore` 是基于 PTY 的，承载不了 stdio 上的 JSON-RPC。需要一个用管道接 stdin / stdout、单独收 stderr 的子进程运行器，负责启动、空闲回收、并发上限、异常退出上报。
-- **长连接**：对话事件走原始 WebSocket，照现有做法在 service 上实现 `RegisterWsServer`，在 `internal/server/http.go` 注册，在 `internal/server/authz.go` 的 `wsRoutePermissions` 里加权限。Kratos 请求有 15 秒超时，Agent 的一轮可能跑很久：发起一轮的接口要立刻返回，后续靠 WebSocket 推事件；需要脱离请求生命周期的地方用 `context.WithoutCancel`（仓库里已有同样用法）。
-- **会话和 Agent 进程解耦**：进程可以空闲回收，下次打开会话时用 ACP 的加载 / 恢复把上下文接回来。浏览器断开不影响进程，重连后补发缺的事件，所以事件要落库并带序号。
-- **远程节点**：管理页和 Code 页要能在远程节点上用，走现有的节点代理（`internal/server/node_proxy.go`、`node_policy.go`）。注意：`internal/server/grpc.go` 目前注册的服务比 `node_policy.go` 允许的少，新增 Agent 服务时两边都要加，并顺手核对现有的缺口。
-- **密钥**：API Key、MCP 的环境变量值和请求头、通知渠道的令牌都用 `pkg/secretbox` 加密保存，接口只返回脱敏后的后几位。
-- **适配器**（调研时的情况，实现前以各自仓库当前的 README 为准）：
-  - Claude Code：`@agentclientprotocol/claude-agent-acp`，有打包了 Claude CLI 的独立发行包；相关环境变量 `CLAUDE_CODE_EXECUTABLE`、`CLAUDE_AGENT_ACP_PROTOCOL`；支持通过 `_meta.claudeCode.options` 透传 Claude SDK 的选项。
-  - Codex：`@agentclientprotocol/codex-acp`（zed-industries 的那个已归档）；相关环境变量 `CODEX_API_KEY`、`OPENAI_API_KEY`、`NO_BROWSER`、`CODEX_CONFIG`、`MODEL_PROVIDER`、`CODEX_PATH`、`INITIAL_AGENT_MODE`。
+现状：三家都经 ACP 适配器接（`pkg/agentdriver` 的 `claude-agent-acp`、`codex-acp`、`agy acp`），`Driver` 接口里 `Adapter`、`Launch` 都是为 ACP 服务写的，`pkg/agentrun` 也按 ACP 的会话更新组织。
 
-## 3. ACP 能力对照
+要改的：
+- **抽一层会话接口**：开会话、恢复、复刻、退回、发消息、补话（steer）、打断、回应批准和提问、换模型 / 推理强度 / 权限模式、读上下文和用量，以及一条统一的事件流。ACP 变成其中一种实现；`agentdriver` 里只和 ACP 有关的方法挪进 ACP 那一边。前端尽量只认统一后的事件。
+- **Claude Code 客户端**：官方 Agent SDK 只有 Python 和 TypeScript，但它本身只是启动本机的 `claude`，走 stdin / stdout 的流式 JSON 加控制消息。用 Go 照官方 TypeScript SDK（`@anthropic-ai/claude-agent-sdk`）的源码做一份：启动参数、控制请求和回应的格式都照它。控制消息没有公开文档，要固定 Claude Code 的版本范围，跟着官方 SDK 的更新改。
+- **Codex 客户端**：`codex app-server` 是一行一条的 JSON-RPC，直接用 `pkg/jsonrpc` 的连接。
+- **第三方接口**：Claude Code 用 SDK 的 `env` 传（现在 `APIEnv` 的做法），Codex 在启动 app-server 时传配置（`-c` 是否被接受要实测，见第 6 节）。
+- **Momoko 加的 MCP、技能、子智能体、钩子**：启动会话时作为参数带进去（Claude Code 的 `mcpServers`、`agents`、`hooks`、`skills`），不写进 `~/.claude`、`~/.codex` 或项目里的配置文件。
 
-状态是 2026-11 调研时的情况。「需要声明」的能力，Agent 没声明就不能用，对应的界面元素不出现。
+## 3. 每家接口对照
 
-| 界面上的东西 | ACP 里对应什么 | 状态 |
-|---|---|---|
-| 新建会话（工作目录 + MCP 列表） | `session/new` 的 `cwd`、`mcpServers` | 稳定。stdio 类型的 MCP 必须支持，HTTP 类型按 Agent 能力 |
-| 打开历史会话 | `session/load`、恢复 | 已定稿，需要声明 |
-| 会话列表、删除、关闭 | 会话列表 / 删除 / 关闭 | 已定稿，需要声明。Momoko 自己也存一份会话表，列表以自己的为准 |
-| 发消息、停止 | `session/prompt`、`session/cancel` | 稳定 |
-| 批准卡片 | `session/request_permission` | 稳定 |
-| 工具调用、内联 diff、计划、图片和文件引用 | 会话更新里的工具调用、计划、内容块 | 稳定 |
-| `/` 命令里 Agent 那一组 | `available_commands_update` | 稳定 |
-| 模型、推理强度、权限模式的选择器 | 会话配置项（`mode`、`model`、`thought_level` 等类别），`session/set_config_option` | 已定稿。**客户端只能在 Agent 列出的值里选** |
-| 上下文已用 / 上限 | `usage_update` 的 `used`、`size`（还有可选的 `cost`） | 已定稿 |
-| 上下文分类明细 | ACP 没有。Claude Agent SDK 有 `getContextUsage()`，`/context` 也能在非交互模式用 | 不在协议里，适配器是否转出要实测 |
-| 每轮 token、Token 用量卡片、缓存命中率 | 一轮结束时的 `usage`（总数、输入、输出、思考、缓存读、缓存写） | **Draft 提案**，口径还没定 |
-| 添加文件夹 | `additionalDirectories`（新建、加载、恢复时整体给一个数组） | 2026-06 定稿，需要声明 |
-| 复刻对话、在新工作树里复刻 | `session/fork`，参数同加载会话，可以给不同的 `cwd` | **在不稳定标志后面**，需要声明；Agent 可以拒绝换目录的复刻 |
-| 子 Agent 的会话 | Claude 适配器列出支持子 Agent 的记录 | 适配器自己的能力，Codex 侧要实测 |
-| 会话标题 | 会话信息更新（Agent 给标题） | 已定稿。用户重命名存在 Momoko 自己的库里，不回写 Agent |
-| 压缩上下文 | 压缩相关提案没定稿 | 用 Agent 自己的 `/compact` 命令 |
-| 官方账号额度 | ACP 没有 | 见第 9 节 |
-| 第三方接口 | 供应商相关提案没定稿 | 启动 Agent 进程时用环境变量或配置注入，见第 4.3 节 |
-| 会话里某个 MCP 连没连上、有几个工具 | ACP 不上报 | 不显示。连接状态只在管理页的「测试连接」里由 Momoko 自己测 |
+下面的名字都核对过官方文档（Claude Agent SDK TypeScript 参考、codex app-server 文档，2026-12）。
 
-「在新工作树里复刻」的做法：Momoko 自己用 `git worktree add` 建工作树（名字自动生成），再以那个目录调 `session/fork`。新会话页的「在独立工作树里运行」同理，先建工作树再以它为 `cwd` 新建会话。
+**Claude Code（Agent SDK 的选项和方法）**
 
-## 4. 数据与配置
+| 原型里的东西 | 对应 |
+|---|---|
+| 六种权限模式：每次询问、自动接受编辑、只做计划、自动判断、不问就拒绝、全部放行 | `permissionMode`：`default`、`acceptEdits`、`plan`、`auto`、`dontAsk`、`bypassPermissions`；会话中途换用 `setPermissionMode`（换到 `bypassPermissions` 要先开 `allowDangerouslySkipPermissions`） |
+| 批准卡片、「总是允许」 | `canUseTool` 回调；它给的 `suggestions` 原样回给 `updatedPermissions`，会写进 `.claude/settings.local.json` |
+| 提问卡片 | `AskUserQuestion` 工具（`toolConfig.askUserQuestion`） |
+| 计划确认 | 只做计划模式下的 `ExitPlanMode`，用户选了开始再 `setPermissionMode` |
+| 模型、推理强度 | `setModel`、`supportedModels`；`effort`（`low` 到 `max`）、`thinking` |
+| 打断、补话 | `interrupt`；输入流里接着写 |
+| 恢复、复刻、退回对话 | `resume`、`forkSession`、`resumeSessionAt` |
+| 按消息还原文件 | `enableFileCheckpointing` 加 `rewindFiles(userMessageId, { dryRun })`，先 dryRun 给用户看会改哪些 |
+| 上下文明细 | `getContextUsage` |
+| `/` 命令 | `supportedCommands`，中途变化看 `SDKCommandsChangedMessage` |
+| 子 Agent | `agents`（`AgentDefinition`：`description`、`prompt`、`tools`、`model`、`effort`、`background`、`maxTurns`、`omitClaudeMd` 等）、`supportedAgents`；进度一句话 `agentProgressSummaries`；子 Agent 的消息带 `parent_tool_use_id` |
+| 钩子 | `hooks`；对话里的钩子行来自钩子开始和结束的消息（`includeHookEvents`） |
+| 下一句建议 | `promptSuggestions` |
+| 花费上限 | `maxBudgetUsd`（客户端估算，要留余量） |
+| 后台任务 | `backgroundTasks`、`stopTask`、`SDKTaskNotificationMessage` |
+| 会话里的 MCP 开关 | `mcpServerStatus`、`toggleMcpServer`、`reconnectMcpServer` |
+| 回复风格 | `outputStyle`，写在 `settings` 里，不是单独的选项 |
+| 账户信息 | `accountInfo` |
+| 添加文件夹 | `additionalDirectories` |
 
-用 ent 建表，筛选、搜索、计数、统计全部写在 SQL 里，不要查出来再在内存里处理。业务错误统一 400，凭证错误 401。
+**Codex（app-server 的方法和通知）**
 
-### 4.1 会话
+| 原型里的东西 | 对应 |
+|---|---|
+| 会话 | `thread/start`、`thread/resume`、`thread/fork`、`thread/list`、`thread/read`、`thread/name/set`、`thread/archive` |
+| 退回对话 | `thread/revert`（不动文件，文件用 Momoko 自己的检查点还原）。`thread/rollback` 已经去掉了 |
+| 发消息、补话、打断 | `turn/start`、`turn/steer`（要带 `expectedTurnId`）、`turn/interrupt` |
+| 批准卡片 | `item/commandExecution/requestApproval`、`item/fileChange/requestApproval`（允许、本会话都允许、拒绝、取消，命令还能改执行规则） |
+| 权限申请卡片 | `item/permissions/requestApproval`：给一部分网络或文件权限，范围是这一轮或整个会话 |
+| 提问卡片 | `item/tool/requestUserInput` |
+| 审查 | `review/start`：未提交的改动、和某个分支比、某个提交、按自定义要求 |
+| 压缩 | `thread/compact/start` |
+| 目标 | `thread/goal/set`、`thread/goal/get`、`thread/goal/clear`，变化看 `thread/goal/updated` |
+| 计划、本轮改动 | `turn/plan/updated`、`turn/diff/updated` |
+| 用量 | `thread/tokenUsage/updated` |
+| 限额、套餐 | `account/rateLimits/read`、`account/rateLimits/updated`、`account/read` |
+| 登录 | `account/login/start`（`chatgpt`、`chatgptDeviceCode`、`apiKey`）、`account/logout` |
+| 网页搜索行 | `webSearch` 条目（搜索、打开页面、在页面里找） |
+| 子 Agent | `collabToolCall` 条目，子会话的来源类型 `subAgent*`，`thread/list` 能按 `parentThreadId` 筛 |
+| 模型、推理强度 | `model/list`（每个模型能选的推理强度）、`turn/start` 的 `effort` 和 `summary` |
+| 沙箱和批准策略 | `thread/start` 的 `sandbox`（`readOnly`、`workspaceWrite`、`dangerFullAccess`）和 `approvalPolicy` |
+| MCP、技能、钩子 | `mcpServerStatus/list`、`skills/list`、`hooks/list` |
+| 从别的 Agent 导入配置 | `externalAgentConfig/detect`、`externalAgentConfig/import`（会写进 Codex 自己的配置，所以只在用户点了才做） |
 
-- 会话表：标题（用户重命名后的）、Agent、工作区、附加文件夹、工作树名、供应商、模型、推理强度、权限模式、状态（运行中 / 等待批准 / 空闲 / 出错 / 已归档）、Agent 侧的会话 ID、复刻来源（父会话 ID）、是否已移到外层、最近活动时间、累计 token（Agent 给了才累加）。
-- 事件表：会话 ID、序号、类型、内容。用于回放、断线重连补发和导出记录。
-- 进程信息（PID、内存、已运行）是运行器的实时状态，不落库。
+**ACP**：`pkg/acp` 照旧，不能复刻、不能退回对话的 Agent 只能用 Momoko 的检查点还原文件。
 
-### 4.2 工作区
+## 4. 实施顺序
 
-名称、目录、Git 信息（是否仓库、当前分支，实时读）、默认模型（连带确定供应商和 Agent）、默认推理强度、默认权限模式、默认开启的 MCP。项目指令文件（AGENTS.md / CLAUDE.md）直接读写工作区目录里的文件，用 `pkg/file` 的受限访问，不另存一份。「查看文件」同样只读地列目录。
+每一步一个 PR，做完一步就能用一步：
 
-### 4.3 模型供应商
+1. **实测**：先写个小程序在服务器上把第 6 节跑一遍，结果记在这个文件里，免得做到一半返工。
+2. **抽出会话接口**：`pkg/agentrun`、`pkg/agentdriver` 按第 2 节拆开，ACP 变成其中一种实现，行为不变。
+3. **接 Codex**：app-server 客户端，改动最小，正好验证新接口。
+4. **接 Claude Code**：Go 版 Agent SDK 客户端，工作量最大。
+5. **改前端**：`frontend/src/views/agent` 按原型改，先 Agent 模式和右边面板，再设置页的弹窗，最后 IDE 模式。
+6. **补两家特有的功能，删旧接法**：审查、限额、目标、钩子、子智能体定义、下一句建议、花费上限；新接法跑稳后删掉 `claude-agent-acp`、`codex-acp` 那条路。
 
-- 官方账号：哪家、名称、谁可以用（只有我自己 / 所有能用 Agent 的成员）、登录状态。登录流程是 Momoko 在服务器上发起，给用户一个授权链接，用户在自己浏览器里登录后把授权码贴回来。每个账号用单独的配置目录隔离，启动 Agent 进程时指到对应目录。
-- 第三方接口：名称、接口协议（Anthropic 兼容给 Claude Code 用，OpenAI 兼容给 Codex 用）、接口地址、API Key、**模型目录**、主模型和快速模型（或默认模型）、额外环境变量。
-- 模型目录参考 dsh 的做法：「获取可用模型」从接口拉列表，也可以手动添加模型 ID。每个模型有「模型选项」，里面是**推理等级表：每行一个「等级」加「API 参数值」**。自定义接口的模型 Agent 不知道它支持哪些推理强度，必须由用户在这里声明；会话里的推理强度菜单只列这里声明过的等级，一行都没有就不出现这个菜单。
-- 「添加一级」按 off → low → medium → high → xhigh → max 的顺序自动带出比当前最高一档更高的那一档（等级名和参数值一起填好，off 的参数值留空表示不带这个参数）；中间有缺的按顺序补进对应位置；六档全有之后再加才是空白行。新模型默认带 off / low / medium / high。
+## 5. 不做的
 
-### 4.4 MCP、技能、运行时、通知
+- 不给有自己接口的 Agent 加 ACP 兜底。
+- 不做预览面板，不加内置浏览器，右边面板没有「会话」标签。
+- 不改 Agent 自己的配置文件（只有用户在设置里点「从别的 Agent 导入配置」时写 `~/.codex`）。
+- 不估算 Agent 没给的数字（限额百分比、花费、上下文明细都只显示接口给的）。
 
-- MCP 服务器：名称、说明、传输方式、命令 + 参数 + 环境变量或地址 + 请求头、新会话默认开启。新建会话时把选中的那些放进 `mcpServers`。
-- 技能：名称、说明、来源、是否启用，文件放在服务器上的技能目录里，只存一份；起会话时经 ACP 的 additionalDirectories 把启用的技能目录交给 Agent，不复制。
-- 运行时：每个 Agent 的安装方式和启动命令、检测结果；全局的并发上限和空闲时长放在现有的 `configs` 键值表里。
-- 通知：三个时机开关；每种方式的配置和是否启用。
+## 6. 需要实测的清单
 
-## 5. 路由与文件落点（建议）
+1. `codex app-server` 是否接受 `-c` 覆盖配置（app-server 文档没列这个参数）。第三方接口和沙箱设置怎么传都看这个结果。
+2. Claude Code 控制消息在固定版本上的实际格式：批准、打断、换模式、换模型、`rewindFiles`、`getContextUsage`。注意有报告说 `getContextUsage` 在某些接入方式下会额外计费，只在打开上下文标签和一轮结束时取。
+3. 各 Agent 实际的 `/` 命令列表。
+4. Codex 限额实际有哪几个窗口（原型按 5 小时和每周画），本机登录以外的账户有没有。
+5. Codex 子 Agent（`collabToolCall`）在事件里的样子，能不能像 Claude Code 那样单独打开它的对话。
+6. Codex 钩子的事件名（原型里 Codex 那一组是空的）；`approvalPolicy` 各取值的原名。
+7. `thread/goal` 的状态取值（原型写的是进行中、已暂停、已完成）。
+8. `externalAgentConfig` 实际会搬哪些东西（原型写的是 MCP 服务器、技能、CLAUDE.md 变成 AGENTS.md）。
+9. Claude Code 三种回复风格的正式名字（原型写默认、解释型、学习型）。
+10. **登录限制**：Anthropic 不允许第三方产品提供 claude.ai 账号登录。Momoko 如果给别人用，Claude Code 这边要用 API 密钥。
 
-- 接口定义放 `api/proto/v1/` 下新的 proto，`make api` 生成；biz / data / service 照现有分层放在 `internal/` 下。
-- 前端：`frontend/src/views/agent/` 下分 Code（会话进行中、新会话）和管理页；菜单加一个「Agent」分组，两项：Code、Agent 管理；管理页的七个标签用 `?tab=sessions|workspaces|providers|mcp|skills|runtimes|notify`，定义照 `frontend/src/config/pageGroups.ts` 的写法；文案写在 `frontend/src/locales/extra/agent.ts`。
-- 代码和 diff 展示用项目里已有的 Monaco（DiffEditor 目前还没接，需要接上）；对话里的 Markdown 用已有的 markdown-it。
-
-## 6. 逐页对照
-
-实现每一页前先读对应的原型文件，模板是布局，`renderVals()` 里每个处理函数就是那个控件应该有的效果。几处容易漏的：
-
-- `Main.dc.html`：会话栏的 `groupOf` / `nest`（分层、折叠、展开显示、复刻缩进）、会话菜单和重命名、删除两个弹窗、标签页（对话 / 文件 / 子 Agent）、批准卡片的四种状态（等待、允许、拒绝、停止）、输入区的各个弹层、右侧四个标签。文件里还留着「切换分支」「放进工作树」两个旧弹窗的模板，已经没有入口，不要实现。
-- `AgentNewPC.dc.html`：添加工作区弹窗、添加文件夹、Agent 和模型的级联选择。
-- `AgentProvidersPC.dc.html`：`modelRows` 里的推理等级表和 `addRow` 的预设规则，官方账号登录弹窗的两步。
-- `AgentMcpPC.dc.html`：`doPaste` 对 `mcpServers` JSON 的解析。
-- `AgentSessionsPC.dc.html`：归档规则、删除全部归档的确认。
-
-手机端目前只有 Code 页的原型（会话列表、会话菜单、附件、权限模式、模型和推理强度、MCP 开关都是底部面板）。管理页的手机版没画，照 `../IMPL_BRIEF.md` 的规则做：列表行改成卡片，表单单列。
-
-## 7. 内置命令和内置 MCP
-
-`/` 命令的第一组是 Momoko 内置的，目前两个：
-
-- `/install-skill`：把一个技能装到 Momoko，后面跟 Git 地址或压缩包链接。
-- `/install-mcp`：把一个 MCP 服务器装到 Momoko，后面跟它的地址或安装说明。
-
-做法：Momoko 给每个会话带一个自己的内置 MCP 服务，提供「安装技能」「添加 MCP 服务器」这类工具，再配上内置技能教 Agent 怎么用。用户发出命令后，Agent 去读对方的说明，然后调用工具写进 Momoko 的配置。因为是工具调用，照常走批准卡片，批准后才生效，装好的东西出现在 Agent 管理对应的页面里。命令本身是客户端这边的快捷方式，展开成一条发给 Agent 的消息。
-
-## 8. 通知
-
-- 时机：等待批准时、一轮结束时、出错时（进程异常退出，或供应商登录过期）。
-- 方式和各自要填的：Discord（Webhook 地址）、Telegram（Bot Token、Chat ID）、飞书（机器人 Webhook 地址、可选的签名密钥）、QQBot（AppID、AppSecret、发给谁）。必填项填完才能保存，保存后自动启用；每种都能发一条测试。
-- **QQBot 的字段是按 QQ 官方机器人写的，用户还没确认**。如果实际用的是 OneBot 一类（HTTP 地址加 Token），字段要换，实现前先问。
-- 通知的内容（标题、是否带会话链接、能否直接在消息里批准）原型没有画，实现前先和用户确认。
-- 站内通知（右上角铃铛）照常发，不在这一页配置。
-
-## 9. 需要实测的清单
-
-这些直接决定界面上的东西出不出现，动手前先用两个适配器各跑一遍：
-
-1. Claude 适配器在当前协议版本下是否提供会话列表、恢复、会话配置项（它的 README 把其中一些列在 v2 草案下）。
-2. Codex 适配器的会话恢复。
-3. 两个适配器是否发 `usage_update`，一轮结束时是否带 token 用量，字段口径（缓存写入算不算进输入）。
-4. 两个适配器是否声明 `additionalDirectories` 和 `session/fork`，复刻时能否换工作目录。
-5. 上下文分类明细能否从 Claude 适配器拿到；拿不到时在会话里发 `/context` 再解析是否可行。注意有报告说 `getContextUsage()` 在某些接入方式下每次调用会产生额外计费，不要每轮自动刷新，打开面板时取一次。
-6. 官方账号额度：Claude 一侧有资料说适配器把 SDK 的限额事件放在 `_claude/rateLimit` 扩展字段里转发，但百分比可能平时不给；Codex 一侧有 `account/rateLimits/read`，但那是它自己的 app-server 协议，不是 ACP。读不到百分比时只显示重置时间或者不显示。
-7. 第三方接口怎么注入：Claude Code 走哪些环境变量、Codex 走 `MODEL_PROVIDER` / `CODEX_CONFIG` 是否够用。
-8. 用户在模型目录里填的推理等级参数值，怎么对应到各 Agent 自己的推理强度设置。
-9. 官方账号多账号登录：每个账号一个配置目录的做法在两家 CLI 上是否都成立，授权码流程在无浏览器的服务器上怎么走（Codex 有 `NO_BROWSER`）。
-10. Codex 的子 Agent 记录能否像 Claude 一样拿到。
-
-## 10. 检查
+## 7. 检查
 
 - 后端：`go build ./...`、`go vet ./...`、相关包的 `go test`；改了 proto 先 `make api`。
 - 前端：`cd frontend && pnpm exec vue-tsc --build`（内存不够时加 `NODE_OPTIONS=--max-old-space-size=6144`），打包 `pnpm exec vite build`。
-- 功能自查：照第 1 节逐条过；每个画出来的控件点一遍；Agent 不支持的能力对应的元素确实不出现。
+- 功能自查：照第 1 节逐条过；原型里每个画出来的控件点一遍；Agent 不支持的能力对应的元素确实不出现。
 
 ## 参考
 
-- ACP 文档：<https://agentclientprotocol.com>（会话建立 `/protocol/v1/session-setup`；提案 `/rfds/additional-directories`、`/rfds/session-fork`、`/rfds/end-turn-token-usage`、`/rfds/session-compaction`）
-- dsh 的模型供应商配置：<https://deepseek-harness.github.io/deepseek-harness/guide/providers>
+- Claude Agent SDK TypeScript 参考：<https://code.claude.com/docs/en/agent-sdk/typescript>
+- codex app-server：<https://developers.openai.com/codex/app-server>
+- ACP：<https://agentclientprotocol.com>
