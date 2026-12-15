@@ -16,7 +16,6 @@ import (
 	"sync"
 	"time"
 
-
 	"momoko/pkg/agentsandbox"
 	"momoko/pkg/sysenv"
 )
@@ -38,9 +37,9 @@ type Config struct {
 
 // Process 一个正在运行（或已经退出）的进程。
 type Process struct {
-	cmd       *exec.Cmd
-	stdin     io.WriteCloser
-	stdout    io.ReadCloser
+	cmd    *exec.Cmd
+	stdin  io.WriteCloser
+	stdout io.ReadCloser
 
 	mu     sync.Mutex
 	stderr []byte

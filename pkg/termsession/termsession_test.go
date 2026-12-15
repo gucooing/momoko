@@ -30,7 +30,7 @@ func (f *fakeProgram) Write(p []byte) (int, error) {
 	f.input = append(f.input, p...)
 	return len(p), nil
 }
-func (f *fakeProgram) Resize(int, int) error  { return nil }
+func (f *fakeProgram) Resize(int, int) error { return nil }
 func (f *fakeProgram) Done() <-chan struct{} { return f.done }
 func (f *fakeProgram) Close() {
 	f.once.Do(func() {

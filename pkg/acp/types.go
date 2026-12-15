@@ -183,11 +183,11 @@ type McpCapabilities struct {
 
 // SessionCapabilities v1：需要声明才能用的会话能力，字段出现就表示支持。
 type SessionCapabilities struct {
-	Fork                  Marker `json:"fork,omitempty"`
-	Resume                Marker `json:"resume,omitempty"`
-	Close                 Marker `json:"close,omitempty"`
-	Subagents             Marker `json:"subagents,omitempty"`
-	List                  Marker `json:"list,omitempty"`
+	Fork      Marker `json:"fork,omitempty"`
+	Resume    Marker `json:"resume,omitempty"`
+	Close     Marker `json:"close,omitempty"`
+	Subagents Marker `json:"subagents,omitempty"`
+	List      Marker `json:"list,omitempty"`
 }
 
 type AgentCapabilities struct {
@@ -212,7 +212,7 @@ type AgentCapabilitiesV2 struct {
 			Stdio Marker `json:"stdio"`
 			HTTP  Marker `json:"http"`
 		} `json:"mcp"`
-		Fork                  Marker `json:"fork"`
+		Fork Marker `json:"fork"`
 	} `json:"session"`
 }
 
@@ -262,12 +262,12 @@ func (r *InitializeResponse) Features() Features {
 		return Features{
 			Image: c.PromptCapabilities.Image, Audio: c.PromptCapabilities.Audio, EmbeddedContext: c.PromptCapabilities.EmbeddedContext,
 			McpHTTP: c.McpCapabilities.HTTP, McpSSE: c.McpCapabilities.SSE,
-			Fork:           c.SessionCapabilities.Fork != nil,
-			Resume:         c.SessionCapabilities.Resume != nil,
-			Close:          c.SessionCapabilities.Close != nil,
-			Subagents:      c.SessionCapabilities.Subagents != nil,
-			Load:           c.LoadSession,
-			List:           c.SessionCapabilities.List != nil,
+			Fork:      c.SessionCapabilities.Fork != nil,
+			Resume:    c.SessionCapabilities.Resume != nil,
+			Close:     c.SessionCapabilities.Close != nil,
+			Subagents: c.SessionCapabilities.Subagents != nil,
+			Load:      c.LoadSession,
+			List:      c.SessionCapabilities.List != nil,
 		}
 	}
 	s := r.Capabilities.Session
@@ -275,12 +275,12 @@ func (r *InitializeResponse) Features() Features {
 		return Features{}
 	}
 	f := Features{
-		Fork:           s.Fork != nil,
-		Resume:         true,
-		Close:          true,
-		Subagents:      true,
-		ToolCancel:     true,
-		List:           true,
+		Fork:       s.Fork != nil,
+		Resume:     true,
+		Close:      true,
+		Subagents:  true,
+		ToolCancel: true,
+		List:       true,
 	}
 	if p := s.Prompt; p != nil {
 		f.Image, f.Audio, f.EmbeddedContext = p.Image != nil, p.Audio != nil, p.EmbeddedContext != nil
@@ -345,9 +345,9 @@ func (m McpServer) MarshalJSON() ([]byte, error) {
 
 // SessionSetup 新建、恢复、复刻会话时共用的参数（两个版本一样；v1 要求 mcpServers 一定出现）。
 type SessionSetup struct {
-	Cwd                   string      `json:"cwd"`
-	McpServers            []McpServer `json:"mcpServers"`
-	Meta                  Meta        `json:"_meta,omitempty"`
+	Cwd        string      `json:"cwd"`
+	McpServers []McpServer `json:"mcpServers"`
+	Meta       Meta        `json:"_meta,omitempty"`
 }
 
 type NewSessionRequest struct {

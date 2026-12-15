@@ -21,7 +21,7 @@ func (Vendor) ID() v1.AgentVendor { return v1.AgentVendor_AGENT_VENDOR_ANTHROPIC
 func (Vendor) Protocols() []v1.AgentApiProtocol {
 	return []v1.AgentApiProtocol{v1.AgentApiProtocol_AGENT_API_PROTOCOL_ANTHROPIC}
 }
-func (Vendor) BaseURL() string     { return "" }
+func (Vendor) BaseURL() string { return "" }
 
 // Endpoint 用户填的就是 /v1/messages 之前的那一段。
 func (Vendor) Endpoint(_ v1.AgentApiProtocol, c agentapi.Conn) string { return c.BaseURL }
