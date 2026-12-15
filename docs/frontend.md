@@ -7,7 +7,7 @@
 
 工程的安装、开发与打包命令见 [frontend/README.md](../frontend/README.md)。
 
-打包后的文件由 Momoko 自己提供（`internal/server/dist.go`），响应带 `X-Content-Type-Options: nosniff`，并且只允许被本站嵌入（`X-Frame-Options: SAMEORIGIN`、`Content-Security-Policy: frame-ancestors 'self'`），别的网站不能把后台或通行证放进 iframe 诱导点击。
+打包后的文件由 Momoko 自己提供（`internal/server/dist.go`），响应带 `X-Content-Type-Options: nosniff`，并且只允许被本站嵌入（`X-Frame-Options: SAMEORIGIN`、`Content-Security-Policy: frame-ancestors 'self'`），别的网站不能把后台或通行证放进 iframe 诱导点击。只有智商检测的公示页（`/public/iqcheck/<随机路径>`，见 [iqcheck.md](iqcheck.md)）不带这两个头，可以嵌入到别的网页。
 
 ## 页面
 

@@ -111,6 +111,11 @@ func readSSE(r io.Reader, fn func(event, data string) error) error {
 
 const slugAlphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 
+// IsSlug 是否只由 RandomSlug 用到的字符组成（不为空）。
+func IsSlug(s string) bool {
+	return s != "" && strings.Trim(s, slugAlphabet) == ""
+}
+
 // RandomSlug 生成 n 位由字母数字组成的随机路径片段。
 func RandomSlug(n int) string {
 	if n <= 0 {

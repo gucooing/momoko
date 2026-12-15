@@ -43,6 +43,8 @@ func (f distFile) hasCompressedVariant() bool {
 type distHandler struct {
 	files     fs.FS
 	distFiles map[string]distFile
+	// embeddable 允许别的网站嵌入的页面（参数为未解码的请求地址）；为 nil 时全部只允许本站嵌入
+	embeddable func(escapedPath string) bool
 }
 
 func distMiddleware() httpm.FilterFunc {
@@ -72,7 +74,9 @@ func newDistHandler() (*distHandler, bool) {
 	if !ok {
 		return nil, false
 	}
-	return newDistHandlerWithFS(distFS), true
+	handler := newDistHandlerWithFS(distFS)
+	handler.embeddable = biz.IsIQCheckPublicPage
+	return handler, true
 }
 
 // passportDistMiddleware 用户通行证 server 的前端：frontend/dist-passport（SPA 回退到它的 index.html）。
@@ -133,6 +137,9 @@ func (h *distHandler) serveDistFile(w http.ResponseWriter, r *http.Request, file
 	}
 
 	setDistHeaders(w.Header(), filePath)
+	if h.embeddable == nil || !h.embeddable(r.URL.EscapedPath()) {
+		denyEmbedding(w.Header())
+	}
 	if h.serveCompressedVariant(w, r, filePath, item) {
 		return true
 	}
@@ -282,11 +289,15 @@ func buildDistFiles(fsys fs.FS) map[string]distFile {
 	return files
 }
 
-// setDistHeaders 前端文件的缓存与安全头：浏览器不按内容猜类型；页面只允许被本站嵌入（防点击劫持）。
-func setDistHeaders(h http.Header, filePath string) {
-	h.Set("X-Content-Type-Options", "nosniff")
+// denyEmbedding 只允许被本站嵌入（防点击劫持）。
+func denyEmbedding(h http.Header) {
 	h.Set("X-Frame-Options", "SAMEORIGIN")
 	h.Set("Content-Security-Policy", "frame-ancestors 'self'")
+}
+
+// setDistHeaders 前端文件的缓存头与类型头（浏览器不按内容猜类型）。
+func setDistHeaders(h http.Header, filePath string) {
+	h.Set("X-Content-Type-Options", "nosniff")
 	switch {
 	case filePath == distIndex:
 		h.Set("Cache-Control", distCacheControlNoCache)

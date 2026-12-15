@@ -83,6 +83,15 @@ type IQCheckSiteResultStats struct {
 	Models        []IQCheckModelCount
 }
 
+// iqCheckPublicPrefix 公示页地址：/public/iqcheck/{随机路径}（前端路由 PublicIQCheck）
+const iqCheckPublicPrefix = "/public/iqcheck/"
+
+// IsIQCheckPublicPage 地址（浏览器请求的原样，未解码）是否为公示页。
+func IsIQCheckPublicPage(escapedPath string) bool {
+	slug, ok := strings.CutPrefix(escapedPath, iqCheckPublicPrefix)
+	return ok && iqcheck.IsSlug(slug)
+}
+
 const (
 	iqCheckTickType         = "iqcheck.tick"
 	iqCheckTickInterval     = time.Minute

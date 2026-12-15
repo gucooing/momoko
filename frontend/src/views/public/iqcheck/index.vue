@@ -21,7 +21,7 @@
           >
             <component :is="menuStore.iconComponents[isDark ? 'HOutline:SunIcon' : 'HOutline:MoonIcon']" />
           </button>
-          <a class="iqp-hero__login" :href="loginHref">{{ t('iqcheck.public.login') }}</a>
+          <a class="iqp-hero__login" :href="loginHref" :target="embedded ? '_blank' : undefined" rel="noopener">{{ t('iqcheck.public.login') }}</a>
         </div>
         <div class="iqp-hero__main">
           <div class="iqp-hero__copy">
@@ -351,6 +351,8 @@ const menuStore = useMenuStore()
 const fb = useFeedback()
 const isDark = computed(() => themeStore.isDarkTheme)
 const slug = String(route.params.slug || '')
+// 嵌入在别的网页里时，登录页（不允许被嵌入）在新标签页打开
+const embedded = window.self !== window.top
 const loginHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/login`
 const wide = useMediaQuery('(min-width: 1180px)')
 const narrow = useMediaQuery('(max-width: 767px)')
