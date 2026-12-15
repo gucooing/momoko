@@ -31,12 +31,13 @@ func NewAgentRepo(data *Data) biz.AgentRepo {
 }
 
 func threadRecord(row *gen.AgentThread) *biz.AgentThreadRecord {
+	options := optionsPB(row.Model, row.Effort, row.PermissionMode, row.Sandbox, row.Approval, row.AcpMode, row.OutputStyle, row.ServiceTier,
+		row.ApprovalsReviewer)
+	options.Ultracode = row.Ultracode
 	return &biz.AgentThreadRecord{
 		Thread: &v1.AgentThread{
 			Id: row.ID, Title: row.Title, AgentId: row.AgentID, ProjectId: row.ProjectID,
-			Cwd: row.Cwd, Account: &v1.AgentAccountRef{AccountId: row.AccountID},
-			Options: optionsPB(row.Model, row.Effort, row.PermissionMode, row.Sandbox, row.Approval, row.AcpMode, row.OutputStyle, row.ServiceTier,
-				row.ApprovalsReviewer),
+			Cwd: row.Cwd, Account: &v1.AgentAccountRef{AccountId: row.AccountID}, Options: options,
 			Servers: row.Servers, BudgetUsd: row.BudgetUsd, Pinned: row.Pinned, Archived: row.Archived,
 			ForkedFrom: row.ForkedFrom, CreateTime: timestamppb.New(row.CreateTime), UpdateTime: timestamppb.New(row.UpdateTime),
 		},
@@ -70,7 +71,7 @@ func (r *agentRepo) CreateThread(ctx context.Context, rec *biz.AgentThreadRecord
 	t, o := rec.Thread, rec.Thread.GetOptions()
 	c := r.data.db.AgentThread.Create().SetID(t.Id).SetTitle(t.Title).SetAgentID(t.AgentId).SetRemoteID(rec.RemoteID).
 		SetProjectID(t.ProjectId).SetCwd(t.Cwd).
-		SetAccountID(t.GetAccount().GetAccountId()).SetServers(t.Servers).SetBudgetUsd(t.BudgetUsd).
+		SetAccountID(t.GetAccount().GetAccountId()).SetServers(t.Servers).SetBudgetUsd(t.BudgetUsd).SetUltracode(o.GetUltracode()).
 		SetForkFrom(rec.ForkFrom).SetCutAt(rec.CutAt).SetResumeAt(rec.ResumeAt).SetForkedFrom(t.ForkedFrom)
 	setOptions(c.Mutation(), o)
 	if t.CreateTime != nil {
@@ -83,7 +84,7 @@ func (r *agentRepo) CreateThread(ctx context.Context, rec *biz.AgentThreadRecord
 }
 
 func (r *agentRepo) SaveThreadOptions(ctx context.Context, id, accountID string, o *v1.AgentOptions) error {
-	u := r.data.db.AgentThread.UpdateOneID(id).SetAccountID(accountID)
+	u := r.data.db.AgentThread.UpdateOneID(id).SetAccountID(accountID).SetUltracode(o.GetUltracode())
 	setOptions(u.Mutation(), o)
 	return u.Exec(ctx)
 }

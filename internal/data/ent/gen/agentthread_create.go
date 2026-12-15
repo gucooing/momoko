@@ -257,6 +257,20 @@ func (_c *AgentThreadCreate) SetNillableBudgetUsd(v *float64) *AgentThreadCreate
 	return _c
 }
 
+// SetUltracode sets the "ultracode" field.
+func (_c *AgentThreadCreate) SetUltracode(v bool) *AgentThreadCreate {
+	_c.mutation.SetUltracode(v)
+	return _c
+}
+
+// SetNillableUltracode sets the "ultracode" field if the given value is not nil.
+func (_c *AgentThreadCreate) SetNillableUltracode(v *bool) *AgentThreadCreate {
+	if v != nil {
+		_c.SetUltracode(*v)
+	}
+	return _c
+}
+
 // SetForkFrom sets the "fork_from" field.
 func (_c *AgentThreadCreate) SetForkFrom(v string) *AgentThreadCreate {
 	_c.mutation.SetForkFrom(v)
@@ -442,6 +456,10 @@ func (_c *AgentThreadCreate) defaults() {
 		v := agentthread.DefaultBudgetUsd
 		_c.mutation.SetBudgetUsd(v)
 	}
+	if _, ok := _c.mutation.Ultracode(); !ok {
+		v := agentthread.DefaultUltracode
+		_c.mutation.SetUltracode(v)
+	}
 	if _, ok := _c.mutation.ForkFrom(); !ok {
 		v := agentthread.DefaultForkFrom
 		_c.mutation.SetForkFrom(v)
@@ -538,6 +556,9 @@ func (_c *AgentThreadCreate) check() error {
 	}
 	if _, ok := _c.mutation.BudgetUsd(); !ok {
 		return &ValidationError{Name: "budget_usd", err: errors.New(`gen: missing required field "AgentThread.budget_usd"`)}
+	}
+	if _, ok := _c.mutation.Ultracode(); !ok {
+		return &ValidationError{Name: "ultracode", err: errors.New(`gen: missing required field "AgentThread.ultracode"`)}
 	}
 	if _, ok := _c.mutation.ForkFrom(); !ok {
 		return &ValidationError{Name: "fork_from", err: errors.New(`gen: missing required field "AgentThread.fork_from"`)}
@@ -673,6 +694,10 @@ func (_c *AgentThreadCreate) createSpec() (*AgentThread, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.BudgetUsd(); ok {
 		_spec.SetField(agentthread.FieldBudgetUsd, field.TypeFloat64, value)
 		_node.BudgetUsd = value
+	}
+	if value, ok := _c.mutation.Ultracode(); ok {
+		_spec.SetField(agentthread.FieldUltracode, field.TypeBool, value)
+		_node.Ultracode = value
 	}
 	if value, ok := _c.mutation.ForkFrom(); ok {
 		_spec.SetField(agentthread.FieldForkFrom, field.TypeString, value)
@@ -963,6 +988,18 @@ func (u *AgentThreadUpsert) UpdateBudgetUsd() *AgentThreadUpsert {
 // AddBudgetUsd adds v to the "budget_usd" field.
 func (u *AgentThreadUpsert) AddBudgetUsd(v float64) *AgentThreadUpsert {
 	u.Add(agentthread.FieldBudgetUsd, v)
+	return u
+}
+
+// SetUltracode sets the "ultracode" field.
+func (u *AgentThreadUpsert) SetUltracode(v bool) *AgentThreadUpsert {
+	u.Set(agentthread.FieldUltracode, v)
+	return u
+}
+
+// UpdateUltracode sets the "ultracode" field to the value that was provided on create.
+func (u *AgentThreadUpsert) UpdateUltracode() *AgentThreadUpsert {
+	u.SetExcluded(agentthread.FieldUltracode)
 	return u
 }
 
@@ -1347,6 +1384,20 @@ func (u *AgentThreadUpsertOne) AddBudgetUsd(v float64) *AgentThreadUpsertOne {
 func (u *AgentThreadUpsertOne) UpdateBudgetUsd() *AgentThreadUpsertOne {
 	return u.Update(func(s *AgentThreadUpsert) {
 		s.UpdateBudgetUsd()
+	})
+}
+
+// SetUltracode sets the "ultracode" field.
+func (u *AgentThreadUpsertOne) SetUltracode(v bool) *AgentThreadUpsertOne {
+	return u.Update(func(s *AgentThreadUpsert) {
+		s.SetUltracode(v)
+	})
+}
+
+// UpdateUltracode sets the "ultracode" field to the value that was provided on create.
+func (u *AgentThreadUpsertOne) UpdateUltracode() *AgentThreadUpsertOne {
+	return u.Update(func(s *AgentThreadUpsert) {
+		s.UpdateUltracode()
 	})
 }
 
@@ -1910,6 +1961,20 @@ func (u *AgentThreadUpsertBulk) AddBudgetUsd(v float64) *AgentThreadUpsertBulk {
 func (u *AgentThreadUpsertBulk) UpdateBudgetUsd() *AgentThreadUpsertBulk {
 	return u.Update(func(s *AgentThreadUpsert) {
 		s.UpdateBudgetUsd()
+	})
+}
+
+// SetUltracode sets the "ultracode" field.
+func (u *AgentThreadUpsertBulk) SetUltracode(v bool) *AgentThreadUpsertBulk {
+	return u.Update(func(s *AgentThreadUpsert) {
+		s.SetUltracode(v)
+	})
+}
+
+// UpdateUltracode sets the "ultracode" field to the value that was provided on create.
+func (u *AgentThreadUpsertBulk) UpdateUltracode() *AgentThreadUpsertBulk {
+	return u.Update(func(s *AgentThreadUpsert) {
+		s.UpdateUltracode()
 	})
 }
 

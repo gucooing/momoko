@@ -7,10 +7,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -117,7 +119,7 @@ func (claudeAdapter) Start(ctx context.Context, l Launch, h Handler) (Session, e
 	return c, nil
 }
 
-// Check 检测：初始化的回复，用订阅登录的再带上用量限额（读不到不算检测失败）。
+// Check 检测：初始化的回复，加上哪些模型能开 Ultracode；用订阅登录的再带上用量限额（读不到不算检测失败）。
 func (claudeAdapter) Check(ctx context.Context, l Launch) (*v1.AgentCheck, error) {
 	l.Resume, l.ForkFrom, l.ResumeAt = "", "", ""
 	c, err := startClaude(ctx, l, discard{})
@@ -125,6 +127,7 @@ func (claudeAdapter) Check(ctx context.Context, l Launch) (*v1.AgentCheck, error
 		return nil, err
 	}
 	defer c.Close()
+	c.checkUltracode(ctx)
 	if l.Provider == nil && c.check.Plan != "" {
 		if limits, err := claudeLimits(ctx, l.Process.Sandbox); err == nil {
 			c.check.Limits = limits
@@ -152,6 +155,8 @@ type claudeConn struct {
 
 	mu sync.Mutex
 	id string
+	// launch 启动时给的；里面的 Options 中途换了就跟着换，一直是在用的选项
+	launch Launch
 	// reported 已经告诉 Handler 的会话 id（接着的会话一开始就是它；新会话、复刻等 Claude 报了才告诉）
 	reported string
 	pending  map[string]chan claudeReply
@@ -192,7 +197,7 @@ type claudeReply struct {
 type claudeRequest map[string]any
 
 func startClaude(ctx context.Context, l Launch, h Handler) (*claudeConn, error) {
-	c := &claudeConn{h: h, cwd: l.Process.Dir, pending: map[string]chan claudeReply{}, asks: map[string]claudeAsk{}, conv: newClaudeConv(),
+	c := &claudeConn{h: h, cwd: l.Process.Dir, launch: l, pending: map[string]chan claudeReply{}, asks: map[string]claudeAsk{}, conv: newClaudeConv(),
 		windows: map[string]*v1.AgentLimitWindow{}}
 	cfg, err := c.config(l)
 	if err != nil {
@@ -221,6 +226,36 @@ func startClaude(ctx context.Context, l Launch, h Handler) (*claudeConn, error) 
 	return c, nil
 }
 
+// claudeTuning 选项里的模型、推理强度按账号换成交给 Claude Code 的值，和跟着它们走的环境变量（启动时定死，中途改不了）。
+type claudeTuning struct {
+	// model、effort 为空时用 Claude Code 自己的设置
+	model, effort string
+	env           map[string]string
+}
+
+// claudeTune 第三方接口没选模型时用它的主模型，推理等级换成模型目录里设的值（设成空就关掉思考）；
+// 最长上下文和最长输出看第三方接口的模型目录，或者官方账号的模型长度设置。
+func claudeTune(l Launch) claudeTuning {
+	t := claudeTuning{model: l.Options.GetModel(), effort: l.Options.GetEffort(), env: map[string]string{}}
+	if p := l.Provider; p != nil {
+		if t.model == "" {
+			t.model = p.Model
+		}
+		var set bool
+		if t.effort, set = p.Effort(t.model, t.effort); set && t.effort == "" {
+			t.env["MAX_THINKING_TOKENS"] = "0"
+		}
+	}
+	window, output := l.ModelLimit(t.model)
+	if window > 0 {
+		t.env["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] = strconv.FormatInt(window, 10)
+	}
+	if output > 0 {
+		t.env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = strconv.FormatInt(output, 10)
+	}
+	return t
+}
+
 // config 照 Agent SDK 拼命令行。
 func (c *claudeConn) config(l Launch) (agentproc.Config, error) {
 	cfg := l.Process
@@ -231,33 +266,12 @@ func (c *claudeConn) config(l Launch) (agentproc.Config, error) {
 	if mode := claudeModes[o.GetPermissionMode()]; mode != "" {
 		args = append(args, "--permission-mode="+mode)
 	}
-	model := o.GetModel()
-	if l.Provider != nil && model == "" {
-		model = l.Provider.Model
+	tuning := claudeTune(l)
+	if tuning.model != "" {
+		args = append(args, "--model="+tuning.model)
 	}
-	if model != "" {
-		args = append(args, "--model="+model)
-	}
-	// 第三方接口：推理等级换成模型目录里设的值（设成空就关掉思考）。最长上下文和最长输出（第三方接口的模型目录、
-	// 官方账号的模型长度设置）走环境变量
-	limits := map[string]string{}
-	effort, set := o.GetEffort(), false
-	if p := l.Provider; p != nil {
-		effort, set = p.Effort(model, effort)
-	}
-	if window, output := l.ModelLimit(model); window > 0 || output > 0 {
-		if window > 0 {
-			limits["CLAUDE_CODE_MAX_CONTEXT_TOKENS"] = strconv.FormatInt(window, 10)
-		}
-		if output > 0 {
-			limits["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = strconv.FormatInt(output, 10)
-		}
-	}
-	switch {
-	case effort != "":
-		args = append(args, "--effort="+effort)
-	case set:
-		limits["MAX_THINKING_TOKENS"] = "0"
+	if tuning.effort != "" {
+		args = append(args, "--effort="+tuning.effort)
 	}
 	if l.Budget > 0 {
 		args = append(args, "--max-budget-usd="+strconv.FormatFloat(l.Budget, 'f', -1, 64))
@@ -293,6 +307,9 @@ func (c *claudeConn) config(l Launch) (agentproc.Config, error) {
 	if hooks := claudeHooks(l.Hooks); len(hooks) > 0 {
 		settings["hooks"] = hooks
 	}
+	if o.GetUltracode() {
+		settings["ultracode"] = true
+	}
 	if len(settings) > 0 {
 		raw, err := json.Marshal(settings)
 		if err != nil {
@@ -308,7 +325,7 @@ func (c *claudeConn) config(l Launch) (agentproc.Config, error) {
 	for k, v := range cfg.Env {
 		env[k] = v
 	}
-	for k, v := range limits {
+	for k, v := range tuning.env {
 		env[k] = v
 	}
 	if p := l.Provider; p != nil {
@@ -364,6 +381,7 @@ type claudeInit struct {
 	} `json:"commands"`
 	Models []struct {
 		Value                 string   `json:"value"`
+		ResolvedModel         string   `json:"resolvedModel"`
 		DisplayName           string   `json:"displayName"`
 		SupportedEffortLevels []string `json:"supportedEffortLevels"`
 	} `json:"models"`
@@ -389,10 +407,42 @@ func (r claudeInit) check() *v1.AgentCheck {
 		c.Identity = r.Account.APIKeySource
 	}
 	for _, m := range r.Models {
-		c.Models = append(c.Models, &v1.AgentModel{Id: m.Value, Name: m.DisplayName, Efforts: m.SupportedEffortLevels})
+		c.Models = append(c.Models, &v1.AgentModel{Id: m.Value, Name: m.DisplayName, Efforts: m.SupportedEffortLevels, Resolved: m.ResolvedModel})
 	}
 	c.Commands = r.commands()
 	return c
+}
+
+// claudeUltracodeEffort 能开 Ultracode 的模型都有这一档推理强度（Claude Code 按它判断模型支不支持）
+const claudeUltracodeEffort = "xhigh"
+
+// checkUltracode 在检测结果里标出能开 Ultracode 的模型。模型列表里没有这一项，只能问当前模型（get_settings 的
+// ultracodeAvailable：模型支持，并且这台服务器、这个账号能用工作流），所以换到一个支持的模型问一次，答案对支持的模型都一样。
+// 旧版本答不了，当作不能开。
+func (c *claudeConn) checkUltracode(ctx context.Context) {
+	var models []*v1.AgentModel
+	for _, m := range c.check.Models {
+		if slices.Contains(m.Efforts, claudeUltracodeEffort) {
+			models = append(models, m)
+		}
+	}
+	for _, m := range models {
+		if c.control(ctx, claudeRequest{"subtype": "set_model", "model": m.Id}, nil) != nil {
+			continue
+		}
+		var r struct {
+			Applied struct {
+				Available bool `json:"ultracodeAvailable"`
+			} `json:"applied"`
+		}
+		if c.control(ctx, claudeRequest{"subtype": "get_settings"}, &r) != nil {
+			return
+		}
+		for _, m := range models {
+			m.Ultracode = r.Applied.Available
+		}
+		return
+	}
 }
 
 func known(source string) bool { return source != "" && source != "none" }
@@ -1120,7 +1170,8 @@ func (u claudeTokens) proto() *v1.AgentUsage {
 // —— 官方账号的用量限额 ——
 
 // claudeWindows 认得的限额窗口：键（rateLimitType 的取值，也是官方用量接口和按窗口读数里的键）、长度（分钟）、
-// 只算哪些模型；也是交出去时的顺序。
+// 只算哪个模型；也是交出去时的顺序。seven_day_overage_included 是 Fable 的每周限额（Claude Code 自己也这么叫它），
+// 只在随回复报的读数里有；用量接口把它和别的模型的每周限额一起列在 limits 里（见 claudeUsage）。
 var claudeWindows = []struct {
 	key     string
 	minutes int32
@@ -1130,6 +1181,7 @@ var claudeWindows = []struct {
 	{"seven_day", 7 * 24 * 60, ""},
 	{"seven_day_opus", 7 * 24 * 60, "Opus"},
 	{"seven_day_sonnet", 7 * 24 * 60, "Sonnet"},
+	{"seven_day_overage_included", 7 * 24 * 60, "Fable"},
 }
 
 // claudeReading 一个窗口的读数：用掉的比例和重置时间（秒）。
@@ -1454,16 +1506,48 @@ func (c *claudeConn) Respond(ctx context.Context, id string, r *v1.RespondAgentR
 	return c.write(map[string]any{"type": "control_response", "response": map[string]any{"subtype": "success", "request_id": id, "response": result}})
 }
 
-// SetOptions 中途换模型、权限模式（推理强度和回复风格要重启才生效，不在这里）。
+// claudeNeedsRestart 选项从 old 换成 next 要不要重启：启动时定死的变了（回复风格，关掉思考、模型长度这些环境变量），
+// 或者模型改回 Claude Code 自己的设置（中途只能换到它推荐的默认模型，不是设置里的那个）。
+func claudeNeedsRestart(old, next Launch) bool {
+	was, now := claudeTune(old), claudeTune(next)
+	return old.Options.GetOutputStyle() != next.Options.GetOutputStyle() || !maps.Equal(was.env, now.env) ||
+		was.model != "" && now.model == ""
+}
+
+// SetOptions 中途换模型、权限模式、推理强度，开关 Ultracode，下一次请求就用上；要重启才换得了的返回 ErrRestart，什么都不改。
 func (c *claudeConn) SetOptions(ctx context.Context, o *v1.AgentOptions) error {
-	if o.GetModel() != "" {
-		if err := c.control(ctx, claudeRequest{"subtype": "set_model", "model": o.GetModel()}, nil); err != nil {
+	c.mu.Lock()
+	old := c.launch
+	c.mu.Unlock()
+	next := old
+	next.Options = o
+	if claudeNeedsRestart(old, next) {
+		return ErrRestart
+	}
+	was, now := claudeTune(old), claudeTune(next)
+	if now.model != "" {
+		if err := c.control(ctx, claudeRequest{"subtype": "set_model", "model": now.model}, nil); err != nil {
 			return err
 		}
 	}
 	if mode := claudeModes[o.GetPermissionMode()]; mode != "" {
-		return c.control(ctx, claudeRequest{"subtype": "set_permission_mode", "mode": mode}, nil)
+		if err := c.control(ctx, claudeRequest{"subtype": "set_permission_mode", "mode": mode}, nil); err != nil {
+			return err
+		}
 	}
+	if was.effort != now.effort || old.Options.GetUltracode() != o.GetUltracode() {
+		// 两样要一起交：只换推理强度时 Claude Code 会把 Ultracode 关掉。effortLevel 为 null 是用它自己的设置
+		settings := map[string]any{"effortLevel": nil, "ultracode": o.GetUltracode()}
+		if now.effort != "" {
+			settings["effortLevel"] = now.effort
+		}
+		if err := c.control(ctx, claudeRequest{"subtype": "apply_flag_settings", "settings": settings}, nil); err != nil {
+			return err
+		}
+	}
+	c.mu.Lock()
+	c.launch.Options = o
+	c.mu.Unlock()
 	return nil
 }
 
@@ -1571,24 +1655,59 @@ func claudeLimits(ctx context.Context, sandbox *agentsandbox.Config) (*v1.AgentL
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("读用量限额失败：%s %s", resp.Status, clip(strings.TrimSpace(string(body)), 300))
 	}
+	out, err := claudeUsage(body)
+	if err != nil {
+		return nil, err
+	}
+	out.Plan = plan
+	return out, nil
+}
+
+// claudeUsage 用量接口的回复：整个账户的窗口各有一个键；单个模型的每周限额列在 limits 里（kind 是 weekly_scoped，
+// 带模型的显示名），同一个模型两处都有时只留一份；开了额外用量的再带上它的花费上限。
+func claudeUsage(body []byte) (*v1.AgentLimits, error) {
 	var r map[string]json.RawMessage
 	if err := json.Unmarshal(body, &r); err != nil {
 		return nil, fmt.Errorf("用量限额读不懂：%w", err)
 	}
-	out := &v1.AgentLimits{Plan: plan}
+	out := &v1.AgentLimits{}
+	add := func(minutes int32, scope string, percent *float64, resetsAt string) {
+		if percent == nil || slices.ContainsFunc(out.Windows, func(w *v1.AgentLimitWindow) bool { return w.Minutes == minutes && w.Scope == scope }) {
+			return
+		}
+		w := &v1.AgentLimitWindow{Minutes: minutes, UsedPercent: *percent, Scope: scope}
+		if at, err := time.Parse(time.RFC3339Nano, resetsAt); err == nil {
+			w.ResetsAt = timestamppb.New(at)
+		}
+		out.Windows = append(out.Windows, w)
+	}
 	for _, w := range claudeWindows {
 		var win struct {
 			Utilization *float64 `json:"utilization"`
 			ResetsAt    string   `json:"resets_at"`
 		}
-		if raw, ok := r[w.key]; !ok || json.Unmarshal(raw, &win) != nil || win.Utilization == nil {
-			continue
+		if raw, ok := r[w.key]; ok && json.Unmarshal(raw, &win) == nil {
+			add(w.minutes, w.scope, win.Utilization, win.ResetsAt)
 		}
-		lw := &v1.AgentLimitWindow{Minutes: w.minutes, UsedPercent: *win.Utilization, Scope: w.scope}
-		if at, err := time.Parse(time.RFC3339Nano, win.ResetsAt); err == nil {
-			lw.ResetsAt = timestamppb.New(at)
+	}
+	var rows []json.RawMessage
+	if raw, ok := r["limits"]; ok {
+		_ = json.Unmarshal(raw, &rows)
+	}
+	for _, raw := range rows {
+		var row struct {
+			Kind     string   `json:"kind"`
+			Percent  *float64 `json:"percent"`
+			ResetsAt string   `json:"resets_at"`
+			Scope    struct {
+				Model struct {
+					DisplayName string `json:"display_name"`
+				} `json:"model"`
+			} `json:"scope"`
 		}
-		out.Windows = append(out.Windows, lw)
+		if json.Unmarshal(raw, &row) == nil && row.Kind == "weekly_scoped" && row.Scope.Model.DisplayName != "" {
+			add(7*24*60, row.Scope.Model.DisplayName, row.Percent, row.ResetsAt)
+		}
 	}
 	// 额外用量：每月的花费上限（开了才有）。金额的单位接口没说，只交用了百分之多少
 	var extra struct {

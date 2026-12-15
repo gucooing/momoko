@@ -2,8 +2,9 @@
      上面一行左边是速度（官方账号是模型自己报的服务档位，第三方接口是 Agent 能交的全部档位、上游接不接受由它自己定；
      只有一档时是开关，几档时点开选），中间是推理强度和模型（点模型换账号和模型），右边恢复默认；
      下面是推理强度的滑块（能拖、能点、能用方向键），「持续」这一档在滑块右边单独一个按钮。档位越高颜色越亮：Max 带星点，
-     Ultra 由蓝转紫，持续是满格的深紫；切到 Ultra、持续时副标题先提示一下额度消耗更快。
-     没选的都按 Agent 自己设置里的显示。换账号时模型、推理强度、速度一起回到这个账号的默认，和账号一起交出去。 -->
+     Ultra 由蓝转紫，持续是满格的深紫；切到 Ultra、持续，打开 Ultracode 时副标题先提示一下额度消耗更快。
+     最下面是 Ultracode 开关（Claude Code 的，和推理强度互不影响），在用的模型能开才显示；开着时按钮上也写着。
+     没选的都按 Agent 自己设置里的显示。换账号时模型、推理强度、速度、Ultracode 一起回到这个账号的默认，和账号一起交出去。 -->
 <template>
   <div ref="root" class="mp">
     <button type="button" class="mp__btn" :aria-expanded="open" :aria-label="t('agentWorkspace.composer.model')" @click="toggle">
@@ -11,6 +12,7 @@
       <span v-if="activeTier && activeTier !== tiers[0]" class="mp__tier">{{ activeTier.name }}</span>
       <span class="ag-ellipsis">{{ modelLabel }}</span>
       <span v-if="effort" class="mp__level" :class="`is-${toneOf(effort)}`">{{ effortName(effort) }}</span>
+      <span v-if="ultracodeOn" class="mp__level is-ultra">Ultracode</span>
     </button>
 
     <div v-if="open" class="mp__panel" :class="`is-${tone}`" role="dialog" :aria-label="t('agentWorkspace.composer.model')">
@@ -97,6 +99,14 @@
             <UIcon name="i-lucide-infinity" />
           </button>
         </div>
+
+        <button v-if="canUltracode" type="button" role="switch" class="mp__ultracode" :aria-checked="ultracodeOn" @click="toggleUltracode">
+          <span class="mp__ultratext">
+            <span>Ultracode</span>
+            <span class="mp__ultradesc">{{ t('agentWorkspace.composer.ultracodeDesc') }}</span>
+          </span>
+          <span class="mp__switch" />
+        </button>
       </template>
 
       <template v-else>
@@ -152,7 +162,7 @@ const props = defineProps<{
   account: string
   options: AgentOptions
 }>()
-/** 账号和选项一起交出去：换账号时选项里的模型、推理强度、速度已经回到默认 */
+/** 账号和选项一起交出去：换账号时选项里的模型、推理强度、速度、Ultracode 已经回到默认 */
 const emit = defineEmits<{ choose: [account: string, options: AgentOptions] }>()
 
 const { t } = useI18n()
@@ -185,11 +195,21 @@ const accountChoice = computed(() => props.accounts.find((a) => a.id === props.a
 const configured = computed(() => (accountChoice.value ? undefined : props.agent.configured))
 const models = computed<AgentModel[]>(() =>
   accountChoice.value
-    ? accountChoice.value.models.map((m) => ({ id: m.id, name: m.id, efforts: m.levels.map((lv) => lv.name), defaultEffort: '', serviceTiers: [] }))
+    ? accountChoice.value.models.map((m) => ({
+        id: m.id,
+        name: m.id,
+        efforts: m.levels.map((lv) => lv.name),
+        defaultEffort: '',
+        serviceTiers: [],
+        resolved: '',
+        ultracode: canUltracodeOn(m.id),
+      }))
     : props.agent.models,
 )
 /** 在用的模型：选了的，否则第三方接口的主模型，或者 Agent 自己设置里的 */
 const currentModel = computed(() => props.options.model || accountChoice.value?.model || configured.value?.model || '')
+/** Agent 报过这个模型（第三方接口的模型按完整名字找，Agent 列的可能是别名），并且能开 Ultracode */
+const canUltracodeOn = (id: string) => props.agent.models.some((m) => m.ultracode && (m.id === id || m.resolved === id))
 const modelInfo = computed(() => models.value.find((m) => m.id === currentModel.value))
 // 显示名：第三方接口的模型目录里只有 id，Agent 给同一个模型报过显示名的用它的
 const nameOf = (id: string) =>
@@ -204,11 +224,11 @@ const defaultLabel = computed(() => {
 const choose = (patch: Partial<AgentOptions>) => emit('choose', props.account, { ...props.options, ...patch })
 const setAccount = (id: string) => {
   open.value = false
-  if (id !== props.account) emit('choose', id, { ...props.options, model: '', effort: '', serviceTier: '' })
+  if (id !== props.account) emit('choose', id, { ...props.options, model: '', effort: '', serviceTier: '', ultracode: false })
 }
 const pickModel = (id: string) => {
   view.value = 'main'
-  if (id !== props.options.model) choose({ model: id, effort: '' })
+  if (id !== props.options.model) choose({ model: id, effort: '', ultracode: false })
 }
 
 // —— 推理强度 ——
@@ -272,18 +292,31 @@ const onKey = (e: KeyboardEvent) => {
   if (level) pickEffort(level)
 }
 
-// 切到 Ultra、持续时副标题先提示额度消耗更快，过一会儿换回模型
+// 切到 Ultra、持续，打开 Ultracode 时副标题先提示额度消耗更快，过一会儿换回模型
 const flash = ref(false)
 let flashTimer: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => clearTimeout(flashTimer))
+const flashUsage = () => {
+  flash.value = true
+  clearTimeout(flashTimer)
+  flashTimer = setTimeout(() => (flash.value = false), 1600)
+}
 const pickEffort = (e: string) => {
   if (e === effort.value) return
   choose({ effort: e })
-  if (toneOf(e) === 'ultra' || e === PERSISTENT) {
-    flash.value = true
-    clearTimeout(flashTimer)
-    flashTimer = setTimeout(() => (flash.value = false), 1600)
-  }
+  if (toneOf(e) === 'ultra' || e === PERSISTENT) flashUsage()
+}
+
+// —— Ultracode ——
+/** 在用的模型能开；不知道在用哪个模型时（Agent 没报默认模型），有能开的就给开 */
+const canUltracode = computed(() =>
+  currentModel.value ? !!modelInfo.value?.ultracode : props.agent.models.some((m) => m.ultracode),
+)
+const ultracodeOn = computed(() => canUltracode.value && props.options.ultracode)
+const toggleUltracode = () => {
+  const on = !ultracodeOn.value
+  choose({ ultracode: on })
+  if (on) flashUsage()
 }
 
 // Agent 报的强度值：认识的用中文名，不认识的照原样
@@ -334,8 +367,8 @@ const pickTier = (id: string) => {
   choose({ serviceTier: id })
 }
 
-const customized = computed(() => !!props.options.effort || !!props.options.serviceTier)
-const reset = () => choose({ effort: '', serviceTier: '' })
+const customized = computed(() => !!props.options.effort || !!props.options.serviceTier || ultracodeOn.value)
+const reset = () => choose({ effort: '', serviceTier: '', ultracode: false })
 </script>
 
 <style scoped lang="scss">
@@ -623,6 +656,67 @@ span.mp__side {
   }
 }
 
+.mp__ultracode {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 1px solid var(--m-line);
+  text-align: left;
+  font-size: 12.5px;
+  color: var(--m-ink);
+  cursor: pointer;
+  background: none;
+}
+
+.mp__ultratext {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mp__ultradesc {
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--m-ink2);
+}
+
+.mp__switch {
+  position: relative;
+  flex: none;
+  width: 30px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--m-line);
+  transition: background 0.15s ease;
+
+  &::after {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    content: '';
+    background: var(--mp-light);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+    transition: transform 0.15s ease;
+  }
+
+  [aria-checked='true'] > & {
+    background: var(--mp-violet);
+
+    &::after {
+      transform: translateX(12px);
+    }
+  }
+}
+
 .mp__bar {
   display: flex;
   align-items: center;
@@ -709,7 +803,9 @@ span.mp__side {
     animation: none;
   }
 
-  .mp__knob {
+  .mp__knob,
+  .mp__switch,
+  .mp__switch::after {
     transition: none;
   }
 }

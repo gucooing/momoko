@@ -774,7 +774,8 @@ func (uc *AgentUsecase) StopTask(ctx context.Context, req *v1.StopAgentTaskReque
 	return runErr(stopper.StopTask(ctx, req.TaskId))
 }
 
-// UpdateOptions 换账户或选项。换账户要重启进程（接着原来的会话）；选项能中途改的马上改，不能的下次启动时生效。
+// UpdateOptions 换账户或选项。选项能中途改的马上改；换账户、换中途改不了的选项要结束进程，下一条消息再启动、接着原来的会话，
+// 所以要等这一轮结束。
 func (uc *AgentUsecase) UpdateOptions(ctx context.Context, req *v1.UpdateAgentThreadOptionsRequest) (*v1.AgentThread, error) {
 	rec, err := uc.thread(ctx, req.Id)
 	if err != nil {
@@ -803,10 +804,10 @@ func (uc *AgentUsecase) UpdateOptions(ctx context.Context, req *v1.UpdateAgentTh
 			sctx, cancel := context.WithTimeout(ctx, agentStepTimeout)
 			err := setter.SetOptions(sctx, req.Options)
 			cancel()
-			if err != nil {
+			if err != nil && !errors.Is(err, agentrun.ErrRestart) {
 				return nil, runErr(err)
 			}
-			live = false
+			live = err != nil
 		}
 	}
 	if live && (accountChanged || optionsChanged) {
@@ -1274,6 +1275,7 @@ func (uc *AgentUsecase) Ask(ctx context.Context, threadID, prompt string) (strin
 	o.PermissionMode = v1.AgentPermissionMode_AGENT_PERMISSION_MODE_PLAN
 	o.Sandbox = v1.AgentSandboxMode_AGENT_SANDBOX_MODE_READ_ONLY
 	o.Approval = v1.AgentApprovalPolicy_AGENT_APPROVAL_POLICY_NEVER
+	o.Ultracode = false
 	l.Options = o
 	actx, cancel := context.WithTimeout(ctx, agentStartTimeout)
 	defer cancel()

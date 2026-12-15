@@ -475,28 +475,32 @@ func init() {
 	agentthreadDescBudgetUsd := agentthreadFields[8].Descriptor()
 	// agentthread.DefaultBudgetUsd holds the default value on creation for the budget_usd field.
 	agentthread.DefaultBudgetUsd = agentthreadDescBudgetUsd.Default.(float64)
+	// agentthreadDescUltracode is the schema descriptor for ultracode field.
+	agentthreadDescUltracode := agentthreadFields[9].Descriptor()
+	// agentthread.DefaultUltracode holds the default value on creation for the ultracode field.
+	agentthread.DefaultUltracode = agentthreadDescUltracode.Default.(bool)
 	// agentthreadDescForkFrom is the schema descriptor for fork_from field.
-	agentthreadDescForkFrom := agentthreadFields[9].Descriptor()
+	agentthreadDescForkFrom := agentthreadFields[10].Descriptor()
 	// agentthread.DefaultForkFrom holds the default value on creation for the fork_from field.
 	agentthread.DefaultForkFrom = agentthreadDescForkFrom.Default.(string)
 	// agentthreadDescCutAt is the schema descriptor for cut_at field.
-	agentthreadDescCutAt := agentthreadFields[10].Descriptor()
+	agentthreadDescCutAt := agentthreadFields[11].Descriptor()
 	// agentthread.DefaultCutAt holds the default value on creation for the cut_at field.
 	agentthread.DefaultCutAt = agentthreadDescCutAt.Default.(string)
 	// agentthreadDescResumeAt is the schema descriptor for resume_at field.
-	agentthreadDescResumeAt := agentthreadFields[11].Descriptor()
+	agentthreadDescResumeAt := agentthreadFields[12].Descriptor()
 	// agentthread.DefaultResumeAt holds the default value on creation for the resume_at field.
 	agentthread.DefaultResumeAt = agentthreadDescResumeAt.Default.(string)
 	// agentthreadDescForkedFrom is the schema descriptor for forked_from field.
-	agentthreadDescForkedFrom := agentthreadFields[12].Descriptor()
+	agentthreadDescForkedFrom := agentthreadFields[13].Descriptor()
 	// agentthread.DefaultForkedFrom holds the default value on creation for the forked_from field.
 	agentthread.DefaultForkedFrom = agentthreadDescForkedFrom.Default.(string)
 	// agentthreadDescPinned is the schema descriptor for pinned field.
-	agentthreadDescPinned := agentthreadFields[13].Descriptor()
+	agentthreadDescPinned := agentthreadFields[14].Descriptor()
 	// agentthread.DefaultPinned holds the default value on creation for the pinned field.
 	agentthread.DefaultPinned = agentthreadDescPinned.Default.(bool)
 	// agentthreadDescArchived is the schema descriptor for archived field.
-	agentthreadDescArchived := agentthreadFields[14].Descriptor()
+	agentthreadDescArchived := agentthreadFields[15].Descriptor()
 	// agentthread.DefaultArchived holds the default value on creation for the archived field.
 	agentthread.DefaultArchived = agentthreadDescArchived.Default.(bool)
 	// agentthreadDescID is the schema descriptor for id field.

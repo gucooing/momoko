@@ -6725,6 +6725,7 @@ type AgentThreadMutation struct {
 	appendservers         []string
 	budget_usd            *float64
 	addbudget_usd         *float64
+	ultracode             *bool
 	fork_from             *string
 	cut_at                *string
 	resume_at             *string
@@ -7654,6 +7655,42 @@ func (m *AgentThreadMutation) ResetBudgetUsd() {
 	m.addbudget_usd = nil
 }
 
+// SetUltracode sets the "ultracode" field.
+func (m *AgentThreadMutation) SetUltracode(b bool) {
+	m.ultracode = &b
+}
+
+// Ultracode returns the value of the "ultracode" field in the mutation.
+func (m *AgentThreadMutation) Ultracode() (r bool, exists bool) {
+	v := m.ultracode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUltracode returns the old "ultracode" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldUltracode(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUltracode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUltracode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUltracode: %w", err)
+	}
+	return oldValue.Ultracode, nil
+}
+
+// ResetUltracode resets all changes to the "ultracode" field.
+func (m *AgentThreadMutation) ResetUltracode() {
+	m.ultracode = nil
+}
+
 // SetForkFrom sets the "fork_from" field.
 func (m *AgentThreadMutation) SetForkFrom(s string) {
 	m.fork_from = &s
@@ -7904,7 +7941,7 @@ func (m *AgentThreadMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AgentThreadMutation) Fields() []string {
-	fields := make([]string, 0, 25)
+	fields := make([]string, 0, 26)
 	if m.create_time != nil {
 		fields = append(fields, agentthread.FieldCreateTime)
 	}
@@ -7961,6 +7998,9 @@ func (m *AgentThreadMutation) Fields() []string {
 	}
 	if m.budget_usd != nil {
 		fields = append(fields, agentthread.FieldBudgetUsd)
+	}
+	if m.ultracode != nil {
+		fields = append(fields, agentthread.FieldUltracode)
 	}
 	if m.fork_from != nil {
 		fields = append(fields, agentthread.FieldForkFrom)
@@ -8026,6 +8066,8 @@ func (m *AgentThreadMutation) Field(name string) (ent.Value, bool) {
 		return m.Servers()
 	case agentthread.FieldBudgetUsd:
 		return m.BudgetUsd()
+	case agentthread.FieldUltracode:
+		return m.Ultracode()
 	case agentthread.FieldForkFrom:
 		return m.ForkFrom()
 	case agentthread.FieldCutAt:
@@ -8085,6 +8127,8 @@ func (m *AgentThreadMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldServers(ctx)
 	case agentthread.FieldBudgetUsd:
 		return m.OldBudgetUsd(ctx)
+	case agentthread.FieldUltracode:
+		return m.OldUltracode(ctx)
 	case agentthread.FieldForkFrom:
 		return m.OldForkFrom(ctx)
 	case agentthread.FieldCutAt:
@@ -8238,6 +8282,13 @@ func (m *AgentThreadMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetBudgetUsd(v)
+		return nil
+	case agentthread.FieldUltracode:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUltracode(v)
 		return nil
 	case agentthread.FieldForkFrom:
 		v, ok := value.(string)
@@ -8458,6 +8509,9 @@ func (m *AgentThreadMutation) ResetField(name string) error {
 		return nil
 	case agentthread.FieldBudgetUsd:
 		m.ResetBudgetUsd()
+		return nil
+	case agentthread.FieldUltracode:
+		m.ResetUltracode()
 		return nil
 	case agentthread.FieldForkFrom:
 		m.ResetForkFrom()

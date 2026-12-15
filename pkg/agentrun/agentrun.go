@@ -234,6 +234,7 @@ type Steerer interface {
 }
 
 // OptionSetter 会话中途换模型、推理强度、权限模式（下一轮生效的不用实现，由调用方在下一次 Send 前重启）。
+// 这次换的要重启进程才生效时返回 ErrRestart，什么都不改，由调用方重启。
 type OptionSetter interface {
 	SetOptions(ctx context.Context, o *v1.AgentOptions) error
 }
@@ -481,6 +482,9 @@ type Sink interface {
 
 // ErrBusy 要等这一轮结束。
 var ErrBusy = errors.New("这一轮还在进行，等它结束再试")
+
+// ErrRestart 中途换不了，要重启 Agent 进程才生效。
+var ErrRestart = errors.New("要重启 Agent 才能生效")
 
 // ErrExited Agent 进程已经结束。
 var ErrExited = errors.New("Agent 进程已经结束")

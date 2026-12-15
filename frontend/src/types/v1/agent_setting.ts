@@ -802,6 +802,11 @@ export interface AgentOptions {
   /** 速度：Agent 报的服务档位 id，default 是标准速度；空为 Agent 自己的设置 */
   serviceTier: string;
   approvalsReviewer: AgentApprovalsReviewer;
+  /**
+   * Claude Code 的 Ultracode：大任务由它自己规划、分给多个子 Agent 做，和推理强度互不影响。照 Claude Code 的做法只跟着这个会话，
+   * 记住的新会话选择、工作区的默认里没有它
+   */
+  ultracode: boolean;
 }
 
 /**
@@ -868,6 +873,10 @@ export interface AgentModel {
   defaultEffort: string;
   /** 能选的服务档位（更快的速度），Agent 报的 */
   serviceTiers: AgentServiceTier[];
+  /** id 是别名时它现在指的模型（Claude Code 的 opus 指 claude-opus-…）；Agent 没报为空 */
+  resolved: string;
+  /** 能不能开 Ultracode */
+  ultracode: boolean;
 }
 
 /** 模型的一个服务档位（Codex 的 serviceTiers） */
@@ -1603,6 +1612,7 @@ export const AgentOptions: MessageFns<AgentOptions> = {
         : isSet(object.approvals_reviewer)
         ? agentApprovalsReviewerFromJSON(object.approvals_reviewer)
         : AgentApprovalsReviewer.AGENT_APPROVALS_REVIEWER_UNSPECIFIED,
+      ultracode: isSet(object.ultracode) ? globalThis.Boolean(object.ultracode) : false,
     };
   },
 
@@ -1634,6 +1644,9 @@ export const AgentOptions: MessageFns<AgentOptions> = {
     }
     if (message.approvalsReviewer !== AgentApprovalsReviewer.AGENT_APPROVALS_REVIEWER_UNSPECIFIED) {
       obj.approvalsReviewer = agentApprovalsReviewerToJSON(message.approvalsReviewer);
+    }
+    if (message.ultracode !== false) {
+      obj.ultracode = message.ultracode;
     }
     return obj;
   },
@@ -1801,6 +1814,8 @@ export const AgentModel: MessageFns<AgentModel> = {
         : globalThis.Array.isArray(object?.service_tiers)
         ? object.service_tiers.map((e: any) => AgentServiceTier.fromJSON(e))
         : [],
+      resolved: isSet(object.resolved) ? globalThis.String(object.resolved) : "",
+      ultracode: isSet(object.ultracode) ? globalThis.Boolean(object.ultracode) : false,
     };
   },
 
@@ -1820,6 +1835,12 @@ export const AgentModel: MessageFns<AgentModel> = {
     }
     if (message.serviceTiers?.length) {
       obj.serviceTiers = message.serviceTiers.map((e) => AgentServiceTier.toJSON(e));
+    }
+    if (message.resolved !== "") {
+      obj.resolved = message.resolved;
+    }
+    if (message.ultracode !== false) {
+      obj.ultracode = message.ultracode;
     }
     return obj;
   },

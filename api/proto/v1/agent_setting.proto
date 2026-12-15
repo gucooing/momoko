@@ -417,6 +417,9 @@ message AgentOptions {
   // 速度：Agent 报的服务档位 id，default 是标准速度；空为 Agent 自己的设置
   string service_tier = 8;
   AgentApprovalsReviewer approvals_reviewer = 9;
+  // Claude Code 的 Ultracode：大任务由它自己规划、分给多个子 Agent 做，和推理强度互不影响。照 Claude Code 的做法只跟着这个会话，
+  // 记住的新会话选择、工作区的默认里没有它
+  bool ultracode = 10;
 }
 
 // 能选的一种模式，照 Agent 自己客户端里的选法：选它就把 options 里模式相关的字段（权限模式，或者沙箱、批准策略、
@@ -474,6 +477,10 @@ message AgentModel {
   string default_effort = 4;
   // 能选的服务档位（更快的速度），Agent 报的
   repeated AgentServiceTier service_tiers = 5;
+  // id 是别名时它现在指的模型（Claude Code 的 opus 指 claude-opus-…）；Agent 没报为空
+  string resolved = 6;
+  // 能不能开 Ultracode
+  bool ultracode = 7;
 }
 
 // 模型的一个服务档位（Codex 的 serviceTiers）

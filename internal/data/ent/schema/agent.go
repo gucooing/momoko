@@ -21,6 +21,7 @@ func (AgentThread) Fields() []ent.Field {
 		field.String("account_id").Default("").Comment("第三方接口；空为官方账号"),
 		field.Strings("servers").Optional().Comment("这次开着的 Momoko MCP 服务器"),
 		field.Float("budget_usd").Default(0),
+		field.Bool("ultracode").Default(false).Comment("开了 Ultracode（只跟着会话，不在共用的选项列里）"),
 		field.String("fork_from").Default("").Comment("还没开始的复刻：从 Agent 的这个会话分出来"),
 		field.String("cut_at").Default("").Comment("退回、复刻到这条用户消息之前，Agent 那边下一轮写完之前记录只显示到它前面"),
 		field.String("resume_at").Default("").Comment("下次启动时 Agent 接到这里为止（Agent 那边的位置）"),

@@ -886,8 +886,11 @@ type AgentOptions struct {
 	// 速度：Agent 报的服务档位 id，default 是标准速度；空为 Agent 自己的设置
 	ServiceTier       string                 `protobuf:"bytes,8,opt,name=service_tier,json=serviceTier,proto3" json:"service_tier,omitempty"`
 	ApprovalsReviewer AgentApprovalsReviewer `protobuf:"varint,9,opt,name=approvals_reviewer,json=approvalsReviewer,proto3,enum=v1.AgentApprovalsReviewer" json:"approvals_reviewer,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Claude Code 的 Ultracode：大任务由它自己规划、分给多个子 Agent 做，和推理强度互不影响。照 Claude Code 的做法只跟着这个会话，
+	// 记住的新会话选择、工作区的默认里没有它
+	Ultracode     bool `protobuf:"varint,10,opt,name=ultracode,proto3" json:"ultracode,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AgentOptions) Reset() {
@@ -981,6 +984,13 @@ func (x *AgentOptions) GetApprovalsReviewer() AgentApprovalsReviewer {
 		return x.ApprovalsReviewer
 	}
 	return AgentApprovalsReviewer_AGENT_APPROVALS_REVIEWER_UNSPECIFIED
+}
+
+func (x *AgentOptions) GetUltracode() bool {
+	if x != nil {
+		return x.Ultracode
+	}
+	return false
 }
 
 // 能选的一种模式，照 Agent 自己客户端里的选法：选它就把 options 里模式相关的字段（权限模式，或者沙箱、批准策略、
@@ -1342,7 +1352,11 @@ type AgentModel struct {
 	Efforts       []string               `protobuf:"bytes,3,rep,name=efforts,proto3" json:"efforts,omitempty"`
 	DefaultEffort string                 `protobuf:"bytes,4,opt,name=default_effort,json=defaultEffort,proto3" json:"default_effort,omitempty"`
 	// 能选的服务档位（更快的速度），Agent 报的
-	ServiceTiers  []*AgentServiceTier `protobuf:"bytes,5,rep,name=service_tiers,json=serviceTiers,proto3" json:"service_tiers,omitempty"`
+	ServiceTiers []*AgentServiceTier `protobuf:"bytes,5,rep,name=service_tiers,json=serviceTiers,proto3" json:"service_tiers,omitempty"`
+	// id 是别名时它现在指的模型（Claude Code 的 opus 指 claude-opus-…）；Agent 没报为空
+	Resolved string `protobuf:"bytes,6,opt,name=resolved,proto3" json:"resolved,omitempty"`
+	// 能不能开 Ultracode
+	Ultracode     bool `protobuf:"varint,7,opt,name=ultracode,proto3" json:"ultracode,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1410,6 +1424,20 @@ func (x *AgentModel) GetServiceTiers() []*AgentServiceTier {
 		return x.ServiceTiers
 	}
 	return nil
+}
+
+func (x *AgentModel) GetResolved() string {
+	if x != nil {
+		return x.Resolved
+	}
+	return ""
+}
+
+func (x *AgentModel) GetUltracode() bool {
+	if x != nil {
+		return x.Ultracode
+	}
+	return false
 }
 
 // 模型的一个服务档位（Codex 的 serviceTiers）
@@ -7279,7 +7307,7 @@ var File_v1_agent_setting_proto protoreflect.FileDescriptor
 
 const file_v1_agent_setting_proto_rawDesc = "" +
 	"\n" +
-	"\x16v1/agent_setting.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\x1a\rv1/file.proto\x1a\x11v1/terminal.proto\"\x8f\x03\n" +
+	"\x16v1/agent_setting.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\x1a\rv1/file.proto\x1a\x11v1/terminal.proto\"\xad\x03\n" +
 	"\fAgentOptions\x12\x14\n" +
 	"\x05model\x18\x01 \x01(\tR\x05model\x12\x16\n" +
 	"\x06effort\x18\x02 \x01(\tR\x06effort\x12@\n" +
@@ -7289,7 +7317,9 @@ const file_v1_agent_setting_proto_rawDesc = "" +
 	"\bacp_mode\x18\x06 \x01(\tR\aacpMode\x12!\n" +
 	"\foutput_style\x18\a \x01(\tR\voutputStyle\x12!\n" +
 	"\fservice_tier\x18\b \x01(\tR\vserviceTier\x12I\n" +
-	"\x12approvals_reviewer\x18\t \x01(\x0e2\x1a.v1.AgentApprovalsReviewerR\x11approvalsReviewer\"e\n" +
+	"\x12approvals_reviewer\x18\t \x01(\x0e2\x1a.v1.AgentApprovalsReviewerR\x11approvalsReviewer\x12\x1c\n" +
+	"\tultracode\x18\n" +
+	" \x01(\bR\tultracode\"e\n" +
 	"\x0fAgentModeChoice\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12*\n" +
 	"\aoptions\x18\x02 \x01(\v2\x10.v1.AgentOptionsR\aoptions\x12\x16\n" +
@@ -7313,14 +7343,16 @@ const file_v1_agent_setting_proto_rawDesc = "" +
 	"\x06levels\x18\x02 \x03(\v2\x13.v1.AgentModelLevelR\x06levels\x12%\n" +
 	"\x0econtext_window\x18\x03 \x01(\x03R\rcontextWindow\x12\x1d\n" +
 	"\n" +
-	"max_output\x18\x04 \x01(\x03R\tmaxOutput\"\xac\x01\n" +
+	"max_output\x18\x04 \x01(\x03R\tmaxOutput\"\xe6\x01\n" +
 	"\n" +
 	"AgentModel\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
 	"\aefforts\x18\x03 \x03(\tR\aefforts\x12%\n" +
 	"\x0edefault_effort\x18\x04 \x01(\tR\rdefaultEffort\x129\n" +
-	"\rservice_tiers\x18\x05 \x03(\v2\x14.v1.AgentServiceTierR\fserviceTiers\"X\n" +
+	"\rservice_tiers\x18\x05 \x03(\v2\x14.v1.AgentServiceTierR\fserviceTiers\x12\x1a\n" +
+	"\bresolved\x18\x06 \x01(\tR\bresolved\x12\x1c\n" +
+	"\tultracode\x18\a \x01(\bR\tultracode\"X\n" +
 	"\x10AgentServiceTier\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +

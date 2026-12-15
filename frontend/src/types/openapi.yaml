@@ -16469,6 +16469,12 @@ components:
                     items:
                         $ref: '#/components/schemas/v1.AgentServiceTier'
                     description: 能选的服务档位（更快的速度），Agent 报的
+                resolved:
+                    type: string
+                    description: id 是别名时它现在指的模型（Claude Code 的 opus 指 claude-opus-…）；Agent 没报为空
+                ultracode:
+                    type: boolean
+                    description: 能不能开 Ultracode
             description: 一个模型和它能选的推理强度（都是 Agent 报的值）
         v1.AgentModelLevel:
             type: object
@@ -16525,6 +16531,11 @@ components:
                 approvalsReviewer:
                     type: integer
                     format: enum
+                ultracode:
+                    type: boolean
+                    description: |-
+                        Claude Code 的 Ultracode：大任务由它自己规划、分给多个子 Agent 做，和推理强度互不影响。照 Claude Code 的做法只跟着这个会话，
+                         记住的新会话选择、工作区的默认里没有它
             description: |-
                 新会话的选项。哪些字段有用由接法决定：Agent SDK 用 permission_mode、output_style；App Server 用 sandbox、approval；
                  ACP 用 acp_mode。model、effort、acp_mode、output_style 是 Agent 自己报的值。
@@ -34527,6 +34538,12 @@ components:
                     type: array
                     items:
                         $ref: '#/components/schemas/v1.overfield.Item'
+                nextCursor:
+                    type: string
+                total:
+                    type: integer
+                    description: 符合条件的物品数
+                    format: int32
         v1.overfield.ListPlayersResponse:
             type: object
             properties:
@@ -34538,12 +34555,6 @@ components:
                     type: string
                 total:
                     type: number
-                nextCursor:
-                    type: string
-                total:
-                    type: integer
-                    description: 符合条件的物品数
-                    format: int32
                     format: double
                 summary:
                     $ref: '#/components/schemas/v1.overfield.PlayerCounts'

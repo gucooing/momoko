@@ -56,6 +56,8 @@ type AgentThread struct {
 	Servers []string `json:"servers,omitempty"`
 	// BudgetUsd holds the value of the "budget_usd" field.
 	BudgetUsd float64 `json:"budget_usd,omitempty"`
+	// 开了 Ultracode（只跟着会话，不在共用的选项列里）
+	Ultracode bool `json:"ultracode,omitempty"`
 	// 还没开始的复刻：从 Agent 的这个会话分出来
 	ForkFrom string `json:"fork_from,omitempty"`
 	// 退回、复刻到这条用户消息之前，Agent 那边下一轮写完之前记录只显示到它前面
@@ -78,7 +80,7 @@ func (*AgentThread) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case agentthread.FieldServers:
 			values[i] = new([]byte)
-		case agentthread.FieldPinned, agentthread.FieldArchived:
+		case agentthread.FieldUltracode, agentthread.FieldPinned, agentthread.FieldArchived:
 			values[i] = new(sql.NullBool)
 		case agentthread.FieldBudgetUsd:
 			values[i] = new(sql.NullFloat64)
@@ -225,6 +227,12 @@ func (_m *AgentThread) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.BudgetUsd = value.Float64
 			}
+		case agentthread.FieldUltracode:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field ultracode", values[i])
+			} else if value.Valid {
+				_m.Ultracode = value.Bool
+			}
 		case agentthread.FieldForkFrom:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field fork_from", values[i])
@@ -353,6 +361,9 @@ func (_m *AgentThread) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("budget_usd=")
 	builder.WriteString(fmt.Sprintf("%v", _m.BudgetUsd))
+	builder.WriteString(", ")
+	builder.WriteString("ultracode=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Ultracode))
 	builder.WriteString(", ")
 	builder.WriteString("fork_from=")
 	builder.WriteString(_m.ForkFrom)

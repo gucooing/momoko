@@ -51,6 +51,8 @@ const (
 	FieldServers = "servers"
 	// FieldBudgetUsd holds the string denoting the budget_usd field in the database.
 	FieldBudgetUsd = "budget_usd"
+	// FieldUltracode holds the string denoting the ultracode field in the database.
+	FieldUltracode = "ultracode"
 	// FieldForkFrom holds the string denoting the fork_from field in the database.
 	FieldForkFrom = "fork_from"
 	// FieldCutAt holds the string denoting the cut_at field in the database.
@@ -89,6 +91,7 @@ var Columns = []string{
 	FieldAccountID,
 	FieldServers,
 	FieldBudgetUsd,
+	FieldUltracode,
 	FieldForkFrom,
 	FieldCutAt,
 	FieldResumeAt,
@@ -146,6 +149,8 @@ var (
 	DefaultAccountID string
 	// DefaultBudgetUsd holds the default value on creation for the "budget_usd" field.
 	DefaultBudgetUsd float64
+	// DefaultUltracode holds the default value on creation for the "ultracode" field.
+	DefaultUltracode bool
 	// DefaultForkFrom holds the default value on creation for the "fork_from" field.
 	DefaultForkFrom string
 	// DefaultCutAt holds the default value on creation for the "cut_at" field.
@@ -258,6 +263,11 @@ func ByAccountID(opts ...sql.OrderTermOption) OrderOption {
 // ByBudgetUsd orders the results by the budget_usd field.
 func ByBudgetUsd(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBudgetUsd, opts...).ToFunc()
+}
+
+// ByUltracode orders the results by the ultracode field.
+func ByUltracode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUltracode, opts...).ToFunc()
 }
 
 // ByForkFrom orders the results by the fork_from field.

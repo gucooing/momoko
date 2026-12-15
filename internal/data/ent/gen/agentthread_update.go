@@ -270,6 +270,20 @@ func (_u *AgentThreadUpdate) AddBudgetUsd(v float64) *AgentThreadUpdate {
 	return _u
 }
 
+// SetUltracode sets the "ultracode" field.
+func (_u *AgentThreadUpdate) SetUltracode(v bool) *AgentThreadUpdate {
+	_u.mutation.SetUltracode(v)
+	return _u
+}
+
+// SetNillableUltracode sets the "ultracode" field if the given value is not nil.
+func (_u *AgentThreadUpdate) SetNillableUltracode(v *bool) *AgentThreadUpdate {
+	if v != nil {
+		_u.SetUltracode(*v)
+	}
+	return _u
+}
+
 // SetForkFrom sets the "fork_from" field.
 func (_u *AgentThreadUpdate) SetForkFrom(v string) *AgentThreadUpdate {
 	_u.mutation.SetForkFrom(v)
@@ -484,6 +498,9 @@ func (_u *AgentThreadUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.AddedBudgetUsd(); ok {
 		_spec.AddField(agentthread.FieldBudgetUsd, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.Ultracode(); ok {
+		_spec.SetField(agentthread.FieldUltracode, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.ForkFrom(); ok {
 		_spec.SetField(agentthread.FieldForkFrom, field.TypeString, value)
@@ -764,6 +781,20 @@ func (_u *AgentThreadUpdateOne) AddBudgetUsd(v float64) *AgentThreadUpdateOne {
 	return _u
 }
 
+// SetUltracode sets the "ultracode" field.
+func (_u *AgentThreadUpdateOne) SetUltracode(v bool) *AgentThreadUpdateOne {
+	_u.mutation.SetUltracode(v)
+	return _u
+}
+
+// SetNillableUltracode sets the "ultracode" field if the given value is not nil.
+func (_u *AgentThreadUpdateOne) SetNillableUltracode(v *bool) *AgentThreadUpdateOne {
+	if v != nil {
+		_u.SetUltracode(*v)
+	}
+	return _u
+}
+
 // SetForkFrom sets the "fork_from" field.
 func (_u *AgentThreadUpdateOne) SetForkFrom(v string) *AgentThreadUpdateOne {
 	_u.mutation.SetForkFrom(v)
@@ -1008,6 +1039,9 @@ func (_u *AgentThreadUpdateOne) sqlSave(ctx context.Context) (_node *AgentThread
 	}
 	if value, ok := _u.mutation.AddedBudgetUsd(); ok {
 		_spec.AddField(agentthread.FieldBudgetUsd, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.Ultracode(); ok {
+		_spec.SetField(agentthread.FieldUltracode, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.ForkFrom(); ok {
 		_spec.SetField(agentthread.FieldForkFrom, field.TypeString, value)

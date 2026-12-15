@@ -180,6 +180,7 @@ var (
 		{Name: "account_id", Type: field.TypeString, Default: ""},
 		{Name: "servers", Type: field.TypeJSON, Nullable: true},
 		{Name: "budget_usd", Type: field.TypeFloat64, Default: 0},
+		{Name: "ultracode", Type: field.TypeBool, Default: false},
 		{Name: "fork_from", Type: field.TypeString, Default: ""},
 		{Name: "cut_at", Type: field.TypeString, Default: ""},
 		{Name: "resume_at", Type: field.TypeString, Default: ""},
@@ -211,7 +212,7 @@ var (
 			{
 				Name:    "agentthread_archived",
 				Unique:  false,
-				Columns: []*schema.Column{AgentThreadsColumns[25]},
+				Columns: []*schema.Column{AgentThreadsColumns[26]},
 			},
 		},
 	}

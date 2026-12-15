@@ -154,6 +154,11 @@ func BudgetUsd(v float64) predicate.AgentThread {
 	return predicate.AgentThread(sql.FieldEQ(FieldBudgetUsd, v))
 }
 
+// Ultracode applies equality check predicate on the "ultracode" field. It's identical to UltracodeEQ.
+func Ultracode(v bool) predicate.AgentThread {
+	return predicate.AgentThread(sql.FieldEQ(FieldUltracode, v))
+}
+
 // ForkFrom applies equality check predicate on the "fork_from" field. It's identical to ForkFromEQ.
 func ForkFrom(v string) predicate.AgentThread {
 	return predicate.AgentThread(sql.FieldEQ(FieldForkFrom, v))
@@ -1187,6 +1192,16 @@ func BudgetUsdLT(v float64) predicate.AgentThread {
 // BudgetUsdLTE applies the LTE predicate on the "budget_usd" field.
 func BudgetUsdLTE(v float64) predicate.AgentThread {
 	return predicate.AgentThread(sql.FieldLTE(FieldBudgetUsd, v))
+}
+
+// UltracodeEQ applies the EQ predicate on the "ultracode" field.
+func UltracodeEQ(v bool) predicate.AgentThread {
+	return predicate.AgentThread(sql.FieldEQ(FieldUltracode, v))
+}
+
+// UltracodeNEQ applies the NEQ predicate on the "ultracode" field.
+func UltracodeNEQ(v bool) predicate.AgentThread {
+	return predicate.AgentThread(sql.FieldNEQ(FieldUltracode, v))
 }
 
 // ForkFromEQ applies the EQ predicate on the "fork_from" field.
