@@ -201,3 +201,663 @@ export interface ClearMonitorHistoryRequest {
 export interface ClearMonitorHistoryResponse {
   deleted: number;
 }
+
+export const MonitorSettings: MessageFns<MonitorSettings> = {
+  fromJSON(object: any): MonitorSettings {
+    return {
+      recordEnabled: isSet(object.recordEnabled)
+        ? globalThis.Boolean(object.recordEnabled)
+        : isSet(object.record_enabled)
+        ? globalThis.Boolean(object.record_enabled)
+        : false,
+      intervalSeconds: isSet(object.intervalSeconds)
+        ? globalThis.Number(object.intervalSeconds)
+        : isSet(object.interval_seconds)
+        ? globalThis.Number(object.interval_seconds)
+        : 0,
+      retentionDays: isSet(object.retentionDays)
+        ? globalThis.Number(object.retentionDays)
+        : isSet(object.retention_days)
+        ? globalThis.Number(object.retention_days)
+        : 0,
+      collectGpu: isSet(object.collectGpu)
+        ? globalThis.Boolean(object.collectGpu)
+        : isSet(object.collect_gpu)
+        ? globalThis.Boolean(object.collect_gpu)
+        : false,
+      collectDisk: isSet(object.collectDisk)
+        ? globalThis.Boolean(object.collectDisk)
+        : isSet(object.collect_disk)
+        ? globalThis.Boolean(object.collect_disk)
+        : false,
+      collectNetwork: isSet(object.collectNetwork)
+        ? globalThis.Boolean(object.collectNetwork)
+        : isSet(object.collect_network)
+        ? globalThis.Boolean(object.collect_network)
+        : false,
+      collectApps: isSet(object.collectApps)
+        ? globalThis.Boolean(object.collectApps)
+        : isSet(object.collect_apps)
+        ? globalThis.Boolean(object.collect_apps)
+        : false,
+    };
+  },
+
+  toJSON(message: MonitorSettings): unknown {
+    const obj: any = {};
+    if (message.recordEnabled !== false) {
+      obj.recordEnabled = message.recordEnabled;
+    }
+    if (message.intervalSeconds !== 0) {
+      obj.intervalSeconds = Math.round(message.intervalSeconds);
+    }
+    if (message.retentionDays !== 0) {
+      obj.retentionDays = Math.round(message.retentionDays);
+    }
+    if (message.collectGpu !== false) {
+      obj.collectGpu = message.collectGpu;
+    }
+    if (message.collectDisk !== false) {
+      obj.collectDisk = message.collectDisk;
+    }
+    if (message.collectNetwork !== false) {
+      obj.collectNetwork = message.collectNetwork;
+    }
+    if (message.collectApps !== false) {
+      obj.collectApps = message.collectApps;
+    }
+    return obj;
+  },
+};
+
+export const GetMonitorDataRequest: MessageFns<GetMonitorDataRequest> = {
+  fromJSON(object: any): GetMonitorDataRequest {
+    return {
+      start: isSet(object.start) ? globalThis.Number(object.start) : 0,
+      end: isSet(object.end) ? globalThis.Number(object.end) : 0,
+    };
+  },
+
+  toJSON(message: GetMonitorDataRequest): unknown {
+    const obj: any = {};
+    if (message.start !== 0) {
+      obj.start = Math.round(message.start);
+    }
+    if (message.end !== 0) {
+      obj.end = Math.round(message.end);
+    }
+    return obj;
+  },
+};
+
+export const MonitorSeries: MessageFns<MonitorSeries> = {
+  fromJSON(object: any): MonitorSeries {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      idx: globalThis.Array.isArray(object?.idx) ? object.idx.map((e: any) => globalThis.Number(e)) : [],
+      avg: globalThis.Array.isArray(object?.avg) ? object.avg.map((e: any) => globalThis.Number(e)) : [],
+      mean: isSet(object.mean) ? globalThis.Number(object.mean) : 0,
+      peak: isSet(object.peak) ? globalThis.Number(object.peak) : 0,
+      peakTime: isSet(object.peakTime)
+        ? globalThis.Number(object.peakTime)
+        : isSet(object.peak_time)
+        ? globalThis.Number(object.peak_time)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: MonitorSeries): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.idx?.length) {
+      obj.idx = message.idx.map((e) => Math.round(e));
+    }
+    if (message.avg?.length) {
+      obj.avg = message.avg.map((e) => floatToJson(e));
+    }
+    if (message.mean !== 0) {
+      obj.mean = floatToJson(message.mean);
+    }
+    if (message.peak !== 0) {
+      obj.peak = floatToJson(message.peak);
+    }
+    if (message.peakTime !== 0) {
+      obj.peakTime = Math.round(message.peakTime);
+    }
+    if (message.total !== 0) {
+      obj.total = floatToJson(message.total);
+    }
+    return obj;
+  },
+};
+
+export const MonitorGap: MessageFns<MonitorGap> = {
+  fromJSON(object: any): MonitorGap {
+    return {
+      start: isSet(object.start) ? globalThis.Number(object.start) : 0,
+      end: isSet(object.end) ? globalThis.Number(object.end) : 0,
+    };
+  },
+
+  toJSON(message: MonitorGap): unknown {
+    const obj: any = {};
+    if (message.start !== 0) {
+      obj.start = Math.round(message.start);
+    }
+    if (message.end !== 0) {
+      obj.end = Math.round(message.end);
+    }
+    return obj;
+  },
+};
+
+export const MonitorGPU: MessageFns<MonitorGPU> = {
+  fromJSON(object: any): MonitorGPU {
+    return {
+      index: isSet(object.index) ? globalThis.Number(object.index) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      vendor: isSet(object.vendor) ? globalThis.String(object.vendor) : "",
+      driver: isSet(object.driver) ? globalThis.String(object.driver) : "",
+      memoryTotal: isSet(object.memoryTotal)
+        ? globalThis.Number(object.memoryTotal)
+        : isSet(object.memory_total)
+        ? globalThis.Number(object.memory_total)
+        : 0,
+    };
+  },
+
+  toJSON(message: MonitorGPU): unknown {
+    const obj: any = {};
+    if (message.index !== 0) {
+      obj.index = Math.round(message.index);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.vendor !== "") {
+      obj.vendor = message.vendor;
+    }
+    if (message.driver !== "") {
+      obj.driver = message.driver;
+    }
+    if (message.memoryTotal !== 0) {
+      obj.memoryTotal = Math.round(message.memoryTotal);
+    }
+    return obj;
+  },
+};
+
+export const MonitorHost: MessageFns<MonitorHost> = {
+  fromJSON(object: any): MonitorHost {
+    return {
+      hostname: isSet(object.hostname) ? globalThis.String(object.hostname) : "",
+      os: isSet(object.os) ? globalThis.String(object.os) : "",
+      cpuModel: isSet(object.cpuModel)
+        ? globalThis.String(object.cpuModel)
+        : isSet(object.cpu_model)
+        ? globalThis.String(object.cpu_model)
+        : "",
+      cpuCores: isSet(object.cpuCores)
+        ? globalThis.Number(object.cpuCores)
+        : isSet(object.cpu_cores)
+        ? globalThis.Number(object.cpu_cores)
+        : 0,
+      cpuThreads: isSet(object.cpuThreads)
+        ? globalThis.Number(object.cpuThreads)
+        : isSet(object.cpu_threads)
+        ? globalThis.Number(object.cpu_threads)
+        : 0,
+      memoryTotal: isSet(object.memoryTotal)
+        ? globalThis.Number(object.memoryTotal)
+        : isSet(object.memory_total)
+        ? globalThis.Number(object.memory_total)
+        : 0,
+      swapTotal: isSet(object.swapTotal)
+        ? globalThis.Number(object.swapTotal)
+        : isSet(object.swap_total)
+        ? globalThis.Number(object.swap_total)
+        : 0,
+      gpus: globalThis.Array.isArray(object?.gpus)
+        ? object.gpus.map((e: any) => MonitorGPU.fromJSON(e))
+        : [],
+      gpuNote: isSet(object.gpuNote)
+        ? globalThis.String(object.gpuNote)
+        : isSet(object.gpu_note)
+        ? globalThis.String(object.gpu_note)
+        : "",
+      linux: isSet(object.linux) ? globalThis.Boolean(object.linux) : false,
+    };
+  },
+
+  toJSON(message: MonitorHost): unknown {
+    const obj: any = {};
+    if (message.hostname !== "") {
+      obj.hostname = message.hostname;
+    }
+    if (message.os !== "") {
+      obj.os = message.os;
+    }
+    if (message.cpuModel !== "") {
+      obj.cpuModel = message.cpuModel;
+    }
+    if (message.cpuCores !== 0) {
+      obj.cpuCores = Math.round(message.cpuCores);
+    }
+    if (message.cpuThreads !== 0) {
+      obj.cpuThreads = Math.round(message.cpuThreads);
+    }
+    if (message.memoryTotal !== 0) {
+      obj.memoryTotal = Math.round(message.memoryTotal);
+    }
+    if (message.swapTotal !== 0) {
+      obj.swapTotal = Math.round(message.swapTotal);
+    }
+    if (message.gpus?.length) {
+      obj.gpus = message.gpus.map((e) => MonitorGPU.toJSON(e));
+    }
+    if (message.gpuNote !== "") {
+      obj.gpuNote = message.gpuNote;
+    }
+    if (message.linux !== false) {
+      obj.linux = message.linux;
+    }
+    return obj;
+  },
+};
+
+export const MonitorDiskUsage: MessageFns<MonitorDiskUsage> = {
+  fromJSON(object: any): MonitorDiskUsage {
+    return {
+      mountpoint: isSet(object.mountpoint) ? globalThis.String(object.mountpoint) : "",
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      fstype: isSet(object.fstype) ? globalThis.String(object.fstype) : "",
+      used: isSet(object.used) ? globalThis.Number(object.used) : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      growthSpan: isSet(object.growthSpan)
+        ? globalThis.Number(object.growthSpan)
+        : isSet(object.growth_span)
+        ? globalThis.Number(object.growth_span)
+        : 0,
+      growth: isSet(object.growth) ? globalThis.Number(object.growth) : 0,
+      fullIn: isSet(object.fullIn)
+        ? globalThis.Number(object.fullIn)
+        : isSet(object.full_in)
+        ? globalThis.Number(object.full_in)
+        : 0,
+    };
+  },
+
+  toJSON(message: MonitorDiskUsage): unknown {
+    const obj: any = {};
+    if (message.mountpoint !== "") {
+      obj.mountpoint = message.mountpoint;
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.fstype !== "") {
+      obj.fstype = message.fstype;
+    }
+    if (message.used !== 0) {
+      obj.used = Math.round(message.used);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.growthSpan !== 0) {
+      obj.growthSpan = Math.round(message.growthSpan);
+    }
+    if (message.growth !== 0) {
+      obj.growth = floatToJson(message.growth);
+    }
+    if (message.fullIn !== 0) {
+      obj.fullIn = Math.round(message.fullIn);
+    }
+    return obj;
+  },
+};
+
+export const MonitorAppUsage: MessageFns<MonitorAppUsage> = {
+  fromJSON(object: any): MonitorAppUsage {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      cpu: isSet(object.cpu) ? globalThis.Number(object.cpu) : 0,
+      memory: isSet(object.memory) ? globalThis.Number(object.memory) : 0,
+      running: isSet(object.running) ? globalThis.Boolean(object.running) : false,
+    };
+  },
+
+  toJSON(message: MonitorAppUsage): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.cpu !== 0) {
+      obj.cpu = floatToJson(message.cpu);
+    }
+    if (message.memory !== 0) {
+      obj.memory = floatToJson(message.memory);
+    }
+    if (message.running !== false) {
+      obj.running = message.running;
+    }
+    return obj;
+  },
+};
+
+export const GetMonitorDataResponse: MessageFns<GetMonitorDataResponse> = {
+  fromJSON(object: any): GetMonitorDataResponse {
+    return {
+      start: isSet(object.start) ? globalThis.Number(object.start) : 0,
+      end: isSet(object.end) ? globalThis.Number(object.end) : 0,
+      step: isSet(object.step) ? globalThis.Number(object.step) : 0,
+      buckets: isSet(object.buckets) ? globalThis.Number(object.buckets) : 0,
+      resolution: isSet(object.resolution) ? globalThis.String(object.resolution) : "",
+      series: globalThis.Array.isArray(object?.series)
+        ? object.series.map((e: any) => MonitorSeries.fromJSON(e))
+        : [],
+      gaps: globalThis.Array.isArray(object?.gaps) ? object.gaps.map((e: any) => MonitorGap.fromJSON(e)) : [],
+      host: isSet(object.host) ? MonitorHost.fromJSON(object.host) : undefined,
+      current: isObject(object.current)
+        ? (globalThis.Object.entries(object.current) as [string, any][]).reduce(
+          (acc: { [key: string]: number }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.Number(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      currentTime: isSet(object.currentTime)
+        ? globalThis.Number(object.currentTime)
+        : isSet(object.current_time)
+        ? globalThis.Number(object.current_time)
+        : 0,
+      disks: globalThis.Array.isArray(object?.disks)
+        ? object.disks.map((e: any) => MonitorDiskUsage.fromJSON(e))
+        : [],
+      apps: globalThis.Array.isArray(object?.apps)
+        ? object.apps.map((e: any) => MonitorAppUsage.fromJSON(e))
+        : [],
+      settings: isSet(object.settings) ? MonitorSettings.fromJSON(object.settings) : undefined,
+      firstTime: isSet(object.firstTime)
+        ? globalThis.Number(object.firstTime)
+        : isSet(object.first_time)
+        ? globalThis.Number(object.first_time)
+        : 0,
+    };
+  },
+
+  toJSON(message: GetMonitorDataResponse): unknown {
+    const obj: any = {};
+    if (message.start !== 0) {
+      obj.start = Math.round(message.start);
+    }
+    if (message.end !== 0) {
+      obj.end = Math.round(message.end);
+    }
+    if (message.step !== 0) {
+      obj.step = Math.round(message.step);
+    }
+    if (message.buckets !== 0) {
+      obj.buckets = Math.round(message.buckets);
+    }
+    if (message.resolution !== "") {
+      obj.resolution = message.resolution;
+    }
+    if (message.series?.length) {
+      obj.series = message.series.map((e) => MonitorSeries.toJSON(e));
+    }
+    if (message.gaps?.length) {
+      obj.gaps = message.gaps.map((e) => MonitorGap.toJSON(e));
+    }
+    if (message.host !== undefined) {
+      obj.host = MonitorHost.toJSON(message.host);
+    }
+    if (message.current) {
+      const entries = globalThis.Object.entries(message.current) as [string, number][];
+      if (entries.length > 0) {
+        obj.current = {};
+        entries.forEach(([k, v]) => {
+          obj.current[k] = floatToJson(v);
+        });
+      }
+    }
+    if (message.currentTime !== 0) {
+      obj.currentTime = Math.round(message.currentTime);
+    }
+    if (message.disks?.length) {
+      obj.disks = message.disks.map((e) => MonitorDiskUsage.toJSON(e));
+    }
+    if (message.apps?.length) {
+      obj.apps = message.apps.map((e) => MonitorAppUsage.toJSON(e));
+    }
+    if (message.settings !== undefined) {
+      obj.settings = MonitorSettings.toJSON(message.settings);
+    }
+    if (message.firstTime !== 0) {
+      obj.firstTime = Math.round(message.firstTime);
+    }
+    return obj;
+  },
+};
+
+export const GetMonitorDataResponse_CurrentEntry: MessageFns<GetMonitorDataResponse_CurrentEntry> = {
+  fromJSON(object: any): GetMonitorDataResponse_CurrentEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.Number(object.value) : 0,
+    };
+  },
+
+  toJSON(message: GetMonitorDataResponse_CurrentEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== 0) {
+      obj.value = floatToJson(message.value);
+    }
+    return obj;
+  },
+};
+
+export const GetMonitorSettingsRequest: MessageFns<GetMonitorSettingsRequest> = {
+  fromJSON(_: any): GetMonitorSettingsRequest {
+    return {};
+  },
+
+  toJSON(_: GetMonitorSettingsRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetMonitorSettingsResponse: MessageFns<GetMonitorSettingsResponse> = {
+  fromJSON(object: any): GetMonitorSettingsResponse {
+    return {
+      settings: isSet(object.settings) ? MonitorSettings.fromJSON(object.settings) : undefined,
+      storageBytes: isSet(object.storageBytes)
+        ? globalThis.Number(object.storageBytes)
+        : isSet(object.storage_bytes)
+        ? globalThis.Number(object.storage_bytes)
+        : 0,
+      rows: isSet(object.rows) ? globalThis.Number(object.rows) : 0,
+      rowBytes: isSet(object.rowBytes)
+        ? globalThis.Number(object.rowBytes)
+        : isSet(object.row_bytes)
+        ? globalThis.Number(object.row_bytes)
+        : 0,
+      firstTime: isSet(object.firstTime)
+        ? globalThis.Number(object.firstTime)
+        : isSet(object.first_time)
+        ? globalThis.Number(object.first_time)
+        : 0,
+      gpus: globalThis.Array.isArray(object?.gpus)
+        ? object.gpus.map((e: any) => MonitorGPU.fromJSON(e))
+        : [],
+      gpuNote: isSet(object.gpuNote)
+        ? globalThis.String(object.gpuNote)
+        : isSet(object.gpu_note)
+        ? globalThis.String(object.gpu_note)
+        : "",
+    };
+  },
+
+  toJSON(message: GetMonitorSettingsResponse): unknown {
+    const obj: any = {};
+    if (message.settings !== undefined) {
+      obj.settings = MonitorSettings.toJSON(message.settings);
+    }
+    if (message.storageBytes !== 0) {
+      obj.storageBytes = Math.round(message.storageBytes);
+    }
+    if (message.rows !== 0) {
+      obj.rows = Math.round(message.rows);
+    }
+    if (message.rowBytes !== 0) {
+      obj.rowBytes = Math.round(message.rowBytes);
+    }
+    if (message.firstTime !== 0) {
+      obj.firstTime = Math.round(message.firstTime);
+    }
+    if (message.gpus?.length) {
+      obj.gpus = message.gpus.map((e) => MonitorGPU.toJSON(e));
+    }
+    if (message.gpuNote !== "") {
+      obj.gpuNote = message.gpuNote;
+    }
+    return obj;
+  },
+};
+
+export const UpdateMonitorSettingsRequest: MessageFns<UpdateMonitorSettingsRequest> = {
+  fromJSON(object: any): UpdateMonitorSettingsRequest {
+    return { settings: isSet(object.settings) ? MonitorSettings.fromJSON(object.settings) : undefined };
+  },
+
+  toJSON(message: UpdateMonitorSettingsRequest): unknown {
+    const obj: any = {};
+    if (message.settings !== undefined) {
+      obj.settings = MonitorSettings.toJSON(message.settings);
+    }
+    return obj;
+  },
+};
+
+export const UpdateMonitorSettingsResponse: MessageFns<UpdateMonitorSettingsResponse> = {
+  fromJSON(object: any): UpdateMonitorSettingsResponse {
+    return {
+      settings: isSet(object.settings) ? MonitorSettings.fromJSON(object.settings) : undefined,
+      deleted: isSet(object.deleted) ? globalThis.Number(object.deleted) : 0,
+    };
+  },
+
+  toJSON(message: UpdateMonitorSettingsResponse): unknown {
+    const obj: any = {};
+    if (message.settings !== undefined) {
+      obj.settings = MonitorSettings.toJSON(message.settings);
+    }
+    if (message.deleted !== 0) {
+      obj.deleted = Math.round(message.deleted);
+    }
+    return obj;
+  },
+};
+
+export const ExportMonitorDataRequest: MessageFns<ExportMonitorDataRequest> = {
+  fromJSON(object: any): ExportMonitorDataRequest {
+    return {
+      start: isSet(object.start) ? globalThis.Number(object.start) : 0,
+      end: isSet(object.end) ? globalThis.Number(object.end) : 0,
+    };
+  },
+
+  toJSON(message: ExportMonitorDataRequest): unknown {
+    const obj: any = {};
+    if (message.start !== 0) {
+      obj.start = Math.round(message.start);
+    }
+    if (message.end !== 0) {
+      obj.end = Math.round(message.end);
+    }
+    return obj;
+  },
+};
+
+export const ExportMonitorDataResponse: MessageFns<ExportMonitorDataResponse> = {
+  fromJSON(object: any): ExportMonitorDataResponse {
+    return {
+      filename: isSet(object.filename) ? globalThis.String(object.filename) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+      rows: isSet(object.rows) ? globalThis.Number(object.rows) : 0,
+    };
+  },
+
+  toJSON(message: ExportMonitorDataResponse): unknown {
+    const obj: any = {};
+    if (message.filename !== "") {
+      obj.filename = message.filename;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    if (message.rows !== 0) {
+      obj.rows = Math.round(message.rows);
+    }
+    return obj;
+  },
+};
+
+export const ClearMonitorHistoryRequest: MessageFns<ClearMonitorHistoryRequest> = {
+  fromJSON(_: any): ClearMonitorHistoryRequest {
+    return {};
+  },
+
+  toJSON(_: ClearMonitorHistoryRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ClearMonitorHistoryResponse: MessageFns<ClearMonitorHistoryResponse> = {
+  fromJSON(object: any): ClearMonitorHistoryResponse {
+    return { deleted: isSet(object.deleted) ? globalThis.Number(object.deleted) : 0 };
+  },
+
+  toJSON(message: ClearMonitorHistoryResponse): unknown {
+    const obj: any = {};
+    if (message.deleted !== 0) {
+      obj.deleted = Math.round(message.deleted);
+    }
+    return obj;
+  },
+};
+
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
+}

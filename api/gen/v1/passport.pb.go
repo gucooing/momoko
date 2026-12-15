@@ -1864,8 +1864,11 @@ func (x *SetupPassportTotpResponse) GetQrCode() string {
 }
 
 type EnablePassportTotpRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Code          string                 `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 身份验证器显示的 6 位验证码
+	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	// 当前密码：开启两步验证要先确认是本人
+	Password      string `protobuf:"bytes,2,opt,name=password,proto3" json:"password,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1903,6 +1906,13 @@ func (*EnablePassportTotpRequest) Descriptor() ([]byte, []int) {
 func (x *EnablePassportTotpRequest) GetCode() string {
 	if x != nil {
 		return x.Code
+	}
+	return ""
+}
+
+func (x *EnablePassportTotpRequest) GetPassword() string {
+	if x != nil {
+		return x.Password
 	}
 	return ""
 }
@@ -4858,9 +4868,10 @@ const file_v1_passport_proto_rawDesc = "" +
 	"\x19SetupPassportTotpResponse\x12\x16\n" +
 	"\x06secret\x18\x01 \x01(\tR\x06secret\x12\x10\n" +
 	"\x03uri\x18\x02 \x01(\tR\x03uri\x12\x17\n" +
-	"\aqr_code\x18\x03 \x01(\tR\x06qrCode\"/\n" +
+	"\aqr_code\x18\x03 \x01(\tR\x06qrCode\"K\n" +
 	"\x19EnablePassportTotpRequest\x12\x12\n" +
-	"\x04code\x18\x01 \x01(\tR\x04code\"L\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x1a\n" +
+	"\bpassword\x18\x02 \x01(\tR\bpassword\"L\n" +
 	"\x1aDisablePassportTotpRequest\x12\x1a\n" +
 	"\bpassword\x18\x01 \x01(\tR\bpassword\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\"-\n" +

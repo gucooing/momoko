@@ -6,15 +6,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"momoko/internal/data/ent/gen/agentevent"
-	"momoko/internal/data/ent/gen/agentmcpserver"
-	"momoko/internal/data/ent/gen/agentnotify"
-	"momoko/internal/data/ent/gen/agentprovider"
-	"momoko/internal/data/ent/gen/agentruntime"
-	"momoko/internal/data/ent/gen/agentruntimemodel"
-	"momoko/internal/data/ent/gen/agentsession"
-	"momoko/internal/data/ent/gen/agentskill"
-	"momoko/internal/data/ent/gen/agentworkspace"
+	"momoko/internal/data/ent/gen/agent"
+	"momoko/internal/data/ent/gen/agentaccount"
+	"momoko/internal/data/ent/gen/agenthook"
+	"momoko/internal/data/ent/gen/agentproject"
+	"momoko/internal/data/ent/gen/agentserver"
+	"momoko/internal/data/ent/gen/agentskillpack"
+	"momoko/internal/data/ent/gen/agentthread"
 	"momoko/internal/data/ent/gen/clienthook"
 	"momoko/internal/data/ent/gen/clienthookaccess"
 	"momoko/internal/data/ent/gen/clientlog"
@@ -87,15 +85,13 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAgentEvent         = "AgentEvent"
-	TypeAgentMcpServer     = "AgentMcpServer"
-	TypeAgentNotify        = "AgentNotify"
-	TypeAgentProvider      = "AgentProvider"
-	TypeAgentRuntime       = "AgentRuntime"
-	TypeAgentRuntimeModel  = "AgentRuntimeModel"
-	TypeAgentSession       = "AgentSession"
-	TypeAgentSkill         = "AgentSkill"
-	TypeAgentWorkspace     = "AgentWorkspace"
+	TypeAgent              = "Agent"
+	TypeAgentAccount       = "AgentAccount"
+	TypeAgentHook          = "AgentHook"
+	TypeAgentProject       = "AgentProject"
+	TypeAgentServer        = "AgentServer"
+	TypeAgentSkillPack     = "AgentSkillPack"
+	TypeAgentThread        = "AgentThread"
 	TypeClientHook         = "ClientHook"
 	TypeClientHookAccess   = "ClientHookAccess"
 	TypeClientLog          = "ClientLog"
@@ -152,38 +148,56 @@ const (
 	TypeWalletTransaction  = "WalletTransaction"
 )
 
-// AgentEventMutation represents an operation that mutates the AgentEvent nodes in the graph.
-type AgentEventMutation struct {
+// AgentMutation represents an operation that mutates the Agent nodes in the graph.
+type AgentMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *int
-	session_id    *string
-	seq           *int64
-	addseq        *int64
-	rev           *int64
-	addrev        *int64
-	_type         *string
-	sub           *string
-	payload       *string
-	create_time   *time.Time
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*AgentEvent, error)
-	predicates    []predicate.AgentEvent
+	op                    Op
+	typ                   string
+	id                    *string
+	create_time           *time.Time
+	update_time           *time.Time
+	model                 *string
+	effort                *string
+	permission_mode       *int32
+	addpermission_mode    *int32
+	sandbox               *int32
+	addsandbox            *int32
+	approval              *int32
+	addapproval           *int32
+	acp_mode              *string
+	output_style          *string
+	service_tier          *string
+	approvals_reviewer    *int32
+	addapprovals_reviewer *int32
+	name                  *string
+	adapter               *int32
+	addadapter            *int32
+	command               *string
+	proxy_node            *string
+	proxy_timezone        *string
+	proxy_locale          *string
+	last_account_id       *string
+	model_limits          *[]schema.ModelLimit
+	appendmodel_limits    []schema.ModelLimit
+	chosen_at             *time.Time
+	check                 *[]byte
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*Agent, error)
+	predicates            []predicate.Agent
 }
 
-var _ ent.Mutation = (*AgentEventMutation)(nil)
+var _ ent.Mutation = (*AgentMutation)(nil)
 
-// agenteventOption allows management of the mutation configuration using functional options.
-type agenteventOption func(*AgentEventMutation)
+// agentOption allows management of the mutation configuration using functional options.
+type agentOption func(*AgentMutation)
 
-// newAgentEventMutation creates new mutation for the AgentEvent entity.
-func newAgentEventMutation(c config, op Op, opts ...agenteventOption) *AgentEventMutation {
-	m := &AgentEventMutation{
+// newAgentMutation creates new mutation for the Agent entity.
+func newAgentMutation(c config, op Op, opts ...agentOption) *AgentMutation {
+	m := &AgentMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeAgentEvent,
+		typ:           TypeAgent,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -192,20 +206,20 @@ func newAgentEventMutation(c config, op Op, opts ...agenteventOption) *AgentEven
 	return m
 }
 
-// withAgentEventID sets the ID field of the mutation.
-func withAgentEventID(id int) agenteventOption {
-	return func(m *AgentEventMutation) {
+// withAgentID sets the ID field of the mutation.
+func withAgentID(id string) agentOption {
+	return func(m *AgentMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *AgentEvent
+			value *Agent
 		)
-		m.oldValue = func(ctx context.Context) (*AgentEvent, error) {
+		m.oldValue = func(ctx context.Context) (*Agent, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().AgentEvent.Get(ctx, id)
+					value, err = m.Client().Agent.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -214,10 +228,10 @@ func withAgentEventID(id int) agenteventOption {
 	}
 }
 
-// withAgentEvent sets the old AgentEvent of the mutation.
-func withAgentEvent(node *AgentEvent) agenteventOption {
-	return func(m *AgentEventMutation) {
-		m.oldValue = func(context.Context) (*AgentEvent, error) {
+// withAgent sets the old Agent of the mutation.
+func withAgent(node *Agent) agentOption {
+	return func(m *AgentMutation) {
+		m.oldValue = func(context.Context) (*Agent, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -226,7 +240,7 @@ func withAgentEvent(node *AgentEvent) agenteventOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentEventMutation) Client() *Client {
+func (m AgentMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -234,738 +248,7 @@ func (m AgentEventMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m AgentEventMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("gen: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AgentEventMutation) ID() (id int, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AgentEventMutation) IDs(ctx context.Context) ([]int, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentEvent.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetSessionID sets the "session_id" field.
-func (m *AgentEventMutation) SetSessionID(s string) {
-	m.session_id = &s
-}
-
-// SessionID returns the value of the "session_id" field in the mutation.
-func (m *AgentEventMutation) SessionID() (r string, exists bool) {
-	v := m.session_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSessionID returns the old "session_id" field's value of the AgentEvent entity.
-// If the AgentEvent object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentEventMutation) OldSessionID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSessionID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSessionID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSessionID: %w", err)
-	}
-	return oldValue.SessionID, nil
-}
-
-// ResetSessionID resets all changes to the "session_id" field.
-func (m *AgentEventMutation) ResetSessionID() {
-	m.session_id = nil
-}
-
-// SetSeq sets the "seq" field.
-func (m *AgentEventMutation) SetSeq(i int64) {
-	m.seq = &i
-	m.addseq = nil
-}
-
-// Seq returns the value of the "seq" field in the mutation.
-func (m *AgentEventMutation) Seq() (r int64, exists bool) {
-	v := m.seq
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSeq returns the old "seq" field's value of the AgentEvent entity.
-// If the AgentEvent object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentEventMutation) OldSeq(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSeq is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSeq requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSeq: %w", err)
-	}
-	return oldValue.Seq, nil
-}
-
-// AddSeq adds i to the "seq" field.
-func (m *AgentEventMutation) AddSeq(i int64) {
-	if m.addseq != nil {
-		*m.addseq += i
-	} else {
-		m.addseq = &i
-	}
-}
-
-// AddedSeq returns the value that was added to the "seq" field in this mutation.
-func (m *AgentEventMutation) AddedSeq() (r int64, exists bool) {
-	v := m.addseq
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSeq resets all changes to the "seq" field.
-func (m *AgentEventMutation) ResetSeq() {
-	m.seq = nil
-	m.addseq = nil
-}
-
-// SetRev sets the "rev" field.
-func (m *AgentEventMutation) SetRev(i int64) {
-	m.rev = &i
-	m.addrev = nil
-}
-
-// Rev returns the value of the "rev" field in the mutation.
-func (m *AgentEventMutation) Rev() (r int64, exists bool) {
-	v := m.rev
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRev returns the old "rev" field's value of the AgentEvent entity.
-// If the AgentEvent object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentEventMutation) OldRev(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRev is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRev requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRev: %w", err)
-	}
-	return oldValue.Rev, nil
-}
-
-// AddRev adds i to the "rev" field.
-func (m *AgentEventMutation) AddRev(i int64) {
-	if m.addrev != nil {
-		*m.addrev += i
-	} else {
-		m.addrev = &i
-	}
-}
-
-// AddedRev returns the value that was added to the "rev" field in this mutation.
-func (m *AgentEventMutation) AddedRev() (r int64, exists bool) {
-	v := m.addrev
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetRev resets all changes to the "rev" field.
-func (m *AgentEventMutation) ResetRev() {
-	m.rev = nil
-	m.addrev = nil
-}
-
-// SetType sets the "type" field.
-func (m *AgentEventMutation) SetType(s string) {
-	m._type = &s
-}
-
-// GetType returns the value of the "type" field in the mutation.
-func (m *AgentEventMutation) GetType() (r string, exists bool) {
-	v := m._type
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldType returns the old "type" field's value of the AgentEvent entity.
-// If the AgentEvent object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentEventMutation) OldType(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldType is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldType requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldType: %w", err)
-	}
-	return oldValue.Type, nil
-}
-
-// ResetType resets all changes to the "type" field.
-func (m *AgentEventMutation) ResetType() {
-	m._type = nil
-}
-
-// SetSub sets the "sub" field.
-func (m *AgentEventMutation) SetSub(s string) {
-	m.sub = &s
-}
-
-// Sub returns the value of the "sub" field in the mutation.
-func (m *AgentEventMutation) Sub() (r string, exists bool) {
-	v := m.sub
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSub returns the old "sub" field's value of the AgentEvent entity.
-// If the AgentEvent object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentEventMutation) OldSub(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSub is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSub requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSub: %w", err)
-	}
-	return oldValue.Sub, nil
-}
-
-// ResetSub resets all changes to the "sub" field.
-func (m *AgentEventMutation) ResetSub() {
-	m.sub = nil
-}
-
-// SetPayload sets the "payload" field.
-func (m *AgentEventMutation) SetPayload(s string) {
-	m.payload = &s
-}
-
-// Payload returns the value of the "payload" field in the mutation.
-func (m *AgentEventMutation) Payload() (r string, exists bool) {
-	v := m.payload
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPayload returns the old "payload" field's value of the AgentEvent entity.
-// If the AgentEvent object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentEventMutation) OldPayload(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPayload is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPayload requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPayload: %w", err)
-	}
-	return oldValue.Payload, nil
-}
-
-// ResetPayload resets all changes to the "payload" field.
-func (m *AgentEventMutation) ResetPayload() {
-	m.payload = nil
-}
-
-// SetCreateTime sets the "create_time" field.
-func (m *AgentEventMutation) SetCreateTime(t time.Time) {
-	m.create_time = &t
-}
-
-// CreateTime returns the value of the "create_time" field in the mutation.
-func (m *AgentEventMutation) CreateTime() (r time.Time, exists bool) {
-	v := m.create_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreateTime returns the old "create_time" field's value of the AgentEvent entity.
-// If the AgentEvent object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentEventMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
-	}
-	return oldValue.CreateTime, nil
-}
-
-// ResetCreateTime resets all changes to the "create_time" field.
-func (m *AgentEventMutation) ResetCreateTime() {
-	m.create_time = nil
-}
-
-// Where appends a list predicates to the AgentEventMutation builder.
-func (m *AgentEventMutation) Where(ps ...predicate.AgentEvent) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AgentEventMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentEventMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentEvent, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AgentEventMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AgentEventMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (AgentEvent).
-func (m *AgentEventMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AgentEventMutation) Fields() []string {
-	fields := make([]string, 0, 7)
-	if m.session_id != nil {
-		fields = append(fields, agentevent.FieldSessionID)
-	}
-	if m.seq != nil {
-		fields = append(fields, agentevent.FieldSeq)
-	}
-	if m.rev != nil {
-		fields = append(fields, agentevent.FieldRev)
-	}
-	if m._type != nil {
-		fields = append(fields, agentevent.FieldType)
-	}
-	if m.sub != nil {
-		fields = append(fields, agentevent.FieldSub)
-	}
-	if m.payload != nil {
-		fields = append(fields, agentevent.FieldPayload)
-	}
-	if m.create_time != nil {
-		fields = append(fields, agentevent.FieldCreateTime)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AgentEventMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case agentevent.FieldSessionID:
-		return m.SessionID()
-	case agentevent.FieldSeq:
-		return m.Seq()
-	case agentevent.FieldRev:
-		return m.Rev()
-	case agentevent.FieldType:
-		return m.GetType()
-	case agentevent.FieldSub:
-		return m.Sub()
-	case agentevent.FieldPayload:
-		return m.Payload()
-	case agentevent.FieldCreateTime:
-		return m.CreateTime()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AgentEventMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case agentevent.FieldSessionID:
-		return m.OldSessionID(ctx)
-	case agentevent.FieldSeq:
-		return m.OldSeq(ctx)
-	case agentevent.FieldRev:
-		return m.OldRev(ctx)
-	case agentevent.FieldType:
-		return m.OldType(ctx)
-	case agentevent.FieldSub:
-		return m.OldSub(ctx)
-	case agentevent.FieldPayload:
-		return m.OldPayload(ctx)
-	case agentevent.FieldCreateTime:
-		return m.OldCreateTime(ctx)
-	}
-	return nil, fmt.Errorf("unknown AgentEvent field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentEventMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case agentevent.FieldSessionID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSessionID(v)
-		return nil
-	case agentevent.FieldSeq:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSeq(v)
-		return nil
-	case agentevent.FieldRev:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRev(v)
-		return nil
-	case agentevent.FieldType:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetType(v)
-		return nil
-	case agentevent.FieldSub:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSub(v)
-		return nil
-	case agentevent.FieldPayload:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPayload(v)
-		return nil
-	case agentevent.FieldCreateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreateTime(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentEvent field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AgentEventMutation) AddedFields() []string {
-	var fields []string
-	if m.addseq != nil {
-		fields = append(fields, agentevent.FieldSeq)
-	}
-	if m.addrev != nil {
-		fields = append(fields, agentevent.FieldRev)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AgentEventMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case agentevent.FieldSeq:
-		return m.AddedSeq()
-	case agentevent.FieldRev:
-		return m.AddedRev()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentEventMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case agentevent.FieldSeq:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSeq(v)
-		return nil
-	case agentevent.FieldRev:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddRev(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentEvent numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AgentEventMutation) ClearedFields() []string {
-	return nil
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AgentEventMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AgentEventMutation) ClearField(name string) error {
-	return fmt.Errorf("unknown AgentEvent nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AgentEventMutation) ResetField(name string) error {
-	switch name {
-	case agentevent.FieldSessionID:
-		m.ResetSessionID()
-		return nil
-	case agentevent.FieldSeq:
-		m.ResetSeq()
-		return nil
-	case agentevent.FieldRev:
-		m.ResetRev()
-		return nil
-	case agentevent.FieldType:
-		m.ResetType()
-		return nil
-	case agentevent.FieldSub:
-		m.ResetSub()
-		return nil
-	case agentevent.FieldPayload:
-		m.ResetPayload()
-		return nil
-	case agentevent.FieldCreateTime:
-		m.ResetCreateTime()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentEvent field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentEventMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AgentEventMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentEventMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AgentEventMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentEventMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AgentEventMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AgentEventMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentEvent unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AgentEventMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentEvent edge %s", name)
-}
-
-// AgentMcpServerMutation represents an operation that mutates the AgentMcpServer nodes in the graph.
-type AgentMcpServerMutation struct {
-	config
-	op                Op
-	typ               string
-	id                *string
-	create_time       *time.Time
-	update_time       *time.Time
-	user_id           *string
-	name              *string
-	description       *string
-	transport         *agentmcpserver.Transport
-	command           *string
-	args              *[]string
-	appendargs        []string
-	env               *string
-	url               *string
-	headers           *string
-	default_on        *bool
-	status            *string
-	status_text       *string
-	tool_count        *int
-	addtool_count     *int
-	tested_at         *time.Time
-	share             *string
-	share_users       *[]string
-	appendshare_users []string
-	clearedFields     map[string]struct{}
-	done              bool
-	oldValue          func(context.Context) (*AgentMcpServer, error)
-	predicates        []predicate.AgentMcpServer
-}
-
-var _ ent.Mutation = (*AgentMcpServerMutation)(nil)
-
-// agentmcpserverOption allows management of the mutation configuration using functional options.
-type agentmcpserverOption func(*AgentMcpServerMutation)
-
-// newAgentMcpServerMutation creates new mutation for the AgentMcpServer entity.
-func newAgentMcpServerMutation(c config, op Op, opts ...agentmcpserverOption) *AgentMcpServerMutation {
-	m := &AgentMcpServerMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAgentMcpServer,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAgentMcpServerID sets the ID field of the mutation.
-func withAgentMcpServerID(id string) agentmcpserverOption {
-	return func(m *AgentMcpServerMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *AgentMcpServer
-		)
-		m.oldValue = func(ctx context.Context) (*AgentMcpServer, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().AgentMcpServer.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAgentMcpServer sets the old AgentMcpServer of the mutation.
-func withAgentMcpServer(node *AgentMcpServer) agentmcpserverOption {
-	return func(m *AgentMcpServerMutation) {
-		m.oldValue = func(context.Context) (*AgentMcpServer, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentMcpServerMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AgentMcpServerMutation) Tx() (*Tx, error) {
+func (m AgentMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("gen: mutation is not running in a transaction")
 	}
@@ -975,14 +258,14 @@ func (m AgentMcpServerMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AgentMcpServer entities.
-func (m *AgentMcpServerMutation) SetID(id string) {
+// operation is only accepted on creation of Agent entities.
+func (m *AgentMutation) SetID(id string) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *AgentMcpServerMutation) ID() (id string, exists bool) {
+func (m *AgentMutation) ID() (id string, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -993,7 +276,7 @@ func (m *AgentMcpServerMutation) ID() (id string, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *AgentMcpServerMutation) IDs(ctx context.Context) ([]string, error) {
+func (m *AgentMutation) IDs(ctx context.Context) ([]string, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -1002,19 +285,19 @@ func (m *AgentMcpServerMutation) IDs(ctx context.Context) ([]string, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentMcpServer.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().Agent.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreateTime sets the "create_time" field.
-func (m *AgentMcpServerMutation) SetCreateTime(t time.Time) {
+func (m *AgentMutation) SetCreateTime(t time.Time) {
 	m.create_time = &t
 }
 
 // CreateTime returns the value of the "create_time" field in the mutation.
-func (m *AgentMcpServerMutation) CreateTime() (r time.Time, exists bool) {
+func (m *AgentMutation) CreateTime() (r time.Time, exists bool) {
 	v := m.create_time
 	if v == nil {
 		return
@@ -1022,10 +305,10 @@ func (m *AgentMcpServerMutation) CreateTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreateTime returns the old "create_time" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
+// OldCreateTime returns the old "create_time" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+func (m *AgentMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
 	}
@@ -1040,17 +323,17 @@ func (m *AgentMcpServerMutation) OldCreateTime(ctx context.Context) (v time.Time
 }
 
 // ResetCreateTime resets all changes to the "create_time" field.
-func (m *AgentMcpServerMutation) ResetCreateTime() {
+func (m *AgentMutation) ResetCreateTime() {
 	m.create_time = nil
 }
 
 // SetUpdateTime sets the "update_time" field.
-func (m *AgentMcpServerMutation) SetUpdateTime(t time.Time) {
+func (m *AgentMutation) SetUpdateTime(t time.Time) {
 	m.update_time = &t
 }
 
 // UpdateTime returns the value of the "update_time" field in the mutation.
-func (m *AgentMcpServerMutation) UpdateTime() (r time.Time, exists bool) {
+func (m *AgentMutation) UpdateTime() (r time.Time, exists bool) {
 	v := m.update_time
 	if v == nil {
 		return
@@ -1058,10 +341,10 @@ func (m *AgentMcpServerMutation) UpdateTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdateTime returns the old "update_time" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdateTime returns the old "update_time" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+func (m *AgentMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
 	}
@@ -1076,53 +359,421 @@ func (m *AgentMcpServerMutation) OldUpdateTime(ctx context.Context) (v time.Time
 }
 
 // ResetUpdateTime resets all changes to the "update_time" field.
-func (m *AgentMcpServerMutation) ResetUpdateTime() {
+func (m *AgentMutation) ResetUpdateTime() {
 	m.update_time = nil
 }
 
-// SetUserID sets the "user_id" field.
-func (m *AgentMcpServerMutation) SetUserID(s string) {
-	m.user_id = &s
+// SetModel sets the "model" field.
+func (m *AgentMutation) SetModel(s string) {
+	m.model = &s
 }
 
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *AgentMcpServerMutation) UserID() (r string, exists bool) {
-	v := m.user_id
+// Model returns the value of the "model" field in the mutation.
+func (m *AgentMutation) Model() (r string, exists bool) {
+	v := m.model
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldUserID returns the old "user_id" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
+// OldModel returns the old "model" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldUserID(ctx context.Context) (v string, err error) {
+func (m *AgentMutation) OldModel(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+		return v, errors.New("OldModel is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
+		return v, errors.New("OldModel requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+		return v, fmt.Errorf("querying old value for OldModel: %w", err)
 	}
-	return oldValue.UserID, nil
+	return oldValue.Model, nil
 }
 
-// ResetUserID resets all changes to the "user_id" field.
-func (m *AgentMcpServerMutation) ResetUserID() {
-	m.user_id = nil
+// ResetModel resets all changes to the "model" field.
+func (m *AgentMutation) ResetModel() {
+	m.model = nil
+}
+
+// SetEffort sets the "effort" field.
+func (m *AgentMutation) SetEffort(s string) {
+	m.effort = &s
+}
+
+// Effort returns the value of the "effort" field in the mutation.
+func (m *AgentMutation) Effort() (r string, exists bool) {
+	v := m.effort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEffort returns the old "effort" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldEffort(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEffort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEffort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEffort: %w", err)
+	}
+	return oldValue.Effort, nil
+}
+
+// ResetEffort resets all changes to the "effort" field.
+func (m *AgentMutation) ResetEffort() {
+	m.effort = nil
+}
+
+// SetPermissionMode sets the "permission_mode" field.
+func (m *AgentMutation) SetPermissionMode(i int32) {
+	m.permission_mode = &i
+	m.addpermission_mode = nil
+}
+
+// PermissionMode returns the value of the "permission_mode" field in the mutation.
+func (m *AgentMutation) PermissionMode() (r int32, exists bool) {
+	v := m.permission_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPermissionMode returns the old "permission_mode" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldPermissionMode(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPermissionMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPermissionMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPermissionMode: %w", err)
+	}
+	return oldValue.PermissionMode, nil
+}
+
+// AddPermissionMode adds i to the "permission_mode" field.
+func (m *AgentMutation) AddPermissionMode(i int32) {
+	if m.addpermission_mode != nil {
+		*m.addpermission_mode += i
+	} else {
+		m.addpermission_mode = &i
+	}
+}
+
+// AddedPermissionMode returns the value that was added to the "permission_mode" field in this mutation.
+func (m *AgentMutation) AddedPermissionMode() (r int32, exists bool) {
+	v := m.addpermission_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPermissionMode resets all changes to the "permission_mode" field.
+func (m *AgentMutation) ResetPermissionMode() {
+	m.permission_mode = nil
+	m.addpermission_mode = nil
+}
+
+// SetSandbox sets the "sandbox" field.
+func (m *AgentMutation) SetSandbox(i int32) {
+	m.sandbox = &i
+	m.addsandbox = nil
+}
+
+// Sandbox returns the value of the "sandbox" field in the mutation.
+func (m *AgentMutation) Sandbox() (r int32, exists bool) {
+	v := m.sandbox
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSandbox returns the old "sandbox" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldSandbox(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSandbox is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSandbox requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSandbox: %w", err)
+	}
+	return oldValue.Sandbox, nil
+}
+
+// AddSandbox adds i to the "sandbox" field.
+func (m *AgentMutation) AddSandbox(i int32) {
+	if m.addsandbox != nil {
+		*m.addsandbox += i
+	} else {
+		m.addsandbox = &i
+	}
+}
+
+// AddedSandbox returns the value that was added to the "sandbox" field in this mutation.
+func (m *AgentMutation) AddedSandbox() (r int32, exists bool) {
+	v := m.addsandbox
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSandbox resets all changes to the "sandbox" field.
+func (m *AgentMutation) ResetSandbox() {
+	m.sandbox = nil
+	m.addsandbox = nil
+}
+
+// SetApproval sets the "approval" field.
+func (m *AgentMutation) SetApproval(i int32) {
+	m.approval = &i
+	m.addapproval = nil
+}
+
+// Approval returns the value of the "approval" field in the mutation.
+func (m *AgentMutation) Approval() (r int32, exists bool) {
+	v := m.approval
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApproval returns the old "approval" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldApproval(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApproval is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApproval requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApproval: %w", err)
+	}
+	return oldValue.Approval, nil
+}
+
+// AddApproval adds i to the "approval" field.
+func (m *AgentMutation) AddApproval(i int32) {
+	if m.addapproval != nil {
+		*m.addapproval += i
+	} else {
+		m.addapproval = &i
+	}
+}
+
+// AddedApproval returns the value that was added to the "approval" field in this mutation.
+func (m *AgentMutation) AddedApproval() (r int32, exists bool) {
+	v := m.addapproval
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetApproval resets all changes to the "approval" field.
+func (m *AgentMutation) ResetApproval() {
+	m.approval = nil
+	m.addapproval = nil
+}
+
+// SetAcpMode sets the "acp_mode" field.
+func (m *AgentMutation) SetAcpMode(s string) {
+	m.acp_mode = &s
+}
+
+// AcpMode returns the value of the "acp_mode" field in the mutation.
+func (m *AgentMutation) AcpMode() (r string, exists bool) {
+	v := m.acp_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAcpMode returns the old "acp_mode" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldAcpMode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAcpMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAcpMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAcpMode: %w", err)
+	}
+	return oldValue.AcpMode, nil
+}
+
+// ResetAcpMode resets all changes to the "acp_mode" field.
+func (m *AgentMutation) ResetAcpMode() {
+	m.acp_mode = nil
+}
+
+// SetOutputStyle sets the "output_style" field.
+func (m *AgentMutation) SetOutputStyle(s string) {
+	m.output_style = &s
+}
+
+// OutputStyle returns the value of the "output_style" field in the mutation.
+func (m *AgentMutation) OutputStyle() (r string, exists bool) {
+	v := m.output_style
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutputStyle returns the old "output_style" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldOutputStyle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutputStyle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutputStyle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutputStyle: %w", err)
+	}
+	return oldValue.OutputStyle, nil
+}
+
+// ResetOutputStyle resets all changes to the "output_style" field.
+func (m *AgentMutation) ResetOutputStyle() {
+	m.output_style = nil
+}
+
+// SetServiceTier sets the "service_tier" field.
+func (m *AgentMutation) SetServiceTier(s string) {
+	m.service_tier = &s
+}
+
+// ServiceTier returns the value of the "service_tier" field in the mutation.
+func (m *AgentMutation) ServiceTier() (r string, exists bool) {
+	v := m.service_tier
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServiceTier returns the old "service_tier" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldServiceTier(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServiceTier is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServiceTier requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServiceTier: %w", err)
+	}
+	return oldValue.ServiceTier, nil
+}
+
+// ResetServiceTier resets all changes to the "service_tier" field.
+func (m *AgentMutation) ResetServiceTier() {
+	m.service_tier = nil
+}
+
+// SetApprovalsReviewer sets the "approvals_reviewer" field.
+func (m *AgentMutation) SetApprovalsReviewer(i int32) {
+	m.approvals_reviewer = &i
+	m.addapprovals_reviewer = nil
+}
+
+// ApprovalsReviewer returns the value of the "approvals_reviewer" field in the mutation.
+func (m *AgentMutation) ApprovalsReviewer() (r int32, exists bool) {
+	v := m.approvals_reviewer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovalsReviewer returns the old "approvals_reviewer" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldApprovalsReviewer(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovalsReviewer is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovalsReviewer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovalsReviewer: %w", err)
+	}
+	return oldValue.ApprovalsReviewer, nil
+}
+
+// AddApprovalsReviewer adds i to the "approvals_reviewer" field.
+func (m *AgentMutation) AddApprovalsReviewer(i int32) {
+	if m.addapprovals_reviewer != nil {
+		*m.addapprovals_reviewer += i
+	} else {
+		m.addapprovals_reviewer = &i
+	}
+}
+
+// AddedApprovalsReviewer returns the value that was added to the "approvals_reviewer" field in this mutation.
+func (m *AgentMutation) AddedApprovalsReviewer() (r int32, exists bool) {
+	v := m.addapprovals_reviewer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetApprovalsReviewer resets all changes to the "approvals_reviewer" field.
+func (m *AgentMutation) ResetApprovalsReviewer() {
+	m.approvals_reviewer = nil
+	m.addapprovals_reviewer = nil
 }
 
 // SetName sets the "name" field.
-func (m *AgentMcpServerMutation) SetName(s string) {
+func (m *AgentMutation) SetName(s string) {
 	m.name = &s
 }
 
 // Name returns the value of the "name" field in the mutation.
-func (m *AgentMcpServerMutation) Name() (r string, exists bool) {
+func (m *AgentMutation) Name() (r string, exists bool) {
 	v := m.name
 	if v == nil {
 		return
@@ -1130,10 +781,10 @@ func (m *AgentMcpServerMutation) Name() (r string, exists bool) {
 	return *v, true
 }
 
-// OldName returns the old "name" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
+// OldName returns the old "name" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldName(ctx context.Context) (v string, err error) {
+func (m *AgentMutation) OldName(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldName is only allowed on UpdateOne operations")
 	}
@@ -1148,89 +799,73 @@ func (m *AgentMcpServerMutation) OldName(ctx context.Context) (v string, err err
 }
 
 // ResetName resets all changes to the "name" field.
-func (m *AgentMcpServerMutation) ResetName() {
+func (m *AgentMutation) ResetName() {
 	m.name = nil
 }
 
-// SetDescription sets the "description" field.
-func (m *AgentMcpServerMutation) SetDescription(s string) {
-	m.description = &s
+// SetAdapter sets the "adapter" field.
+func (m *AgentMutation) SetAdapter(i int32) {
+	m.adapter = &i
+	m.addadapter = nil
 }
 
-// Description returns the value of the "description" field in the mutation.
-func (m *AgentMcpServerMutation) Description() (r string, exists bool) {
-	v := m.description
+// Adapter returns the value of the "adapter" field in the mutation.
+func (m *AgentMutation) Adapter() (r int32, exists bool) {
+	v := m.adapter
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldDescription returns the old "description" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
+// OldAdapter returns the old "adapter" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldDescription(ctx context.Context) (v string, err error) {
+func (m *AgentMutation) OldAdapter(ctx context.Context) (v int32, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+		return v, errors.New("OldAdapter is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDescription requires an ID field in the mutation")
+		return v, errors.New("OldAdapter requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+		return v, fmt.Errorf("querying old value for OldAdapter: %w", err)
 	}
-	return oldValue.Description, nil
+	return oldValue.Adapter, nil
 }
 
-// ResetDescription resets all changes to the "description" field.
-func (m *AgentMcpServerMutation) ResetDescription() {
-	m.description = nil
+// AddAdapter adds i to the "adapter" field.
+func (m *AgentMutation) AddAdapter(i int32) {
+	if m.addadapter != nil {
+		*m.addadapter += i
+	} else {
+		m.addadapter = &i
+	}
 }
 
-// SetTransport sets the "transport" field.
-func (m *AgentMcpServerMutation) SetTransport(a agentmcpserver.Transport) {
-	m.transport = &a
-}
-
-// Transport returns the value of the "transport" field in the mutation.
-func (m *AgentMcpServerMutation) Transport() (r agentmcpserver.Transport, exists bool) {
-	v := m.transport
+// AddedAdapter returns the value that was added to the "adapter" field in this mutation.
+func (m *AgentMutation) AddedAdapter() (r int32, exists bool) {
+	v := m.addadapter
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldTransport returns the old "transport" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldTransport(ctx context.Context) (v agentmcpserver.Transport, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTransport is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTransport requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTransport: %w", err)
-	}
-	return oldValue.Transport, nil
-}
-
-// ResetTransport resets all changes to the "transport" field.
-func (m *AgentMcpServerMutation) ResetTransport() {
-	m.transport = nil
+// ResetAdapter resets all changes to the "adapter" field.
+func (m *AgentMutation) ResetAdapter() {
+	m.adapter = nil
+	m.addadapter = nil
 }
 
 // SetCommand sets the "command" field.
-func (m *AgentMcpServerMutation) SetCommand(s string) {
+func (m *AgentMutation) SetCommand(s string) {
 	m.command = &s
 }
 
 // Command returns the value of the "command" field in the mutation.
-func (m *AgentMcpServerMutation) Command() (r string, exists bool) {
+func (m *AgentMutation) Command() (r string, exists bool) {
 	v := m.command
 	if v == nil {
 		return
@@ -1238,10 +873,10 @@ func (m *AgentMcpServerMutation) Command() (r string, exists bool) {
 	return *v, true
 }
 
-// OldCommand returns the old "command" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
+// OldCommand returns the old "command" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldCommand(ctx context.Context) (v string, err error) {
+func (m *AgentMutation) OldCommand(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCommand is only allowed on UpdateOne operations")
 	}
@@ -1256,506 +891,326 @@ func (m *AgentMcpServerMutation) OldCommand(ctx context.Context) (v string, err 
 }
 
 // ResetCommand resets all changes to the "command" field.
-func (m *AgentMcpServerMutation) ResetCommand() {
+func (m *AgentMutation) ResetCommand() {
 	m.command = nil
 }
 
-// SetArgs sets the "args" field.
-func (m *AgentMcpServerMutation) SetArgs(s []string) {
-	m.args = &s
-	m.appendargs = nil
+// SetProxyNode sets the "proxy_node" field.
+func (m *AgentMutation) SetProxyNode(s string) {
+	m.proxy_node = &s
 }
 
-// Args returns the value of the "args" field in the mutation.
-func (m *AgentMcpServerMutation) Args() (r []string, exists bool) {
-	v := m.args
+// ProxyNode returns the value of the "proxy_node" field in the mutation.
+func (m *AgentMutation) ProxyNode() (r string, exists bool) {
+	v := m.proxy_node
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldArgs returns the old "args" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
+// OldProxyNode returns the old "proxy_node" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldArgs(ctx context.Context) (v []string, err error) {
+func (m *AgentMutation) OldProxyNode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldArgs is only allowed on UpdateOne operations")
+		return v, errors.New("OldProxyNode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldArgs requires an ID field in the mutation")
+		return v, errors.New("OldProxyNode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldArgs: %w", err)
+		return v, fmt.Errorf("querying old value for OldProxyNode: %w", err)
 	}
-	return oldValue.Args, nil
+	return oldValue.ProxyNode, nil
 }
 
-// AppendArgs adds s to the "args" field.
-func (m *AgentMcpServerMutation) AppendArgs(s []string) {
-	m.appendargs = append(m.appendargs, s...)
+// ResetProxyNode resets all changes to the "proxy_node" field.
+func (m *AgentMutation) ResetProxyNode() {
+	m.proxy_node = nil
 }
 
-// AppendedArgs returns the list of values that were appended to the "args" field in this mutation.
-func (m *AgentMcpServerMutation) AppendedArgs() ([]string, bool) {
-	if len(m.appendargs) == 0 {
+// SetProxyTimezone sets the "proxy_timezone" field.
+func (m *AgentMutation) SetProxyTimezone(s string) {
+	m.proxy_timezone = &s
+}
+
+// ProxyTimezone returns the value of the "proxy_timezone" field in the mutation.
+func (m *AgentMutation) ProxyTimezone() (r string, exists bool) {
+	v := m.proxy_timezone
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProxyTimezone returns the old "proxy_timezone" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldProxyTimezone(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProxyTimezone is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProxyTimezone requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProxyTimezone: %w", err)
+	}
+	return oldValue.ProxyTimezone, nil
+}
+
+// ResetProxyTimezone resets all changes to the "proxy_timezone" field.
+func (m *AgentMutation) ResetProxyTimezone() {
+	m.proxy_timezone = nil
+}
+
+// SetProxyLocale sets the "proxy_locale" field.
+func (m *AgentMutation) SetProxyLocale(s string) {
+	m.proxy_locale = &s
+}
+
+// ProxyLocale returns the value of the "proxy_locale" field in the mutation.
+func (m *AgentMutation) ProxyLocale() (r string, exists bool) {
+	v := m.proxy_locale
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProxyLocale returns the old "proxy_locale" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldProxyLocale(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProxyLocale is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProxyLocale requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProxyLocale: %w", err)
+	}
+	return oldValue.ProxyLocale, nil
+}
+
+// ResetProxyLocale resets all changes to the "proxy_locale" field.
+func (m *AgentMutation) ResetProxyLocale() {
+	m.proxy_locale = nil
+}
+
+// SetLastAccountID sets the "last_account_id" field.
+func (m *AgentMutation) SetLastAccountID(s string) {
+	m.last_account_id = &s
+}
+
+// LastAccountID returns the value of the "last_account_id" field in the mutation.
+func (m *AgentMutation) LastAccountID() (r string, exists bool) {
+	v := m.last_account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastAccountID returns the old "last_account_id" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldLastAccountID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastAccountID: %w", err)
+	}
+	return oldValue.LastAccountID, nil
+}
+
+// ResetLastAccountID resets all changes to the "last_account_id" field.
+func (m *AgentMutation) ResetLastAccountID() {
+	m.last_account_id = nil
+}
+
+// SetModelLimits sets the "model_limits" field.
+func (m *AgentMutation) SetModelLimits(sl []schema.ModelLimit) {
+	m.model_limits = &sl
+	m.appendmodel_limits = nil
+}
+
+// ModelLimits returns the value of the "model_limits" field in the mutation.
+func (m *AgentMutation) ModelLimits() (r []schema.ModelLimit, exists bool) {
+	v := m.model_limits
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldModelLimits returns the old "model_limits" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentMutation) OldModelLimits(ctx context.Context) (v []schema.ModelLimit, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldModelLimits is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldModelLimits requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldModelLimits: %w", err)
+	}
+	return oldValue.ModelLimits, nil
+}
+
+// AppendModelLimits adds sl to the "model_limits" field.
+func (m *AgentMutation) AppendModelLimits(sl []schema.ModelLimit) {
+	m.appendmodel_limits = append(m.appendmodel_limits, sl...)
+}
+
+// AppendedModelLimits returns the list of values that were appended to the "model_limits" field in this mutation.
+func (m *AgentMutation) AppendedModelLimits() ([]schema.ModelLimit, bool) {
+	if len(m.appendmodel_limits) == 0 {
 		return nil, false
 	}
-	return m.appendargs, true
+	return m.appendmodel_limits, true
 }
 
-// ClearArgs clears the value of the "args" field.
-func (m *AgentMcpServerMutation) ClearArgs() {
-	m.args = nil
-	m.appendargs = nil
-	m.clearedFields[agentmcpserver.FieldArgs] = struct{}{}
+// ClearModelLimits clears the value of the "model_limits" field.
+func (m *AgentMutation) ClearModelLimits() {
+	m.model_limits = nil
+	m.appendmodel_limits = nil
+	m.clearedFields[agent.FieldModelLimits] = struct{}{}
 }
 
-// ArgsCleared returns if the "args" field was cleared in this mutation.
-func (m *AgentMcpServerMutation) ArgsCleared() bool {
-	_, ok := m.clearedFields[agentmcpserver.FieldArgs]
+// ModelLimitsCleared returns if the "model_limits" field was cleared in this mutation.
+func (m *AgentMutation) ModelLimitsCleared() bool {
+	_, ok := m.clearedFields[agent.FieldModelLimits]
 	return ok
 }
 
-// ResetArgs resets all changes to the "args" field.
-func (m *AgentMcpServerMutation) ResetArgs() {
-	m.args = nil
-	m.appendargs = nil
-	delete(m.clearedFields, agentmcpserver.FieldArgs)
+// ResetModelLimits resets all changes to the "model_limits" field.
+func (m *AgentMutation) ResetModelLimits() {
+	m.model_limits = nil
+	m.appendmodel_limits = nil
+	delete(m.clearedFields, agent.FieldModelLimits)
 }
 
-// SetEnv sets the "env" field.
-func (m *AgentMcpServerMutation) SetEnv(s string) {
-	m.env = &s
+// SetChosenAt sets the "chosen_at" field.
+func (m *AgentMutation) SetChosenAt(t time.Time) {
+	m.chosen_at = &t
 }
 
-// Env returns the value of the "env" field in the mutation.
-func (m *AgentMcpServerMutation) Env() (r string, exists bool) {
-	v := m.env
+// ChosenAt returns the value of the "chosen_at" field in the mutation.
+func (m *AgentMutation) ChosenAt() (r time.Time, exists bool) {
+	v := m.chosen_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldEnv returns the old "env" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
+// OldChosenAt returns the old "chosen_at" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldEnv(ctx context.Context) (v string, err error) {
+func (m *AgentMutation) OldChosenAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEnv is only allowed on UpdateOne operations")
+		return v, errors.New("OldChosenAt is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEnv requires an ID field in the mutation")
+		return v, errors.New("OldChosenAt requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEnv: %w", err)
+		return v, fmt.Errorf("querying old value for OldChosenAt: %w", err)
 	}
-	return oldValue.Env, nil
+	return oldValue.ChosenAt, nil
 }
 
-// ResetEnv resets all changes to the "env" field.
-func (m *AgentMcpServerMutation) ResetEnv() {
-	m.env = nil
+// ClearChosenAt clears the value of the "chosen_at" field.
+func (m *AgentMutation) ClearChosenAt() {
+	m.chosen_at = nil
+	m.clearedFields[agent.FieldChosenAt] = struct{}{}
 }
 
-// SetURL sets the "url" field.
-func (m *AgentMcpServerMutation) SetURL(s string) {
-	m.url = &s
-}
-
-// URL returns the value of the "url" field in the mutation.
-func (m *AgentMcpServerMutation) URL() (r string, exists bool) {
-	v := m.url
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldURL returns the old "url" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldURL(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldURL is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldURL requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldURL: %w", err)
-	}
-	return oldValue.URL, nil
-}
-
-// ResetURL resets all changes to the "url" field.
-func (m *AgentMcpServerMutation) ResetURL() {
-	m.url = nil
-}
-
-// SetHeaders sets the "headers" field.
-func (m *AgentMcpServerMutation) SetHeaders(s string) {
-	m.headers = &s
-}
-
-// Headers returns the value of the "headers" field in the mutation.
-func (m *AgentMcpServerMutation) Headers() (r string, exists bool) {
-	v := m.headers
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldHeaders returns the old "headers" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldHeaders(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldHeaders is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldHeaders requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldHeaders: %w", err)
-	}
-	return oldValue.Headers, nil
-}
-
-// ResetHeaders resets all changes to the "headers" field.
-func (m *AgentMcpServerMutation) ResetHeaders() {
-	m.headers = nil
-}
-
-// SetDefaultOn sets the "default_on" field.
-func (m *AgentMcpServerMutation) SetDefaultOn(b bool) {
-	m.default_on = &b
-}
-
-// DefaultOn returns the value of the "default_on" field in the mutation.
-func (m *AgentMcpServerMutation) DefaultOn() (r bool, exists bool) {
-	v := m.default_on
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDefaultOn returns the old "default_on" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldDefaultOn(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDefaultOn is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDefaultOn requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDefaultOn: %w", err)
-	}
-	return oldValue.DefaultOn, nil
-}
-
-// ResetDefaultOn resets all changes to the "default_on" field.
-func (m *AgentMcpServerMutation) ResetDefaultOn() {
-	m.default_on = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *AgentMcpServerMutation) SetStatus(s string) {
-	m.status = &s
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *AgentMcpServerMutation) Status() (r string, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldStatus(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *AgentMcpServerMutation) ResetStatus() {
-	m.status = nil
-}
-
-// SetStatusText sets the "status_text" field.
-func (m *AgentMcpServerMutation) SetStatusText(s string) {
-	m.status_text = &s
-}
-
-// StatusText returns the value of the "status_text" field in the mutation.
-func (m *AgentMcpServerMutation) StatusText() (r string, exists bool) {
-	v := m.status_text
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatusText returns the old "status_text" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldStatusText(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatusText is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatusText requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatusText: %w", err)
-	}
-	return oldValue.StatusText, nil
-}
-
-// ResetStatusText resets all changes to the "status_text" field.
-func (m *AgentMcpServerMutation) ResetStatusText() {
-	m.status_text = nil
-}
-
-// SetToolCount sets the "tool_count" field.
-func (m *AgentMcpServerMutation) SetToolCount(i int) {
-	m.tool_count = &i
-	m.addtool_count = nil
-}
-
-// ToolCount returns the value of the "tool_count" field in the mutation.
-func (m *AgentMcpServerMutation) ToolCount() (r int, exists bool) {
-	v := m.tool_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldToolCount returns the old "tool_count" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldToolCount(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldToolCount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldToolCount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldToolCount: %w", err)
-	}
-	return oldValue.ToolCount, nil
-}
-
-// AddToolCount adds i to the "tool_count" field.
-func (m *AgentMcpServerMutation) AddToolCount(i int) {
-	if m.addtool_count != nil {
-		*m.addtool_count += i
-	} else {
-		m.addtool_count = &i
-	}
-}
-
-// AddedToolCount returns the value that was added to the "tool_count" field in this mutation.
-func (m *AgentMcpServerMutation) AddedToolCount() (r int, exists bool) {
-	v := m.addtool_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetToolCount resets all changes to the "tool_count" field.
-func (m *AgentMcpServerMutation) ResetToolCount() {
-	m.tool_count = nil
-	m.addtool_count = nil
-}
-
-// SetTestedAt sets the "tested_at" field.
-func (m *AgentMcpServerMutation) SetTestedAt(t time.Time) {
-	m.tested_at = &t
-}
-
-// TestedAt returns the value of the "tested_at" field in the mutation.
-func (m *AgentMcpServerMutation) TestedAt() (r time.Time, exists bool) {
-	v := m.tested_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTestedAt returns the old "tested_at" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldTestedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTestedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTestedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTestedAt: %w", err)
-	}
-	return oldValue.TestedAt, nil
-}
-
-// ClearTestedAt clears the value of the "tested_at" field.
-func (m *AgentMcpServerMutation) ClearTestedAt() {
-	m.tested_at = nil
-	m.clearedFields[agentmcpserver.FieldTestedAt] = struct{}{}
-}
-
-// TestedAtCleared returns if the "tested_at" field was cleared in this mutation.
-func (m *AgentMcpServerMutation) TestedAtCleared() bool {
-	_, ok := m.clearedFields[agentmcpserver.FieldTestedAt]
+// ChosenAtCleared returns if the "chosen_at" field was cleared in this mutation.
+func (m *AgentMutation) ChosenAtCleared() bool {
+	_, ok := m.clearedFields[agent.FieldChosenAt]
 	return ok
 }
 
-// ResetTestedAt resets all changes to the "tested_at" field.
-func (m *AgentMcpServerMutation) ResetTestedAt() {
-	m.tested_at = nil
-	delete(m.clearedFields, agentmcpserver.FieldTestedAt)
+// ResetChosenAt resets all changes to the "chosen_at" field.
+func (m *AgentMutation) ResetChosenAt() {
+	m.chosen_at = nil
+	delete(m.clearedFields, agent.FieldChosenAt)
 }
 
-// SetShare sets the "share" field.
-func (m *AgentMcpServerMutation) SetShare(s string) {
-	m.share = &s
+// SetCheck sets the "check" field.
+func (m *AgentMutation) SetCheck(b []byte) {
+	m.check = &b
 }
 
-// Share returns the value of the "share" field in the mutation.
-func (m *AgentMcpServerMutation) Share() (r string, exists bool) {
-	v := m.share
+// Check returns the value of the "check" field in the mutation.
+func (m *AgentMutation) Check() (r []byte, exists bool) {
+	v := m.check
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldShare returns the old "share" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
+// OldCheck returns the old "check" field's value of the Agent entity.
+// If the Agent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldShare(ctx context.Context) (v string, err error) {
+func (m *AgentMutation) OldCheck(ctx context.Context) (v []byte, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldShare is only allowed on UpdateOne operations")
+		return v, errors.New("OldCheck is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldShare requires an ID field in the mutation")
+		return v, errors.New("OldCheck requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldShare: %w", err)
+		return v, fmt.Errorf("querying old value for OldCheck: %w", err)
 	}
-	return oldValue.Share, nil
+	return oldValue.Check, nil
 }
 
-// ResetShare resets all changes to the "share" field.
-func (m *AgentMcpServerMutation) ResetShare() {
-	m.share = nil
+// ClearCheck clears the value of the "check" field.
+func (m *AgentMutation) ClearCheck() {
+	m.check = nil
+	m.clearedFields[agent.FieldCheck] = struct{}{}
 }
 
-// SetShareUsers sets the "share_users" field.
-func (m *AgentMcpServerMutation) SetShareUsers(s []string) {
-	m.share_users = &s
-	m.appendshare_users = nil
-}
-
-// ShareUsers returns the value of the "share_users" field in the mutation.
-func (m *AgentMcpServerMutation) ShareUsers() (r []string, exists bool) {
-	v := m.share_users
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldShareUsers returns the old "share_users" field's value of the AgentMcpServer entity.
-// If the AgentMcpServer object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentMcpServerMutation) OldShareUsers(ctx context.Context) (v []string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldShareUsers is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldShareUsers requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldShareUsers: %w", err)
-	}
-	return oldValue.ShareUsers, nil
-}
-
-// AppendShareUsers adds s to the "share_users" field.
-func (m *AgentMcpServerMutation) AppendShareUsers(s []string) {
-	m.appendshare_users = append(m.appendshare_users, s...)
-}
-
-// AppendedShareUsers returns the list of values that were appended to the "share_users" field in this mutation.
-func (m *AgentMcpServerMutation) AppendedShareUsers() ([]string, bool) {
-	if len(m.appendshare_users) == 0 {
-		return nil, false
-	}
-	return m.appendshare_users, true
-}
-
-// ClearShareUsers clears the value of the "share_users" field.
-func (m *AgentMcpServerMutation) ClearShareUsers() {
-	m.share_users = nil
-	m.appendshare_users = nil
-	m.clearedFields[agentmcpserver.FieldShareUsers] = struct{}{}
-}
-
-// ShareUsersCleared returns if the "share_users" field was cleared in this mutation.
-func (m *AgentMcpServerMutation) ShareUsersCleared() bool {
-	_, ok := m.clearedFields[agentmcpserver.FieldShareUsers]
+// CheckCleared returns if the "check" field was cleared in this mutation.
+func (m *AgentMutation) CheckCleared() bool {
+	_, ok := m.clearedFields[agent.FieldCheck]
 	return ok
 }
 
-// ResetShareUsers resets all changes to the "share_users" field.
-func (m *AgentMcpServerMutation) ResetShareUsers() {
-	m.share_users = nil
-	m.appendshare_users = nil
-	delete(m.clearedFields, agentmcpserver.FieldShareUsers)
+// ResetCheck resets all changes to the "check" field.
+func (m *AgentMutation) ResetCheck() {
+	m.check = nil
+	delete(m.clearedFields, agent.FieldCheck)
 }
 
-// Where appends a list predicates to the AgentMcpServerMutation builder.
-func (m *AgentMcpServerMutation) Where(ps ...predicate.AgentMcpServer) {
+// Where appends a list predicates to the AgentMutation builder.
+func (m *AgentMutation) Where(ps ...predicate.Agent) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the AgentMcpServerMutation builder. Using this method,
+// WhereP appends storage-level predicates to the AgentMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentMcpServerMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentMcpServer, len(ps))
+func (m *AgentMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Agent, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -1763,78 +1218,87 @@ func (m *AgentMcpServerMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *AgentMcpServerMutation) Op() Op {
+func (m *AgentMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *AgentMcpServerMutation) SetOp(op Op) {
+func (m *AgentMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (AgentMcpServer).
-func (m *AgentMcpServerMutation) Type() string {
+// Type returns the node type of this mutation (Agent).
+func (m *AgentMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *AgentMcpServerMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+func (m *AgentMutation) Fields() []string {
+	fields := make([]string, 0, 21)
 	if m.create_time != nil {
-		fields = append(fields, agentmcpserver.FieldCreateTime)
+		fields = append(fields, agent.FieldCreateTime)
 	}
 	if m.update_time != nil {
-		fields = append(fields, agentmcpserver.FieldUpdateTime)
+		fields = append(fields, agent.FieldUpdateTime)
 	}
-	if m.user_id != nil {
-		fields = append(fields, agentmcpserver.FieldUserID)
+	if m.model != nil {
+		fields = append(fields, agent.FieldModel)
+	}
+	if m.effort != nil {
+		fields = append(fields, agent.FieldEffort)
+	}
+	if m.permission_mode != nil {
+		fields = append(fields, agent.FieldPermissionMode)
+	}
+	if m.sandbox != nil {
+		fields = append(fields, agent.FieldSandbox)
+	}
+	if m.approval != nil {
+		fields = append(fields, agent.FieldApproval)
+	}
+	if m.acp_mode != nil {
+		fields = append(fields, agent.FieldAcpMode)
+	}
+	if m.output_style != nil {
+		fields = append(fields, agent.FieldOutputStyle)
+	}
+	if m.service_tier != nil {
+		fields = append(fields, agent.FieldServiceTier)
+	}
+	if m.approvals_reviewer != nil {
+		fields = append(fields, agent.FieldApprovalsReviewer)
 	}
 	if m.name != nil {
-		fields = append(fields, agentmcpserver.FieldName)
+		fields = append(fields, agent.FieldName)
 	}
-	if m.description != nil {
-		fields = append(fields, agentmcpserver.FieldDescription)
-	}
-	if m.transport != nil {
-		fields = append(fields, agentmcpserver.FieldTransport)
+	if m.adapter != nil {
+		fields = append(fields, agent.FieldAdapter)
 	}
 	if m.command != nil {
-		fields = append(fields, agentmcpserver.FieldCommand)
+		fields = append(fields, agent.FieldCommand)
 	}
-	if m.args != nil {
-		fields = append(fields, agentmcpserver.FieldArgs)
+	if m.proxy_node != nil {
+		fields = append(fields, agent.FieldProxyNode)
 	}
-	if m.env != nil {
-		fields = append(fields, agentmcpserver.FieldEnv)
+	if m.proxy_timezone != nil {
+		fields = append(fields, agent.FieldProxyTimezone)
 	}
-	if m.url != nil {
-		fields = append(fields, agentmcpserver.FieldURL)
+	if m.proxy_locale != nil {
+		fields = append(fields, agent.FieldProxyLocale)
 	}
-	if m.headers != nil {
-		fields = append(fields, agentmcpserver.FieldHeaders)
+	if m.last_account_id != nil {
+		fields = append(fields, agent.FieldLastAccountID)
 	}
-	if m.default_on != nil {
-		fields = append(fields, agentmcpserver.FieldDefaultOn)
+	if m.model_limits != nil {
+		fields = append(fields, agent.FieldModelLimits)
 	}
-	if m.status != nil {
-		fields = append(fields, agentmcpserver.FieldStatus)
+	if m.chosen_at != nil {
+		fields = append(fields, agent.FieldChosenAt)
 	}
-	if m.status_text != nil {
-		fields = append(fields, agentmcpserver.FieldStatusText)
-	}
-	if m.tool_count != nil {
-		fields = append(fields, agentmcpserver.FieldToolCount)
-	}
-	if m.tested_at != nil {
-		fields = append(fields, agentmcpserver.FieldTestedAt)
-	}
-	if m.share != nil {
-		fields = append(fields, agentmcpserver.FieldShare)
-	}
-	if m.share_users != nil {
-		fields = append(fields, agentmcpserver.FieldShareUsers)
+	if m.check != nil {
+		fields = append(fields, agent.FieldCheck)
 	}
 	return fields
 }
@@ -1842,44 +1306,50 @@ func (m *AgentMcpServerMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *AgentMcpServerMutation) Field(name string) (ent.Value, bool) {
+func (m *AgentMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case agentmcpserver.FieldCreateTime:
+	case agent.FieldCreateTime:
 		return m.CreateTime()
-	case agentmcpserver.FieldUpdateTime:
+	case agent.FieldUpdateTime:
 		return m.UpdateTime()
-	case agentmcpserver.FieldUserID:
-		return m.UserID()
-	case agentmcpserver.FieldName:
+	case agent.FieldModel:
+		return m.Model()
+	case agent.FieldEffort:
+		return m.Effort()
+	case agent.FieldPermissionMode:
+		return m.PermissionMode()
+	case agent.FieldSandbox:
+		return m.Sandbox()
+	case agent.FieldApproval:
+		return m.Approval()
+	case agent.FieldAcpMode:
+		return m.AcpMode()
+	case agent.FieldOutputStyle:
+		return m.OutputStyle()
+	case agent.FieldServiceTier:
+		return m.ServiceTier()
+	case agent.FieldApprovalsReviewer:
+		return m.ApprovalsReviewer()
+	case agent.FieldName:
 		return m.Name()
-	case agentmcpserver.FieldDescription:
-		return m.Description()
-	case agentmcpserver.FieldTransport:
-		return m.Transport()
-	case agentmcpserver.FieldCommand:
+	case agent.FieldAdapter:
+		return m.Adapter()
+	case agent.FieldCommand:
 		return m.Command()
-	case agentmcpserver.FieldArgs:
-		return m.Args()
-	case agentmcpserver.FieldEnv:
-		return m.Env()
-	case agentmcpserver.FieldURL:
-		return m.URL()
-	case agentmcpserver.FieldHeaders:
-		return m.Headers()
-	case agentmcpserver.FieldDefaultOn:
-		return m.DefaultOn()
-	case agentmcpserver.FieldStatus:
-		return m.Status()
-	case agentmcpserver.FieldStatusText:
-		return m.StatusText()
-	case agentmcpserver.FieldToolCount:
-		return m.ToolCount()
-	case agentmcpserver.FieldTestedAt:
-		return m.TestedAt()
-	case agentmcpserver.FieldShare:
-		return m.Share()
-	case agentmcpserver.FieldShareUsers:
-		return m.ShareUsers()
+	case agent.FieldProxyNode:
+		return m.ProxyNode()
+	case agent.FieldProxyTimezone:
+		return m.ProxyTimezone()
+	case agent.FieldProxyLocale:
+		return m.ProxyLocale()
+	case agent.FieldLastAccountID:
+		return m.LastAccountID()
+	case agent.FieldModelLimits:
+		return m.ModelLimits()
+	case agent.FieldChosenAt:
+		return m.ChosenAt()
+	case agent.FieldCheck:
+		return m.Check()
 	}
 	return nil, false
 }
@@ -1887,189 +1357,228 @@ func (m *AgentMcpServerMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *AgentMcpServerMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *AgentMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case agentmcpserver.FieldCreateTime:
+	case agent.FieldCreateTime:
 		return m.OldCreateTime(ctx)
-	case agentmcpserver.FieldUpdateTime:
+	case agent.FieldUpdateTime:
 		return m.OldUpdateTime(ctx)
-	case agentmcpserver.FieldUserID:
-		return m.OldUserID(ctx)
-	case agentmcpserver.FieldName:
+	case agent.FieldModel:
+		return m.OldModel(ctx)
+	case agent.FieldEffort:
+		return m.OldEffort(ctx)
+	case agent.FieldPermissionMode:
+		return m.OldPermissionMode(ctx)
+	case agent.FieldSandbox:
+		return m.OldSandbox(ctx)
+	case agent.FieldApproval:
+		return m.OldApproval(ctx)
+	case agent.FieldAcpMode:
+		return m.OldAcpMode(ctx)
+	case agent.FieldOutputStyle:
+		return m.OldOutputStyle(ctx)
+	case agent.FieldServiceTier:
+		return m.OldServiceTier(ctx)
+	case agent.FieldApprovalsReviewer:
+		return m.OldApprovalsReviewer(ctx)
+	case agent.FieldName:
 		return m.OldName(ctx)
-	case agentmcpserver.FieldDescription:
-		return m.OldDescription(ctx)
-	case agentmcpserver.FieldTransport:
-		return m.OldTransport(ctx)
-	case agentmcpserver.FieldCommand:
+	case agent.FieldAdapter:
+		return m.OldAdapter(ctx)
+	case agent.FieldCommand:
 		return m.OldCommand(ctx)
-	case agentmcpserver.FieldArgs:
-		return m.OldArgs(ctx)
-	case agentmcpserver.FieldEnv:
-		return m.OldEnv(ctx)
-	case agentmcpserver.FieldURL:
-		return m.OldURL(ctx)
-	case agentmcpserver.FieldHeaders:
-		return m.OldHeaders(ctx)
-	case agentmcpserver.FieldDefaultOn:
-		return m.OldDefaultOn(ctx)
-	case agentmcpserver.FieldStatus:
-		return m.OldStatus(ctx)
-	case agentmcpserver.FieldStatusText:
-		return m.OldStatusText(ctx)
-	case agentmcpserver.FieldToolCount:
-		return m.OldToolCount(ctx)
-	case agentmcpserver.FieldTestedAt:
-		return m.OldTestedAt(ctx)
-	case agentmcpserver.FieldShare:
-		return m.OldShare(ctx)
-	case agentmcpserver.FieldShareUsers:
-		return m.OldShareUsers(ctx)
+	case agent.FieldProxyNode:
+		return m.OldProxyNode(ctx)
+	case agent.FieldProxyTimezone:
+		return m.OldProxyTimezone(ctx)
+	case agent.FieldProxyLocale:
+		return m.OldProxyLocale(ctx)
+	case agent.FieldLastAccountID:
+		return m.OldLastAccountID(ctx)
+	case agent.FieldModelLimits:
+		return m.OldModelLimits(ctx)
+	case agent.FieldChosenAt:
+		return m.OldChosenAt(ctx)
+	case agent.FieldCheck:
+		return m.OldCheck(ctx)
 	}
-	return nil, fmt.Errorf("unknown AgentMcpServer field %s", name)
+	return nil, fmt.Errorf("unknown Agent field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *AgentMcpServerMutation) SetField(name string, value ent.Value) error {
+func (m *AgentMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case agentmcpserver.FieldCreateTime:
+	case agent.FieldCreateTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreateTime(v)
 		return nil
-	case agentmcpserver.FieldUpdateTime:
+	case agent.FieldUpdateTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdateTime(v)
 		return nil
-	case agentmcpserver.FieldUserID:
+	case agent.FieldModel:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetUserID(v)
+		m.SetModel(v)
 		return nil
-	case agentmcpserver.FieldName:
+	case agent.FieldEffort:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEffort(v)
+		return nil
+	case agent.FieldPermissionMode:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPermissionMode(v)
+		return nil
+	case agent.FieldSandbox:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSandbox(v)
+		return nil
+	case agent.FieldApproval:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApproval(v)
+		return nil
+	case agent.FieldAcpMode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAcpMode(v)
+		return nil
+	case agent.FieldOutputStyle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOutputStyle(v)
+		return nil
+	case agent.FieldServiceTier:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServiceTier(v)
+		return nil
+	case agent.FieldApprovalsReviewer:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovalsReviewer(v)
+		return nil
+	case agent.FieldName:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetName(v)
 		return nil
-	case agentmcpserver.FieldDescription:
-		v, ok := value.(string)
+	case agent.FieldAdapter:
+		v, ok := value.(int32)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDescription(v)
+		m.SetAdapter(v)
 		return nil
-	case agentmcpserver.FieldTransport:
-		v, ok := value.(agentmcpserver.Transport)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTransport(v)
-		return nil
-	case agentmcpserver.FieldCommand:
+	case agent.FieldCommand:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCommand(v)
 		return nil
-	case agentmcpserver.FieldArgs:
-		v, ok := value.([]string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetArgs(v)
-		return nil
-	case agentmcpserver.FieldEnv:
+	case agent.FieldProxyNode:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetEnv(v)
+		m.SetProxyNode(v)
 		return nil
-	case agentmcpserver.FieldURL:
+	case agent.FieldProxyTimezone:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetURL(v)
+		m.SetProxyTimezone(v)
 		return nil
-	case agentmcpserver.FieldHeaders:
+	case agent.FieldProxyLocale:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetHeaders(v)
+		m.SetProxyLocale(v)
 		return nil
-	case agentmcpserver.FieldDefaultOn:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDefaultOn(v)
-		return nil
-	case agentmcpserver.FieldStatus:
+	case agent.FieldLastAccountID:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetStatus(v)
+		m.SetLastAccountID(v)
 		return nil
-	case agentmcpserver.FieldStatusText:
-		v, ok := value.(string)
+	case agent.FieldModelLimits:
+		v, ok := value.([]schema.ModelLimit)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetStatusText(v)
+		m.SetModelLimits(v)
 		return nil
-	case agentmcpserver.FieldToolCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetToolCount(v)
-		return nil
-	case agentmcpserver.FieldTestedAt:
+	case agent.FieldChosenAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetTestedAt(v)
+		m.SetChosenAt(v)
 		return nil
-	case agentmcpserver.FieldShare:
-		v, ok := value.(string)
+	case agent.FieldCheck:
+		v, ok := value.([]byte)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetShare(v)
-		return nil
-	case agentmcpserver.FieldShareUsers:
-		v, ok := value.([]string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetShareUsers(v)
+		m.SetCheck(v)
 		return nil
 	}
-	return fmt.Errorf("unknown AgentMcpServer field %s", name)
+	return fmt.Errorf("unknown Agent field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *AgentMcpServerMutation) AddedFields() []string {
+func (m *AgentMutation) AddedFields() []string {
 	var fields []string
-	if m.addtool_count != nil {
-		fields = append(fields, agentmcpserver.FieldToolCount)
+	if m.addpermission_mode != nil {
+		fields = append(fields, agent.FieldPermissionMode)
+	}
+	if m.addsandbox != nil {
+		fields = append(fields, agent.FieldSandbox)
+	}
+	if m.addapproval != nil {
+		fields = append(fields, agent.FieldApproval)
+	}
+	if m.addapprovals_reviewer != nil {
+		fields = append(fields, agent.FieldApprovalsReviewer)
+	}
+	if m.addadapter != nil {
+		fields = append(fields, agent.FieldAdapter)
 	}
 	return fields
 }
@@ -2077,10 +1586,18 @@ func (m *AgentMcpServerMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *AgentMcpServerMutation) AddedField(name string) (ent.Value, bool) {
+func (m *AgentMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case agentmcpserver.FieldToolCount:
-		return m.AddedToolCount()
+	case agent.FieldPermissionMode:
+		return m.AddedPermissionMode()
+	case agent.FieldSandbox:
+		return m.AddedSandbox()
+	case agent.FieldApproval:
+		return m.AddedApproval()
+	case agent.FieldApprovalsReviewer:
+		return m.AddedApprovalsReviewer()
+	case agent.FieldAdapter:
+		return m.AddedAdapter()
 	}
 	return nil, false
 }
@@ -2088,198 +1605,248 @@ func (m *AgentMcpServerMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *AgentMcpServerMutation) AddField(name string, value ent.Value) error {
+func (m *AgentMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case agentmcpserver.FieldToolCount:
-		v, ok := value.(int)
+	case agent.FieldPermissionMode:
+		v, ok := value.(int32)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddToolCount(v)
+		m.AddPermissionMode(v)
+		return nil
+	case agent.FieldSandbox:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSandbox(v)
+		return nil
+	case agent.FieldApproval:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddApproval(v)
+		return nil
+	case agent.FieldApprovalsReviewer:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddApprovalsReviewer(v)
+		return nil
+	case agent.FieldAdapter:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAdapter(v)
 		return nil
 	}
-	return fmt.Errorf("unknown AgentMcpServer numeric field %s", name)
+	return fmt.Errorf("unknown Agent numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *AgentMcpServerMutation) ClearedFields() []string {
+func (m *AgentMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(agentmcpserver.FieldArgs) {
-		fields = append(fields, agentmcpserver.FieldArgs)
+	if m.FieldCleared(agent.FieldModelLimits) {
+		fields = append(fields, agent.FieldModelLimits)
 	}
-	if m.FieldCleared(agentmcpserver.FieldTestedAt) {
-		fields = append(fields, agentmcpserver.FieldTestedAt)
+	if m.FieldCleared(agent.FieldChosenAt) {
+		fields = append(fields, agent.FieldChosenAt)
 	}
-	if m.FieldCleared(agentmcpserver.FieldShareUsers) {
-		fields = append(fields, agentmcpserver.FieldShareUsers)
+	if m.FieldCleared(agent.FieldCheck) {
+		fields = append(fields, agent.FieldCheck)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *AgentMcpServerMutation) FieldCleared(name string) bool {
+func (m *AgentMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *AgentMcpServerMutation) ClearField(name string) error {
+func (m *AgentMutation) ClearField(name string) error {
 	switch name {
-	case agentmcpserver.FieldArgs:
-		m.ClearArgs()
+	case agent.FieldModelLimits:
+		m.ClearModelLimits()
 		return nil
-	case agentmcpserver.FieldTestedAt:
-		m.ClearTestedAt()
+	case agent.FieldChosenAt:
+		m.ClearChosenAt()
 		return nil
-	case agentmcpserver.FieldShareUsers:
-		m.ClearShareUsers()
+	case agent.FieldCheck:
+		m.ClearCheck()
 		return nil
 	}
-	return fmt.Errorf("unknown AgentMcpServer nullable field %s", name)
+	return fmt.Errorf("unknown Agent nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *AgentMcpServerMutation) ResetField(name string) error {
+func (m *AgentMutation) ResetField(name string) error {
 	switch name {
-	case agentmcpserver.FieldCreateTime:
+	case agent.FieldCreateTime:
 		m.ResetCreateTime()
 		return nil
-	case agentmcpserver.FieldUpdateTime:
+	case agent.FieldUpdateTime:
 		m.ResetUpdateTime()
 		return nil
-	case agentmcpserver.FieldUserID:
-		m.ResetUserID()
+	case agent.FieldModel:
+		m.ResetModel()
 		return nil
-	case agentmcpserver.FieldName:
+	case agent.FieldEffort:
+		m.ResetEffort()
+		return nil
+	case agent.FieldPermissionMode:
+		m.ResetPermissionMode()
+		return nil
+	case agent.FieldSandbox:
+		m.ResetSandbox()
+		return nil
+	case agent.FieldApproval:
+		m.ResetApproval()
+		return nil
+	case agent.FieldAcpMode:
+		m.ResetAcpMode()
+		return nil
+	case agent.FieldOutputStyle:
+		m.ResetOutputStyle()
+		return nil
+	case agent.FieldServiceTier:
+		m.ResetServiceTier()
+		return nil
+	case agent.FieldApprovalsReviewer:
+		m.ResetApprovalsReviewer()
+		return nil
+	case agent.FieldName:
 		m.ResetName()
 		return nil
-	case agentmcpserver.FieldDescription:
-		m.ResetDescription()
+	case agent.FieldAdapter:
+		m.ResetAdapter()
 		return nil
-	case agentmcpserver.FieldTransport:
-		m.ResetTransport()
-		return nil
-	case agentmcpserver.FieldCommand:
+	case agent.FieldCommand:
 		m.ResetCommand()
 		return nil
-	case agentmcpserver.FieldArgs:
-		m.ResetArgs()
+	case agent.FieldProxyNode:
+		m.ResetProxyNode()
 		return nil
-	case agentmcpserver.FieldEnv:
-		m.ResetEnv()
+	case agent.FieldProxyTimezone:
+		m.ResetProxyTimezone()
 		return nil
-	case agentmcpserver.FieldURL:
-		m.ResetURL()
+	case agent.FieldProxyLocale:
+		m.ResetProxyLocale()
 		return nil
-	case agentmcpserver.FieldHeaders:
-		m.ResetHeaders()
+	case agent.FieldLastAccountID:
+		m.ResetLastAccountID()
 		return nil
-	case agentmcpserver.FieldDefaultOn:
-		m.ResetDefaultOn()
+	case agent.FieldModelLimits:
+		m.ResetModelLimits()
 		return nil
-	case agentmcpserver.FieldStatus:
-		m.ResetStatus()
+	case agent.FieldChosenAt:
+		m.ResetChosenAt()
 		return nil
-	case agentmcpserver.FieldStatusText:
-		m.ResetStatusText()
-		return nil
-	case agentmcpserver.FieldToolCount:
-		m.ResetToolCount()
-		return nil
-	case agentmcpserver.FieldTestedAt:
-		m.ResetTestedAt()
-		return nil
-	case agentmcpserver.FieldShare:
-		m.ResetShare()
-		return nil
-	case agentmcpserver.FieldShareUsers:
-		m.ResetShareUsers()
+	case agent.FieldCheck:
+		m.ResetCheck()
 		return nil
 	}
-	return fmt.Errorf("unknown AgentMcpServer field %s", name)
+	return fmt.Errorf("unknown Agent field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentMcpServerMutation) AddedEdges() []string {
+func (m *AgentMutation) AddedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *AgentMcpServerMutation) AddedIDs(name string) []ent.Value {
+func (m *AgentMutation) AddedIDs(name string) []ent.Value {
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentMcpServerMutation) RemovedEdges() []string {
+func (m *AgentMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *AgentMcpServerMutation) RemovedIDs(name string) []ent.Value {
+func (m *AgentMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentMcpServerMutation) ClearedEdges() []string {
+func (m *AgentMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *AgentMcpServerMutation) EdgeCleared(name string) bool {
+func (m *AgentMutation) EdgeCleared(name string) bool {
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *AgentMcpServerMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentMcpServer unique edge %s", name)
+func (m *AgentMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown Agent unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *AgentMcpServerMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentMcpServer edge %s", name)
+func (m *AgentMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown Agent edge %s", name)
 }
 
-// AgentNotifyMutation represents an operation that mutates the AgentNotify nodes in the graph.
-type AgentNotifyMutation struct {
+// AgentAccountMutation represents an operation that mutates the AgentAccount nodes in the graph.
+type AgentAccountMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *string
-	create_time   *time.Time
-	update_time   *time.Time
-	on_ask        *bool
-	on_done       *bool
-	on_error      *bool
-	channels      *map[string]schema.AgentNotifyChannel
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*AgentNotify, error)
-	predicates    []predicate.AgentNotify
+	op             Op
+	typ            string
+	id             *string
+	create_time    *time.Time
+	update_time    *time.Time
+	name           *string
+	vendor         *int32
+	addvendor      *int32
+	base_url       *string
+	api_key        *string
+	models         *[]schema.AccountModel
+	appendmodels   []schema.AccountModel
+	model          *string
+	fast_model     *string
+	proxy_node     *string
+	proxy_timezone *string
+	proxy_locale   *string
+	tested_at      *time.Time
+	test_error     *string
+	latency_ms     *int64
+	addlatency_ms  *int64
+	balance        *string
+	clearedFields  map[string]struct{}
+	done           bool
+	oldValue       func(context.Context) (*AgentAccount, error)
+	predicates     []predicate.AgentAccount
 }
 
-var _ ent.Mutation = (*AgentNotifyMutation)(nil)
+var _ ent.Mutation = (*AgentAccountMutation)(nil)
 
-// agentnotifyOption allows management of the mutation configuration using functional options.
-type agentnotifyOption func(*AgentNotifyMutation)
+// agentaccountOption allows management of the mutation configuration using functional options.
+type agentaccountOption func(*AgentAccountMutation)
 
-// newAgentNotifyMutation creates new mutation for the AgentNotify entity.
-func newAgentNotifyMutation(c config, op Op, opts ...agentnotifyOption) *AgentNotifyMutation {
-	m := &AgentNotifyMutation{
+// newAgentAccountMutation creates new mutation for the AgentAccount entity.
+func newAgentAccountMutation(c config, op Op, opts ...agentaccountOption) *AgentAccountMutation {
+	m := &AgentAccountMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeAgentNotify,
+		typ:           TypeAgentAccount,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -2288,20 +1855,20 @@ func newAgentNotifyMutation(c config, op Op, opts ...agentnotifyOption) *AgentNo
 	return m
 }
 
-// withAgentNotifyID sets the ID field of the mutation.
-func withAgentNotifyID(id string) agentnotifyOption {
-	return func(m *AgentNotifyMutation) {
+// withAgentAccountID sets the ID field of the mutation.
+func withAgentAccountID(id string) agentaccountOption {
+	return func(m *AgentAccountMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *AgentNotify
+			value *AgentAccount
 		)
-		m.oldValue = func(ctx context.Context) (*AgentNotify, error) {
+		m.oldValue = func(ctx context.Context) (*AgentAccount, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().AgentNotify.Get(ctx, id)
+					value, err = m.Client().AgentAccount.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -2310,10 +1877,10 @@ func withAgentNotifyID(id string) agentnotifyOption {
 	}
 }
 
-// withAgentNotify sets the old AgentNotify of the mutation.
-func withAgentNotify(node *AgentNotify) agentnotifyOption {
-	return func(m *AgentNotifyMutation) {
-		m.oldValue = func(context.Context) (*AgentNotify, error) {
+// withAgentAccount sets the old AgentAccount of the mutation.
+func withAgentAccount(node *AgentAccount) agentaccountOption {
+	return func(m *AgentAccountMutation) {
+		m.oldValue = func(context.Context) (*AgentAccount, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -2322,7 +1889,7 @@ func withAgentNotify(node *AgentNotify) agentnotifyOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentNotifyMutation) Client() *Client {
+func (m AgentAccountMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -2330,7 +1897,7 @@ func (m AgentNotifyMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m AgentNotifyMutation) Tx() (*Tx, error) {
+func (m AgentAccountMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("gen: mutation is not running in a transaction")
 	}
@@ -2340,14 +1907,14 @@ func (m AgentNotifyMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AgentNotify entities.
-func (m *AgentNotifyMutation) SetID(id string) {
+// operation is only accepted on creation of AgentAccount entities.
+func (m *AgentAccountMutation) SetID(id string) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *AgentNotifyMutation) ID() (id string, exists bool) {
+func (m *AgentAccountMutation) ID() (id string, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -2358,7 +1925,7 @@ func (m *AgentNotifyMutation) ID() (id string, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *AgentNotifyMutation) IDs(ctx context.Context) ([]string, error) {
+func (m *AgentAccountMutation) IDs(ctx context.Context) ([]string, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -2367,19 +1934,19 @@ func (m *AgentNotifyMutation) IDs(ctx context.Context) ([]string, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentNotify.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().AgentAccount.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreateTime sets the "create_time" field.
-func (m *AgentNotifyMutation) SetCreateTime(t time.Time) {
+func (m *AgentAccountMutation) SetCreateTime(t time.Time) {
 	m.create_time = &t
 }
 
 // CreateTime returns the value of the "create_time" field in the mutation.
-func (m *AgentNotifyMutation) CreateTime() (r time.Time, exists bool) {
+func (m *AgentAccountMutation) CreateTime() (r time.Time, exists bool) {
 	v := m.create_time
 	if v == nil {
 		return
@@ -2387,10 +1954,10 @@ func (m *AgentNotifyMutation) CreateTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreateTime returns the old "create_time" field's value of the AgentNotify entity.
-// If the AgentNotify object wasn't provided to the builder, the object is fetched from the database.
+// OldCreateTime returns the old "create_time" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentNotifyMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+func (m *AgentAccountMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
 	}
@@ -2405,17 +1972,17 @@ func (m *AgentNotifyMutation) OldCreateTime(ctx context.Context) (v time.Time, e
 }
 
 // ResetCreateTime resets all changes to the "create_time" field.
-func (m *AgentNotifyMutation) ResetCreateTime() {
+func (m *AgentAccountMutation) ResetCreateTime() {
 	m.create_time = nil
 }
 
 // SetUpdateTime sets the "update_time" field.
-func (m *AgentNotifyMutation) SetUpdateTime(t time.Time) {
+func (m *AgentAccountMutation) SetUpdateTime(t time.Time) {
 	m.update_time = &t
 }
 
 // UpdateTime returns the value of the "update_time" field in the mutation.
-func (m *AgentNotifyMutation) UpdateTime() (r time.Time, exists bool) {
+func (m *AgentAccountMutation) UpdateTime() (r time.Time, exists bool) {
 	v := m.update_time
 	if v == nil {
 		return
@@ -2423,10 +1990,10 @@ func (m *AgentNotifyMutation) UpdateTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdateTime returns the old "update_time" field's value of the AgentNotify entity.
-// If the AgentNotify object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdateTime returns the old "update_time" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentNotifyMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+func (m *AgentAccountMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
 	}
@@ -2441,729 +2008,17 @@ func (m *AgentNotifyMutation) OldUpdateTime(ctx context.Context) (v time.Time, e
 }
 
 // ResetUpdateTime resets all changes to the "update_time" field.
-func (m *AgentNotifyMutation) ResetUpdateTime() {
+func (m *AgentAccountMutation) ResetUpdateTime() {
 	m.update_time = nil
-}
-
-// SetOnAsk sets the "on_ask" field.
-func (m *AgentNotifyMutation) SetOnAsk(b bool) {
-	m.on_ask = &b
-}
-
-// OnAsk returns the value of the "on_ask" field in the mutation.
-func (m *AgentNotifyMutation) OnAsk() (r bool, exists bool) {
-	v := m.on_ask
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOnAsk returns the old "on_ask" field's value of the AgentNotify entity.
-// If the AgentNotify object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentNotifyMutation) OldOnAsk(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOnAsk is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOnAsk requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOnAsk: %w", err)
-	}
-	return oldValue.OnAsk, nil
-}
-
-// ResetOnAsk resets all changes to the "on_ask" field.
-func (m *AgentNotifyMutation) ResetOnAsk() {
-	m.on_ask = nil
-}
-
-// SetOnDone sets the "on_done" field.
-func (m *AgentNotifyMutation) SetOnDone(b bool) {
-	m.on_done = &b
-}
-
-// OnDone returns the value of the "on_done" field in the mutation.
-func (m *AgentNotifyMutation) OnDone() (r bool, exists bool) {
-	v := m.on_done
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOnDone returns the old "on_done" field's value of the AgentNotify entity.
-// If the AgentNotify object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentNotifyMutation) OldOnDone(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOnDone is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOnDone requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOnDone: %w", err)
-	}
-	return oldValue.OnDone, nil
-}
-
-// ResetOnDone resets all changes to the "on_done" field.
-func (m *AgentNotifyMutation) ResetOnDone() {
-	m.on_done = nil
-}
-
-// SetOnError sets the "on_error" field.
-func (m *AgentNotifyMutation) SetOnError(b bool) {
-	m.on_error = &b
-}
-
-// OnError returns the value of the "on_error" field in the mutation.
-func (m *AgentNotifyMutation) OnError() (r bool, exists bool) {
-	v := m.on_error
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOnError returns the old "on_error" field's value of the AgentNotify entity.
-// If the AgentNotify object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentNotifyMutation) OldOnError(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOnError is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOnError requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOnError: %w", err)
-	}
-	return oldValue.OnError, nil
-}
-
-// ResetOnError resets all changes to the "on_error" field.
-func (m *AgentNotifyMutation) ResetOnError() {
-	m.on_error = nil
-}
-
-// SetChannels sets the "channels" field.
-func (m *AgentNotifyMutation) SetChannels(mnc map[string]schema.AgentNotifyChannel) {
-	m.channels = &mnc
-}
-
-// Channels returns the value of the "channels" field in the mutation.
-func (m *AgentNotifyMutation) Channels() (r map[string]schema.AgentNotifyChannel, exists bool) {
-	v := m.channels
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldChannels returns the old "channels" field's value of the AgentNotify entity.
-// If the AgentNotify object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentNotifyMutation) OldChannels(ctx context.Context) (v map[string]schema.AgentNotifyChannel, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldChannels is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldChannels requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldChannels: %w", err)
-	}
-	return oldValue.Channels, nil
-}
-
-// ClearChannels clears the value of the "channels" field.
-func (m *AgentNotifyMutation) ClearChannels() {
-	m.channels = nil
-	m.clearedFields[agentnotify.FieldChannels] = struct{}{}
-}
-
-// ChannelsCleared returns if the "channels" field was cleared in this mutation.
-func (m *AgentNotifyMutation) ChannelsCleared() bool {
-	_, ok := m.clearedFields[agentnotify.FieldChannels]
-	return ok
-}
-
-// ResetChannels resets all changes to the "channels" field.
-func (m *AgentNotifyMutation) ResetChannels() {
-	m.channels = nil
-	delete(m.clearedFields, agentnotify.FieldChannels)
-}
-
-// Where appends a list predicates to the AgentNotifyMutation builder.
-func (m *AgentNotifyMutation) Where(ps ...predicate.AgentNotify) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AgentNotifyMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentNotifyMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentNotify, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AgentNotifyMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AgentNotifyMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (AgentNotify).
-func (m *AgentNotifyMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AgentNotifyMutation) Fields() []string {
-	fields := make([]string, 0, 6)
-	if m.create_time != nil {
-		fields = append(fields, agentnotify.FieldCreateTime)
-	}
-	if m.update_time != nil {
-		fields = append(fields, agentnotify.FieldUpdateTime)
-	}
-	if m.on_ask != nil {
-		fields = append(fields, agentnotify.FieldOnAsk)
-	}
-	if m.on_done != nil {
-		fields = append(fields, agentnotify.FieldOnDone)
-	}
-	if m.on_error != nil {
-		fields = append(fields, agentnotify.FieldOnError)
-	}
-	if m.channels != nil {
-		fields = append(fields, agentnotify.FieldChannels)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AgentNotifyMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case agentnotify.FieldCreateTime:
-		return m.CreateTime()
-	case agentnotify.FieldUpdateTime:
-		return m.UpdateTime()
-	case agentnotify.FieldOnAsk:
-		return m.OnAsk()
-	case agentnotify.FieldOnDone:
-		return m.OnDone()
-	case agentnotify.FieldOnError:
-		return m.OnError()
-	case agentnotify.FieldChannels:
-		return m.Channels()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AgentNotifyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case agentnotify.FieldCreateTime:
-		return m.OldCreateTime(ctx)
-	case agentnotify.FieldUpdateTime:
-		return m.OldUpdateTime(ctx)
-	case agentnotify.FieldOnAsk:
-		return m.OldOnAsk(ctx)
-	case agentnotify.FieldOnDone:
-		return m.OldOnDone(ctx)
-	case agentnotify.FieldOnError:
-		return m.OldOnError(ctx)
-	case agentnotify.FieldChannels:
-		return m.OldChannels(ctx)
-	}
-	return nil, fmt.Errorf("unknown AgentNotify field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentNotifyMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case agentnotify.FieldCreateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreateTime(v)
-		return nil
-	case agentnotify.FieldUpdateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdateTime(v)
-		return nil
-	case agentnotify.FieldOnAsk:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOnAsk(v)
-		return nil
-	case agentnotify.FieldOnDone:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOnDone(v)
-		return nil
-	case agentnotify.FieldOnError:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOnError(v)
-		return nil
-	case agentnotify.FieldChannels:
-		v, ok := value.(map[string]schema.AgentNotifyChannel)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetChannels(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentNotify field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AgentNotifyMutation) AddedFields() []string {
-	return nil
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AgentNotifyMutation) AddedField(name string) (ent.Value, bool) {
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentNotifyMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown AgentNotify numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AgentNotifyMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(agentnotify.FieldChannels) {
-		fields = append(fields, agentnotify.FieldChannels)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AgentNotifyMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AgentNotifyMutation) ClearField(name string) error {
-	switch name {
-	case agentnotify.FieldChannels:
-		m.ClearChannels()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentNotify nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AgentNotifyMutation) ResetField(name string) error {
-	switch name {
-	case agentnotify.FieldCreateTime:
-		m.ResetCreateTime()
-		return nil
-	case agentnotify.FieldUpdateTime:
-		m.ResetUpdateTime()
-		return nil
-	case agentnotify.FieldOnAsk:
-		m.ResetOnAsk()
-		return nil
-	case agentnotify.FieldOnDone:
-		m.ResetOnDone()
-		return nil
-	case agentnotify.FieldOnError:
-		m.ResetOnError()
-		return nil
-	case agentnotify.FieldChannels:
-		m.ResetChannels()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentNotify field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentNotifyMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AgentNotifyMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentNotifyMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AgentNotifyMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentNotifyMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AgentNotifyMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AgentNotifyMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentNotify unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AgentNotifyMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentNotify edge %s", name)
-}
-
-// AgentProviderMutation represents an operation that mutates the AgentProvider nodes in the graph.
-type AgentProviderMutation struct {
-	config
-	op                 Op
-	typ                string
-	id                 *string
-	create_time        *time.Time
-	update_time        *time.Time
-	user_id            *string
-	vendor             *string
-	name               *string
-	status             *string
-	status_text        *string
-	base_url           *string
-	api_key            *string
-	models             *[]schema.AgentModel
-	appendmodels       []schema.AgentModel
-	main_model         *string
-	fast_model         *string
-	env                *[]schema.AgentEnv
-	appendenv          []schema.AgentEnv
-	test_latency_ms    *int64
-	addtest_latency_ms *int64
-	tested_at          *time.Time
-	share              *string
-	share_users        *[]string
-	appendshare_users  []string
-	proxy              *string
-	clearedFields      map[string]struct{}
-	done               bool
-	oldValue           func(context.Context) (*AgentProvider, error)
-	predicates         []predicate.AgentProvider
-}
-
-var _ ent.Mutation = (*AgentProviderMutation)(nil)
-
-// agentproviderOption allows management of the mutation configuration using functional options.
-type agentproviderOption func(*AgentProviderMutation)
-
-// newAgentProviderMutation creates new mutation for the AgentProvider entity.
-func newAgentProviderMutation(c config, op Op, opts ...agentproviderOption) *AgentProviderMutation {
-	m := &AgentProviderMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAgentProvider,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAgentProviderID sets the ID field of the mutation.
-func withAgentProviderID(id string) agentproviderOption {
-	return func(m *AgentProviderMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *AgentProvider
-		)
-		m.oldValue = func(ctx context.Context) (*AgentProvider, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().AgentProvider.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAgentProvider sets the old AgentProvider of the mutation.
-func withAgentProvider(node *AgentProvider) agentproviderOption {
-	return func(m *AgentProviderMutation) {
-		m.oldValue = func(context.Context) (*AgentProvider, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentProviderMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AgentProviderMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("gen: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AgentProvider entities.
-func (m *AgentProviderMutation) SetID(id string) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AgentProviderMutation) ID() (id string, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AgentProviderMutation) IDs(ctx context.Context) ([]string, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []string{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentProvider.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreateTime sets the "create_time" field.
-func (m *AgentProviderMutation) SetCreateTime(t time.Time) {
-	m.create_time = &t
-}
-
-// CreateTime returns the value of the "create_time" field in the mutation.
-func (m *AgentProviderMutation) CreateTime() (r time.Time, exists bool) {
-	v := m.create_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreateTime returns the old "create_time" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
-	}
-	return oldValue.CreateTime, nil
-}
-
-// ResetCreateTime resets all changes to the "create_time" field.
-func (m *AgentProviderMutation) ResetCreateTime() {
-	m.create_time = nil
-}
-
-// SetUpdateTime sets the "update_time" field.
-func (m *AgentProviderMutation) SetUpdateTime(t time.Time) {
-	m.update_time = &t
-}
-
-// UpdateTime returns the value of the "update_time" field in the mutation.
-func (m *AgentProviderMutation) UpdateTime() (r time.Time, exists bool) {
-	v := m.update_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdateTime returns the old "update_time" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
-	}
-	return oldValue.UpdateTime, nil
-}
-
-// ResetUpdateTime resets all changes to the "update_time" field.
-func (m *AgentProviderMutation) ResetUpdateTime() {
-	m.update_time = nil
-}
-
-// SetUserID sets the "user_id" field.
-func (m *AgentProviderMutation) SetUserID(s string) {
-	m.user_id = &s
-}
-
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *AgentProviderMutation) UserID() (r string, exists bool) {
-	v := m.user_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUserID returns the old "user_id" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldUserID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
-	}
-	return oldValue.UserID, nil
-}
-
-// ResetUserID resets all changes to the "user_id" field.
-func (m *AgentProviderMutation) ResetUserID() {
-	m.user_id = nil
-}
-
-// SetVendor sets the "vendor" field.
-func (m *AgentProviderMutation) SetVendor(s string) {
-	m.vendor = &s
-}
-
-// Vendor returns the value of the "vendor" field in the mutation.
-func (m *AgentProviderMutation) Vendor() (r string, exists bool) {
-	v := m.vendor
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldVendor returns the old "vendor" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldVendor(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldVendor is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldVendor requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldVendor: %w", err)
-	}
-	return oldValue.Vendor, nil
-}
-
-// ResetVendor resets all changes to the "vendor" field.
-func (m *AgentProviderMutation) ResetVendor() {
-	m.vendor = nil
 }
 
 // SetName sets the "name" field.
-func (m *AgentProviderMutation) SetName(s string) {
+func (m *AgentAccountMutation) SetName(s string) {
 	m.name = &s
 }
 
 // Name returns the value of the "name" field in the mutation.
-func (m *AgentProviderMutation) Name() (r string, exists bool) {
+func (m *AgentAccountMutation) Name() (r string, exists bool) {
 	v := m.name
 	if v == nil {
 		return
@@ -3171,10 +2026,10 @@ func (m *AgentProviderMutation) Name() (r string, exists bool) {
 	return *v, true
 }
 
-// OldName returns the old "name" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldName returns the old "name" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldName(ctx context.Context) (v string, err error) {
+func (m *AgentAccountMutation) OldName(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldName is only allowed on UpdateOne operations")
 	}
@@ -3189,89 +2044,73 @@ func (m *AgentProviderMutation) OldName(ctx context.Context) (v string, err erro
 }
 
 // ResetName resets all changes to the "name" field.
-func (m *AgentProviderMutation) ResetName() {
+func (m *AgentAccountMutation) ResetName() {
 	m.name = nil
 }
 
-// SetStatus sets the "status" field.
-func (m *AgentProviderMutation) SetStatus(s string) {
-	m.status = &s
+// SetVendor sets the "vendor" field.
+func (m *AgentAccountMutation) SetVendor(i int32) {
+	m.vendor = &i
+	m.addvendor = nil
 }
 
-// Status returns the value of the "status" field in the mutation.
-func (m *AgentProviderMutation) Status() (r string, exists bool) {
-	v := m.status
+// Vendor returns the value of the "vendor" field in the mutation.
+func (m *AgentAccountMutation) Vendor() (r int32, exists bool) {
+	v := m.vendor
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldStatus returns the old "status" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldVendor returns the old "vendor" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldStatus(ctx context.Context) (v string, err error) {
+func (m *AgentAccountMutation) OldVendor(ctx context.Context) (v int32, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
+		return v, errors.New("OldVendor is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
+		return v, errors.New("OldVendor requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
+		return v, fmt.Errorf("querying old value for OldVendor: %w", err)
 	}
-	return oldValue.Status, nil
+	return oldValue.Vendor, nil
 }
 
-// ResetStatus resets all changes to the "status" field.
-func (m *AgentProviderMutation) ResetStatus() {
-	m.status = nil
+// AddVendor adds i to the "vendor" field.
+func (m *AgentAccountMutation) AddVendor(i int32) {
+	if m.addvendor != nil {
+		*m.addvendor += i
+	} else {
+		m.addvendor = &i
+	}
 }
 
-// SetStatusText sets the "status_text" field.
-func (m *AgentProviderMutation) SetStatusText(s string) {
-	m.status_text = &s
-}
-
-// StatusText returns the value of the "status_text" field in the mutation.
-func (m *AgentProviderMutation) StatusText() (r string, exists bool) {
-	v := m.status_text
+// AddedVendor returns the value that was added to the "vendor" field in this mutation.
+func (m *AgentAccountMutation) AddedVendor() (r int32, exists bool) {
+	v := m.addvendor
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldStatusText returns the old "status_text" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldStatusText(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatusText is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatusText requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatusText: %w", err)
-	}
-	return oldValue.StatusText, nil
-}
-
-// ResetStatusText resets all changes to the "status_text" field.
-func (m *AgentProviderMutation) ResetStatusText() {
-	m.status_text = nil
+// ResetVendor resets all changes to the "vendor" field.
+func (m *AgentAccountMutation) ResetVendor() {
+	m.vendor = nil
+	m.addvendor = nil
 }
 
 // SetBaseURL sets the "base_url" field.
-func (m *AgentProviderMutation) SetBaseURL(s string) {
+func (m *AgentAccountMutation) SetBaseURL(s string) {
 	m.base_url = &s
 }
 
 // BaseURL returns the value of the "base_url" field in the mutation.
-func (m *AgentProviderMutation) BaseURL() (r string, exists bool) {
+func (m *AgentAccountMutation) BaseURL() (r string, exists bool) {
 	v := m.base_url
 	if v == nil {
 		return
@@ -3279,10 +2118,10 @@ func (m *AgentProviderMutation) BaseURL() (r string, exists bool) {
 	return *v, true
 }
 
-// OldBaseURL returns the old "base_url" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldBaseURL returns the old "base_url" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldBaseURL(ctx context.Context) (v string, err error) {
+func (m *AgentAccountMutation) OldBaseURL(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldBaseURL is only allowed on UpdateOne operations")
 	}
@@ -3297,17 +2136,17 @@ func (m *AgentProviderMutation) OldBaseURL(ctx context.Context) (v string, err e
 }
 
 // ResetBaseURL resets all changes to the "base_url" field.
-func (m *AgentProviderMutation) ResetBaseURL() {
+func (m *AgentAccountMutation) ResetBaseURL() {
 	m.base_url = nil
 }
 
 // SetAPIKey sets the "api_key" field.
-func (m *AgentProviderMutation) SetAPIKey(s string) {
+func (m *AgentAccountMutation) SetAPIKey(s string) {
 	m.api_key = &s
 }
 
 // APIKey returns the value of the "api_key" field in the mutation.
-func (m *AgentProviderMutation) APIKey() (r string, exists bool) {
+func (m *AgentAccountMutation) APIKey() (r string, exists bool) {
 	v := m.api_key
 	if v == nil {
 		return
@@ -3315,10 +2154,10 @@ func (m *AgentProviderMutation) APIKey() (r string, exists bool) {
 	return *v, true
 }
 
-// OldAPIKey returns the old "api_key" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldAPIKey returns the old "api_key" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldAPIKey(ctx context.Context) (v string, err error) {
+func (m *AgentAccountMutation) OldAPIKey(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAPIKey is only allowed on UpdateOne operations")
 	}
@@ -3333,18 +2172,18 @@ func (m *AgentProviderMutation) OldAPIKey(ctx context.Context) (v string, err er
 }
 
 // ResetAPIKey resets all changes to the "api_key" field.
-func (m *AgentProviderMutation) ResetAPIKey() {
+func (m *AgentAccountMutation) ResetAPIKey() {
 	m.api_key = nil
 }
 
 // SetModels sets the "models" field.
-func (m *AgentProviderMutation) SetModels(sm []schema.AgentModel) {
+func (m *AgentAccountMutation) SetModels(sm []schema.AccountModel) {
 	m.models = &sm
 	m.appendmodels = nil
 }
 
 // Models returns the value of the "models" field in the mutation.
-func (m *AgentProviderMutation) Models() (r []schema.AgentModel, exists bool) {
+func (m *AgentAccountMutation) Models() (r []schema.AccountModel, exists bool) {
 	v := m.models
 	if v == nil {
 		return
@@ -3352,10 +2191,10 @@ func (m *AgentProviderMutation) Models() (r []schema.AgentModel, exists bool) {
 	return *v, true
 }
 
-// OldModels returns the old "models" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldModels returns the old "models" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldModels(ctx context.Context) (v []schema.AgentModel, err error) {
+func (m *AgentAccountMutation) OldModels(ctx context.Context) (v []schema.AccountModel, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldModels is only allowed on UpdateOne operations")
 	}
@@ -3370,12 +2209,12 @@ func (m *AgentProviderMutation) OldModels(ctx context.Context) (v []schema.Agent
 }
 
 // AppendModels adds sm to the "models" field.
-func (m *AgentProviderMutation) AppendModels(sm []schema.AgentModel) {
+func (m *AgentAccountMutation) AppendModels(sm []schema.AccountModel) {
 	m.appendmodels = append(m.appendmodels, sm...)
 }
 
 // AppendedModels returns the list of values that were appended to the "models" field in this mutation.
-func (m *AgentProviderMutation) AppendedModels() ([]schema.AgentModel, bool) {
+func (m *AgentAccountMutation) AppendedModels() ([]schema.AccountModel, bool) {
 	if len(m.appendmodels) == 0 {
 		return nil, false
 	}
@@ -3383,68 +2222,68 @@ func (m *AgentProviderMutation) AppendedModels() ([]schema.AgentModel, bool) {
 }
 
 // ClearModels clears the value of the "models" field.
-func (m *AgentProviderMutation) ClearModels() {
+func (m *AgentAccountMutation) ClearModels() {
 	m.models = nil
 	m.appendmodels = nil
-	m.clearedFields[agentprovider.FieldModels] = struct{}{}
+	m.clearedFields[agentaccount.FieldModels] = struct{}{}
 }
 
 // ModelsCleared returns if the "models" field was cleared in this mutation.
-func (m *AgentProviderMutation) ModelsCleared() bool {
-	_, ok := m.clearedFields[agentprovider.FieldModels]
+func (m *AgentAccountMutation) ModelsCleared() bool {
+	_, ok := m.clearedFields[agentaccount.FieldModels]
 	return ok
 }
 
 // ResetModels resets all changes to the "models" field.
-func (m *AgentProviderMutation) ResetModels() {
+func (m *AgentAccountMutation) ResetModels() {
 	m.models = nil
 	m.appendmodels = nil
-	delete(m.clearedFields, agentprovider.FieldModels)
+	delete(m.clearedFields, agentaccount.FieldModels)
 }
 
-// SetMainModel sets the "main_model" field.
-func (m *AgentProviderMutation) SetMainModel(s string) {
-	m.main_model = &s
+// SetModel sets the "model" field.
+func (m *AgentAccountMutation) SetModel(s string) {
+	m.model = &s
 }
 
-// MainModel returns the value of the "main_model" field in the mutation.
-func (m *AgentProviderMutation) MainModel() (r string, exists bool) {
-	v := m.main_model
+// Model returns the value of the "model" field in the mutation.
+func (m *AgentAccountMutation) Model() (r string, exists bool) {
+	v := m.model
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMainModel returns the old "main_model" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldModel returns the old "model" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldMainModel(ctx context.Context) (v string, err error) {
+func (m *AgentAccountMutation) OldModel(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMainModel is only allowed on UpdateOne operations")
+		return v, errors.New("OldModel is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMainModel requires an ID field in the mutation")
+		return v, errors.New("OldModel requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMainModel: %w", err)
+		return v, fmt.Errorf("querying old value for OldModel: %w", err)
 	}
-	return oldValue.MainModel, nil
+	return oldValue.Model, nil
 }
 
-// ResetMainModel resets all changes to the "main_model" field.
-func (m *AgentProviderMutation) ResetMainModel() {
-	m.main_model = nil
+// ResetModel resets all changes to the "model" field.
+func (m *AgentAccountMutation) ResetModel() {
+	m.model = nil
 }
 
 // SetFastModel sets the "fast_model" field.
-func (m *AgentProviderMutation) SetFastModel(s string) {
+func (m *AgentAccountMutation) SetFastModel(s string) {
 	m.fast_model = &s
 }
 
 // FastModel returns the value of the "fast_model" field in the mutation.
-func (m *AgentProviderMutation) FastModel() (r string, exists bool) {
+func (m *AgentAccountMutation) FastModel() (r string, exists bool) {
 	v := m.fast_model
 	if v == nil {
 		return
@@ -3452,10 +2291,10 @@ func (m *AgentProviderMutation) FastModel() (r string, exists bool) {
 	return *v, true
 }
 
-// OldFastModel returns the old "fast_model" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldFastModel returns the old "fast_model" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldFastModel(ctx context.Context) (v string, err error) {
+func (m *AgentAccountMutation) OldFastModel(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldFastModel is only allowed on UpdateOne operations")
 	}
@@ -3470,138 +2309,125 @@ func (m *AgentProviderMutation) OldFastModel(ctx context.Context) (v string, err
 }
 
 // ResetFastModel resets all changes to the "fast_model" field.
-func (m *AgentProviderMutation) ResetFastModel() {
+func (m *AgentAccountMutation) ResetFastModel() {
 	m.fast_model = nil
 }
 
-// SetEnv sets the "env" field.
-func (m *AgentProviderMutation) SetEnv(se []schema.AgentEnv) {
-	m.env = &se
-	m.appendenv = nil
+// SetProxyNode sets the "proxy_node" field.
+func (m *AgentAccountMutation) SetProxyNode(s string) {
+	m.proxy_node = &s
 }
 
-// Env returns the value of the "env" field in the mutation.
-func (m *AgentProviderMutation) Env() (r []schema.AgentEnv, exists bool) {
-	v := m.env
+// ProxyNode returns the value of the "proxy_node" field in the mutation.
+func (m *AgentAccountMutation) ProxyNode() (r string, exists bool) {
+	v := m.proxy_node
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldEnv returns the old "env" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldProxyNode returns the old "proxy_node" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldEnv(ctx context.Context) (v []schema.AgentEnv, err error) {
+func (m *AgentAccountMutation) OldProxyNode(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEnv is only allowed on UpdateOne operations")
+		return v, errors.New("OldProxyNode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEnv requires an ID field in the mutation")
+		return v, errors.New("OldProxyNode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEnv: %w", err)
+		return v, fmt.Errorf("querying old value for OldProxyNode: %w", err)
 	}
-	return oldValue.Env, nil
+	return oldValue.ProxyNode, nil
 }
 
-// AppendEnv adds se to the "env" field.
-func (m *AgentProviderMutation) AppendEnv(se []schema.AgentEnv) {
-	m.appendenv = append(m.appendenv, se...)
+// ResetProxyNode resets all changes to the "proxy_node" field.
+func (m *AgentAccountMutation) ResetProxyNode() {
+	m.proxy_node = nil
 }
 
-// AppendedEnv returns the list of values that were appended to the "env" field in this mutation.
-func (m *AgentProviderMutation) AppendedEnv() ([]schema.AgentEnv, bool) {
-	if len(m.appendenv) == 0 {
-		return nil, false
-	}
-	return m.appendenv, true
+// SetProxyTimezone sets the "proxy_timezone" field.
+func (m *AgentAccountMutation) SetProxyTimezone(s string) {
+	m.proxy_timezone = &s
 }
 
-// ClearEnv clears the value of the "env" field.
-func (m *AgentProviderMutation) ClearEnv() {
-	m.env = nil
-	m.appendenv = nil
-	m.clearedFields[agentprovider.FieldEnv] = struct{}{}
-}
-
-// EnvCleared returns if the "env" field was cleared in this mutation.
-func (m *AgentProviderMutation) EnvCleared() bool {
-	_, ok := m.clearedFields[agentprovider.FieldEnv]
-	return ok
-}
-
-// ResetEnv resets all changes to the "env" field.
-func (m *AgentProviderMutation) ResetEnv() {
-	m.env = nil
-	m.appendenv = nil
-	delete(m.clearedFields, agentprovider.FieldEnv)
-}
-
-// SetTestLatencyMs sets the "test_latency_ms" field.
-func (m *AgentProviderMutation) SetTestLatencyMs(i int64) {
-	m.test_latency_ms = &i
-	m.addtest_latency_ms = nil
-}
-
-// TestLatencyMs returns the value of the "test_latency_ms" field in the mutation.
-func (m *AgentProviderMutation) TestLatencyMs() (r int64, exists bool) {
-	v := m.test_latency_ms
+// ProxyTimezone returns the value of the "proxy_timezone" field in the mutation.
+func (m *AgentAccountMutation) ProxyTimezone() (r string, exists bool) {
+	v := m.proxy_timezone
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldTestLatencyMs returns the old "test_latency_ms" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldProxyTimezone returns the old "proxy_timezone" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldTestLatencyMs(ctx context.Context) (v int64, err error) {
+func (m *AgentAccountMutation) OldProxyTimezone(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTestLatencyMs is only allowed on UpdateOne operations")
+		return v, errors.New("OldProxyTimezone is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTestLatencyMs requires an ID field in the mutation")
+		return v, errors.New("OldProxyTimezone requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTestLatencyMs: %w", err)
+		return v, fmt.Errorf("querying old value for OldProxyTimezone: %w", err)
 	}
-	return oldValue.TestLatencyMs, nil
+	return oldValue.ProxyTimezone, nil
 }
 
-// AddTestLatencyMs adds i to the "test_latency_ms" field.
-func (m *AgentProviderMutation) AddTestLatencyMs(i int64) {
-	if m.addtest_latency_ms != nil {
-		*m.addtest_latency_ms += i
-	} else {
-		m.addtest_latency_ms = &i
-	}
+// ResetProxyTimezone resets all changes to the "proxy_timezone" field.
+func (m *AgentAccountMutation) ResetProxyTimezone() {
+	m.proxy_timezone = nil
 }
 
-// AddedTestLatencyMs returns the value that was added to the "test_latency_ms" field in this mutation.
-func (m *AgentProviderMutation) AddedTestLatencyMs() (r int64, exists bool) {
-	v := m.addtest_latency_ms
+// SetProxyLocale sets the "proxy_locale" field.
+func (m *AgentAccountMutation) SetProxyLocale(s string) {
+	m.proxy_locale = &s
+}
+
+// ProxyLocale returns the value of the "proxy_locale" field in the mutation.
+func (m *AgentAccountMutation) ProxyLocale() (r string, exists bool) {
+	v := m.proxy_locale
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetTestLatencyMs resets all changes to the "test_latency_ms" field.
-func (m *AgentProviderMutation) ResetTestLatencyMs() {
-	m.test_latency_ms = nil
-	m.addtest_latency_ms = nil
+// OldProxyLocale returns the old "proxy_locale" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentAccountMutation) OldProxyLocale(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProxyLocale is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProxyLocale requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProxyLocale: %w", err)
+	}
+	return oldValue.ProxyLocale, nil
+}
+
+// ResetProxyLocale resets all changes to the "proxy_locale" field.
+func (m *AgentAccountMutation) ResetProxyLocale() {
+	m.proxy_locale = nil
 }
 
 // SetTestedAt sets the "tested_at" field.
-func (m *AgentProviderMutation) SetTestedAt(t time.Time) {
+func (m *AgentAccountMutation) SetTestedAt(t time.Time) {
 	m.tested_at = &t
 }
 
 // TestedAt returns the value of the "tested_at" field in the mutation.
-func (m *AgentProviderMutation) TestedAt() (r time.Time, exists bool) {
+func (m *AgentAccountMutation) TestedAt() (r time.Time, exists bool) {
 	v := m.tested_at
 	if v == nil {
 		return
@@ -3609,10 +2435,10 @@ func (m *AgentProviderMutation) TestedAt() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldTestedAt returns the old "tested_at" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldTestedAt returns the old "tested_at" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldTestedAt(ctx context.Context) (v *time.Time, err error) {
+func (m *AgentAccountMutation) OldTestedAt(ctx context.Context) (v *time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTestedAt is only allowed on UpdateOne operations")
 	}
@@ -3627,169 +2453,160 @@ func (m *AgentProviderMutation) OldTestedAt(ctx context.Context) (v *time.Time, 
 }
 
 // ClearTestedAt clears the value of the "tested_at" field.
-func (m *AgentProviderMutation) ClearTestedAt() {
+func (m *AgentAccountMutation) ClearTestedAt() {
 	m.tested_at = nil
-	m.clearedFields[agentprovider.FieldTestedAt] = struct{}{}
+	m.clearedFields[agentaccount.FieldTestedAt] = struct{}{}
 }
 
 // TestedAtCleared returns if the "tested_at" field was cleared in this mutation.
-func (m *AgentProviderMutation) TestedAtCleared() bool {
-	_, ok := m.clearedFields[agentprovider.FieldTestedAt]
+func (m *AgentAccountMutation) TestedAtCleared() bool {
+	_, ok := m.clearedFields[agentaccount.FieldTestedAt]
 	return ok
 }
 
 // ResetTestedAt resets all changes to the "tested_at" field.
-func (m *AgentProviderMutation) ResetTestedAt() {
+func (m *AgentAccountMutation) ResetTestedAt() {
 	m.tested_at = nil
-	delete(m.clearedFields, agentprovider.FieldTestedAt)
+	delete(m.clearedFields, agentaccount.FieldTestedAt)
 }
 
-// SetShare sets the "share" field.
-func (m *AgentProviderMutation) SetShare(s string) {
-	m.share = &s
+// SetTestError sets the "test_error" field.
+func (m *AgentAccountMutation) SetTestError(s string) {
+	m.test_error = &s
 }
 
-// Share returns the value of the "share" field in the mutation.
-func (m *AgentProviderMutation) Share() (r string, exists bool) {
-	v := m.share
+// TestError returns the value of the "test_error" field in the mutation.
+func (m *AgentAccountMutation) TestError() (r string, exists bool) {
+	v := m.test_error
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldShare returns the old "share" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldTestError returns the old "test_error" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldShare(ctx context.Context) (v string, err error) {
+func (m *AgentAccountMutation) OldTestError(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldShare is only allowed on UpdateOne operations")
+		return v, errors.New("OldTestError is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldShare requires an ID field in the mutation")
+		return v, errors.New("OldTestError requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldShare: %w", err)
+		return v, fmt.Errorf("querying old value for OldTestError: %w", err)
 	}
-	return oldValue.Share, nil
+	return oldValue.TestError, nil
 }
 
-// ResetShare resets all changes to the "share" field.
-func (m *AgentProviderMutation) ResetShare() {
-	m.share = nil
+// ResetTestError resets all changes to the "test_error" field.
+func (m *AgentAccountMutation) ResetTestError() {
+	m.test_error = nil
 }
 
-// SetShareUsers sets the "share_users" field.
-func (m *AgentProviderMutation) SetShareUsers(s []string) {
-	m.share_users = &s
-	m.appendshare_users = nil
+// SetLatencyMs sets the "latency_ms" field.
+func (m *AgentAccountMutation) SetLatencyMs(i int64) {
+	m.latency_ms = &i
+	m.addlatency_ms = nil
 }
 
-// ShareUsers returns the value of the "share_users" field in the mutation.
-func (m *AgentProviderMutation) ShareUsers() (r []string, exists bool) {
-	v := m.share_users
+// LatencyMs returns the value of the "latency_ms" field in the mutation.
+func (m *AgentAccountMutation) LatencyMs() (r int64, exists bool) {
+	v := m.latency_ms
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldShareUsers returns the old "share_users" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// OldLatencyMs returns the old "latency_ms" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldShareUsers(ctx context.Context) (v []string, err error) {
+func (m *AgentAccountMutation) OldLatencyMs(ctx context.Context) (v int64, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldShareUsers is only allowed on UpdateOne operations")
+		return v, errors.New("OldLatencyMs is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldShareUsers requires an ID field in the mutation")
+		return v, errors.New("OldLatencyMs requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldShareUsers: %w", err)
+		return v, fmt.Errorf("querying old value for OldLatencyMs: %w", err)
 	}
-	return oldValue.ShareUsers, nil
+	return oldValue.LatencyMs, nil
 }
 
-// AppendShareUsers adds s to the "share_users" field.
-func (m *AgentProviderMutation) AppendShareUsers(s []string) {
-	m.appendshare_users = append(m.appendshare_users, s...)
-}
-
-// AppendedShareUsers returns the list of values that were appended to the "share_users" field in this mutation.
-func (m *AgentProviderMutation) AppendedShareUsers() ([]string, bool) {
-	if len(m.appendshare_users) == 0 {
-		return nil, false
+// AddLatencyMs adds i to the "latency_ms" field.
+func (m *AgentAccountMutation) AddLatencyMs(i int64) {
+	if m.addlatency_ms != nil {
+		*m.addlatency_ms += i
+	} else {
+		m.addlatency_ms = &i
 	}
-	return m.appendshare_users, true
 }
 
-// ClearShareUsers clears the value of the "share_users" field.
-func (m *AgentProviderMutation) ClearShareUsers() {
-	m.share_users = nil
-	m.appendshare_users = nil
-	m.clearedFields[agentprovider.FieldShareUsers] = struct{}{}
-}
-
-// ShareUsersCleared returns if the "share_users" field was cleared in this mutation.
-func (m *AgentProviderMutation) ShareUsersCleared() bool {
-	_, ok := m.clearedFields[agentprovider.FieldShareUsers]
-	return ok
-}
-
-// ResetShareUsers resets all changes to the "share_users" field.
-func (m *AgentProviderMutation) ResetShareUsers() {
-	m.share_users = nil
-	m.appendshare_users = nil
-	delete(m.clearedFields, agentprovider.FieldShareUsers)
-}
-
-// SetProxy sets the "proxy" field.
-func (m *AgentProviderMutation) SetProxy(s string) {
-	m.proxy = &s
-}
-
-// Proxy returns the value of the "proxy" field in the mutation.
-func (m *AgentProviderMutation) Proxy() (r string, exists bool) {
-	v := m.proxy
+// AddedLatencyMs returns the value that was added to the "latency_ms" field in this mutation.
+func (m *AgentAccountMutation) AddedLatencyMs() (r int64, exists bool) {
+	v := m.addlatency_ms
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldProxy returns the old "proxy" field's value of the AgentProvider entity.
-// If the AgentProvider object wasn't provided to the builder, the object is fetched from the database.
+// ResetLatencyMs resets all changes to the "latency_ms" field.
+func (m *AgentAccountMutation) ResetLatencyMs() {
+	m.latency_ms = nil
+	m.addlatency_ms = nil
+}
+
+// SetBalance sets the "balance" field.
+func (m *AgentAccountMutation) SetBalance(s string) {
+	m.balance = &s
+}
+
+// Balance returns the value of the "balance" field in the mutation.
+func (m *AgentAccountMutation) Balance() (r string, exists bool) {
+	v := m.balance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBalance returns the old "balance" field's value of the AgentAccount entity.
+// If the AgentAccount object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentProviderMutation) OldProxy(ctx context.Context) (v string, err error) {
+func (m *AgentAccountMutation) OldBalance(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldProxy is only allowed on UpdateOne operations")
+		return v, errors.New("OldBalance is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldProxy requires an ID field in the mutation")
+		return v, errors.New("OldBalance requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldProxy: %w", err)
+		return v, fmt.Errorf("querying old value for OldBalance: %w", err)
 	}
-	return oldValue.Proxy, nil
+	return oldValue.Balance, nil
 }
 
-// ResetProxy resets all changes to the "proxy" field.
-func (m *AgentProviderMutation) ResetProxy() {
-	m.proxy = nil
+// ResetBalance resets all changes to the "balance" field.
+func (m *AgentAccountMutation) ResetBalance() {
+	m.balance = nil
 }
 
-// Where appends a list predicates to the AgentProviderMutation builder.
-func (m *AgentProviderMutation) Where(ps ...predicate.AgentProvider) {
+// Where appends a list predicates to the AgentAccountMutation builder.
+func (m *AgentAccountMutation) Where(ps ...predicate.AgentAccount) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the AgentProviderMutation builder. Using this method,
+// WhereP appends storage-level predicates to the AgentAccountMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentProviderMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentProvider, len(ps))
+func (m *AgentAccountMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AgentAccount, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -3797,78 +2614,72 @@ func (m *AgentProviderMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *AgentProviderMutation) Op() Op {
+func (m *AgentAccountMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *AgentProviderMutation) SetOp(op Op) {
+func (m *AgentAccountMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (AgentProvider).
-func (m *AgentProviderMutation) Type() string {
+// Type returns the node type of this mutation (AgentAccount).
+func (m *AgentAccountMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *AgentProviderMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+func (m *AgentAccountMutation) Fields() []string {
+	fields := make([]string, 0, 16)
 	if m.create_time != nil {
-		fields = append(fields, agentprovider.FieldCreateTime)
+		fields = append(fields, agentaccount.FieldCreateTime)
 	}
 	if m.update_time != nil {
-		fields = append(fields, agentprovider.FieldUpdateTime)
-	}
-	if m.user_id != nil {
-		fields = append(fields, agentprovider.FieldUserID)
-	}
-	if m.vendor != nil {
-		fields = append(fields, agentprovider.FieldVendor)
+		fields = append(fields, agentaccount.FieldUpdateTime)
 	}
 	if m.name != nil {
-		fields = append(fields, agentprovider.FieldName)
+		fields = append(fields, agentaccount.FieldName)
 	}
-	if m.status != nil {
-		fields = append(fields, agentprovider.FieldStatus)
-	}
-	if m.status_text != nil {
-		fields = append(fields, agentprovider.FieldStatusText)
+	if m.vendor != nil {
+		fields = append(fields, agentaccount.FieldVendor)
 	}
 	if m.base_url != nil {
-		fields = append(fields, agentprovider.FieldBaseURL)
+		fields = append(fields, agentaccount.FieldBaseURL)
 	}
 	if m.api_key != nil {
-		fields = append(fields, agentprovider.FieldAPIKey)
+		fields = append(fields, agentaccount.FieldAPIKey)
 	}
 	if m.models != nil {
-		fields = append(fields, agentprovider.FieldModels)
+		fields = append(fields, agentaccount.FieldModels)
 	}
-	if m.main_model != nil {
-		fields = append(fields, agentprovider.FieldMainModel)
+	if m.model != nil {
+		fields = append(fields, agentaccount.FieldModel)
 	}
 	if m.fast_model != nil {
-		fields = append(fields, agentprovider.FieldFastModel)
+		fields = append(fields, agentaccount.FieldFastModel)
 	}
-	if m.env != nil {
-		fields = append(fields, agentprovider.FieldEnv)
+	if m.proxy_node != nil {
+		fields = append(fields, agentaccount.FieldProxyNode)
 	}
-	if m.test_latency_ms != nil {
-		fields = append(fields, agentprovider.FieldTestLatencyMs)
+	if m.proxy_timezone != nil {
+		fields = append(fields, agentaccount.FieldProxyTimezone)
+	}
+	if m.proxy_locale != nil {
+		fields = append(fields, agentaccount.FieldProxyLocale)
 	}
 	if m.tested_at != nil {
-		fields = append(fields, agentprovider.FieldTestedAt)
+		fields = append(fields, agentaccount.FieldTestedAt)
 	}
-	if m.share != nil {
-		fields = append(fields, agentprovider.FieldShare)
+	if m.test_error != nil {
+		fields = append(fields, agentaccount.FieldTestError)
 	}
-	if m.share_users != nil {
-		fields = append(fields, agentprovider.FieldShareUsers)
+	if m.latency_ms != nil {
+		fields = append(fields, agentaccount.FieldLatencyMs)
 	}
-	if m.proxy != nil {
-		fields = append(fields, agentprovider.FieldProxy)
+	if m.balance != nil {
+		fields = append(fields, agentaccount.FieldBalance)
 	}
 	return fields
 }
@@ -3876,44 +2687,40 @@ func (m *AgentProviderMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *AgentProviderMutation) Field(name string) (ent.Value, bool) {
+func (m *AgentAccountMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case agentprovider.FieldCreateTime:
+	case agentaccount.FieldCreateTime:
 		return m.CreateTime()
-	case agentprovider.FieldUpdateTime:
+	case agentaccount.FieldUpdateTime:
 		return m.UpdateTime()
-	case agentprovider.FieldUserID:
-		return m.UserID()
-	case agentprovider.FieldVendor:
-		return m.Vendor()
-	case agentprovider.FieldName:
+	case agentaccount.FieldName:
 		return m.Name()
-	case agentprovider.FieldStatus:
-		return m.Status()
-	case agentprovider.FieldStatusText:
-		return m.StatusText()
-	case agentprovider.FieldBaseURL:
+	case agentaccount.FieldVendor:
+		return m.Vendor()
+	case agentaccount.FieldBaseURL:
 		return m.BaseURL()
-	case agentprovider.FieldAPIKey:
+	case agentaccount.FieldAPIKey:
 		return m.APIKey()
-	case agentprovider.FieldModels:
+	case agentaccount.FieldModels:
 		return m.Models()
-	case agentprovider.FieldMainModel:
-		return m.MainModel()
-	case agentprovider.FieldFastModel:
+	case agentaccount.FieldModel:
+		return m.Model()
+	case agentaccount.FieldFastModel:
 		return m.FastModel()
-	case agentprovider.FieldEnv:
-		return m.Env()
-	case agentprovider.FieldTestLatencyMs:
-		return m.TestLatencyMs()
-	case agentprovider.FieldTestedAt:
+	case agentaccount.FieldProxyNode:
+		return m.ProxyNode()
+	case agentaccount.FieldProxyTimezone:
+		return m.ProxyTimezone()
+	case agentaccount.FieldProxyLocale:
+		return m.ProxyLocale()
+	case agentaccount.FieldTestedAt:
 		return m.TestedAt()
-	case agentprovider.FieldShare:
-		return m.Share()
-	case agentprovider.FieldShareUsers:
-		return m.ShareUsers()
-	case agentprovider.FieldProxy:
-		return m.Proxy()
+	case agentaccount.FieldTestError:
+		return m.TestError()
+	case agentaccount.FieldLatencyMs:
+		return m.LatencyMs()
+	case agentaccount.FieldBalance:
+		return m.Balance()
 	}
 	return nil, false
 }
@@ -3921,189 +2728,174 @@ func (m *AgentProviderMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *AgentProviderMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *AgentAccountMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case agentprovider.FieldCreateTime:
+	case agentaccount.FieldCreateTime:
 		return m.OldCreateTime(ctx)
-	case agentprovider.FieldUpdateTime:
+	case agentaccount.FieldUpdateTime:
 		return m.OldUpdateTime(ctx)
-	case agentprovider.FieldUserID:
-		return m.OldUserID(ctx)
-	case agentprovider.FieldVendor:
-		return m.OldVendor(ctx)
-	case agentprovider.FieldName:
+	case agentaccount.FieldName:
 		return m.OldName(ctx)
-	case agentprovider.FieldStatus:
-		return m.OldStatus(ctx)
-	case agentprovider.FieldStatusText:
-		return m.OldStatusText(ctx)
-	case agentprovider.FieldBaseURL:
+	case agentaccount.FieldVendor:
+		return m.OldVendor(ctx)
+	case agentaccount.FieldBaseURL:
 		return m.OldBaseURL(ctx)
-	case agentprovider.FieldAPIKey:
+	case agentaccount.FieldAPIKey:
 		return m.OldAPIKey(ctx)
-	case agentprovider.FieldModels:
+	case agentaccount.FieldModels:
 		return m.OldModels(ctx)
-	case agentprovider.FieldMainModel:
-		return m.OldMainModel(ctx)
-	case agentprovider.FieldFastModel:
+	case agentaccount.FieldModel:
+		return m.OldModel(ctx)
+	case agentaccount.FieldFastModel:
 		return m.OldFastModel(ctx)
-	case agentprovider.FieldEnv:
-		return m.OldEnv(ctx)
-	case agentprovider.FieldTestLatencyMs:
-		return m.OldTestLatencyMs(ctx)
-	case agentprovider.FieldTestedAt:
+	case agentaccount.FieldProxyNode:
+		return m.OldProxyNode(ctx)
+	case agentaccount.FieldProxyTimezone:
+		return m.OldProxyTimezone(ctx)
+	case agentaccount.FieldProxyLocale:
+		return m.OldProxyLocale(ctx)
+	case agentaccount.FieldTestedAt:
 		return m.OldTestedAt(ctx)
-	case agentprovider.FieldShare:
-		return m.OldShare(ctx)
-	case agentprovider.FieldShareUsers:
-		return m.OldShareUsers(ctx)
-	case agentprovider.FieldProxy:
-		return m.OldProxy(ctx)
+	case agentaccount.FieldTestError:
+		return m.OldTestError(ctx)
+	case agentaccount.FieldLatencyMs:
+		return m.OldLatencyMs(ctx)
+	case agentaccount.FieldBalance:
+		return m.OldBalance(ctx)
 	}
-	return nil, fmt.Errorf("unknown AgentProvider field %s", name)
+	return nil, fmt.Errorf("unknown AgentAccount field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *AgentProviderMutation) SetField(name string, value ent.Value) error {
+func (m *AgentAccountMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case agentprovider.FieldCreateTime:
+	case agentaccount.FieldCreateTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreateTime(v)
 		return nil
-	case agentprovider.FieldUpdateTime:
+	case agentaccount.FieldUpdateTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdateTime(v)
 		return nil
-	case agentprovider.FieldUserID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUserID(v)
-		return nil
-	case agentprovider.FieldVendor:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetVendor(v)
-		return nil
-	case agentprovider.FieldName:
+	case agentaccount.FieldName:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetName(v)
 		return nil
-	case agentprovider.FieldStatus:
-		v, ok := value.(string)
+	case agentaccount.FieldVendor:
+		v, ok := value.(int32)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetStatus(v)
+		m.SetVendor(v)
 		return nil
-	case agentprovider.FieldStatusText:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatusText(v)
-		return nil
-	case agentprovider.FieldBaseURL:
+	case agentaccount.FieldBaseURL:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetBaseURL(v)
 		return nil
-	case agentprovider.FieldAPIKey:
+	case agentaccount.FieldAPIKey:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAPIKey(v)
 		return nil
-	case agentprovider.FieldModels:
-		v, ok := value.([]schema.AgentModel)
+	case agentaccount.FieldModels:
+		v, ok := value.([]schema.AccountModel)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetModels(v)
 		return nil
-	case agentprovider.FieldMainModel:
+	case agentaccount.FieldModel:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMainModel(v)
+		m.SetModel(v)
 		return nil
-	case agentprovider.FieldFastModel:
+	case agentaccount.FieldFastModel:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetFastModel(v)
 		return nil
-	case agentprovider.FieldEnv:
-		v, ok := value.([]schema.AgentEnv)
+	case agentaccount.FieldProxyNode:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetEnv(v)
+		m.SetProxyNode(v)
 		return nil
-	case agentprovider.FieldTestLatencyMs:
-		v, ok := value.(int64)
+	case agentaccount.FieldProxyTimezone:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetTestLatencyMs(v)
+		m.SetProxyTimezone(v)
 		return nil
-	case agentprovider.FieldTestedAt:
+	case agentaccount.FieldProxyLocale:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProxyLocale(v)
+		return nil
+	case agentaccount.FieldTestedAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTestedAt(v)
 		return nil
-	case agentprovider.FieldShare:
+	case agentaccount.FieldTestError:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetShare(v)
+		m.SetTestError(v)
 		return nil
-	case agentprovider.FieldShareUsers:
-		v, ok := value.([]string)
+	case agentaccount.FieldLatencyMs:
+		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetShareUsers(v)
+		m.SetLatencyMs(v)
 		return nil
-	case agentprovider.FieldProxy:
+	case agentaccount.FieldBalance:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetProxy(v)
+		m.SetBalance(v)
 		return nil
 	}
-	return fmt.Errorf("unknown AgentProvider field %s", name)
+	return fmt.Errorf("unknown AgentAccount field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *AgentProviderMutation) AddedFields() []string {
+func (m *AgentAccountMutation) AddedFields() []string {
 	var fields []string
-	if m.addtest_latency_ms != nil {
-		fields = append(fields, agentprovider.FieldTestLatencyMs)
+	if m.addvendor != nil {
+		fields = append(fields, agentaccount.FieldVendor)
+	}
+	if m.addlatency_ms != nil {
+		fields = append(fields, agentaccount.FieldLatencyMs)
 	}
 	return fields
 }
@@ -4111,10 +2903,12 @@ func (m *AgentProviderMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *AgentProviderMutation) AddedField(name string) (ent.Value, bool) {
+func (m *AgentAccountMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case agentprovider.FieldTestLatencyMs:
-		return m.AddedTestLatencyMs()
+	case agentaccount.FieldVendor:
+		return m.AddedVendor()
+	case agentaccount.FieldLatencyMs:
+		return m.AddedLatencyMs()
 	}
 	return nil, false
 }
@@ -4122,218 +2916,196 @@ func (m *AgentProviderMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *AgentProviderMutation) AddField(name string, value ent.Value) error {
+func (m *AgentAccountMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case agentprovider.FieldTestLatencyMs:
+	case agentaccount.FieldVendor:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddVendor(v)
+		return nil
+	case agentaccount.FieldLatencyMs:
 		v, ok := value.(int64)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddTestLatencyMs(v)
+		m.AddLatencyMs(v)
 		return nil
 	}
-	return fmt.Errorf("unknown AgentProvider numeric field %s", name)
+	return fmt.Errorf("unknown AgentAccount numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *AgentProviderMutation) ClearedFields() []string {
+func (m *AgentAccountMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(agentprovider.FieldModels) {
-		fields = append(fields, agentprovider.FieldModels)
+	if m.FieldCleared(agentaccount.FieldModels) {
+		fields = append(fields, agentaccount.FieldModels)
 	}
-	if m.FieldCleared(agentprovider.FieldEnv) {
-		fields = append(fields, agentprovider.FieldEnv)
-	}
-	if m.FieldCleared(agentprovider.FieldTestedAt) {
-		fields = append(fields, agentprovider.FieldTestedAt)
-	}
-	if m.FieldCleared(agentprovider.FieldShareUsers) {
-		fields = append(fields, agentprovider.FieldShareUsers)
+	if m.FieldCleared(agentaccount.FieldTestedAt) {
+		fields = append(fields, agentaccount.FieldTestedAt)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *AgentProviderMutation) FieldCleared(name string) bool {
+func (m *AgentAccountMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *AgentProviderMutation) ClearField(name string) error {
+func (m *AgentAccountMutation) ClearField(name string) error {
 	switch name {
-	case agentprovider.FieldModels:
+	case agentaccount.FieldModels:
 		m.ClearModels()
 		return nil
-	case agentprovider.FieldEnv:
-		m.ClearEnv()
-		return nil
-	case agentprovider.FieldTestedAt:
+	case agentaccount.FieldTestedAt:
 		m.ClearTestedAt()
 		return nil
-	case agentprovider.FieldShareUsers:
-		m.ClearShareUsers()
-		return nil
 	}
-	return fmt.Errorf("unknown AgentProvider nullable field %s", name)
+	return fmt.Errorf("unknown AgentAccount nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *AgentProviderMutation) ResetField(name string) error {
+func (m *AgentAccountMutation) ResetField(name string) error {
 	switch name {
-	case agentprovider.FieldCreateTime:
+	case agentaccount.FieldCreateTime:
 		m.ResetCreateTime()
 		return nil
-	case agentprovider.FieldUpdateTime:
+	case agentaccount.FieldUpdateTime:
 		m.ResetUpdateTime()
 		return nil
-	case agentprovider.FieldUserID:
-		m.ResetUserID()
-		return nil
-	case agentprovider.FieldVendor:
-		m.ResetVendor()
-		return nil
-	case agentprovider.FieldName:
+	case agentaccount.FieldName:
 		m.ResetName()
 		return nil
-	case agentprovider.FieldStatus:
-		m.ResetStatus()
+	case agentaccount.FieldVendor:
+		m.ResetVendor()
 		return nil
-	case agentprovider.FieldStatusText:
-		m.ResetStatusText()
-		return nil
-	case agentprovider.FieldBaseURL:
+	case agentaccount.FieldBaseURL:
 		m.ResetBaseURL()
 		return nil
-	case agentprovider.FieldAPIKey:
+	case agentaccount.FieldAPIKey:
 		m.ResetAPIKey()
 		return nil
-	case agentprovider.FieldModels:
+	case agentaccount.FieldModels:
 		m.ResetModels()
 		return nil
-	case agentprovider.FieldMainModel:
-		m.ResetMainModel()
+	case agentaccount.FieldModel:
+		m.ResetModel()
 		return nil
-	case agentprovider.FieldFastModel:
+	case agentaccount.FieldFastModel:
 		m.ResetFastModel()
 		return nil
-	case agentprovider.FieldEnv:
-		m.ResetEnv()
+	case agentaccount.FieldProxyNode:
+		m.ResetProxyNode()
 		return nil
-	case agentprovider.FieldTestLatencyMs:
-		m.ResetTestLatencyMs()
+	case agentaccount.FieldProxyTimezone:
+		m.ResetProxyTimezone()
 		return nil
-	case agentprovider.FieldTestedAt:
+	case agentaccount.FieldProxyLocale:
+		m.ResetProxyLocale()
+		return nil
+	case agentaccount.FieldTestedAt:
 		m.ResetTestedAt()
 		return nil
-	case agentprovider.FieldShare:
-		m.ResetShare()
+	case agentaccount.FieldTestError:
+		m.ResetTestError()
 		return nil
-	case agentprovider.FieldShareUsers:
-		m.ResetShareUsers()
+	case agentaccount.FieldLatencyMs:
+		m.ResetLatencyMs()
 		return nil
-	case agentprovider.FieldProxy:
-		m.ResetProxy()
+	case agentaccount.FieldBalance:
+		m.ResetBalance()
 		return nil
 	}
-	return fmt.Errorf("unknown AgentProvider field %s", name)
+	return fmt.Errorf("unknown AgentAccount field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentProviderMutation) AddedEdges() []string {
+func (m *AgentAccountMutation) AddedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *AgentProviderMutation) AddedIDs(name string) []ent.Value {
+func (m *AgentAccountMutation) AddedIDs(name string) []ent.Value {
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentProviderMutation) RemovedEdges() []string {
+func (m *AgentAccountMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *AgentProviderMutation) RemovedIDs(name string) []ent.Value {
+func (m *AgentAccountMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentProviderMutation) ClearedEdges() []string {
+func (m *AgentAccountMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *AgentProviderMutation) EdgeCleared(name string) bool {
+func (m *AgentAccountMutation) EdgeCleared(name string) bool {
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *AgentProviderMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentProvider unique edge %s", name)
+func (m *AgentAccountMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AgentAccount unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *AgentProviderMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentProvider edge %s", name)
+func (m *AgentAccountMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AgentAccount edge %s", name)
 }
 
-// AgentRuntimeMutation represents an operation that mutates the AgentRuntime nodes in the graph.
-type AgentRuntimeMutation struct {
+// AgentHookMutation represents an operation that mutates the AgentHook nodes in the graph.
+type AgentHookMutation struct {
 	config
 	op            Op
 	typ           string
 	id            *string
 	create_time   *time.Time
 	update_time   *time.Time
-	name          *string
-	kind          *agentruntime.Kind
-	managed       *bool
+	event         *int32
+	addevent      *int32
+	matcher       *string
 	command       *string
-	version       *string
-	ready         *bool
-	agent_name    *string
-	agent_version *string
-	error         *string
-	detected_at   *time.Time
-	caps          *string
-	auth_label    *string
-	auth_detail   *string
-	logged_in     *bool
-	catalog       *string
-	sort          *int
-	addsort       *int
-	proxy         *string
+	timeout       *int32
+	addtimeout    *int32
+	enabled       *bool
 	clearedFields map[string]struct{}
 	done          bool
-	oldValue      func(context.Context) (*AgentRuntime, error)
-	predicates    []predicate.AgentRuntime
+	oldValue      func(context.Context) (*AgentHook, error)
+	predicates    []predicate.AgentHook
 }
 
-var _ ent.Mutation = (*AgentRuntimeMutation)(nil)
+var _ ent.Mutation = (*AgentHookMutation)(nil)
 
-// agentruntimeOption allows management of the mutation configuration using functional options.
-type agentruntimeOption func(*AgentRuntimeMutation)
+// agenthookOption allows management of the mutation configuration using functional options.
+type agenthookOption func(*AgentHookMutation)
 
-// newAgentRuntimeMutation creates new mutation for the AgentRuntime entity.
-func newAgentRuntimeMutation(c config, op Op, opts ...agentruntimeOption) *AgentRuntimeMutation {
-	m := &AgentRuntimeMutation{
+// newAgentHookMutation creates new mutation for the AgentHook entity.
+func newAgentHookMutation(c config, op Op, opts ...agenthookOption) *AgentHookMutation {
+	m := &AgentHookMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeAgentRuntime,
+		typ:           TypeAgentHook,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -4342,20 +3114,20 @@ func newAgentRuntimeMutation(c config, op Op, opts ...agentruntimeOption) *Agent
 	return m
 }
 
-// withAgentRuntimeID sets the ID field of the mutation.
-func withAgentRuntimeID(id string) agentruntimeOption {
-	return func(m *AgentRuntimeMutation) {
+// withAgentHookID sets the ID field of the mutation.
+func withAgentHookID(id string) agenthookOption {
+	return func(m *AgentHookMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *AgentRuntime
+			value *AgentHook
 		)
-		m.oldValue = func(ctx context.Context) (*AgentRuntime, error) {
+		m.oldValue = func(ctx context.Context) (*AgentHook, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().AgentRuntime.Get(ctx, id)
+					value, err = m.Client().AgentHook.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -4364,10 +3136,10 @@ func withAgentRuntimeID(id string) agentruntimeOption {
 	}
 }
 
-// withAgentRuntime sets the old AgentRuntime of the mutation.
-func withAgentRuntime(node *AgentRuntime) agentruntimeOption {
-	return func(m *AgentRuntimeMutation) {
-		m.oldValue = func(context.Context) (*AgentRuntime, error) {
+// withAgentHook sets the old AgentHook of the mutation.
+func withAgentHook(node *AgentHook) agenthookOption {
+	return func(m *AgentHookMutation) {
+		m.oldValue = func(context.Context) (*AgentHook, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -4376,7 +3148,7 @@ func withAgentRuntime(node *AgentRuntime) agentruntimeOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentRuntimeMutation) Client() *Client {
+func (m AgentHookMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -4384,7 +3156,7 @@ func (m AgentRuntimeMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m AgentRuntimeMutation) Tx() (*Tx, error) {
+func (m AgentHookMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("gen: mutation is not running in a transaction")
 	}
@@ -4394,14 +3166,14 @@ func (m AgentRuntimeMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AgentRuntime entities.
-func (m *AgentRuntimeMutation) SetID(id string) {
+// operation is only accepted on creation of AgentHook entities.
+func (m *AgentHookMutation) SetID(id string) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *AgentRuntimeMutation) ID() (id string, exists bool) {
+func (m *AgentHookMutation) ID() (id string, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -4412,7 +3184,7 @@ func (m *AgentRuntimeMutation) ID() (id string, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *AgentRuntimeMutation) IDs(ctx context.Context) ([]string, error) {
+func (m *AgentHookMutation) IDs(ctx context.Context) ([]string, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -4421,19 +3193,19 @@ func (m *AgentRuntimeMutation) IDs(ctx context.Context) ([]string, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentRuntime.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().AgentHook.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreateTime sets the "create_time" field.
-func (m *AgentRuntimeMutation) SetCreateTime(t time.Time) {
+func (m *AgentHookMutation) SetCreateTime(t time.Time) {
 	m.create_time = &t
 }
 
 // CreateTime returns the value of the "create_time" field in the mutation.
-func (m *AgentRuntimeMutation) CreateTime() (r time.Time, exists bool) {
+func (m *AgentHookMutation) CreateTime() (r time.Time, exists bool) {
 	v := m.create_time
 	if v == nil {
 		return
@@ -4441,10 +3213,10 @@ func (m *AgentRuntimeMutation) CreateTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreateTime returns the old "create_time" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
+// OldCreateTime returns the old "create_time" field's value of the AgentHook entity.
+// If the AgentHook object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+func (m *AgentHookMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
 	}
@@ -4459,17 +3231,17 @@ func (m *AgentRuntimeMutation) OldCreateTime(ctx context.Context) (v time.Time, 
 }
 
 // ResetCreateTime resets all changes to the "create_time" field.
-func (m *AgentRuntimeMutation) ResetCreateTime() {
+func (m *AgentHookMutation) ResetCreateTime() {
 	m.create_time = nil
 }
 
 // SetUpdateTime sets the "update_time" field.
-func (m *AgentRuntimeMutation) SetUpdateTime(t time.Time) {
+func (m *AgentHookMutation) SetUpdateTime(t time.Time) {
 	m.update_time = &t
 }
 
 // UpdateTime returns the value of the "update_time" field in the mutation.
-func (m *AgentRuntimeMutation) UpdateTime() (r time.Time, exists bool) {
+func (m *AgentHookMutation) UpdateTime() (r time.Time, exists bool) {
 	v := m.update_time
 	if v == nil {
 		return
@@ -4477,10 +3249,10 @@ func (m *AgentRuntimeMutation) UpdateTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdateTime returns the old "update_time" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdateTime returns the old "update_time" field's value of the AgentHook entity.
+// If the AgentHook object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+func (m *AgentHookMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
 	}
@@ -4495,125 +3267,109 @@ func (m *AgentRuntimeMutation) OldUpdateTime(ctx context.Context) (v time.Time, 
 }
 
 // ResetUpdateTime resets all changes to the "update_time" field.
-func (m *AgentRuntimeMutation) ResetUpdateTime() {
+func (m *AgentHookMutation) ResetUpdateTime() {
 	m.update_time = nil
 }
 
-// SetName sets the "name" field.
-func (m *AgentRuntimeMutation) SetName(s string) {
-	m.name = &s
+// SetEvent sets the "event" field.
+func (m *AgentHookMutation) SetEvent(i int32) {
+	m.event = &i
+	m.addevent = nil
 }
 
-// Name returns the value of the "name" field in the mutation.
-func (m *AgentRuntimeMutation) Name() (r string, exists bool) {
-	v := m.name
+// Event returns the value of the "event" field in the mutation.
+func (m *AgentHookMutation) Event() (r int32, exists bool) {
+	v := m.event
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldName returns the old "name" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
+// OldEvent returns the old "event" field's value of the AgentHook entity.
+// If the AgentHook object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldName(ctx context.Context) (v string, err error) {
+func (m *AgentHookMutation) OldEvent(ctx context.Context) (v int32, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
+		return v, errors.New("OldEvent is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
+		return v, errors.New("OldEvent requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
+		return v, fmt.Errorf("querying old value for OldEvent: %w", err)
 	}
-	return oldValue.Name, nil
+	return oldValue.Event, nil
 }
 
-// ResetName resets all changes to the "name" field.
-func (m *AgentRuntimeMutation) ResetName() {
-	m.name = nil
+// AddEvent adds i to the "event" field.
+func (m *AgentHookMutation) AddEvent(i int32) {
+	if m.addevent != nil {
+		*m.addevent += i
+	} else {
+		m.addevent = &i
+	}
 }
 
-// SetKind sets the "kind" field.
-func (m *AgentRuntimeMutation) SetKind(a agentruntime.Kind) {
-	m.kind = &a
-}
-
-// Kind returns the value of the "kind" field in the mutation.
-func (m *AgentRuntimeMutation) Kind() (r agentruntime.Kind, exists bool) {
-	v := m.kind
+// AddedEvent returns the value that was added to the "event" field in this mutation.
+func (m *AgentHookMutation) AddedEvent() (r int32, exists bool) {
+	v := m.addevent
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldKind returns the old "kind" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldKind(ctx context.Context) (v agentruntime.Kind, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldKind is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldKind requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldKind: %w", err)
-	}
-	return oldValue.Kind, nil
+// ResetEvent resets all changes to the "event" field.
+func (m *AgentHookMutation) ResetEvent() {
+	m.event = nil
+	m.addevent = nil
 }
 
-// ResetKind resets all changes to the "kind" field.
-func (m *AgentRuntimeMutation) ResetKind() {
-	m.kind = nil
+// SetMatcher sets the "matcher" field.
+func (m *AgentHookMutation) SetMatcher(s string) {
+	m.matcher = &s
 }
 
-// SetManaged sets the "managed" field.
-func (m *AgentRuntimeMutation) SetManaged(b bool) {
-	m.managed = &b
-}
-
-// Managed returns the value of the "managed" field in the mutation.
-func (m *AgentRuntimeMutation) Managed() (r bool, exists bool) {
-	v := m.managed
+// Matcher returns the value of the "matcher" field in the mutation.
+func (m *AgentHookMutation) Matcher() (r string, exists bool) {
+	v := m.matcher
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldManaged returns the old "managed" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
+// OldMatcher returns the old "matcher" field's value of the AgentHook entity.
+// If the AgentHook object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldManaged(ctx context.Context) (v bool, err error) {
+func (m *AgentHookMutation) OldMatcher(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldManaged is only allowed on UpdateOne operations")
+		return v, errors.New("OldMatcher is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldManaged requires an ID field in the mutation")
+		return v, errors.New("OldMatcher requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldManaged: %w", err)
+		return v, fmt.Errorf("querying old value for OldMatcher: %w", err)
 	}
-	return oldValue.Managed, nil
+	return oldValue.Matcher, nil
 }
 
-// ResetManaged resets all changes to the "managed" field.
-func (m *AgentRuntimeMutation) ResetManaged() {
-	m.managed = nil
+// ResetMatcher resets all changes to the "matcher" field.
+func (m *AgentHookMutation) ResetMatcher() {
+	m.matcher = nil
 }
 
 // SetCommand sets the "command" field.
-func (m *AgentRuntimeMutation) SetCommand(s string) {
+func (m *AgentHookMutation) SetCommand(s string) {
 	m.command = &s
 }
 
 // Command returns the value of the "command" field in the mutation.
-func (m *AgentRuntimeMutation) Command() (r string, exists bool) {
+func (m *AgentHookMutation) Command() (r string, exists bool) {
 	v := m.command
 	if v == nil {
 		return
@@ -4621,10 +3377,10 @@ func (m *AgentRuntimeMutation) Command() (r string, exists bool) {
 	return *v, true
 }
 
-// OldCommand returns the old "command" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
+// OldCommand returns the old "command" field's value of the AgentHook entity.
+// If the AgentHook object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldCommand(ctx context.Context) (v string, err error) {
+func (m *AgentHookMutation) OldCommand(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCommand is only allowed on UpdateOne operations")
 	}
@@ -4639,4850 +3395,73 @@ func (m *AgentRuntimeMutation) OldCommand(ctx context.Context) (v string, err er
 }
 
 // ResetCommand resets all changes to the "command" field.
-func (m *AgentRuntimeMutation) ResetCommand() {
+func (m *AgentHookMutation) ResetCommand() {
 	m.command = nil
 }
 
-// SetVersion sets the "version" field.
-func (m *AgentRuntimeMutation) SetVersion(s string) {
-	m.version = &s
+// SetTimeout sets the "timeout" field.
+func (m *AgentHookMutation) SetTimeout(i int32) {
+	m.timeout = &i
+	m.addtimeout = nil
 }
 
-// Version returns the value of the "version" field in the mutation.
-func (m *AgentRuntimeMutation) Version() (r string, exists bool) {
-	v := m.version
+// Timeout returns the value of the "timeout" field in the mutation.
+func (m *AgentHookMutation) Timeout() (r int32, exists bool) {
+	v := m.timeout
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldVersion returns the old "version" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
+// OldTimeout returns the old "timeout" field's value of the AgentHook entity.
+// If the AgentHook object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldVersion(ctx context.Context) (v string, err error) {
+func (m *AgentHookMutation) OldTimeout(ctx context.Context) (v int32, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
+		return v, errors.New("OldTimeout is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldVersion requires an ID field in the mutation")
+		return v, errors.New("OldTimeout requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
+		return v, fmt.Errorf("querying old value for OldTimeout: %w", err)
 	}
-	return oldValue.Version, nil
+	return oldValue.Timeout, nil
 }
 
-// ResetVersion resets all changes to the "version" field.
-func (m *AgentRuntimeMutation) ResetVersion() {
-	m.version = nil
-}
-
-// SetReady sets the "ready" field.
-func (m *AgentRuntimeMutation) SetReady(b bool) {
-	m.ready = &b
-}
-
-// Ready returns the value of the "ready" field in the mutation.
-func (m *AgentRuntimeMutation) Ready() (r bool, exists bool) {
-	v := m.ready
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldReady returns the old "ready" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldReady(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldReady is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldReady requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldReady: %w", err)
-	}
-	return oldValue.Ready, nil
-}
-
-// ResetReady resets all changes to the "ready" field.
-func (m *AgentRuntimeMutation) ResetReady() {
-	m.ready = nil
-}
-
-// SetAgentName sets the "agent_name" field.
-func (m *AgentRuntimeMutation) SetAgentName(s string) {
-	m.agent_name = &s
-}
-
-// AgentName returns the value of the "agent_name" field in the mutation.
-func (m *AgentRuntimeMutation) AgentName() (r string, exists bool) {
-	v := m.agent_name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAgentName returns the old "agent_name" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldAgentName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAgentName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAgentName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAgentName: %w", err)
-	}
-	return oldValue.AgentName, nil
-}
-
-// ResetAgentName resets all changes to the "agent_name" field.
-func (m *AgentRuntimeMutation) ResetAgentName() {
-	m.agent_name = nil
-}
-
-// SetAgentVersion sets the "agent_version" field.
-func (m *AgentRuntimeMutation) SetAgentVersion(s string) {
-	m.agent_version = &s
-}
-
-// AgentVersion returns the value of the "agent_version" field in the mutation.
-func (m *AgentRuntimeMutation) AgentVersion() (r string, exists bool) {
-	v := m.agent_version
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAgentVersion returns the old "agent_version" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldAgentVersion(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAgentVersion is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAgentVersion requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAgentVersion: %w", err)
-	}
-	return oldValue.AgentVersion, nil
-}
-
-// ResetAgentVersion resets all changes to the "agent_version" field.
-func (m *AgentRuntimeMutation) ResetAgentVersion() {
-	m.agent_version = nil
-}
-
-// SetError sets the "error" field.
-func (m *AgentRuntimeMutation) SetError(s string) {
-	m.error = &s
-}
-
-// Error returns the value of the "error" field in the mutation.
-func (m *AgentRuntimeMutation) Error() (r string, exists bool) {
-	v := m.error
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldError returns the old "error" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldError(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldError is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldError requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldError: %w", err)
-	}
-	return oldValue.Error, nil
-}
-
-// ResetError resets all changes to the "error" field.
-func (m *AgentRuntimeMutation) ResetError() {
-	m.error = nil
-}
-
-// SetDetectedAt sets the "detected_at" field.
-func (m *AgentRuntimeMutation) SetDetectedAt(t time.Time) {
-	m.detected_at = &t
-}
-
-// DetectedAt returns the value of the "detected_at" field in the mutation.
-func (m *AgentRuntimeMutation) DetectedAt() (r time.Time, exists bool) {
-	v := m.detected_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDetectedAt returns the old "detected_at" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldDetectedAt(ctx context.Context) (v *time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDetectedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDetectedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDetectedAt: %w", err)
-	}
-	return oldValue.DetectedAt, nil
-}
-
-// ClearDetectedAt clears the value of the "detected_at" field.
-func (m *AgentRuntimeMutation) ClearDetectedAt() {
-	m.detected_at = nil
-	m.clearedFields[agentruntime.FieldDetectedAt] = struct{}{}
-}
-
-// DetectedAtCleared returns if the "detected_at" field was cleared in this mutation.
-func (m *AgentRuntimeMutation) DetectedAtCleared() bool {
-	_, ok := m.clearedFields[agentruntime.FieldDetectedAt]
-	return ok
-}
-
-// ResetDetectedAt resets all changes to the "detected_at" field.
-func (m *AgentRuntimeMutation) ResetDetectedAt() {
-	m.detected_at = nil
-	delete(m.clearedFields, agentruntime.FieldDetectedAt)
-}
-
-// SetCaps sets the "caps" field.
-func (m *AgentRuntimeMutation) SetCaps(s string) {
-	m.caps = &s
-}
-
-// Caps returns the value of the "caps" field in the mutation.
-func (m *AgentRuntimeMutation) Caps() (r string, exists bool) {
-	v := m.caps
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCaps returns the old "caps" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldCaps(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCaps is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCaps requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCaps: %w", err)
-	}
-	return oldValue.Caps, nil
-}
-
-// ResetCaps resets all changes to the "caps" field.
-func (m *AgentRuntimeMutation) ResetCaps() {
-	m.caps = nil
-}
-
-// SetAuthLabel sets the "auth_label" field.
-func (m *AgentRuntimeMutation) SetAuthLabel(s string) {
-	m.auth_label = &s
-}
-
-// AuthLabel returns the value of the "auth_label" field in the mutation.
-func (m *AgentRuntimeMutation) AuthLabel() (r string, exists bool) {
-	v := m.auth_label
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAuthLabel returns the old "auth_label" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldAuthLabel(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAuthLabel is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAuthLabel requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAuthLabel: %w", err)
-	}
-	return oldValue.AuthLabel, nil
-}
-
-// ResetAuthLabel resets all changes to the "auth_label" field.
-func (m *AgentRuntimeMutation) ResetAuthLabel() {
-	m.auth_label = nil
-}
-
-// SetAuthDetail sets the "auth_detail" field.
-func (m *AgentRuntimeMutation) SetAuthDetail(s string) {
-	m.auth_detail = &s
-}
-
-// AuthDetail returns the value of the "auth_detail" field in the mutation.
-func (m *AgentRuntimeMutation) AuthDetail() (r string, exists bool) {
-	v := m.auth_detail
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAuthDetail returns the old "auth_detail" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldAuthDetail(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAuthDetail is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAuthDetail requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAuthDetail: %w", err)
-	}
-	return oldValue.AuthDetail, nil
-}
-
-// ResetAuthDetail resets all changes to the "auth_detail" field.
-func (m *AgentRuntimeMutation) ResetAuthDetail() {
-	m.auth_detail = nil
-}
-
-// SetLoggedIn sets the "logged_in" field.
-func (m *AgentRuntimeMutation) SetLoggedIn(b bool) {
-	m.logged_in = &b
-}
-
-// LoggedIn returns the value of the "logged_in" field in the mutation.
-func (m *AgentRuntimeMutation) LoggedIn() (r bool, exists bool) {
-	v := m.logged_in
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLoggedIn returns the old "logged_in" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldLoggedIn(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLoggedIn is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLoggedIn requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLoggedIn: %w", err)
-	}
-	return oldValue.LoggedIn, nil
-}
-
-// ResetLoggedIn resets all changes to the "logged_in" field.
-func (m *AgentRuntimeMutation) ResetLoggedIn() {
-	m.logged_in = nil
-}
-
-// SetCatalog sets the "catalog" field.
-func (m *AgentRuntimeMutation) SetCatalog(s string) {
-	m.catalog = &s
-}
-
-// Catalog returns the value of the "catalog" field in the mutation.
-func (m *AgentRuntimeMutation) Catalog() (r string, exists bool) {
-	v := m.catalog
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCatalog returns the old "catalog" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldCatalog(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCatalog is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCatalog requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCatalog: %w", err)
-	}
-	return oldValue.Catalog, nil
-}
-
-// ResetCatalog resets all changes to the "catalog" field.
-func (m *AgentRuntimeMutation) ResetCatalog() {
-	m.catalog = nil
-}
-
-// SetSort sets the "sort" field.
-func (m *AgentRuntimeMutation) SetSort(i int) {
-	m.sort = &i
-	m.addsort = nil
-}
-
-// Sort returns the value of the "sort" field in the mutation.
-func (m *AgentRuntimeMutation) Sort() (r int, exists bool) {
-	v := m.sort
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSort returns the old "sort" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldSort(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSort is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSort requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSort: %w", err)
-	}
-	return oldValue.Sort, nil
-}
-
-// AddSort adds i to the "sort" field.
-func (m *AgentRuntimeMutation) AddSort(i int) {
-	if m.addsort != nil {
-		*m.addsort += i
+// AddTimeout adds i to the "timeout" field.
+func (m *AgentHookMutation) AddTimeout(i int32) {
+	if m.addtimeout != nil {
+		*m.addtimeout += i
 	} else {
-		m.addsort = &i
+		m.addtimeout = &i
 	}
 }
 
-// AddedSort returns the value that was added to the "sort" field in this mutation.
-func (m *AgentRuntimeMutation) AddedSort() (r int, exists bool) {
-	v := m.addsort
+// AddedTimeout returns the value that was added to the "timeout" field in this mutation.
+func (m *AgentHookMutation) AddedTimeout() (r int32, exists bool) {
+	v := m.addtimeout
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetSort resets all changes to the "sort" field.
-func (m *AgentRuntimeMutation) ResetSort() {
-	m.sort = nil
-	m.addsort = nil
-}
-
-// SetProxy sets the "proxy" field.
-func (m *AgentRuntimeMutation) SetProxy(s string) {
-	m.proxy = &s
-}
-
-// Proxy returns the value of the "proxy" field in the mutation.
-func (m *AgentRuntimeMutation) Proxy() (r string, exists bool) {
-	v := m.proxy
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldProxy returns the old "proxy" field's value of the AgentRuntime entity.
-// If the AgentRuntime object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeMutation) OldProxy(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldProxy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldProxy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldProxy: %w", err)
-	}
-	return oldValue.Proxy, nil
-}
-
-// ResetProxy resets all changes to the "proxy" field.
-func (m *AgentRuntimeMutation) ResetProxy() {
-	m.proxy = nil
-}
-
-// Where appends a list predicates to the AgentRuntimeMutation builder.
-func (m *AgentRuntimeMutation) Where(ps ...predicate.AgentRuntime) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AgentRuntimeMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentRuntimeMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentRuntime, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AgentRuntimeMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AgentRuntimeMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (AgentRuntime).
-func (m *AgentRuntimeMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AgentRuntimeMutation) Fields() []string {
-	fields := make([]string, 0, 19)
-	if m.create_time != nil {
-		fields = append(fields, agentruntime.FieldCreateTime)
-	}
-	if m.update_time != nil {
-		fields = append(fields, agentruntime.FieldUpdateTime)
-	}
-	if m.name != nil {
-		fields = append(fields, agentruntime.FieldName)
-	}
-	if m.kind != nil {
-		fields = append(fields, agentruntime.FieldKind)
-	}
-	if m.managed != nil {
-		fields = append(fields, agentruntime.FieldManaged)
-	}
-	if m.command != nil {
-		fields = append(fields, agentruntime.FieldCommand)
-	}
-	if m.version != nil {
-		fields = append(fields, agentruntime.FieldVersion)
-	}
-	if m.ready != nil {
-		fields = append(fields, agentruntime.FieldReady)
-	}
-	if m.agent_name != nil {
-		fields = append(fields, agentruntime.FieldAgentName)
-	}
-	if m.agent_version != nil {
-		fields = append(fields, agentruntime.FieldAgentVersion)
-	}
-	if m.error != nil {
-		fields = append(fields, agentruntime.FieldError)
-	}
-	if m.detected_at != nil {
-		fields = append(fields, agentruntime.FieldDetectedAt)
-	}
-	if m.caps != nil {
-		fields = append(fields, agentruntime.FieldCaps)
-	}
-	if m.auth_label != nil {
-		fields = append(fields, agentruntime.FieldAuthLabel)
-	}
-	if m.auth_detail != nil {
-		fields = append(fields, agentruntime.FieldAuthDetail)
-	}
-	if m.logged_in != nil {
-		fields = append(fields, agentruntime.FieldLoggedIn)
-	}
-	if m.catalog != nil {
-		fields = append(fields, agentruntime.FieldCatalog)
-	}
-	if m.sort != nil {
-		fields = append(fields, agentruntime.FieldSort)
-	}
-	if m.proxy != nil {
-		fields = append(fields, agentruntime.FieldProxy)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AgentRuntimeMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case agentruntime.FieldCreateTime:
-		return m.CreateTime()
-	case agentruntime.FieldUpdateTime:
-		return m.UpdateTime()
-	case agentruntime.FieldName:
-		return m.Name()
-	case agentruntime.FieldKind:
-		return m.Kind()
-	case agentruntime.FieldManaged:
-		return m.Managed()
-	case agentruntime.FieldCommand:
-		return m.Command()
-	case agentruntime.FieldVersion:
-		return m.Version()
-	case agentruntime.FieldReady:
-		return m.Ready()
-	case agentruntime.FieldAgentName:
-		return m.AgentName()
-	case agentruntime.FieldAgentVersion:
-		return m.AgentVersion()
-	case agentruntime.FieldError:
-		return m.Error()
-	case agentruntime.FieldDetectedAt:
-		return m.DetectedAt()
-	case agentruntime.FieldCaps:
-		return m.Caps()
-	case agentruntime.FieldAuthLabel:
-		return m.AuthLabel()
-	case agentruntime.FieldAuthDetail:
-		return m.AuthDetail()
-	case agentruntime.FieldLoggedIn:
-		return m.LoggedIn()
-	case agentruntime.FieldCatalog:
-		return m.Catalog()
-	case agentruntime.FieldSort:
-		return m.Sort()
-	case agentruntime.FieldProxy:
-		return m.Proxy()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AgentRuntimeMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case agentruntime.FieldCreateTime:
-		return m.OldCreateTime(ctx)
-	case agentruntime.FieldUpdateTime:
-		return m.OldUpdateTime(ctx)
-	case agentruntime.FieldName:
-		return m.OldName(ctx)
-	case agentruntime.FieldKind:
-		return m.OldKind(ctx)
-	case agentruntime.FieldManaged:
-		return m.OldManaged(ctx)
-	case agentruntime.FieldCommand:
-		return m.OldCommand(ctx)
-	case agentruntime.FieldVersion:
-		return m.OldVersion(ctx)
-	case agentruntime.FieldReady:
-		return m.OldReady(ctx)
-	case agentruntime.FieldAgentName:
-		return m.OldAgentName(ctx)
-	case agentruntime.FieldAgentVersion:
-		return m.OldAgentVersion(ctx)
-	case agentruntime.FieldError:
-		return m.OldError(ctx)
-	case agentruntime.FieldDetectedAt:
-		return m.OldDetectedAt(ctx)
-	case agentruntime.FieldCaps:
-		return m.OldCaps(ctx)
-	case agentruntime.FieldAuthLabel:
-		return m.OldAuthLabel(ctx)
-	case agentruntime.FieldAuthDetail:
-		return m.OldAuthDetail(ctx)
-	case agentruntime.FieldLoggedIn:
-		return m.OldLoggedIn(ctx)
-	case agentruntime.FieldCatalog:
-		return m.OldCatalog(ctx)
-	case agentruntime.FieldSort:
-		return m.OldSort(ctx)
-	case agentruntime.FieldProxy:
-		return m.OldProxy(ctx)
-	}
-	return nil, fmt.Errorf("unknown AgentRuntime field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentRuntimeMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case agentruntime.FieldCreateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreateTime(v)
-		return nil
-	case agentruntime.FieldUpdateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdateTime(v)
-		return nil
-	case agentruntime.FieldName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetName(v)
-		return nil
-	case agentruntime.FieldKind:
-		v, ok := value.(agentruntime.Kind)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetKind(v)
-		return nil
-	case agentruntime.FieldManaged:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetManaged(v)
-		return nil
-	case agentruntime.FieldCommand:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCommand(v)
-		return nil
-	case agentruntime.FieldVersion:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetVersion(v)
-		return nil
-	case agentruntime.FieldReady:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetReady(v)
-		return nil
-	case agentruntime.FieldAgentName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAgentName(v)
-		return nil
-	case agentruntime.FieldAgentVersion:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAgentVersion(v)
-		return nil
-	case agentruntime.FieldError:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetError(v)
-		return nil
-	case agentruntime.FieldDetectedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDetectedAt(v)
-		return nil
-	case agentruntime.FieldCaps:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCaps(v)
-		return nil
-	case agentruntime.FieldAuthLabel:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAuthLabel(v)
-		return nil
-	case agentruntime.FieldAuthDetail:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAuthDetail(v)
-		return nil
-	case agentruntime.FieldLoggedIn:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLoggedIn(v)
-		return nil
-	case agentruntime.FieldCatalog:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCatalog(v)
-		return nil
-	case agentruntime.FieldSort:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSort(v)
-		return nil
-	case agentruntime.FieldProxy:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetProxy(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentRuntime field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AgentRuntimeMutation) AddedFields() []string {
-	var fields []string
-	if m.addsort != nil {
-		fields = append(fields, agentruntime.FieldSort)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AgentRuntimeMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case agentruntime.FieldSort:
-		return m.AddedSort()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentRuntimeMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case agentruntime.FieldSort:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSort(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentRuntime numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AgentRuntimeMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(agentruntime.FieldDetectedAt) {
-		fields = append(fields, agentruntime.FieldDetectedAt)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AgentRuntimeMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AgentRuntimeMutation) ClearField(name string) error {
-	switch name {
-	case agentruntime.FieldDetectedAt:
-		m.ClearDetectedAt()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentRuntime nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AgentRuntimeMutation) ResetField(name string) error {
-	switch name {
-	case agentruntime.FieldCreateTime:
-		m.ResetCreateTime()
-		return nil
-	case agentruntime.FieldUpdateTime:
-		m.ResetUpdateTime()
-		return nil
-	case agentruntime.FieldName:
-		m.ResetName()
-		return nil
-	case agentruntime.FieldKind:
-		m.ResetKind()
-		return nil
-	case agentruntime.FieldManaged:
-		m.ResetManaged()
-		return nil
-	case agentruntime.FieldCommand:
-		m.ResetCommand()
-		return nil
-	case agentruntime.FieldVersion:
-		m.ResetVersion()
-		return nil
-	case agentruntime.FieldReady:
-		m.ResetReady()
-		return nil
-	case agentruntime.FieldAgentName:
-		m.ResetAgentName()
-		return nil
-	case agentruntime.FieldAgentVersion:
-		m.ResetAgentVersion()
-		return nil
-	case agentruntime.FieldError:
-		m.ResetError()
-		return nil
-	case agentruntime.FieldDetectedAt:
-		m.ResetDetectedAt()
-		return nil
-	case agentruntime.FieldCaps:
-		m.ResetCaps()
-		return nil
-	case agentruntime.FieldAuthLabel:
-		m.ResetAuthLabel()
-		return nil
-	case agentruntime.FieldAuthDetail:
-		m.ResetAuthDetail()
-		return nil
-	case agentruntime.FieldLoggedIn:
-		m.ResetLoggedIn()
-		return nil
-	case agentruntime.FieldCatalog:
-		m.ResetCatalog()
-		return nil
-	case agentruntime.FieldSort:
-		m.ResetSort()
-		return nil
-	case agentruntime.FieldProxy:
-		m.ResetProxy()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentRuntime field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentRuntimeMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AgentRuntimeMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentRuntimeMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AgentRuntimeMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentRuntimeMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AgentRuntimeMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AgentRuntimeMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentRuntime unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AgentRuntimeMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentRuntime edge %s", name)
-}
-
-// AgentRuntimeModelMutation represents an operation that mutates the AgentRuntimeModel nodes in the graph.
-type AgentRuntimeModelMutation struct {
-	config
-	op                Op
-	typ               string
-	id                *int
-	create_time       *time.Time
-	update_time       *time.Time
-	runtime_id        *string
-	model             *string
-	name              *string
-	efforts           *[]schema.AgentChoice
-	appendefforts     []schema.AgentChoice
-	default_effort    *string
-	context_window    *int64
-	addcontext_window *int64
-	max_output        *int64
-	addmax_output     *int64
-	sort              *int
-	addsort           *int
-	clearedFields     map[string]struct{}
-	done              bool
-	oldValue          func(context.Context) (*AgentRuntimeModel, error)
-	predicates        []predicate.AgentRuntimeModel
-}
-
-var _ ent.Mutation = (*AgentRuntimeModelMutation)(nil)
-
-// agentruntimemodelOption allows management of the mutation configuration using functional options.
-type agentruntimemodelOption func(*AgentRuntimeModelMutation)
-
-// newAgentRuntimeModelMutation creates new mutation for the AgentRuntimeModel entity.
-func newAgentRuntimeModelMutation(c config, op Op, opts ...agentruntimemodelOption) *AgentRuntimeModelMutation {
-	m := &AgentRuntimeModelMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAgentRuntimeModel,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAgentRuntimeModelID sets the ID field of the mutation.
-func withAgentRuntimeModelID(id int) agentruntimemodelOption {
-	return func(m *AgentRuntimeModelMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *AgentRuntimeModel
-		)
-		m.oldValue = func(ctx context.Context) (*AgentRuntimeModel, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().AgentRuntimeModel.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAgentRuntimeModel sets the old AgentRuntimeModel of the mutation.
-func withAgentRuntimeModel(node *AgentRuntimeModel) agentruntimemodelOption {
-	return func(m *AgentRuntimeModelMutation) {
-		m.oldValue = func(context.Context) (*AgentRuntimeModel, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentRuntimeModelMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AgentRuntimeModelMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("gen: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AgentRuntimeModelMutation) ID() (id int, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AgentRuntimeModelMutation) IDs(ctx context.Context) ([]int, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []int{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentRuntimeModel.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreateTime sets the "create_time" field.
-func (m *AgentRuntimeModelMutation) SetCreateTime(t time.Time) {
-	m.create_time = &t
-}
-
-// CreateTime returns the value of the "create_time" field in the mutation.
-func (m *AgentRuntimeModelMutation) CreateTime() (r time.Time, exists bool) {
-	v := m.create_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreateTime returns the old "create_time" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
-	}
-	return oldValue.CreateTime, nil
-}
-
-// ResetCreateTime resets all changes to the "create_time" field.
-func (m *AgentRuntimeModelMutation) ResetCreateTime() {
-	m.create_time = nil
-}
-
-// SetUpdateTime sets the "update_time" field.
-func (m *AgentRuntimeModelMutation) SetUpdateTime(t time.Time) {
-	m.update_time = &t
-}
-
-// UpdateTime returns the value of the "update_time" field in the mutation.
-func (m *AgentRuntimeModelMutation) UpdateTime() (r time.Time, exists bool) {
-	v := m.update_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdateTime returns the old "update_time" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
-	}
-	return oldValue.UpdateTime, nil
-}
-
-// ResetUpdateTime resets all changes to the "update_time" field.
-func (m *AgentRuntimeModelMutation) ResetUpdateTime() {
-	m.update_time = nil
-}
-
-// SetRuntimeID sets the "runtime_id" field.
-func (m *AgentRuntimeModelMutation) SetRuntimeID(s string) {
-	m.runtime_id = &s
-}
-
-// RuntimeID returns the value of the "runtime_id" field in the mutation.
-func (m *AgentRuntimeModelMutation) RuntimeID() (r string, exists bool) {
-	v := m.runtime_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRuntimeID returns the old "runtime_id" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldRuntimeID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRuntimeID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRuntimeID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRuntimeID: %w", err)
-	}
-	return oldValue.RuntimeID, nil
-}
-
-// ResetRuntimeID resets all changes to the "runtime_id" field.
-func (m *AgentRuntimeModelMutation) ResetRuntimeID() {
-	m.runtime_id = nil
-}
-
-// SetModel sets the "model" field.
-func (m *AgentRuntimeModelMutation) SetModel(s string) {
-	m.model = &s
-}
-
-// Model returns the value of the "model" field in the mutation.
-func (m *AgentRuntimeModelMutation) Model() (r string, exists bool) {
-	v := m.model
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldModel returns the old "model" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldModel(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldModel is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldModel requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldModel: %w", err)
-	}
-	return oldValue.Model, nil
-}
-
-// ResetModel resets all changes to the "model" field.
-func (m *AgentRuntimeModelMutation) ResetModel() {
-	m.model = nil
-}
-
-// SetName sets the "name" field.
-func (m *AgentRuntimeModelMutation) SetName(s string) {
-	m.name = &s
-}
-
-// Name returns the value of the "name" field in the mutation.
-func (m *AgentRuntimeModelMutation) Name() (r string, exists bool) {
-	v := m.name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldName returns the old "name" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
-	}
-	return oldValue.Name, nil
-}
-
-// ResetName resets all changes to the "name" field.
-func (m *AgentRuntimeModelMutation) ResetName() {
-	m.name = nil
-}
-
-// SetEfforts sets the "efforts" field.
-func (m *AgentRuntimeModelMutation) SetEfforts(sc []schema.AgentChoice) {
-	m.efforts = &sc
-	m.appendefforts = nil
-}
-
-// Efforts returns the value of the "efforts" field in the mutation.
-func (m *AgentRuntimeModelMutation) Efforts() (r []schema.AgentChoice, exists bool) {
-	v := m.efforts
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEfforts returns the old "efforts" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldEfforts(ctx context.Context) (v []schema.AgentChoice, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEfforts is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEfforts requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEfforts: %w", err)
-	}
-	return oldValue.Efforts, nil
-}
-
-// AppendEfforts adds sc to the "efforts" field.
-func (m *AgentRuntimeModelMutation) AppendEfforts(sc []schema.AgentChoice) {
-	m.appendefforts = append(m.appendefforts, sc...)
-}
-
-// AppendedEfforts returns the list of values that were appended to the "efforts" field in this mutation.
-func (m *AgentRuntimeModelMutation) AppendedEfforts() ([]schema.AgentChoice, bool) {
-	if len(m.appendefforts) == 0 {
-		return nil, false
-	}
-	return m.appendefforts, true
-}
-
-// ClearEfforts clears the value of the "efforts" field.
-func (m *AgentRuntimeModelMutation) ClearEfforts() {
-	m.efforts = nil
-	m.appendefforts = nil
-	m.clearedFields[agentruntimemodel.FieldEfforts] = struct{}{}
-}
-
-// EffortsCleared returns if the "efforts" field was cleared in this mutation.
-func (m *AgentRuntimeModelMutation) EffortsCleared() bool {
-	_, ok := m.clearedFields[agentruntimemodel.FieldEfforts]
-	return ok
-}
-
-// ResetEfforts resets all changes to the "efforts" field.
-func (m *AgentRuntimeModelMutation) ResetEfforts() {
-	m.efforts = nil
-	m.appendefforts = nil
-	delete(m.clearedFields, agentruntimemodel.FieldEfforts)
-}
-
-// SetDefaultEffort sets the "default_effort" field.
-func (m *AgentRuntimeModelMutation) SetDefaultEffort(s string) {
-	m.default_effort = &s
-}
-
-// DefaultEffort returns the value of the "default_effort" field in the mutation.
-func (m *AgentRuntimeModelMutation) DefaultEffort() (r string, exists bool) {
-	v := m.default_effort
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDefaultEffort returns the old "default_effort" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldDefaultEffort(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDefaultEffort is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDefaultEffort requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDefaultEffort: %w", err)
-	}
-	return oldValue.DefaultEffort, nil
-}
-
-// ResetDefaultEffort resets all changes to the "default_effort" field.
-func (m *AgentRuntimeModelMutation) ResetDefaultEffort() {
-	m.default_effort = nil
-}
-
-// SetContextWindow sets the "context_window" field.
-func (m *AgentRuntimeModelMutation) SetContextWindow(i int64) {
-	m.context_window = &i
-	m.addcontext_window = nil
-}
-
-// ContextWindow returns the value of the "context_window" field in the mutation.
-func (m *AgentRuntimeModelMutation) ContextWindow() (r int64, exists bool) {
-	v := m.context_window
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldContextWindow returns the old "context_window" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldContextWindow(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldContextWindow is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldContextWindow requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldContextWindow: %w", err)
-	}
-	return oldValue.ContextWindow, nil
-}
-
-// AddContextWindow adds i to the "context_window" field.
-func (m *AgentRuntimeModelMutation) AddContextWindow(i int64) {
-	if m.addcontext_window != nil {
-		*m.addcontext_window += i
-	} else {
-		m.addcontext_window = &i
-	}
-}
-
-// AddedContextWindow returns the value that was added to the "context_window" field in this mutation.
-func (m *AgentRuntimeModelMutation) AddedContextWindow() (r int64, exists bool) {
-	v := m.addcontext_window
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetContextWindow resets all changes to the "context_window" field.
-func (m *AgentRuntimeModelMutation) ResetContextWindow() {
-	m.context_window = nil
-	m.addcontext_window = nil
-}
-
-// SetMaxOutput sets the "max_output" field.
-func (m *AgentRuntimeModelMutation) SetMaxOutput(i int64) {
-	m.max_output = &i
-	m.addmax_output = nil
-}
-
-// MaxOutput returns the value of the "max_output" field in the mutation.
-func (m *AgentRuntimeModelMutation) MaxOutput() (r int64, exists bool) {
-	v := m.max_output
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMaxOutput returns the old "max_output" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldMaxOutput(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMaxOutput is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMaxOutput requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMaxOutput: %w", err)
-	}
-	return oldValue.MaxOutput, nil
-}
-
-// AddMaxOutput adds i to the "max_output" field.
-func (m *AgentRuntimeModelMutation) AddMaxOutput(i int64) {
-	if m.addmax_output != nil {
-		*m.addmax_output += i
-	} else {
-		m.addmax_output = &i
-	}
-}
-
-// AddedMaxOutput returns the value that was added to the "max_output" field in this mutation.
-func (m *AgentRuntimeModelMutation) AddedMaxOutput() (r int64, exists bool) {
-	v := m.addmax_output
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetMaxOutput resets all changes to the "max_output" field.
-func (m *AgentRuntimeModelMutation) ResetMaxOutput() {
-	m.max_output = nil
-	m.addmax_output = nil
-}
-
-// SetSort sets the "sort" field.
-func (m *AgentRuntimeModelMutation) SetSort(i int) {
-	m.sort = &i
-	m.addsort = nil
-}
-
-// Sort returns the value of the "sort" field in the mutation.
-func (m *AgentRuntimeModelMutation) Sort() (r int, exists bool) {
-	v := m.sort
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSort returns the old "sort" field's value of the AgentRuntimeModel entity.
-// If the AgentRuntimeModel object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRuntimeModelMutation) OldSort(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSort is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSort requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSort: %w", err)
-	}
-	return oldValue.Sort, nil
-}
-
-// AddSort adds i to the "sort" field.
-func (m *AgentRuntimeModelMutation) AddSort(i int) {
-	if m.addsort != nil {
-		*m.addsort += i
-	} else {
-		m.addsort = &i
-	}
-}
-
-// AddedSort returns the value that was added to the "sort" field in this mutation.
-func (m *AgentRuntimeModelMutation) AddedSort() (r int, exists bool) {
-	v := m.addsort
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetSort resets all changes to the "sort" field.
-func (m *AgentRuntimeModelMutation) ResetSort() {
-	m.sort = nil
-	m.addsort = nil
-}
-
-// Where appends a list predicates to the AgentRuntimeModelMutation builder.
-func (m *AgentRuntimeModelMutation) Where(ps ...predicate.AgentRuntimeModel) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AgentRuntimeModelMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentRuntimeModelMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentRuntimeModel, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AgentRuntimeModelMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AgentRuntimeModelMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (AgentRuntimeModel).
-func (m *AgentRuntimeModelMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AgentRuntimeModelMutation) Fields() []string {
-	fields := make([]string, 0, 10)
-	if m.create_time != nil {
-		fields = append(fields, agentruntimemodel.FieldCreateTime)
-	}
-	if m.update_time != nil {
-		fields = append(fields, agentruntimemodel.FieldUpdateTime)
-	}
-	if m.runtime_id != nil {
-		fields = append(fields, agentruntimemodel.FieldRuntimeID)
-	}
-	if m.model != nil {
-		fields = append(fields, agentruntimemodel.FieldModel)
-	}
-	if m.name != nil {
-		fields = append(fields, agentruntimemodel.FieldName)
-	}
-	if m.efforts != nil {
-		fields = append(fields, agentruntimemodel.FieldEfforts)
-	}
-	if m.default_effort != nil {
-		fields = append(fields, agentruntimemodel.FieldDefaultEffort)
-	}
-	if m.context_window != nil {
-		fields = append(fields, agentruntimemodel.FieldContextWindow)
-	}
-	if m.max_output != nil {
-		fields = append(fields, agentruntimemodel.FieldMaxOutput)
-	}
-	if m.sort != nil {
-		fields = append(fields, agentruntimemodel.FieldSort)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AgentRuntimeModelMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case agentruntimemodel.FieldCreateTime:
-		return m.CreateTime()
-	case agentruntimemodel.FieldUpdateTime:
-		return m.UpdateTime()
-	case agentruntimemodel.FieldRuntimeID:
-		return m.RuntimeID()
-	case agentruntimemodel.FieldModel:
-		return m.Model()
-	case agentruntimemodel.FieldName:
-		return m.Name()
-	case agentruntimemodel.FieldEfforts:
-		return m.Efforts()
-	case agentruntimemodel.FieldDefaultEffort:
-		return m.DefaultEffort()
-	case agentruntimemodel.FieldContextWindow:
-		return m.ContextWindow()
-	case agentruntimemodel.FieldMaxOutput:
-		return m.MaxOutput()
-	case agentruntimemodel.FieldSort:
-		return m.Sort()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AgentRuntimeModelMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case agentruntimemodel.FieldCreateTime:
-		return m.OldCreateTime(ctx)
-	case agentruntimemodel.FieldUpdateTime:
-		return m.OldUpdateTime(ctx)
-	case agentruntimemodel.FieldRuntimeID:
-		return m.OldRuntimeID(ctx)
-	case agentruntimemodel.FieldModel:
-		return m.OldModel(ctx)
-	case agentruntimemodel.FieldName:
-		return m.OldName(ctx)
-	case agentruntimemodel.FieldEfforts:
-		return m.OldEfforts(ctx)
-	case agentruntimemodel.FieldDefaultEffort:
-		return m.OldDefaultEffort(ctx)
-	case agentruntimemodel.FieldContextWindow:
-		return m.OldContextWindow(ctx)
-	case agentruntimemodel.FieldMaxOutput:
-		return m.OldMaxOutput(ctx)
-	case agentruntimemodel.FieldSort:
-		return m.OldSort(ctx)
-	}
-	return nil, fmt.Errorf("unknown AgentRuntimeModel field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentRuntimeModelMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case agentruntimemodel.FieldCreateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreateTime(v)
-		return nil
-	case agentruntimemodel.FieldUpdateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdateTime(v)
-		return nil
-	case agentruntimemodel.FieldRuntimeID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRuntimeID(v)
-		return nil
-	case agentruntimemodel.FieldModel:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetModel(v)
-		return nil
-	case agentruntimemodel.FieldName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetName(v)
-		return nil
-	case agentruntimemodel.FieldEfforts:
-		v, ok := value.([]schema.AgentChoice)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEfforts(v)
-		return nil
-	case agentruntimemodel.FieldDefaultEffort:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDefaultEffort(v)
-		return nil
-	case agentruntimemodel.FieldContextWindow:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetContextWindow(v)
-		return nil
-	case agentruntimemodel.FieldMaxOutput:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMaxOutput(v)
-		return nil
-	case agentruntimemodel.FieldSort:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSort(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentRuntimeModel field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AgentRuntimeModelMutation) AddedFields() []string {
-	var fields []string
-	if m.addcontext_window != nil {
-		fields = append(fields, agentruntimemodel.FieldContextWindow)
-	}
-	if m.addmax_output != nil {
-		fields = append(fields, agentruntimemodel.FieldMaxOutput)
-	}
-	if m.addsort != nil {
-		fields = append(fields, agentruntimemodel.FieldSort)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AgentRuntimeModelMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case agentruntimemodel.FieldContextWindow:
-		return m.AddedContextWindow()
-	case agentruntimemodel.FieldMaxOutput:
-		return m.AddedMaxOutput()
-	case agentruntimemodel.FieldSort:
-		return m.AddedSort()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentRuntimeModelMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case agentruntimemodel.FieldContextWindow:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddContextWindow(v)
-		return nil
-	case agentruntimemodel.FieldMaxOutput:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddMaxOutput(v)
-		return nil
-	case agentruntimemodel.FieldSort:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddSort(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentRuntimeModel numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AgentRuntimeModelMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(agentruntimemodel.FieldEfforts) {
-		fields = append(fields, agentruntimemodel.FieldEfforts)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AgentRuntimeModelMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AgentRuntimeModelMutation) ClearField(name string) error {
-	switch name {
-	case agentruntimemodel.FieldEfforts:
-		m.ClearEfforts()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentRuntimeModel nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AgentRuntimeModelMutation) ResetField(name string) error {
-	switch name {
-	case agentruntimemodel.FieldCreateTime:
-		m.ResetCreateTime()
-		return nil
-	case agentruntimemodel.FieldUpdateTime:
-		m.ResetUpdateTime()
-		return nil
-	case agentruntimemodel.FieldRuntimeID:
-		m.ResetRuntimeID()
-		return nil
-	case agentruntimemodel.FieldModel:
-		m.ResetModel()
-		return nil
-	case agentruntimemodel.FieldName:
-		m.ResetName()
-		return nil
-	case agentruntimemodel.FieldEfforts:
-		m.ResetEfforts()
-		return nil
-	case agentruntimemodel.FieldDefaultEffort:
-		m.ResetDefaultEffort()
-		return nil
-	case agentruntimemodel.FieldContextWindow:
-		m.ResetContextWindow()
-		return nil
-	case agentruntimemodel.FieldMaxOutput:
-		m.ResetMaxOutput()
-		return nil
-	case agentruntimemodel.FieldSort:
-		m.ResetSort()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentRuntimeModel field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentRuntimeModelMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AgentRuntimeModelMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentRuntimeModelMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AgentRuntimeModelMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentRuntimeModelMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AgentRuntimeModelMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AgentRuntimeModelMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentRuntimeModel unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AgentRuntimeModelMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentRuntimeModel edge %s", name)
-}
-
-// AgentSessionMutation represents an operation that mutates the AgentSession nodes in the graph.
-type AgentSessionMutation struct {
-	config
-	op                   Op
-	typ                  string
-	id                   *string
-	create_time          *time.Time
-	update_time          *time.Time
-	user_id              *string
-	title                *string
-	title_custom         *bool
-	runtime_id           *string
-	workspace_id         *string
-	cwd                  *string
-	extra_dirs           *[]string
-	appendextra_dirs     []string
-	worktree             *string
-	provider_id          *string
-	model                *string
-	effort               *string
-	mode                 *string
-	unrestricted         *bool
-	status               *agentsession.Status
-	error                *string
-	acp_session_id       *string
-	parent_id            *string
-	detached             *bool
-	active_at            *time.Time
-	turns                *int
-	addturns             *int
-	usage_total          *int64
-	addusage_total       *int64
-	usage_input          *int64
-	addusage_input       *int64
-	usage_output         *int64
-	addusage_output      *int64
-	usage_cache_read     *int64
-	addusage_cache_read  *int64
-	usage_cache_write    *int64
-	addusage_cache_write *int64
-	usage_thought        *int64
-	addusage_thought     *int64
-	last_usage           *string
-	context_used         *int64
-	addcontext_used      *int64
-	context_size         *int64
-	addcontext_size      *int64
-	mcp_ids              *[]string
-	appendmcp_ids        []string
-	state                *string
-	origin               *string
-	clearedFields        map[string]struct{}
-	done                 bool
-	oldValue             func(context.Context) (*AgentSession, error)
-	predicates           []predicate.AgentSession
-}
-
-var _ ent.Mutation = (*AgentSessionMutation)(nil)
-
-// agentsessionOption allows management of the mutation configuration using functional options.
-type agentsessionOption func(*AgentSessionMutation)
-
-// newAgentSessionMutation creates new mutation for the AgentSession entity.
-func newAgentSessionMutation(c config, op Op, opts ...agentsessionOption) *AgentSessionMutation {
-	m := &AgentSessionMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAgentSession,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAgentSessionID sets the ID field of the mutation.
-func withAgentSessionID(id string) agentsessionOption {
-	return func(m *AgentSessionMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *AgentSession
-		)
-		m.oldValue = func(ctx context.Context) (*AgentSession, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().AgentSession.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAgentSession sets the old AgentSession of the mutation.
-func withAgentSession(node *AgentSession) agentsessionOption {
-	return func(m *AgentSessionMutation) {
-		m.oldValue = func(context.Context) (*AgentSession, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentSessionMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AgentSessionMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("gen: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AgentSession entities.
-func (m *AgentSessionMutation) SetID(id string) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AgentSessionMutation) ID() (id string, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AgentSessionMutation) IDs(ctx context.Context) ([]string, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []string{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentSession.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreateTime sets the "create_time" field.
-func (m *AgentSessionMutation) SetCreateTime(t time.Time) {
-	m.create_time = &t
-}
-
-// CreateTime returns the value of the "create_time" field in the mutation.
-func (m *AgentSessionMutation) CreateTime() (r time.Time, exists bool) {
-	v := m.create_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreateTime returns the old "create_time" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
-	}
-	return oldValue.CreateTime, nil
-}
-
-// ResetCreateTime resets all changes to the "create_time" field.
-func (m *AgentSessionMutation) ResetCreateTime() {
-	m.create_time = nil
-}
-
-// SetUpdateTime sets the "update_time" field.
-func (m *AgentSessionMutation) SetUpdateTime(t time.Time) {
-	m.update_time = &t
-}
-
-// UpdateTime returns the value of the "update_time" field in the mutation.
-func (m *AgentSessionMutation) UpdateTime() (r time.Time, exists bool) {
-	v := m.update_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdateTime returns the old "update_time" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
-	}
-	return oldValue.UpdateTime, nil
-}
-
-// ResetUpdateTime resets all changes to the "update_time" field.
-func (m *AgentSessionMutation) ResetUpdateTime() {
-	m.update_time = nil
-}
-
-// SetUserID sets the "user_id" field.
-func (m *AgentSessionMutation) SetUserID(s string) {
-	m.user_id = &s
-}
-
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *AgentSessionMutation) UserID() (r string, exists bool) {
-	v := m.user_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUserID returns the old "user_id" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldUserID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
-	}
-	return oldValue.UserID, nil
-}
-
-// ResetUserID resets all changes to the "user_id" field.
-func (m *AgentSessionMutation) ResetUserID() {
-	m.user_id = nil
-}
-
-// SetTitle sets the "title" field.
-func (m *AgentSessionMutation) SetTitle(s string) {
-	m.title = &s
-}
-
-// Title returns the value of the "title" field in the mutation.
-func (m *AgentSessionMutation) Title() (r string, exists bool) {
-	v := m.title
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTitle returns the old "title" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldTitle(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTitle requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
-	}
-	return oldValue.Title, nil
-}
-
-// ResetTitle resets all changes to the "title" field.
-func (m *AgentSessionMutation) ResetTitle() {
-	m.title = nil
-}
-
-// SetTitleCustom sets the "title_custom" field.
-func (m *AgentSessionMutation) SetTitleCustom(b bool) {
-	m.title_custom = &b
-}
-
-// TitleCustom returns the value of the "title_custom" field in the mutation.
-func (m *AgentSessionMutation) TitleCustom() (r bool, exists bool) {
-	v := m.title_custom
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTitleCustom returns the old "title_custom" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldTitleCustom(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTitleCustom is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTitleCustom requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTitleCustom: %w", err)
-	}
-	return oldValue.TitleCustom, nil
-}
-
-// ResetTitleCustom resets all changes to the "title_custom" field.
-func (m *AgentSessionMutation) ResetTitleCustom() {
-	m.title_custom = nil
-}
-
-// SetRuntimeID sets the "runtime_id" field.
-func (m *AgentSessionMutation) SetRuntimeID(s string) {
-	m.runtime_id = &s
-}
-
-// RuntimeID returns the value of the "runtime_id" field in the mutation.
-func (m *AgentSessionMutation) RuntimeID() (r string, exists bool) {
-	v := m.runtime_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRuntimeID returns the old "runtime_id" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldRuntimeID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRuntimeID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRuntimeID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRuntimeID: %w", err)
-	}
-	return oldValue.RuntimeID, nil
-}
-
-// ResetRuntimeID resets all changes to the "runtime_id" field.
-func (m *AgentSessionMutation) ResetRuntimeID() {
-	m.runtime_id = nil
-}
-
-// SetWorkspaceID sets the "workspace_id" field.
-func (m *AgentSessionMutation) SetWorkspaceID(s string) {
-	m.workspace_id = &s
-}
-
-// WorkspaceID returns the value of the "workspace_id" field in the mutation.
-func (m *AgentSessionMutation) WorkspaceID() (r string, exists bool) {
-	v := m.workspace_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldWorkspaceID returns the old "workspace_id" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldWorkspaceID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
-	}
-	return oldValue.WorkspaceID, nil
-}
-
-// ResetWorkspaceID resets all changes to the "workspace_id" field.
-func (m *AgentSessionMutation) ResetWorkspaceID() {
-	m.workspace_id = nil
-}
-
-// SetCwd sets the "cwd" field.
-func (m *AgentSessionMutation) SetCwd(s string) {
-	m.cwd = &s
-}
-
-// Cwd returns the value of the "cwd" field in the mutation.
-func (m *AgentSessionMutation) Cwd() (r string, exists bool) {
-	v := m.cwd
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCwd returns the old "cwd" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldCwd(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCwd is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCwd requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCwd: %w", err)
-	}
-	return oldValue.Cwd, nil
-}
-
-// ResetCwd resets all changes to the "cwd" field.
-func (m *AgentSessionMutation) ResetCwd() {
-	m.cwd = nil
-}
-
-// SetExtraDirs sets the "extra_dirs" field.
-func (m *AgentSessionMutation) SetExtraDirs(s []string) {
-	m.extra_dirs = &s
-	m.appendextra_dirs = nil
-}
-
-// ExtraDirs returns the value of the "extra_dirs" field in the mutation.
-func (m *AgentSessionMutation) ExtraDirs() (r []string, exists bool) {
-	v := m.extra_dirs
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExtraDirs returns the old "extra_dirs" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldExtraDirs(ctx context.Context) (v []string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExtraDirs is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExtraDirs requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExtraDirs: %w", err)
-	}
-	return oldValue.ExtraDirs, nil
-}
-
-// AppendExtraDirs adds s to the "extra_dirs" field.
-func (m *AgentSessionMutation) AppendExtraDirs(s []string) {
-	m.appendextra_dirs = append(m.appendextra_dirs, s...)
-}
-
-// AppendedExtraDirs returns the list of values that were appended to the "extra_dirs" field in this mutation.
-func (m *AgentSessionMutation) AppendedExtraDirs() ([]string, bool) {
-	if len(m.appendextra_dirs) == 0 {
-		return nil, false
-	}
-	return m.appendextra_dirs, true
-}
-
-// ClearExtraDirs clears the value of the "extra_dirs" field.
-func (m *AgentSessionMutation) ClearExtraDirs() {
-	m.extra_dirs = nil
-	m.appendextra_dirs = nil
-	m.clearedFields[agentsession.FieldExtraDirs] = struct{}{}
-}
-
-// ExtraDirsCleared returns if the "extra_dirs" field was cleared in this mutation.
-func (m *AgentSessionMutation) ExtraDirsCleared() bool {
-	_, ok := m.clearedFields[agentsession.FieldExtraDirs]
-	return ok
-}
-
-// ResetExtraDirs resets all changes to the "extra_dirs" field.
-func (m *AgentSessionMutation) ResetExtraDirs() {
-	m.extra_dirs = nil
-	m.appendextra_dirs = nil
-	delete(m.clearedFields, agentsession.FieldExtraDirs)
-}
-
-// SetWorktree sets the "worktree" field.
-func (m *AgentSessionMutation) SetWorktree(s string) {
-	m.worktree = &s
-}
-
-// Worktree returns the value of the "worktree" field in the mutation.
-func (m *AgentSessionMutation) Worktree() (r string, exists bool) {
-	v := m.worktree
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldWorktree returns the old "worktree" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldWorktree(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldWorktree is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldWorktree requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldWorktree: %w", err)
-	}
-	return oldValue.Worktree, nil
-}
-
-// ResetWorktree resets all changes to the "worktree" field.
-func (m *AgentSessionMutation) ResetWorktree() {
-	m.worktree = nil
-}
-
-// SetProviderID sets the "provider_id" field.
-func (m *AgentSessionMutation) SetProviderID(s string) {
-	m.provider_id = &s
-}
-
-// ProviderID returns the value of the "provider_id" field in the mutation.
-func (m *AgentSessionMutation) ProviderID() (r string, exists bool) {
-	v := m.provider_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldProviderID returns the old "provider_id" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldProviderID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldProviderID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldProviderID: %w", err)
-	}
-	return oldValue.ProviderID, nil
-}
-
-// ResetProviderID resets all changes to the "provider_id" field.
-func (m *AgentSessionMutation) ResetProviderID() {
-	m.provider_id = nil
-}
-
-// SetModel sets the "model" field.
-func (m *AgentSessionMutation) SetModel(s string) {
-	m.model = &s
-}
-
-// Model returns the value of the "model" field in the mutation.
-func (m *AgentSessionMutation) Model() (r string, exists bool) {
-	v := m.model
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldModel returns the old "model" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldModel(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldModel is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldModel requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldModel: %w", err)
-	}
-	return oldValue.Model, nil
-}
-
-// ResetModel resets all changes to the "model" field.
-func (m *AgentSessionMutation) ResetModel() {
-	m.model = nil
-}
-
-// SetEffort sets the "effort" field.
-func (m *AgentSessionMutation) SetEffort(s string) {
-	m.effort = &s
-}
-
-// Effort returns the value of the "effort" field in the mutation.
-func (m *AgentSessionMutation) Effort() (r string, exists bool) {
-	v := m.effort
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEffort returns the old "effort" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldEffort(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEffort is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEffort requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEffort: %w", err)
-	}
-	return oldValue.Effort, nil
-}
-
-// ResetEffort resets all changes to the "effort" field.
-func (m *AgentSessionMutation) ResetEffort() {
-	m.effort = nil
-}
-
-// SetMode sets the "mode" field.
-func (m *AgentSessionMutation) SetMode(s string) {
-	m.mode = &s
-}
-
-// Mode returns the value of the "mode" field in the mutation.
-func (m *AgentSessionMutation) Mode() (r string, exists bool) {
-	v := m.mode
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMode returns the old "mode" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldMode(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMode is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMode requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMode: %w", err)
-	}
-	return oldValue.Mode, nil
-}
-
-// ResetMode resets all changes to the "mode" field.
-func (m *AgentSessionMutation) ResetMode() {
-	m.mode = nil
-}
-
-// SetUnrestricted sets the "unrestricted" field.
-func (m *AgentSessionMutation) SetUnrestricted(b bool) {
-	m.unrestricted = &b
-}
-
-// Unrestricted returns the value of the "unrestricted" field in the mutation.
-func (m *AgentSessionMutation) Unrestricted() (r bool, exists bool) {
-	v := m.unrestricted
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUnrestricted returns the old "unrestricted" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldUnrestricted(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUnrestricted is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUnrestricted requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUnrestricted: %w", err)
-	}
-	return oldValue.Unrestricted, nil
-}
-
-// ResetUnrestricted resets all changes to the "unrestricted" field.
-func (m *AgentSessionMutation) ResetUnrestricted() {
-	m.unrestricted = nil
-}
-
-// SetStatus sets the "status" field.
-func (m *AgentSessionMutation) SetStatus(a agentsession.Status) {
-	m.status = &a
-}
-
-// Status returns the value of the "status" field in the mutation.
-func (m *AgentSessionMutation) Status() (r agentsession.Status, exists bool) {
-	v := m.status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldStatus returns the old "status" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldStatus(ctx context.Context) (v agentsession.Status, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldStatus: %w", err)
-	}
-	return oldValue.Status, nil
-}
-
-// ResetStatus resets all changes to the "status" field.
-func (m *AgentSessionMutation) ResetStatus() {
-	m.status = nil
-}
-
-// SetError sets the "error" field.
-func (m *AgentSessionMutation) SetError(s string) {
-	m.error = &s
-}
-
-// Error returns the value of the "error" field in the mutation.
-func (m *AgentSessionMutation) Error() (r string, exists bool) {
-	v := m.error
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldError returns the old "error" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldError(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldError is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldError requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldError: %w", err)
-	}
-	return oldValue.Error, nil
-}
-
-// ResetError resets all changes to the "error" field.
-func (m *AgentSessionMutation) ResetError() {
-	m.error = nil
-}
-
-// SetAcpSessionID sets the "acp_session_id" field.
-func (m *AgentSessionMutation) SetAcpSessionID(s string) {
-	m.acp_session_id = &s
-}
-
-// AcpSessionID returns the value of the "acp_session_id" field in the mutation.
-func (m *AgentSessionMutation) AcpSessionID() (r string, exists bool) {
-	v := m.acp_session_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAcpSessionID returns the old "acp_session_id" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldAcpSessionID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAcpSessionID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAcpSessionID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAcpSessionID: %w", err)
-	}
-	return oldValue.AcpSessionID, nil
-}
-
-// ResetAcpSessionID resets all changes to the "acp_session_id" field.
-func (m *AgentSessionMutation) ResetAcpSessionID() {
-	m.acp_session_id = nil
-}
-
-// SetParentID sets the "parent_id" field.
-func (m *AgentSessionMutation) SetParentID(s string) {
-	m.parent_id = &s
-}
-
-// ParentID returns the value of the "parent_id" field in the mutation.
-func (m *AgentSessionMutation) ParentID() (r string, exists bool) {
-	v := m.parent_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldParentID returns the old "parent_id" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldParentID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldParentID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldParentID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldParentID: %w", err)
-	}
-	return oldValue.ParentID, nil
-}
-
-// ResetParentID resets all changes to the "parent_id" field.
-func (m *AgentSessionMutation) ResetParentID() {
-	m.parent_id = nil
-}
-
-// SetDetached sets the "detached" field.
-func (m *AgentSessionMutation) SetDetached(b bool) {
-	m.detached = &b
-}
-
-// Detached returns the value of the "detached" field in the mutation.
-func (m *AgentSessionMutation) Detached() (r bool, exists bool) {
-	v := m.detached
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDetached returns the old "detached" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldDetached(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDetached is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDetached requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDetached: %w", err)
-	}
-	return oldValue.Detached, nil
-}
-
-// ResetDetached resets all changes to the "detached" field.
-func (m *AgentSessionMutation) ResetDetached() {
-	m.detached = nil
-}
-
-// SetActiveAt sets the "active_at" field.
-func (m *AgentSessionMutation) SetActiveAt(t time.Time) {
-	m.active_at = &t
-}
-
-// ActiveAt returns the value of the "active_at" field in the mutation.
-func (m *AgentSessionMutation) ActiveAt() (r time.Time, exists bool) {
-	v := m.active_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldActiveAt returns the old "active_at" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldActiveAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldActiveAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldActiveAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldActiveAt: %w", err)
-	}
-	return oldValue.ActiveAt, nil
-}
-
-// ResetActiveAt resets all changes to the "active_at" field.
-func (m *AgentSessionMutation) ResetActiveAt() {
-	m.active_at = nil
-}
-
-// SetTurns sets the "turns" field.
-func (m *AgentSessionMutation) SetTurns(i int) {
-	m.turns = &i
-	m.addturns = nil
-}
-
-// Turns returns the value of the "turns" field in the mutation.
-func (m *AgentSessionMutation) Turns() (r int, exists bool) {
-	v := m.turns
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTurns returns the old "turns" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldTurns(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTurns is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTurns requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTurns: %w", err)
-	}
-	return oldValue.Turns, nil
-}
-
-// AddTurns adds i to the "turns" field.
-func (m *AgentSessionMutation) AddTurns(i int) {
-	if m.addturns != nil {
-		*m.addturns += i
-	} else {
-		m.addturns = &i
-	}
-}
-
-// AddedTurns returns the value that was added to the "turns" field in this mutation.
-func (m *AgentSessionMutation) AddedTurns() (r int, exists bool) {
-	v := m.addturns
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetTurns resets all changes to the "turns" field.
-func (m *AgentSessionMutation) ResetTurns() {
-	m.turns = nil
-	m.addturns = nil
-}
-
-// SetUsageTotal sets the "usage_total" field.
-func (m *AgentSessionMutation) SetUsageTotal(i int64) {
-	m.usage_total = &i
-	m.addusage_total = nil
-}
-
-// UsageTotal returns the value of the "usage_total" field in the mutation.
-func (m *AgentSessionMutation) UsageTotal() (r int64, exists bool) {
-	v := m.usage_total
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUsageTotal returns the old "usage_total" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldUsageTotal(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUsageTotal is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUsageTotal requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUsageTotal: %w", err)
-	}
-	return oldValue.UsageTotal, nil
-}
-
-// AddUsageTotal adds i to the "usage_total" field.
-func (m *AgentSessionMutation) AddUsageTotal(i int64) {
-	if m.addusage_total != nil {
-		*m.addusage_total += i
-	} else {
-		m.addusage_total = &i
-	}
-}
-
-// AddedUsageTotal returns the value that was added to the "usage_total" field in this mutation.
-func (m *AgentSessionMutation) AddedUsageTotal() (r int64, exists bool) {
-	v := m.addusage_total
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetUsageTotal resets all changes to the "usage_total" field.
-func (m *AgentSessionMutation) ResetUsageTotal() {
-	m.usage_total = nil
-	m.addusage_total = nil
-}
-
-// SetUsageInput sets the "usage_input" field.
-func (m *AgentSessionMutation) SetUsageInput(i int64) {
-	m.usage_input = &i
-	m.addusage_input = nil
-}
-
-// UsageInput returns the value of the "usage_input" field in the mutation.
-func (m *AgentSessionMutation) UsageInput() (r int64, exists bool) {
-	v := m.usage_input
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUsageInput returns the old "usage_input" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldUsageInput(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUsageInput is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUsageInput requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUsageInput: %w", err)
-	}
-	return oldValue.UsageInput, nil
-}
-
-// AddUsageInput adds i to the "usage_input" field.
-func (m *AgentSessionMutation) AddUsageInput(i int64) {
-	if m.addusage_input != nil {
-		*m.addusage_input += i
-	} else {
-		m.addusage_input = &i
-	}
-}
-
-// AddedUsageInput returns the value that was added to the "usage_input" field in this mutation.
-func (m *AgentSessionMutation) AddedUsageInput() (r int64, exists bool) {
-	v := m.addusage_input
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetUsageInput resets all changes to the "usage_input" field.
-func (m *AgentSessionMutation) ResetUsageInput() {
-	m.usage_input = nil
-	m.addusage_input = nil
-}
-
-// SetUsageOutput sets the "usage_output" field.
-func (m *AgentSessionMutation) SetUsageOutput(i int64) {
-	m.usage_output = &i
-	m.addusage_output = nil
-}
-
-// UsageOutput returns the value of the "usage_output" field in the mutation.
-func (m *AgentSessionMutation) UsageOutput() (r int64, exists bool) {
-	v := m.usage_output
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUsageOutput returns the old "usage_output" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldUsageOutput(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUsageOutput is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUsageOutput requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUsageOutput: %w", err)
-	}
-	return oldValue.UsageOutput, nil
-}
-
-// AddUsageOutput adds i to the "usage_output" field.
-func (m *AgentSessionMutation) AddUsageOutput(i int64) {
-	if m.addusage_output != nil {
-		*m.addusage_output += i
-	} else {
-		m.addusage_output = &i
-	}
-}
-
-// AddedUsageOutput returns the value that was added to the "usage_output" field in this mutation.
-func (m *AgentSessionMutation) AddedUsageOutput() (r int64, exists bool) {
-	v := m.addusage_output
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetUsageOutput resets all changes to the "usage_output" field.
-func (m *AgentSessionMutation) ResetUsageOutput() {
-	m.usage_output = nil
-	m.addusage_output = nil
-}
-
-// SetUsageCacheRead sets the "usage_cache_read" field.
-func (m *AgentSessionMutation) SetUsageCacheRead(i int64) {
-	m.usage_cache_read = &i
-	m.addusage_cache_read = nil
-}
-
-// UsageCacheRead returns the value of the "usage_cache_read" field in the mutation.
-func (m *AgentSessionMutation) UsageCacheRead() (r int64, exists bool) {
-	v := m.usage_cache_read
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUsageCacheRead returns the old "usage_cache_read" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldUsageCacheRead(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUsageCacheRead is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUsageCacheRead requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUsageCacheRead: %w", err)
-	}
-	return oldValue.UsageCacheRead, nil
-}
-
-// AddUsageCacheRead adds i to the "usage_cache_read" field.
-func (m *AgentSessionMutation) AddUsageCacheRead(i int64) {
-	if m.addusage_cache_read != nil {
-		*m.addusage_cache_read += i
-	} else {
-		m.addusage_cache_read = &i
-	}
-}
-
-// AddedUsageCacheRead returns the value that was added to the "usage_cache_read" field in this mutation.
-func (m *AgentSessionMutation) AddedUsageCacheRead() (r int64, exists bool) {
-	v := m.addusage_cache_read
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetUsageCacheRead resets all changes to the "usage_cache_read" field.
-func (m *AgentSessionMutation) ResetUsageCacheRead() {
-	m.usage_cache_read = nil
-	m.addusage_cache_read = nil
-}
-
-// SetUsageCacheWrite sets the "usage_cache_write" field.
-func (m *AgentSessionMutation) SetUsageCacheWrite(i int64) {
-	m.usage_cache_write = &i
-	m.addusage_cache_write = nil
-}
-
-// UsageCacheWrite returns the value of the "usage_cache_write" field in the mutation.
-func (m *AgentSessionMutation) UsageCacheWrite() (r int64, exists bool) {
-	v := m.usage_cache_write
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUsageCacheWrite returns the old "usage_cache_write" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldUsageCacheWrite(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUsageCacheWrite is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUsageCacheWrite requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUsageCacheWrite: %w", err)
-	}
-	return oldValue.UsageCacheWrite, nil
-}
-
-// AddUsageCacheWrite adds i to the "usage_cache_write" field.
-func (m *AgentSessionMutation) AddUsageCacheWrite(i int64) {
-	if m.addusage_cache_write != nil {
-		*m.addusage_cache_write += i
-	} else {
-		m.addusage_cache_write = &i
-	}
-}
-
-// AddedUsageCacheWrite returns the value that was added to the "usage_cache_write" field in this mutation.
-func (m *AgentSessionMutation) AddedUsageCacheWrite() (r int64, exists bool) {
-	v := m.addusage_cache_write
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetUsageCacheWrite resets all changes to the "usage_cache_write" field.
-func (m *AgentSessionMutation) ResetUsageCacheWrite() {
-	m.usage_cache_write = nil
-	m.addusage_cache_write = nil
-}
-
-// SetUsageThought sets the "usage_thought" field.
-func (m *AgentSessionMutation) SetUsageThought(i int64) {
-	m.usage_thought = &i
-	m.addusage_thought = nil
-}
-
-// UsageThought returns the value of the "usage_thought" field in the mutation.
-func (m *AgentSessionMutation) UsageThought() (r int64, exists bool) {
-	v := m.usage_thought
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUsageThought returns the old "usage_thought" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldUsageThought(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUsageThought is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUsageThought requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUsageThought: %w", err)
-	}
-	return oldValue.UsageThought, nil
-}
-
-// AddUsageThought adds i to the "usage_thought" field.
-func (m *AgentSessionMutation) AddUsageThought(i int64) {
-	if m.addusage_thought != nil {
-		*m.addusage_thought += i
-	} else {
-		m.addusage_thought = &i
-	}
-}
-
-// AddedUsageThought returns the value that was added to the "usage_thought" field in this mutation.
-func (m *AgentSessionMutation) AddedUsageThought() (r int64, exists bool) {
-	v := m.addusage_thought
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetUsageThought resets all changes to the "usage_thought" field.
-func (m *AgentSessionMutation) ResetUsageThought() {
-	m.usage_thought = nil
-	m.addusage_thought = nil
-}
-
-// SetLastUsage sets the "last_usage" field.
-func (m *AgentSessionMutation) SetLastUsage(s string) {
-	m.last_usage = &s
-}
-
-// LastUsage returns the value of the "last_usage" field in the mutation.
-func (m *AgentSessionMutation) LastUsage() (r string, exists bool) {
-	v := m.last_usage
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLastUsage returns the old "last_usage" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldLastUsage(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLastUsage is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLastUsage requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLastUsage: %w", err)
-	}
-	return oldValue.LastUsage, nil
-}
-
-// ResetLastUsage resets all changes to the "last_usage" field.
-func (m *AgentSessionMutation) ResetLastUsage() {
-	m.last_usage = nil
-}
-
-// SetContextUsed sets the "context_used" field.
-func (m *AgentSessionMutation) SetContextUsed(i int64) {
-	m.context_used = &i
-	m.addcontext_used = nil
-}
-
-// ContextUsed returns the value of the "context_used" field in the mutation.
-func (m *AgentSessionMutation) ContextUsed() (r int64, exists bool) {
-	v := m.context_used
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldContextUsed returns the old "context_used" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldContextUsed(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldContextUsed is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldContextUsed requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldContextUsed: %w", err)
-	}
-	return oldValue.ContextUsed, nil
-}
-
-// AddContextUsed adds i to the "context_used" field.
-func (m *AgentSessionMutation) AddContextUsed(i int64) {
-	if m.addcontext_used != nil {
-		*m.addcontext_used += i
-	} else {
-		m.addcontext_used = &i
-	}
-}
-
-// AddedContextUsed returns the value that was added to the "context_used" field in this mutation.
-func (m *AgentSessionMutation) AddedContextUsed() (r int64, exists bool) {
-	v := m.addcontext_used
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetContextUsed resets all changes to the "context_used" field.
-func (m *AgentSessionMutation) ResetContextUsed() {
-	m.context_used = nil
-	m.addcontext_used = nil
-}
-
-// SetContextSize sets the "context_size" field.
-func (m *AgentSessionMutation) SetContextSize(i int64) {
-	m.context_size = &i
-	m.addcontext_size = nil
-}
-
-// ContextSize returns the value of the "context_size" field in the mutation.
-func (m *AgentSessionMutation) ContextSize() (r int64, exists bool) {
-	v := m.context_size
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldContextSize returns the old "context_size" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldContextSize(ctx context.Context) (v int64, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldContextSize is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldContextSize requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldContextSize: %w", err)
-	}
-	return oldValue.ContextSize, nil
-}
-
-// AddContextSize adds i to the "context_size" field.
-func (m *AgentSessionMutation) AddContextSize(i int64) {
-	if m.addcontext_size != nil {
-		*m.addcontext_size += i
-	} else {
-		m.addcontext_size = &i
-	}
-}
-
-// AddedContextSize returns the value that was added to the "context_size" field in this mutation.
-func (m *AgentSessionMutation) AddedContextSize() (r int64, exists bool) {
-	v := m.addcontext_size
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetContextSize resets all changes to the "context_size" field.
-func (m *AgentSessionMutation) ResetContextSize() {
-	m.context_size = nil
-	m.addcontext_size = nil
-}
-
-// SetMcpIds sets the "mcp_ids" field.
-func (m *AgentSessionMutation) SetMcpIds(s []string) {
-	m.mcp_ids = &s
-	m.appendmcp_ids = nil
-}
-
-// McpIds returns the value of the "mcp_ids" field in the mutation.
-func (m *AgentSessionMutation) McpIds() (r []string, exists bool) {
-	v := m.mcp_ids
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldMcpIds returns the old "mcp_ids" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldMcpIds(ctx context.Context) (v []string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMcpIds is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMcpIds requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMcpIds: %w", err)
-	}
-	return oldValue.McpIds, nil
-}
-
-// AppendMcpIds adds s to the "mcp_ids" field.
-func (m *AgentSessionMutation) AppendMcpIds(s []string) {
-	m.appendmcp_ids = append(m.appendmcp_ids, s...)
-}
-
-// AppendedMcpIds returns the list of values that were appended to the "mcp_ids" field in this mutation.
-func (m *AgentSessionMutation) AppendedMcpIds() ([]string, bool) {
-	if len(m.appendmcp_ids) == 0 {
-		return nil, false
-	}
-	return m.appendmcp_ids, true
-}
-
-// ClearMcpIds clears the value of the "mcp_ids" field.
-func (m *AgentSessionMutation) ClearMcpIds() {
-	m.mcp_ids = nil
-	m.appendmcp_ids = nil
-	m.clearedFields[agentsession.FieldMcpIds] = struct{}{}
-}
-
-// McpIdsCleared returns if the "mcp_ids" field was cleared in this mutation.
-func (m *AgentSessionMutation) McpIdsCleared() bool {
-	_, ok := m.clearedFields[agentsession.FieldMcpIds]
-	return ok
-}
-
-// ResetMcpIds resets all changes to the "mcp_ids" field.
-func (m *AgentSessionMutation) ResetMcpIds() {
-	m.mcp_ids = nil
-	m.appendmcp_ids = nil
-	delete(m.clearedFields, agentsession.FieldMcpIds)
-}
-
-// SetState sets the "state" field.
-func (m *AgentSessionMutation) SetState(s string) {
-	m.state = &s
-}
-
-// State returns the value of the "state" field in the mutation.
-func (m *AgentSessionMutation) State() (r string, exists bool) {
-	v := m.state
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldState returns the old "state" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldState(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldState is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldState requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldState: %w", err)
-	}
-	return oldValue.State, nil
-}
-
-// ResetState resets all changes to the "state" field.
-func (m *AgentSessionMutation) ResetState() {
-	m.state = nil
-}
-
-// SetOrigin sets the "origin" field.
-func (m *AgentSessionMutation) SetOrigin(s string) {
-	m.origin = &s
-}
-
-// Origin returns the value of the "origin" field in the mutation.
-func (m *AgentSessionMutation) Origin() (r string, exists bool) {
-	v := m.origin
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOrigin returns the old "origin" field's value of the AgentSession entity.
-// If the AgentSession object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSessionMutation) OldOrigin(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOrigin is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOrigin requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOrigin: %w", err)
-	}
-	return oldValue.Origin, nil
-}
-
-// ResetOrigin resets all changes to the "origin" field.
-func (m *AgentSessionMutation) ResetOrigin() {
-	m.origin = nil
-}
-
-// Where appends a list predicates to the AgentSessionMutation builder.
-func (m *AgentSessionMutation) Where(ps ...predicate.AgentSession) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AgentSessionMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentSessionMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentSession, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AgentSessionMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AgentSessionMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (AgentSession).
-func (m *AgentSessionMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AgentSessionMutation) Fields() []string {
-	fields := make([]string, 0, 34)
-	if m.create_time != nil {
-		fields = append(fields, agentsession.FieldCreateTime)
-	}
-	if m.update_time != nil {
-		fields = append(fields, agentsession.FieldUpdateTime)
-	}
-	if m.user_id != nil {
-		fields = append(fields, agentsession.FieldUserID)
-	}
-	if m.title != nil {
-		fields = append(fields, agentsession.FieldTitle)
-	}
-	if m.title_custom != nil {
-		fields = append(fields, agentsession.FieldTitleCustom)
-	}
-	if m.runtime_id != nil {
-		fields = append(fields, agentsession.FieldRuntimeID)
-	}
-	if m.workspace_id != nil {
-		fields = append(fields, agentsession.FieldWorkspaceID)
-	}
-	if m.cwd != nil {
-		fields = append(fields, agentsession.FieldCwd)
-	}
-	if m.extra_dirs != nil {
-		fields = append(fields, agentsession.FieldExtraDirs)
-	}
-	if m.worktree != nil {
-		fields = append(fields, agentsession.FieldWorktree)
-	}
-	if m.provider_id != nil {
-		fields = append(fields, agentsession.FieldProviderID)
-	}
-	if m.model != nil {
-		fields = append(fields, agentsession.FieldModel)
-	}
-	if m.effort != nil {
-		fields = append(fields, agentsession.FieldEffort)
-	}
-	if m.mode != nil {
-		fields = append(fields, agentsession.FieldMode)
-	}
-	if m.unrestricted != nil {
-		fields = append(fields, agentsession.FieldUnrestricted)
-	}
-	if m.status != nil {
-		fields = append(fields, agentsession.FieldStatus)
-	}
-	if m.error != nil {
-		fields = append(fields, agentsession.FieldError)
-	}
-	if m.acp_session_id != nil {
-		fields = append(fields, agentsession.FieldAcpSessionID)
-	}
-	if m.parent_id != nil {
-		fields = append(fields, agentsession.FieldParentID)
-	}
-	if m.detached != nil {
-		fields = append(fields, agentsession.FieldDetached)
-	}
-	if m.active_at != nil {
-		fields = append(fields, agentsession.FieldActiveAt)
-	}
-	if m.turns != nil {
-		fields = append(fields, agentsession.FieldTurns)
-	}
-	if m.usage_total != nil {
-		fields = append(fields, agentsession.FieldUsageTotal)
-	}
-	if m.usage_input != nil {
-		fields = append(fields, agentsession.FieldUsageInput)
-	}
-	if m.usage_output != nil {
-		fields = append(fields, agentsession.FieldUsageOutput)
-	}
-	if m.usage_cache_read != nil {
-		fields = append(fields, agentsession.FieldUsageCacheRead)
-	}
-	if m.usage_cache_write != nil {
-		fields = append(fields, agentsession.FieldUsageCacheWrite)
-	}
-	if m.usage_thought != nil {
-		fields = append(fields, agentsession.FieldUsageThought)
-	}
-	if m.last_usage != nil {
-		fields = append(fields, agentsession.FieldLastUsage)
-	}
-	if m.context_used != nil {
-		fields = append(fields, agentsession.FieldContextUsed)
-	}
-	if m.context_size != nil {
-		fields = append(fields, agentsession.FieldContextSize)
-	}
-	if m.mcp_ids != nil {
-		fields = append(fields, agentsession.FieldMcpIds)
-	}
-	if m.state != nil {
-		fields = append(fields, agentsession.FieldState)
-	}
-	if m.origin != nil {
-		fields = append(fields, agentsession.FieldOrigin)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AgentSessionMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case agentsession.FieldCreateTime:
-		return m.CreateTime()
-	case agentsession.FieldUpdateTime:
-		return m.UpdateTime()
-	case agentsession.FieldUserID:
-		return m.UserID()
-	case agentsession.FieldTitle:
-		return m.Title()
-	case agentsession.FieldTitleCustom:
-		return m.TitleCustom()
-	case agentsession.FieldRuntimeID:
-		return m.RuntimeID()
-	case agentsession.FieldWorkspaceID:
-		return m.WorkspaceID()
-	case agentsession.FieldCwd:
-		return m.Cwd()
-	case agentsession.FieldExtraDirs:
-		return m.ExtraDirs()
-	case agentsession.FieldWorktree:
-		return m.Worktree()
-	case agentsession.FieldProviderID:
-		return m.ProviderID()
-	case agentsession.FieldModel:
-		return m.Model()
-	case agentsession.FieldEffort:
-		return m.Effort()
-	case agentsession.FieldMode:
-		return m.Mode()
-	case agentsession.FieldUnrestricted:
-		return m.Unrestricted()
-	case agentsession.FieldStatus:
-		return m.Status()
-	case agentsession.FieldError:
-		return m.Error()
-	case agentsession.FieldAcpSessionID:
-		return m.AcpSessionID()
-	case agentsession.FieldParentID:
-		return m.ParentID()
-	case agentsession.FieldDetached:
-		return m.Detached()
-	case agentsession.FieldActiveAt:
-		return m.ActiveAt()
-	case agentsession.FieldTurns:
-		return m.Turns()
-	case agentsession.FieldUsageTotal:
-		return m.UsageTotal()
-	case agentsession.FieldUsageInput:
-		return m.UsageInput()
-	case agentsession.FieldUsageOutput:
-		return m.UsageOutput()
-	case agentsession.FieldUsageCacheRead:
-		return m.UsageCacheRead()
-	case agentsession.FieldUsageCacheWrite:
-		return m.UsageCacheWrite()
-	case agentsession.FieldUsageThought:
-		return m.UsageThought()
-	case agentsession.FieldLastUsage:
-		return m.LastUsage()
-	case agentsession.FieldContextUsed:
-		return m.ContextUsed()
-	case agentsession.FieldContextSize:
-		return m.ContextSize()
-	case agentsession.FieldMcpIds:
-		return m.McpIds()
-	case agentsession.FieldState:
-		return m.State()
-	case agentsession.FieldOrigin:
-		return m.Origin()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AgentSessionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case agentsession.FieldCreateTime:
-		return m.OldCreateTime(ctx)
-	case agentsession.FieldUpdateTime:
-		return m.OldUpdateTime(ctx)
-	case agentsession.FieldUserID:
-		return m.OldUserID(ctx)
-	case agentsession.FieldTitle:
-		return m.OldTitle(ctx)
-	case agentsession.FieldTitleCustom:
-		return m.OldTitleCustom(ctx)
-	case agentsession.FieldRuntimeID:
-		return m.OldRuntimeID(ctx)
-	case agentsession.FieldWorkspaceID:
-		return m.OldWorkspaceID(ctx)
-	case agentsession.FieldCwd:
-		return m.OldCwd(ctx)
-	case agentsession.FieldExtraDirs:
-		return m.OldExtraDirs(ctx)
-	case agentsession.FieldWorktree:
-		return m.OldWorktree(ctx)
-	case agentsession.FieldProviderID:
-		return m.OldProviderID(ctx)
-	case agentsession.FieldModel:
-		return m.OldModel(ctx)
-	case agentsession.FieldEffort:
-		return m.OldEffort(ctx)
-	case agentsession.FieldMode:
-		return m.OldMode(ctx)
-	case agentsession.FieldUnrestricted:
-		return m.OldUnrestricted(ctx)
-	case agentsession.FieldStatus:
-		return m.OldStatus(ctx)
-	case agentsession.FieldError:
-		return m.OldError(ctx)
-	case agentsession.FieldAcpSessionID:
-		return m.OldAcpSessionID(ctx)
-	case agentsession.FieldParentID:
-		return m.OldParentID(ctx)
-	case agentsession.FieldDetached:
-		return m.OldDetached(ctx)
-	case agentsession.FieldActiveAt:
-		return m.OldActiveAt(ctx)
-	case agentsession.FieldTurns:
-		return m.OldTurns(ctx)
-	case agentsession.FieldUsageTotal:
-		return m.OldUsageTotal(ctx)
-	case agentsession.FieldUsageInput:
-		return m.OldUsageInput(ctx)
-	case agentsession.FieldUsageOutput:
-		return m.OldUsageOutput(ctx)
-	case agentsession.FieldUsageCacheRead:
-		return m.OldUsageCacheRead(ctx)
-	case agentsession.FieldUsageCacheWrite:
-		return m.OldUsageCacheWrite(ctx)
-	case agentsession.FieldUsageThought:
-		return m.OldUsageThought(ctx)
-	case agentsession.FieldLastUsage:
-		return m.OldLastUsage(ctx)
-	case agentsession.FieldContextUsed:
-		return m.OldContextUsed(ctx)
-	case agentsession.FieldContextSize:
-		return m.OldContextSize(ctx)
-	case agentsession.FieldMcpIds:
-		return m.OldMcpIds(ctx)
-	case agentsession.FieldState:
-		return m.OldState(ctx)
-	case agentsession.FieldOrigin:
-		return m.OldOrigin(ctx)
-	}
-	return nil, fmt.Errorf("unknown AgentSession field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentSessionMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case agentsession.FieldCreateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreateTime(v)
-		return nil
-	case agentsession.FieldUpdateTime:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdateTime(v)
-		return nil
-	case agentsession.FieldUserID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUserID(v)
-		return nil
-	case agentsession.FieldTitle:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTitle(v)
-		return nil
-	case agentsession.FieldTitleCustom:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTitleCustom(v)
-		return nil
-	case agentsession.FieldRuntimeID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRuntimeID(v)
-		return nil
-	case agentsession.FieldWorkspaceID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetWorkspaceID(v)
-		return nil
-	case agentsession.FieldCwd:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCwd(v)
-		return nil
-	case agentsession.FieldExtraDirs:
-		v, ok := value.([]string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExtraDirs(v)
-		return nil
-	case agentsession.FieldWorktree:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetWorktree(v)
-		return nil
-	case agentsession.FieldProviderID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetProviderID(v)
-		return nil
-	case agentsession.FieldModel:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetModel(v)
-		return nil
-	case agentsession.FieldEffort:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEffort(v)
-		return nil
-	case agentsession.FieldMode:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMode(v)
-		return nil
-	case agentsession.FieldUnrestricted:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUnrestricted(v)
-		return nil
-	case agentsession.FieldStatus:
-		v, ok := value.(agentsession.Status)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetStatus(v)
-		return nil
-	case agentsession.FieldError:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetError(v)
-		return nil
-	case agentsession.FieldAcpSessionID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAcpSessionID(v)
-		return nil
-	case agentsession.FieldParentID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetParentID(v)
-		return nil
-	case agentsession.FieldDetached:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDetached(v)
-		return nil
-	case agentsession.FieldActiveAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetActiveAt(v)
-		return nil
-	case agentsession.FieldTurns:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTurns(v)
-		return nil
-	case agentsession.FieldUsageTotal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUsageTotal(v)
-		return nil
-	case agentsession.FieldUsageInput:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUsageInput(v)
-		return nil
-	case agentsession.FieldUsageOutput:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUsageOutput(v)
-		return nil
-	case agentsession.FieldUsageCacheRead:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUsageCacheRead(v)
-		return nil
-	case agentsession.FieldUsageCacheWrite:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUsageCacheWrite(v)
-		return nil
-	case agentsession.FieldUsageThought:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUsageThought(v)
-		return nil
-	case agentsession.FieldLastUsage:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLastUsage(v)
-		return nil
-	case agentsession.FieldContextUsed:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetContextUsed(v)
-		return nil
-	case agentsession.FieldContextSize:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetContextSize(v)
-		return nil
-	case agentsession.FieldMcpIds:
-		v, ok := value.([]string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetMcpIds(v)
-		return nil
-	case agentsession.FieldState:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetState(v)
-		return nil
-	case agentsession.FieldOrigin:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOrigin(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentSession field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AgentSessionMutation) AddedFields() []string {
-	var fields []string
-	if m.addturns != nil {
-		fields = append(fields, agentsession.FieldTurns)
-	}
-	if m.addusage_total != nil {
-		fields = append(fields, agentsession.FieldUsageTotal)
-	}
-	if m.addusage_input != nil {
-		fields = append(fields, agentsession.FieldUsageInput)
-	}
-	if m.addusage_output != nil {
-		fields = append(fields, agentsession.FieldUsageOutput)
-	}
-	if m.addusage_cache_read != nil {
-		fields = append(fields, agentsession.FieldUsageCacheRead)
-	}
-	if m.addusage_cache_write != nil {
-		fields = append(fields, agentsession.FieldUsageCacheWrite)
-	}
-	if m.addusage_thought != nil {
-		fields = append(fields, agentsession.FieldUsageThought)
-	}
-	if m.addcontext_used != nil {
-		fields = append(fields, agentsession.FieldContextUsed)
-	}
-	if m.addcontext_size != nil {
-		fields = append(fields, agentsession.FieldContextSize)
-	}
-	return fields
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AgentSessionMutation) AddedField(name string) (ent.Value, bool) {
-	switch name {
-	case agentsession.FieldTurns:
-		return m.AddedTurns()
-	case agentsession.FieldUsageTotal:
-		return m.AddedUsageTotal()
-	case agentsession.FieldUsageInput:
-		return m.AddedUsageInput()
-	case agentsession.FieldUsageOutput:
-		return m.AddedUsageOutput()
-	case agentsession.FieldUsageCacheRead:
-		return m.AddedUsageCacheRead()
-	case agentsession.FieldUsageCacheWrite:
-		return m.AddedUsageCacheWrite()
-	case agentsession.FieldUsageThought:
-		return m.AddedUsageThought()
-	case agentsession.FieldContextUsed:
-		return m.AddedContextUsed()
-	case agentsession.FieldContextSize:
-		return m.AddedContextSize()
-	}
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AgentSessionMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	case agentsession.FieldTurns:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddTurns(v)
-		return nil
-	case agentsession.FieldUsageTotal:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddUsageTotal(v)
-		return nil
-	case agentsession.FieldUsageInput:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddUsageInput(v)
-		return nil
-	case agentsession.FieldUsageOutput:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddUsageOutput(v)
-		return nil
-	case agentsession.FieldUsageCacheRead:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddUsageCacheRead(v)
-		return nil
-	case agentsession.FieldUsageCacheWrite:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddUsageCacheWrite(v)
-		return nil
-	case agentsession.FieldUsageThought:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddUsageThought(v)
-		return nil
-	case agentsession.FieldContextUsed:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddContextUsed(v)
-		return nil
-	case agentsession.FieldContextSize:
-		v, ok := value.(int64)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.AddContextSize(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AgentSession numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AgentSessionMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(agentsession.FieldExtraDirs) {
-		fields = append(fields, agentsession.FieldExtraDirs)
-	}
-	if m.FieldCleared(agentsession.FieldMcpIds) {
-		fields = append(fields, agentsession.FieldMcpIds)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AgentSessionMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AgentSessionMutation) ClearField(name string) error {
-	switch name {
-	case agentsession.FieldExtraDirs:
-		m.ClearExtraDirs()
-		return nil
-	case agentsession.FieldMcpIds:
-		m.ClearMcpIds()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentSession nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AgentSessionMutation) ResetField(name string) error {
-	switch name {
-	case agentsession.FieldCreateTime:
-		m.ResetCreateTime()
-		return nil
-	case agentsession.FieldUpdateTime:
-		m.ResetUpdateTime()
-		return nil
-	case agentsession.FieldUserID:
-		m.ResetUserID()
-		return nil
-	case agentsession.FieldTitle:
-		m.ResetTitle()
-		return nil
-	case agentsession.FieldTitleCustom:
-		m.ResetTitleCustom()
-		return nil
-	case agentsession.FieldRuntimeID:
-		m.ResetRuntimeID()
-		return nil
-	case agentsession.FieldWorkspaceID:
-		m.ResetWorkspaceID()
-		return nil
-	case agentsession.FieldCwd:
-		m.ResetCwd()
-		return nil
-	case agentsession.FieldExtraDirs:
-		m.ResetExtraDirs()
-		return nil
-	case agentsession.FieldWorktree:
-		m.ResetWorktree()
-		return nil
-	case agentsession.FieldProviderID:
-		m.ResetProviderID()
-		return nil
-	case agentsession.FieldModel:
-		m.ResetModel()
-		return nil
-	case agentsession.FieldEffort:
-		m.ResetEffort()
-		return nil
-	case agentsession.FieldMode:
-		m.ResetMode()
-		return nil
-	case agentsession.FieldUnrestricted:
-		m.ResetUnrestricted()
-		return nil
-	case agentsession.FieldStatus:
-		m.ResetStatus()
-		return nil
-	case agentsession.FieldError:
-		m.ResetError()
-		return nil
-	case agentsession.FieldAcpSessionID:
-		m.ResetAcpSessionID()
-		return nil
-	case agentsession.FieldParentID:
-		m.ResetParentID()
-		return nil
-	case agentsession.FieldDetached:
-		m.ResetDetached()
-		return nil
-	case agentsession.FieldActiveAt:
-		m.ResetActiveAt()
-		return nil
-	case agentsession.FieldTurns:
-		m.ResetTurns()
-		return nil
-	case agentsession.FieldUsageTotal:
-		m.ResetUsageTotal()
-		return nil
-	case agentsession.FieldUsageInput:
-		m.ResetUsageInput()
-		return nil
-	case agentsession.FieldUsageOutput:
-		m.ResetUsageOutput()
-		return nil
-	case agentsession.FieldUsageCacheRead:
-		m.ResetUsageCacheRead()
-		return nil
-	case agentsession.FieldUsageCacheWrite:
-		m.ResetUsageCacheWrite()
-		return nil
-	case agentsession.FieldUsageThought:
-		m.ResetUsageThought()
-		return nil
-	case agentsession.FieldLastUsage:
-		m.ResetLastUsage()
-		return nil
-	case agentsession.FieldContextUsed:
-		m.ResetContextUsed()
-		return nil
-	case agentsession.FieldContextSize:
-		m.ResetContextSize()
-		return nil
-	case agentsession.FieldMcpIds:
-		m.ResetMcpIds()
-		return nil
-	case agentsession.FieldState:
-		m.ResetState()
-		return nil
-	case agentsession.FieldOrigin:
-		m.ResetOrigin()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentSession field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentSessionMutation) AddedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AgentSessionMutation) AddedIDs(name string) []ent.Value {
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentSessionMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AgentSessionMutation) RemovedIDs(name string) []ent.Value {
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentSessionMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 0)
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AgentSessionMutation) EdgeCleared(name string) bool {
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AgentSessionMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentSession unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AgentSessionMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentSession edge %s", name)
-}
-
-// AgentSkillMutation represents an operation that mutates the AgentSkill nodes in the graph.
-type AgentSkillMutation struct {
-	config
-	op                Op
-	typ               string
-	id                *string
-	create_time       *time.Time
-	update_time       *time.Time
-	user_id           *string
-	name              *string
-	description       *string
-	source            *agentskill.Source
-	location          *string
-	enabled           *bool
-	file_count        *int
-	addfile_count     *int
-	share             *string
-	share_users       *[]string
-	appendshare_users []string
-	clearedFields     map[string]struct{}
-	done              bool
-	oldValue          func(context.Context) (*AgentSkill, error)
-	predicates        []predicate.AgentSkill
-}
-
-var _ ent.Mutation = (*AgentSkillMutation)(nil)
-
-// agentskillOption allows management of the mutation configuration using functional options.
-type agentskillOption func(*AgentSkillMutation)
-
-// newAgentSkillMutation creates new mutation for the AgentSkill entity.
-func newAgentSkillMutation(c config, op Op, opts ...agentskillOption) *AgentSkillMutation {
-	m := &AgentSkillMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAgentSkill,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAgentSkillID sets the ID field of the mutation.
-func withAgentSkillID(id string) agentskillOption {
-	return func(m *AgentSkillMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *AgentSkill
-		)
-		m.oldValue = func(ctx context.Context) (*AgentSkill, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().AgentSkill.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAgentSkill sets the old AgentSkill of the mutation.
-func withAgentSkill(node *AgentSkill) agentskillOption {
-	return func(m *AgentSkillMutation) {
-		m.oldValue = func(context.Context) (*AgentSkill, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentSkillMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AgentSkillMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("gen: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AgentSkill entities.
-func (m *AgentSkillMutation) SetID(id string) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AgentSkillMutation) ID() (id string, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AgentSkillMutation) IDs(ctx context.Context) ([]string, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []string{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentSkill.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreateTime sets the "create_time" field.
-func (m *AgentSkillMutation) SetCreateTime(t time.Time) {
-	m.create_time = &t
-}
-
-// CreateTime returns the value of the "create_time" field in the mutation.
-func (m *AgentSkillMutation) CreateTime() (r time.Time, exists bool) {
-	v := m.create_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreateTime returns the old "create_time" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
-	}
-	return oldValue.CreateTime, nil
-}
-
-// ResetCreateTime resets all changes to the "create_time" field.
-func (m *AgentSkillMutation) ResetCreateTime() {
-	m.create_time = nil
-}
-
-// SetUpdateTime sets the "update_time" field.
-func (m *AgentSkillMutation) SetUpdateTime(t time.Time) {
-	m.update_time = &t
-}
-
-// UpdateTime returns the value of the "update_time" field in the mutation.
-func (m *AgentSkillMutation) UpdateTime() (r time.Time, exists bool) {
-	v := m.update_time
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdateTime returns the old "update_time" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
-	}
-	return oldValue.UpdateTime, nil
-}
-
-// ResetUpdateTime resets all changes to the "update_time" field.
-func (m *AgentSkillMutation) ResetUpdateTime() {
-	m.update_time = nil
-}
-
-// SetUserID sets the "user_id" field.
-func (m *AgentSkillMutation) SetUserID(s string) {
-	m.user_id = &s
-}
-
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *AgentSkillMutation) UserID() (r string, exists bool) {
-	v := m.user_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUserID returns the old "user_id" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldUserID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
-	}
-	return oldValue.UserID, nil
-}
-
-// ResetUserID resets all changes to the "user_id" field.
-func (m *AgentSkillMutation) ResetUserID() {
-	m.user_id = nil
-}
-
-// SetName sets the "name" field.
-func (m *AgentSkillMutation) SetName(s string) {
-	m.name = &s
-}
-
-// Name returns the value of the "name" field in the mutation.
-func (m *AgentSkillMutation) Name() (r string, exists bool) {
-	v := m.name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldName returns the old "name" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
-	}
-	return oldValue.Name, nil
-}
-
-// ResetName resets all changes to the "name" field.
-func (m *AgentSkillMutation) ResetName() {
-	m.name = nil
-}
-
-// SetDescription sets the "description" field.
-func (m *AgentSkillMutation) SetDescription(s string) {
-	m.description = &s
-}
-
-// Description returns the value of the "description" field in the mutation.
-func (m *AgentSkillMutation) Description() (r string, exists bool) {
-	v := m.description
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDescription returns the old "description" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldDescription(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDescription requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
-	}
-	return oldValue.Description, nil
-}
-
-// ResetDescription resets all changes to the "description" field.
-func (m *AgentSkillMutation) ResetDescription() {
-	m.description = nil
-}
-
-// SetSource sets the "source" field.
-func (m *AgentSkillMutation) SetSource(a agentskill.Source) {
-	m.source = &a
-}
-
-// Source returns the value of the "source" field in the mutation.
-func (m *AgentSkillMutation) Source() (r agentskill.Source, exists bool) {
-	v := m.source
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldSource returns the old "source" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldSource(ctx context.Context) (v agentskill.Source, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldSource is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldSource requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSource: %w", err)
-	}
-	return oldValue.Source, nil
-}
-
-// ResetSource resets all changes to the "source" field.
-func (m *AgentSkillMutation) ResetSource() {
-	m.source = nil
-}
-
-// SetLocation sets the "location" field.
-func (m *AgentSkillMutation) SetLocation(s string) {
-	m.location = &s
-}
-
-// Location returns the value of the "location" field in the mutation.
-func (m *AgentSkillMutation) Location() (r string, exists bool) {
-	v := m.location
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldLocation returns the old "location" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldLocation(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLocation is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLocation requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLocation: %w", err)
-	}
-	return oldValue.Location, nil
-}
-
-// ResetLocation resets all changes to the "location" field.
-func (m *AgentSkillMutation) ResetLocation() {
-	m.location = nil
+// ResetTimeout resets all changes to the "timeout" field.
+func (m *AgentHookMutation) ResetTimeout() {
+	m.timeout = nil
+	m.addtimeout = nil
 }
 
 // SetEnabled sets the "enabled" field.
-func (m *AgentSkillMutation) SetEnabled(b bool) {
+func (m *AgentHookMutation) SetEnabled(b bool) {
 	m.enabled = &b
 }
 
 // Enabled returns the value of the "enabled" field in the mutation.
-func (m *AgentSkillMutation) Enabled() (r bool, exists bool) {
+func (m *AgentHookMutation) Enabled() (r bool, exists bool) {
 	v := m.enabled
 	if v == nil {
 		return
@@ -9490,10 +3469,10 @@ func (m *AgentSkillMutation) Enabled() (r bool, exists bool) {
 	return *v, true
 }
 
-// OldEnabled returns the old "enabled" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
+// OldEnabled returns the old "enabled" field's value of the AgentHook entity.
+// If the AgentHook object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+func (m *AgentHookMutation) OldEnabled(ctx context.Context) (v bool, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
 	}
@@ -9508,176 +3487,19 @@ func (m *AgentSkillMutation) OldEnabled(ctx context.Context) (v bool, err error)
 }
 
 // ResetEnabled resets all changes to the "enabled" field.
-func (m *AgentSkillMutation) ResetEnabled() {
+func (m *AgentHookMutation) ResetEnabled() {
 	m.enabled = nil
 }
 
-// SetFileCount sets the "file_count" field.
-func (m *AgentSkillMutation) SetFileCount(i int) {
-	m.file_count = &i
-	m.addfile_count = nil
-}
-
-// FileCount returns the value of the "file_count" field in the mutation.
-func (m *AgentSkillMutation) FileCount() (r int, exists bool) {
-	v := m.file_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFileCount returns the old "file_count" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldFileCount(ctx context.Context) (v int, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFileCount is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFileCount requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFileCount: %w", err)
-	}
-	return oldValue.FileCount, nil
-}
-
-// AddFileCount adds i to the "file_count" field.
-func (m *AgentSkillMutation) AddFileCount(i int) {
-	if m.addfile_count != nil {
-		*m.addfile_count += i
-	} else {
-		m.addfile_count = &i
-	}
-}
-
-// AddedFileCount returns the value that was added to the "file_count" field in this mutation.
-func (m *AgentSkillMutation) AddedFileCount() (r int, exists bool) {
-	v := m.addfile_count
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ResetFileCount resets all changes to the "file_count" field.
-func (m *AgentSkillMutation) ResetFileCount() {
-	m.file_count = nil
-	m.addfile_count = nil
-}
-
-// SetShare sets the "share" field.
-func (m *AgentSkillMutation) SetShare(s string) {
-	m.share = &s
-}
-
-// Share returns the value of the "share" field in the mutation.
-func (m *AgentSkillMutation) Share() (r string, exists bool) {
-	v := m.share
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldShare returns the old "share" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldShare(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldShare is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldShare requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldShare: %w", err)
-	}
-	return oldValue.Share, nil
-}
-
-// ResetShare resets all changes to the "share" field.
-func (m *AgentSkillMutation) ResetShare() {
-	m.share = nil
-}
-
-// SetShareUsers sets the "share_users" field.
-func (m *AgentSkillMutation) SetShareUsers(s []string) {
-	m.share_users = &s
-	m.appendshare_users = nil
-}
-
-// ShareUsers returns the value of the "share_users" field in the mutation.
-func (m *AgentSkillMutation) ShareUsers() (r []string, exists bool) {
-	v := m.share_users
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldShareUsers returns the old "share_users" field's value of the AgentSkill entity.
-// If the AgentSkill object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentSkillMutation) OldShareUsers(ctx context.Context) (v []string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldShareUsers is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldShareUsers requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldShareUsers: %w", err)
-	}
-	return oldValue.ShareUsers, nil
-}
-
-// AppendShareUsers adds s to the "share_users" field.
-func (m *AgentSkillMutation) AppendShareUsers(s []string) {
-	m.appendshare_users = append(m.appendshare_users, s...)
-}
-
-// AppendedShareUsers returns the list of values that were appended to the "share_users" field in this mutation.
-func (m *AgentSkillMutation) AppendedShareUsers() ([]string, bool) {
-	if len(m.appendshare_users) == 0 {
-		return nil, false
-	}
-	return m.appendshare_users, true
-}
-
-// ClearShareUsers clears the value of the "share_users" field.
-func (m *AgentSkillMutation) ClearShareUsers() {
-	m.share_users = nil
-	m.appendshare_users = nil
-	m.clearedFields[agentskill.FieldShareUsers] = struct{}{}
-}
-
-// ShareUsersCleared returns if the "share_users" field was cleared in this mutation.
-func (m *AgentSkillMutation) ShareUsersCleared() bool {
-	_, ok := m.clearedFields[agentskill.FieldShareUsers]
-	return ok
-}
-
-// ResetShareUsers resets all changes to the "share_users" field.
-func (m *AgentSkillMutation) ResetShareUsers() {
-	m.share_users = nil
-	m.appendshare_users = nil
-	delete(m.clearedFields, agentskill.FieldShareUsers)
-}
-
-// Where appends a list predicates to the AgentSkillMutation builder.
-func (m *AgentSkillMutation) Where(ps ...predicate.AgentSkill) {
+// Where appends a list predicates to the AgentHookMutation builder.
+func (m *AgentHookMutation) Where(ps ...predicate.AgentHook) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the AgentSkillMutation builder. Using this method,
+// WhereP appends storage-level predicates to the AgentHookMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentSkillMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentSkill, len(ps))
+func (m *AgentHookMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AgentHook, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -9685,57 +3507,45 @@ func (m *AgentSkillMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *AgentSkillMutation) Op() Op {
+func (m *AgentHookMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *AgentSkillMutation) SetOp(op Op) {
+func (m *AgentHookMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (AgentSkill).
-func (m *AgentSkillMutation) Type() string {
+// Type returns the node type of this mutation (AgentHook).
+func (m *AgentHookMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *AgentSkillMutation) Fields() []string {
-	fields := make([]string, 0, 11)
+func (m *AgentHookMutation) Fields() []string {
+	fields := make([]string, 0, 7)
 	if m.create_time != nil {
-		fields = append(fields, agentskill.FieldCreateTime)
+		fields = append(fields, agenthook.FieldCreateTime)
 	}
 	if m.update_time != nil {
-		fields = append(fields, agentskill.FieldUpdateTime)
+		fields = append(fields, agenthook.FieldUpdateTime)
 	}
-	if m.user_id != nil {
-		fields = append(fields, agentskill.FieldUserID)
+	if m.event != nil {
+		fields = append(fields, agenthook.FieldEvent)
 	}
-	if m.name != nil {
-		fields = append(fields, agentskill.FieldName)
+	if m.matcher != nil {
+		fields = append(fields, agenthook.FieldMatcher)
 	}
-	if m.description != nil {
-		fields = append(fields, agentskill.FieldDescription)
+	if m.command != nil {
+		fields = append(fields, agenthook.FieldCommand)
 	}
-	if m.source != nil {
-		fields = append(fields, agentskill.FieldSource)
-	}
-	if m.location != nil {
-		fields = append(fields, agentskill.FieldLocation)
+	if m.timeout != nil {
+		fields = append(fields, agenthook.FieldTimeout)
 	}
 	if m.enabled != nil {
-		fields = append(fields, agentskill.FieldEnabled)
-	}
-	if m.file_count != nil {
-		fields = append(fields, agentskill.FieldFileCount)
-	}
-	if m.share != nil {
-		fields = append(fields, agentskill.FieldShare)
-	}
-	if m.share_users != nil {
-		fields = append(fields, agentskill.FieldShareUsers)
+		fields = append(fields, agenthook.FieldEnabled)
 	}
 	return fields
 }
@@ -9743,30 +3553,22 @@ func (m *AgentSkillMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *AgentSkillMutation) Field(name string) (ent.Value, bool) {
+func (m *AgentHookMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case agentskill.FieldCreateTime:
+	case agenthook.FieldCreateTime:
 		return m.CreateTime()
-	case agentskill.FieldUpdateTime:
+	case agenthook.FieldUpdateTime:
 		return m.UpdateTime()
-	case agentskill.FieldUserID:
-		return m.UserID()
-	case agentskill.FieldName:
-		return m.Name()
-	case agentskill.FieldDescription:
-		return m.Description()
-	case agentskill.FieldSource:
-		return m.Source()
-	case agentskill.FieldLocation:
-		return m.Location()
-	case agentskill.FieldEnabled:
+	case agenthook.FieldEvent:
+		return m.Event()
+	case agenthook.FieldMatcher:
+		return m.Matcher()
+	case agenthook.FieldCommand:
+		return m.Command()
+	case agenthook.FieldTimeout:
+		return m.Timeout()
+	case agenthook.FieldEnabled:
 		return m.Enabled()
-	case agentskill.FieldFileCount:
-		return m.FileCount()
-	case agentskill.FieldShare:
-		return m.Share()
-	case agentskill.FieldShareUsers:
-		return m.ShareUsers()
 	}
 	return nil, false
 }
@@ -9774,126 +3576,93 @@ func (m *AgentSkillMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *AgentSkillMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *AgentHookMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case agentskill.FieldCreateTime:
+	case agenthook.FieldCreateTime:
 		return m.OldCreateTime(ctx)
-	case agentskill.FieldUpdateTime:
+	case agenthook.FieldUpdateTime:
 		return m.OldUpdateTime(ctx)
-	case agentskill.FieldUserID:
-		return m.OldUserID(ctx)
-	case agentskill.FieldName:
-		return m.OldName(ctx)
-	case agentskill.FieldDescription:
-		return m.OldDescription(ctx)
-	case agentskill.FieldSource:
-		return m.OldSource(ctx)
-	case agentskill.FieldLocation:
-		return m.OldLocation(ctx)
-	case agentskill.FieldEnabled:
+	case agenthook.FieldEvent:
+		return m.OldEvent(ctx)
+	case agenthook.FieldMatcher:
+		return m.OldMatcher(ctx)
+	case agenthook.FieldCommand:
+		return m.OldCommand(ctx)
+	case agenthook.FieldTimeout:
+		return m.OldTimeout(ctx)
+	case agenthook.FieldEnabled:
 		return m.OldEnabled(ctx)
-	case agentskill.FieldFileCount:
-		return m.OldFileCount(ctx)
-	case agentskill.FieldShare:
-		return m.OldShare(ctx)
-	case agentskill.FieldShareUsers:
-		return m.OldShareUsers(ctx)
 	}
-	return nil, fmt.Errorf("unknown AgentSkill field %s", name)
+	return nil, fmt.Errorf("unknown AgentHook field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *AgentSkillMutation) SetField(name string, value ent.Value) error {
+func (m *AgentHookMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case agentskill.FieldCreateTime:
+	case agenthook.FieldCreateTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreateTime(v)
 		return nil
-	case agentskill.FieldUpdateTime:
+	case agenthook.FieldUpdateTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdateTime(v)
 		return nil
-	case agentskill.FieldUserID:
+	case agenthook.FieldEvent:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEvent(v)
+		return nil
+	case agenthook.FieldMatcher:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetUserID(v)
+		m.SetMatcher(v)
 		return nil
-	case agentskill.FieldName:
+	case agenthook.FieldCommand:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetName(v)
+		m.SetCommand(v)
 		return nil
-	case agentskill.FieldDescription:
-		v, ok := value.(string)
+	case agenthook.FieldTimeout:
+		v, ok := value.(int32)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetDescription(v)
+		m.SetTimeout(v)
 		return nil
-	case agentskill.FieldSource:
-		v, ok := value.(agentskill.Source)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetSource(v)
-		return nil
-	case agentskill.FieldLocation:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetLocation(v)
-		return nil
-	case agentskill.FieldEnabled:
+	case agenthook.FieldEnabled:
 		v, ok := value.(bool)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEnabled(v)
 		return nil
-	case agentskill.FieldFileCount:
-		v, ok := value.(int)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFileCount(v)
-		return nil
-	case agentskill.FieldShare:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetShare(v)
-		return nil
-	case agentskill.FieldShareUsers:
-		v, ok := value.([]string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetShareUsers(v)
-		return nil
 	}
-	return fmt.Errorf("unknown AgentSkill field %s", name)
+	return fmt.Errorf("unknown AgentHook field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *AgentSkillMutation) AddedFields() []string {
+func (m *AgentHookMutation) AddedFields() []string {
 	var fields []string
-	if m.addfile_count != nil {
-		fields = append(fields, agentskill.FieldFileCount)
+	if m.addevent != nil {
+		fields = append(fields, agenthook.FieldEvent)
+	}
+	if m.addtimeout != nil {
+		fields = append(fields, agenthook.FieldTimeout)
 	}
 	return fields
 }
@@ -9901,10 +3670,12 @@ func (m *AgentSkillMutation) AddedFields() []string {
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *AgentSkillMutation) AddedField(name string) (ent.Value, bool) {
+func (m *AgentHookMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
-	case agentskill.FieldFileCount:
-		return m.AddedFileCount()
+	case agenthook.FieldEvent:
+		return m.AddedEvent()
+	case agenthook.FieldTimeout:
+		return m.AddedTimeout()
 	}
 	return nil, false
 }
@@ -9912,174 +3683,167 @@ func (m *AgentSkillMutation) AddedField(name string) (ent.Value, bool) {
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *AgentSkillMutation) AddField(name string, value ent.Value) error {
+func (m *AgentHookMutation) AddField(name string, value ent.Value) error {
 	switch name {
-	case agentskill.FieldFileCount:
-		v, ok := value.(int)
+	case agenthook.FieldEvent:
+		v, ok := value.(int32)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.AddFileCount(v)
+		m.AddEvent(v)
+		return nil
+	case agenthook.FieldTimeout:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTimeout(v)
 		return nil
 	}
-	return fmt.Errorf("unknown AgentSkill numeric field %s", name)
+	return fmt.Errorf("unknown AgentHook numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *AgentSkillMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(agentskill.FieldShareUsers) {
-		fields = append(fields, agentskill.FieldShareUsers)
-	}
-	return fields
+func (m *AgentHookMutation) ClearedFields() []string {
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *AgentSkillMutation) FieldCleared(name string) bool {
+func (m *AgentHookMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *AgentSkillMutation) ClearField(name string) error {
-	switch name {
-	case agentskill.FieldShareUsers:
-		m.ClearShareUsers()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentSkill nullable field %s", name)
+func (m *AgentHookMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AgentHook nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *AgentSkillMutation) ResetField(name string) error {
+func (m *AgentHookMutation) ResetField(name string) error {
 	switch name {
-	case agentskill.FieldCreateTime:
+	case agenthook.FieldCreateTime:
 		m.ResetCreateTime()
 		return nil
-	case agentskill.FieldUpdateTime:
+	case agenthook.FieldUpdateTime:
 		m.ResetUpdateTime()
 		return nil
-	case agentskill.FieldUserID:
-		m.ResetUserID()
+	case agenthook.FieldEvent:
+		m.ResetEvent()
 		return nil
-	case agentskill.FieldName:
-		m.ResetName()
+	case agenthook.FieldMatcher:
+		m.ResetMatcher()
 		return nil
-	case agentskill.FieldDescription:
-		m.ResetDescription()
+	case agenthook.FieldCommand:
+		m.ResetCommand()
 		return nil
-	case agentskill.FieldSource:
-		m.ResetSource()
+	case agenthook.FieldTimeout:
+		m.ResetTimeout()
 		return nil
-	case agentskill.FieldLocation:
-		m.ResetLocation()
-		return nil
-	case agentskill.FieldEnabled:
+	case agenthook.FieldEnabled:
 		m.ResetEnabled()
 		return nil
-	case agentskill.FieldFileCount:
-		m.ResetFileCount()
-		return nil
-	case agentskill.FieldShare:
-		m.ResetShare()
-		return nil
-	case agentskill.FieldShareUsers:
-		m.ResetShareUsers()
-		return nil
 	}
-	return fmt.Errorf("unknown AgentSkill field %s", name)
+	return fmt.Errorf("unknown AgentHook field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentSkillMutation) AddedEdges() []string {
+func (m *AgentHookMutation) AddedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *AgentSkillMutation) AddedIDs(name string) []ent.Value {
+func (m *AgentHookMutation) AddedIDs(name string) []ent.Value {
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentSkillMutation) RemovedEdges() []string {
+func (m *AgentHookMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *AgentSkillMutation) RemovedIDs(name string) []ent.Value {
+func (m *AgentHookMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentSkillMutation) ClearedEdges() []string {
+func (m *AgentHookMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *AgentSkillMutation) EdgeCleared(name string) bool {
+func (m *AgentHookMutation) EdgeCleared(name string) bool {
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *AgentSkillMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentSkill unique edge %s", name)
+func (m *AgentHookMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AgentHook unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *AgentSkillMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentSkill edge %s", name)
+func (m *AgentHookMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AgentHook edge %s", name)
 }
 
-// AgentWorkspaceMutation represents an operation that mutates the AgentWorkspace nodes in the graph.
-type AgentWorkspaceMutation struct {
+// AgentProjectMutation represents an operation that mutates the AgentProject nodes in the graph.
+type AgentProjectMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *string
-	create_time   *time.Time
-	update_time   *time.Time
-	user_id       *string
-	name          *string
-	_path         *string
-	git_url       *string
-	clone_status  *string
-	clone_error   *string
-	runtime_id    *string
-	provider_id   *string
-	model         *string
-	effort        *string
-	mode          *string
-	mcp_ids       *[]string
-	appendmcp_ids []string
-	clearedFields map[string]struct{}
-	done          bool
-	oldValue      func(context.Context) (*AgentWorkspace, error)
-	predicates    []predicate.AgentWorkspace
+	op                    Op
+	typ                   string
+	id                    *string
+	create_time           *time.Time
+	update_time           *time.Time
+	model                 *string
+	effort                *string
+	permission_mode       *int32
+	addpermission_mode    *int32
+	sandbox               *int32
+	addsandbox            *int32
+	approval              *int32
+	addapproval           *int32
+	acp_mode              *string
+	output_style          *string
+	service_tier          *string
+	approvals_reviewer    *int32
+	addapprovals_reviewer *int32
+	name                  *string
+	_path                 *string
+	state                 *int32
+	addstate              *int32
+	error                 *string
+	default_agent_id      *string
+	default_account_id    *string
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*AgentProject, error)
+	predicates            []predicate.AgentProject
 }
 
-var _ ent.Mutation = (*AgentWorkspaceMutation)(nil)
+var _ ent.Mutation = (*AgentProjectMutation)(nil)
 
-// agentworkspaceOption allows management of the mutation configuration using functional options.
-type agentworkspaceOption func(*AgentWorkspaceMutation)
+// agentprojectOption allows management of the mutation configuration using functional options.
+type agentprojectOption func(*AgentProjectMutation)
 
-// newAgentWorkspaceMutation creates new mutation for the AgentWorkspace entity.
-func newAgentWorkspaceMutation(c config, op Op, opts ...agentworkspaceOption) *AgentWorkspaceMutation {
-	m := &AgentWorkspaceMutation{
+// newAgentProjectMutation creates new mutation for the AgentProject entity.
+func newAgentProjectMutation(c config, op Op, opts ...agentprojectOption) *AgentProjectMutation {
+	m := &AgentProjectMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeAgentWorkspace,
+		typ:           TypeAgentProject,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -10088,20 +3852,20 @@ func newAgentWorkspaceMutation(c config, op Op, opts ...agentworkspaceOption) *A
 	return m
 }
 
-// withAgentWorkspaceID sets the ID field of the mutation.
-func withAgentWorkspaceID(id string) agentworkspaceOption {
-	return func(m *AgentWorkspaceMutation) {
+// withAgentProjectID sets the ID field of the mutation.
+func withAgentProjectID(id string) agentprojectOption {
+	return func(m *AgentProjectMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *AgentWorkspace
+			value *AgentProject
 		)
-		m.oldValue = func(ctx context.Context) (*AgentWorkspace, error) {
+		m.oldValue = func(ctx context.Context) (*AgentProject, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().AgentWorkspace.Get(ctx, id)
+					value, err = m.Client().AgentProject.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -10110,10 +3874,10 @@ func withAgentWorkspaceID(id string) agentworkspaceOption {
 	}
 }
 
-// withAgentWorkspace sets the old AgentWorkspace of the mutation.
-func withAgentWorkspace(node *AgentWorkspace) agentworkspaceOption {
-	return func(m *AgentWorkspaceMutation) {
-		m.oldValue = func(context.Context) (*AgentWorkspace, error) {
+// withAgentProject sets the old AgentProject of the mutation.
+func withAgentProject(node *AgentProject) agentprojectOption {
+	return func(m *AgentProjectMutation) {
+		m.oldValue = func(context.Context) (*AgentProject, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -10122,7 +3886,7 @@ func withAgentWorkspace(node *AgentWorkspace) agentworkspaceOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AgentWorkspaceMutation) Client() *Client {
+func (m AgentProjectMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -10130,7 +3894,7 @@ func (m AgentWorkspaceMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m AgentWorkspaceMutation) Tx() (*Tx, error) {
+func (m AgentProjectMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("gen: mutation is not running in a transaction")
 	}
@@ -10140,14 +3904,14 @@ func (m AgentWorkspaceMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AgentWorkspace entities.
-func (m *AgentWorkspaceMutation) SetID(id string) {
+// operation is only accepted on creation of AgentProject entities.
+func (m *AgentProjectMutation) SetID(id string) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *AgentWorkspaceMutation) ID() (id string, exists bool) {
+func (m *AgentProjectMutation) ID() (id string, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -10158,7 +3922,7 @@ func (m *AgentWorkspaceMutation) ID() (id string, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *AgentWorkspaceMutation) IDs(ctx context.Context) ([]string, error) {
+func (m *AgentProjectMutation) IDs(ctx context.Context) ([]string, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
@@ -10167,19 +3931,19 @@ func (m *AgentWorkspaceMutation) IDs(ctx context.Context) ([]string, error) {
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AgentWorkspace.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().AgentProject.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
 // SetCreateTime sets the "create_time" field.
-func (m *AgentWorkspaceMutation) SetCreateTime(t time.Time) {
+func (m *AgentProjectMutation) SetCreateTime(t time.Time) {
 	m.create_time = &t
 }
 
 // CreateTime returns the value of the "create_time" field in the mutation.
-func (m *AgentWorkspaceMutation) CreateTime() (r time.Time, exists bool) {
+func (m *AgentProjectMutation) CreateTime() (r time.Time, exists bool) {
 	v := m.create_time
 	if v == nil {
 		return
@@ -10187,10 +3951,10 @@ func (m *AgentWorkspaceMutation) CreateTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldCreateTime returns the old "create_time" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
+// OldCreateTime returns the old "create_time" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+func (m *AgentProjectMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
 	}
@@ -10205,17 +3969,17 @@ func (m *AgentWorkspaceMutation) OldCreateTime(ctx context.Context) (v time.Time
 }
 
 // ResetCreateTime resets all changes to the "create_time" field.
-func (m *AgentWorkspaceMutation) ResetCreateTime() {
+func (m *AgentProjectMutation) ResetCreateTime() {
 	m.create_time = nil
 }
 
 // SetUpdateTime sets the "update_time" field.
-func (m *AgentWorkspaceMutation) SetUpdateTime(t time.Time) {
+func (m *AgentProjectMutation) SetUpdateTime(t time.Time) {
 	m.update_time = &t
 }
 
 // UpdateTime returns the value of the "update_time" field in the mutation.
-func (m *AgentWorkspaceMutation) UpdateTime() (r time.Time, exists bool) {
+func (m *AgentProjectMutation) UpdateTime() (r time.Time, exists bool) {
 	v := m.update_time
 	if v == nil {
 		return
@@ -10223,10 +3987,10 @@ func (m *AgentWorkspaceMutation) UpdateTime() (r time.Time, exists bool) {
 	return *v, true
 }
 
-// OldUpdateTime returns the old "update_time" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
+// OldUpdateTime returns the old "update_time" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+func (m *AgentProjectMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
 	}
@@ -10241,305 +4005,17 @@ func (m *AgentWorkspaceMutation) OldUpdateTime(ctx context.Context) (v time.Time
 }
 
 // ResetUpdateTime resets all changes to the "update_time" field.
-func (m *AgentWorkspaceMutation) ResetUpdateTime() {
+func (m *AgentProjectMutation) ResetUpdateTime() {
 	m.update_time = nil
 }
 
-// SetUserID sets the "user_id" field.
-func (m *AgentWorkspaceMutation) SetUserID(s string) {
-	m.user_id = &s
-}
-
-// UserID returns the value of the "user_id" field in the mutation.
-func (m *AgentWorkspaceMutation) UserID() (r string, exists bool) {
-	v := m.user_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUserID returns the old "user_id" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldUserID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUserID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
-	}
-	return oldValue.UserID, nil
-}
-
-// ResetUserID resets all changes to the "user_id" field.
-func (m *AgentWorkspaceMutation) ResetUserID() {
-	m.user_id = nil
-}
-
-// SetName sets the "name" field.
-func (m *AgentWorkspaceMutation) SetName(s string) {
-	m.name = &s
-}
-
-// Name returns the value of the "name" field in the mutation.
-func (m *AgentWorkspaceMutation) Name() (r string, exists bool) {
-	v := m.name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldName returns the old "name" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
-	}
-	return oldValue.Name, nil
-}
-
-// ResetName resets all changes to the "name" field.
-func (m *AgentWorkspaceMutation) ResetName() {
-	m.name = nil
-}
-
-// SetPath sets the "path" field.
-func (m *AgentWorkspaceMutation) SetPath(s string) {
-	m._path = &s
-}
-
-// Path returns the value of the "path" field in the mutation.
-func (m *AgentWorkspaceMutation) Path() (r string, exists bool) {
-	v := m._path
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldPath returns the old "path" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldPath(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPath is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPath requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPath: %w", err)
-	}
-	return oldValue.Path, nil
-}
-
-// ResetPath resets all changes to the "path" field.
-func (m *AgentWorkspaceMutation) ResetPath() {
-	m._path = nil
-}
-
-// SetGitURL sets the "git_url" field.
-func (m *AgentWorkspaceMutation) SetGitURL(s string) {
-	m.git_url = &s
-}
-
-// GitURL returns the value of the "git_url" field in the mutation.
-func (m *AgentWorkspaceMutation) GitURL() (r string, exists bool) {
-	v := m.git_url
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldGitURL returns the old "git_url" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldGitURL(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldGitURL is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldGitURL requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldGitURL: %w", err)
-	}
-	return oldValue.GitURL, nil
-}
-
-// ResetGitURL resets all changes to the "git_url" field.
-func (m *AgentWorkspaceMutation) ResetGitURL() {
-	m.git_url = nil
-}
-
-// SetCloneStatus sets the "clone_status" field.
-func (m *AgentWorkspaceMutation) SetCloneStatus(s string) {
-	m.clone_status = &s
-}
-
-// CloneStatus returns the value of the "clone_status" field in the mutation.
-func (m *AgentWorkspaceMutation) CloneStatus() (r string, exists bool) {
-	v := m.clone_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCloneStatus returns the old "clone_status" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldCloneStatus(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCloneStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCloneStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCloneStatus: %w", err)
-	}
-	return oldValue.CloneStatus, nil
-}
-
-// ResetCloneStatus resets all changes to the "clone_status" field.
-func (m *AgentWorkspaceMutation) ResetCloneStatus() {
-	m.clone_status = nil
-}
-
-// SetCloneError sets the "clone_error" field.
-func (m *AgentWorkspaceMutation) SetCloneError(s string) {
-	m.clone_error = &s
-}
-
-// CloneError returns the value of the "clone_error" field in the mutation.
-func (m *AgentWorkspaceMutation) CloneError() (r string, exists bool) {
-	v := m.clone_error
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCloneError returns the old "clone_error" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldCloneError(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCloneError is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCloneError requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCloneError: %w", err)
-	}
-	return oldValue.CloneError, nil
-}
-
-// ResetCloneError resets all changes to the "clone_error" field.
-func (m *AgentWorkspaceMutation) ResetCloneError() {
-	m.clone_error = nil
-}
-
-// SetRuntimeID sets the "runtime_id" field.
-func (m *AgentWorkspaceMutation) SetRuntimeID(s string) {
-	m.runtime_id = &s
-}
-
-// RuntimeID returns the value of the "runtime_id" field in the mutation.
-func (m *AgentWorkspaceMutation) RuntimeID() (r string, exists bool) {
-	v := m.runtime_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldRuntimeID returns the old "runtime_id" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldRuntimeID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldRuntimeID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldRuntimeID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldRuntimeID: %w", err)
-	}
-	return oldValue.RuntimeID, nil
-}
-
-// ResetRuntimeID resets all changes to the "runtime_id" field.
-func (m *AgentWorkspaceMutation) ResetRuntimeID() {
-	m.runtime_id = nil
-}
-
-// SetProviderID sets the "provider_id" field.
-func (m *AgentWorkspaceMutation) SetProviderID(s string) {
-	m.provider_id = &s
-}
-
-// ProviderID returns the value of the "provider_id" field in the mutation.
-func (m *AgentWorkspaceMutation) ProviderID() (r string, exists bool) {
-	v := m.provider_id
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldProviderID returns the old "provider_id" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldProviderID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldProviderID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldProviderID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldProviderID: %w", err)
-	}
-	return oldValue.ProviderID, nil
-}
-
-// ResetProviderID resets all changes to the "provider_id" field.
-func (m *AgentWorkspaceMutation) ResetProviderID() {
-	m.provider_id = nil
-}
-
 // SetModel sets the "model" field.
-func (m *AgentWorkspaceMutation) SetModel(s string) {
+func (m *AgentProjectMutation) SetModel(s string) {
 	m.model = &s
 }
 
 // Model returns the value of the "model" field in the mutation.
-func (m *AgentWorkspaceMutation) Model() (r string, exists bool) {
+func (m *AgentProjectMutation) Model() (r string, exists bool) {
 	v := m.model
 	if v == nil {
 		return
@@ -10547,10 +4023,10 @@ func (m *AgentWorkspaceMutation) Model() (r string, exists bool) {
 	return *v, true
 }
 
-// OldModel returns the old "model" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
+// OldModel returns the old "model" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldModel(ctx context.Context) (v string, err error) {
+func (m *AgentProjectMutation) OldModel(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldModel is only allowed on UpdateOne operations")
 	}
@@ -10565,17 +4041,17 @@ func (m *AgentWorkspaceMutation) OldModel(ctx context.Context) (v string, err er
 }
 
 // ResetModel resets all changes to the "model" field.
-func (m *AgentWorkspaceMutation) ResetModel() {
+func (m *AgentProjectMutation) ResetModel() {
 	m.model = nil
 }
 
 // SetEffort sets the "effort" field.
-func (m *AgentWorkspaceMutation) SetEffort(s string) {
+func (m *AgentProjectMutation) SetEffort(s string) {
 	m.effort = &s
 }
 
 // Effort returns the value of the "effort" field in the mutation.
-func (m *AgentWorkspaceMutation) Effort() (r string, exists bool) {
+func (m *AgentProjectMutation) Effort() (r string, exists bool) {
 	v := m.effort
 	if v == nil {
 		return
@@ -10583,10 +4059,10 @@ func (m *AgentWorkspaceMutation) Effort() (r string, exists bool) {
 	return *v, true
 }
 
-// OldEffort returns the old "effort" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
+// OldEffort returns the old "effort" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldEffort(ctx context.Context) (v string, err error) {
+func (m *AgentProjectMutation) OldEffort(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldEffort is only allowed on UpdateOne operations")
 	}
@@ -10601,120 +4077,587 @@ func (m *AgentWorkspaceMutation) OldEffort(ctx context.Context) (v string, err e
 }
 
 // ResetEffort resets all changes to the "effort" field.
-func (m *AgentWorkspaceMutation) ResetEffort() {
+func (m *AgentProjectMutation) ResetEffort() {
 	m.effort = nil
 }
 
-// SetMode sets the "mode" field.
-func (m *AgentWorkspaceMutation) SetMode(s string) {
-	m.mode = &s
+// SetPermissionMode sets the "permission_mode" field.
+func (m *AgentProjectMutation) SetPermissionMode(i int32) {
+	m.permission_mode = &i
+	m.addpermission_mode = nil
 }
 
-// Mode returns the value of the "mode" field in the mutation.
-func (m *AgentWorkspaceMutation) Mode() (r string, exists bool) {
-	v := m.mode
+// PermissionMode returns the value of the "permission_mode" field in the mutation.
+func (m *AgentProjectMutation) PermissionMode() (r int32, exists bool) {
+	v := m.permission_mode
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMode returns the old "mode" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
+// OldPermissionMode returns the old "permission_mode" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldMode(ctx context.Context) (v string, err error) {
+func (m *AgentProjectMutation) OldPermissionMode(ctx context.Context) (v int32, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMode is only allowed on UpdateOne operations")
+		return v, errors.New("OldPermissionMode is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMode requires an ID field in the mutation")
+		return v, errors.New("OldPermissionMode requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMode: %w", err)
+		return v, fmt.Errorf("querying old value for OldPermissionMode: %w", err)
 	}
-	return oldValue.Mode, nil
+	return oldValue.PermissionMode, nil
 }
 
-// ResetMode resets all changes to the "mode" field.
-func (m *AgentWorkspaceMutation) ResetMode() {
-	m.mode = nil
+// AddPermissionMode adds i to the "permission_mode" field.
+func (m *AgentProjectMutation) AddPermissionMode(i int32) {
+	if m.addpermission_mode != nil {
+		*m.addpermission_mode += i
+	} else {
+		m.addpermission_mode = &i
+	}
 }
 
-// SetMcpIds sets the "mcp_ids" field.
-func (m *AgentWorkspaceMutation) SetMcpIds(s []string) {
-	m.mcp_ids = &s
-	m.appendmcp_ids = nil
-}
-
-// McpIds returns the value of the "mcp_ids" field in the mutation.
-func (m *AgentWorkspaceMutation) McpIds() (r []string, exists bool) {
-	v := m.mcp_ids
+// AddedPermissionMode returns the value that was added to the "permission_mode" field in this mutation.
+func (m *AgentProjectMutation) AddedPermissionMode() (r int32, exists bool) {
+	v := m.addpermission_mode
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldMcpIds returns the old "mcp_ids" field's value of the AgentWorkspace entity.
-// If the AgentWorkspace object wasn't provided to the builder, the object is fetched from the database.
+// ResetPermissionMode resets all changes to the "permission_mode" field.
+func (m *AgentProjectMutation) ResetPermissionMode() {
+	m.permission_mode = nil
+	m.addpermission_mode = nil
+}
+
+// SetSandbox sets the "sandbox" field.
+func (m *AgentProjectMutation) SetSandbox(i int32) {
+	m.sandbox = &i
+	m.addsandbox = nil
+}
+
+// Sandbox returns the value of the "sandbox" field in the mutation.
+func (m *AgentProjectMutation) Sandbox() (r int32, exists bool) {
+	v := m.sandbox
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSandbox returns the old "sandbox" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentWorkspaceMutation) OldMcpIds(ctx context.Context) (v []string, err error) {
+func (m *AgentProjectMutation) OldSandbox(ctx context.Context) (v int32, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldMcpIds is only allowed on UpdateOne operations")
+		return v, errors.New("OldSandbox is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldMcpIds requires an ID field in the mutation")
+		return v, errors.New("OldSandbox requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldMcpIds: %w", err)
+		return v, fmt.Errorf("querying old value for OldSandbox: %w", err)
 	}
-	return oldValue.McpIds, nil
+	return oldValue.Sandbox, nil
 }
 
-// AppendMcpIds adds s to the "mcp_ids" field.
-func (m *AgentWorkspaceMutation) AppendMcpIds(s []string) {
-	m.appendmcp_ids = append(m.appendmcp_ids, s...)
-}
-
-// AppendedMcpIds returns the list of values that were appended to the "mcp_ids" field in this mutation.
-func (m *AgentWorkspaceMutation) AppendedMcpIds() ([]string, bool) {
-	if len(m.appendmcp_ids) == 0 {
-		return nil, false
+// AddSandbox adds i to the "sandbox" field.
+func (m *AgentProjectMutation) AddSandbox(i int32) {
+	if m.addsandbox != nil {
+		*m.addsandbox += i
+	} else {
+		m.addsandbox = &i
 	}
-	return m.appendmcp_ids, true
 }
 
-// ClearMcpIds clears the value of the "mcp_ids" field.
-func (m *AgentWorkspaceMutation) ClearMcpIds() {
-	m.mcp_ids = nil
-	m.appendmcp_ids = nil
-	m.clearedFields[agentworkspace.FieldMcpIds] = struct{}{}
+// AddedSandbox returns the value that was added to the "sandbox" field in this mutation.
+func (m *AgentProjectMutation) AddedSandbox() (r int32, exists bool) {
+	v := m.addsandbox
+	if v == nil {
+		return
+	}
+	return *v, true
 }
 
-// McpIdsCleared returns if the "mcp_ids" field was cleared in this mutation.
-func (m *AgentWorkspaceMutation) McpIdsCleared() bool {
-	_, ok := m.clearedFields[agentworkspace.FieldMcpIds]
-	return ok
+// ResetSandbox resets all changes to the "sandbox" field.
+func (m *AgentProjectMutation) ResetSandbox() {
+	m.sandbox = nil
+	m.addsandbox = nil
 }
 
-// ResetMcpIds resets all changes to the "mcp_ids" field.
-func (m *AgentWorkspaceMutation) ResetMcpIds() {
-	m.mcp_ids = nil
-	m.appendmcp_ids = nil
-	delete(m.clearedFields, agentworkspace.FieldMcpIds)
+// SetApproval sets the "approval" field.
+func (m *AgentProjectMutation) SetApproval(i int32) {
+	m.approval = &i
+	m.addapproval = nil
 }
 
-// Where appends a list predicates to the AgentWorkspaceMutation builder.
-func (m *AgentWorkspaceMutation) Where(ps ...predicate.AgentWorkspace) {
+// Approval returns the value of the "approval" field in the mutation.
+func (m *AgentProjectMutation) Approval() (r int32, exists bool) {
+	v := m.approval
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApproval returns the old "approval" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldApproval(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApproval is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApproval requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApproval: %w", err)
+	}
+	return oldValue.Approval, nil
+}
+
+// AddApproval adds i to the "approval" field.
+func (m *AgentProjectMutation) AddApproval(i int32) {
+	if m.addapproval != nil {
+		*m.addapproval += i
+	} else {
+		m.addapproval = &i
+	}
+}
+
+// AddedApproval returns the value that was added to the "approval" field in this mutation.
+func (m *AgentProjectMutation) AddedApproval() (r int32, exists bool) {
+	v := m.addapproval
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetApproval resets all changes to the "approval" field.
+func (m *AgentProjectMutation) ResetApproval() {
+	m.approval = nil
+	m.addapproval = nil
+}
+
+// SetAcpMode sets the "acp_mode" field.
+func (m *AgentProjectMutation) SetAcpMode(s string) {
+	m.acp_mode = &s
+}
+
+// AcpMode returns the value of the "acp_mode" field in the mutation.
+func (m *AgentProjectMutation) AcpMode() (r string, exists bool) {
+	v := m.acp_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAcpMode returns the old "acp_mode" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldAcpMode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAcpMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAcpMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAcpMode: %w", err)
+	}
+	return oldValue.AcpMode, nil
+}
+
+// ResetAcpMode resets all changes to the "acp_mode" field.
+func (m *AgentProjectMutation) ResetAcpMode() {
+	m.acp_mode = nil
+}
+
+// SetOutputStyle sets the "output_style" field.
+func (m *AgentProjectMutation) SetOutputStyle(s string) {
+	m.output_style = &s
+}
+
+// OutputStyle returns the value of the "output_style" field in the mutation.
+func (m *AgentProjectMutation) OutputStyle() (r string, exists bool) {
+	v := m.output_style
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutputStyle returns the old "output_style" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldOutputStyle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutputStyle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutputStyle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutputStyle: %w", err)
+	}
+	return oldValue.OutputStyle, nil
+}
+
+// ResetOutputStyle resets all changes to the "output_style" field.
+func (m *AgentProjectMutation) ResetOutputStyle() {
+	m.output_style = nil
+}
+
+// SetServiceTier sets the "service_tier" field.
+func (m *AgentProjectMutation) SetServiceTier(s string) {
+	m.service_tier = &s
+}
+
+// ServiceTier returns the value of the "service_tier" field in the mutation.
+func (m *AgentProjectMutation) ServiceTier() (r string, exists bool) {
+	v := m.service_tier
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServiceTier returns the old "service_tier" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldServiceTier(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServiceTier is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServiceTier requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServiceTier: %w", err)
+	}
+	return oldValue.ServiceTier, nil
+}
+
+// ResetServiceTier resets all changes to the "service_tier" field.
+func (m *AgentProjectMutation) ResetServiceTier() {
+	m.service_tier = nil
+}
+
+// SetApprovalsReviewer sets the "approvals_reviewer" field.
+func (m *AgentProjectMutation) SetApprovalsReviewer(i int32) {
+	m.approvals_reviewer = &i
+	m.addapprovals_reviewer = nil
+}
+
+// ApprovalsReviewer returns the value of the "approvals_reviewer" field in the mutation.
+func (m *AgentProjectMutation) ApprovalsReviewer() (r int32, exists bool) {
+	v := m.approvals_reviewer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovalsReviewer returns the old "approvals_reviewer" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldApprovalsReviewer(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovalsReviewer is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovalsReviewer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovalsReviewer: %w", err)
+	}
+	return oldValue.ApprovalsReviewer, nil
+}
+
+// AddApprovalsReviewer adds i to the "approvals_reviewer" field.
+func (m *AgentProjectMutation) AddApprovalsReviewer(i int32) {
+	if m.addapprovals_reviewer != nil {
+		*m.addapprovals_reviewer += i
+	} else {
+		m.addapprovals_reviewer = &i
+	}
+}
+
+// AddedApprovalsReviewer returns the value that was added to the "approvals_reviewer" field in this mutation.
+func (m *AgentProjectMutation) AddedApprovalsReviewer() (r int32, exists bool) {
+	v := m.addapprovals_reviewer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetApprovalsReviewer resets all changes to the "approvals_reviewer" field.
+func (m *AgentProjectMutation) ResetApprovalsReviewer() {
+	m.approvals_reviewer = nil
+	m.addapprovals_reviewer = nil
+}
+
+// SetName sets the "name" field.
+func (m *AgentProjectMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *AgentProjectMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *AgentProjectMutation) ResetName() {
+	m.name = nil
+}
+
+// SetPath sets the "path" field.
+func (m *AgentProjectMutation) SetPath(s string) {
+	m._path = &s
+}
+
+// Path returns the value of the "path" field in the mutation.
+func (m *AgentProjectMutation) Path() (r string, exists bool) {
+	v := m._path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPath returns the old "path" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldPath(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPath: %w", err)
+	}
+	return oldValue.Path, nil
+}
+
+// ResetPath resets all changes to the "path" field.
+func (m *AgentProjectMutation) ResetPath() {
+	m._path = nil
+}
+
+// SetState sets the "state" field.
+func (m *AgentProjectMutation) SetState(i int32) {
+	m.state = &i
+	m.addstate = nil
+}
+
+// State returns the value of the "state" field in the mutation.
+func (m *AgentProjectMutation) State() (r int32, exists bool) {
+	v := m.state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldState returns the old "state" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldState(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldState is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldState: %w", err)
+	}
+	return oldValue.State, nil
+}
+
+// AddState adds i to the "state" field.
+func (m *AgentProjectMutation) AddState(i int32) {
+	if m.addstate != nil {
+		*m.addstate += i
+	} else {
+		m.addstate = &i
+	}
+}
+
+// AddedState returns the value that was added to the "state" field in this mutation.
+func (m *AgentProjectMutation) AddedState() (r int32, exists bool) {
+	v := m.addstate
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetState resets all changes to the "state" field.
+func (m *AgentProjectMutation) ResetState() {
+	m.state = nil
+	m.addstate = nil
+}
+
+// SetError sets the "error" field.
+func (m *AgentProjectMutation) SetError(s string) {
+	m.error = &s
+}
+
+// Error returns the value of the "error" field in the mutation.
+func (m *AgentProjectMutation) Error() (r string, exists bool) {
+	v := m.error
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldError returns the old "error" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldError(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldError is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldError requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldError: %w", err)
+	}
+	return oldValue.Error, nil
+}
+
+// ResetError resets all changes to the "error" field.
+func (m *AgentProjectMutation) ResetError() {
+	m.error = nil
+}
+
+// SetDefaultAgentID sets the "default_agent_id" field.
+func (m *AgentProjectMutation) SetDefaultAgentID(s string) {
+	m.default_agent_id = &s
+}
+
+// DefaultAgentID returns the value of the "default_agent_id" field in the mutation.
+func (m *AgentProjectMutation) DefaultAgentID() (r string, exists bool) {
+	v := m.default_agent_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDefaultAgentID returns the old "default_agent_id" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldDefaultAgentID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDefaultAgentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDefaultAgentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDefaultAgentID: %w", err)
+	}
+	return oldValue.DefaultAgentID, nil
+}
+
+// ResetDefaultAgentID resets all changes to the "default_agent_id" field.
+func (m *AgentProjectMutation) ResetDefaultAgentID() {
+	m.default_agent_id = nil
+}
+
+// SetDefaultAccountID sets the "default_account_id" field.
+func (m *AgentProjectMutation) SetDefaultAccountID(s string) {
+	m.default_account_id = &s
+}
+
+// DefaultAccountID returns the value of the "default_account_id" field in the mutation.
+func (m *AgentProjectMutation) DefaultAccountID() (r string, exists bool) {
+	v := m.default_account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDefaultAccountID returns the old "default_account_id" field's value of the AgentProject entity.
+// If the AgentProject object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentProjectMutation) OldDefaultAccountID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDefaultAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDefaultAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDefaultAccountID: %w", err)
+	}
+	return oldValue.DefaultAccountID, nil
+}
+
+// ResetDefaultAccountID resets all changes to the "default_account_id" field.
+func (m *AgentProjectMutation) ResetDefaultAccountID() {
+	m.default_account_id = nil
+}
+
+// Where appends a list predicates to the AgentProjectMutation builder.
+func (m *AgentProjectMutation) Where(ps ...predicate.AgentProject) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the AgentWorkspaceMutation builder. Using this method,
+// WhereP appends storage-level predicates to the AgentProjectMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AgentWorkspaceMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AgentWorkspace, len(ps))
+func (m *AgentProjectMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AgentProject, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -10722,66 +4665,75 @@ func (m *AgentWorkspaceMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *AgentWorkspaceMutation) Op() Op {
+func (m *AgentProjectMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *AgentWorkspaceMutation) SetOp(op Op) {
+func (m *AgentProjectMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (AgentWorkspace).
-func (m *AgentWorkspaceMutation) Type() string {
+// Type returns the node type of this mutation (AgentProject).
+func (m *AgentProjectMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *AgentWorkspaceMutation) Fields() []string {
-	fields := make([]string, 0, 14)
+func (m *AgentProjectMutation) Fields() []string {
+	fields := make([]string, 0, 17)
 	if m.create_time != nil {
-		fields = append(fields, agentworkspace.FieldCreateTime)
+		fields = append(fields, agentproject.FieldCreateTime)
 	}
 	if m.update_time != nil {
-		fields = append(fields, agentworkspace.FieldUpdateTime)
-	}
-	if m.user_id != nil {
-		fields = append(fields, agentworkspace.FieldUserID)
-	}
-	if m.name != nil {
-		fields = append(fields, agentworkspace.FieldName)
-	}
-	if m._path != nil {
-		fields = append(fields, agentworkspace.FieldPath)
-	}
-	if m.git_url != nil {
-		fields = append(fields, agentworkspace.FieldGitURL)
-	}
-	if m.clone_status != nil {
-		fields = append(fields, agentworkspace.FieldCloneStatus)
-	}
-	if m.clone_error != nil {
-		fields = append(fields, agentworkspace.FieldCloneError)
-	}
-	if m.runtime_id != nil {
-		fields = append(fields, agentworkspace.FieldRuntimeID)
-	}
-	if m.provider_id != nil {
-		fields = append(fields, agentworkspace.FieldProviderID)
+		fields = append(fields, agentproject.FieldUpdateTime)
 	}
 	if m.model != nil {
-		fields = append(fields, agentworkspace.FieldModel)
+		fields = append(fields, agentproject.FieldModel)
 	}
 	if m.effort != nil {
-		fields = append(fields, agentworkspace.FieldEffort)
+		fields = append(fields, agentproject.FieldEffort)
 	}
-	if m.mode != nil {
-		fields = append(fields, agentworkspace.FieldMode)
+	if m.permission_mode != nil {
+		fields = append(fields, agentproject.FieldPermissionMode)
 	}
-	if m.mcp_ids != nil {
-		fields = append(fields, agentworkspace.FieldMcpIds)
+	if m.sandbox != nil {
+		fields = append(fields, agentproject.FieldSandbox)
+	}
+	if m.approval != nil {
+		fields = append(fields, agentproject.FieldApproval)
+	}
+	if m.acp_mode != nil {
+		fields = append(fields, agentproject.FieldAcpMode)
+	}
+	if m.output_style != nil {
+		fields = append(fields, agentproject.FieldOutputStyle)
+	}
+	if m.service_tier != nil {
+		fields = append(fields, agentproject.FieldServiceTier)
+	}
+	if m.approvals_reviewer != nil {
+		fields = append(fields, agentproject.FieldApprovalsReviewer)
+	}
+	if m.name != nil {
+		fields = append(fields, agentproject.FieldName)
+	}
+	if m._path != nil {
+		fields = append(fields, agentproject.FieldPath)
+	}
+	if m.state != nil {
+		fields = append(fields, agentproject.FieldState)
+	}
+	if m.error != nil {
+		fields = append(fields, agentproject.FieldError)
+	}
+	if m.default_agent_id != nil {
+		fields = append(fields, agentproject.FieldDefaultAgentID)
+	}
+	if m.default_account_id != nil {
+		fields = append(fields, agentproject.FieldDefaultAccountID)
 	}
 	return fields
 }
@@ -10789,36 +4741,42 @@ func (m *AgentWorkspaceMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *AgentWorkspaceMutation) Field(name string) (ent.Value, bool) {
+func (m *AgentProjectMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case agentworkspace.FieldCreateTime:
+	case agentproject.FieldCreateTime:
 		return m.CreateTime()
-	case agentworkspace.FieldUpdateTime:
+	case agentproject.FieldUpdateTime:
 		return m.UpdateTime()
-	case agentworkspace.FieldUserID:
-		return m.UserID()
-	case agentworkspace.FieldName:
-		return m.Name()
-	case agentworkspace.FieldPath:
-		return m.Path()
-	case agentworkspace.FieldGitURL:
-		return m.GitURL()
-	case agentworkspace.FieldCloneStatus:
-		return m.CloneStatus()
-	case agentworkspace.FieldCloneError:
-		return m.CloneError()
-	case agentworkspace.FieldRuntimeID:
-		return m.RuntimeID()
-	case agentworkspace.FieldProviderID:
-		return m.ProviderID()
-	case agentworkspace.FieldModel:
+	case agentproject.FieldModel:
 		return m.Model()
-	case agentworkspace.FieldEffort:
+	case agentproject.FieldEffort:
 		return m.Effort()
-	case agentworkspace.FieldMode:
-		return m.Mode()
-	case agentworkspace.FieldMcpIds:
-		return m.McpIds()
+	case agentproject.FieldPermissionMode:
+		return m.PermissionMode()
+	case agentproject.FieldSandbox:
+		return m.Sandbox()
+	case agentproject.FieldApproval:
+		return m.Approval()
+	case agentproject.FieldAcpMode:
+		return m.AcpMode()
+	case agentproject.FieldOutputStyle:
+		return m.OutputStyle()
+	case agentproject.FieldServiceTier:
+		return m.ServiceTier()
+	case agentproject.FieldApprovalsReviewer:
+		return m.ApprovalsReviewer()
+	case agentproject.FieldName:
+		return m.Name()
+	case agentproject.FieldPath:
+		return m.Path()
+	case agentproject.FieldState:
+		return m.State()
+	case agentproject.FieldError:
+		return m.Error()
+	case agentproject.FieldDefaultAgentID:
+		return m.DefaultAgentID()
+	case agentproject.FieldDefaultAccountID:
+		return m.DefaultAccountID()
 	}
 	return nil, false
 }
@@ -10826,293 +4784,3749 @@ func (m *AgentWorkspaceMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *AgentWorkspaceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *AgentProjectMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case agentworkspace.FieldCreateTime:
+	case agentproject.FieldCreateTime:
 		return m.OldCreateTime(ctx)
-	case agentworkspace.FieldUpdateTime:
+	case agentproject.FieldUpdateTime:
 		return m.OldUpdateTime(ctx)
-	case agentworkspace.FieldUserID:
-		return m.OldUserID(ctx)
-	case agentworkspace.FieldName:
-		return m.OldName(ctx)
-	case agentworkspace.FieldPath:
-		return m.OldPath(ctx)
-	case agentworkspace.FieldGitURL:
-		return m.OldGitURL(ctx)
-	case agentworkspace.FieldCloneStatus:
-		return m.OldCloneStatus(ctx)
-	case agentworkspace.FieldCloneError:
-		return m.OldCloneError(ctx)
-	case agentworkspace.FieldRuntimeID:
-		return m.OldRuntimeID(ctx)
-	case agentworkspace.FieldProviderID:
-		return m.OldProviderID(ctx)
-	case agentworkspace.FieldModel:
+	case agentproject.FieldModel:
 		return m.OldModel(ctx)
-	case agentworkspace.FieldEffort:
+	case agentproject.FieldEffort:
 		return m.OldEffort(ctx)
-	case agentworkspace.FieldMode:
-		return m.OldMode(ctx)
-	case agentworkspace.FieldMcpIds:
-		return m.OldMcpIds(ctx)
+	case agentproject.FieldPermissionMode:
+		return m.OldPermissionMode(ctx)
+	case agentproject.FieldSandbox:
+		return m.OldSandbox(ctx)
+	case agentproject.FieldApproval:
+		return m.OldApproval(ctx)
+	case agentproject.FieldAcpMode:
+		return m.OldAcpMode(ctx)
+	case agentproject.FieldOutputStyle:
+		return m.OldOutputStyle(ctx)
+	case agentproject.FieldServiceTier:
+		return m.OldServiceTier(ctx)
+	case agentproject.FieldApprovalsReviewer:
+		return m.OldApprovalsReviewer(ctx)
+	case agentproject.FieldName:
+		return m.OldName(ctx)
+	case agentproject.FieldPath:
+		return m.OldPath(ctx)
+	case agentproject.FieldState:
+		return m.OldState(ctx)
+	case agentproject.FieldError:
+		return m.OldError(ctx)
+	case agentproject.FieldDefaultAgentID:
+		return m.OldDefaultAgentID(ctx)
+	case agentproject.FieldDefaultAccountID:
+		return m.OldDefaultAccountID(ctx)
 	}
-	return nil, fmt.Errorf("unknown AgentWorkspace field %s", name)
+	return nil, fmt.Errorf("unknown AgentProject field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *AgentWorkspaceMutation) SetField(name string, value ent.Value) error {
+func (m *AgentProjectMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case agentworkspace.FieldCreateTime:
+	case agentproject.FieldCreateTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCreateTime(v)
 		return nil
-	case agentworkspace.FieldUpdateTime:
+	case agentproject.FieldUpdateTime:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdateTime(v)
 		return nil
-	case agentworkspace.FieldUserID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUserID(v)
-		return nil
-	case agentworkspace.FieldName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetName(v)
-		return nil
-	case agentworkspace.FieldPath:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetPath(v)
-		return nil
-	case agentworkspace.FieldGitURL:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetGitURL(v)
-		return nil
-	case agentworkspace.FieldCloneStatus:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCloneStatus(v)
-		return nil
-	case agentworkspace.FieldCloneError:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCloneError(v)
-		return nil
-	case agentworkspace.FieldRuntimeID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRuntimeID(v)
-		return nil
-	case agentworkspace.FieldProviderID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetProviderID(v)
-		return nil
-	case agentworkspace.FieldModel:
+	case agentproject.FieldModel:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetModel(v)
 		return nil
-	case agentworkspace.FieldEffort:
+	case agentproject.FieldEffort:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEffort(v)
 		return nil
-	case agentworkspace.FieldMode:
+	case agentproject.FieldPermissionMode:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPermissionMode(v)
+		return nil
+	case agentproject.FieldSandbox:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSandbox(v)
+		return nil
+	case agentproject.FieldApproval:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApproval(v)
+		return nil
+	case agentproject.FieldAcpMode:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMode(v)
+		m.SetAcpMode(v)
 		return nil
-	case agentworkspace.FieldMcpIds:
-		v, ok := value.([]string)
+	case agentproject.FieldOutputStyle:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetMcpIds(v)
+		m.SetOutputStyle(v)
+		return nil
+	case agentproject.FieldServiceTier:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServiceTier(v)
+		return nil
+	case agentproject.FieldApprovalsReviewer:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovalsReviewer(v)
+		return nil
+	case agentproject.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case agentproject.FieldPath:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPath(v)
+		return nil
+	case agentproject.FieldState:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetState(v)
+		return nil
+	case agentproject.FieldError:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetError(v)
+		return nil
+	case agentproject.FieldDefaultAgentID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDefaultAgentID(v)
+		return nil
+	case agentproject.FieldDefaultAccountID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDefaultAccountID(v)
 		return nil
 	}
-	return fmt.Errorf("unknown AgentWorkspace field %s", name)
+	return fmt.Errorf("unknown AgentProject field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *AgentWorkspaceMutation) AddedFields() []string {
-	return nil
+func (m *AgentProjectMutation) AddedFields() []string {
+	var fields []string
+	if m.addpermission_mode != nil {
+		fields = append(fields, agentproject.FieldPermissionMode)
+	}
+	if m.addsandbox != nil {
+		fields = append(fields, agentproject.FieldSandbox)
+	}
+	if m.addapproval != nil {
+		fields = append(fields, agentproject.FieldApproval)
+	}
+	if m.addapprovals_reviewer != nil {
+		fields = append(fields, agentproject.FieldApprovalsReviewer)
+	}
+	if m.addstate != nil {
+		fields = append(fields, agentproject.FieldState)
+	}
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *AgentWorkspaceMutation) AddedField(name string) (ent.Value, bool) {
+func (m *AgentProjectMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case agentproject.FieldPermissionMode:
+		return m.AddedPermissionMode()
+	case agentproject.FieldSandbox:
+		return m.AddedSandbox()
+	case agentproject.FieldApproval:
+		return m.AddedApproval()
+	case agentproject.FieldApprovalsReviewer:
+		return m.AddedApprovalsReviewer()
+	case agentproject.FieldState:
+		return m.AddedState()
+	}
 	return nil, false
 }
 
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *AgentWorkspaceMutation) AddField(name string, value ent.Value) error {
+func (m *AgentProjectMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case agentproject.FieldPermissionMode:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPermissionMode(v)
+		return nil
+	case agentproject.FieldSandbox:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSandbox(v)
+		return nil
+	case agentproject.FieldApproval:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddApproval(v)
+		return nil
+	case agentproject.FieldApprovalsReviewer:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddApprovalsReviewer(v)
+		return nil
+	case agentproject.FieldState:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddState(v)
+		return nil
 	}
-	return fmt.Errorf("unknown AgentWorkspace numeric field %s", name)
+	return fmt.Errorf("unknown AgentProject numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *AgentWorkspaceMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(agentworkspace.FieldMcpIds) {
-		fields = append(fields, agentworkspace.FieldMcpIds)
-	}
-	return fields
+func (m *AgentProjectMutation) ClearedFields() []string {
+	return nil
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *AgentWorkspaceMutation) FieldCleared(name string) bool {
+func (m *AgentProjectMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *AgentWorkspaceMutation) ClearField(name string) error {
-	switch name {
-	case agentworkspace.FieldMcpIds:
-		m.ClearMcpIds()
-		return nil
-	}
-	return fmt.Errorf("unknown AgentWorkspace nullable field %s", name)
+func (m *AgentProjectMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AgentProject nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *AgentWorkspaceMutation) ResetField(name string) error {
+func (m *AgentProjectMutation) ResetField(name string) error {
 	switch name {
-	case agentworkspace.FieldCreateTime:
+	case agentproject.FieldCreateTime:
 		m.ResetCreateTime()
 		return nil
-	case agentworkspace.FieldUpdateTime:
+	case agentproject.FieldUpdateTime:
 		m.ResetUpdateTime()
 		return nil
-	case agentworkspace.FieldUserID:
-		m.ResetUserID()
-		return nil
-	case agentworkspace.FieldName:
-		m.ResetName()
-		return nil
-	case agentworkspace.FieldPath:
-		m.ResetPath()
-		return nil
-	case agentworkspace.FieldGitURL:
-		m.ResetGitURL()
-		return nil
-	case agentworkspace.FieldCloneStatus:
-		m.ResetCloneStatus()
-		return nil
-	case agentworkspace.FieldCloneError:
-		m.ResetCloneError()
-		return nil
-	case agentworkspace.FieldRuntimeID:
-		m.ResetRuntimeID()
-		return nil
-	case agentworkspace.FieldProviderID:
-		m.ResetProviderID()
-		return nil
-	case agentworkspace.FieldModel:
+	case agentproject.FieldModel:
 		m.ResetModel()
 		return nil
-	case agentworkspace.FieldEffort:
+	case agentproject.FieldEffort:
 		m.ResetEffort()
 		return nil
-	case agentworkspace.FieldMode:
-		m.ResetMode()
+	case agentproject.FieldPermissionMode:
+		m.ResetPermissionMode()
 		return nil
-	case agentworkspace.FieldMcpIds:
-		m.ResetMcpIds()
+	case agentproject.FieldSandbox:
+		m.ResetSandbox()
+		return nil
+	case agentproject.FieldApproval:
+		m.ResetApproval()
+		return nil
+	case agentproject.FieldAcpMode:
+		m.ResetAcpMode()
+		return nil
+	case agentproject.FieldOutputStyle:
+		m.ResetOutputStyle()
+		return nil
+	case agentproject.FieldServiceTier:
+		m.ResetServiceTier()
+		return nil
+	case agentproject.FieldApprovalsReviewer:
+		m.ResetApprovalsReviewer()
+		return nil
+	case agentproject.FieldName:
+		m.ResetName()
+		return nil
+	case agentproject.FieldPath:
+		m.ResetPath()
+		return nil
+	case agentproject.FieldState:
+		m.ResetState()
+		return nil
+	case agentproject.FieldError:
+		m.ResetError()
+		return nil
+	case agentproject.FieldDefaultAgentID:
+		m.ResetDefaultAgentID()
+		return nil
+	case agentproject.FieldDefaultAccountID:
+		m.ResetDefaultAccountID()
 		return nil
 	}
-	return fmt.Errorf("unknown AgentWorkspace field %s", name)
+	return fmt.Errorf("unknown AgentProject field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AgentWorkspaceMutation) AddedEdges() []string {
+func (m *AgentProjectMutation) AddedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *AgentWorkspaceMutation) AddedIDs(name string) []ent.Value {
+func (m *AgentProjectMutation) AddedIDs(name string) []ent.Value {
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AgentWorkspaceMutation) RemovedEdges() []string {
+func (m *AgentProjectMutation) RemovedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *AgentWorkspaceMutation) RemovedIDs(name string) []ent.Value {
+func (m *AgentProjectMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AgentWorkspaceMutation) ClearedEdges() []string {
+func (m *AgentProjectMutation) ClearedEdges() []string {
 	edges := make([]string, 0, 0)
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *AgentWorkspaceMutation) EdgeCleared(name string) bool {
+func (m *AgentProjectMutation) EdgeCleared(name string) bool {
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *AgentWorkspaceMutation) ClearEdge(name string) error {
-	return fmt.Errorf("unknown AgentWorkspace unique edge %s", name)
+func (m *AgentProjectMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AgentProject unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *AgentWorkspaceMutation) ResetEdge(name string) error {
-	return fmt.Errorf("unknown AgentWorkspace edge %s", name)
+func (m *AgentProjectMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AgentProject edge %s", name)
+}
+
+// AgentServerMutation represents an operation that mutates the AgentServer nodes in the graph.
+type AgentServerMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *string
+	create_time   *time.Time
+	update_time   *time.Time
+	name          *string
+	description   *string
+	transport     *int32
+	addtransport  *int32
+	command       *string
+	args          *[]string
+	appendargs    []string
+	url           *string
+	env           *string
+	headers       *string
+	default_on    *bool
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*AgentServer, error)
+	predicates    []predicate.AgentServer
+}
+
+var _ ent.Mutation = (*AgentServerMutation)(nil)
+
+// agentserverOption allows management of the mutation configuration using functional options.
+type agentserverOption func(*AgentServerMutation)
+
+// newAgentServerMutation creates new mutation for the AgentServer entity.
+func newAgentServerMutation(c config, op Op, opts ...agentserverOption) *AgentServerMutation {
+	m := &AgentServerMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAgentServer,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAgentServerID sets the ID field of the mutation.
+func withAgentServerID(id string) agentserverOption {
+	return func(m *AgentServerMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AgentServer
+		)
+		m.oldValue = func(ctx context.Context) (*AgentServer, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AgentServer.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAgentServer sets the old AgentServer of the mutation.
+func withAgentServer(node *AgentServer) agentserverOption {
+	return func(m *AgentServerMutation) {
+		m.oldValue = func(context.Context) (*AgentServer, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AgentServerMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AgentServerMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("gen: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AgentServer entities.
+func (m *AgentServerMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AgentServerMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AgentServerMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AgentServer.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreateTime sets the "create_time" field.
+func (m *AgentServerMutation) SetCreateTime(t time.Time) {
+	m.create_time = &t
+}
+
+// CreateTime returns the value of the "create_time" field in the mutation.
+func (m *AgentServerMutation) CreateTime() (r time.Time, exists bool) {
+	v := m.create_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreateTime returns the old "create_time" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
+	}
+	return oldValue.CreateTime, nil
+}
+
+// ResetCreateTime resets all changes to the "create_time" field.
+func (m *AgentServerMutation) ResetCreateTime() {
+	m.create_time = nil
+}
+
+// SetUpdateTime sets the "update_time" field.
+func (m *AgentServerMutation) SetUpdateTime(t time.Time) {
+	m.update_time = &t
+}
+
+// UpdateTime returns the value of the "update_time" field in the mutation.
+func (m *AgentServerMutation) UpdateTime() (r time.Time, exists bool) {
+	v := m.update_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateTime returns the old "update_time" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
+	}
+	return oldValue.UpdateTime, nil
+}
+
+// ResetUpdateTime resets all changes to the "update_time" field.
+func (m *AgentServerMutation) ResetUpdateTime() {
+	m.update_time = nil
+}
+
+// SetName sets the "name" field.
+func (m *AgentServerMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *AgentServerMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *AgentServerMutation) ResetName() {
+	m.name = nil
+}
+
+// SetDescription sets the "description" field.
+func (m *AgentServerMutation) SetDescription(s string) {
+	m.description = &s
+}
+
+// Description returns the value of the "description" field in the mutation.
+func (m *AgentServerMutation) Description() (r string, exists bool) {
+	v := m.description
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDescription returns the old "description" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldDescription(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDescription is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDescription requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDescription: %w", err)
+	}
+	return oldValue.Description, nil
+}
+
+// ResetDescription resets all changes to the "description" field.
+func (m *AgentServerMutation) ResetDescription() {
+	m.description = nil
+}
+
+// SetTransport sets the "transport" field.
+func (m *AgentServerMutation) SetTransport(i int32) {
+	m.transport = &i
+	m.addtransport = nil
+}
+
+// Transport returns the value of the "transport" field in the mutation.
+func (m *AgentServerMutation) Transport() (r int32, exists bool) {
+	v := m.transport
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTransport returns the old "transport" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldTransport(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTransport is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTransport requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTransport: %w", err)
+	}
+	return oldValue.Transport, nil
+}
+
+// AddTransport adds i to the "transport" field.
+func (m *AgentServerMutation) AddTransport(i int32) {
+	if m.addtransport != nil {
+		*m.addtransport += i
+	} else {
+		m.addtransport = &i
+	}
+}
+
+// AddedTransport returns the value that was added to the "transport" field in this mutation.
+func (m *AgentServerMutation) AddedTransport() (r int32, exists bool) {
+	v := m.addtransport
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTransport resets all changes to the "transport" field.
+func (m *AgentServerMutation) ResetTransport() {
+	m.transport = nil
+	m.addtransport = nil
+}
+
+// SetCommand sets the "command" field.
+func (m *AgentServerMutation) SetCommand(s string) {
+	m.command = &s
+}
+
+// Command returns the value of the "command" field in the mutation.
+func (m *AgentServerMutation) Command() (r string, exists bool) {
+	v := m.command
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCommand returns the old "command" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldCommand(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCommand is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCommand requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCommand: %w", err)
+	}
+	return oldValue.Command, nil
+}
+
+// ResetCommand resets all changes to the "command" field.
+func (m *AgentServerMutation) ResetCommand() {
+	m.command = nil
+}
+
+// SetArgs sets the "args" field.
+func (m *AgentServerMutation) SetArgs(s []string) {
+	m.args = &s
+	m.appendargs = nil
+}
+
+// Args returns the value of the "args" field in the mutation.
+func (m *AgentServerMutation) Args() (r []string, exists bool) {
+	v := m.args
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArgs returns the old "args" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldArgs(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArgs is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArgs requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArgs: %w", err)
+	}
+	return oldValue.Args, nil
+}
+
+// AppendArgs adds s to the "args" field.
+func (m *AgentServerMutation) AppendArgs(s []string) {
+	m.appendargs = append(m.appendargs, s...)
+}
+
+// AppendedArgs returns the list of values that were appended to the "args" field in this mutation.
+func (m *AgentServerMutation) AppendedArgs() ([]string, bool) {
+	if len(m.appendargs) == 0 {
+		return nil, false
+	}
+	return m.appendargs, true
+}
+
+// ClearArgs clears the value of the "args" field.
+func (m *AgentServerMutation) ClearArgs() {
+	m.args = nil
+	m.appendargs = nil
+	m.clearedFields[agentserver.FieldArgs] = struct{}{}
+}
+
+// ArgsCleared returns if the "args" field was cleared in this mutation.
+func (m *AgentServerMutation) ArgsCleared() bool {
+	_, ok := m.clearedFields[agentserver.FieldArgs]
+	return ok
+}
+
+// ResetArgs resets all changes to the "args" field.
+func (m *AgentServerMutation) ResetArgs() {
+	m.args = nil
+	m.appendargs = nil
+	delete(m.clearedFields, agentserver.FieldArgs)
+}
+
+// SetURL sets the "url" field.
+func (m *AgentServerMutation) SetURL(s string) {
+	m.url = &s
+}
+
+// URL returns the value of the "url" field in the mutation.
+func (m *AgentServerMutation) URL() (r string, exists bool) {
+	v := m.url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldURL returns the old "url" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldURL: %w", err)
+	}
+	return oldValue.URL, nil
+}
+
+// ResetURL resets all changes to the "url" field.
+func (m *AgentServerMutation) ResetURL() {
+	m.url = nil
+}
+
+// SetEnv sets the "env" field.
+func (m *AgentServerMutation) SetEnv(s string) {
+	m.env = &s
+}
+
+// Env returns the value of the "env" field in the mutation.
+func (m *AgentServerMutation) Env() (r string, exists bool) {
+	v := m.env
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnv returns the old "env" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldEnv(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnv is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnv requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnv: %w", err)
+	}
+	return oldValue.Env, nil
+}
+
+// ResetEnv resets all changes to the "env" field.
+func (m *AgentServerMutation) ResetEnv() {
+	m.env = nil
+}
+
+// SetHeaders sets the "headers" field.
+func (m *AgentServerMutation) SetHeaders(s string) {
+	m.headers = &s
+}
+
+// Headers returns the value of the "headers" field in the mutation.
+func (m *AgentServerMutation) Headers() (r string, exists bool) {
+	v := m.headers
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHeaders returns the old "headers" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldHeaders(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHeaders is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHeaders requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHeaders: %w", err)
+	}
+	return oldValue.Headers, nil
+}
+
+// ResetHeaders resets all changes to the "headers" field.
+func (m *AgentServerMutation) ResetHeaders() {
+	m.headers = nil
+}
+
+// SetDefaultOn sets the "default_on" field.
+func (m *AgentServerMutation) SetDefaultOn(b bool) {
+	m.default_on = &b
+}
+
+// DefaultOn returns the value of the "default_on" field in the mutation.
+func (m *AgentServerMutation) DefaultOn() (r bool, exists bool) {
+	v := m.default_on
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDefaultOn returns the old "default_on" field's value of the AgentServer entity.
+// If the AgentServer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentServerMutation) OldDefaultOn(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDefaultOn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDefaultOn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDefaultOn: %w", err)
+	}
+	return oldValue.DefaultOn, nil
+}
+
+// ResetDefaultOn resets all changes to the "default_on" field.
+func (m *AgentServerMutation) ResetDefaultOn() {
+	m.default_on = nil
+}
+
+// Where appends a list predicates to the AgentServerMutation builder.
+func (m *AgentServerMutation) Where(ps ...predicate.AgentServer) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AgentServerMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AgentServerMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AgentServer, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AgentServerMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AgentServerMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AgentServer).
+func (m *AgentServerMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AgentServerMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.create_time != nil {
+		fields = append(fields, agentserver.FieldCreateTime)
+	}
+	if m.update_time != nil {
+		fields = append(fields, agentserver.FieldUpdateTime)
+	}
+	if m.name != nil {
+		fields = append(fields, agentserver.FieldName)
+	}
+	if m.description != nil {
+		fields = append(fields, agentserver.FieldDescription)
+	}
+	if m.transport != nil {
+		fields = append(fields, agentserver.FieldTransport)
+	}
+	if m.command != nil {
+		fields = append(fields, agentserver.FieldCommand)
+	}
+	if m.args != nil {
+		fields = append(fields, agentserver.FieldArgs)
+	}
+	if m.url != nil {
+		fields = append(fields, agentserver.FieldURL)
+	}
+	if m.env != nil {
+		fields = append(fields, agentserver.FieldEnv)
+	}
+	if m.headers != nil {
+		fields = append(fields, agentserver.FieldHeaders)
+	}
+	if m.default_on != nil {
+		fields = append(fields, agentserver.FieldDefaultOn)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AgentServerMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case agentserver.FieldCreateTime:
+		return m.CreateTime()
+	case agentserver.FieldUpdateTime:
+		return m.UpdateTime()
+	case agentserver.FieldName:
+		return m.Name()
+	case agentserver.FieldDescription:
+		return m.Description()
+	case agentserver.FieldTransport:
+		return m.Transport()
+	case agentserver.FieldCommand:
+		return m.Command()
+	case agentserver.FieldArgs:
+		return m.Args()
+	case agentserver.FieldURL:
+		return m.URL()
+	case agentserver.FieldEnv:
+		return m.Env()
+	case agentserver.FieldHeaders:
+		return m.Headers()
+	case agentserver.FieldDefaultOn:
+		return m.DefaultOn()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AgentServerMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case agentserver.FieldCreateTime:
+		return m.OldCreateTime(ctx)
+	case agentserver.FieldUpdateTime:
+		return m.OldUpdateTime(ctx)
+	case agentserver.FieldName:
+		return m.OldName(ctx)
+	case agentserver.FieldDescription:
+		return m.OldDescription(ctx)
+	case agentserver.FieldTransport:
+		return m.OldTransport(ctx)
+	case agentserver.FieldCommand:
+		return m.OldCommand(ctx)
+	case agentserver.FieldArgs:
+		return m.OldArgs(ctx)
+	case agentserver.FieldURL:
+		return m.OldURL(ctx)
+	case agentserver.FieldEnv:
+		return m.OldEnv(ctx)
+	case agentserver.FieldHeaders:
+		return m.OldHeaders(ctx)
+	case agentserver.FieldDefaultOn:
+		return m.OldDefaultOn(ctx)
+	}
+	return nil, fmt.Errorf("unknown AgentServer field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AgentServerMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case agentserver.FieldCreateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreateTime(v)
+		return nil
+	case agentserver.FieldUpdateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateTime(v)
+		return nil
+	case agentserver.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case agentserver.FieldDescription:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDescription(v)
+		return nil
+	case agentserver.FieldTransport:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTransport(v)
+		return nil
+	case agentserver.FieldCommand:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCommand(v)
+		return nil
+	case agentserver.FieldArgs:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArgs(v)
+		return nil
+	case agentserver.FieldURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetURL(v)
+		return nil
+	case agentserver.FieldEnv:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnv(v)
+		return nil
+	case agentserver.FieldHeaders:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHeaders(v)
+		return nil
+	case agentserver.FieldDefaultOn:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDefaultOn(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AgentServer field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AgentServerMutation) AddedFields() []string {
+	var fields []string
+	if m.addtransport != nil {
+		fields = append(fields, agentserver.FieldTransport)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AgentServerMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case agentserver.FieldTransport:
+		return m.AddedTransport()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AgentServerMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case agentserver.FieldTransport:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTransport(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AgentServer numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AgentServerMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(agentserver.FieldArgs) {
+		fields = append(fields, agentserver.FieldArgs)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AgentServerMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AgentServerMutation) ClearField(name string) error {
+	switch name {
+	case agentserver.FieldArgs:
+		m.ClearArgs()
+		return nil
+	}
+	return fmt.Errorf("unknown AgentServer nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AgentServerMutation) ResetField(name string) error {
+	switch name {
+	case agentserver.FieldCreateTime:
+		m.ResetCreateTime()
+		return nil
+	case agentserver.FieldUpdateTime:
+		m.ResetUpdateTime()
+		return nil
+	case agentserver.FieldName:
+		m.ResetName()
+		return nil
+	case agentserver.FieldDescription:
+		m.ResetDescription()
+		return nil
+	case agentserver.FieldTransport:
+		m.ResetTransport()
+		return nil
+	case agentserver.FieldCommand:
+		m.ResetCommand()
+		return nil
+	case agentserver.FieldArgs:
+		m.ResetArgs()
+		return nil
+	case agentserver.FieldURL:
+		m.ResetURL()
+		return nil
+	case agentserver.FieldEnv:
+		m.ResetEnv()
+		return nil
+	case agentserver.FieldHeaders:
+		m.ResetHeaders()
+		return nil
+	case agentserver.FieldDefaultOn:
+		m.ResetDefaultOn()
+		return nil
+	}
+	return fmt.Errorf("unknown AgentServer field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AgentServerMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AgentServerMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AgentServerMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AgentServerMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AgentServerMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AgentServerMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AgentServerMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AgentServer unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AgentServerMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AgentServer edge %s", name)
+}
+
+// AgentSkillPackMutation represents an operation that mutates the AgentSkillPack nodes in the graph.
+type AgentSkillPackMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *string
+	create_time   *time.Time
+	update_time   *time.Time
+	name          *string
+	source        *int32
+	addsource     *int32
+	enabled       *bool
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*AgentSkillPack, error)
+	predicates    []predicate.AgentSkillPack
+}
+
+var _ ent.Mutation = (*AgentSkillPackMutation)(nil)
+
+// agentskillpackOption allows management of the mutation configuration using functional options.
+type agentskillpackOption func(*AgentSkillPackMutation)
+
+// newAgentSkillPackMutation creates new mutation for the AgentSkillPack entity.
+func newAgentSkillPackMutation(c config, op Op, opts ...agentskillpackOption) *AgentSkillPackMutation {
+	m := &AgentSkillPackMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAgentSkillPack,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAgentSkillPackID sets the ID field of the mutation.
+func withAgentSkillPackID(id string) agentskillpackOption {
+	return func(m *AgentSkillPackMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AgentSkillPack
+		)
+		m.oldValue = func(ctx context.Context) (*AgentSkillPack, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AgentSkillPack.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAgentSkillPack sets the old AgentSkillPack of the mutation.
+func withAgentSkillPack(node *AgentSkillPack) agentskillpackOption {
+	return func(m *AgentSkillPackMutation) {
+		m.oldValue = func(context.Context) (*AgentSkillPack, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AgentSkillPackMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AgentSkillPackMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("gen: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AgentSkillPack entities.
+func (m *AgentSkillPackMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AgentSkillPackMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AgentSkillPackMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AgentSkillPack.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreateTime sets the "create_time" field.
+func (m *AgentSkillPackMutation) SetCreateTime(t time.Time) {
+	m.create_time = &t
+}
+
+// CreateTime returns the value of the "create_time" field in the mutation.
+func (m *AgentSkillPackMutation) CreateTime() (r time.Time, exists bool) {
+	v := m.create_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreateTime returns the old "create_time" field's value of the AgentSkillPack entity.
+// If the AgentSkillPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentSkillPackMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
+	}
+	return oldValue.CreateTime, nil
+}
+
+// ResetCreateTime resets all changes to the "create_time" field.
+func (m *AgentSkillPackMutation) ResetCreateTime() {
+	m.create_time = nil
+}
+
+// SetUpdateTime sets the "update_time" field.
+func (m *AgentSkillPackMutation) SetUpdateTime(t time.Time) {
+	m.update_time = &t
+}
+
+// UpdateTime returns the value of the "update_time" field in the mutation.
+func (m *AgentSkillPackMutation) UpdateTime() (r time.Time, exists bool) {
+	v := m.update_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateTime returns the old "update_time" field's value of the AgentSkillPack entity.
+// If the AgentSkillPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentSkillPackMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
+	}
+	return oldValue.UpdateTime, nil
+}
+
+// ResetUpdateTime resets all changes to the "update_time" field.
+func (m *AgentSkillPackMutation) ResetUpdateTime() {
+	m.update_time = nil
+}
+
+// SetName sets the "name" field.
+func (m *AgentSkillPackMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *AgentSkillPackMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the AgentSkillPack entity.
+// If the AgentSkillPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentSkillPackMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *AgentSkillPackMutation) ResetName() {
+	m.name = nil
+}
+
+// SetSource sets the "source" field.
+func (m *AgentSkillPackMutation) SetSource(i int32) {
+	m.source = &i
+	m.addsource = nil
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *AgentSkillPackMutation) Source() (r int32, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the AgentSkillPack entity.
+// If the AgentSkillPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentSkillPackMutation) OldSource(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// AddSource adds i to the "source" field.
+func (m *AgentSkillPackMutation) AddSource(i int32) {
+	if m.addsource != nil {
+		*m.addsource += i
+	} else {
+		m.addsource = &i
+	}
+}
+
+// AddedSource returns the value that was added to the "source" field in this mutation.
+func (m *AgentSkillPackMutation) AddedSource() (r int32, exists bool) {
+	v := m.addsource
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *AgentSkillPackMutation) ResetSource() {
+	m.source = nil
+	m.addsource = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *AgentSkillPackMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *AgentSkillPackMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the AgentSkillPack entity.
+// If the AgentSkillPack object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentSkillPackMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *AgentSkillPackMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// Where appends a list predicates to the AgentSkillPackMutation builder.
+func (m *AgentSkillPackMutation) Where(ps ...predicate.AgentSkillPack) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AgentSkillPackMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AgentSkillPackMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AgentSkillPack, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AgentSkillPackMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AgentSkillPackMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AgentSkillPack).
+func (m *AgentSkillPackMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AgentSkillPackMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.create_time != nil {
+		fields = append(fields, agentskillpack.FieldCreateTime)
+	}
+	if m.update_time != nil {
+		fields = append(fields, agentskillpack.FieldUpdateTime)
+	}
+	if m.name != nil {
+		fields = append(fields, agentskillpack.FieldName)
+	}
+	if m.source != nil {
+		fields = append(fields, agentskillpack.FieldSource)
+	}
+	if m.enabled != nil {
+		fields = append(fields, agentskillpack.FieldEnabled)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AgentSkillPackMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case agentskillpack.FieldCreateTime:
+		return m.CreateTime()
+	case agentskillpack.FieldUpdateTime:
+		return m.UpdateTime()
+	case agentskillpack.FieldName:
+		return m.Name()
+	case agentskillpack.FieldSource:
+		return m.Source()
+	case agentskillpack.FieldEnabled:
+		return m.Enabled()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AgentSkillPackMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case agentskillpack.FieldCreateTime:
+		return m.OldCreateTime(ctx)
+	case agentskillpack.FieldUpdateTime:
+		return m.OldUpdateTime(ctx)
+	case agentskillpack.FieldName:
+		return m.OldName(ctx)
+	case agentskillpack.FieldSource:
+		return m.OldSource(ctx)
+	case agentskillpack.FieldEnabled:
+		return m.OldEnabled(ctx)
+	}
+	return nil, fmt.Errorf("unknown AgentSkillPack field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AgentSkillPackMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case agentskillpack.FieldCreateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreateTime(v)
+		return nil
+	case agentskillpack.FieldUpdateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateTime(v)
+		return nil
+	case agentskillpack.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case agentskillpack.FieldSource:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case agentskillpack.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AgentSkillPack field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AgentSkillPackMutation) AddedFields() []string {
+	var fields []string
+	if m.addsource != nil {
+		fields = append(fields, agentskillpack.FieldSource)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AgentSkillPackMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case agentskillpack.FieldSource:
+		return m.AddedSource()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AgentSkillPackMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case agentskillpack.FieldSource:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSource(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AgentSkillPack numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AgentSkillPackMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AgentSkillPackMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AgentSkillPackMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown AgentSkillPack nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AgentSkillPackMutation) ResetField(name string) error {
+	switch name {
+	case agentskillpack.FieldCreateTime:
+		m.ResetCreateTime()
+		return nil
+	case agentskillpack.FieldUpdateTime:
+		m.ResetUpdateTime()
+		return nil
+	case agentskillpack.FieldName:
+		m.ResetName()
+		return nil
+	case agentskillpack.FieldSource:
+		m.ResetSource()
+		return nil
+	case agentskillpack.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	}
+	return fmt.Errorf("unknown AgentSkillPack field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AgentSkillPackMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AgentSkillPackMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AgentSkillPackMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AgentSkillPackMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AgentSkillPackMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AgentSkillPackMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AgentSkillPackMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AgentSkillPack unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AgentSkillPackMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AgentSkillPack edge %s", name)
+}
+
+// AgentThreadMutation represents an operation that mutates the AgentThread nodes in the graph.
+type AgentThreadMutation struct {
+	config
+	op                    Op
+	typ                   string
+	id                    *string
+	create_time           *time.Time
+	update_time           *time.Time
+	model                 *string
+	effort                *string
+	permission_mode       *int32
+	addpermission_mode    *int32
+	sandbox               *int32
+	addsandbox            *int32
+	approval              *int32
+	addapproval           *int32
+	acp_mode              *string
+	output_style          *string
+	service_tier          *string
+	approvals_reviewer    *int32
+	addapprovals_reviewer *int32
+	title                 *string
+	agent_id              *string
+	remote_id             *string
+	project_id            *string
+	cwd                   *string
+	account_id            *string
+	servers               *[]string
+	appendservers         []string
+	budget_usd            *float64
+	addbudget_usd         *float64
+	fork_from             *string
+	cut_at                *string
+	resume_at             *string
+	forked_from           *string
+	pinned                *bool
+	archived              *bool
+	clearedFields         map[string]struct{}
+	done                  bool
+	oldValue              func(context.Context) (*AgentThread, error)
+	predicates            []predicate.AgentThread
+}
+
+var _ ent.Mutation = (*AgentThreadMutation)(nil)
+
+// agentthreadOption allows management of the mutation configuration using functional options.
+type agentthreadOption func(*AgentThreadMutation)
+
+// newAgentThreadMutation creates new mutation for the AgentThread entity.
+func newAgentThreadMutation(c config, op Op, opts ...agentthreadOption) *AgentThreadMutation {
+	m := &AgentThreadMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeAgentThread,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withAgentThreadID sets the ID field of the mutation.
+func withAgentThreadID(id string) agentthreadOption {
+	return func(m *AgentThreadMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AgentThread
+		)
+		m.oldValue = func(ctx context.Context) (*AgentThread, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AgentThread.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAgentThread sets the old AgentThread of the mutation.
+func withAgentThread(node *AgentThread) agentthreadOption {
+	return func(m *AgentThreadMutation) {
+		m.oldValue = func(context.Context) (*AgentThread, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AgentThreadMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AgentThreadMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("gen: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AgentThread entities.
+func (m *AgentThreadMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AgentThreadMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AgentThreadMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().AgentThread.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreateTime sets the "create_time" field.
+func (m *AgentThreadMutation) SetCreateTime(t time.Time) {
+	m.create_time = &t
+}
+
+// CreateTime returns the value of the "create_time" field in the mutation.
+func (m *AgentThreadMutation) CreateTime() (r time.Time, exists bool) {
+	v := m.create_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreateTime returns the old "create_time" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldCreateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreateTime: %w", err)
+	}
+	return oldValue.CreateTime, nil
+}
+
+// ResetCreateTime resets all changes to the "create_time" field.
+func (m *AgentThreadMutation) ResetCreateTime() {
+	m.create_time = nil
+}
+
+// SetUpdateTime sets the "update_time" field.
+func (m *AgentThreadMutation) SetUpdateTime(t time.Time) {
+	m.update_time = &t
+}
+
+// UpdateTime returns the value of the "update_time" field in the mutation.
+func (m *AgentThreadMutation) UpdateTime() (r time.Time, exists bool) {
+	v := m.update_time
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateTime returns the old "update_time" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldUpdateTime(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateTime is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateTime requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateTime: %w", err)
+	}
+	return oldValue.UpdateTime, nil
+}
+
+// ResetUpdateTime resets all changes to the "update_time" field.
+func (m *AgentThreadMutation) ResetUpdateTime() {
+	m.update_time = nil
+}
+
+// SetModel sets the "model" field.
+func (m *AgentThreadMutation) SetModel(s string) {
+	m.model = &s
+}
+
+// Model returns the value of the "model" field in the mutation.
+func (m *AgentThreadMutation) Model() (r string, exists bool) {
+	v := m.model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldModel returns the old "model" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldModel(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldModel: %w", err)
+	}
+	return oldValue.Model, nil
+}
+
+// ResetModel resets all changes to the "model" field.
+func (m *AgentThreadMutation) ResetModel() {
+	m.model = nil
+}
+
+// SetEffort sets the "effort" field.
+func (m *AgentThreadMutation) SetEffort(s string) {
+	m.effort = &s
+}
+
+// Effort returns the value of the "effort" field in the mutation.
+func (m *AgentThreadMutation) Effort() (r string, exists bool) {
+	v := m.effort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEffort returns the old "effort" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldEffort(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEffort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEffort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEffort: %w", err)
+	}
+	return oldValue.Effort, nil
+}
+
+// ResetEffort resets all changes to the "effort" field.
+func (m *AgentThreadMutation) ResetEffort() {
+	m.effort = nil
+}
+
+// SetPermissionMode sets the "permission_mode" field.
+func (m *AgentThreadMutation) SetPermissionMode(i int32) {
+	m.permission_mode = &i
+	m.addpermission_mode = nil
+}
+
+// PermissionMode returns the value of the "permission_mode" field in the mutation.
+func (m *AgentThreadMutation) PermissionMode() (r int32, exists bool) {
+	v := m.permission_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPermissionMode returns the old "permission_mode" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldPermissionMode(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPermissionMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPermissionMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPermissionMode: %w", err)
+	}
+	return oldValue.PermissionMode, nil
+}
+
+// AddPermissionMode adds i to the "permission_mode" field.
+func (m *AgentThreadMutation) AddPermissionMode(i int32) {
+	if m.addpermission_mode != nil {
+		*m.addpermission_mode += i
+	} else {
+		m.addpermission_mode = &i
+	}
+}
+
+// AddedPermissionMode returns the value that was added to the "permission_mode" field in this mutation.
+func (m *AgentThreadMutation) AddedPermissionMode() (r int32, exists bool) {
+	v := m.addpermission_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetPermissionMode resets all changes to the "permission_mode" field.
+func (m *AgentThreadMutation) ResetPermissionMode() {
+	m.permission_mode = nil
+	m.addpermission_mode = nil
+}
+
+// SetSandbox sets the "sandbox" field.
+func (m *AgentThreadMutation) SetSandbox(i int32) {
+	m.sandbox = &i
+	m.addsandbox = nil
+}
+
+// Sandbox returns the value of the "sandbox" field in the mutation.
+func (m *AgentThreadMutation) Sandbox() (r int32, exists bool) {
+	v := m.sandbox
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSandbox returns the old "sandbox" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldSandbox(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSandbox is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSandbox requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSandbox: %w", err)
+	}
+	return oldValue.Sandbox, nil
+}
+
+// AddSandbox adds i to the "sandbox" field.
+func (m *AgentThreadMutation) AddSandbox(i int32) {
+	if m.addsandbox != nil {
+		*m.addsandbox += i
+	} else {
+		m.addsandbox = &i
+	}
+}
+
+// AddedSandbox returns the value that was added to the "sandbox" field in this mutation.
+func (m *AgentThreadMutation) AddedSandbox() (r int32, exists bool) {
+	v := m.addsandbox
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSandbox resets all changes to the "sandbox" field.
+func (m *AgentThreadMutation) ResetSandbox() {
+	m.sandbox = nil
+	m.addsandbox = nil
+}
+
+// SetApproval sets the "approval" field.
+func (m *AgentThreadMutation) SetApproval(i int32) {
+	m.approval = &i
+	m.addapproval = nil
+}
+
+// Approval returns the value of the "approval" field in the mutation.
+func (m *AgentThreadMutation) Approval() (r int32, exists bool) {
+	v := m.approval
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApproval returns the old "approval" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldApproval(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApproval is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApproval requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApproval: %w", err)
+	}
+	return oldValue.Approval, nil
+}
+
+// AddApproval adds i to the "approval" field.
+func (m *AgentThreadMutation) AddApproval(i int32) {
+	if m.addapproval != nil {
+		*m.addapproval += i
+	} else {
+		m.addapproval = &i
+	}
+}
+
+// AddedApproval returns the value that was added to the "approval" field in this mutation.
+func (m *AgentThreadMutation) AddedApproval() (r int32, exists bool) {
+	v := m.addapproval
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetApproval resets all changes to the "approval" field.
+func (m *AgentThreadMutation) ResetApproval() {
+	m.approval = nil
+	m.addapproval = nil
+}
+
+// SetAcpMode sets the "acp_mode" field.
+func (m *AgentThreadMutation) SetAcpMode(s string) {
+	m.acp_mode = &s
+}
+
+// AcpMode returns the value of the "acp_mode" field in the mutation.
+func (m *AgentThreadMutation) AcpMode() (r string, exists bool) {
+	v := m.acp_mode
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAcpMode returns the old "acp_mode" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldAcpMode(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAcpMode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAcpMode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAcpMode: %w", err)
+	}
+	return oldValue.AcpMode, nil
+}
+
+// ResetAcpMode resets all changes to the "acp_mode" field.
+func (m *AgentThreadMutation) ResetAcpMode() {
+	m.acp_mode = nil
+}
+
+// SetOutputStyle sets the "output_style" field.
+func (m *AgentThreadMutation) SetOutputStyle(s string) {
+	m.output_style = &s
+}
+
+// OutputStyle returns the value of the "output_style" field in the mutation.
+func (m *AgentThreadMutation) OutputStyle() (r string, exists bool) {
+	v := m.output_style
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOutputStyle returns the old "output_style" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldOutputStyle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOutputStyle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOutputStyle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOutputStyle: %w", err)
+	}
+	return oldValue.OutputStyle, nil
+}
+
+// ResetOutputStyle resets all changes to the "output_style" field.
+func (m *AgentThreadMutation) ResetOutputStyle() {
+	m.output_style = nil
+}
+
+// SetServiceTier sets the "service_tier" field.
+func (m *AgentThreadMutation) SetServiceTier(s string) {
+	m.service_tier = &s
+}
+
+// ServiceTier returns the value of the "service_tier" field in the mutation.
+func (m *AgentThreadMutation) ServiceTier() (r string, exists bool) {
+	v := m.service_tier
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServiceTier returns the old "service_tier" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldServiceTier(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServiceTier is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServiceTier requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServiceTier: %w", err)
+	}
+	return oldValue.ServiceTier, nil
+}
+
+// ResetServiceTier resets all changes to the "service_tier" field.
+func (m *AgentThreadMutation) ResetServiceTier() {
+	m.service_tier = nil
+}
+
+// SetApprovalsReviewer sets the "approvals_reviewer" field.
+func (m *AgentThreadMutation) SetApprovalsReviewer(i int32) {
+	m.approvals_reviewer = &i
+	m.addapprovals_reviewer = nil
+}
+
+// ApprovalsReviewer returns the value of the "approvals_reviewer" field in the mutation.
+func (m *AgentThreadMutation) ApprovalsReviewer() (r int32, exists bool) {
+	v := m.approvals_reviewer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovalsReviewer returns the old "approvals_reviewer" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldApprovalsReviewer(ctx context.Context) (v int32, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovalsReviewer is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovalsReviewer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovalsReviewer: %w", err)
+	}
+	return oldValue.ApprovalsReviewer, nil
+}
+
+// AddApprovalsReviewer adds i to the "approvals_reviewer" field.
+func (m *AgentThreadMutation) AddApprovalsReviewer(i int32) {
+	if m.addapprovals_reviewer != nil {
+		*m.addapprovals_reviewer += i
+	} else {
+		m.addapprovals_reviewer = &i
+	}
+}
+
+// AddedApprovalsReviewer returns the value that was added to the "approvals_reviewer" field in this mutation.
+func (m *AgentThreadMutation) AddedApprovalsReviewer() (r int32, exists bool) {
+	v := m.addapprovals_reviewer
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetApprovalsReviewer resets all changes to the "approvals_reviewer" field.
+func (m *AgentThreadMutation) ResetApprovalsReviewer() {
+	m.approvals_reviewer = nil
+	m.addapprovals_reviewer = nil
+}
+
+// SetTitle sets the "title" field.
+func (m *AgentThreadMutation) SetTitle(s string) {
+	m.title = &s
+}
+
+// Title returns the value of the "title" field in the mutation.
+func (m *AgentThreadMutation) Title() (r string, exists bool) {
+	v := m.title
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTitle returns the old "title" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldTitle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTitle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTitle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTitle: %w", err)
+	}
+	return oldValue.Title, nil
+}
+
+// ResetTitle resets all changes to the "title" field.
+func (m *AgentThreadMutation) ResetTitle() {
+	m.title = nil
+}
+
+// SetAgentID sets the "agent_id" field.
+func (m *AgentThreadMutation) SetAgentID(s string) {
+	m.agent_id = &s
+}
+
+// AgentID returns the value of the "agent_id" field in the mutation.
+func (m *AgentThreadMutation) AgentID() (r string, exists bool) {
+	v := m.agent_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgentID returns the old "agent_id" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldAgentID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgentID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgentID: %w", err)
+	}
+	return oldValue.AgentID, nil
+}
+
+// ResetAgentID resets all changes to the "agent_id" field.
+func (m *AgentThreadMutation) ResetAgentID() {
+	m.agent_id = nil
+}
+
+// SetRemoteID sets the "remote_id" field.
+func (m *AgentThreadMutation) SetRemoteID(s string) {
+	m.remote_id = &s
+}
+
+// RemoteID returns the value of the "remote_id" field in the mutation.
+func (m *AgentThreadMutation) RemoteID() (r string, exists bool) {
+	v := m.remote_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemoteID returns the old "remote_id" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldRemoteID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemoteID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemoteID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemoteID: %w", err)
+	}
+	return oldValue.RemoteID, nil
+}
+
+// ResetRemoteID resets all changes to the "remote_id" field.
+func (m *AgentThreadMutation) ResetRemoteID() {
+	m.remote_id = nil
+}
+
+// SetProjectID sets the "project_id" field.
+func (m *AgentThreadMutation) SetProjectID(s string) {
+	m.project_id = &s
+}
+
+// ProjectID returns the value of the "project_id" field in the mutation.
+func (m *AgentThreadMutation) ProjectID() (r string, exists bool) {
+	v := m.project_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProjectID returns the old "project_id" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldProjectID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProjectID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProjectID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProjectID: %w", err)
+	}
+	return oldValue.ProjectID, nil
+}
+
+// ResetProjectID resets all changes to the "project_id" field.
+func (m *AgentThreadMutation) ResetProjectID() {
+	m.project_id = nil
+}
+
+// SetCwd sets the "cwd" field.
+func (m *AgentThreadMutation) SetCwd(s string) {
+	m.cwd = &s
+}
+
+// Cwd returns the value of the "cwd" field in the mutation.
+func (m *AgentThreadMutation) Cwd() (r string, exists bool) {
+	v := m.cwd
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCwd returns the old "cwd" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldCwd(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCwd is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCwd requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCwd: %w", err)
+	}
+	return oldValue.Cwd, nil
+}
+
+// ResetCwd resets all changes to the "cwd" field.
+func (m *AgentThreadMutation) ResetCwd() {
+	m.cwd = nil
+}
+
+// SetAccountID sets the "account_id" field.
+func (m *AgentThreadMutation) SetAccountID(s string) {
+	m.account_id = &s
+}
+
+// AccountID returns the value of the "account_id" field in the mutation.
+func (m *AgentThreadMutation) AccountID() (r string, exists bool) {
+	v := m.account_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAccountID returns the old "account_id" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldAccountID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// ResetAccountID resets all changes to the "account_id" field.
+func (m *AgentThreadMutation) ResetAccountID() {
+	m.account_id = nil
+}
+
+// SetServers sets the "servers" field.
+func (m *AgentThreadMutation) SetServers(s []string) {
+	m.servers = &s
+	m.appendservers = nil
+}
+
+// Servers returns the value of the "servers" field in the mutation.
+func (m *AgentThreadMutation) Servers() (r []string, exists bool) {
+	v := m.servers
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServers returns the old "servers" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldServers(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServers is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServers requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServers: %w", err)
+	}
+	return oldValue.Servers, nil
+}
+
+// AppendServers adds s to the "servers" field.
+func (m *AgentThreadMutation) AppendServers(s []string) {
+	m.appendservers = append(m.appendservers, s...)
+}
+
+// AppendedServers returns the list of values that were appended to the "servers" field in this mutation.
+func (m *AgentThreadMutation) AppendedServers() ([]string, bool) {
+	if len(m.appendservers) == 0 {
+		return nil, false
+	}
+	return m.appendservers, true
+}
+
+// ClearServers clears the value of the "servers" field.
+func (m *AgentThreadMutation) ClearServers() {
+	m.servers = nil
+	m.appendservers = nil
+	m.clearedFields[agentthread.FieldServers] = struct{}{}
+}
+
+// ServersCleared returns if the "servers" field was cleared in this mutation.
+func (m *AgentThreadMutation) ServersCleared() bool {
+	_, ok := m.clearedFields[agentthread.FieldServers]
+	return ok
+}
+
+// ResetServers resets all changes to the "servers" field.
+func (m *AgentThreadMutation) ResetServers() {
+	m.servers = nil
+	m.appendservers = nil
+	delete(m.clearedFields, agentthread.FieldServers)
+}
+
+// SetBudgetUsd sets the "budget_usd" field.
+func (m *AgentThreadMutation) SetBudgetUsd(f float64) {
+	m.budget_usd = &f
+	m.addbudget_usd = nil
+}
+
+// BudgetUsd returns the value of the "budget_usd" field in the mutation.
+func (m *AgentThreadMutation) BudgetUsd() (r float64, exists bool) {
+	v := m.budget_usd
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBudgetUsd returns the old "budget_usd" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldBudgetUsd(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBudgetUsd is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBudgetUsd requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBudgetUsd: %w", err)
+	}
+	return oldValue.BudgetUsd, nil
+}
+
+// AddBudgetUsd adds f to the "budget_usd" field.
+func (m *AgentThreadMutation) AddBudgetUsd(f float64) {
+	if m.addbudget_usd != nil {
+		*m.addbudget_usd += f
+	} else {
+		m.addbudget_usd = &f
+	}
+}
+
+// AddedBudgetUsd returns the value that was added to the "budget_usd" field in this mutation.
+func (m *AgentThreadMutation) AddedBudgetUsd() (r float64, exists bool) {
+	v := m.addbudget_usd
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBudgetUsd resets all changes to the "budget_usd" field.
+func (m *AgentThreadMutation) ResetBudgetUsd() {
+	m.budget_usd = nil
+	m.addbudget_usd = nil
+}
+
+// SetForkFrom sets the "fork_from" field.
+func (m *AgentThreadMutation) SetForkFrom(s string) {
+	m.fork_from = &s
+}
+
+// ForkFrom returns the value of the "fork_from" field in the mutation.
+func (m *AgentThreadMutation) ForkFrom() (r string, exists bool) {
+	v := m.fork_from
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldForkFrom returns the old "fork_from" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldForkFrom(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldForkFrom is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldForkFrom requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldForkFrom: %w", err)
+	}
+	return oldValue.ForkFrom, nil
+}
+
+// ResetForkFrom resets all changes to the "fork_from" field.
+func (m *AgentThreadMutation) ResetForkFrom() {
+	m.fork_from = nil
+}
+
+// SetCutAt sets the "cut_at" field.
+func (m *AgentThreadMutation) SetCutAt(s string) {
+	m.cut_at = &s
+}
+
+// CutAt returns the value of the "cut_at" field in the mutation.
+func (m *AgentThreadMutation) CutAt() (r string, exists bool) {
+	v := m.cut_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCutAt returns the old "cut_at" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldCutAt(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCutAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCutAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCutAt: %w", err)
+	}
+	return oldValue.CutAt, nil
+}
+
+// ResetCutAt resets all changes to the "cut_at" field.
+func (m *AgentThreadMutation) ResetCutAt() {
+	m.cut_at = nil
+}
+
+// SetResumeAt sets the "resume_at" field.
+func (m *AgentThreadMutation) SetResumeAt(s string) {
+	m.resume_at = &s
+}
+
+// ResumeAt returns the value of the "resume_at" field in the mutation.
+func (m *AgentThreadMutation) ResumeAt() (r string, exists bool) {
+	v := m.resume_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldResumeAt returns the old "resume_at" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldResumeAt(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldResumeAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldResumeAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldResumeAt: %w", err)
+	}
+	return oldValue.ResumeAt, nil
+}
+
+// ResetResumeAt resets all changes to the "resume_at" field.
+func (m *AgentThreadMutation) ResetResumeAt() {
+	m.resume_at = nil
+}
+
+// SetForkedFrom sets the "forked_from" field.
+func (m *AgentThreadMutation) SetForkedFrom(s string) {
+	m.forked_from = &s
+}
+
+// ForkedFrom returns the value of the "forked_from" field in the mutation.
+func (m *AgentThreadMutation) ForkedFrom() (r string, exists bool) {
+	v := m.forked_from
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldForkedFrom returns the old "forked_from" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldForkedFrom(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldForkedFrom is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldForkedFrom requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldForkedFrom: %w", err)
+	}
+	return oldValue.ForkedFrom, nil
+}
+
+// ResetForkedFrom resets all changes to the "forked_from" field.
+func (m *AgentThreadMutation) ResetForkedFrom() {
+	m.forked_from = nil
+}
+
+// SetPinned sets the "pinned" field.
+func (m *AgentThreadMutation) SetPinned(b bool) {
+	m.pinned = &b
+}
+
+// Pinned returns the value of the "pinned" field in the mutation.
+func (m *AgentThreadMutation) Pinned() (r bool, exists bool) {
+	v := m.pinned
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPinned returns the old "pinned" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldPinned(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPinned is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPinned requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPinned: %w", err)
+	}
+	return oldValue.Pinned, nil
+}
+
+// ResetPinned resets all changes to the "pinned" field.
+func (m *AgentThreadMutation) ResetPinned() {
+	m.pinned = nil
+}
+
+// SetArchived sets the "archived" field.
+func (m *AgentThreadMutation) SetArchived(b bool) {
+	m.archived = &b
+}
+
+// Archived returns the value of the "archived" field in the mutation.
+func (m *AgentThreadMutation) Archived() (r bool, exists bool) {
+	v := m.archived
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArchived returns the old "archived" field's value of the AgentThread entity.
+// If the AgentThread object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AgentThreadMutation) OldArchived(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArchived is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArchived requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArchived: %w", err)
+	}
+	return oldValue.Archived, nil
+}
+
+// ResetArchived resets all changes to the "archived" field.
+func (m *AgentThreadMutation) ResetArchived() {
+	m.archived = nil
+}
+
+// Where appends a list predicates to the AgentThreadMutation builder.
+func (m *AgentThreadMutation) Where(ps ...predicate.AgentThread) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the AgentThreadMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *AgentThreadMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.AgentThread, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *AgentThreadMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *AgentThreadMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (AgentThread).
+func (m *AgentThreadMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *AgentThreadMutation) Fields() []string {
+	fields := make([]string, 0, 25)
+	if m.create_time != nil {
+		fields = append(fields, agentthread.FieldCreateTime)
+	}
+	if m.update_time != nil {
+		fields = append(fields, agentthread.FieldUpdateTime)
+	}
+	if m.model != nil {
+		fields = append(fields, agentthread.FieldModel)
+	}
+	if m.effort != nil {
+		fields = append(fields, agentthread.FieldEffort)
+	}
+	if m.permission_mode != nil {
+		fields = append(fields, agentthread.FieldPermissionMode)
+	}
+	if m.sandbox != nil {
+		fields = append(fields, agentthread.FieldSandbox)
+	}
+	if m.approval != nil {
+		fields = append(fields, agentthread.FieldApproval)
+	}
+	if m.acp_mode != nil {
+		fields = append(fields, agentthread.FieldAcpMode)
+	}
+	if m.output_style != nil {
+		fields = append(fields, agentthread.FieldOutputStyle)
+	}
+	if m.service_tier != nil {
+		fields = append(fields, agentthread.FieldServiceTier)
+	}
+	if m.approvals_reviewer != nil {
+		fields = append(fields, agentthread.FieldApprovalsReviewer)
+	}
+	if m.title != nil {
+		fields = append(fields, agentthread.FieldTitle)
+	}
+	if m.agent_id != nil {
+		fields = append(fields, agentthread.FieldAgentID)
+	}
+	if m.remote_id != nil {
+		fields = append(fields, agentthread.FieldRemoteID)
+	}
+	if m.project_id != nil {
+		fields = append(fields, agentthread.FieldProjectID)
+	}
+	if m.cwd != nil {
+		fields = append(fields, agentthread.FieldCwd)
+	}
+	if m.account_id != nil {
+		fields = append(fields, agentthread.FieldAccountID)
+	}
+	if m.servers != nil {
+		fields = append(fields, agentthread.FieldServers)
+	}
+	if m.budget_usd != nil {
+		fields = append(fields, agentthread.FieldBudgetUsd)
+	}
+	if m.fork_from != nil {
+		fields = append(fields, agentthread.FieldForkFrom)
+	}
+	if m.cut_at != nil {
+		fields = append(fields, agentthread.FieldCutAt)
+	}
+	if m.resume_at != nil {
+		fields = append(fields, agentthread.FieldResumeAt)
+	}
+	if m.forked_from != nil {
+		fields = append(fields, agentthread.FieldForkedFrom)
+	}
+	if m.pinned != nil {
+		fields = append(fields, agentthread.FieldPinned)
+	}
+	if m.archived != nil {
+		fields = append(fields, agentthread.FieldArchived)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *AgentThreadMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case agentthread.FieldCreateTime:
+		return m.CreateTime()
+	case agentthread.FieldUpdateTime:
+		return m.UpdateTime()
+	case agentthread.FieldModel:
+		return m.Model()
+	case agentthread.FieldEffort:
+		return m.Effort()
+	case agentthread.FieldPermissionMode:
+		return m.PermissionMode()
+	case agentthread.FieldSandbox:
+		return m.Sandbox()
+	case agentthread.FieldApproval:
+		return m.Approval()
+	case agentthread.FieldAcpMode:
+		return m.AcpMode()
+	case agentthread.FieldOutputStyle:
+		return m.OutputStyle()
+	case agentthread.FieldServiceTier:
+		return m.ServiceTier()
+	case agentthread.FieldApprovalsReviewer:
+		return m.ApprovalsReviewer()
+	case agentthread.FieldTitle:
+		return m.Title()
+	case agentthread.FieldAgentID:
+		return m.AgentID()
+	case agentthread.FieldRemoteID:
+		return m.RemoteID()
+	case agentthread.FieldProjectID:
+		return m.ProjectID()
+	case agentthread.FieldCwd:
+		return m.Cwd()
+	case agentthread.FieldAccountID:
+		return m.AccountID()
+	case agentthread.FieldServers:
+		return m.Servers()
+	case agentthread.FieldBudgetUsd:
+		return m.BudgetUsd()
+	case agentthread.FieldForkFrom:
+		return m.ForkFrom()
+	case agentthread.FieldCutAt:
+		return m.CutAt()
+	case agentthread.FieldResumeAt:
+		return m.ResumeAt()
+	case agentthread.FieldForkedFrom:
+		return m.ForkedFrom()
+	case agentthread.FieldPinned:
+		return m.Pinned()
+	case agentthread.FieldArchived:
+		return m.Archived()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AgentThreadMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case agentthread.FieldCreateTime:
+		return m.OldCreateTime(ctx)
+	case agentthread.FieldUpdateTime:
+		return m.OldUpdateTime(ctx)
+	case agentthread.FieldModel:
+		return m.OldModel(ctx)
+	case agentthread.FieldEffort:
+		return m.OldEffort(ctx)
+	case agentthread.FieldPermissionMode:
+		return m.OldPermissionMode(ctx)
+	case agentthread.FieldSandbox:
+		return m.OldSandbox(ctx)
+	case agentthread.FieldApproval:
+		return m.OldApproval(ctx)
+	case agentthread.FieldAcpMode:
+		return m.OldAcpMode(ctx)
+	case agentthread.FieldOutputStyle:
+		return m.OldOutputStyle(ctx)
+	case agentthread.FieldServiceTier:
+		return m.OldServiceTier(ctx)
+	case agentthread.FieldApprovalsReviewer:
+		return m.OldApprovalsReviewer(ctx)
+	case agentthread.FieldTitle:
+		return m.OldTitle(ctx)
+	case agentthread.FieldAgentID:
+		return m.OldAgentID(ctx)
+	case agentthread.FieldRemoteID:
+		return m.OldRemoteID(ctx)
+	case agentthread.FieldProjectID:
+		return m.OldProjectID(ctx)
+	case agentthread.FieldCwd:
+		return m.OldCwd(ctx)
+	case agentthread.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case agentthread.FieldServers:
+		return m.OldServers(ctx)
+	case agentthread.FieldBudgetUsd:
+		return m.OldBudgetUsd(ctx)
+	case agentthread.FieldForkFrom:
+		return m.OldForkFrom(ctx)
+	case agentthread.FieldCutAt:
+		return m.OldCutAt(ctx)
+	case agentthread.FieldResumeAt:
+		return m.OldResumeAt(ctx)
+	case agentthread.FieldForkedFrom:
+		return m.OldForkedFrom(ctx)
+	case agentthread.FieldPinned:
+		return m.OldPinned(ctx)
+	case agentthread.FieldArchived:
+		return m.OldArchived(ctx)
+	}
+	return nil, fmt.Errorf("unknown AgentThread field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AgentThreadMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case agentthread.FieldCreateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreateTime(v)
+		return nil
+	case agentthread.FieldUpdateTime:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateTime(v)
+		return nil
+	case agentthread.FieldModel:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetModel(v)
+		return nil
+	case agentthread.FieldEffort:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEffort(v)
+		return nil
+	case agentthread.FieldPermissionMode:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPermissionMode(v)
+		return nil
+	case agentthread.FieldSandbox:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSandbox(v)
+		return nil
+	case agentthread.FieldApproval:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApproval(v)
+		return nil
+	case agentthread.FieldAcpMode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAcpMode(v)
+		return nil
+	case agentthread.FieldOutputStyle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOutputStyle(v)
+		return nil
+	case agentthread.FieldServiceTier:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServiceTier(v)
+		return nil
+	case agentthread.FieldApprovalsReviewer:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovalsReviewer(v)
+		return nil
+	case agentthread.FieldTitle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTitle(v)
+		return nil
+	case agentthread.FieldAgentID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgentID(v)
+		return nil
+	case agentthread.FieldRemoteID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemoteID(v)
+		return nil
+	case agentthread.FieldProjectID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProjectID(v)
+		return nil
+	case agentthread.FieldCwd:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCwd(v)
+		return nil
+	case agentthread.FieldAccountID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAccountID(v)
+		return nil
+	case agentthread.FieldServers:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServers(v)
+		return nil
+	case agentthread.FieldBudgetUsd:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBudgetUsd(v)
+		return nil
+	case agentthread.FieldForkFrom:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetForkFrom(v)
+		return nil
+	case agentthread.FieldCutAt:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCutAt(v)
+		return nil
+	case agentthread.FieldResumeAt:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetResumeAt(v)
+		return nil
+	case agentthread.FieldForkedFrom:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetForkedFrom(v)
+		return nil
+	case agentthread.FieldPinned:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPinned(v)
+		return nil
+	case agentthread.FieldArchived:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArchived(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AgentThread field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *AgentThreadMutation) AddedFields() []string {
+	var fields []string
+	if m.addpermission_mode != nil {
+		fields = append(fields, agentthread.FieldPermissionMode)
+	}
+	if m.addsandbox != nil {
+		fields = append(fields, agentthread.FieldSandbox)
+	}
+	if m.addapproval != nil {
+		fields = append(fields, agentthread.FieldApproval)
+	}
+	if m.addapprovals_reviewer != nil {
+		fields = append(fields, agentthread.FieldApprovalsReviewer)
+	}
+	if m.addbudget_usd != nil {
+		fields = append(fields, agentthread.FieldBudgetUsd)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *AgentThreadMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case agentthread.FieldPermissionMode:
+		return m.AddedPermissionMode()
+	case agentthread.FieldSandbox:
+		return m.AddedSandbox()
+	case agentthread.FieldApproval:
+		return m.AddedApproval()
+	case agentthread.FieldApprovalsReviewer:
+		return m.AddedApprovalsReviewer()
+	case agentthread.FieldBudgetUsd:
+		return m.AddedBudgetUsd()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *AgentThreadMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case agentthread.FieldPermissionMode:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddPermissionMode(v)
+		return nil
+	case agentthread.FieldSandbox:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSandbox(v)
+		return nil
+	case agentthread.FieldApproval:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddApproval(v)
+		return nil
+	case agentthread.FieldApprovalsReviewer:
+		v, ok := value.(int32)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddApprovalsReviewer(v)
+		return nil
+	case agentthread.FieldBudgetUsd:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBudgetUsd(v)
+		return nil
+	}
+	return fmt.Errorf("unknown AgentThread numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *AgentThreadMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(agentthread.FieldServers) {
+		fields = append(fields, agentthread.FieldServers)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *AgentThreadMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *AgentThreadMutation) ClearField(name string) error {
+	switch name {
+	case agentthread.FieldServers:
+		m.ClearServers()
+		return nil
+	}
+	return fmt.Errorf("unknown AgentThread nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *AgentThreadMutation) ResetField(name string) error {
+	switch name {
+	case agentthread.FieldCreateTime:
+		m.ResetCreateTime()
+		return nil
+	case agentthread.FieldUpdateTime:
+		m.ResetUpdateTime()
+		return nil
+	case agentthread.FieldModel:
+		m.ResetModel()
+		return nil
+	case agentthread.FieldEffort:
+		m.ResetEffort()
+		return nil
+	case agentthread.FieldPermissionMode:
+		m.ResetPermissionMode()
+		return nil
+	case agentthread.FieldSandbox:
+		m.ResetSandbox()
+		return nil
+	case agentthread.FieldApproval:
+		m.ResetApproval()
+		return nil
+	case agentthread.FieldAcpMode:
+		m.ResetAcpMode()
+		return nil
+	case agentthread.FieldOutputStyle:
+		m.ResetOutputStyle()
+		return nil
+	case agentthread.FieldServiceTier:
+		m.ResetServiceTier()
+		return nil
+	case agentthread.FieldApprovalsReviewer:
+		m.ResetApprovalsReviewer()
+		return nil
+	case agentthread.FieldTitle:
+		m.ResetTitle()
+		return nil
+	case agentthread.FieldAgentID:
+		m.ResetAgentID()
+		return nil
+	case agentthread.FieldRemoteID:
+		m.ResetRemoteID()
+		return nil
+	case agentthread.FieldProjectID:
+		m.ResetProjectID()
+		return nil
+	case agentthread.FieldCwd:
+		m.ResetCwd()
+		return nil
+	case agentthread.FieldAccountID:
+		m.ResetAccountID()
+		return nil
+	case agentthread.FieldServers:
+		m.ResetServers()
+		return nil
+	case agentthread.FieldBudgetUsd:
+		m.ResetBudgetUsd()
+		return nil
+	case agentthread.FieldForkFrom:
+		m.ResetForkFrom()
+		return nil
+	case agentthread.FieldCutAt:
+		m.ResetCutAt()
+		return nil
+	case agentthread.FieldResumeAt:
+		m.ResetResumeAt()
+		return nil
+	case agentthread.FieldForkedFrom:
+		m.ResetForkedFrom()
+		return nil
+	case agentthread.FieldPinned:
+		m.ResetPinned()
+		return nil
+	case agentthread.FieldArchived:
+		m.ResetArchived()
+		return nil
+	}
+	return fmt.Errorf("unknown AgentThread field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *AgentThreadMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *AgentThreadMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *AgentThreadMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *AgentThreadMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *AgentThreadMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *AgentThreadMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *AgentThreadMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown AgentThread unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *AgentThreadMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown AgentThread edge %s", name)
 }
 
 // ClientHookMutation represents an operation that mutates the ClientHook nodes in the graph.

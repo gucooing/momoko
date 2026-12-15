@@ -14,6 +14,7 @@ var ProviderSet = wire.NewSet(
 	NewSystemUsecase,
 	NewInstanceUsecase,
 	NewOpenSSHUsecase,
+	NewTerminalUsecase,
 	NewNodeUsecase,
 	NewNodeAgentUsecase,
 	NewNetworkUsecase,
@@ -37,6 +38,8 @@ var ProviderSet = wire.NewSet(
 	NewClientHookAdminUsecase,
 	NewSponsorUsecase,
 	NewSponsorAdminUsecase,
+	NewAgentSettingUsecase,
 	NewAgentUsecase,
-	NewMcpUsecase,
+	NewAgentGitUsecase,
+	NewAgentFileUsecase,
 )

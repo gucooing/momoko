@@ -19,531 +19,273 @@ var _ = binding.EncodeURL
 
 const _ = http.SupportPackageIsVersion1
 
-const OperationAgentServiceApplyAgentGitLines = "/v1.AgentService/ApplyAgentGitLines"
-const OperationAgentServiceArchiveAgentSessions = "/v1.AgentService/ArchiveAgentSessions"
-const OperationAgentServiceBrowseAgentWorkspace = "/v1.AgentService/BrowseAgentWorkspace"
-const OperationAgentServiceCancelAgentSession = "/v1.AgentService/CancelAgentSession"
-const OperationAgentServiceCommitAgentGit = "/v1.AgentService/CommitAgentGit"
-const OperationAgentServiceCreateAgentDir = "/v1.AgentService/CreateAgentDir"
-const OperationAgentServiceCreateAgentFileDownloads = "/v1.AgentService/CreateAgentFileDownloads"
-const OperationAgentServiceCreateAgentMcpServer = "/v1.AgentService/CreateAgentMcpServer"
-const OperationAgentServiceCreateAgentProvider = "/v1.AgentService/CreateAgentProvider"
-const OperationAgentServiceCreateAgentRuntime = "/v1.AgentService/CreateAgentRuntime"
-const OperationAgentServiceCreateAgentSession = "/v1.AgentService/CreateAgentSession"
-const OperationAgentServiceCreateAgentSkill = "/v1.AgentService/CreateAgentSkill"
-const OperationAgentServiceCreateAgentUpload = "/v1.AgentService/CreateAgentUpload"
-const OperationAgentServiceCreateAgentWorkspace = "/v1.AgentService/CreateAgentWorkspace"
-const OperationAgentServiceDeleteAgentFiles = "/v1.AgentService/DeleteAgentFiles"
-const OperationAgentServiceDeleteAgentMcpServer = "/v1.AgentService/DeleteAgentMcpServer"
-const OperationAgentServiceDeleteAgentNotifyChannel = "/v1.AgentService/DeleteAgentNotifyChannel"
-const OperationAgentServiceDeleteAgentProvider = "/v1.AgentService/DeleteAgentProvider"
-const OperationAgentServiceDeleteAgentQueuedPrompt = "/v1.AgentService/DeleteAgentQueuedPrompt"
-const OperationAgentServiceDeleteAgentRuntime = "/v1.AgentService/DeleteAgentRuntime"
-const OperationAgentServiceDeleteAgentSessions = "/v1.AgentService/DeleteAgentSessions"
-const OperationAgentServiceDeleteAgentSkill = "/v1.AgentService/DeleteAgentSkill"
-const OperationAgentServiceDeleteAgentWorkspace = "/v1.AgentService/DeleteAgentWorkspace"
-const OperationAgentServiceDetachAgentSession = "/v1.AgentService/DetachAgentSession"
-const OperationAgentServiceDetectAgentRuntime = "/v1.AgentService/DetectAgentRuntime"
-const OperationAgentServiceExportAgentSessions = "/v1.AgentService/ExportAgentSessions"
-const OperationAgentServiceFetchAgentProviderModels = "/v1.AgentService/FetchAgentProviderModels"
-const OperationAgentServiceForkAgentSession = "/v1.AgentService/ForkAgentSession"
-const OperationAgentServiceGenerateAgentGitMessage = "/v1.AgentService/GenerateAgentGitMessage"
-const OperationAgentServiceGetAgentDocs = "/v1.AgentService/GetAgentDocs"
-const OperationAgentServiceGetAgentGitCommit = "/v1.AgentService/GetAgentGitCommit"
-const OperationAgentServiceGetAgentGitDiff = "/v1.AgentService/GetAgentGitDiff"
-const OperationAgentServiceGetAgentGitStatus = "/v1.AgentService/GetAgentGitStatus"
-const OperationAgentServiceGetAgentNotify = "/v1.AgentService/GetAgentNotify"
-const OperationAgentServiceGetAgentOptions = "/v1.AgentService/GetAgentOptions"
-const OperationAgentServiceGetAgentOverview = "/v1.AgentService/GetAgentOverview"
-const OperationAgentServiceGetAgentPreviewToken = "/v1.AgentService/GetAgentPreviewToken"
-const OperationAgentServiceGetAgentProviderBalance = "/v1.AgentService/GetAgentProviderBalance"
-const OperationAgentServiceGetAgentRuntimeModelLevels = "/v1.AgentService/GetAgentRuntimeModelLevels"
-const OperationAgentServiceGetAgentSession = "/v1.AgentService/GetAgentSession"
-const OperationAgentServiceGetAgentSessionProcess = "/v1.AgentService/GetAgentSessionProcess"
-const OperationAgentServiceGetAgentSidebar = "/v1.AgentService/GetAgentSidebar"
-const OperationAgentServiceGetAgentSkill = "/v1.AgentService/GetAgentSkill"
-const OperationAgentServiceImportAgentMcpServers = "/v1.AgentService/ImportAgentMcpServers"
-const OperationAgentServiceImportAgentSkill = "/v1.AgentService/ImportAgentSkill"
-const OperationAgentServiceInitAgentGitRepo = "/v1.AgentService/InitAgentGitRepo"
-const OperationAgentServiceListAgentDirs = "/v1.AgentService/ListAgentDirs"
-const OperationAgentServiceListAgentGitLog = "/v1.AgentService/ListAgentGitLog"
-const OperationAgentServiceListAgentGitRefs = "/v1.AgentService/ListAgentGitRefs"
-const OperationAgentServiceListAgentGitStashes = "/v1.AgentService/ListAgentGitStashes"
-const OperationAgentServiceListAgentMcpServers = "/v1.AgentService/ListAgentMcpServers"
-const OperationAgentServiceListAgentNotify = "/v1.AgentService/ListAgentNotify"
-const OperationAgentServiceListAgentProviders = "/v1.AgentService/ListAgentProviders"
-const OperationAgentServiceListAgentRuntimes = "/v1.AgentService/ListAgentRuntimes"
-const OperationAgentServiceListAgentSessionFiles = "/v1.AgentService/ListAgentSessionFiles"
-const OperationAgentServiceListAgentSessions = "/v1.AgentService/ListAgentSessions"
-const OperationAgentServiceListAgentSkills = "/v1.AgentService/ListAgentSkills"
-const OperationAgentServiceListAgentUsers = "/v1.AgentService/ListAgentUsers"
-const OperationAgentServiceListAgentWorkspaces = "/v1.AgentService/ListAgentWorkspaces"
-const OperationAgentServiceMoveAgentFile = "/v1.AgentService/MoveAgentFile"
-const OperationAgentServicePromptAgentSession = "/v1.AgentService/PromptAgentSession"
-const OperationAgentServicePurgeAgentSessions = "/v1.AgentService/PurgeAgentSessions"
-const OperationAgentServiceReadAgentSessionFile = "/v1.AgentService/ReadAgentSessionFile"
-const OperationAgentServiceReadAgentWorkspaceFile = "/v1.AgentService/ReadAgentWorkspaceFile"
-const OperationAgentServiceRenameAgentSession = "/v1.AgentService/RenameAgentSession"
-const OperationAgentServiceResetAgentGit = "/v1.AgentService/ResetAgentGit"
-const OperationAgentServiceResolveAgentPermission = "/v1.AgentService/ResolveAgentPermission"
-const OperationAgentServiceRunAgentGitOperation = "/v1.AgentService/RunAgentGitOperation"
-const OperationAgentServiceSaveAgentFile = "/v1.AgentService/SaveAgentFile"
-const OperationAgentServiceSaveAgentNotifyChannel = "/v1.AgentService/SaveAgentNotifyChannel"
-const OperationAgentServiceSearchAgentFiles = "/v1.AgentService/SearchAgentFiles"
-const OperationAgentServiceSendAgentQueuedPrompt = "/v1.AgentService/SendAgentQueuedPrompt"
-const OperationAgentServiceSetAgentMcpDefault = "/v1.AgentService/SetAgentMcpDefault"
-const OperationAgentServiceSetAgentNotifyChannelEnabled = "/v1.AgentService/SetAgentNotifyChannelEnabled"
-const OperationAgentServiceSetAgentRuntimeMode = "/v1.AgentService/SetAgentRuntimeMode"
-const OperationAgentServiceSetAgentRuntimeModels = "/v1.AgentService/SetAgentRuntimeModels"
-const OperationAgentServiceSetAgentRuntimeProxy = "/v1.AgentService/SetAgentRuntimeProxy"
-const OperationAgentServiceSetAgentSessionOption = "/v1.AgentService/SetAgentSessionOption"
-const OperationAgentServiceSetAgentSkillEnabled = "/v1.AgentService/SetAgentSkillEnabled"
-const OperationAgentServiceStopAgentSessionItem = "/v1.AgentService/StopAgentSessionItem"
-const OperationAgentServiceSyncAgentGit = "/v1.AgentService/SyncAgentGit"
-const OperationAgentServiceTestAgentNotifyChannel = "/v1.AgentService/TestAgentNotifyChannel"
-const OperationAgentServiceTestAgentProvider = "/v1.AgentService/TestAgentProvider"
-const OperationAgentServiceTestAgentProxy = "/v1.AgentService/TestAgentProxy"
-const OperationAgentServiceUpdateAgentGitFiles = "/v1.AgentService/UpdateAgentGitFiles"
-const OperationAgentServiceUpdateAgentGitRef = "/v1.AgentService/UpdateAgentGitRef"
-const OperationAgentServiceUpdateAgentGitRemote = "/v1.AgentService/UpdateAgentGitRemote"
-const OperationAgentServiceUpdateAgentGitStash = "/v1.AgentService/UpdateAgentGitStash"
-const OperationAgentServiceUpdateAgentMcpServer = "/v1.AgentService/UpdateAgentMcpServer"
-const OperationAgentServiceUpdateAgentNotifyEvents = "/v1.AgentService/UpdateAgentNotifyEvents"
-const OperationAgentServiceUpdateAgentProvider = "/v1.AgentService/UpdateAgentProvider"
-const OperationAgentServiceUpdateAgentRunSettings = "/v1.AgentService/UpdateAgentRunSettings"
-const OperationAgentServiceUpdateAgentRuntime = "/v1.AgentService/UpdateAgentRuntime"
-const OperationAgentServiceUpdateAgentSandbox = "/v1.AgentService/UpdateAgentSandbox"
-const OperationAgentServiceUpdateAgentSkill = "/v1.AgentService/UpdateAgentSkill"
-const OperationAgentServiceUpdateAgentWorkspace = "/v1.AgentService/UpdateAgentWorkspace"
+const OperationAgentServiceArchiveAgentThreads = "/v1.AgentService/ArchiveAgentThreads"
+const OperationAgentServiceClearAgentGoal = "/v1.AgentService/ClearAgentGoal"
+const OperationAgentServiceCompactAgentThread = "/v1.AgentService/CompactAgentThread"
+const OperationAgentServiceCreateAgentThread = "/v1.AgentService/CreateAgentThread"
+const OperationAgentServiceDeleteAgentThreads = "/v1.AgentService/DeleteAgentThreads"
+const OperationAgentServiceForkAgentThread = "/v1.AgentService/ForkAgentThread"
+const OperationAgentServiceGetAgentContextUsage = "/v1.AgentService/GetAgentContextUsage"
+const OperationAgentServiceGetAgentLiveState = "/v1.AgentService/GetAgentLiveState"
+const OperationAgentServiceGetAgentSubagentHistory = "/v1.AgentService/GetAgentSubagentHistory"
+const OperationAgentServiceGetAgentThread = "/v1.AgentService/GetAgentThread"
+const OperationAgentServiceGetAgentThreadHistory = "/v1.AgentService/GetAgentThreadHistory"
+const OperationAgentServiceInterruptAgentThread = "/v1.AgentService/InterruptAgentThread"
+const OperationAgentServiceListAgentThreads = "/v1.AgentService/ListAgentThreads"
+const OperationAgentServicePinAgentThread = "/v1.AgentService/PinAgentThread"
+const OperationAgentServicePreviewAgentRewind = "/v1.AgentService/PreviewAgentRewind"
+const OperationAgentServiceRefreshAgentThreadLimits = "/v1.AgentService/RefreshAgentThreadLimits"
+const OperationAgentServiceRenameAgentThread = "/v1.AgentService/RenameAgentThread"
+const OperationAgentServiceRespondAgentRequest = "/v1.AgentService/RespondAgentRequest"
+const OperationAgentServiceReviewAgentThread = "/v1.AgentService/ReviewAgentThread"
+const OperationAgentServiceRewindAgentThread = "/v1.AgentService/RewindAgentThread"
+const OperationAgentServiceSendAgentMessage = "/v1.AgentService/SendAgentMessage"
+const OperationAgentServiceSendQueuedAgentMessage = "/v1.AgentService/SendQueuedAgentMessage"
+const OperationAgentServiceSetAgentGoal = "/v1.AgentService/SetAgentGoal"
+const OperationAgentServiceSteerAgentThread = "/v1.AgentService/SteerAgentThread"
+const OperationAgentServiceStopAgentTask = "/v1.AgentService/StopAgentTask"
+const OperationAgentServiceSyncAgentThreads = "/v1.AgentService/SyncAgentThreads"
+const OperationAgentServiceUpdateAgentThreadOptions = "/v1.AgentService/UpdateAgentThreadOptions"
+const OperationAgentServiceWithdrawAgentMessage = "/v1.AgentService/WithdrawAgentMessage"
 
 type AgentServiceHTTPServer interface {
-	// ApplyAgentGitLines 按行（或整段）暂存、取消暂存、撤销
-	ApplyAgentGitLines(context.Context, *ApplyAgentGitLinesRequest) (*ApplyAgentGitLinesResponse, error)
-	// ArchiveAgentSessions 归档 / 取消归档（还在运行或等待批准的不能归档）
-	ArchiveAgentSessions(context.Context, *ArchiveAgentSessionsRequest) (*ArchiveAgentSessionsResponse, error)
-	// BrowseAgentWorkspace 「查看文件」：只读地列出工作区里的目录和文件
-	BrowseAgentWorkspace(context.Context, *BrowseAgentWorkspaceRequest) (*BrowseAgentWorkspaceResponse, error)
-	// CancelAgentSession 停止当前这一轮
-	CancelAgentSession(context.Context, *CancelAgentSessionRequest) (*CancelAgentSessionResponse, error)
-	// CommitAgentGit 提交
-	CommitAgentGit(context.Context, *CommitAgentGitRequest) (*CommitAgentGitResponse, error)
-	// CreateAgentDir 新建文件夹
-	CreateAgentDir(context.Context, *CreateAgentDirRequest) (*CreateAgentDirResponse, error)
-	// CreateAgentFileDownloads 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
-	// 回复里引用的本机图片、文件页预览的文件都从这里取
-	CreateAgentFileDownloads(context.Context, *AgentFileDownloadsRequest) (*AgentFileDownloads, error)
-	CreateAgentMcpServer(context.Context, *CreateAgentMcpServerRequest) (*CreateAgentMcpServerResponse, error)
-	// CreateAgentProvider 第三方接口
-	CreateAgentProvider(context.Context, *CreateAgentProviderRequest) (*CreateAgentProviderResponse, error)
-	// CreateAgentRuntime 添加其它 ACP Agent
-	CreateAgentRuntime(context.Context, *CreateAgentRuntimeRequest) (*CreateAgentRuntimeResponse, error)
-	// CreateAgentSession 新建会话并发出第一条消息
-	CreateAgentSession(context.Context, *CreateAgentSessionRequest) (*CreateAgentSessionResponse, error)
-	CreateAgentSkill(context.Context, *CreateAgentSkillRequest) (*CreateAgentSkillResponse, error)
-	// CreateAgentUpload 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-	CreateAgentUpload(context.Context, *AgentUploadRequest) (*UploadInfo, error)
-	CreateAgentWorkspace(context.Context, *CreateAgentWorkspaceRequest) (*CreateAgentWorkspaceResponse, error)
-	// DeleteAgentFiles 删除文件或文件夹（整个删掉，不进回收站）
-	DeleteAgentFiles(context.Context, *DeleteAgentFilesRequest) (*DeleteAgentFilesResponse, error)
-	DeleteAgentMcpServer(context.Context, *DeleteAgentMcpServerRequest) (*DeleteAgentMcpServerResponse, error)
-	// DeleteAgentNotifyChannel 移除某种通知方式的配置
-	DeleteAgentNotifyChannel(context.Context, *DeleteAgentNotifyChannelRequest) (*DeleteAgentNotifyChannelResponse, error)
-	DeleteAgentProvider(context.Context, *DeleteAgentProviderRequest) (*DeleteAgentProviderResponse, error)
-	// DeleteAgentQueuedPrompt 撤回一条排着队的消息（还没发出去的）
-	DeleteAgentQueuedPrompt(context.Context, *DeleteAgentQueuedPromptRequest) (*DeleteAgentQueuedPromptResponse, error)
-	DeleteAgentRuntime(context.Context, *DeleteAgentRuntimeRequest) (*DeleteAgentRuntimeResponse, error)
-	DeleteAgentSessions(context.Context, *DeleteAgentSessionsRequest) (*DeleteAgentSessionsResponse, error)
-	DeleteAgentSkill(context.Context, *DeleteAgentSkillRequest) (*DeleteAgentSkillResponse, error)
-	// DeleteAgentWorkspace 移除工作区：只删记录，目录里的文件不动
-	DeleteAgentWorkspace(context.Context, *DeleteAgentWorkspaceRequest) (*DeleteAgentWorkspaceResponse, error)
-	// DetachAgentSession 把复刻出来的会话移到外层
-	DetachAgentSession(context.Context, *DetachAgentSessionRequest) (*DetachAgentSessionResponse, error)
-	// DetectAgentRuntime 重新检测
-	DetectAgentRuntime(context.Context, *DetectAgentRuntimeRequest) (*DetectAgentRuntimeResponse, error)
-	// ExportAgentSessions 导出记录：返回会话的全部事件，由页面排版成 Markdown 下载
-	ExportAgentSessions(context.Context, *ExportAgentSessionsRequest) (*ExportAgentSessionsResponse, error)
-	// FetchAgentProviderModels 获取可用模型
-	FetchAgentProviderModels(context.Context, *FetchAgentProviderModelsRequest) (*FetchAgentProviderModelsResponse, error)
-	// ForkAgentSession 复刻对话；worktree 为 true 时放到自动命名的新工作树里
-	ForkAgentSession(context.Context, *ForkAgentSessionRequest) (*ForkAgentSessionResponse, error)
-	// GenerateAgentGitMessage 让会话的 Agent 写提交说明：在同一个 Agent 进程里另开一个一次性会话，不进对话
-	GenerateAgentGitMessage(context.Context, *GenerateAgentGitMessageRequest) (*GenerateAgentGitMessageResponse, error)
-	// GetAgentDocs 项目指令文件（AGENTS.md / CLAUDE.md）；按目录读，新建工作区时目录还没有记录
-	GetAgentDocs(context.Context, *GetAgentDocsRequest) (*GetAgentDocsResponse, error)
-	// GetAgentGitCommit 一个提交（或储藏）的详情：完整说明、作者、改了哪些文件
-	GetAgentGitCommit(context.Context, *GetAgentGitCommitRequest) (*GetAgentGitCommitResponse, error)
-	// GetAgentGitDiff 一个文件的 diff：工作区的、暂存区的、冲突的、某次提交里的、某个储藏里的；head 是整个仓库相对 HEAD 的补丁（复制用）
-	GetAgentGitDiff(context.Context, *GetAgentGitDiffRequest) (*GetAgentGitDiffResponse, error)
-	// GetAgentGitStatus —— 右侧「Git」：会话目录本身是仓库，或者它下面几层里的几个仓库 ——
-	// repo 是仓库相对会话目录的路径（会话目录本身为空），文件路径都相对仓库。
-	// 每个仓库的状态：分支、上游和领先落后、进行中的合并 / 变基、暂存的 / 没暂存的 / 冲突的文件
-	GetAgentGitStatus(context.Context, *GetAgentGitStatusRequest) (*GetAgentGitStatusResponse, error)
-	// GetAgentNotify —— 通知：每个人自己的 ——
-	GetAgentNotify(context.Context, *GetAgentNotifyRequest) (*GetAgentNotifyResponse, error)
-	// GetAgentOptions —— 选择器 ——
-	// 新会话 / 会话里 / 工作区默认值用的选项：每个 Agent 的供应商、模型、推理强度和权限模式
-	GetAgentOptions(context.Context, *GetAgentOptionsRequest) (*GetAgentOptionsResponse, error)
-	// GetAgentOverview 各管理标签的数量：自己的会话、工作区、MCP、技能，加上大家共用的供应商、运行时、通知
-	GetAgentOverview(context.Context, *GetAgentOverviewRequest) (*GetAgentOverviewResponse, error)
-	// GetAgentPreviewToken HTML 预览的签名：iframe 按 /api/v1/public/agent/preview/{节点}/{签名}/{相对路径} 把目录当静态站点加载
-	GetAgentPreviewToken(context.Context, *GetAgentPreviewTokenRequest) (*GetAgentPreviewTokenResponse, error)
-	// GetAgentProviderBalance 账户余额：只有能查余额的供应商类型（AgentVendor.balance）才有
-	GetAgentProviderBalance(context.Context, *GetAgentProviderBalanceRequest) (*GetAgentProviderBalanceResponse, error)
-	// GetAgentRuntimeModelLevels 服务器上的登录：开一个会话切到这个模型，读 Agent 给它的推理等级（不保存，页面填进表单）
-	GetAgentRuntimeModelLevels(context.Context, *GetAgentRuntimeModelLevelsRequest) (*GetAgentRuntimeModelLevelsResponse, error)
-	GetAgentSession(context.Context, *GetAgentSessionRequest) (*GetAgentSessionResponse, error)
-	// GetAgentSessionProcess 会话的 Agent 进程（命令、进程号、内存、已运行），展开看时才读
-	GetAgentSessionProcess(context.Context, *GetAgentSessionProcessRequest) (*GetAgentSessionProcessResponse, error)
-	// GetAgentSidebar —— 会话 ——
-	// 会话栏：我的未归档会话，按工作区分层
-	GetAgentSidebar(context.Context, *GetAgentSidebarRequest) (*GetAgentSidebarResponse, error)
-	GetAgentSkill(context.Context, *GetAgentSkillRequest) (*GetAgentSkillResponse, error)
-	// ImportAgentMcpServers 粘贴 mcpServers JSON 导入
-	ImportAgentMcpServers(context.Context, *ImportAgentMcpServersRequest) (*ImportAgentMcpServersResponse, error)
-	// ImportAgentSkill 导入：上传的压缩包、压缩包链接、Git 地址、服务器上已有的目录
-	ImportAgentSkill(context.Context, *ImportAgentSkillRequest) (*ImportAgentSkillResponse, error)
-	// InitAgentGitRepo 在会话目录（或它下面的某个目录）初始化仓库
-	InitAgentGitRepo(context.Context, *InitAgentGitRepoRequest) (*InitAgentGitRepoResponse, error)
-	// ListAgentDirs 「浏览」：列出服务器上某个目录下的子目录
-	ListAgentDirs(context.Context, *ListAgentDirsRequest) (*ListAgentDirsResponse, error)
-	// ListAgentGitLog 提交历史（分页、搜说明、只看某个文件）
-	ListAgentGitLog(context.Context, *ListAgentGitLogRequest) (*ListAgentGitLogResponse, error)
-	// ListAgentGitRefs 分支、远程分支、标签、远程仓库
-	ListAgentGitRefs(context.Context, *ListAgentGitRefsRequest) (*ListAgentGitRefsResponse, error)
-	ListAgentGitStashes(context.Context, *ListAgentGitStashesRequest) (*ListAgentGitStashesResponse, error)
-	// ListAgentMcpServers —— MCP ——
-	ListAgentMcpServers(context.Context, *ListAgentMcpServersRequest) (*ListAgentMcpServersResponse, error)
-	// ListAgentNotify 所有人的通知设置（Agent 管理页，要有 agent:admin）：只列设置过通知方式的人，密钥只给脱敏值
-	ListAgentNotify(context.Context, *ListAgentNotifyRequest) (*ListAgentNotifyResponse, error)
-	// ListAgentProviders —— 模型供应商（第三方接口）：每个人自己的，加上管理员共享给他的 ——
-	ListAgentProviders(context.Context, *ListAgentProvidersRequest) (*ListAgentProvidersResponse, error)
-	// ListAgentRuntimes —— 运行时 ——
-	ListAgentRuntimes(context.Context, *ListAgentRuntimesRequest) (*ListAgentRuntimesResponse, error)
-	// ListAgentSessionFiles 右侧「文件」：按目录懒加载
-	ListAgentSessionFiles(context.Context, *ListAgentSessionFilesRequest) (*ListAgentSessionFilesResponse, error)
-	// ListAgentSessions 会话列表（管理页）：状态筛选、标题搜索、分页，都在 SQL 里完成；只有自己的，all 为 true 时是所有人的（Agent 管理页）
-	ListAgentSessions(context.Context, *ListAgentSessionsRequest) (*ListAgentSessionsResponse, error)
-	// ListAgentSkills —— 技能 ——
-	ListAgentSkills(context.Context, *ListAgentSkillsRequest) (*ListAgentSkillsResponse, error)
-	// ListAgentUsers Agent 管理页给共享的 MCP、技能选人用：所有用户的名称（要有 agent:admin）
-	ListAgentUsers(context.Context, *ListAgentUsersRequest) (*ListAgentUsersResponse, error)
-	// ListAgentWorkspaces —— 工作区 ——
-	ListAgentWorkspaces(context.Context, *ListAgentWorkspacesRequest) (*ListAgentWorkspacesResponse, error)
-	// MoveAgentFile 改名或挪到另一个文件夹
-	MoveAgentFile(context.Context, *MoveAgentFileRequest) (*MoveAgentFileResponse, error)
-	// PromptAgentSession 发一条消息，开始新的一轮；立刻返回，后续靠 WebSocket
-	PromptAgentSession(context.Context, *PromptAgentSessionRequest) (*PromptAgentSessionResponse, error)
-	// PurgeAgentSessions 删除全部归档会话
-	PurgeAgentSessions(context.Context, *PurgeAgentSessionsRequest) (*PurgeAgentSessionsResponse, error)
-	// ReadAgentSessionFile 打开文件（只读）
-	ReadAgentSessionFile(context.Context, *ReadAgentSessionFileRequest) (*ReadAgentSessionFileResponse, error)
-	// ReadAgentWorkspaceFile 新会话页里打开工作区的文件（只读，和会话里打开文件一样的返回）
-	ReadAgentWorkspaceFile(context.Context, *ReadAgentWorkspaceFileRequest) (*ReadAgentSessionFileResponse, error)
-	RenameAgentSession(context.Context, *RenameAgentSessionRequest) (*RenameAgentSessionResponse, error)
-	// ResetAgentGit 当前分支重置到某个提交（撤销上一次提交是软重置到 HEAD~1）
-	ResetAgentGit(context.Context, *ResetAgentGitRequest) (*ResetAgentGitResponse, error)
-	// ResolveAgentPermission 回答批准卡片
-	ResolveAgentPermission(context.Context, *ResolveAgentPermissionRequest) (*ResolveAgentPermissionResponse, error)
-	// RunAgentGitOperation 拣选、还原一个提交；进行中的合并 / 变基 / 拣选 / 还原：继续、跳过、中止
-	RunAgentGitOperation(context.Context, *RunAgentGitOperationRequest) (*RunAgentGitOperationResponse, error)
-	// SaveAgentFile —— 文件树里的编辑：有会话按会话目录，新会话页还没有会话时按工作区（和 @ 搜索一样给 session_id 或 workspace_id）——
-	// 保存文本文件：编辑后保存，或者新建一个文件
-	SaveAgentFile(context.Context, *SaveAgentFileRequest) (*SaveAgentFileResponse, error)
-	// SaveAgentNotifyChannel 保存某种通知方式的配置，保存后自动启用
-	SaveAgentNotifyChannel(context.Context, *SaveAgentNotifyChannelRequest) (*SaveAgentNotifyChannelResponse, error)
-	// SearchAgentFiles @ 引用文件：按文件名搜索会话目录（新会话还没有会话时按工作区搜）
-	SearchAgentFiles(context.Context, *SearchAgentFilesRequest) (*SearchAgentFilesResponse, error)
-	// SendAgentQueuedPrompt 排着队的一条马上发：能插进正在跑的一轮就插进去（ACP v2）；插不进去的停下这一轮，让它作为下一轮发出
-	SendAgentQueuedPrompt(context.Context, *SendAgentQueuedPromptRequest) (*SendAgentQueuedPromptResponse, error)
-	// SetAgentMcpDefault 新会话默认开启的开关
-	SetAgentMcpDefault(context.Context, *SetAgentMcpDefaultRequest) (*SetAgentMcpDefaultResponse, error)
-	SetAgentNotifyChannelEnabled(context.Context, *SetAgentNotifyChannelEnabledRequest) (*SetAgentNotifyChannelEnabledResponse, error)
-	// SetAgentRuntimeMode 安装方式：Momoko 下载并更新 / 用服务器上已有的命令
-	SetAgentRuntimeMode(context.Context, *SetAgentRuntimeModeRequest) (*SetAgentRuntimeModeResponse, error)
-	// SetAgentRuntimeModels 服务器上的登录：给检查时读到的模型设推理等级、最长上下文和最长输出
-	SetAgentRuntimeModels(context.Context, *SetAgentRuntimeModelsRequest) (*SetAgentRuntimeModelsResponse, error)
-	// SetAgentRuntimeProxy 服务器上的登录走的代理（只有 Linux 能配）：检查、会话、登录终端、下载和更新都经它，别的路都断掉
-	SetAgentRuntimeProxy(context.Context, *SetAgentRuntimeProxyRequest) (*SetAgentRuntimeProxyResponse, error)
-	// SetAgentSessionOption 切换权限模式 / 模型 / 推理强度
-	SetAgentSessionOption(context.Context, *SetAgentSessionOptionRequest) (*SetAgentSessionOptionResponse, error)
-	SetAgentSkillEnabled(context.Context, *SetAgentSkillEnabledRequest) (*SetAgentSkillEnabledResponse, error)
-	// StopAgentSessionItem 只停一项（ACP v2，它声明了能单独停时）：一个工具调用，或者一个子 Agent
-	StopAgentSessionItem(context.Context, *StopAgentSessionItemRequest) (*StopAgentSessionItemResponse, error)
-	// SyncAgentGit 获取、拉取、推送
-	SyncAgentGit(context.Context, *SyncAgentGitRequest) (*SyncAgentGitResponse, error)
-	// TestAgentNotifyChannel 发一条测试；fields 为空时用已保存的配置
-	TestAgentNotifyChannel(context.Context, *TestAgentNotifyChannelRequest) (*TestAgentNotifyChannelResponse, error)
-	// TestAgentProvider 测试：用主模型发一条消息，供应商给的每种协议各发一次。有草稿测草稿（地址、密钥留空且有 id 时用已保存的），否则测已保存的
-	TestAgentProvider(context.Context, *TestAgentProviderRequest) (*TestAgentProviderResponse, error)
-	// TestAgentProxy 试一下代理：在沙箱里经它请求要用的那一家（官方账户是 Agent 的官方地址，第三方接口是接口地址）
-	TestAgentProxy(context.Context, *TestAgentProxyRequest) (*TestAgentProxyResponse, error)
-	// UpdateAgentGitFiles 文件：暂存、取消暂存、撤销工作区的改动、冲突里采用当前 / 传入、标记已解决、加进 .gitignore
-	UpdateAgentGitFiles(context.Context, *UpdateAgentGitFilesRequest) (*UpdateAgentGitFilesResponse, error)
-	// UpdateAgentGitRef 分支和标签：切换、新建、改名、删除（本地 / 远程）、合并到当前、把当前变基到；新建、删除、推送标签
-	UpdateAgentGitRef(context.Context, *UpdateAgentGitRefRequest) (*UpdateAgentGitRefResponse, error)
-	// UpdateAgentGitRemote 远程仓库：添加、改地址、改名、删除
-	UpdateAgentGitRemote(context.Context, *UpdateAgentGitRemoteRequest) (*UpdateAgentGitRemoteResponse, error)
-	// UpdateAgentGitStash 储藏：存、应用、弹出、删除
-	UpdateAgentGitStash(context.Context, *UpdateAgentGitStashRequest) (*UpdateAgentGitStashResponse, error)
-	UpdateAgentMcpServer(context.Context, *UpdateAgentMcpServerRequest) (*UpdateAgentMcpServerResponse, error)
-	// UpdateAgentNotifyEvents 三个时机开关
-	UpdateAgentNotifyEvents(context.Context, *UpdateAgentNotifyEventsRequest) (*UpdateAgentNotifyEventsResponse, error)
-	UpdateAgentProvider(context.Context, *UpdateAgentProviderRequest) (*UpdateAgentProviderResponse, error)
-	// UpdateAgentRunSettings 同时运行的进程上限、空闲后结束进程
-	UpdateAgentRunSettings(context.Context, *UpdateAgentRunSettingsRequest) (*UpdateAgentRunSettingsResponse, error)
-	// UpdateAgentRuntime 检查更新；由 Momoko 下载的会直接更新到最新版本
-	UpdateAgentRuntime(context.Context, *UpdateAgentRuntimeRequest) (*UpdateAgentRuntimeResponse, error)
-	// UpdateAgentSandbox 沙箱用的 sing-box：没下载时下载最新版本，下载过时更新到最新版本（只有 Linux）
-	UpdateAgentSandbox(context.Context, *UpdateAgentSandboxRequest) (*UpdateAgentSandboxResponse, error)
-	UpdateAgentSkill(context.Context, *UpdateAgentSkillRequest) (*UpdateAgentSkillResponse, error)
-	UpdateAgentWorkspace(context.Context, *UpdateAgentWorkspaceRequest) (*UpdateAgentWorkspaceResponse, error)
+	// ArchiveAgentThreads 归档或取消归档；在跑的不能归档
+	ArchiveAgentThreads(context.Context, *ArchiveAgentThreadsRequest) (*ArchiveAgentThreadsResponse, error)
+	ClearAgentGoal(context.Context, *ClearAgentGoalRequest) (*ClearAgentGoalResponse, error)
+	CompactAgentThread(context.Context, *CompactAgentThreadRequest) (*CompactAgentThreadResponse, error)
+	// CreateAgentThread 新建会话并发出第一条消息
+	CreateAgentThread(context.Context, *CreateAgentThreadRequest) (*AgentThread, error)
+	// DeleteAgentThreads 删除会话：Agent 自己的会话、Momoko 的快照、附件、临时目录、独立工作树一起删；在跑的不删
+	DeleteAgentThreads(context.Context, *DeleteAgentThreadsRequest) (*DeleteAgentThreadsResponse, error)
+	// ForkAgentThread 复刻：到某条用户消息为止（不给就是整段）
+	ForkAgentThread(context.Context, *ForkAgentThreadRequest) (*AgentThread, error)
+	// GetAgentContextUsage 上下文明细（只在打开上下文面板和每轮结束时读）
+	GetAgentContextUsage(context.Context, *GetAgentContextUsageRequest) (*AgentContextUsage, error)
+	// GetAgentLiveState 进程在跑时会话现在的状态（排队的消息、建议、命令、限额……）
+	GetAgentLiveState(context.Context, *GetAgentLiveStateRequest) (*AgentLiveState, error)
+	// GetAgentSubagentHistory 会话里一个子 Agent 自己的对话（打开它的时候读；Agent 不单独记的返回空，看推过来的就行）
+	GetAgentSubagentHistory(context.Context, *GetAgentSubagentHistoryRequest) (*AgentThreadHistory, error)
+	GetAgentThread(context.Context, *GetAgentThreadRequest) (*AgentThread, error)
+	// GetAgentThreadHistory 会话的记录：从 Agent 自己那里读这一个会话（Claude Code 读它的会话文件，Codex thread/read，ACP session/load）
+	GetAgentThreadHistory(context.Context, *GetAgentThreadHistoryRequest) (*AgentThreadHistory, error)
+	InterruptAgentThread(context.Context, *InterruptAgentThreadRequest) (*InterruptAgentThreadResponse, error)
+	// ListAgentThreads 会话列表（不含已归档的，除非指定）
+	ListAgentThreads(context.Context, *ListAgentThreadsRequest) (*ListAgentThreadsResponse, error)
+	PinAgentThread(context.Context, *PinAgentThreadRequest) (*PinAgentThreadResponse, error)
+	// PreviewAgentRewind 退回到某一轮开始前会还原哪些文件（Agent 自己能按消息还原文件时）
+	PreviewAgentRewind(context.Context, *PreviewAgentRewindRequest) (*PreviewAgentRewindResponse, error)
+	// RefreshAgentThreadLimits 刷新会话用的官方账号的用量限额（用户点了才读）：Momoko 直接读 Agent 登录的账户，存进 Agent 的那一份；用第三方接口的会话没有
+	RefreshAgentThreadLimits(context.Context, *RefreshAgentThreadLimitsRequest) (*AgentLimits, error)
+	RenameAgentThread(context.Context, *RenameAgentThreadRequest) (*RenameAgentThreadResponse, error)
+	// RespondAgentRequest 回应批准、计划确认、提问、权限申请
+	RespondAgentRequest(context.Context, *RespondAgentRequestRequest) (*RespondAgentRequestResponse, error)
+	// ReviewAgentThread 让 Agent 审查
+	ReviewAgentThread(context.Context, *ReviewAgentThreadRequest) (*ReviewAgentThreadResponse, error)
+	// RewindAgentThread 退回到某一轮开始前：对话、文件，按 Agent 自己能做的；退回对话时给了 text 就把它作为新消息发出（改旧消息再发）
+	RewindAgentThread(context.Context, *RewindAgentThreadRequest) (*RewindAgentThreadResponse, error)
+	// SendAgentMessage 发消息：没在跑时开始一轮，在跑时排队
+	SendAgentMessage(context.Context, *SendAgentMessageRequest) (*SendAgentMessageResponse, error)
+	// SendQueuedAgentMessage 排队的消息马上发：能插话的插进这一轮，不能的停下这一轮再发
+	SendQueuedAgentMessage(context.Context, *SendQueuedAgentMessageRequest) (*SendQueuedAgentMessageResponse, error)
+	SetAgentGoal(context.Context, *SetAgentGoalRequest) (*AgentGoal, error)
+	// SteerAgentThread 插进正在进行的这一轮
+	SteerAgentThread(context.Context, *SteerAgentThreadRequest) (*SteerAgentThreadResponse, error)
+	// StopAgentTask 停一个后台任务或子 Agent
+	StopAgentTask(context.Context, *StopAgentTaskRequest) (*StopAgentTaskResponse, error)
+	// SyncAgentThreads 同步：列一次工作区（不给为主目录）里各个 Agent 自己的会话，新的加进来，在别处聊过的更新标题和时间
+	SyncAgentThreads(context.Context, *SyncAgentThreadsRequest) (*SyncAgentThreadsResponse, error)
+	// UpdateAgentThreadOptions 换账户、模型、推理强度、权限模式
+	UpdateAgentThreadOptions(context.Context, *UpdateAgentThreadOptionsRequest) (*AgentThread, error)
+	// WithdrawAgentMessage 撤回排队的消息
+	WithdrawAgentMessage(context.Context, *WithdrawAgentMessageRequest) (*WithdrawAgentMessageResponse, error)
 }
 
 func RegisterAgentServiceHTTPServer(s *http.Server, srv AgentServiceHTTPServer) {
 	r := s.Route("/")
-	r.GET("/api/v1/agent/options", _AgentService_GetAgentOptions0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/overview", _AgentService_GetAgentOverview0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sidebar", _AgentService_GetAgentSidebar0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions", _AgentService_ListAgentSessions0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions", _AgentService_CreateAgentSession0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}", _AgentService_GetAgentSession0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}/process", _AgentService_GetAgentSessionProcess0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/prompt", _AgentService_PromptAgentSession0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/cancel", _AgentService_CancelAgentSession0_HTTP_Handler(srv))
-	r.DELETE("/api/v1/agent/sessions/{id}/queue/{queue_id}", _AgentService_DeleteAgentQueuedPrompt0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/queue/{queue_id}/send", _AgentService_SendAgentQueuedPrompt0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/stop-item", _AgentService_StopAgentSessionItem0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/permission", _AgentService_ResolveAgentPermission0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/option", _AgentService_SetAgentSessionOption0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/rename", _AgentService_RenameAgentSession0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/fork", _AgentService_ForkAgentSession0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/detach", _AgentService_DetachAgentSession0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/archive", _AgentService_ArchiveAgentSessions0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/delete", _AgentService_DeleteAgentSessions0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/purge", _AgentService_PurgeAgentSessions0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/export", _AgentService_ExportAgentSessions0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}/git/status", _AgentService_GetAgentGitStatus0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}/git/diff", _AgentService_GetAgentGitDiff0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/files", _AgentService_UpdateAgentGitFiles0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/lines", _AgentService_ApplyAgentGitLines0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/commit", _AgentService_CommitAgentGit0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/message", _AgentService_GenerateAgentGitMessage0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/reset", _AgentService_ResetAgentGit0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}/git/refs", _AgentService_ListAgentGitRefs0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/ref", _AgentService_UpdateAgentGitRef0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/sync", _AgentService_SyncAgentGit0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/remote", _AgentService_UpdateAgentGitRemote0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}/git/stashes", _AgentService_ListAgentGitStashes0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/stash", _AgentService_UpdateAgentGitStash0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/operation", _AgentService_RunAgentGitOperation0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}/git/log", _AgentService_ListAgentGitLog0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}/git/commits/{hash}", _AgentService_GetAgentGitCommit0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sessions/{id}/git/init", _AgentService_InitAgentGitRepo0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}/files", _AgentService_ListAgentSessionFiles0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/sessions/{id}/file", _AgentService_ReadAgentSessionFile0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/files/downloads", _AgentService_CreateAgentFileDownloads0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/uploads", _AgentService_CreateAgentUpload0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/files/search", _AgentService_SearchAgentFiles0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/files/save", _AgentService_SaveAgentFile0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/files/mkdir", _AgentService_CreateAgentDir0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/files/move", _AgentService_MoveAgentFile0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/files/delete", _AgentService_DeleteAgentFiles0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/files/preview-token", _AgentService_GetAgentPreviewToken0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/workspaces", _AgentService_ListAgentWorkspaces0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/workspaces", _AgentService_CreateAgentWorkspace0_HTTP_Handler(srv))
-	r.PUT("/api/v1/agent/workspaces/{id}", _AgentService_UpdateAgentWorkspace0_HTTP_Handler(srv))
-	r.DELETE("/api/v1/agent/workspaces/{id}", _AgentService_DeleteAgentWorkspace0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/dirs", _AgentService_ListAgentDirs0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/workspaces/{id}/browse", _AgentService_BrowseAgentWorkspace0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/workspaces/{id}/file", _AgentService_ReadAgentWorkspaceFile0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/docs", _AgentService_GetAgentDocs0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/providers", _AgentService_ListAgentProviders0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/providers", _AgentService_CreateAgentProvider0_HTTP_Handler(srv))
-	r.PUT("/api/v1/agent/providers/{id}", _AgentService_UpdateAgentProvider0_HTTP_Handler(srv))
-	r.DELETE("/api/v1/agent/providers/{id}", _AgentService_DeleteAgentProvider0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/providers/test", _AgentService_TestAgentProvider0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/providers/models", _AgentService_FetchAgentProviderModels0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/providers/{id}/balance", _AgentService_GetAgentProviderBalance0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/mcp", _AgentService_ListAgentMcpServers0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/mcp", _AgentService_CreateAgentMcpServer0_HTTP_Handler(srv))
-	r.PUT("/api/v1/agent/mcp/{id}", _AgentService_UpdateAgentMcpServer0_HTTP_Handler(srv))
-	r.DELETE("/api/v1/agent/mcp/{id}", _AgentService_DeleteAgentMcpServer0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/mcp/{id}/default", _AgentService_SetAgentMcpDefault0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/mcp/import", _AgentService_ImportAgentMcpServers0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/skills", _AgentService_ListAgentSkills0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/skills/{id}", _AgentService_GetAgentSkill0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/skills", _AgentService_CreateAgentSkill0_HTTP_Handler(srv))
-	r.PUT("/api/v1/agent/skills/{id}", _AgentService_UpdateAgentSkill0_HTTP_Handler(srv))
-	r.DELETE("/api/v1/agent/skills/{id}", _AgentService_DeleteAgentSkill0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/skills/{id}/enabled", _AgentService_SetAgentSkillEnabled0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/skills/import", _AgentService_ImportAgentSkill0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/users", _AgentService_ListAgentUsers0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/runtimes", _AgentService_ListAgentRuntimes0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/runtimes/{id}/mode", _AgentService_SetAgentRuntimeMode0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/runtimes/{id}/detect", _AgentService_DetectAgentRuntime0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/runtimes/{id}/models", _AgentService_SetAgentRuntimeModels0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/runtimes/{id}/levels", _AgentService_GetAgentRuntimeModelLevels0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/runtimes/{id}/update", _AgentService_UpdateAgentRuntime0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/runtimes", _AgentService_CreateAgentRuntime0_HTTP_Handler(srv))
-	r.DELETE("/api/v1/agent/runtimes/{id}", _AgentService_DeleteAgentRuntime0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/runtimes/settings", _AgentService_UpdateAgentRunSettings0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/runtimes/{id}/proxy", _AgentService_SetAgentRuntimeProxy0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/proxy/test", _AgentService_TestAgentProxy0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/sandbox/update", _AgentService_UpdateAgentSandbox0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/notify", _AgentService_GetAgentNotify0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/notify/events", _AgentService_UpdateAgentNotifyEvents0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/notify/channel", _AgentService_SaveAgentNotifyChannel0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/notify/channel/enabled", _AgentService_SetAgentNotifyChannelEnabled0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/notify/channel/delete", _AgentService_DeleteAgentNotifyChannel0_HTTP_Handler(srv))
-	r.GET("/api/v1/agent/notify/all", _AgentService_ListAgentNotify0_HTTP_Handler(srv))
-	r.POST("/api/v1/agent/notify/channel/test", _AgentService_TestAgentNotifyChannel0_HTTP_Handler(srv))
+	r.GET("/api/v1/agent/threads", _AgentService_ListAgentThreads0_HTTP_Handler(srv))
+	r.GET("/api/v1/agent/threads/{id}", _AgentService_GetAgentThread0_HTTP_Handler(srv))
+	r.GET("/api/v1/agent/threads/{id}/history", _AgentService_GetAgentThreadHistory0_HTTP_Handler(srv))
+	r.GET("/api/v1/agent/threads/{id}/subagents/{subagent_id}/history", _AgentService_GetAgentSubagentHistory0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/sync", _AgentService_SyncAgentThreads0_HTTP_Handler(srv))
+	r.GET("/api/v1/agent/threads/{id}/live", _AgentService_GetAgentLiveState0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads", _AgentService_CreateAgentThread0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/messages", _AgentService_SendAgentMessage0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/steer", _AgentService_SteerAgentThread0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/queue/{message_id}/withdraw", _AgentService_WithdrawAgentMessage0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/queue/{message_id}/send", _AgentService_SendQueuedAgentMessage0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/interrupt", _AgentService_InterruptAgentThread0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/requests/{request_id}", _AgentService_RespondAgentRequest0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/tasks/{task_id}/stop", _AgentService_StopAgentTask0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/options", _AgentService_UpdateAgentThreadOptions0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/rename", _AgentService_RenameAgentThread0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/pin", _AgentService_PinAgentThread0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/archive", _AgentService_ArchiveAgentThreads0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/delete", _AgentService_DeleteAgentThreads0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/fork", _AgentService_ForkAgentThread0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/rewind/preview", _AgentService_PreviewAgentRewind0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/rewind", _AgentService_RewindAgentThread0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/review", _AgentService_ReviewAgentThread0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/compact", _AgentService_CompactAgentThread0_HTTP_Handler(srv))
+	r.GET("/api/v1/agent/threads/{id}/context", _AgentService_GetAgentContextUsage0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/goal", _AgentService_SetAgentGoal0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/goal/clear", _AgentService_ClearAgentGoal0_HTTP_Handler(srv))
+	r.POST("/api/v1/agent/threads/{id}/limits", _AgentService_RefreshAgentThreadLimits0_HTTP_Handler(srv))
 }
 
-func _AgentService_GetAgentOptions0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_ListAgentThreads0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GetAgentOptionsRequest
+		var in ListAgentThreadsRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentOptions)
+		http.SetOperation(ctx, OperationAgentServiceListAgentThreads)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentOptions(ctx, req.(*GetAgentOptionsRequest))
+			return srv.ListAgentThreads(ctx, req.(*ListAgentThreadsRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetAgentOptionsResponse)
+		reply := out.(*ListAgentThreadsResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_GetAgentOverview0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_GetAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GetAgentOverviewRequest
+		var in GetAgentThreadRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentOverview)
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceGetAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentOverview(ctx, req.(*GetAgentOverviewRequest))
+			return srv.GetAgentThread(ctx, req.(*GetAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetAgentOverviewResponse)
+		reply := out.(*AgentThread)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_GetAgentSidebar0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_GetAgentThreadHistory0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GetAgentSidebarRequest
+		var in GetAgentThreadHistoryRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentSidebar)
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceGetAgentThreadHistory)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentSidebar(ctx, req.(*GetAgentSidebarRequest))
+			return srv.GetAgentThreadHistory(ctx, req.(*GetAgentThreadHistoryRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetAgentSidebarResponse)
+		reply := out.(*AgentThreadHistory)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_ListAgentSessions0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_GetAgentSubagentHistory0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ListAgentSessionsRequest
+		var in GetAgentSubagentHistoryRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentSessions)
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceGetAgentSubagentHistory)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentSessions(ctx, req.(*ListAgentSessionsRequest))
+			return srv.GetAgentSubagentHistory(ctx, req.(*GetAgentSubagentHistoryRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ListAgentSessionsResponse)
+		reply := out.(*AgentThreadHistory)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_CreateAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_SyncAgentThreads0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in CreateAgentSessionRequest
+		var in SyncAgentThreadsRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceCreateAgentSession)
+		http.SetOperation(ctx, OperationAgentServiceSyncAgentThreads)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateAgentSession(ctx, req.(*CreateAgentSessionRequest))
+			return srv.SyncAgentThreads(ctx, req.(*SyncAgentThreadsRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*CreateAgentSessionResponse)
+		reply := out.(*SyncAgentThreadsResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_GetAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_GetAgentLiveState0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GetAgentSessionRequest
+		var in GetAgentLiveStateRequest
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentSession)
+		http.SetOperation(ctx, OperationAgentServiceGetAgentLiveState)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentSession(ctx, req.(*GetAgentSessionRequest))
+			return srv.GetAgentLiveState(ctx, req.(*GetAgentLiveStateRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetAgentSessionResponse)
+		reply := out.(*AgentLiveState)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_GetAgentSessionProcess0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_CreateAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GetAgentSessionProcessRequest
+		var in CreateAgentThreadRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
 		if err := ctx.BindQuery(&in); err != nil {
 			return err
 		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentSessionProcess)
+		http.SetOperation(ctx, OperationAgentServiceCreateAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentSessionProcess(ctx, req.(*GetAgentSessionProcessRequest))
+			return srv.CreateAgentThread(ctx, req.(*CreateAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GetAgentSessionProcessResponse)
+		reply := out.(*AgentThread)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_PromptAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_SendAgentMessage0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in PromptAgentSessionRequest
+		var in SendAgentMessageRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -553,22 +295,22 @@ func _AgentService_PromptAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) 
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServicePromptAgentSession)
+		http.SetOperation(ctx, OperationAgentServiceSendAgentMessage)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PromptAgentSession(ctx, req.(*PromptAgentSessionRequest))
+			return srv.SendAgentMessage(ctx, req.(*SendAgentMessageRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*PromptAgentSessionResponse)
+		reply := out.(*SendAgentMessageResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_CancelAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_SteerAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in CancelAgentSessionRequest
+		var in SteerAgentThreadRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -578,44 +320,22 @@ func _AgentService_CancelAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) 
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceCancelAgentSession)
+		http.SetOperation(ctx, OperationAgentServiceSteerAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CancelAgentSession(ctx, req.(*CancelAgentSessionRequest))
+			return srv.SteerAgentThread(ctx, req.(*SteerAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*CancelAgentSessionResponse)
+		reply := out.(*SteerAgentThreadResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_DeleteAgentQueuedPrompt0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_WithdrawAgentMessage0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in DeleteAgentQueuedPromptRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDeleteAgentQueuedPrompt)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteAgentQueuedPrompt(ctx, req.(*DeleteAgentQueuedPromptRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteAgentQueuedPromptResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SendAgentQueuedPrompt0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SendAgentQueuedPromptRequest
+		var in WithdrawAgentMessageRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -625,22 +345,22 @@ func _AgentService_SendAgentQueuedPrompt0_HTTP_Handler(srv AgentServiceHTTPServe
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceSendAgentQueuedPrompt)
+		http.SetOperation(ctx, OperationAgentServiceWithdrawAgentMessage)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SendAgentQueuedPrompt(ctx, req.(*SendAgentQueuedPromptRequest))
+			return srv.WithdrawAgentMessage(ctx, req.(*WithdrawAgentMessageRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*SendAgentQueuedPromptResponse)
+		reply := out.(*WithdrawAgentMessageResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_StopAgentSessionItem0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_SendQueuedAgentMessage0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in StopAgentSessionItemRequest
+		var in SendQueuedAgentMessageRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -650,22 +370,22 @@ func _AgentService_StopAgentSessionItem0_HTTP_Handler(srv AgentServiceHTTPServer
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceStopAgentSessionItem)
+		http.SetOperation(ctx, OperationAgentServiceSendQueuedAgentMessage)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.StopAgentSessionItem(ctx, req.(*StopAgentSessionItemRequest))
+			return srv.SendQueuedAgentMessage(ctx, req.(*SendQueuedAgentMessageRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*StopAgentSessionItemResponse)
+		reply := out.(*SendQueuedAgentMessageResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_ResolveAgentPermission0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_InterruptAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ResolveAgentPermissionRequest
+		var in InterruptAgentThreadRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -675,22 +395,22 @@ func _AgentService_ResolveAgentPermission0_HTTP_Handler(srv AgentServiceHTTPServ
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceResolveAgentPermission)
+		http.SetOperation(ctx, OperationAgentServiceInterruptAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ResolveAgentPermission(ctx, req.(*ResolveAgentPermissionRequest))
+			return srv.InterruptAgentThread(ctx, req.(*InterruptAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ResolveAgentPermissionResponse)
+		reply := out.(*InterruptAgentThreadResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_SetAgentSessionOption0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_RespondAgentRequest0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in SetAgentSessionOptionRequest
+		var in RespondAgentRequestRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -700,22 +420,22 @@ func _AgentService_SetAgentSessionOption0_HTTP_Handler(srv AgentServiceHTTPServe
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceSetAgentSessionOption)
+		http.SetOperation(ctx, OperationAgentServiceRespondAgentRequest)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetAgentSessionOption(ctx, req.(*SetAgentSessionOptionRequest))
+			return srv.RespondAgentRequest(ctx, req.(*RespondAgentRequestRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*SetAgentSessionOptionResponse)
+		reply := out.(*RespondAgentRequestResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_RenameAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_StopAgentTask0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in RenameAgentSessionRequest
+		var in StopAgentTaskRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -725,22 +445,22 @@ func _AgentService_RenameAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) 
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceRenameAgentSession)
+		http.SetOperation(ctx, OperationAgentServiceStopAgentTask)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RenameAgentSession(ctx, req.(*RenameAgentSessionRequest))
+			return srv.StopAgentTask(ctx, req.(*StopAgentTaskRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*RenameAgentSessionResponse)
+		reply := out.(*StopAgentTaskResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_ForkAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_UpdateAgentThreadOptions0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ForkAgentSessionRequest
+		var in UpdateAgentThreadOptionsRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -750,22 +470,22 @@ func _AgentService_ForkAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) fu
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceForkAgentSession)
+		http.SetOperation(ctx, OperationAgentServiceUpdateAgentThreadOptions)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ForkAgentSession(ctx, req.(*ForkAgentSessionRequest))
+			return srv.UpdateAgentThreadOptions(ctx, req.(*UpdateAgentThreadOptionsRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ForkAgentSessionResponse)
+		reply := out.(*AgentThread)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_DetachAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_RenameAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in DetachAgentSessionRequest
+		var in RenameAgentThreadRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -775,154 +495,22 @@ func _AgentService_DetachAgentSession0_HTTP_Handler(srv AgentServiceHTTPServer) 
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceDetachAgentSession)
+		http.SetOperation(ctx, OperationAgentServiceRenameAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DetachAgentSession(ctx, req.(*DetachAgentSessionRequest))
+			return srv.RenameAgentThread(ctx, req.(*RenameAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*DetachAgentSessionResponse)
+		reply := out.(*RenameAgentThreadResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_ArchiveAgentSessions0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_PinAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ArchiveAgentSessionsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceArchiveAgentSessions)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ArchiveAgentSessions(ctx, req.(*ArchiveAgentSessionsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ArchiveAgentSessionsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_DeleteAgentSessions0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DeleteAgentSessionsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDeleteAgentSessions)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteAgentSessions(ctx, req.(*DeleteAgentSessionsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteAgentSessionsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_PurgeAgentSessions0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PurgeAgentSessionsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServicePurgeAgentSessions)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PurgeAgentSessions(ctx, req.(*PurgeAgentSessionsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PurgeAgentSessionsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ExportAgentSessions0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ExportAgentSessionsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceExportAgentSessions)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ExportAgentSessions(ctx, req.(*ExportAgentSessionsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ExportAgentSessionsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_GetAgentGitStatus0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetAgentGitStatusRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentGitStatus)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentGitStatus(ctx, req.(*GetAgentGitStatusRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetAgentGitStatusResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_GetAgentGitDiff0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetAgentGitDiffRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentGitDiff)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentGitDiff(ctx, req.(*GetAgentGitDiffRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetAgentGitDiffResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentGitFiles0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentGitFilesRequest
+		var in PinAgentThreadRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -932,22 +520,66 @@ func _AgentService_UpdateAgentGitFiles0_HTTP_Handler(srv AgentServiceHTTPServer)
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentGitFiles)
+		http.SetOperation(ctx, OperationAgentServicePinAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentGitFiles(ctx, req.(*UpdateAgentGitFilesRequest))
+			return srv.PinAgentThread(ctx, req.(*PinAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*UpdateAgentGitFilesResponse)
+		reply := out.(*PinAgentThreadResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_ApplyAgentGitLines0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_ArchiveAgentThreads0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ApplyAgentGitLinesRequest
+		var in ArchiveAgentThreadsRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceArchiveAgentThreads)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.ArchiveAgentThreads(ctx, req.(*ArchiveAgentThreadsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*ArchiveAgentThreadsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AgentService_DeleteAgentThreads0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in DeleteAgentThreadsRequest
+		if err := ctx.Bind(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceDeleteAgentThreads)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.DeleteAgentThreads(ctx, req.(*DeleteAgentThreadsRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*DeleteAgentThreadsResponse)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AgentService_ForkAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in ForkAgentThreadRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -957,22 +589,22 @@ func _AgentService_ApplyAgentGitLines0_HTTP_Handler(srv AgentServiceHTTPServer) 
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceApplyAgentGitLines)
+		http.SetOperation(ctx, OperationAgentServiceForkAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ApplyAgentGitLines(ctx, req.(*ApplyAgentGitLinesRequest))
+			return srv.ForkAgentThread(ctx, req.(*ForkAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ApplyAgentGitLinesResponse)
+		reply := out.(*AgentThread)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_CommitAgentGit0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_PreviewAgentRewind0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in CommitAgentGitRequest
+		var in PreviewAgentRewindRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -982,22 +614,22 @@ func _AgentService_CommitAgentGit0_HTTP_Handler(srv AgentServiceHTTPServer) func
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceCommitAgentGit)
+		http.SetOperation(ctx, OperationAgentServicePreviewAgentRewind)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CommitAgentGit(ctx, req.(*CommitAgentGitRequest))
+			return srv.PreviewAgentRewind(ctx, req.(*PreviewAgentRewindRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*CommitAgentGitResponse)
+		reply := out.(*PreviewAgentRewindResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_GenerateAgentGitMessage0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_RewindAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in GenerateAgentGitMessageRequest
+		var in RewindAgentThreadRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -1007,22 +639,22 @@ func _AgentService_GenerateAgentGitMessage0_HTTP_Handler(srv AgentServiceHTTPSer
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceGenerateAgentGitMessage)
+		http.SetOperation(ctx, OperationAgentServiceRewindAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GenerateAgentGitMessage(ctx, req.(*GenerateAgentGitMessageRequest))
+			return srv.RewindAgentThread(ctx, req.(*RewindAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*GenerateAgentGitMessageResponse)
+		reply := out.(*RewindAgentThreadResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_ResetAgentGit0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_ReviewAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ResetAgentGitRequest
+		var in ReviewAgentThreadRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -1032,44 +664,22 @@ func _AgentService_ResetAgentGit0_HTTP_Handler(srv AgentServiceHTTPServer) func(
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceResetAgentGit)
+		http.SetOperation(ctx, OperationAgentServiceReviewAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ResetAgentGit(ctx, req.(*ResetAgentGitRequest))
+			return srv.ReviewAgentThread(ctx, req.(*ReviewAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*ResetAgentGitResponse)
+		reply := out.(*ReviewAgentThreadResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_ListAgentGitRefs0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_CompactAgentThread0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ListAgentGitRefsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentGitRefs)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentGitRefs(ctx, req.(*ListAgentGitRefsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentGitRefsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentGitRef0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentGitRefRequest
+		var in CompactAgentThreadRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -1079,22 +689,44 @@ func _AgentService_UpdateAgentGitRef0_HTTP_Handler(srv AgentServiceHTTPServer) f
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentGitRef)
+		http.SetOperation(ctx, OperationAgentServiceCompactAgentThread)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentGitRef(ctx, req.(*UpdateAgentGitRefRequest))
+			return srv.CompactAgentThread(ctx, req.(*CompactAgentThreadRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*UpdateAgentGitRefResponse)
+		reply := out.(*CompactAgentThreadResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_SyncAgentGit0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_GetAgentContextUsage0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in SyncAgentGitRequest
+		var in GetAgentContextUsageRequest
+		if err := ctx.BindQuery(&in); err != nil {
+			return err
+		}
+		if err := ctx.BindVars(&in); err != nil {
+			return err
+		}
+		http.SetOperation(ctx, OperationAgentServiceGetAgentContextUsage)
+		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
+			return srv.GetAgentContextUsage(ctx, req.(*GetAgentContextUsageRequest))
+		})
+		out, err := h(ctx, &in)
+		if err != nil {
+			return err
+		}
+		reply := out.(*AgentContextUsage)
+		return ctx.Result(200, reply)
+	}
+}
+
+func _AgentService_SetAgentGoal0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+	return func(ctx http.Context) error {
+		var in SetAgentGoalRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -1104,22 +736,22 @@ func _AgentService_SyncAgentGit0_HTTP_Handler(srv AgentServiceHTTPServer) func(c
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceSyncAgentGit)
+		http.SetOperation(ctx, OperationAgentServiceSetAgentGoal)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SyncAgentGit(ctx, req.(*SyncAgentGitRequest))
+			return srv.SetAgentGoal(ctx, req.(*SetAgentGoalRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*SyncAgentGitResponse)
+		reply := out.(*AgentGoal)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_UpdateAgentGitRemote0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_ClearAgentGoal0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in UpdateAgentGitRemoteRequest
+		var in ClearAgentGoalRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -1129,44 +761,22 @@ func _AgentService_UpdateAgentGitRemote0_HTTP_Handler(srv AgentServiceHTTPServer
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentGitRemote)
+		http.SetOperation(ctx, OperationAgentServiceClearAgentGoal)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentGitRemote(ctx, req.(*UpdateAgentGitRemoteRequest))
+			return srv.ClearAgentGoal(ctx, req.(*ClearAgentGoalRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*UpdateAgentGitRemoteResponse)
+		reply := out.(*ClearAgentGoalResponse)
 		return ctx.Result(200, reply)
 	}
 }
 
-func _AgentService_ListAgentGitStashes0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
+func _AgentService_RefreshAgentThreadLimits0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
 	return func(ctx http.Context) error {
-		var in ListAgentGitStashesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentGitStashes)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentGitStashes(ctx, req.(*ListAgentGitStashesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentGitStashesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentGitStash0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentGitStashRequest
+		var in RefreshAgentThreadLimitsRequest
 		if err := ctx.Bind(&in); err != nil {
 			return err
 		}
@@ -1176,1567 +786,69 @@ func _AgentService_UpdateAgentGitStash0_HTTP_Handler(srv AgentServiceHTTPServer)
 		if err := ctx.BindVars(&in); err != nil {
 			return err
 		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentGitStash)
+		http.SetOperation(ctx, OperationAgentServiceRefreshAgentThreadLimits)
 		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentGitStash(ctx, req.(*UpdateAgentGitStashRequest))
+			return srv.RefreshAgentThreadLimits(ctx, req.(*RefreshAgentThreadLimitsRequest))
 		})
 		out, err := h(ctx, &in)
 		if err != nil {
 			return err
 		}
-		reply := out.(*UpdateAgentGitStashResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_RunAgentGitOperation0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in RunAgentGitOperationRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceRunAgentGitOperation)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.RunAgentGitOperation(ctx, req.(*RunAgentGitOperationRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*RunAgentGitOperationResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentGitLog0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentGitLogRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentGitLog)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentGitLog(ctx, req.(*ListAgentGitLogRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentGitLogResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_GetAgentGitCommit0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetAgentGitCommitRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentGitCommit)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentGitCommit(ctx, req.(*GetAgentGitCommitRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetAgentGitCommitResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_InitAgentGitRepo0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in InitAgentGitRepoRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceInitAgentGitRepo)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.InitAgentGitRepo(ctx, req.(*InitAgentGitRepoRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*InitAgentGitRepoResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentSessionFiles0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentSessionFilesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentSessionFiles)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentSessionFiles(ctx, req.(*ListAgentSessionFilesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentSessionFilesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ReadAgentSessionFile0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ReadAgentSessionFileRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceReadAgentSessionFile)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ReadAgentSessionFile(ctx, req.(*ReadAgentSessionFileRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ReadAgentSessionFileResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_CreateAgentFileDownloads0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in AgentFileDownloadsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceCreateAgentFileDownloads)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateAgentFileDownloads(ctx, req.(*AgentFileDownloadsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*AgentFileDownloads)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_CreateAgentUpload0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in AgentUploadRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceCreateAgentUpload)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateAgentUpload(ctx, req.(*AgentUploadRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UploadInfo)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SearchAgentFiles0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SearchAgentFilesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSearchAgentFiles)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SearchAgentFiles(ctx, req.(*SearchAgentFilesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SearchAgentFilesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SaveAgentFile0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SaveAgentFileRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSaveAgentFile)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SaveAgentFile(ctx, req.(*SaveAgentFileRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SaveAgentFileResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_CreateAgentDir0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateAgentDirRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceCreateAgentDir)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateAgentDir(ctx, req.(*CreateAgentDirRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateAgentDirResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_MoveAgentFile0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in MoveAgentFileRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceMoveAgentFile)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.MoveAgentFile(ctx, req.(*MoveAgentFileRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*MoveAgentFileResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_DeleteAgentFiles0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DeleteAgentFilesRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDeleteAgentFiles)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteAgentFiles(ctx, req.(*DeleteAgentFilesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteAgentFilesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_GetAgentPreviewToken0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetAgentPreviewTokenRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentPreviewToken)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentPreviewToken(ctx, req.(*GetAgentPreviewTokenRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetAgentPreviewTokenResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentWorkspaces0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentWorkspacesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentWorkspaces)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentWorkspaces(ctx, req.(*ListAgentWorkspacesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentWorkspacesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_CreateAgentWorkspace0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateAgentWorkspaceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceCreateAgentWorkspace)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateAgentWorkspace(ctx, req.(*CreateAgentWorkspaceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateAgentWorkspaceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentWorkspace0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentWorkspaceRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentWorkspace)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentWorkspace(ctx, req.(*UpdateAgentWorkspaceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UpdateAgentWorkspaceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_DeleteAgentWorkspace0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DeleteAgentWorkspaceRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDeleteAgentWorkspace)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteAgentWorkspace(ctx, req.(*DeleteAgentWorkspaceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteAgentWorkspaceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentDirs0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentDirsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentDirs)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentDirs(ctx, req.(*ListAgentDirsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentDirsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_BrowseAgentWorkspace0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in BrowseAgentWorkspaceRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceBrowseAgentWorkspace)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.BrowseAgentWorkspace(ctx, req.(*BrowseAgentWorkspaceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*BrowseAgentWorkspaceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ReadAgentWorkspaceFile0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ReadAgentWorkspaceFileRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceReadAgentWorkspaceFile)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ReadAgentWorkspaceFile(ctx, req.(*ReadAgentWorkspaceFileRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ReadAgentSessionFileResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_GetAgentDocs0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetAgentDocsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentDocs)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentDocs(ctx, req.(*GetAgentDocsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetAgentDocsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentProviders0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentProvidersRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentProviders)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentProviders(ctx, req.(*ListAgentProvidersRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentProvidersResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_CreateAgentProvider0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateAgentProviderRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceCreateAgentProvider)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateAgentProvider(ctx, req.(*CreateAgentProviderRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateAgentProviderResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentProvider0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentProviderRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentProvider)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentProvider(ctx, req.(*UpdateAgentProviderRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UpdateAgentProviderResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_DeleteAgentProvider0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DeleteAgentProviderRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDeleteAgentProvider)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteAgentProvider(ctx, req.(*DeleteAgentProviderRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteAgentProviderResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_TestAgentProvider0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in TestAgentProviderRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceTestAgentProvider)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.TestAgentProvider(ctx, req.(*TestAgentProviderRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*TestAgentProviderResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_FetchAgentProviderModels0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in FetchAgentProviderModelsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceFetchAgentProviderModels)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.FetchAgentProviderModels(ctx, req.(*FetchAgentProviderModelsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*FetchAgentProviderModelsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_GetAgentProviderBalance0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetAgentProviderBalanceRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentProviderBalance)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentProviderBalance(ctx, req.(*GetAgentProviderBalanceRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetAgentProviderBalanceResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentMcpServers0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentMcpServersRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentMcpServers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentMcpServers(ctx, req.(*ListAgentMcpServersRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentMcpServersResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_CreateAgentMcpServer0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateAgentMcpServerRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceCreateAgentMcpServer)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateAgentMcpServer(ctx, req.(*CreateAgentMcpServerRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateAgentMcpServerResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentMcpServer0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentMcpServerRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentMcpServer)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentMcpServer(ctx, req.(*UpdateAgentMcpServerRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UpdateAgentMcpServerResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_DeleteAgentMcpServer0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DeleteAgentMcpServerRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDeleteAgentMcpServer)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteAgentMcpServer(ctx, req.(*DeleteAgentMcpServerRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteAgentMcpServerResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SetAgentMcpDefault0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetAgentMcpDefaultRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSetAgentMcpDefault)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetAgentMcpDefault(ctx, req.(*SetAgentMcpDefaultRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SetAgentMcpDefaultResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ImportAgentMcpServers0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ImportAgentMcpServersRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceImportAgentMcpServers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ImportAgentMcpServers(ctx, req.(*ImportAgentMcpServersRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ImportAgentMcpServersResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentSkills0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentSkillsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentSkills)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentSkills(ctx, req.(*ListAgentSkillsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentSkillsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_GetAgentSkill0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetAgentSkillRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentSkill)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentSkill(ctx, req.(*GetAgentSkillRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetAgentSkillResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_CreateAgentSkill0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateAgentSkillRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceCreateAgentSkill)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateAgentSkill(ctx, req.(*CreateAgentSkillRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateAgentSkillResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentSkill0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentSkillRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentSkill)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentSkill(ctx, req.(*UpdateAgentSkillRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UpdateAgentSkillResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_DeleteAgentSkill0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DeleteAgentSkillRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDeleteAgentSkill)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteAgentSkill(ctx, req.(*DeleteAgentSkillRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteAgentSkillResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SetAgentSkillEnabled0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetAgentSkillEnabledRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSetAgentSkillEnabled)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetAgentSkillEnabled(ctx, req.(*SetAgentSkillEnabledRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SetAgentSkillEnabledResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ImportAgentSkill0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ImportAgentSkillRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceImportAgentSkill)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ImportAgentSkill(ctx, req.(*ImportAgentSkillRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ImportAgentSkillResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentUsers0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentUsersRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentUsers)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentUsers(ctx, req.(*ListAgentUsersRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentUsersResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentRuntimes0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentRuntimesRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentRuntimes)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentRuntimes(ctx, req.(*ListAgentRuntimesRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentRuntimesResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SetAgentRuntimeMode0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetAgentRuntimeModeRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSetAgentRuntimeMode)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetAgentRuntimeMode(ctx, req.(*SetAgentRuntimeModeRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SetAgentRuntimeModeResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_DetectAgentRuntime0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DetectAgentRuntimeRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDetectAgentRuntime)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DetectAgentRuntime(ctx, req.(*DetectAgentRuntimeRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DetectAgentRuntimeResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SetAgentRuntimeModels0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetAgentRuntimeModelsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSetAgentRuntimeModels)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetAgentRuntimeModels(ctx, req.(*SetAgentRuntimeModelsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SetAgentRuntimeModelsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_GetAgentRuntimeModelLevels0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetAgentRuntimeModelLevelsRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentRuntimeModelLevels)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentRuntimeModelLevels(ctx, req.(*GetAgentRuntimeModelLevelsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetAgentRuntimeModelLevelsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentRuntime0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentRuntimeRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentRuntime)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentRuntime(ctx, req.(*UpdateAgentRuntimeRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UpdateAgentRuntimeResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_CreateAgentRuntime0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in CreateAgentRuntimeRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceCreateAgentRuntime)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.CreateAgentRuntime(ctx, req.(*CreateAgentRuntimeRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*CreateAgentRuntimeResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_DeleteAgentRuntime0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DeleteAgentRuntimeRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDeleteAgentRuntime)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteAgentRuntime(ctx, req.(*DeleteAgentRuntimeRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteAgentRuntimeResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentRunSettings0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentRunSettingsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentRunSettings)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentRunSettings(ctx, req.(*UpdateAgentRunSettingsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UpdateAgentRunSettingsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SetAgentRuntimeProxy0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetAgentRuntimeProxyRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSetAgentRuntimeProxy)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetAgentRuntimeProxy(ctx, req.(*SetAgentRuntimeProxyRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SetAgentRuntimeProxyResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_TestAgentProxy0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in TestAgentProxyRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceTestAgentProxy)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.TestAgentProxy(ctx, req.(*TestAgentProxyRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*TestAgentProxyResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentSandbox0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentSandboxRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentSandbox)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentSandbox(ctx, req.(*UpdateAgentSandboxRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UpdateAgentSandboxResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_GetAgentNotify0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in GetAgentNotifyRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceGetAgentNotify)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.GetAgentNotify(ctx, req.(*GetAgentNotifyRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*GetAgentNotifyResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_UpdateAgentNotifyEvents0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in UpdateAgentNotifyEventsRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceUpdateAgentNotifyEvents)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.UpdateAgentNotifyEvents(ctx, req.(*UpdateAgentNotifyEventsRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*UpdateAgentNotifyEventsResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SaveAgentNotifyChannel0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SaveAgentNotifyChannelRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSaveAgentNotifyChannel)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SaveAgentNotifyChannel(ctx, req.(*SaveAgentNotifyChannelRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SaveAgentNotifyChannelResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_SetAgentNotifyChannelEnabled0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in SetAgentNotifyChannelEnabledRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceSetAgentNotifyChannelEnabled)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.SetAgentNotifyChannelEnabled(ctx, req.(*SetAgentNotifyChannelEnabledRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*SetAgentNotifyChannelEnabledResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_DeleteAgentNotifyChannel0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in DeleteAgentNotifyChannelRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceDeleteAgentNotifyChannel)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.DeleteAgentNotifyChannel(ctx, req.(*DeleteAgentNotifyChannelRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*DeleteAgentNotifyChannelResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_ListAgentNotify0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in ListAgentNotifyRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceListAgentNotify)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.ListAgentNotify(ctx, req.(*ListAgentNotifyRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*ListAgentNotifyResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentService_TestAgentNotifyChannel0_HTTP_Handler(srv AgentServiceHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in TestAgentNotifyChannelRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentServiceTestAgentNotifyChannel)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.TestAgentNotifyChannel(ctx, req.(*TestAgentNotifyChannelRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*TestAgentNotifyChannelResponse)
+		reply := out.(*AgentLimits)
 		return ctx.Result(200, reply)
 	}
 }
 
 type AgentServiceHTTPClient interface {
-	// ApplyAgentGitLines 按行（或整段）暂存、取消暂存、撤销
-	ApplyAgentGitLines(ctx context.Context, req *ApplyAgentGitLinesRequest, opts ...http.CallOption) (rsp *ApplyAgentGitLinesResponse, err error)
-	// ArchiveAgentSessions 归档 / 取消归档（还在运行或等待批准的不能归档）
-	ArchiveAgentSessions(ctx context.Context, req *ArchiveAgentSessionsRequest, opts ...http.CallOption) (rsp *ArchiveAgentSessionsResponse, err error)
-	// BrowseAgentWorkspace 「查看文件」：只读地列出工作区里的目录和文件
-	BrowseAgentWorkspace(ctx context.Context, req *BrowseAgentWorkspaceRequest, opts ...http.CallOption) (rsp *BrowseAgentWorkspaceResponse, err error)
-	// CancelAgentSession 停止当前这一轮
-	CancelAgentSession(ctx context.Context, req *CancelAgentSessionRequest, opts ...http.CallOption) (rsp *CancelAgentSessionResponse, err error)
-	// CommitAgentGit 提交
-	CommitAgentGit(ctx context.Context, req *CommitAgentGitRequest, opts ...http.CallOption) (rsp *CommitAgentGitResponse, err error)
-	// CreateAgentDir 新建文件夹
-	CreateAgentDir(ctx context.Context, req *CreateAgentDirRequest, opts ...http.CallOption) (rsp *CreateAgentDirResponse, err error)
-	// CreateAgentFileDownloads 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
-	// 回复里引用的本机图片、文件页预览的文件都从这里取
-	CreateAgentFileDownloads(ctx context.Context, req *AgentFileDownloadsRequest, opts ...http.CallOption) (rsp *AgentFileDownloads, err error)
-	CreateAgentMcpServer(ctx context.Context, req *CreateAgentMcpServerRequest, opts ...http.CallOption) (rsp *CreateAgentMcpServerResponse, err error)
-	// CreateAgentProvider 第三方接口
-	CreateAgentProvider(ctx context.Context, req *CreateAgentProviderRequest, opts ...http.CallOption) (rsp *CreateAgentProviderResponse, err error)
-	// CreateAgentRuntime 添加其它 ACP Agent
-	CreateAgentRuntime(ctx context.Context, req *CreateAgentRuntimeRequest, opts ...http.CallOption) (rsp *CreateAgentRuntimeResponse, err error)
-	// CreateAgentSession 新建会话并发出第一条消息
-	CreateAgentSession(ctx context.Context, req *CreateAgentSessionRequest, opts ...http.CallOption) (rsp *CreateAgentSessionResponse, err error)
-	CreateAgentSkill(ctx context.Context, req *CreateAgentSkillRequest, opts ...http.CallOption) (rsp *CreateAgentSkillResponse, err error)
-	// CreateAgentUpload 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-	CreateAgentUpload(ctx context.Context, req *AgentUploadRequest, opts ...http.CallOption) (rsp *UploadInfo, err error)
-	CreateAgentWorkspace(ctx context.Context, req *CreateAgentWorkspaceRequest, opts ...http.CallOption) (rsp *CreateAgentWorkspaceResponse, err error)
-	// DeleteAgentFiles 删除文件或文件夹（整个删掉，不进回收站）
-	DeleteAgentFiles(ctx context.Context, req *DeleteAgentFilesRequest, opts ...http.CallOption) (rsp *DeleteAgentFilesResponse, err error)
-	DeleteAgentMcpServer(ctx context.Context, req *DeleteAgentMcpServerRequest, opts ...http.CallOption) (rsp *DeleteAgentMcpServerResponse, err error)
-	// DeleteAgentNotifyChannel 移除某种通知方式的配置
-	DeleteAgentNotifyChannel(ctx context.Context, req *DeleteAgentNotifyChannelRequest, opts ...http.CallOption) (rsp *DeleteAgentNotifyChannelResponse, err error)
-	DeleteAgentProvider(ctx context.Context, req *DeleteAgentProviderRequest, opts ...http.CallOption) (rsp *DeleteAgentProviderResponse, err error)
-	// DeleteAgentQueuedPrompt 撤回一条排着队的消息（还没发出去的）
-	DeleteAgentQueuedPrompt(ctx context.Context, req *DeleteAgentQueuedPromptRequest, opts ...http.CallOption) (rsp *DeleteAgentQueuedPromptResponse, err error)
-	DeleteAgentRuntime(ctx context.Context, req *DeleteAgentRuntimeRequest, opts ...http.CallOption) (rsp *DeleteAgentRuntimeResponse, err error)
-	DeleteAgentSessions(ctx context.Context, req *DeleteAgentSessionsRequest, opts ...http.CallOption) (rsp *DeleteAgentSessionsResponse, err error)
-	DeleteAgentSkill(ctx context.Context, req *DeleteAgentSkillRequest, opts ...http.CallOption) (rsp *DeleteAgentSkillResponse, err error)
-	// DeleteAgentWorkspace 移除工作区：只删记录，目录里的文件不动
-	DeleteAgentWorkspace(ctx context.Context, req *DeleteAgentWorkspaceRequest, opts ...http.CallOption) (rsp *DeleteAgentWorkspaceResponse, err error)
-	// DetachAgentSession 把复刻出来的会话移到外层
-	DetachAgentSession(ctx context.Context, req *DetachAgentSessionRequest, opts ...http.CallOption) (rsp *DetachAgentSessionResponse, err error)
-	// DetectAgentRuntime 重新检测
-	DetectAgentRuntime(ctx context.Context, req *DetectAgentRuntimeRequest, opts ...http.CallOption) (rsp *DetectAgentRuntimeResponse, err error)
-	// ExportAgentSessions 导出记录：返回会话的全部事件，由页面排版成 Markdown 下载
-	ExportAgentSessions(ctx context.Context, req *ExportAgentSessionsRequest, opts ...http.CallOption) (rsp *ExportAgentSessionsResponse, err error)
-	// FetchAgentProviderModels 获取可用模型
-	FetchAgentProviderModels(ctx context.Context, req *FetchAgentProviderModelsRequest, opts ...http.CallOption) (rsp *FetchAgentProviderModelsResponse, err error)
-	// ForkAgentSession 复刻对话；worktree 为 true 时放到自动命名的新工作树里
-	ForkAgentSession(ctx context.Context, req *ForkAgentSessionRequest, opts ...http.CallOption) (rsp *ForkAgentSessionResponse, err error)
-	// GenerateAgentGitMessage 让会话的 Agent 写提交说明：在同一个 Agent 进程里另开一个一次性会话，不进对话
-	GenerateAgentGitMessage(ctx context.Context, req *GenerateAgentGitMessageRequest, opts ...http.CallOption) (rsp *GenerateAgentGitMessageResponse, err error)
-	// GetAgentDocs 项目指令文件（AGENTS.md / CLAUDE.md）；按目录读，新建工作区时目录还没有记录
-	GetAgentDocs(ctx context.Context, req *GetAgentDocsRequest, opts ...http.CallOption) (rsp *GetAgentDocsResponse, err error)
-	// GetAgentGitCommit 一个提交（或储藏）的详情：完整说明、作者、改了哪些文件
-	GetAgentGitCommit(ctx context.Context, req *GetAgentGitCommitRequest, opts ...http.CallOption) (rsp *GetAgentGitCommitResponse, err error)
-	// GetAgentGitDiff 一个文件的 diff：工作区的、暂存区的、冲突的、某次提交里的、某个储藏里的；head 是整个仓库相对 HEAD 的补丁（复制用）
-	GetAgentGitDiff(ctx context.Context, req *GetAgentGitDiffRequest, opts ...http.CallOption) (rsp *GetAgentGitDiffResponse, err error)
-	// GetAgentGitStatus —— 右侧「Git」：会话目录本身是仓库，或者它下面几层里的几个仓库 ——
-	// repo 是仓库相对会话目录的路径（会话目录本身为空），文件路径都相对仓库。
-	// 每个仓库的状态：分支、上游和领先落后、进行中的合并 / 变基、暂存的 / 没暂存的 / 冲突的文件
-	GetAgentGitStatus(ctx context.Context, req *GetAgentGitStatusRequest, opts ...http.CallOption) (rsp *GetAgentGitStatusResponse, err error)
-	// GetAgentNotify —— 通知：每个人自己的 ——
-	GetAgentNotify(ctx context.Context, req *GetAgentNotifyRequest, opts ...http.CallOption) (rsp *GetAgentNotifyResponse, err error)
-	// GetAgentOptions —— 选择器 ——
-	// 新会话 / 会话里 / 工作区默认值用的选项：每个 Agent 的供应商、模型、推理强度和权限模式
-	GetAgentOptions(ctx context.Context, req *GetAgentOptionsRequest, opts ...http.CallOption) (rsp *GetAgentOptionsResponse, err error)
-	// GetAgentOverview 各管理标签的数量：自己的会话、工作区、MCP、技能，加上大家共用的供应商、运行时、通知
-	GetAgentOverview(ctx context.Context, req *GetAgentOverviewRequest, opts ...http.CallOption) (rsp *GetAgentOverviewResponse, err error)
-	// GetAgentPreviewToken HTML 预览的签名：iframe 按 /api/v1/public/agent/preview/{节点}/{签名}/{相对路径} 把目录当静态站点加载
-	GetAgentPreviewToken(ctx context.Context, req *GetAgentPreviewTokenRequest, opts ...http.CallOption) (rsp *GetAgentPreviewTokenResponse, err error)
-	// GetAgentProviderBalance 账户余额：只有能查余额的供应商类型（AgentVendor.balance）才有
-	GetAgentProviderBalance(ctx context.Context, req *GetAgentProviderBalanceRequest, opts ...http.CallOption) (rsp *GetAgentProviderBalanceResponse, err error)
-	// GetAgentRuntimeModelLevels 服务器上的登录：开一个会话切到这个模型，读 Agent 给它的推理等级（不保存，页面填进表单）
-	GetAgentRuntimeModelLevels(ctx context.Context, req *GetAgentRuntimeModelLevelsRequest, opts ...http.CallOption) (rsp *GetAgentRuntimeModelLevelsResponse, err error)
-	GetAgentSession(ctx context.Context, req *GetAgentSessionRequest, opts ...http.CallOption) (rsp *GetAgentSessionResponse, err error)
-	// GetAgentSessionProcess 会话的 Agent 进程（命令、进程号、内存、已运行），展开看时才读
-	GetAgentSessionProcess(ctx context.Context, req *GetAgentSessionProcessRequest, opts ...http.CallOption) (rsp *GetAgentSessionProcessResponse, err error)
-	// GetAgentSidebar —— 会话 ——
-	// 会话栏：我的未归档会话，按工作区分层
-	GetAgentSidebar(ctx context.Context, req *GetAgentSidebarRequest, opts ...http.CallOption) (rsp *GetAgentSidebarResponse, err error)
-	GetAgentSkill(ctx context.Context, req *GetAgentSkillRequest, opts ...http.CallOption) (rsp *GetAgentSkillResponse, err error)
-	// ImportAgentMcpServers 粘贴 mcpServers JSON 导入
-	ImportAgentMcpServers(ctx context.Context, req *ImportAgentMcpServersRequest, opts ...http.CallOption) (rsp *ImportAgentMcpServersResponse, err error)
-	// ImportAgentSkill 导入：上传的压缩包、压缩包链接、Git 地址、服务器上已有的目录
-	ImportAgentSkill(ctx context.Context, req *ImportAgentSkillRequest, opts ...http.CallOption) (rsp *ImportAgentSkillResponse, err error)
-	// InitAgentGitRepo 在会话目录（或它下面的某个目录）初始化仓库
-	InitAgentGitRepo(ctx context.Context, req *InitAgentGitRepoRequest, opts ...http.CallOption) (rsp *InitAgentGitRepoResponse, err error)
-	// ListAgentDirs 「浏览」：列出服务器上某个目录下的子目录
-	ListAgentDirs(ctx context.Context, req *ListAgentDirsRequest, opts ...http.CallOption) (rsp *ListAgentDirsResponse, err error)
-	// ListAgentGitLog 提交历史（分页、搜说明、只看某个文件）
-	ListAgentGitLog(ctx context.Context, req *ListAgentGitLogRequest, opts ...http.CallOption) (rsp *ListAgentGitLogResponse, err error)
-	// ListAgentGitRefs 分支、远程分支、标签、远程仓库
-	ListAgentGitRefs(ctx context.Context, req *ListAgentGitRefsRequest, opts ...http.CallOption) (rsp *ListAgentGitRefsResponse, err error)
-	ListAgentGitStashes(ctx context.Context, req *ListAgentGitStashesRequest, opts ...http.CallOption) (rsp *ListAgentGitStashesResponse, err error)
-	// ListAgentMcpServers —— MCP ——
-	ListAgentMcpServers(ctx context.Context, req *ListAgentMcpServersRequest, opts ...http.CallOption) (rsp *ListAgentMcpServersResponse, err error)
-	// ListAgentNotify 所有人的通知设置（Agent 管理页，要有 agent:admin）：只列设置过通知方式的人，密钥只给脱敏值
-	ListAgentNotify(ctx context.Context, req *ListAgentNotifyRequest, opts ...http.CallOption) (rsp *ListAgentNotifyResponse, err error)
-	// ListAgentProviders —— 模型供应商（第三方接口）：每个人自己的，加上管理员共享给他的 ——
-	ListAgentProviders(ctx context.Context, req *ListAgentProvidersRequest, opts ...http.CallOption) (rsp *ListAgentProvidersResponse, err error)
-	// ListAgentRuntimes —— 运行时 ——
-	ListAgentRuntimes(ctx context.Context, req *ListAgentRuntimesRequest, opts ...http.CallOption) (rsp *ListAgentRuntimesResponse, err error)
-	// ListAgentSessionFiles 右侧「文件」：按目录懒加载
-	ListAgentSessionFiles(ctx context.Context, req *ListAgentSessionFilesRequest, opts ...http.CallOption) (rsp *ListAgentSessionFilesResponse, err error)
-	// ListAgentSessions 会话列表（管理页）：状态筛选、标题搜索、分页，都在 SQL 里完成；只有自己的，all 为 true 时是所有人的（Agent 管理页）
-	ListAgentSessions(ctx context.Context, req *ListAgentSessionsRequest, opts ...http.CallOption) (rsp *ListAgentSessionsResponse, err error)
-	// ListAgentSkills —— 技能 ——
-	ListAgentSkills(ctx context.Context, req *ListAgentSkillsRequest, opts ...http.CallOption) (rsp *ListAgentSkillsResponse, err error)
-	// ListAgentUsers Agent 管理页给共享的 MCP、技能选人用：所有用户的名称（要有 agent:admin）
-	ListAgentUsers(ctx context.Context, req *ListAgentUsersRequest, opts ...http.CallOption) (rsp *ListAgentUsersResponse, err error)
-	// ListAgentWorkspaces —— 工作区 ——
-	ListAgentWorkspaces(ctx context.Context, req *ListAgentWorkspacesRequest, opts ...http.CallOption) (rsp *ListAgentWorkspacesResponse, err error)
-	// MoveAgentFile 改名或挪到另一个文件夹
-	MoveAgentFile(ctx context.Context, req *MoveAgentFileRequest, opts ...http.CallOption) (rsp *MoveAgentFileResponse, err error)
-	// PromptAgentSession 发一条消息，开始新的一轮；立刻返回，后续靠 WebSocket
-	PromptAgentSession(ctx context.Context, req *PromptAgentSessionRequest, opts ...http.CallOption) (rsp *PromptAgentSessionResponse, err error)
-	// PurgeAgentSessions 删除全部归档会话
-	PurgeAgentSessions(ctx context.Context, req *PurgeAgentSessionsRequest, opts ...http.CallOption) (rsp *PurgeAgentSessionsResponse, err error)
-	// ReadAgentSessionFile 打开文件（只读）
-	ReadAgentSessionFile(ctx context.Context, req *ReadAgentSessionFileRequest, opts ...http.CallOption) (rsp *ReadAgentSessionFileResponse, err error)
-	// ReadAgentWorkspaceFile 新会话页里打开工作区的文件（只读，和会话里打开文件一样的返回）
-	ReadAgentWorkspaceFile(ctx context.Context, req *ReadAgentWorkspaceFileRequest, opts ...http.CallOption) (rsp *ReadAgentSessionFileResponse, err error)
-	RenameAgentSession(ctx context.Context, req *RenameAgentSessionRequest, opts ...http.CallOption) (rsp *RenameAgentSessionResponse, err error)
-	// ResetAgentGit 当前分支重置到某个提交（撤销上一次提交是软重置到 HEAD~1）
-	ResetAgentGit(ctx context.Context, req *ResetAgentGitRequest, opts ...http.CallOption) (rsp *ResetAgentGitResponse, err error)
-	// ResolveAgentPermission 回答批准卡片
-	ResolveAgentPermission(ctx context.Context, req *ResolveAgentPermissionRequest, opts ...http.CallOption) (rsp *ResolveAgentPermissionResponse, err error)
-	// RunAgentGitOperation 拣选、还原一个提交；进行中的合并 / 变基 / 拣选 / 还原：继续、跳过、中止
-	RunAgentGitOperation(ctx context.Context, req *RunAgentGitOperationRequest, opts ...http.CallOption) (rsp *RunAgentGitOperationResponse, err error)
-	// SaveAgentFile —— 文件树里的编辑：有会话按会话目录，新会话页还没有会话时按工作区（和 @ 搜索一样给 session_id 或 workspace_id）——
-	// 保存文本文件：编辑后保存，或者新建一个文件
-	SaveAgentFile(ctx context.Context, req *SaveAgentFileRequest, opts ...http.CallOption) (rsp *SaveAgentFileResponse, err error)
-	// SaveAgentNotifyChannel 保存某种通知方式的配置，保存后自动启用
-	SaveAgentNotifyChannel(ctx context.Context, req *SaveAgentNotifyChannelRequest, opts ...http.CallOption) (rsp *SaveAgentNotifyChannelResponse, err error)
-	// SearchAgentFiles @ 引用文件：按文件名搜索会话目录（新会话还没有会话时按工作区搜）
-	SearchAgentFiles(ctx context.Context, req *SearchAgentFilesRequest, opts ...http.CallOption) (rsp *SearchAgentFilesResponse, err error)
-	// SendAgentQueuedPrompt 排着队的一条马上发：能插进正在跑的一轮就插进去（ACP v2）；插不进去的停下这一轮，让它作为下一轮发出
-	SendAgentQueuedPrompt(ctx context.Context, req *SendAgentQueuedPromptRequest, opts ...http.CallOption) (rsp *SendAgentQueuedPromptResponse, err error)
-	// SetAgentMcpDefault 新会话默认开启的开关
-	SetAgentMcpDefault(ctx context.Context, req *SetAgentMcpDefaultRequest, opts ...http.CallOption) (rsp *SetAgentMcpDefaultResponse, err error)
-	SetAgentNotifyChannelEnabled(ctx context.Context, req *SetAgentNotifyChannelEnabledRequest, opts ...http.CallOption) (rsp *SetAgentNotifyChannelEnabledResponse, err error)
-	// SetAgentRuntimeMode 安装方式：Momoko 下载并更新 / 用服务器上已有的命令
-	SetAgentRuntimeMode(ctx context.Context, req *SetAgentRuntimeModeRequest, opts ...http.CallOption) (rsp *SetAgentRuntimeModeResponse, err error)
-	// SetAgentRuntimeModels 服务器上的登录：给检查时读到的模型设推理等级、最长上下文和最长输出
-	SetAgentRuntimeModels(ctx context.Context, req *SetAgentRuntimeModelsRequest, opts ...http.CallOption) (rsp *SetAgentRuntimeModelsResponse, err error)
-	// SetAgentRuntimeProxy 服务器上的登录走的代理（只有 Linux 能配）：检查、会话、登录终端、下载和更新都经它，别的路都断掉
-	SetAgentRuntimeProxy(ctx context.Context, req *SetAgentRuntimeProxyRequest, opts ...http.CallOption) (rsp *SetAgentRuntimeProxyResponse, err error)
-	// SetAgentSessionOption 切换权限模式 / 模型 / 推理强度
-	SetAgentSessionOption(ctx context.Context, req *SetAgentSessionOptionRequest, opts ...http.CallOption) (rsp *SetAgentSessionOptionResponse, err error)
-	SetAgentSkillEnabled(ctx context.Context, req *SetAgentSkillEnabledRequest, opts ...http.CallOption) (rsp *SetAgentSkillEnabledResponse, err error)
-	// StopAgentSessionItem 只停一项（ACP v2，它声明了能单独停时）：一个工具调用，或者一个子 Agent
-	StopAgentSessionItem(ctx context.Context, req *StopAgentSessionItemRequest, opts ...http.CallOption) (rsp *StopAgentSessionItemResponse, err error)
-	// SyncAgentGit 获取、拉取、推送
-	SyncAgentGit(ctx context.Context, req *SyncAgentGitRequest, opts ...http.CallOption) (rsp *SyncAgentGitResponse, err error)
-	// TestAgentNotifyChannel 发一条测试；fields 为空时用已保存的配置
-	TestAgentNotifyChannel(ctx context.Context, req *TestAgentNotifyChannelRequest, opts ...http.CallOption) (rsp *TestAgentNotifyChannelResponse, err error)
-	// TestAgentProvider 测试：用主模型发一条消息，供应商给的每种协议各发一次。有草稿测草稿（地址、密钥留空且有 id 时用已保存的），否则测已保存的
-	TestAgentProvider(ctx context.Context, req *TestAgentProviderRequest, opts ...http.CallOption) (rsp *TestAgentProviderResponse, err error)
-	// TestAgentProxy 试一下代理：在沙箱里经它请求要用的那一家（官方账户是 Agent 的官方地址，第三方接口是接口地址）
-	TestAgentProxy(ctx context.Context, req *TestAgentProxyRequest, opts ...http.CallOption) (rsp *TestAgentProxyResponse, err error)
-	// UpdateAgentGitFiles 文件：暂存、取消暂存、撤销工作区的改动、冲突里采用当前 / 传入、标记已解决、加进 .gitignore
-	UpdateAgentGitFiles(ctx context.Context, req *UpdateAgentGitFilesRequest, opts ...http.CallOption) (rsp *UpdateAgentGitFilesResponse, err error)
-	// UpdateAgentGitRef 分支和标签：切换、新建、改名、删除（本地 / 远程）、合并到当前、把当前变基到；新建、删除、推送标签
-	UpdateAgentGitRef(ctx context.Context, req *UpdateAgentGitRefRequest, opts ...http.CallOption) (rsp *UpdateAgentGitRefResponse, err error)
-	// UpdateAgentGitRemote 远程仓库：添加、改地址、改名、删除
-	UpdateAgentGitRemote(ctx context.Context, req *UpdateAgentGitRemoteRequest, opts ...http.CallOption) (rsp *UpdateAgentGitRemoteResponse, err error)
-	// UpdateAgentGitStash 储藏：存、应用、弹出、删除
-	UpdateAgentGitStash(ctx context.Context, req *UpdateAgentGitStashRequest, opts ...http.CallOption) (rsp *UpdateAgentGitStashResponse, err error)
-	UpdateAgentMcpServer(ctx context.Context, req *UpdateAgentMcpServerRequest, opts ...http.CallOption) (rsp *UpdateAgentMcpServerResponse, err error)
-	// UpdateAgentNotifyEvents 三个时机开关
-	UpdateAgentNotifyEvents(ctx context.Context, req *UpdateAgentNotifyEventsRequest, opts ...http.CallOption) (rsp *UpdateAgentNotifyEventsResponse, err error)
-	UpdateAgentProvider(ctx context.Context, req *UpdateAgentProviderRequest, opts ...http.CallOption) (rsp *UpdateAgentProviderResponse, err error)
-	// UpdateAgentRunSettings 同时运行的进程上限、空闲后结束进程
-	UpdateAgentRunSettings(ctx context.Context, req *UpdateAgentRunSettingsRequest, opts ...http.CallOption) (rsp *UpdateAgentRunSettingsResponse, err error)
-	// UpdateAgentRuntime 检查更新；由 Momoko 下载的会直接更新到最新版本
-	UpdateAgentRuntime(ctx context.Context, req *UpdateAgentRuntimeRequest, opts ...http.CallOption) (rsp *UpdateAgentRuntimeResponse, err error)
-	// UpdateAgentSandbox 沙箱用的 sing-box：没下载时下载最新版本，下载过时更新到最新版本（只有 Linux）
-	UpdateAgentSandbox(ctx context.Context, req *UpdateAgentSandboxRequest, opts ...http.CallOption) (rsp *UpdateAgentSandboxResponse, err error)
-	UpdateAgentSkill(ctx context.Context, req *UpdateAgentSkillRequest, opts ...http.CallOption) (rsp *UpdateAgentSkillResponse, err error)
-	UpdateAgentWorkspace(ctx context.Context, req *UpdateAgentWorkspaceRequest, opts ...http.CallOption) (rsp *UpdateAgentWorkspaceResponse, err error)
+	// ArchiveAgentThreads 归档或取消归档；在跑的不能归档
+	ArchiveAgentThreads(ctx context.Context, req *ArchiveAgentThreadsRequest, opts ...http.CallOption) (rsp *ArchiveAgentThreadsResponse, err error)
+	ClearAgentGoal(ctx context.Context, req *ClearAgentGoalRequest, opts ...http.CallOption) (rsp *ClearAgentGoalResponse, err error)
+	CompactAgentThread(ctx context.Context, req *CompactAgentThreadRequest, opts ...http.CallOption) (rsp *CompactAgentThreadResponse, err error)
+	// CreateAgentThread 新建会话并发出第一条消息
+	CreateAgentThread(ctx context.Context, req *CreateAgentThreadRequest, opts ...http.CallOption) (rsp *AgentThread, err error)
+	// DeleteAgentThreads 删除会话：Agent 自己的会话、Momoko 的快照、附件、临时目录、独立工作树一起删；在跑的不删
+	DeleteAgentThreads(ctx context.Context, req *DeleteAgentThreadsRequest, opts ...http.CallOption) (rsp *DeleteAgentThreadsResponse, err error)
+	// ForkAgentThread 复刻：到某条用户消息为止（不给就是整段）
+	ForkAgentThread(ctx context.Context, req *ForkAgentThreadRequest, opts ...http.CallOption) (rsp *AgentThread, err error)
+	// GetAgentContextUsage 上下文明细（只在打开上下文面板和每轮结束时读）
+	GetAgentContextUsage(ctx context.Context, req *GetAgentContextUsageRequest, opts ...http.CallOption) (rsp *AgentContextUsage, err error)
+	// GetAgentLiveState 进程在跑时会话现在的状态（排队的消息、建议、命令、限额……）
+	GetAgentLiveState(ctx context.Context, req *GetAgentLiveStateRequest, opts ...http.CallOption) (rsp *AgentLiveState, err error)
+	// GetAgentSubagentHistory 会话里一个子 Agent 自己的对话（打开它的时候读；Agent 不单独记的返回空，看推过来的就行）
+	GetAgentSubagentHistory(ctx context.Context, req *GetAgentSubagentHistoryRequest, opts ...http.CallOption) (rsp *AgentThreadHistory, err error)
+	GetAgentThread(ctx context.Context, req *GetAgentThreadRequest, opts ...http.CallOption) (rsp *AgentThread, err error)
+	// GetAgentThreadHistory 会话的记录：从 Agent 自己那里读这一个会话（Claude Code 读它的会话文件，Codex thread/read，ACP session/load）
+	GetAgentThreadHistory(ctx context.Context, req *GetAgentThreadHistoryRequest, opts ...http.CallOption) (rsp *AgentThreadHistory, err error)
+	InterruptAgentThread(ctx context.Context, req *InterruptAgentThreadRequest, opts ...http.CallOption) (rsp *InterruptAgentThreadResponse, err error)
+	// ListAgentThreads 会话列表（不含已归档的，除非指定）
+	ListAgentThreads(ctx context.Context, req *ListAgentThreadsRequest, opts ...http.CallOption) (rsp *ListAgentThreadsResponse, err error)
+	PinAgentThread(ctx context.Context, req *PinAgentThreadRequest, opts ...http.CallOption) (rsp *PinAgentThreadResponse, err error)
+	// PreviewAgentRewind 退回到某一轮开始前会还原哪些文件（Agent 自己能按消息还原文件时）
+	PreviewAgentRewind(ctx context.Context, req *PreviewAgentRewindRequest, opts ...http.CallOption) (rsp *PreviewAgentRewindResponse, err error)
+	// RefreshAgentThreadLimits 刷新会话用的官方账号的用量限额（用户点了才读）：Momoko 直接读 Agent 登录的账户，存进 Agent 的那一份；用第三方接口的会话没有
+	RefreshAgentThreadLimits(ctx context.Context, req *RefreshAgentThreadLimitsRequest, opts ...http.CallOption) (rsp *AgentLimits, err error)
+	RenameAgentThread(ctx context.Context, req *RenameAgentThreadRequest, opts ...http.CallOption) (rsp *RenameAgentThreadResponse, err error)
+	// RespondAgentRequest 回应批准、计划确认、提问、权限申请
+	RespondAgentRequest(ctx context.Context, req *RespondAgentRequestRequest, opts ...http.CallOption) (rsp *RespondAgentRequestResponse, err error)
+	// ReviewAgentThread 让 Agent 审查
+	ReviewAgentThread(ctx context.Context, req *ReviewAgentThreadRequest, opts ...http.CallOption) (rsp *ReviewAgentThreadResponse, err error)
+	// RewindAgentThread 退回到某一轮开始前：对话、文件，按 Agent 自己能做的；退回对话时给了 text 就把它作为新消息发出（改旧消息再发）
+	RewindAgentThread(ctx context.Context, req *RewindAgentThreadRequest, opts ...http.CallOption) (rsp *RewindAgentThreadResponse, err error)
+	// SendAgentMessage 发消息：没在跑时开始一轮，在跑时排队
+	SendAgentMessage(ctx context.Context, req *SendAgentMessageRequest, opts ...http.CallOption) (rsp *SendAgentMessageResponse, err error)
+	// SendQueuedAgentMessage 排队的消息马上发：能插话的插进这一轮，不能的停下这一轮再发
+	SendQueuedAgentMessage(ctx context.Context, req *SendQueuedAgentMessageRequest, opts ...http.CallOption) (rsp *SendQueuedAgentMessageResponse, err error)
+	SetAgentGoal(ctx context.Context, req *SetAgentGoalRequest, opts ...http.CallOption) (rsp *AgentGoal, err error)
+	// SteerAgentThread 插进正在进行的这一轮
+	SteerAgentThread(ctx context.Context, req *SteerAgentThreadRequest, opts ...http.CallOption) (rsp *SteerAgentThreadResponse, err error)
+	// StopAgentTask 停一个后台任务或子 Agent
+	StopAgentTask(ctx context.Context, req *StopAgentTaskRequest, opts ...http.CallOption) (rsp *StopAgentTaskResponse, err error)
+	// SyncAgentThreads 同步：列一次工作区（不给为主目录）里各个 Agent 自己的会话，新的加进来，在别处聊过的更新标题和时间
+	SyncAgentThreads(ctx context.Context, req *SyncAgentThreadsRequest, opts ...http.CallOption) (rsp *SyncAgentThreadsResponse, err error)
+	// UpdateAgentThreadOptions 换账户、模型、推理强度、权限模式
+	UpdateAgentThreadOptions(ctx context.Context, req *UpdateAgentThreadOptionsRequest, opts ...http.CallOption) (rsp *AgentThread, err error)
+	// WithdrawAgentMessage 撤回排队的消息
+	WithdrawAgentMessage(ctx context.Context, req *WithdrawAgentMessageRequest, opts ...http.CallOption) (rsp *WithdrawAgentMessageResponse, err error)
 }
 
 type AgentServiceHTTPClientImpl struct {
@@ -2747,12 +859,12 @@ func NewAgentServiceHTTPClient(client *http.Client) AgentServiceHTTPClient {
 	return &AgentServiceHTTPClientImpl{client}
 }
 
-// ApplyAgentGitLines 按行（或整段）暂存、取消暂存、撤销
-func (c *AgentServiceHTTPClientImpl) ApplyAgentGitLines(ctx context.Context, in *ApplyAgentGitLinesRequest, opts ...http.CallOption) (*ApplyAgentGitLinesResponse, error) {
-	var out ApplyAgentGitLinesResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/lines"
+// ArchiveAgentThreads 归档或取消归档；在跑的不能归档
+func (c *AgentServiceHTTPClientImpl) ArchiveAgentThreads(ctx context.Context, in *ArchiveAgentThreadsRequest, opts ...http.CallOption) (*ArchiveAgentThreadsResponse, error) {
+	var out ArchiveAgentThreadsResponse
+	pattern := "/api/v1/agent/threads/archive"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceApplyAgentGitLines))
+	opts = append(opts, http.Operation(OperationAgentServiceArchiveAgentThreads))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -2761,12 +873,11 @@ func (c *AgentServiceHTTPClientImpl) ApplyAgentGitLines(ctx context.Context, in 
 	return &out, nil
 }
 
-// ArchiveAgentSessions 归档 / 取消归档（还在运行或等待批准的不能归档）
-func (c *AgentServiceHTTPClientImpl) ArchiveAgentSessions(ctx context.Context, in *ArchiveAgentSessionsRequest, opts ...http.CallOption) (*ArchiveAgentSessionsResponse, error) {
-	var out ArchiveAgentSessionsResponse
-	pattern := "/api/v1/agent/sessions/archive"
+func (c *AgentServiceHTTPClientImpl) ClearAgentGoal(ctx context.Context, in *ClearAgentGoalRequest, opts ...http.CallOption) (*ClearAgentGoalResponse, error) {
+	var out ClearAgentGoalResponse
+	pattern := "/api/v1/agent/threads/{id}/goal/clear"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceArchiveAgentSessions))
+	opts = append(opts, http.Operation(OperationAgentServiceClearAgentGoal))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -2775,12 +886,67 @@ func (c *AgentServiceHTTPClientImpl) ArchiveAgentSessions(ctx context.Context, i
 	return &out, nil
 }
 
-// BrowseAgentWorkspace 「查看文件」：只读地列出工作区里的目录和文件
-func (c *AgentServiceHTTPClientImpl) BrowseAgentWorkspace(ctx context.Context, in *BrowseAgentWorkspaceRequest, opts ...http.CallOption) (*BrowseAgentWorkspaceResponse, error) {
-	var out BrowseAgentWorkspaceResponse
-	pattern := "/api/v1/agent/workspaces/{id}/browse"
+func (c *AgentServiceHTTPClientImpl) CompactAgentThread(ctx context.Context, in *CompactAgentThreadRequest, opts ...http.CallOption) (*CompactAgentThreadResponse, error) {
+	var out CompactAgentThreadResponse
+	pattern := "/api/v1/agent/threads/{id}/compact"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceCompactAgentThread))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateAgentThread 新建会话并发出第一条消息
+func (c *AgentServiceHTTPClientImpl) CreateAgentThread(ctx context.Context, in *CreateAgentThreadRequest, opts ...http.CallOption) (*AgentThread, error) {
+	var out AgentThread
+	pattern := "/api/v1/agent/threads"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentThread))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteAgentThreads 删除会话：Agent 自己的会话、Momoko 的快照、附件、临时目录、独立工作树一起删；在跑的不删
+func (c *AgentServiceHTTPClientImpl) DeleteAgentThreads(ctx context.Context, in *DeleteAgentThreadsRequest, opts ...http.CallOption) (*DeleteAgentThreadsResponse, error) {
+	var out DeleteAgentThreadsResponse
+	pattern := "/api/v1/agent/threads/delete"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentThreads))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ForkAgentThread 复刻：到某条用户消息为止（不给就是整段）
+func (c *AgentServiceHTTPClientImpl) ForkAgentThread(ctx context.Context, in *ForkAgentThreadRequest, opts ...http.CallOption) (*AgentThread, error) {
+	var out AgentThread
+	pattern := "/api/v1/agent/threads/{id}/fork"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceForkAgentThread))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetAgentContextUsage 上下文明细（只在打开上下文面板和每轮结束时读）
+func (c *AgentServiceHTTPClientImpl) GetAgentContextUsage(ctx context.Context, in *GetAgentContextUsageRequest, opts ...http.CallOption) (*AgentContextUsage, error) {
+	var out AgentContextUsage
+	pattern := "/api/v1/agent/threads/{id}/context"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceBrowseAgentWorkspace))
+	opts = append(opts, http.Operation(OperationAgentServiceGetAgentContextUsage))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -2789,369 +955,12 @@ func (c *AgentServiceHTTPClientImpl) BrowseAgentWorkspace(ctx context.Context, i
 	return &out, nil
 }
 
-// CancelAgentSession 停止当前这一轮
-func (c *AgentServiceHTTPClientImpl) CancelAgentSession(ctx context.Context, in *CancelAgentSessionRequest, opts ...http.CallOption) (*CancelAgentSessionResponse, error) {
-	var out CancelAgentSessionResponse
-	pattern := "/api/v1/agent/sessions/{id}/cancel"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCancelAgentSession))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CommitAgentGit 提交
-func (c *AgentServiceHTTPClientImpl) CommitAgentGit(ctx context.Context, in *CommitAgentGitRequest, opts ...http.CallOption) (*CommitAgentGitResponse, error) {
-	var out CommitAgentGitResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/commit"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCommitAgentGit))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CreateAgentDir 新建文件夹
-func (c *AgentServiceHTTPClientImpl) CreateAgentDir(ctx context.Context, in *CreateAgentDirRequest, opts ...http.CallOption) (*CreateAgentDirResponse, error) {
-	var out CreateAgentDirResponse
-	pattern := "/api/v1/agent/files/mkdir"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentDir))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CreateAgentFileDownloads 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
-// 回复里引用的本机图片、文件页预览的文件都从这里取
-func (c *AgentServiceHTTPClientImpl) CreateAgentFileDownloads(ctx context.Context, in *AgentFileDownloadsRequest, opts ...http.CallOption) (*AgentFileDownloads, error) {
-	var out AgentFileDownloads
-	pattern := "/api/v1/agent/files/downloads"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentFileDownloads))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) CreateAgentMcpServer(ctx context.Context, in *CreateAgentMcpServerRequest, opts ...http.CallOption) (*CreateAgentMcpServerResponse, error) {
-	var out CreateAgentMcpServerResponse
-	pattern := "/api/v1/agent/mcp"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentMcpServer))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CreateAgentProvider 第三方接口
-func (c *AgentServiceHTTPClientImpl) CreateAgentProvider(ctx context.Context, in *CreateAgentProviderRequest, opts ...http.CallOption) (*CreateAgentProviderResponse, error) {
-	var out CreateAgentProviderResponse
-	pattern := "/api/v1/agent/providers"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentProvider))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CreateAgentRuntime 添加其它 ACP Agent
-func (c *AgentServiceHTTPClientImpl) CreateAgentRuntime(ctx context.Context, in *CreateAgentRuntimeRequest, opts ...http.CallOption) (*CreateAgentRuntimeResponse, error) {
-	var out CreateAgentRuntimeResponse
-	pattern := "/api/v1/agent/runtimes"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentRuntime))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CreateAgentSession 新建会话并发出第一条消息
-func (c *AgentServiceHTTPClientImpl) CreateAgentSession(ctx context.Context, in *CreateAgentSessionRequest, opts ...http.CallOption) (*CreateAgentSessionResponse, error) {
-	var out CreateAgentSessionResponse
-	pattern := "/api/v1/agent/sessions"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentSession))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) CreateAgentSkill(ctx context.Context, in *CreateAgentSkillRequest, opts ...http.CallOption) (*CreateAgentSkillResponse, error) {
-	var out CreateAgentSkillResponse
-	pattern := "/api/v1/agent/skills"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentSkill))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// CreateAgentUpload 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-func (c *AgentServiceHTTPClientImpl) CreateAgentUpload(ctx context.Context, in *AgentUploadRequest, opts ...http.CallOption) (*UploadInfo, error) {
-	var out UploadInfo
-	pattern := "/api/v1/agent/uploads"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentUpload))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) CreateAgentWorkspace(ctx context.Context, in *CreateAgentWorkspaceRequest, opts ...http.CallOption) (*CreateAgentWorkspaceResponse, error) {
-	var out CreateAgentWorkspaceResponse
-	pattern := "/api/v1/agent/workspaces"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceCreateAgentWorkspace))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// DeleteAgentFiles 删除文件或文件夹（整个删掉，不进回收站）
-func (c *AgentServiceHTTPClientImpl) DeleteAgentFiles(ctx context.Context, in *DeleteAgentFilesRequest, opts ...http.CallOption) (*DeleteAgentFilesResponse, error) {
-	var out DeleteAgentFilesResponse
-	pattern := "/api/v1/agent/files/delete"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentFiles))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) DeleteAgentMcpServer(ctx context.Context, in *DeleteAgentMcpServerRequest, opts ...http.CallOption) (*DeleteAgentMcpServerResponse, error) {
-	var out DeleteAgentMcpServerResponse
-	pattern := "/api/v1/agent/mcp/{id}"
+// GetAgentLiveState 进程在跑时会话现在的状态（排队的消息、建议、命令、限额……）
+func (c *AgentServiceHTTPClientImpl) GetAgentLiveState(ctx context.Context, in *GetAgentLiveStateRequest, opts ...http.CallOption) (*AgentLiveState, error) {
+	var out AgentLiveState
+	pattern := "/api/v1/agent/threads/{id}/live"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentMcpServer))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// DeleteAgentNotifyChannel 移除某种通知方式的配置
-func (c *AgentServiceHTTPClientImpl) DeleteAgentNotifyChannel(ctx context.Context, in *DeleteAgentNotifyChannelRequest, opts ...http.CallOption) (*DeleteAgentNotifyChannelResponse, error) {
-	var out DeleteAgentNotifyChannelResponse
-	pattern := "/api/v1/agent/notify/channel/delete"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentNotifyChannel))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) DeleteAgentProvider(ctx context.Context, in *DeleteAgentProviderRequest, opts ...http.CallOption) (*DeleteAgentProviderResponse, error) {
-	var out DeleteAgentProviderResponse
-	pattern := "/api/v1/agent/providers/{id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentProvider))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// DeleteAgentQueuedPrompt 撤回一条排着队的消息（还没发出去的）
-func (c *AgentServiceHTTPClientImpl) DeleteAgentQueuedPrompt(ctx context.Context, in *DeleteAgentQueuedPromptRequest, opts ...http.CallOption) (*DeleteAgentQueuedPromptResponse, error) {
-	var out DeleteAgentQueuedPromptResponse
-	pattern := "/api/v1/agent/sessions/{id}/queue/{queue_id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentQueuedPrompt))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) DeleteAgentRuntime(ctx context.Context, in *DeleteAgentRuntimeRequest, opts ...http.CallOption) (*DeleteAgentRuntimeResponse, error) {
-	var out DeleteAgentRuntimeResponse
-	pattern := "/api/v1/agent/runtimes/{id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentRuntime))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) DeleteAgentSessions(ctx context.Context, in *DeleteAgentSessionsRequest, opts ...http.CallOption) (*DeleteAgentSessionsResponse, error) {
-	var out DeleteAgentSessionsResponse
-	pattern := "/api/v1/agent/sessions/delete"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentSessions))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) DeleteAgentSkill(ctx context.Context, in *DeleteAgentSkillRequest, opts ...http.CallOption) (*DeleteAgentSkillResponse, error) {
-	var out DeleteAgentSkillResponse
-	pattern := "/api/v1/agent/skills/{id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentSkill))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// DeleteAgentWorkspace 移除工作区：只删记录，目录里的文件不动
-func (c *AgentServiceHTTPClientImpl) DeleteAgentWorkspace(ctx context.Context, in *DeleteAgentWorkspaceRequest, opts ...http.CallOption) (*DeleteAgentWorkspaceResponse, error) {
-	var out DeleteAgentWorkspaceResponse
-	pattern := "/api/v1/agent/workspaces/{id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceDeleteAgentWorkspace))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "DELETE", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// DetachAgentSession 把复刻出来的会话移到外层
-func (c *AgentServiceHTTPClientImpl) DetachAgentSession(ctx context.Context, in *DetachAgentSessionRequest, opts ...http.CallOption) (*DetachAgentSessionResponse, error) {
-	var out DetachAgentSessionResponse
-	pattern := "/api/v1/agent/sessions/{id}/detach"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceDetachAgentSession))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// DetectAgentRuntime 重新检测
-func (c *AgentServiceHTTPClientImpl) DetectAgentRuntime(ctx context.Context, in *DetectAgentRuntimeRequest, opts ...http.CallOption) (*DetectAgentRuntimeResponse, error) {
-	var out DetectAgentRuntimeResponse
-	pattern := "/api/v1/agent/runtimes/{id}/detect"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceDetectAgentRuntime))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ExportAgentSessions 导出记录：返回会话的全部事件，由页面排版成 Markdown 下载
-func (c *AgentServiceHTTPClientImpl) ExportAgentSessions(ctx context.Context, in *ExportAgentSessionsRequest, opts ...http.CallOption) (*ExportAgentSessionsResponse, error) {
-	var out ExportAgentSessionsResponse
-	pattern := "/api/v1/agent/sessions/export"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceExportAgentSessions))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// FetchAgentProviderModels 获取可用模型
-func (c *AgentServiceHTTPClientImpl) FetchAgentProviderModels(ctx context.Context, in *FetchAgentProviderModelsRequest, opts ...http.CallOption) (*FetchAgentProviderModelsResponse, error) {
-	var out FetchAgentProviderModelsResponse
-	pattern := "/api/v1/agent/providers/models"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceFetchAgentProviderModels))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ForkAgentSession 复刻对话；worktree 为 true 时放到自动命名的新工作树里
-func (c *AgentServiceHTTPClientImpl) ForkAgentSession(ctx context.Context, in *ForkAgentSessionRequest, opts ...http.CallOption) (*ForkAgentSessionResponse, error) {
-	var out ForkAgentSessionResponse
-	pattern := "/api/v1/agent/sessions/{id}/fork"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceForkAgentSession))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GenerateAgentGitMessage 让会话的 Agent 写提交说明：在同一个 Agent 进程里另开一个一次性会话，不进对话
-func (c *AgentServiceHTTPClientImpl) GenerateAgentGitMessage(ctx context.Context, in *GenerateAgentGitMessageRequest, opts ...http.CallOption) (*GenerateAgentGitMessageResponse, error) {
-	var out GenerateAgentGitMessageResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/message"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceGenerateAgentGitMessage))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetAgentDocs 项目指令文件（AGENTS.md / CLAUDE.md）；按目录读，新建工作区时目录还没有记录
-func (c *AgentServiceHTTPClientImpl) GetAgentDocs(ctx context.Context, in *GetAgentDocsRequest, opts ...http.CallOption) (*GetAgentDocsResponse, error) {
-	var out GetAgentDocsResponse
-	pattern := "/api/v1/agent/docs"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentDocs))
+	opts = append(opts, http.Operation(OperationAgentServiceGetAgentLiveState))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -3160,12 +969,12 @@ func (c *AgentServiceHTTPClientImpl) GetAgentDocs(ctx context.Context, in *GetAg
 	return &out, nil
 }
 
-// GetAgentGitCommit 一个提交（或储藏）的详情：完整说明、作者、改了哪些文件
-func (c *AgentServiceHTTPClientImpl) GetAgentGitCommit(ctx context.Context, in *GetAgentGitCommitRequest, opts ...http.CallOption) (*GetAgentGitCommitResponse, error) {
-	var out GetAgentGitCommitResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/commits/{hash}"
+// GetAgentSubagentHistory 会话里一个子 Agent 自己的对话（打开它的时候读；Agent 不单独记的返回空，看推过来的就行）
+func (c *AgentServiceHTTPClientImpl) GetAgentSubagentHistory(ctx context.Context, in *GetAgentSubagentHistoryRequest, opts ...http.CallOption) (*AgentThreadHistory, error) {
+	var out AgentThreadHistory
+	pattern := "/api/v1/agent/threads/{id}/subagents/{subagent_id}/history"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentGitCommit))
+	opts = append(opts, http.Operation(OperationAgentServiceGetAgentSubagentHistory))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -3174,12 +983,11 @@ func (c *AgentServiceHTTPClientImpl) GetAgentGitCommit(ctx context.Context, in *
 	return &out, nil
 }
 
-// GetAgentGitDiff 一个文件的 diff：工作区的、暂存区的、冲突的、某次提交里的、某个储藏里的；head 是整个仓库相对 HEAD 的补丁（复制用）
-func (c *AgentServiceHTTPClientImpl) GetAgentGitDiff(ctx context.Context, in *GetAgentGitDiffRequest, opts ...http.CallOption) (*GetAgentGitDiffResponse, error) {
-	var out GetAgentGitDiffResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/diff"
+func (c *AgentServiceHTTPClientImpl) GetAgentThread(ctx context.Context, in *GetAgentThreadRequest, opts ...http.CallOption) (*AgentThread, error) {
+	var out AgentThread
+	pattern := "/api/v1/agent/threads/{id}"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentGitDiff))
+	opts = append(opts, http.Operation(OperationAgentServiceGetAgentThread))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -3188,14 +996,12 @@ func (c *AgentServiceHTTPClientImpl) GetAgentGitDiff(ctx context.Context, in *Ge
 	return &out, nil
 }
 
-// GetAgentGitStatus —— 右侧「Git」：会话目录本身是仓库，或者它下面几层里的几个仓库 ——
-// repo 是仓库相对会话目录的路径（会话目录本身为空），文件路径都相对仓库。
-// 每个仓库的状态：分支、上游和领先落后、进行中的合并 / 变基、暂存的 / 没暂存的 / 冲突的文件
-func (c *AgentServiceHTTPClientImpl) GetAgentGitStatus(ctx context.Context, in *GetAgentGitStatusRequest, opts ...http.CallOption) (*GetAgentGitStatusResponse, error) {
-	var out GetAgentGitStatusResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/status"
+// GetAgentThreadHistory 会话的记录：从 Agent 自己那里读这一个会话（Claude Code 读它的会话文件，Codex thread/read，ACP session/load）
+func (c *AgentServiceHTTPClientImpl) GetAgentThreadHistory(ctx context.Context, in *GetAgentThreadHistoryRequest, opts ...http.CallOption) (*AgentThreadHistory, error) {
+	var out AgentThreadHistory
+	pattern := "/api/v1/agent/threads/{id}/history"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentGitStatus))
+	opts = append(opts, http.Operation(OperationAgentServiceGetAgentThreadHistory))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -3204,12 +1010,25 @@ func (c *AgentServiceHTTPClientImpl) GetAgentGitStatus(ctx context.Context, in *
 	return &out, nil
 }
 
-// GetAgentNotify —— 通知：每个人自己的 ——
-func (c *AgentServiceHTTPClientImpl) GetAgentNotify(ctx context.Context, in *GetAgentNotifyRequest, opts ...http.CallOption) (*GetAgentNotifyResponse, error) {
-	var out GetAgentNotifyResponse
-	pattern := "/api/v1/agent/notify"
+func (c *AgentServiceHTTPClientImpl) InterruptAgentThread(ctx context.Context, in *InterruptAgentThreadRequest, opts ...http.CallOption) (*InterruptAgentThreadResponse, error) {
+	var out InterruptAgentThreadResponse
+	pattern := "/api/v1/agent/threads/{id}/interrupt"
+	path := binding.EncodeURL(pattern, in, false)
+	opts = append(opts, http.Operation(OperationAgentServiceInterruptAgentThread))
+	opts = append(opts, http.PathTemplate(pattern))
+	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListAgentThreads 会话列表（不含已归档的，除非指定）
+func (c *AgentServiceHTTPClientImpl) ListAgentThreads(ctx context.Context, in *ListAgentThreadsRequest, opts ...http.CallOption) (*ListAgentThreadsResponse, error) {
+	var out ListAgentThreadsResponse
+	pattern := "/api/v1/agent/threads"
 	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentNotify))
+	opts = append(opts, http.Operation(OperationAgentServiceListAgentThreads))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
 	if err != nil {
@@ -3218,138 +1037,11 @@ func (c *AgentServiceHTTPClientImpl) GetAgentNotify(ctx context.Context, in *Get
 	return &out, nil
 }
 
-// GetAgentOptions —— 选择器 ——
-// 新会话 / 会话里 / 工作区默认值用的选项：每个 Agent 的供应商、模型、推理强度和权限模式
-func (c *AgentServiceHTTPClientImpl) GetAgentOptions(ctx context.Context, in *GetAgentOptionsRequest, opts ...http.CallOption) (*GetAgentOptionsResponse, error) {
-	var out GetAgentOptionsResponse
-	pattern := "/api/v1/agent/options"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentOptions))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetAgentOverview 各管理标签的数量：自己的会话、工作区、MCP、技能，加上大家共用的供应商、运行时、通知
-func (c *AgentServiceHTTPClientImpl) GetAgentOverview(ctx context.Context, in *GetAgentOverviewRequest, opts ...http.CallOption) (*GetAgentOverviewResponse, error) {
-	var out GetAgentOverviewResponse
-	pattern := "/api/v1/agent/overview"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentOverview))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetAgentPreviewToken HTML 预览的签名：iframe 按 /api/v1/public/agent/preview/{节点}/{签名}/{相对路径} 把目录当静态站点加载
-func (c *AgentServiceHTTPClientImpl) GetAgentPreviewToken(ctx context.Context, in *GetAgentPreviewTokenRequest, opts ...http.CallOption) (*GetAgentPreviewTokenResponse, error) {
-	var out GetAgentPreviewTokenResponse
-	pattern := "/api/v1/agent/files/preview-token"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentPreviewToken))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetAgentProviderBalance 账户余额：只有能查余额的供应商类型（AgentVendor.balance）才有
-func (c *AgentServiceHTTPClientImpl) GetAgentProviderBalance(ctx context.Context, in *GetAgentProviderBalanceRequest, opts ...http.CallOption) (*GetAgentProviderBalanceResponse, error) {
-	var out GetAgentProviderBalanceResponse
-	pattern := "/api/v1/agent/providers/{id}/balance"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentProviderBalance))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetAgentRuntimeModelLevels 服务器上的登录：开一个会话切到这个模型，读 Agent 给它的推理等级（不保存，页面填进表单）
-func (c *AgentServiceHTTPClientImpl) GetAgentRuntimeModelLevels(ctx context.Context, in *GetAgentRuntimeModelLevelsRequest, opts ...http.CallOption) (*GetAgentRuntimeModelLevelsResponse, error) {
-	var out GetAgentRuntimeModelLevelsResponse
-	pattern := "/api/v1/agent/runtimes/{id}/levels"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentRuntimeModelLevels))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) GetAgentSession(ctx context.Context, in *GetAgentSessionRequest, opts ...http.CallOption) (*GetAgentSessionResponse, error) {
-	var out GetAgentSessionResponse
-	pattern := "/api/v1/agent/sessions/{id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentSession))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetAgentSessionProcess 会话的 Agent 进程（命令、进程号、内存、已运行），展开看时才读
-func (c *AgentServiceHTTPClientImpl) GetAgentSessionProcess(ctx context.Context, in *GetAgentSessionProcessRequest, opts ...http.CallOption) (*GetAgentSessionProcessResponse, error) {
-	var out GetAgentSessionProcessResponse
-	pattern := "/api/v1/agent/sessions/{id}/process"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentSessionProcess))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// GetAgentSidebar —— 会话 ——
-// 会话栏：我的未归档会话，按工作区分层
-func (c *AgentServiceHTTPClientImpl) GetAgentSidebar(ctx context.Context, in *GetAgentSidebarRequest, opts ...http.CallOption) (*GetAgentSidebarResponse, error) {
-	var out GetAgentSidebarResponse
-	pattern := "/api/v1/agent/sidebar"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentSidebar))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) GetAgentSkill(ctx context.Context, in *GetAgentSkillRequest, opts ...http.CallOption) (*GetAgentSkillResponse, error) {
-	var out GetAgentSkillResponse
-	pattern := "/api/v1/agent/skills/{id}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceGetAgentSkill))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ImportAgentMcpServers 粘贴 mcpServers JSON 导入
-func (c *AgentServiceHTTPClientImpl) ImportAgentMcpServers(ctx context.Context, in *ImportAgentMcpServersRequest, opts ...http.CallOption) (*ImportAgentMcpServersResponse, error) {
-	var out ImportAgentMcpServersResponse
-	pattern := "/api/v1/agent/mcp/import"
+func (c *AgentServiceHTTPClientImpl) PinAgentThread(ctx context.Context, in *PinAgentThreadRequest, opts ...http.CallOption) (*PinAgentThreadResponse, error) {
+	var out PinAgentThreadResponse
+	pattern := "/api/v1/agent/threads/{id}/pin"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceImportAgentMcpServers))
+	opts = append(opts, http.Operation(OperationAgentServicePinAgentThread))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3358,12 +1050,12 @@ func (c *AgentServiceHTTPClientImpl) ImportAgentMcpServers(ctx context.Context, 
 	return &out, nil
 }
 
-// ImportAgentSkill 导入：上传的压缩包、压缩包链接、Git 地址、服务器上已有的目录
-func (c *AgentServiceHTTPClientImpl) ImportAgentSkill(ctx context.Context, in *ImportAgentSkillRequest, opts ...http.CallOption) (*ImportAgentSkillResponse, error) {
-	var out ImportAgentSkillResponse
-	pattern := "/api/v1/agent/skills/import"
+// PreviewAgentRewind 退回到某一轮开始前会还原哪些文件（Agent 自己能按消息还原文件时）
+func (c *AgentServiceHTTPClientImpl) PreviewAgentRewind(ctx context.Context, in *PreviewAgentRewindRequest, opts ...http.CallOption) (*PreviewAgentRewindResponse, error) {
+	var out PreviewAgentRewindResponse
+	pattern := "/api/v1/agent/threads/{id}/rewind/preview"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceImportAgentSkill))
+	opts = append(opts, http.Operation(OperationAgentServicePreviewAgentRewind))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3372,12 +1064,12 @@ func (c *AgentServiceHTTPClientImpl) ImportAgentSkill(ctx context.Context, in *I
 	return &out, nil
 }
 
-// InitAgentGitRepo 在会话目录（或它下面的某个目录）初始化仓库
-func (c *AgentServiceHTTPClientImpl) InitAgentGitRepo(ctx context.Context, in *InitAgentGitRepoRequest, opts ...http.CallOption) (*InitAgentGitRepoResponse, error) {
-	var out InitAgentGitRepoResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/init"
+// RefreshAgentThreadLimits 刷新会话用的官方账号的用量限额（用户点了才读）：Momoko 直接读 Agent 登录的账户，存进 Agent 的那一份；用第三方接口的会话没有
+func (c *AgentServiceHTTPClientImpl) RefreshAgentThreadLimits(ctx context.Context, in *RefreshAgentThreadLimitsRequest, opts ...http.CallOption) (*AgentLimits, error) {
+	var out AgentLimits
+	pattern := "/api/v1/agent/threads/{id}/limits"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceInitAgentGitRepo))
+	opts = append(opts, http.Operation(OperationAgentServiceRefreshAgentThreadLimits))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3386,193 +1078,11 @@ func (c *AgentServiceHTTPClientImpl) InitAgentGitRepo(ctx context.Context, in *I
 	return &out, nil
 }
 
-// ListAgentDirs 「浏览」：列出服务器上某个目录下的子目录
-func (c *AgentServiceHTTPClientImpl) ListAgentDirs(ctx context.Context, in *ListAgentDirsRequest, opts ...http.CallOption) (*ListAgentDirsResponse, error) {
-	var out ListAgentDirsResponse
-	pattern := "/api/v1/agent/dirs"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentDirs))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentGitLog 提交历史（分页、搜说明、只看某个文件）
-func (c *AgentServiceHTTPClientImpl) ListAgentGitLog(ctx context.Context, in *ListAgentGitLogRequest, opts ...http.CallOption) (*ListAgentGitLogResponse, error) {
-	var out ListAgentGitLogResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/log"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentGitLog))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentGitRefs 分支、远程分支、标签、远程仓库
-func (c *AgentServiceHTTPClientImpl) ListAgentGitRefs(ctx context.Context, in *ListAgentGitRefsRequest, opts ...http.CallOption) (*ListAgentGitRefsResponse, error) {
-	var out ListAgentGitRefsResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/refs"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentGitRefs))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) ListAgentGitStashes(ctx context.Context, in *ListAgentGitStashesRequest, opts ...http.CallOption) (*ListAgentGitStashesResponse, error) {
-	var out ListAgentGitStashesResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/stashes"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentGitStashes))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentMcpServers —— MCP ——
-func (c *AgentServiceHTTPClientImpl) ListAgentMcpServers(ctx context.Context, in *ListAgentMcpServersRequest, opts ...http.CallOption) (*ListAgentMcpServersResponse, error) {
-	var out ListAgentMcpServersResponse
-	pattern := "/api/v1/agent/mcp"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentMcpServers))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentNotify 所有人的通知设置（Agent 管理页，要有 agent:admin）：只列设置过通知方式的人，密钥只给脱敏值
-func (c *AgentServiceHTTPClientImpl) ListAgentNotify(ctx context.Context, in *ListAgentNotifyRequest, opts ...http.CallOption) (*ListAgentNotifyResponse, error) {
-	var out ListAgentNotifyResponse
-	pattern := "/api/v1/agent/notify/all"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentNotify))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentProviders —— 模型供应商（第三方接口）：每个人自己的，加上管理员共享给他的 ——
-func (c *AgentServiceHTTPClientImpl) ListAgentProviders(ctx context.Context, in *ListAgentProvidersRequest, opts ...http.CallOption) (*ListAgentProvidersResponse, error) {
-	var out ListAgentProvidersResponse
-	pattern := "/api/v1/agent/providers"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentProviders))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentRuntimes —— 运行时 ——
-func (c *AgentServiceHTTPClientImpl) ListAgentRuntimes(ctx context.Context, in *ListAgentRuntimesRequest, opts ...http.CallOption) (*ListAgentRuntimesResponse, error) {
-	var out ListAgentRuntimesResponse
-	pattern := "/api/v1/agent/runtimes"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentRuntimes))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentSessionFiles 右侧「文件」：按目录懒加载
-func (c *AgentServiceHTTPClientImpl) ListAgentSessionFiles(ctx context.Context, in *ListAgentSessionFilesRequest, opts ...http.CallOption) (*ListAgentSessionFilesResponse, error) {
-	var out ListAgentSessionFilesResponse
-	pattern := "/api/v1/agent/sessions/{id}/files"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentSessionFiles))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentSessions 会话列表（管理页）：状态筛选、标题搜索、分页，都在 SQL 里完成；只有自己的，all 为 true 时是所有人的（Agent 管理页）
-func (c *AgentServiceHTTPClientImpl) ListAgentSessions(ctx context.Context, in *ListAgentSessionsRequest, opts ...http.CallOption) (*ListAgentSessionsResponse, error) {
-	var out ListAgentSessionsResponse
-	pattern := "/api/v1/agent/sessions"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentSessions))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentSkills —— 技能 ——
-func (c *AgentServiceHTTPClientImpl) ListAgentSkills(ctx context.Context, in *ListAgentSkillsRequest, opts ...http.CallOption) (*ListAgentSkillsResponse, error) {
-	var out ListAgentSkillsResponse
-	pattern := "/api/v1/agent/skills"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentSkills))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentUsers Agent 管理页给共享的 MCP、技能选人用：所有用户的名称（要有 agent:admin）
-func (c *AgentServiceHTTPClientImpl) ListAgentUsers(ctx context.Context, in *ListAgentUsersRequest, opts ...http.CallOption) (*ListAgentUsersResponse, error) {
-	var out ListAgentUsersResponse
-	pattern := "/api/v1/agent/users"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentUsers))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ListAgentWorkspaces —— 工作区 ——
-func (c *AgentServiceHTTPClientImpl) ListAgentWorkspaces(ctx context.Context, in *ListAgentWorkspacesRequest, opts ...http.CallOption) (*ListAgentWorkspacesResponse, error) {
-	var out ListAgentWorkspacesResponse
-	pattern := "/api/v1/agent/workspaces"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceListAgentWorkspaces))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// MoveAgentFile 改名或挪到另一个文件夹
-func (c *AgentServiceHTTPClientImpl) MoveAgentFile(ctx context.Context, in *MoveAgentFileRequest, opts ...http.CallOption) (*MoveAgentFileResponse, error) {
-	var out MoveAgentFileResponse
-	pattern := "/api/v1/agent/files/move"
+func (c *AgentServiceHTTPClientImpl) RenameAgentThread(ctx context.Context, in *RenameAgentThreadRequest, opts ...http.CallOption) (*RenameAgentThreadResponse, error) {
+	var out RenameAgentThreadResponse
+	pattern := "/api/v1/agent/threads/{id}/rename"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceMoveAgentFile))
+	opts = append(opts, http.Operation(OperationAgentServiceRenameAgentThread))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3581,12 +1091,12 @@ func (c *AgentServiceHTTPClientImpl) MoveAgentFile(ctx context.Context, in *Move
 	return &out, nil
 }
 
-// PromptAgentSession 发一条消息，开始新的一轮；立刻返回，后续靠 WebSocket
-func (c *AgentServiceHTTPClientImpl) PromptAgentSession(ctx context.Context, in *PromptAgentSessionRequest, opts ...http.CallOption) (*PromptAgentSessionResponse, error) {
-	var out PromptAgentSessionResponse
-	pattern := "/api/v1/agent/sessions/{id}/prompt"
+// RespondAgentRequest 回应批准、计划确认、提问、权限申请
+func (c *AgentServiceHTTPClientImpl) RespondAgentRequest(ctx context.Context, in *RespondAgentRequestRequest, opts ...http.CallOption) (*RespondAgentRequestResponse, error) {
+	var out RespondAgentRequestResponse
+	pattern := "/api/v1/agent/threads/{id}/requests/{request_id}"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServicePromptAgentSession))
+	opts = append(opts, http.Operation(OperationAgentServiceRespondAgentRequest))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3595,12 +1105,12 @@ func (c *AgentServiceHTTPClientImpl) PromptAgentSession(ctx context.Context, in 
 	return &out, nil
 }
 
-// PurgeAgentSessions 删除全部归档会话
-func (c *AgentServiceHTTPClientImpl) PurgeAgentSessions(ctx context.Context, in *PurgeAgentSessionsRequest, opts ...http.CallOption) (*PurgeAgentSessionsResponse, error) {
-	var out PurgeAgentSessionsResponse
-	pattern := "/api/v1/agent/sessions/purge"
+// ReviewAgentThread 让 Agent 审查
+func (c *AgentServiceHTTPClientImpl) ReviewAgentThread(ctx context.Context, in *ReviewAgentThreadRequest, opts ...http.CallOption) (*ReviewAgentThreadResponse, error) {
+	var out ReviewAgentThreadResponse
+	pattern := "/api/v1/agent/threads/{id}/review"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServicePurgeAgentSessions))
+	opts = append(opts, http.Operation(OperationAgentServiceReviewAgentThread))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3609,39 +1119,12 @@ func (c *AgentServiceHTTPClientImpl) PurgeAgentSessions(ctx context.Context, in 
 	return &out, nil
 }
 
-// ReadAgentSessionFile 打开文件（只读）
-func (c *AgentServiceHTTPClientImpl) ReadAgentSessionFile(ctx context.Context, in *ReadAgentSessionFileRequest, opts ...http.CallOption) (*ReadAgentSessionFileResponse, error) {
-	var out ReadAgentSessionFileResponse
-	pattern := "/api/v1/agent/sessions/{id}/file"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceReadAgentSessionFile))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// ReadAgentWorkspaceFile 新会话页里打开工作区的文件（只读，和会话里打开文件一样的返回）
-func (c *AgentServiceHTTPClientImpl) ReadAgentWorkspaceFile(ctx context.Context, in *ReadAgentWorkspaceFileRequest, opts ...http.CallOption) (*ReadAgentSessionFileResponse, error) {
-	var out ReadAgentSessionFileResponse
-	pattern := "/api/v1/agent/workspaces/{id}/file"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceReadAgentWorkspaceFile))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) RenameAgentSession(ctx context.Context, in *RenameAgentSessionRequest, opts ...http.CallOption) (*RenameAgentSessionResponse, error) {
-	var out RenameAgentSessionResponse
-	pattern := "/api/v1/agent/sessions/{id}/rename"
+// RewindAgentThread 退回到某一轮开始前：对话、文件，按 Agent 自己能做的；退回对话时给了 text 就把它作为新消息发出（改旧消息再发）
+func (c *AgentServiceHTTPClientImpl) RewindAgentThread(ctx context.Context, in *RewindAgentThreadRequest, opts ...http.CallOption) (*RewindAgentThreadResponse, error) {
+	var out RewindAgentThreadResponse
+	pattern := "/api/v1/agent/threads/{id}/rewind"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceRenameAgentSession))
+	opts = append(opts, http.Operation(OperationAgentServiceRewindAgentThread))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3650,12 +1133,12 @@ func (c *AgentServiceHTTPClientImpl) RenameAgentSession(ctx context.Context, in 
 	return &out, nil
 }
 
-// ResetAgentGit 当前分支重置到某个提交（撤销上一次提交是软重置到 HEAD~1）
-func (c *AgentServiceHTTPClientImpl) ResetAgentGit(ctx context.Context, in *ResetAgentGitRequest, opts ...http.CallOption) (*ResetAgentGitResponse, error) {
-	var out ResetAgentGitResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/reset"
+// SendAgentMessage 发消息：没在跑时开始一轮，在跑时排队
+func (c *AgentServiceHTTPClientImpl) SendAgentMessage(ctx context.Context, in *SendAgentMessageRequest, opts ...http.CallOption) (*SendAgentMessageResponse, error) {
+	var out SendAgentMessageResponse
+	pattern := "/api/v1/agent/threads/{id}/messages"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceResetAgentGit))
+	opts = append(opts, http.Operation(OperationAgentServiceSendAgentMessage))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3664,12 +1147,12 @@ func (c *AgentServiceHTTPClientImpl) ResetAgentGit(ctx context.Context, in *Rese
 	return &out, nil
 }
 
-// ResolveAgentPermission 回答批准卡片
-func (c *AgentServiceHTTPClientImpl) ResolveAgentPermission(ctx context.Context, in *ResolveAgentPermissionRequest, opts ...http.CallOption) (*ResolveAgentPermissionResponse, error) {
-	var out ResolveAgentPermissionResponse
-	pattern := "/api/v1/agent/sessions/{id}/permission"
+// SendQueuedAgentMessage 排队的消息马上发：能插话的插进这一轮，不能的停下这一轮再发
+func (c *AgentServiceHTTPClientImpl) SendQueuedAgentMessage(ctx context.Context, in *SendQueuedAgentMessageRequest, opts ...http.CallOption) (*SendQueuedAgentMessageResponse, error) {
+	var out SendQueuedAgentMessageResponse
+	pattern := "/api/v1/agent/threads/{id}/queue/{message_id}/send"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceResolveAgentPermission))
+	opts = append(opts, http.Operation(OperationAgentServiceSendQueuedAgentMessage))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3678,12 +1161,11 @@ func (c *AgentServiceHTTPClientImpl) ResolveAgentPermission(ctx context.Context,
 	return &out, nil
 }
 
-// RunAgentGitOperation 拣选、还原一个提交；进行中的合并 / 变基 / 拣选 / 还原：继续、跳过、中止
-func (c *AgentServiceHTTPClientImpl) RunAgentGitOperation(ctx context.Context, in *RunAgentGitOperationRequest, opts ...http.CallOption) (*RunAgentGitOperationResponse, error) {
-	var out RunAgentGitOperationResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/operation"
+func (c *AgentServiceHTTPClientImpl) SetAgentGoal(ctx context.Context, in *SetAgentGoalRequest, opts ...http.CallOption) (*AgentGoal, error) {
+	var out AgentGoal
+	pattern := "/api/v1/agent/threads/{id}/goal"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceRunAgentGitOperation))
+	opts = append(opts, http.Operation(OperationAgentServiceSetAgentGoal))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3692,13 +1174,12 @@ func (c *AgentServiceHTTPClientImpl) RunAgentGitOperation(ctx context.Context, i
 	return &out, nil
 }
 
-// SaveAgentFile —— 文件树里的编辑：有会话按会话目录，新会话页还没有会话时按工作区（和 @ 搜索一样给 session_id 或 workspace_id）——
-// 保存文本文件：编辑后保存，或者新建一个文件
-func (c *AgentServiceHTTPClientImpl) SaveAgentFile(ctx context.Context, in *SaveAgentFileRequest, opts ...http.CallOption) (*SaveAgentFileResponse, error) {
-	var out SaveAgentFileResponse
-	pattern := "/api/v1/agent/files/save"
+// SteerAgentThread 插进正在进行的这一轮
+func (c *AgentServiceHTTPClientImpl) SteerAgentThread(ctx context.Context, in *SteerAgentThreadRequest, opts ...http.CallOption) (*SteerAgentThreadResponse, error) {
+	var out SteerAgentThreadResponse
+	pattern := "/api/v1/agent/threads/{id}/steer"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSaveAgentFile))
+	opts = append(opts, http.Operation(OperationAgentServiceSteerAgentThread))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3707,12 +1188,12 @@ func (c *AgentServiceHTTPClientImpl) SaveAgentFile(ctx context.Context, in *Save
 	return &out, nil
 }
 
-// SaveAgentNotifyChannel 保存某种通知方式的配置，保存后自动启用
-func (c *AgentServiceHTTPClientImpl) SaveAgentNotifyChannel(ctx context.Context, in *SaveAgentNotifyChannelRequest, opts ...http.CallOption) (*SaveAgentNotifyChannelResponse, error) {
-	var out SaveAgentNotifyChannelResponse
-	pattern := "/api/v1/agent/notify/channel"
+// StopAgentTask 停一个后台任务或子 Agent
+func (c *AgentServiceHTTPClientImpl) StopAgentTask(ctx context.Context, in *StopAgentTaskRequest, opts ...http.CallOption) (*StopAgentTaskResponse, error) {
+	var out StopAgentTaskResponse
+	pattern := "/api/v1/agent/threads/{id}/tasks/{task_id}/stop"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSaveAgentNotifyChannel))
+	opts = append(opts, http.Operation(OperationAgentServiceStopAgentTask))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3721,26 +1202,12 @@ func (c *AgentServiceHTTPClientImpl) SaveAgentNotifyChannel(ctx context.Context,
 	return &out, nil
 }
 
-// SearchAgentFiles @ 引用文件：按文件名搜索会话目录（新会话还没有会话时按工作区搜）
-func (c *AgentServiceHTTPClientImpl) SearchAgentFiles(ctx context.Context, in *SearchAgentFilesRequest, opts ...http.CallOption) (*SearchAgentFilesResponse, error) {
-	var out SearchAgentFilesResponse
-	pattern := "/api/v1/agent/files/search"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentServiceSearchAgentFiles))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SendAgentQueuedPrompt 排着队的一条马上发：能插进正在跑的一轮就插进去（ACP v2）；插不进去的停下这一轮，让它作为下一轮发出
-func (c *AgentServiceHTTPClientImpl) SendAgentQueuedPrompt(ctx context.Context, in *SendAgentQueuedPromptRequest, opts ...http.CallOption) (*SendAgentQueuedPromptResponse, error) {
-	var out SendAgentQueuedPromptResponse
-	pattern := "/api/v1/agent/sessions/{id}/queue/{queue_id}/send"
+// SyncAgentThreads 同步：列一次工作区（不给为主目录）里各个 Agent 自己的会话，新的加进来，在别处聊过的更新标题和时间
+func (c *AgentServiceHTTPClientImpl) SyncAgentThreads(ctx context.Context, in *SyncAgentThreadsRequest, opts ...http.CallOption) (*SyncAgentThreadsResponse, error) {
+	var out SyncAgentThreadsResponse
+	pattern := "/api/v1/agent/threads/sync"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSendAgentQueuedPrompt))
+	opts = append(opts, http.Operation(OperationAgentServiceSyncAgentThreads))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3749,12 +1216,12 @@ func (c *AgentServiceHTTPClientImpl) SendAgentQueuedPrompt(ctx context.Context, 
 	return &out, nil
 }
 
-// SetAgentMcpDefault 新会话默认开启的开关
-func (c *AgentServiceHTTPClientImpl) SetAgentMcpDefault(ctx context.Context, in *SetAgentMcpDefaultRequest, opts ...http.CallOption) (*SetAgentMcpDefaultResponse, error) {
-	var out SetAgentMcpDefaultResponse
-	pattern := "/api/v1/agent/mcp/{id}/default"
+// UpdateAgentThreadOptions 换账户、模型、推理强度、权限模式
+func (c *AgentServiceHTTPClientImpl) UpdateAgentThreadOptions(ctx context.Context, in *UpdateAgentThreadOptionsRequest, opts ...http.CallOption) (*AgentThread, error) {
+	var out AgentThread
+	pattern := "/api/v1/agent/threads/{id}/options"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSetAgentMcpDefault))
+	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentThreadOptions))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {
@@ -3763,414 +1230,12 @@ func (c *AgentServiceHTTPClientImpl) SetAgentMcpDefault(ctx context.Context, in 
 	return &out, nil
 }
 
-func (c *AgentServiceHTTPClientImpl) SetAgentNotifyChannelEnabled(ctx context.Context, in *SetAgentNotifyChannelEnabledRequest, opts ...http.CallOption) (*SetAgentNotifyChannelEnabledResponse, error) {
-	var out SetAgentNotifyChannelEnabledResponse
-	pattern := "/api/v1/agent/notify/channel/enabled"
+// WithdrawAgentMessage 撤回排队的消息
+func (c *AgentServiceHTTPClientImpl) WithdrawAgentMessage(ctx context.Context, in *WithdrawAgentMessageRequest, opts ...http.CallOption) (*WithdrawAgentMessageResponse, error) {
+	var out WithdrawAgentMessageResponse
+	pattern := "/api/v1/agent/threads/{id}/queue/{message_id}/withdraw"
 	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSetAgentNotifyChannelEnabled))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetAgentRuntimeMode 安装方式：Momoko 下载并更新 / 用服务器上已有的命令
-func (c *AgentServiceHTTPClientImpl) SetAgentRuntimeMode(ctx context.Context, in *SetAgentRuntimeModeRequest, opts ...http.CallOption) (*SetAgentRuntimeModeResponse, error) {
-	var out SetAgentRuntimeModeResponse
-	pattern := "/api/v1/agent/runtimes/{id}/mode"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSetAgentRuntimeMode))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetAgentRuntimeModels 服务器上的登录：给检查时读到的模型设推理等级、最长上下文和最长输出
-func (c *AgentServiceHTTPClientImpl) SetAgentRuntimeModels(ctx context.Context, in *SetAgentRuntimeModelsRequest, opts ...http.CallOption) (*SetAgentRuntimeModelsResponse, error) {
-	var out SetAgentRuntimeModelsResponse
-	pattern := "/api/v1/agent/runtimes/{id}/models"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSetAgentRuntimeModels))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetAgentRuntimeProxy 服务器上的登录走的代理（只有 Linux 能配）：检查、会话、登录终端、下载和更新都经它，别的路都断掉
-func (c *AgentServiceHTTPClientImpl) SetAgentRuntimeProxy(ctx context.Context, in *SetAgentRuntimeProxyRequest, opts ...http.CallOption) (*SetAgentRuntimeProxyResponse, error) {
-	var out SetAgentRuntimeProxyResponse
-	pattern := "/api/v1/agent/runtimes/{id}/proxy"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSetAgentRuntimeProxy))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetAgentSessionOption 切换权限模式 / 模型 / 推理强度
-func (c *AgentServiceHTTPClientImpl) SetAgentSessionOption(ctx context.Context, in *SetAgentSessionOptionRequest, opts ...http.CallOption) (*SetAgentSessionOptionResponse, error) {
-	var out SetAgentSessionOptionResponse
-	pattern := "/api/v1/agent/sessions/{id}/option"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSetAgentSessionOption))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) SetAgentSkillEnabled(ctx context.Context, in *SetAgentSkillEnabledRequest, opts ...http.CallOption) (*SetAgentSkillEnabledResponse, error) {
-	var out SetAgentSkillEnabledResponse
-	pattern := "/api/v1/agent/skills/{id}/enabled"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSetAgentSkillEnabled))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// StopAgentSessionItem 只停一项（ACP v2，它声明了能单独停时）：一个工具调用，或者一个子 Agent
-func (c *AgentServiceHTTPClientImpl) StopAgentSessionItem(ctx context.Context, in *StopAgentSessionItemRequest, opts ...http.CallOption) (*StopAgentSessionItemResponse, error) {
-	var out StopAgentSessionItemResponse
-	pattern := "/api/v1/agent/sessions/{id}/stop-item"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceStopAgentSessionItem))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SyncAgentGit 获取、拉取、推送
-func (c *AgentServiceHTTPClientImpl) SyncAgentGit(ctx context.Context, in *SyncAgentGitRequest, opts ...http.CallOption) (*SyncAgentGitResponse, error) {
-	var out SyncAgentGitResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/sync"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceSyncAgentGit))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// TestAgentNotifyChannel 发一条测试；fields 为空时用已保存的配置
-func (c *AgentServiceHTTPClientImpl) TestAgentNotifyChannel(ctx context.Context, in *TestAgentNotifyChannelRequest, opts ...http.CallOption) (*TestAgentNotifyChannelResponse, error) {
-	var out TestAgentNotifyChannelResponse
-	pattern := "/api/v1/agent/notify/channel/test"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceTestAgentNotifyChannel))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// TestAgentProvider 测试：用主模型发一条消息，供应商给的每种协议各发一次。有草稿测草稿（地址、密钥留空且有 id 时用已保存的），否则测已保存的
-func (c *AgentServiceHTTPClientImpl) TestAgentProvider(ctx context.Context, in *TestAgentProviderRequest, opts ...http.CallOption) (*TestAgentProviderResponse, error) {
-	var out TestAgentProviderResponse
-	pattern := "/api/v1/agent/providers/test"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceTestAgentProvider))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// TestAgentProxy 试一下代理：在沙箱里经它请求要用的那一家（官方账户是 Agent 的官方地址，第三方接口是接口地址）
-func (c *AgentServiceHTTPClientImpl) TestAgentProxy(ctx context.Context, in *TestAgentProxyRequest, opts ...http.CallOption) (*TestAgentProxyResponse, error) {
-	var out TestAgentProxyResponse
-	pattern := "/api/v1/agent/proxy/test"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceTestAgentProxy))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateAgentGitFiles 文件：暂存、取消暂存、撤销工作区的改动、冲突里采用当前 / 传入、标记已解决、加进 .gitignore
-func (c *AgentServiceHTTPClientImpl) UpdateAgentGitFiles(ctx context.Context, in *UpdateAgentGitFilesRequest, opts ...http.CallOption) (*UpdateAgentGitFilesResponse, error) {
-	var out UpdateAgentGitFilesResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/files"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentGitFiles))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateAgentGitRef 分支和标签：切换、新建、改名、删除（本地 / 远程）、合并到当前、把当前变基到；新建、删除、推送标签
-func (c *AgentServiceHTTPClientImpl) UpdateAgentGitRef(ctx context.Context, in *UpdateAgentGitRefRequest, opts ...http.CallOption) (*UpdateAgentGitRefResponse, error) {
-	var out UpdateAgentGitRefResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/ref"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentGitRef))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateAgentGitRemote 远程仓库：添加、改地址、改名、删除
-func (c *AgentServiceHTTPClientImpl) UpdateAgentGitRemote(ctx context.Context, in *UpdateAgentGitRemoteRequest, opts ...http.CallOption) (*UpdateAgentGitRemoteResponse, error) {
-	var out UpdateAgentGitRemoteResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/remote"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentGitRemote))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateAgentGitStash 储藏：存、应用、弹出、删除
-func (c *AgentServiceHTTPClientImpl) UpdateAgentGitStash(ctx context.Context, in *UpdateAgentGitStashRequest, opts ...http.CallOption) (*UpdateAgentGitStashResponse, error) {
-	var out UpdateAgentGitStashResponse
-	pattern := "/api/v1/agent/sessions/{id}/git/stash"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentGitStash))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) UpdateAgentMcpServer(ctx context.Context, in *UpdateAgentMcpServerRequest, opts ...http.CallOption) (*UpdateAgentMcpServerResponse, error) {
-	var out UpdateAgentMcpServerResponse
-	pattern := "/api/v1/agent/mcp/{id}"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentMcpServer))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateAgentNotifyEvents 三个时机开关
-func (c *AgentServiceHTTPClientImpl) UpdateAgentNotifyEvents(ctx context.Context, in *UpdateAgentNotifyEventsRequest, opts ...http.CallOption) (*UpdateAgentNotifyEventsResponse, error) {
-	var out UpdateAgentNotifyEventsResponse
-	pattern := "/api/v1/agent/notify/events"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentNotifyEvents))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) UpdateAgentProvider(ctx context.Context, in *UpdateAgentProviderRequest, opts ...http.CallOption) (*UpdateAgentProviderResponse, error) {
-	var out UpdateAgentProviderResponse
-	pattern := "/api/v1/agent/providers/{id}"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentProvider))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateAgentRunSettings 同时运行的进程上限、空闲后结束进程
-func (c *AgentServiceHTTPClientImpl) UpdateAgentRunSettings(ctx context.Context, in *UpdateAgentRunSettingsRequest, opts ...http.CallOption) (*UpdateAgentRunSettingsResponse, error) {
-	var out UpdateAgentRunSettingsResponse
-	pattern := "/api/v1/agent/runtimes/settings"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentRunSettings))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateAgentRuntime 检查更新；由 Momoko 下载的会直接更新到最新版本
-func (c *AgentServiceHTTPClientImpl) UpdateAgentRuntime(ctx context.Context, in *UpdateAgentRuntimeRequest, opts ...http.CallOption) (*UpdateAgentRuntimeResponse, error) {
-	var out UpdateAgentRuntimeResponse
-	pattern := "/api/v1/agent/runtimes/{id}/update"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentRuntime))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// UpdateAgentSandbox 沙箱用的 sing-box：没下载时下载最新版本，下载过时更新到最新版本（只有 Linux）
-func (c *AgentServiceHTTPClientImpl) UpdateAgentSandbox(ctx context.Context, in *UpdateAgentSandboxRequest, opts ...http.CallOption) (*UpdateAgentSandboxResponse, error) {
-	var out UpdateAgentSandboxResponse
-	pattern := "/api/v1/agent/sandbox/update"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentSandbox))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) UpdateAgentSkill(ctx context.Context, in *UpdateAgentSkillRequest, opts ...http.CallOption) (*UpdateAgentSkillResponse, error) {
-	var out UpdateAgentSkillResponse
-	pattern := "/api/v1/agent/skills/{id}"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentSkill))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentServiceHTTPClientImpl) UpdateAgentWorkspace(ctx context.Context, in *UpdateAgentWorkspaceRequest, opts ...http.CallOption) (*UpdateAgentWorkspaceResponse, error) {
-	var out UpdateAgentWorkspaceResponse
-	pattern := "/api/v1/agent/workspaces/{id}"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentServiceUpdateAgentWorkspace))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "PUT", path, in, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-const OperationAgentPublicPublicAgentApproval = "/v1.AgentPublic/PublicAgentApproval"
-const OperationAgentPublicPublicResolveAgentApproval = "/v1.AgentPublic/PublicResolveAgentApproval"
-
-type AgentPublicHTTPServer interface {
-	PublicAgentApproval(context.Context, *PublicAgentApprovalRequest) (*PublicAgentApprovalResponse, error)
-	PublicResolveAgentApproval(context.Context, *PublicResolveAgentApprovalRequest) (*PublicResolveAgentApprovalResponse, error)
-}
-
-func RegisterAgentPublicHTTPServer(s *http.Server, srv AgentPublicHTTPServer) {
-	r := s.Route("/")
-	r.GET("/api/v1/public/agent/approval/{token}", _AgentPublic_PublicAgentApproval0_HTTP_Handler(srv))
-	r.POST("/api/v1/public/agent/approval/{token}", _AgentPublic_PublicResolveAgentApproval0_HTTP_Handler(srv))
-}
-
-func _AgentPublic_PublicAgentApproval0_HTTP_Handler(srv AgentPublicHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PublicAgentApprovalRequest
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentPublicPublicAgentApproval)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PublicAgentApproval(ctx, req.(*PublicAgentApprovalRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PublicAgentApprovalResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-func _AgentPublic_PublicResolveAgentApproval0_HTTP_Handler(srv AgentPublicHTTPServer) func(ctx http.Context) error {
-	return func(ctx http.Context) error {
-		var in PublicResolveAgentApprovalRequest
-		if err := ctx.Bind(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindQuery(&in); err != nil {
-			return err
-		}
-		if err := ctx.BindVars(&in); err != nil {
-			return err
-		}
-		http.SetOperation(ctx, OperationAgentPublicPublicResolveAgentApproval)
-		h := ctx.Middleware(func(ctx context.Context, req interface{}) (interface{}, error) {
-			return srv.PublicResolveAgentApproval(ctx, req.(*PublicResolveAgentApprovalRequest))
-		})
-		out, err := h(ctx, &in)
-		if err != nil {
-			return err
-		}
-		reply := out.(*PublicResolveAgentApprovalResponse)
-		return ctx.Result(200, reply)
-	}
-}
-
-type AgentPublicHTTPClient interface {
-	PublicAgentApproval(ctx context.Context, req *PublicAgentApprovalRequest, opts ...http.CallOption) (rsp *PublicAgentApprovalResponse, err error)
-	PublicResolveAgentApproval(ctx context.Context, req *PublicResolveAgentApprovalRequest, opts ...http.CallOption) (rsp *PublicResolveAgentApprovalResponse, err error)
-}
-
-type AgentPublicHTTPClientImpl struct {
-	cc *http.Client
-}
-
-func NewAgentPublicHTTPClient(client *http.Client) AgentPublicHTTPClient {
-	return &AgentPublicHTTPClientImpl{client}
-}
-
-func (c *AgentPublicHTTPClientImpl) PublicAgentApproval(ctx context.Context, in *PublicAgentApprovalRequest, opts ...http.CallOption) (*PublicAgentApprovalResponse, error) {
-	var out PublicAgentApprovalResponse
-	pattern := "/api/v1/public/agent/approval/{token}"
-	path := binding.EncodeURL(pattern, in, true)
-	opts = append(opts, http.Operation(OperationAgentPublicPublicAgentApproval))
-	opts = append(opts, http.PathTemplate(pattern))
-	err := c.cc.Invoke(ctx, "GET", path, nil, &out, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-func (c *AgentPublicHTTPClientImpl) PublicResolveAgentApproval(ctx context.Context, in *PublicResolveAgentApprovalRequest, opts ...http.CallOption) (*PublicResolveAgentApprovalResponse, error) {
-	var out PublicResolveAgentApprovalResponse
-	pattern := "/api/v1/public/agent/approval/{token}"
-	path := binding.EncodeURL(pattern, in, false)
-	opts = append(opts, http.Operation(OperationAgentPublicPublicResolveAgentApproval))
+	opts = append(opts, http.Operation(OperationAgentServiceWithdrawAgentMessage))
 	opts = append(opts, http.PathTemplate(pattern))
 	err := c.cc.Invoke(ctx, "POST", path, in, &out, opts...)
 	if err != nil {

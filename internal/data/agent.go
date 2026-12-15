@@ -2,23 +2,24 @@ package data
 
 import (
 	"context"
-	"strings"
 	"time"
 
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
+
+	v1 "momoko/api/gen/v1"
 	"momoko/internal/biz"
 	"momoko/internal/data/ent/gen"
-	"momoko/internal/data/ent/gen/agentevent"
-	"momoko/internal/data/ent/gen/agentmcpserver"
-	"momoko/internal/data/ent/gen/agentnotify"
-	"momoko/internal/data/ent/gen/agentprovider"
-	"momoko/internal/data/ent/gen/agentruntime"
-	"momoko/internal/data/ent/gen/agentruntimemodel"
-	"momoko/internal/data/ent/gen/agentsession"
-	"momoko/internal/data/ent/gen/agentskill"
-	"momoko/internal/data/ent/gen/agentworkspace"
-	"momoko/internal/data/ent/gen/predicate"
-	"momoko/internal/data/ent/gen/user"
-	"momoko/pkg/utils"
+	"momoko/internal/data/ent/gen/agent"
+	"momoko/internal/data/ent/gen/agentaccount"
+	"momoko/internal/data/ent/gen/agenthook"
+	"momoko/internal/data/ent/gen/agentproject"
+	"momoko/internal/data/ent/gen/agentserver"
+	"momoko/internal/data/ent/gen/agentskillpack"
+	"momoko/internal/data/ent/gen/agentthread"
+	"momoko/internal/data/ent/schema"
+	authpkg "momoko/pkg/auth"
+	"momoko/pkg/secretbox"
 )
 
 type agentRepo struct {
@@ -29,862 +30,700 @@ func NewAgentRepo(data *Data) biz.AgentRepo {
 	return &agentRepo{data: data}
 }
 
-// —— 运行时 ——
-
-func (r *agentRepo) ListAgentRuntimes(ctx context.Context) ([]*gen.AgentRuntime, error) {
-	return r.data.db.AgentRuntime.Query().
-		Order(gen.Asc(agentruntime.FieldSort), gen.Asc(agentruntime.FieldCreateTime)).
-		All(ctx)
-}
-
-func (r *agentRepo) GetAgentRuntime(ctx context.Context, id string) (*gen.AgentRuntime, error) {
-	return r.data.db.AgentRuntime.Get(ctx, id)
-}
-
-func (r *agentRepo) CountAgentRuntimes(ctx context.Context) (int, error) {
-	return r.data.db.AgentRuntime.Query().Count(ctx)
-}
-
-func (r *agentRepo) SaveAgentRuntime(ctx context.Context, rt *gen.AgentRuntime) error {
-	return r.data.db.AgentRuntime.Create().
-		SetID(rt.ID).
-		SetName(rt.Name).
-		SetKind(rt.Kind).
-		SetManaged(rt.Managed).
-		SetCommand(rt.Command).
-		SetVersion(rt.Version).
-		SetReady(rt.Ready).
-		SetAgentName(rt.AgentName).
-		SetAgentVersion(rt.AgentVersion).
-		SetError(rt.Error).
-		SetNillableDetectedAt(rt.DetectedAt).
-		SetCaps(rt.Caps).
-		SetAuthLabel(rt.AuthLabel).
-		SetAuthDetail(rt.AuthDetail).
-		SetLoggedIn(rt.LoggedIn).
-		SetCatalog(rt.Catalog).
-		SetSort(rt.Sort).
-		SetProxy(rt.Proxy).
-		OnConflictColumns(agentruntime.FieldID).
-		UpdateNewValues().
-		Exec(ctx)
-}
-
-// DeleteAgentRuntime 连同它的模型一起删。
-func (r *agentRepo) DeleteAgentRuntime(ctx context.Context, id string) error {
-	return utils.WithTx(ctx, r.data.db, func(tx *gen.Tx) error {
-		if _, err := tx.AgentRuntimeModel.Delete().Where(agentruntimemodel.RuntimeID(id)).Exec(ctx); err != nil {
-			return err
-		}
-		return tx.AgentRuntime.DeleteOneID(id).Exec(ctx)
-	})
-}
-
-// —— 服务器上的登录能用的模型 ——
-
-// SyncAgentRuntimeModels 检查登录时把 Agent 给的模型同步进来：按（运行时，模型）写入或更新名称、推理强度和顺序，
-// 用户设的最长上下文和最长输出不动；这次 Agent 没给的模型删掉。
-func (r *agentRepo) SyncAgentRuntimeModels(ctx context.Context, runtimeID string, models []*gen.AgentRuntimeModel) error {
-	return utils.WithTx(ctx, r.data.db, func(tx *gen.Tx) error {
-		ids := make([]string, 0, len(models))
-		builders := make([]*gen.AgentRuntimeModelCreate, 0, len(models))
-		for _, m := range models {
-			ids = append(ids, m.Model)
-			builders = append(builders, tx.AgentRuntimeModel.Create().
-				SetRuntimeID(runtimeID).SetModel(m.Model).SetName(m.Name).
-				SetEfforts(m.Efforts).SetDefaultEffort(m.DefaultEffort).SetSort(m.Sort))
-		}
-		if _, err := tx.AgentRuntimeModel.Delete().
-			Where(agentruntimemodel.RuntimeID(runtimeID), agentruntimemodel.ModelNotIn(ids...)).
-			Exec(ctx); err != nil {
-			return err
-		}
-		if len(builders) == 0 {
-			return nil
-		}
-		return tx.AgentRuntimeModel.CreateBulk(builders...).
-			OnConflictColumns(agentruntimemodel.FieldRuntimeID, agentruntimemodel.FieldModel).
-			Update(func(u *gen.AgentRuntimeModelUpsert) {
-				// 推理强度只在模型第一次出现时带上 Agent 给的，之后归管理页
-				u.UpdateName()
-				u.UpdateDefaultEffort()
-				u.UpdateSort()
-				u.UpdateUpdateTime()
-			}).
-			Exec(ctx)
-	})
-}
-
-// ListAgentRuntimeModels 这些运行时的模型，按 Agent 列出的顺序。
-func (r *agentRepo) ListAgentRuntimeModels(ctx context.Context, runtimeIDs ...string) ([]*gen.AgentRuntimeModel, error) {
-	return r.data.db.AgentRuntimeModel.Query().
-		Where(agentruntimemodel.RuntimeIDIn(runtimeIDs...)).
-		Order(gen.Asc(agentruntimemodel.FieldSort)).
-		All(ctx)
-}
-
-func (r *agentRepo) GetAgentRuntimeModel(ctx context.Context, runtimeID, model string) (*gen.AgentRuntimeModel, error) {
-	return r.data.db.AgentRuntimeModel.Query().
-		Where(agentruntimemodel.RuntimeID(runtimeID), agentruntimemodel.Model(model)).
-		Only(ctx)
-}
-
-// SetAgentRuntimeModelSettings 写用户给模型设的推理强度、最长上下文和最长输出。
-func (r *agentRepo) SetAgentRuntimeModelSettings(ctx context.Context, runtimeID string, settings []biz.AgentRuntimeModelSetting) error {
-	return utils.WithTx(ctx, r.data.db, func(tx *gen.Tx) error {
-		for _, l := range settings {
-			if err := tx.AgentRuntimeModel.Update().
-				Where(agentruntimemodel.RuntimeID(runtimeID), agentruntimemodel.Model(l.Model)).
-				SetEfforts(l.Efforts).
-				SetContextWindow(l.ContextWindow).
-				SetMaxOutput(l.MaxOutput).
-				Exec(ctx); err != nil {
-				return err
-			}
-		}
-		return nil
-	})
-}
-
-// —— 模型供应商 ——
-
-// ListAgentProviders userID 不为空时只要这个人的。
-func (r *agentRepo) ListAgentProviders(ctx context.Context, userID string) ([]*gen.AgentProvider, error) {
-	query := r.data.db.AgentProvider.Query()
-	if userID != "" {
-		query = query.Where(agentprovider.UserIDEQ(userID))
+func threadRecord(row *gen.AgentThread) *biz.AgentThreadRecord {
+	return &biz.AgentThreadRecord{
+		Thread: &v1.AgentThread{
+			Id: row.ID, Title: row.Title, AgentId: row.AgentID, ProjectId: row.ProjectID,
+			Cwd: row.Cwd, Account: &v1.AgentAccountRef{AccountId: row.AccountID},
+			Options: optionsPB(row.Model, row.Effort, row.PermissionMode, row.Sandbox, row.Approval, row.AcpMode, row.OutputStyle, row.ServiceTier,
+				row.ApprovalsReviewer),
+			Servers: row.Servers, BudgetUsd: row.BudgetUsd, Pinned: row.Pinned, Archived: row.Archived,
+			ForkedFrom: row.ForkedFrom, CreateTime: timestamppb.New(row.CreateTime), UpdateTime: timestamppb.New(row.UpdateTime),
+		},
+		RemoteID: row.RemoteID, ForkFrom: row.ForkFrom, CutAt: row.CutAt, ResumeAt: row.ResumeAt,
 	}
-	return query.Order(gen.Asc(agentprovider.FieldCreateTime)).All(ctx)
 }
 
-func (r *agentRepo) GetAgentProvider(ctx context.Context, id string) (*gen.AgentProvider, error) {
-	return r.data.db.AgentProvider.Get(ctx, id)
-}
-
-func (r *agentRepo) SaveAgentProvider(ctx context.Context, p *gen.AgentProvider) error {
-	return r.data.db.AgentProvider.Create().
-		SetID(p.ID).
-		SetUserID(p.UserID).
-		SetVendor(p.Vendor).
-		SetName(p.Name).
-		SetStatus(p.Status).
-		SetStatusText(p.StatusText).
-		SetBaseURL(p.BaseURL).
-		SetAPIKey(p.APIKey).
-		SetModels(p.Models).
-		SetMainModel(p.MainModel).
-		SetFastModel(p.FastModel).
-		SetEnv(p.Env).
-		SetTestLatencyMs(p.TestLatencyMs).
-		SetNillableTestedAt(p.TestedAt).
-		SetShare(p.Share).
-		SetShareUsers(nonNilStrings(p.ShareUsers)).
-		SetProxy(p.Proxy).
-		OnConflictColumns(agentprovider.FieldID).
-		UpdateNewValues().
-		Exec(ctx)
-}
-
-func (r *agentRepo) DeleteAgentProvider(ctx context.Context, id string) error {
-	return r.data.db.AgentProvider.DeleteOneID(id).Exec(ctx)
-}
-
-// ShareLegacyAgentProviders 以前第三方接口是大家共用的、没记主人：改成 owner 的、共享给所有人，原来用着的人照样能用。
-func (r *agentRepo) ShareLegacyAgentProviders(ctx context.Context, owner string) error {
-	_, err := r.data.db.AgentProvider.Update().Where(agentprovider.UserIDEQ("")).SetUserID(owner).SetShare("all").Save(ctx)
-	return err
-}
-
-// —— 通知 ——
-
-func (r *agentRepo) GetAgentNotify(ctx context.Context, userID string) (*gen.AgentNotify, error) {
-	return r.data.db.AgentNotify.Get(ctx, userID)
-}
-
-func (r *agentRepo) ListAgentNotify(ctx context.Context) ([]*gen.AgentNotify, error) {
-	return r.data.db.AgentNotify.Query().Order(gen.Asc(agentnotify.FieldCreateTime)).All(ctx)
-}
-
-func (r *agentRepo) SaveAgentNotify(ctx context.Context, n *gen.AgentNotify) error {
-	return r.data.db.AgentNotify.Create().
-		SetID(n.ID).
-		SetOnAsk(n.OnAsk).
-		SetOnDone(n.OnDone).
-		SetOnError(n.OnError).
-		SetChannels(n.Channels).
-		OnConflictColumns(agentnotify.FieldID).
-		UpdateNewValues().
-		Exec(ctx)
-}
-
-// —— 工作区 ——
-
-// ListAgentWorkspaces userID 不为空时只要这个人的。
-func (r *agentRepo) ListAgentWorkspaces(ctx context.Context, userID string) ([]*gen.AgentWorkspace, error) {
-	query := r.data.db.AgentWorkspace.Query()
-	if userID != "" {
-		query = query.Where(agentworkspace.UserIDEQ(userID))
-	}
-	return query.Order(gen.Asc(agentworkspace.FieldCreateTime)).All(ctx)
-}
-
-func (r *agentRepo) GetAgentWorkspace(ctx context.Context, id string) (*gen.AgentWorkspace, error) {
-	return r.data.db.AgentWorkspace.Get(ctx, id)
-}
-
-func (r *agentRepo) FindAgentWorkspaceByPath(ctx context.Context, userID, path string) (*gen.AgentWorkspace, error) {
-	return r.data.db.AgentWorkspace.Query().Where(agentworkspace.UserIDEQ(userID), agentworkspace.PathEQ(path)).Only(ctx)
-}
-
-func (r *agentRepo) SaveAgentWorkspace(ctx context.Context, w *gen.AgentWorkspace) error {
-	return r.data.db.AgentWorkspace.Create().
-		SetID(w.ID).
-		SetUserID(w.UserID).
-		SetName(w.Name).
-		SetPath(w.Path).
-		SetGitURL(w.GitURL).
-		SetCloneStatus(w.CloneStatus).
-		SetCloneError(w.CloneError).
-		SetRuntimeID(w.RuntimeID).
-		SetProviderID(w.ProviderID).
-		SetModel(w.Model).
-		SetEffort(w.Effort).
-		SetMode(w.Mode).
-		SetMcpIds(nonNilStrings(w.McpIds)).
-		OnConflictColumns(agentworkspace.FieldID).
-		UpdateNewValues().
-		Exec(ctx)
-}
-
-func (r *agentRepo) DeleteAgentWorkspace(ctx context.Context, id string) error {
-	return r.data.db.AgentWorkspace.DeleteOneID(id).Exec(ctx)
-}
-
-// AgentWorkspaceStats 每个工作区的会话数和最近活动时间，一条分组查询算完。
-func (r *agentRepo) AgentWorkspaceStats(ctx context.Context, ids []string) (map[string]biz.AgentWorkspaceStat, error) {
-	out := map[string]biz.AgentWorkspaceStat{}
-	if len(ids) == 0 {
-		return out, nil
-	}
-	var rows []struct {
-		WorkspaceID string `json:"workspace_id"`
-		Count       int    `json:"count"`
-		Active      any    `json:"active"`
-	}
-	err := r.data.db.AgentSession.Query().
-		Where(agentsession.WorkspaceIDIn(ids...)).
-		GroupBy(agentsession.FieldWorkspaceID).
-		Aggregate(gen.Count(), gen.As(gen.Max(agentsession.FieldActiveAt), "active")).
-		Scan(ctx, &rows)
+func (r *agentRepo) ListThreads(ctx context.Context, archived bool) ([]*biz.AgentThreadRecord, error) {
+	rows, err := r.data.db.AgentThread.Query().Where(agentthread.Archived(archived)).
+		Order(gen.Desc(agentthread.FieldPinned), gen.Desc(agentthread.FieldUpdateTime)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
+	out := make([]*biz.AgentThreadRecord, 0, len(rows))
 	for _, row := range rows {
-		out[row.WorkspaceID] = biz.AgentWorkspaceStat{Sessions: row.Count, ActiveAt: scanTime(row.Active)}
+		out = append(out, threadRecord(row))
 	}
 	return out, nil
 }
 
-// scanTime 聚合函数返回的时间：PostgreSQL、MySQL 的驱动直接给 time.Time，SQLite 给它存的文本。
-func scanTime(v any) time.Time {
-	switch t := v.(type) {
-	case time.Time:
-		return t
-	case string:
-		parsed, _ := time.Parse("2006-01-02 15:04:05.999999999-07:00", t)
-		return parsed
+func (r *agentRepo) GetThread(ctx context.Context, id string) (*biz.AgentThreadRecord, error) {
+	row, err := r.data.db.AgentThread.Get(ctx, id)
+	if err != nil {
+		return nil, err
 	}
-	return time.Time{}
+	return threadRecord(row), nil
 }
 
-// —— MCP ——
-
-// ListAgentMcpServers userID 不为空时只要这个人的。
-func (r *agentRepo) ListAgentMcpServers(ctx context.Context, userID string) ([]*gen.AgentMcpServer, error) {
-	query := r.data.db.AgentMcpServer.Query()
-	if userID != "" {
-		query = query.Where(agentmcpserver.UserIDEQ(userID))
+// CreateThread 记下一个会话；同步来的带着 Agent 那边的创建和更新时间。
+func (r *agentRepo) CreateThread(ctx context.Context, rec *biz.AgentThreadRecord) error {
+	t, o := rec.Thread, rec.Thread.GetOptions()
+	c := r.data.db.AgentThread.Create().SetID(t.Id).SetTitle(t.Title).SetAgentID(t.AgentId).SetRemoteID(rec.RemoteID).
+		SetProjectID(t.ProjectId).SetCwd(t.Cwd).
+		SetAccountID(t.GetAccount().GetAccountId()).SetServers(t.Servers).SetBudgetUsd(t.BudgetUsd).
+		SetForkFrom(rec.ForkFrom).SetCutAt(rec.CutAt).SetResumeAt(rec.ResumeAt).SetForkedFrom(t.ForkedFrom)
+	setOptions(c.Mutation(), o)
+	if t.CreateTime != nil {
+		c.SetCreateTime(t.CreateTime.AsTime())
 	}
-	return query.Order(gen.Asc(agentmcpserver.FieldCreateTime)).All(ctx)
-}
-
-// ListAgentMcpServersByIDs 这些 id 的 MCP 服务器，谁的都有：能不能用（自己的、共享给自己的）由调用的地方判断。
-func (r *agentRepo) ListAgentMcpServersByIDs(ctx context.Context, ids []string) ([]*gen.AgentMcpServer, error) {
-	if len(ids) == 0 {
-		return nil, nil
+	if t.UpdateTime != nil {
+		c.SetUpdateTime(t.UpdateTime.AsTime())
 	}
-	return r.data.db.AgentMcpServer.Query().
-		Where(agentmcpserver.IDIn(ids...)).
-		Order(gen.Asc(agentmcpserver.FieldCreateTime)).
-		All(ctx)
+	return c.Exec(ctx)
 }
 
-func (r *agentRepo) AgentMcpServerNames(ctx context.Context, userID string) ([]string, error) {
-	return r.data.db.AgentMcpServer.Query().Where(agentmcpserver.UserIDEQ(userID)).Select(agentmcpserver.FieldName).Strings(ctx)
+func (r *agentRepo) SaveThreadOptions(ctx context.Context, id, accountID string, o *v1.AgentOptions) error {
+	u := r.data.db.AgentThread.UpdateOneID(id).SetAccountID(accountID)
+	setOptions(u.Mutation(), o)
+	return u.Exec(ctx)
 }
 
-func (r *agentRepo) GetAgentMcpServer(ctx context.Context, id string) (*gen.AgentMcpServer, error) {
-	return r.data.db.AgentMcpServer.Get(ctx, id)
+func (r *agentRepo) RenameThread(ctx context.Context, id, title string) error {
+	return r.data.db.AgentThread.UpdateOneID(id).SetTitle(title).Exec(ctx)
 }
 
-func (r *agentRepo) FindAgentMcpServerByName(ctx context.Context, userID, name string) (*gen.AgentMcpServer, error) {
-	return r.data.db.AgentMcpServer.Query().Where(agentmcpserver.UserIDEQ(userID), agentmcpserver.NameEQ(name)).Only(ctx)
+func (r *agentRepo) PinThread(ctx context.Context, id string, pinned bool) error {
+	return r.data.db.AgentThread.UpdateOneID(id).SetPinned(pinned).Exec(ctx)
 }
 
-func (r *agentRepo) SaveAgentMcpServer(ctx context.Context, m *gen.AgentMcpServer) error {
-	return r.data.db.AgentMcpServer.Create().
-		SetID(m.ID).
-		SetUserID(m.UserID).
-		SetName(m.Name).
-		SetDescription(m.Description).
-		SetTransport(m.Transport).
-		SetCommand(m.Command).
-		SetArgs(nonNilStrings(m.Args)).
-		SetEnv(m.Env).
-		SetURL(m.URL).
-		SetHeaders(m.Headers).
-		SetDefaultOn(m.DefaultOn).
-		SetStatus(m.Status).
-		SetStatusText(m.StatusText).
-		SetToolCount(m.ToolCount).
-		SetNillableTestedAt(m.TestedAt).
-		SetShare(m.Share).
-		SetShareUsers(nonNilStrings(m.ShareUsers)).
-		OnConflictColumns(agentmcpserver.FieldID).
-		UpdateNewValues().
-		Exec(ctx)
+func (r *agentRepo) ArchiveThreads(ctx context.Context, ids []string, archived bool) error {
+	return r.data.db.AgentThread.Update().Where(agentthread.IDIn(ids...)).SetArchived(archived).Exec(ctx)
 }
 
-func (r *agentRepo) DeleteAgentMcpServer(ctx context.Context, id string) error {
-	return r.data.db.AgentMcpServer.DeleteOneID(id).Exec(ctx)
-}
-
-// —— 技能 ——
-
-// ListAgentSkills userID 不为空时只要这个人的。
-func (r *agentRepo) ListAgentSkills(ctx context.Context, userID string) ([]*gen.AgentSkill, error) {
-	query := r.data.db.AgentSkill.Query()
-	if userID != "" {
-		query = query.Where(agentskill.UserIDEQ(userID))
-	}
-	return query.Order(gen.Asc(agentskill.FieldCreateTime)).All(ctx)
-}
-
-// ListEnabledAgentSkills 这个人启用着的技能。
-func (r *agentRepo) ListEnabledAgentSkills(ctx context.Context, userID string) ([]*gen.AgentSkill, error) {
-	return r.data.db.AgentSkill.Query().
-		Where(agentskill.UserIDEQ(userID), agentskill.EnabledEQ(true)).
-		Order(gen.Asc(agentskill.FieldName)).
-		All(ctx)
-}
-
-func (r *agentRepo) GetAgentSkill(ctx context.Context, id string) (*gen.AgentSkill, error) {
-	return r.data.db.AgentSkill.Get(ctx, id)
-}
-
-func (r *agentRepo) FindAgentSkillByName(ctx context.Context, userID, name string) (*gen.AgentSkill, error) {
-	return r.data.db.AgentSkill.Query().Where(agentskill.UserIDEQ(userID), agentskill.NameEQ(name)).Only(ctx)
-}
-
-func (r *agentRepo) SaveAgentSkill(ctx context.Context, s *gen.AgentSkill) error {
-	return r.data.db.AgentSkill.Create().
-		SetID(s.ID).
-		SetUserID(s.UserID).
-		SetName(s.Name).
-		SetDescription(s.Description).
-		SetSource(s.Source).
-		SetLocation(s.Location).
-		SetEnabled(s.Enabled).
-		SetFileCount(s.FileCount).
-		SetShare(s.Share).
-		SetShareUsers(nonNilStrings(s.ShareUsers)).
-		OnConflictColumns(agentskill.FieldID).
-		UpdateNewValues().
-		Exec(ctx)
-}
-
-func (r *agentRepo) DeleteAgentSkill(ctx context.Context, id string) error {
-	return r.data.db.AgentSkill.DeleteOneID(id).Exec(ctx)
-}
-
-// ClaimLegacyAgentConfigs 以前 MCP 服务器和技能是大家共用的、没记主人：都归给 ownerID。
-func (r *agentRepo) ClaimLegacyAgentConfigs(ctx context.Context, ownerID string) error {
-	if _, err := r.data.db.AgentMcpServer.Update().Where(agentmcpserver.UserIDEQ("")).SetUserID(ownerID).Save(ctx); err != nil {
-		return err
-	}
-	_, err := r.data.db.AgentSkill.Update().Where(agentskill.UserIDEQ("")).SetUserID(ownerID).Save(ctx)
+func (r *agentRepo) DeleteThreads(ctx context.Context, ids []string) error {
+	_, err := r.data.db.AgentThread.Delete().Where(agentthread.IDIn(ids...)).Exec(ctx)
 	return err
 }
 
-// —— 会话 ——
-
-func agentSessionCreate(c *gen.AgentSessionClient, s *gen.AgentSession) *gen.AgentSessionCreate {
-	return c.Create().
-		SetID(s.ID).
-		SetUserID(s.UserID).
-		SetTitle(s.Title).
-		SetTitleCustom(s.TitleCustom).
-		SetRuntimeID(s.RuntimeID).
-		SetWorkspaceID(s.WorkspaceID).
-		SetCwd(s.Cwd).
-		SetExtraDirs(nonNilStrings(s.ExtraDirs)).
-		SetWorktree(s.Worktree).
-		SetProviderID(s.ProviderID).
-		SetModel(s.Model).
-		SetEffort(s.Effort).
-		SetMode(s.Mode).
-		SetUnrestricted(s.Unrestricted).
-		SetStatus(s.Status).
-		SetAcpSessionID(s.AcpSessionID).
-		SetParentID(s.ParentID).
-		SetDetached(s.Detached).
-		SetActiveAt(s.ActiveAt).
-		SetContextUsed(s.ContextUsed).
-		SetContextSize(s.ContextSize).
-		SetMcpIds(nonNilStrings(s.McpIds)).
-		SetState(s.State).
-		SetOrigin(s.Origin)
+func (r *agentRepo) TouchThread(ctx context.Context, id string) error {
+	return r.data.db.AgentThread.UpdateOneID(id).SetUpdateTime(time.Now()).Exec(ctx)
 }
 
-func (r *agentRepo) CreateAgentSession(ctx context.Context, s *gen.AgentSession) (*gen.AgentSession, error) {
-	return agentSessionCreate(r.data.db.AgentSession, s).Save(ctx)
+// SetRemote Agent 定下了自己的会话 id：还没开始的复刻已经生效。
+func (r *agentRepo) SetRemote(ctx context.Context, id, remote string) error {
+	return r.data.db.AgentThread.UpdateOneID(id).SetRemoteID(remote).SetForkFrom("").Exec(ctx)
 }
 
-// ForkAgentSession 建复刻出来的会话，并把原会话的事件整份带过去（分批读写），在一个事务里做完。
-func (r *agentRepo) ForkAgentSession(ctx context.Context, fork *gen.AgentSession, from string) (*gen.AgentSession, error) {
-	tx, err := r.data.db.Tx(ctx)
+// SetCut 退回：下次启动时接着 remote 到 resumeAt 为止，记录在 cutAt 之前截断（remote 为空为重新开始）。
+func (r *agentRepo) SetCut(ctx context.Context, id, remote, cutAt, resumeAt string) error {
+	return r.data.db.AgentThread.UpdateOneID(id).SetRemoteID(remote).SetForkFrom("").SetCutAt(cutAt).SetResumeAt(resumeAt).Exec(ctx)
+}
+
+// ClearCut Agent 写完了退回、复刻之后的一轮。
+func (r *agentRepo) ClearCut(ctx context.Context, id string) error {
+	return r.data.db.AgentThread.UpdateOneID(id).SetCutAt("").SetResumeAt("").Exec(ctx)
+}
+
+// CountThreads 没归档的会话里，每个 Agent、第三方接口、工作区各有几个。
+func (r *agentRepo) CountThreads(ctx context.Context) (*biz.AgentSessionCounts, error) {
+	var rows []struct {
+		AgentID   string `json:"agent_id"`
+		AccountID string `json:"account_id"`
+		ProjectID string `json:"project_id"`
+		Count     int32  `json:"count"`
+	}
+	err := r.data.db.AgentThread.Query().Where(agentthread.Archived(false)).
+		GroupBy(agentthread.FieldAgentID, agentthread.FieldAccountID, agentthread.FieldProjectID).
+		Aggregate(gen.Count()).Scan(ctx, &rows)
 	if err != nil {
 		return nil, err
 	}
-	created, err := agentSessionCreate(tx.AgentSession, fork).Save(ctx)
+	out := &biz.AgentSessionCounts{Agents: map[string]int32{}, Accounts: map[string]int32{}, Projects: map[string]int32{}}
+	add := func(to map[string]int32, key string, n int32) {
+		if key != "" {
+			to[key] += n
+		}
+	}
+	for _, row := range rows {
+		add(out.Agents, row.AgentID, row.Count)
+		add(out.Accounts, row.AccountID, row.Count)
+		add(out.Projects, row.ProjectID, row.Count)
+	}
+	return out, nil
+}
+
+// RemoteThreads 一个 Agent 已经有快照的会话，按 Agent 自己的会话 id。
+func (r *agentRepo) RemoteThreads(ctx context.Context, agentID string) (map[string]*biz.AgentThreadRecord, error) {
+	rows, err := r.data.db.AgentThread.Query().Where(agentthread.AgentID(agentID), agentthread.RemoteIDNEQ("")).All(ctx)
 	if err != nil {
-		_ = tx.Rollback()
 		return nil, err
 	}
-	const batch = 500
-	var last int64 = -1
-	for {
-		rows, err := tx.AgentEvent.Query().
-			Where(agentevent.SessionIDEQ(from), agentevent.SeqGT(last)).
-			Order(gen.Asc(agentevent.FieldSeq)).
-			Limit(batch).
-			All(ctx)
+	out := make(map[string]*biz.AgentThreadRecord, len(rows))
+	for _, row := range rows {
+		out[row.RemoteID] = threadRecord(row)
+	}
+	return out, nil
+}
+
+// SyncThread 在别处聊过：标题和时间换成 Agent 那边的。
+func (r *agentRepo) SyncThread(ctx context.Context, id, title string, updated time.Time) error {
+	return r.data.db.AgentThread.UpdateOneID(id).SetTitle(title).SetUpdateTime(updated).Exec(ctx)
+}
+
+type agentSettingRepo struct {
+	data *Data
+}
+
+func NewAgentSettingRepo(data *Data) biz.AgentSettingRepo {
+	return &agentSettingRepo{data: data}
+}
+
+// box 每次按当前 auth.AuthSecretKey 现建（wire 构造时密钥可能还没从配置写入）。
+func (r *agentSettingRepo) box() *secretbox.Box { return secretbox.New(authpkg.AuthSecretKey) }
+
+func (r *agentSettingRepo) seal(plain string) (string, error) {
+	if plain == "" {
+		return "", nil
+	}
+	return r.box().Encrypt(plain)
+}
+
+func (r *agentSettingRepo) open(sealed string) (string, error) {
+	if sealed == "" {
+		return "", nil
+	}
+	return r.box().Decrypt(sealed)
+}
+
+func (r *agentSettingRepo) sealMessage(m proto.Message) (string, error) {
+	raw, err := proto.Marshal(m)
+	if err != nil {
+		return "", err
+	}
+	return r.seal(string(raw))
+}
+
+func (r *agentSettingRepo) openMessage(sealed string, m proto.Message) error {
+	plain, err := r.open(sealed)
+	if err != nil {
+		return err
+	}
+	return proto.Unmarshal([]byte(plain), m)
+}
+
+// optionsPB 选项列（agentOptionsMixin）读成 v1.AgentOptions。
+func optionsPB(model, effort string, mode, sandbox, approval int32, acpMode, style, tier string, reviewer int32) *v1.AgentOptions {
+	return &v1.AgentOptions{
+		Model: model, Effort: effort, PermissionMode: v1.AgentPermissionMode(mode), Sandbox: v1.AgentSandboxMode(sandbox),
+		Approval: v1.AgentApprovalPolicy(approval), AcpMode: acpMode, OutputStyle: style, ServiceTier: tier,
+		ApprovalsReviewer: v1.AgentApprovalsReviewer(reviewer),
+	}
+}
+
+// optionsMutation 会话、工作区和 Agent 上次的选择共用的选项列在 ent 里的写法。
+type optionsMutation interface {
+	SetModel(string)
+	SetEffort(string)
+	SetPermissionMode(int32)
+	SetSandbox(int32)
+	SetApproval(int32)
+	SetAcpMode(string)
+	SetOutputStyle(string)
+	SetServiceTier(string)
+	SetApprovalsReviewer(int32)
+}
+
+// setOptions 把选项写进选项列。
+func setOptions(m optionsMutation, o *v1.AgentOptions) {
+	m.SetModel(o.GetModel())
+	m.SetEffort(o.GetEffort())
+	m.SetPermissionMode(int32(o.GetPermissionMode()))
+	m.SetSandbox(int32(o.GetSandbox()))
+	m.SetApproval(int32(o.GetApproval()))
+	m.SetAcpMode(o.GetAcpMode())
+	m.SetOutputStyle(o.GetOutputStyle())
+	m.SetServiceTier(o.GetServiceTier())
+	m.SetApprovalsReviewer(int32(o.GetApprovalsReviewer()))
+}
+
+// —— 本机 Agent ——
+
+func (r *agentSettingRepo) agentPB(row *gen.Agent) (*v1.Agent, error) {
+	node, err := r.open(row.ProxyNode)
+	if err != nil {
+		return nil, err
+	}
+	a := &v1.Agent{
+		Id: row.ID, Name: row.Name, Adapter: v1.AgentAdapter(row.Adapter), Command: row.Command,
+		Proxy: &v1.AgentProxy{Node: node, Timezone: row.ProxyTimezone, Locale: row.ProxyLocale},
+	}
+	for _, m := range row.ModelLimits {
+		a.ModelLimits = append(a.ModelLimits, &v1.AgentModelLimit{Model: m.Model, ContextWindow: m.ContextWindow, MaxOutput: m.MaxOutput})
+	}
+	if len(row.Check) > 0 {
+		a.Check = &v1.AgentCheck{}
+		if err := proto.Unmarshal(row.Check, a.Check); err != nil {
+			return nil, err
+		}
+	}
+	return a, nil
+}
+
+func (r *agentSettingRepo) ListAgents(ctx context.Context) ([]*v1.Agent, error) {
+	rows, err := r.data.db.Agent.Query().Order(gen.Asc(agent.FieldCreateTime)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*v1.Agent, 0, len(rows))
+	for _, row := range rows {
+		a, err := r.agentPB(row)
 		if err != nil {
-			_ = tx.Rollback()
 			return nil, err
 		}
-		if len(rows) == 0 {
-			break
-		}
-		builders := make([]*gen.AgentEventCreate, 0, len(rows))
-		for _, e := range rows {
-			builders = append(builders, tx.AgentEvent.Create().
-				SetSessionID(fork.ID).SetSeq(e.Seq).SetRev(e.Rev).SetType(e.Type).SetSub(e.Sub).
-				SetPayload(e.Payload).SetCreateTime(e.CreateTime))
-			last = e.Seq
-		}
-		if err := tx.AgentEvent.CreateBulk(builders...).Exec(ctx); err != nil {
-			_ = tx.Rollback()
-			return nil, err
-		}
-		if len(rows) < batch {
-			break
-		}
-	}
-	return created, tx.Commit()
-}
-
-func (r *agentRepo) GetAgentSession(ctx context.Context, id string) (*gen.AgentSession, error) {
-	return r.data.db.AgentSession.Get(ctx, id)
-}
-
-// UpdateAgentSession 改一个会话并返回改后的样子；fn 里加了条件而条件不满足时返回 NotFound。
-func (r *agentRepo) UpdateAgentSession(ctx context.Context, id string, fn func(u *gen.AgentSessionUpdateOne)) (*gen.AgentSession, error) {
-	update := r.data.db.AgentSession.UpdateOneID(id)
-	fn(update)
-	return update.Save(ctx)
-}
-
-func agentSessionScope(f biz.AgentSessionFilter) []predicate.AgentSession {
-	var where []predicate.AgentSession
-	if f.UserID != "" {
-		where = append(where, agentsession.UserIDEQ(f.UserID))
-	}
-	if kw := strings.TrimSpace(f.Keyword); kw != "" {
-		where = append(where, agentsession.TitleContainsFold(kw))
-	}
-	return where
-}
-
-// ListAgentSessions 状态筛选、标题搜索、分页都在 SQL 里；各状态的数量用一条分组查询（不受状态筛选影响）。
-func (r *agentRepo) ListAgentSessions(ctx context.Context, f biz.AgentSessionFilter) ([]*gen.AgentSession, int64, biz.AgentSessionCounts, error) {
-	scope := agentSessionScope(f)
-	counts := biz.AgentSessionCounts{}
-	var grouped []struct {
-		Status string `json:"status"`
-		Count  int64  `json:"count"`
-	}
-	if err := r.data.db.AgentSession.Query().Where(scope...).
-		GroupBy(agentsession.FieldStatus).
-		Aggregate(gen.Count()).
-		Scan(ctx, &grouped); err != nil {
-		return nil, 0, counts, err
-	}
-	byStatus := map[agentsession.Status]int64{}
-	for _, g := range grouped {
-		counts.All += g.Count
-		byStatus[agentsession.Status(g.Status)] = g.Count
-	}
-	counts.Running, counts.Waiting = byStatus[agentsession.StatusRunning], byStatus[agentsession.StatusWaiting]
-	counts.Idle, counts.Error = byStatus[agentsession.StatusIdle], byStatus[agentsession.StatusError]
-	counts.Archived = byStatus[agentsession.StatusArchived]
-
-	query := r.data.db.AgentSession.Query().Where(scope...)
-	total := counts.All
-	if f.Status != "" && f.Status != "all" {
-		status := agentsession.Status(f.Status)
-		if err := agentsession.StatusValidator(status); err != nil {
-			return nil, 0, counts, err
-		}
-		query = query.Where(agentsession.StatusEQ(status))
-		total = byStatus[status]
-	}
-	rows, err := query.
-		Order(gen.Desc(agentsession.FieldActiveAt), gen.Desc(agentsession.FieldID)).
-		Offset((f.Page - 1) * f.PageSize).
-		Limit(f.PageSize).
-		All(ctx)
-	if err != nil {
-		return nil, 0, counts, err
-	}
-	return rows, total, counts, nil
-}
-
-func (r *agentRepo) ListAgentSidebarSessions(ctx context.Context, userID, keyword string, limit int) ([]*gen.AgentSession, error) {
-	query := r.data.db.AgentSession.Query().
-		Where(agentsession.UserIDEQ(userID), agentsession.StatusNEQ(agentsession.StatusArchived))
-	if kw := strings.TrimSpace(keyword); kw != "" {
-		query = query.Where(agentsession.TitleContainsFold(kw))
-	}
-	return query.
-		Order(gen.Desc(agentsession.FieldActiveAt), gen.Desc(agentsession.FieldID)).
-		Limit(limit).
-		All(ctx)
-}
-
-// ListAgentSessionsByIDs 这些 id 里的会话；userID 不为空时只要这个人的。
-func (r *agentRepo) ListAgentSessionsByIDs(ctx context.Context, ids []string, userID string) ([]*gen.AgentSession, error) {
-	if len(ids) == 0 {
-		return nil, nil
-	}
-	query := r.data.db.AgentSession.Query().Where(agentsession.IDIn(ids...))
-	if userID != "" {
-		query = query.Where(agentsession.UserIDEQ(userID))
-	}
-	return query.All(ctx)
-}
-
-// ListArchivedAgentSessions 已归档的会话；userID 不为空时只要这个人的。
-func (r *agentRepo) ListArchivedAgentSessions(ctx context.Context, userID string) ([]*gen.AgentSession, error) {
-	query := r.data.db.AgentSession.Query().Where(agentsession.StatusEQ(agentsession.StatusArchived))
-	if userID != "" {
-		query = query.Where(agentsession.UserIDEQ(userID))
-	}
-	return query.All(ctx)
-}
-
-// ListAgentForks 这些会话直接复刻出来、还没移到外层的会话。
-func (r *agentRepo) ListAgentForks(ctx context.Context, parentIDs []string) ([]*gen.AgentSession, error) {
-	if len(parentIDs) == 0 {
-		return nil, nil
-	}
-	return r.data.db.AgentSession.Query().
-		Where(agentsession.ParentIDIn(parentIDs...), agentsession.DetachedEQ(false)).
-		All(ctx)
-}
-
-func (r *agentRepo) CountAgentForks(ctx context.Context, parentIDs []string) (map[string]int, error) {
-	out := map[string]int{}
-	if len(parentIDs) == 0 {
-		return out, nil
-	}
-	var rows []struct {
-		ParentID string `json:"parent_id"`
-		Count    int    `json:"count"`
-	}
-	err := r.data.db.AgentSession.Query().
-		Where(agentsession.ParentIDIn(parentIDs...), agentsession.DetachedEQ(false)).
-		GroupBy(agentsession.FieldParentID).
-		Aggregate(gen.Count()).
-		Scan(ctx, &rows)
-	if err != nil {
-		return nil, err
-	}
-	for _, row := range rows {
-		out[row.ParentID] = row.Count
+		out = append(out, a)
 	}
 	return out, nil
 }
 
-func (r *agentRepo) DetachAgentForks(ctx context.Context, parentIDs []string) error {
-	if len(parentIDs) == 0 {
-		return nil
-	}
-	return r.data.db.AgentSession.Update().
-		Where(agentsession.ParentIDIn(parentIDs...), agentsession.DetachedEQ(false)).
-		SetDetached(true).
-		Exec(ctx)
-}
-
-// ArchiveAgentSessions 归档只动空闲和出错的（运行中、等待批准的不归档），取消归档回到空闲。返回改了的会话。
-func (r *agentRepo) ArchiveAgentSessions(ctx context.Context, ids []string, archived bool) ([]*gen.AgentSession, error) {
-	if len(ids) == 0 {
-		return nil, nil
-	}
-	from := []agentsession.Status{agentsession.StatusArchived}
-	to := agentsession.StatusIdle
-	if archived {
-		from, to = []agentsession.Status{agentsession.StatusIdle, agentsession.StatusError}, agentsession.StatusArchived
-	}
-	tx, err := r.data.db.Tx(ctx)
+func (r *agentSettingRepo) GetAgent(ctx context.Context, id string) (*v1.Agent, error) {
+	row, err := r.data.db.Agent.Get(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	where := []predicate.AgentSession{agentsession.IDIn(ids...), agentsession.StatusIn(from...)}
-	changed, err := tx.AgentSession.Query().Where(where...).IDs(ctx)
-	if err == nil && len(changed) > 0 {
-		err = tx.AgentSession.Update().Where(agentsession.IDIn(changed...)).SetStatus(to).Exec(ctx)
-	}
-	var rows []*gen.AgentSession
-	if err == nil && len(changed) > 0 {
-		rows, err = tx.AgentSession.Query().Where(agentsession.IDIn(changed...)).All(ctx)
-	}
-	if err != nil {
-		_ = tx.Rollback()
-		return nil, err
-	}
-	return rows, tx.Commit()
+	return r.agentPB(row)
 }
 
-func (r *agentRepo) DeleteAgentSessions(ctx context.Context, ids []string) error {
-	if len(ids) == 0 {
-		return nil
+func (r *agentSettingRepo) CreateAgent(ctx context.Context, a *v1.Agent) error {
+	node, err := r.seal(a.GetProxy().GetNode())
+	if err != nil {
+		return err
 	}
+	return r.data.db.Agent.Create().SetID(a.Id).SetName(a.Name).SetAdapter(int32(a.Adapter)).SetCommand(a.Command).
+		SetProxyNode(node).SetProxyTimezone(a.GetProxy().GetTimezone()).SetProxyLocale(a.GetProxy().GetLocale()).Exec(ctx)
+}
+
+func (r *agentSettingRepo) UpdateAgent(ctx context.Context, a *v1.Agent) error {
+	node, err := r.seal(a.GetProxy().GetNode())
+	if err != nil {
+		return err
+	}
+	return r.data.db.Agent.UpdateOneID(a.Id).SetName(a.Name).SetCommand(a.Command).
+		SetProxyNode(node).SetProxyTimezone(a.GetProxy().GetTimezone()).SetProxyLocale(a.GetProxy().GetLocale()).Exec(ctx)
+}
+
+func (r *agentSettingRepo) SetAgentModelLimits(ctx context.Context, id string, limits []*v1.AgentModelLimit) error {
+	rows := make([]schema.ModelLimit, 0, len(limits))
+	for _, m := range limits {
+		rows = append(rows, schema.ModelLimit{Model: m.Model, ContextWindow: m.ContextWindow, MaxOutput: m.MaxOutput})
+	}
+	return r.data.db.Agent.UpdateOneID(id).SetModelLimits(rows).Exec(ctx)
+}
+
+func (r *agentSettingRepo) AgentChoices(ctx context.Context) (map[string]*biz.AgentChoiceRecord, error) {
+	rows, err := r.data.db.Agent.Query().All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make(map[string]*biz.AgentChoiceRecord, len(rows))
+	for _, row := range rows {
+		c := &biz.AgentChoiceRecord{
+			AccountID: row.LastAccountID,
+			Options: optionsPB(row.Model, row.Effort, row.PermissionMode, row.Sandbox, row.Approval, row.AcpMode, row.OutputStyle,
+				row.ServiceTier, row.ApprovalsReviewer),
+		}
+		if row.ChosenAt != nil {
+			c.ChosenAt = *row.ChosenAt
+		}
+		out[row.ID] = c
+	}
+	return out, nil
+}
+
+func (r *agentSettingRepo) SaveAgentChoice(ctx context.Context, id string, c *biz.AgentChoiceRecord) error {
+	u := r.data.db.Agent.UpdateOneID(id).SetLastAccountID(c.AccountID).SetChosenAt(c.ChosenAt)
+	setOptions(u.Mutation(), c.Options)
+	return u.Exec(ctx)
+}
+
+func (r *agentSettingRepo) SaveAgentCheck(ctx context.Context, id string, c *v1.AgentCheck) error {
+	raw, err := proto.Marshal(c)
+	if err != nil {
+		return err
+	}
+	return r.data.db.Agent.UpdateOneID(id).SetCheck(raw).Exec(ctx)
+}
+
+// DeleteAgent 删掉 Agent，以它为默认的项目改成不指定。
+func (r *agentSettingRepo) DeleteAgent(ctx context.Context, id string) error {
 	tx, err := r.data.db.Tx(ctx)
 	if err != nil {
 		return err
 	}
-	if _, err := tx.AgentEvent.Delete().Where(agentevent.SessionIDIn(ids...)).Exec(ctx); err != nil {
+	if err := tx.AgentProject.Update().Where(agentproject.DefaultAgentID(id)).SetDefaultAgentID("").Exec(ctx); err != nil {
 		_ = tx.Rollback()
 		return err
 	}
-	if _, err := tx.AgentSession.Delete().Where(agentsession.IDIn(ids...)).Exec(ctx); err != nil {
+	if err := tx.Agent.DeleteOneID(id).Exec(ctx); err != nil {
 		_ = tx.Rollback()
 		return err
 	}
 	return tx.Commit()
 }
 
-// ResetLiveAgentSessions Momoko 重启后 Agent 进程都没了：把还标着运行中、等待批准的会话改回空闲。
-func (r *agentRepo) ResetLiveAgentSessions(ctx context.Context) error {
-	return r.data.db.AgentSession.Update().
-		Where(agentsession.StatusIn(agentsession.StatusRunning, agentsession.StatusWaiting)).
-		SetStatus(agentsession.StatusIdle).
-		Exec(ctx)
+func (r *agentSettingRepo) AgentNameTaken(ctx context.Context, name, except string) (bool, error) {
+	return r.data.db.Agent.Query().Where(agent.Name(name), agent.IDNEQ(except)).Exist(ctx)
 }
 
-// —— 事件 ——
+// —— 第三方接口 ——
 
-// SaveAgentEvents 按（会话，序号）批量写入或更新事件。
-func (r *agentRepo) SaveAgentEvents(ctx context.Context, events []*gen.AgentEvent) error {
-	if len(events) == 0 {
-		return nil
-	}
-	builders := make([]*gen.AgentEventCreate, 0, len(events))
-	for _, e := range events {
-		builders = append(builders, r.data.db.AgentEvent.Create().
-			SetSessionID(e.SessionID).SetSeq(e.Seq).SetRev(e.Rev).SetType(e.Type).SetSub(e.Sub).SetPayload(e.Payload))
-	}
-	return r.data.db.AgentEvent.CreateBulk(builders...).
-		OnConflictColumns(agentevent.FieldSessionID, agentevent.FieldSeq).
-		Update(func(u *gen.AgentEventUpsert) {
-			u.UpdateRev()
-			u.UpdateType()
-			u.UpdateSub()
-			u.UpdatePayload()
-		}).
-		Exec(ctx)
-}
-
-// ListAgentEventsAfter 修订号大于 afterRev 的事件（断线重连补发、导出），按序号排。
-func (r *agentRepo) ListAgentEventsAfter(ctx context.Context, sessionID string, afterRev int64) ([]*gen.AgentEvent, error) {
-	return r.data.db.AgentEvent.Query().
-		Where(agentevent.SessionIDEQ(sessionID), agentevent.RevGT(afterRev)).
-		Order(gen.Asc(agentevent.FieldSeq)).
-		All(ctx)
-}
-
-// ListAgentEventsBefore 序号小于 beforeSeq（0 = 不限）的最后 limit 条事件，按序号排；more 表示更早的还有。
-func (r *agentRepo) ListAgentEventsBefore(ctx context.Context, sessionID string, beforeSeq int64, limit int) ([]*gen.AgentEvent, bool, error) {
-	query := r.data.db.AgentEvent.Query().Where(agentevent.SessionIDEQ(sessionID))
-	if beforeSeq > 0 {
-		query = query.Where(agentevent.SeqLT(beforeSeq))
-	}
-	rows, err := query.Order(gen.Desc(agentevent.FieldSeq)).Limit(limit + 1).All(ctx)
+func (r *agentSettingRepo) accountPB(row *gen.AgentAccount) (*v1.AgentAccount, error) {
+	key, err := r.open(row.APIKey)
 	if err != nil {
-		return nil, false, err
+		return nil, err
 	}
-	more := len(rows) > limit
-	if more {
-		rows = rows[:limit]
+	node, err := r.open(row.ProxyNode)
+	if err != nil {
+		return nil, err
 	}
-	for i, j := 0, len(rows)-1; i < j; i, j = i+1, j-1 {
-		rows[i], rows[j] = rows[j], rows[i]
+	a := &v1.AgentAccount{
+		Id: row.ID, Name: row.Name, Vendor: v1.AgentVendor(row.Vendor), BaseUrl: row.BaseURL, ApiKey: key, Models: accountModelsPB(row.Models),
+		Model: row.Model, FastModel: row.FastModel, Proxy: &v1.AgentProxy{Node: node, Timezone: row.ProxyTimezone, Locale: row.ProxyLocale},
+		TestError: row.TestError, LatencyMs: row.LatencyMs, Balance: row.Balance,
 	}
-	return rows, more, nil
+	if row.TestedAt != nil {
+		a.TestedAt = timestamppb.New(*row.TestedAt)
+	}
+	return a, nil
 }
 
-func (r *agentRepo) MaxAgentEvent(ctx context.Context, sessionID string) (int64, int64, error) {
-	var rows []struct {
-		Seq *int64 `json:"seq"`
-		Rev *int64 `json:"rev"`
-	}
-	err := r.data.db.AgentEvent.Query().
-		Where(agentevent.SessionIDEQ(sessionID)).
-		Aggregate(gen.As(gen.Max(agentevent.FieldSeq), "seq"), gen.As(gen.Max(agentevent.FieldRev), "rev")).
-		Scan(ctx, &rows)
-	if err != nil || len(rows) == 0 || rows[0].Seq == nil {
-		return 0, 0, err
-	}
-	return *rows[0].Seq, *rows[0].Rev, nil
-}
-
-// —— 统计与用户 ——
-
-// AgentCounts 管理页各标签上的数量：每张表一条分组查询。会话、工作区、第三方接口、MCP、技能 userID 不为空时只数这个人的，
-// 运行时和服务器上的登录是大家共用的（Logins 是就绪且登录着的服务器上的登录）。
-func (r *agentRepo) AgentCounts(ctx context.Context, userID string) (*biz.AgentCounts, error) {
-	db := r.data.db
-	out := &biz.AgentCounts{}
-	var sessions []struct {
-		Status agentsession.Status `json:"status"`
-		Count  int                 `json:"count"`
-	}
-	sessionQuery, workspaceQuery := db.AgentSession.Query(), db.AgentWorkspace.Query()
-	mcpQuery, skillQuery, providerQuery := db.AgentMcpServer.Query(), db.AgentSkill.Query(), db.AgentProvider.Query()
-	if userID != "" {
-		providerQuery = providerQuery.Where(agentprovider.UserIDEQ(userID))
-		sessionQuery = sessionQuery.Where(agentsession.UserIDEQ(userID))
-		workspaceQuery = workspaceQuery.Where(agentworkspace.UserIDEQ(userID))
-		mcpQuery = mcpQuery.Where(agentmcpserver.UserIDEQ(userID))
-		skillQuery = skillQuery.Where(agentskill.UserIDEQ(userID))
-	}
-	if err := sessionQuery.GroupBy(agentsession.FieldStatus).Aggregate(gen.Count()).Scan(ctx, &sessions); err != nil {
+func (r *agentSettingRepo) ListAccounts(ctx context.Context) ([]*v1.AgentAccount, error) {
+	rows, err := r.data.db.AgentAccount.Query().Order(gen.Asc(agentaccount.FieldCreateTime)).All(ctx)
+	if err != nil {
 		return nil, err
 	}
-	for _, g := range sessions {
-		out.Sessions += g.Count
-		switch g.Status {
-		case agentsession.StatusRunning:
-			out.SessionsRunning = g.Count
-		case agentsession.StatusWaiting:
-			out.SessionsWaiting = g.Count
+	out := make([]*v1.AgentAccount, 0, len(rows))
+	for _, row := range rows {
+		a, err := r.accountPB(row)
+		if err != nil {
+			return nil, err
 		}
-	}
-	var err error
-	if out.Workspaces, err = workspaceQuery.Count(ctx); err != nil {
-		return nil, err
-	}
-	if out.Providers, err = providerQuery.Count(ctx); err != nil {
-		return nil, err
-	}
-	var mcps []struct {
-		Status string `json:"status"`
-		Count  int    `json:"count"`
-	}
-	if err := mcpQuery.GroupBy(agentmcpserver.FieldStatus).Aggregate(gen.Count()).Scan(ctx, &mcps); err != nil {
-		return nil, err
-	}
-	for _, g := range mcps {
-		out.McpServers += g.Count
-		if g.Status == "ok" {
-			out.McpOK = g.Count
-		}
-	}
-	var skills []struct {
-		Enabled bool `json:"enabled"`
-		Count   int  `json:"count"`
-	}
-	if err := skillQuery.GroupBy(agentskill.FieldEnabled).Aggregate(gen.Count()).Scan(ctx, &skills); err != nil {
-		return nil, err
-	}
-	for _, g := range skills {
-		out.Skills += g.Count
-		if g.Enabled {
-			out.SkillsEnabled = g.Count
-		}
-	}
-	var runtimes []struct {
-		Ready    bool `json:"ready"`
-		LoggedIn bool `json:"logged_in"`
-		Count    int  `json:"count"`
-	}
-	if err := db.AgentRuntime.Query().
-		GroupBy(agentruntime.FieldReady, agentruntime.FieldLoggedIn).
-		Aggregate(gen.Count()).
-		Scan(ctx, &runtimes); err != nil {
-		return nil, err
-	}
-	for _, g := range runtimes {
-		out.Runtimes += g.Count
-		if g.Ready {
-			out.RuntimesReady += g.Count
-			if g.LoggedIn {
-				out.Logins += g.Count
-			}
-		}
+		out = append(out, a)
 	}
 	return out, nil
 }
 
-// AgentUsers 这些用户的名称和用户名（怎么显示由页面决定）。
-func (r *agentRepo) AgentUsers(ctx context.Context, ids []string) ([]biz.AgentUser, error) {
-	if len(ids) == 0 {
-		return nil, nil
-	}
-	rows, err := r.data.db.User.Query().
-		Where(user.IDIn(ids...)).
-		Select(user.FieldID, user.FieldName, user.FieldUsername).
-		All(ctx)
+func (r *agentSettingRepo) GetAccount(ctx context.Context, id string) (*v1.AgentAccount, error) {
+	row, err := r.data.db.AgentAccount.Get(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]biz.AgentUser, 0, len(rows))
-	for _, u := range rows {
-		out = append(out, biz.AgentUser{ID: u.ID, Name: u.Name, Username: u.Username})
+	return r.accountPB(row)
+}
+
+func (r *agentSettingRepo) CreateAccount(ctx context.Context, a *v1.AgentAccount) error {
+	key, err := r.seal(a.ApiKey)
+	if err != nil {
+		return err
+	}
+	node, err := r.seal(a.GetProxy().GetNode())
+	if err != nil {
+		return err
+	}
+	return r.data.db.AgentAccount.Create().SetID(a.Id).SetName(a.Name).SetVendor(int32(a.Vendor)).SetBaseURL(a.BaseUrl).
+		SetAPIKey(key).SetModels(accountModels(a.Models)).SetModel(a.Model).SetFastModel(a.FastModel).
+		SetProxyNode(node).SetProxyTimezone(a.GetProxy().GetTimezone()).SetProxyLocale(a.GetProxy().GetLocale()).Exec(ctx)
+}
+
+func (r *agentSettingRepo) UpdateAccount(ctx context.Context, a *v1.AgentAccount) error {
+	key, err := r.seal(a.ApiKey)
+	if err != nil {
+		return err
+	}
+	node, err := r.seal(a.GetProxy().GetNode())
+	if err != nil {
+		return err
+	}
+	return r.data.db.AgentAccount.UpdateOneID(a.Id).SetName(a.Name).SetBaseURL(a.BaseUrl).
+		SetAPIKey(key).SetModels(accountModels(a.Models)).SetModel(a.Model).SetFastModel(a.FastModel).
+		SetProxyNode(node).SetProxyTimezone(a.GetProxy().GetTimezone()).SetProxyLocale(a.GetProxy().GetLocale()).Exec(ctx)
+}
+
+func accountModels(in []*v1.AgentAccountModel) []schema.AccountModel {
+	out := make([]schema.AccountModel, 0, len(in))
+	for _, m := range in {
+		am := schema.AccountModel{ID: m.Id, ContextWindow: m.ContextWindow, MaxOutput: m.MaxOutput}
+		for _, lv := range m.Levels {
+			am.Levels = append(am.Levels, schema.ModelLevel{Name: lv.Name, Value: lv.Value})
+		}
+		out = append(out, am)
+	}
+	return out
+}
+
+func accountModelsPB(in []schema.AccountModel) []*v1.AgentAccountModel {
+	out := make([]*v1.AgentAccountModel, 0, len(in))
+	for _, m := range in {
+		pm := &v1.AgentAccountModel{Id: m.ID, ContextWindow: m.ContextWindow, MaxOutput: m.MaxOutput}
+		for _, lv := range m.Levels {
+			pm.Levels = append(pm.Levels, &v1.AgentModelLevel{Name: lv.Name, Value: lv.Value})
+		}
+		out = append(out, pm)
+	}
+	return out
+}
+
+func (r *agentSettingRepo) SaveAccountTest(ctx context.Context, id string, at time.Time, testErr string, latency int64, balance string) error {
+	return r.data.db.AgentAccount.UpdateOneID(id).SetTestedAt(at).SetTestError(testErr).SetLatencyMs(latency).SetBalance(balance).Exec(ctx)
+}
+
+// DeleteAccount 删掉第三方接口：上次在新会话里选了它的 Agent、以它为默认账户的项目改回用 Agent 自己的登录
+// （Agent 上次选的模型、推理强度、速度是这个接口的，一起清掉）。
+func (r *agentSettingRepo) DeleteAccount(ctx context.Context, id string) error {
+	tx, err := r.data.db.Tx(ctx)
+	if err != nil {
+		return err
+	}
+	if err := tx.Agent.Update().Where(agent.LastAccountID(id)).SetLastAccountID("").
+		SetModel("").SetEffort("").SetServiceTier("").Exec(ctx); err != nil {
+		_ = tx.Rollback()
+		return err
+	}
+	if err := tx.AgentProject.Update().Where(agentproject.DefaultAccountID(id)).SetDefaultAccountID("").Exec(ctx); err != nil {
+		_ = tx.Rollback()
+		return err
+	}
+	if err := tx.AgentAccount.DeleteOneID(id).Exec(ctx); err != nil {
+		_ = tx.Rollback()
+		return err
+	}
+	return tx.Commit()
+}
+
+func (r *agentSettingRepo) AccountNameTaken(ctx context.Context, name, except string) (bool, error) {
+	return r.data.db.AgentAccount.Query().Where(agentaccount.Name(name), agentaccount.IDNEQ(except)).Exist(ctx)
+}
+
+// —— 项目 ——
+
+func projectPB(row *gen.AgentProject) *v1.AgentProject {
+	return &v1.AgentProject{
+		Id: row.ID, Name: row.Name, Path: row.Path, State: v1.AgentProjectState(row.State), Error: row.Error,
+		DefaultAgentId: row.DefaultAgentID, DefaultAccount: &v1.AgentAccountRef{AccountId: row.DefaultAccountID},
+		Defaults: optionsPB(row.Model, row.Effort, row.PermissionMode, row.Sandbox, row.Approval, row.AcpMode, row.OutputStyle, row.ServiceTier,
+			row.ApprovalsReviewer),
+	}
+}
+
+func (r *agentSettingRepo) ListProjects(ctx context.Context) ([]*v1.AgentProject, error) {
+	rows, err := r.data.db.AgentProject.Query().Order(gen.Asc(agentproject.FieldName)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*v1.AgentProject, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, projectPB(row))
 	}
 	return out, nil
 }
 
-// AllAgentUsers 所有用户的名称和用户名，按用户名排（Agent 管理页给共享的 MCP、技能选人）。
-func (r *agentRepo) AllAgentUsers(ctx context.Context) ([]biz.AgentUser, error) {
-	rows, err := r.data.db.User.Query().
-		Order(gen.Asc(user.FieldUsername)).
-		Select(user.FieldID, user.FieldName, user.FieldUsername).
-		All(ctx)
+func (r *agentSettingRepo) GetProject(ctx context.Context, id string) (*v1.AgentProject, error) {
+	row, err := r.data.db.AgentProject.Get(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]biz.AgentUser, 0, len(rows))
-	for _, u := range rows {
-		out = append(out, biz.AgentUser{ID: u.ID, Name: u.Name, Username: u.Username})
+	return projectPB(row), nil
+}
+
+func (r *agentSettingRepo) CreateProject(ctx context.Context, p *v1.AgentProject) error {
+	o := p.GetDefaults()
+	c := r.data.db.AgentProject.Create().SetID(p.Id).SetName(p.Name).SetPath(p.Path).SetState(int32(p.State)).
+		SetDefaultAgentID(p.DefaultAgentId).SetDefaultAccountID(p.GetDefaultAccount().GetAccountId())
+	setOptions(c.Mutation(), o)
+	return c.Exec(ctx)
+}
+
+func (r *agentSettingRepo) UpdateProject(ctx context.Context, p *v1.AgentProject) error {
+	o := p.GetDefaults()
+	u := r.data.db.AgentProject.UpdateOneID(p.Id).SetName(p.Name).
+		SetDefaultAgentID(p.DefaultAgentId).SetDefaultAccountID(p.GetDefaultAccount().GetAccountId())
+	setOptions(u.Mutation(), o)
+	return u.Exec(ctx)
+}
+
+func (r *agentSettingRepo) SetProjectState(ctx context.Context, id string, state v1.AgentProjectState, errText string) error {
+	return r.data.db.AgentProject.UpdateOneID(id).SetState(int32(state)).SetError(errText).Exec(ctx)
+}
+
+func (r *agentSettingRepo) DeleteProject(ctx context.Context, id string) error {
+	return r.data.db.AgentProject.DeleteOneID(id).Exec(ctx)
+}
+
+func (r *agentSettingRepo) ProjectPathTaken(ctx context.Context, path string) (bool, error) {
+	return r.data.db.AgentProject.Query().Where(agentproject.Path(path)).Exist(ctx)
+}
+
+// —— MCP 服务器 ——
+
+func (r *agentSettingRepo) serverPB(row *gen.AgentServer) (*v1.AgentServer, error) {
+	env, headers := &v1.AgentSecretEntries{}, &v1.AgentSecretEntries{}
+	if err := r.openMessage(row.Env, env); err != nil {
+		return nil, err
+	}
+	if err := r.openMessage(row.Headers, headers); err != nil {
+		return nil, err
+	}
+	return &v1.AgentServer{
+		Id: row.ID, Name: row.Name, Description: row.Description, Transport: v1.AgentMcpTransport(row.Transport),
+		Command: row.Command, Args: row.Args, Url: row.URL, Env: env.Entries, Headers: headers.Entries, DefaultOn: row.DefaultOn,
+	}, nil
+}
+
+func (r *agentSettingRepo) ListServers(ctx context.Context) ([]*v1.AgentServer, error) {
+	rows, err := r.data.db.AgentServer.Query().Order(gen.Asc(agentserver.FieldName)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*v1.AgentServer, 0, len(rows))
+	for _, row := range rows {
+		s, err := r.serverPB(row)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, s)
 	}
 	return out, nil
 }
 
-func nonNilStrings(in []string) []string {
-	if in == nil {
-		return []string{}
+func (r *agentSettingRepo) GetServer(ctx context.Context, id string) (*v1.AgentServer, error) {
+	row, err := r.data.db.AgentServer.Get(ctx, id)
+	if err != nil {
+		return nil, err
 	}
-	return in
+	return r.serverPB(row)
+}
+
+func (r *agentSettingRepo) SaveServer(ctx context.Context, s *v1.AgentServer, create bool) error {
+	env, err := r.sealMessage(&v1.AgentSecretEntries{Entries: s.Env})
+	if err != nil {
+		return err
+	}
+	headers, err := r.sealMessage(&v1.AgentSecretEntries{Entries: s.Headers})
+	if err != nil {
+		return err
+	}
+	if create {
+		return r.data.db.AgentServer.Create().SetID(s.Id).SetName(s.Name).SetDescription(s.Description).SetTransport(int32(s.Transport)).
+			SetCommand(s.Command).SetArgs(s.Args).SetURL(s.Url).SetEnv(env).SetHeaders(headers).SetDefaultOn(s.DefaultOn).Exec(ctx)
+	}
+	return r.data.db.AgentServer.UpdateOneID(s.Id).SetName(s.Name).SetDescription(s.Description).SetTransport(int32(s.Transport)).
+		SetCommand(s.Command).SetArgs(s.Args).SetURL(s.Url).SetEnv(env).SetHeaders(headers).SetDefaultOn(s.DefaultOn).Exec(ctx)
+}
+
+func (r *agentSettingRepo) DeleteServer(ctx context.Context, id string) error {
+	return r.data.db.AgentServer.DeleteOneID(id).Exec(ctx)
+}
+
+func (r *agentSettingRepo) SetServerDefault(ctx context.Context, id string, on bool) error {
+	return r.data.db.AgentServer.UpdateOneID(id).SetDefaultOn(on).Exec(ctx)
+}
+
+func (r *agentSettingRepo) ServerNameTaken(ctx context.Context, name, except string) (bool, error) {
+	return r.data.db.AgentServer.Query().Where(agentserver.Name(name), agentserver.IDNEQ(except)).Exist(ctx)
+}
+
+// —— 技能 ——
+
+func skillPB(row *gen.AgentSkillPack) *v1.AgentSkill {
+	return &v1.AgentSkill{Id: row.ID, Name: row.Name, Source: v1.AgentSkillSource(row.Source), Enabled: row.Enabled}
+}
+
+func (r *agentSettingRepo) ListSkills(ctx context.Context, enabledOnly bool) ([]*v1.AgentSkill, error) {
+	q := r.data.db.AgentSkillPack.Query()
+	if enabledOnly {
+		q = q.Where(agentskillpack.Enabled(true))
+	}
+	rows, err := q.Order(gen.Asc(agentskillpack.FieldName)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*v1.AgentSkill, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, skillPB(row))
+	}
+	return out, nil
+}
+
+func (r *agentSettingRepo) GetSkill(ctx context.Context, id string) (*v1.AgentSkill, error) {
+	row, err := r.data.db.AgentSkillPack.Get(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return skillPB(row), nil
+}
+
+func (r *agentSettingRepo) CreateSkill(ctx context.Context, s *v1.AgentSkill) error {
+	return r.data.db.AgentSkillPack.Create().SetID(s.Id).SetName(s.Name).SetSource(int32(s.Source)).SetEnabled(s.Enabled).Exec(ctx)
+}
+
+func (r *agentSettingRepo) RenameSkill(ctx context.Context, id, name string) error {
+	return r.data.db.AgentSkillPack.UpdateOneID(id).SetName(name).Exec(ctx)
+}
+
+func (r *agentSettingRepo) SetSkillEnabled(ctx context.Context, id string, on bool) error {
+	return r.data.db.AgentSkillPack.UpdateOneID(id).SetEnabled(on).Exec(ctx)
+}
+
+func (r *agentSettingRepo) DeleteSkill(ctx context.Context, id string) error {
+	return r.data.db.AgentSkillPack.DeleteOneID(id).Exec(ctx)
+}
+
+func (r *agentSettingRepo) SkillNameTaken(ctx context.Context, name, except string) (bool, error) {
+	return r.data.db.AgentSkillPack.Query().Where(agentskillpack.Name(name), agentskillpack.IDNEQ(except)).Exist(ctx)
+}
+
+// —— 钩子 ——
+
+func hookPB(row *gen.AgentHook) *v1.AgentHook {
+	return &v1.AgentHook{Id: row.ID, Event: v1.AgentHookEvent(row.Event), Matcher: row.Matcher, Command: row.Command, Timeout: row.Timeout, Enabled: row.Enabled}
+}
+
+func (r *agentSettingRepo) ListHooks(ctx context.Context, enabledOnly bool) ([]*v1.AgentHook, error) {
+	q := r.data.db.AgentHook.Query()
+	if enabledOnly {
+		q = q.Where(agenthook.Enabled(true))
+	}
+	rows, err := q.Order(gen.Asc(agenthook.FieldEvent), gen.Asc(agenthook.FieldCreateTime)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*v1.AgentHook, 0, len(rows))
+	for _, row := range rows {
+		out = append(out, hookPB(row))
+	}
+	return out, nil
+}
+
+func (r *agentSettingRepo) GetHook(ctx context.Context, id string) (*v1.AgentHook, error) {
+	row, err := r.data.db.AgentHook.Get(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	return hookPB(row), nil
+}
+
+func (r *agentSettingRepo) SaveHook(ctx context.Context, h *v1.AgentHook, create bool) error {
+	if create {
+		return r.data.db.AgentHook.Create().SetID(h.Id).SetEvent(int32(h.Event)).SetMatcher(h.Matcher).SetCommand(h.Command).
+			SetTimeout(h.Timeout).SetEnabled(h.Enabled).Exec(ctx)
+	}
+	return r.data.db.AgentHook.UpdateOneID(h.Id).SetEvent(int32(h.Event)).SetMatcher(h.Matcher).SetCommand(h.Command).
+		SetTimeout(h.Timeout).SetEnabled(h.Enabled).Exec(ctx)
+}
+
+func (r *agentSettingRepo) SetHookEnabled(ctx context.Context, id string, on bool) error {
+	return r.data.db.AgentHook.UpdateOneID(id).SetEnabled(on).Exec(ctx)
+}
+
+func (r *agentSettingRepo) DeleteHook(ctx context.Context, id string) error {
+	return r.data.db.AgentHook.DeleteOneID(id).Exec(ctx)
 }

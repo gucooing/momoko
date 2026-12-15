@@ -5,6 +5,7 @@
 // source: v1/network.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -22,6 +23,43 @@ export enum PortForwardStatus {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function portForwardStatusFromJSON(object: any): PortForwardStatus {
+  switch (object) {
+    case 0:
+    case "PORT_FORWARD_STATUS_UNSPECIFIED":
+      return PortForwardStatus.PORT_FORWARD_STATUS_UNSPECIFIED;
+    case 1:
+    case "PORT_FORWARD_STATUS_RUNNING":
+      return PortForwardStatus.PORT_FORWARD_STATUS_RUNNING;
+    case 2:
+    case "PORT_FORWARD_STATUS_STOPPED":
+      return PortForwardStatus.PORT_FORWARD_STATUS_STOPPED;
+    case 3:
+    case "PORT_FORWARD_STATUS_ERROR":
+      return PortForwardStatus.PORT_FORWARD_STATUS_ERROR;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return PortForwardStatus.UNRECOGNIZED;
+  }
+}
+
+export function portForwardStatusToJSON(object: PortForwardStatus): string {
+  switch (object) {
+    case PortForwardStatus.PORT_FORWARD_STATUS_UNSPECIFIED:
+      return "PORT_FORWARD_STATUS_UNSPECIFIED";
+    case PortForwardStatus.PORT_FORWARD_STATUS_RUNNING:
+      return "PORT_FORWARD_STATUS_RUNNING";
+    case PortForwardStatus.PORT_FORWARD_STATUS_STOPPED:
+      return "PORT_FORWARD_STATUS_STOPPED";
+    case PortForwardStatus.PORT_FORWARD_STATUS_ERROR:
+      return "PORT_FORWARD_STATUS_ERROR";
+    case PortForwardStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 export enum PortForwardType {
   /** PORT_FORWARD_TYPE_UNSPECIFIED - 未指定 */
   PORT_FORWARD_TYPE_UNSPECIFIED = "PORT_FORWARD_TYPE_UNSPECIFIED",
@@ -30,6 +68,38 @@ export enum PortForwardType {
   /** PORT_FORWARD_TYPE_UDP - UDP */
   PORT_FORWARD_TYPE_UDP = "PORT_FORWARD_TYPE_UDP",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function portForwardTypeFromJSON(object: any): PortForwardType {
+  switch (object) {
+    case 0:
+    case "PORT_FORWARD_TYPE_UNSPECIFIED":
+      return PortForwardType.PORT_FORWARD_TYPE_UNSPECIFIED;
+    case 1:
+    case "PORT_FORWARD_TYPE_TCP":
+      return PortForwardType.PORT_FORWARD_TYPE_TCP;
+    case 2:
+    case "PORT_FORWARD_TYPE_UDP":
+      return PortForwardType.PORT_FORWARD_TYPE_UDP;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return PortForwardType.UNRECOGNIZED;
+  }
+}
+
+export function portForwardTypeToJSON(object: PortForwardType): string {
+  switch (object) {
+    case PortForwardType.PORT_FORWARD_TYPE_UNSPECIFIED:
+      return "PORT_FORWARD_TYPE_UNSPECIFIED";
+    case PortForwardType.PORT_FORWARD_TYPE_TCP:
+      return "PORT_FORWARD_TYPE_TCP";
+    case PortForwardType.PORT_FORWARD_TYPE_UDP:
+      return "PORT_FORWARD_TYPE_UDP";
+    case PortForwardType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 export interface ListPortForwardsRequest {
@@ -347,4 +417,950 @@ export interface PortForwardInfo {
     | undefined;
   /** 开机自启（服务启动时自动运行；关闭时服务重启后保持停用） */
   autoStart: boolean;
+}
+
+export const ListPortForwardsRequest: MessageFns<ListPortForwardsRequest> = {
+  fromJSON(object: any): ListPortForwardsRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      type: isSet(object.type) ? portForwardTypeFromJSON(object.type) : undefined,
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : undefined,
+      status: isSet(object.status) ? portForwardStatusFromJSON(object.status) : undefined,
+    };
+  },
+
+  toJSON(message: ListPortForwardsRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.type !== undefined) {
+      obj.type = portForwardTypeToJSON(message.type);
+    }
+    if (message.isEnable !== undefined) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.status !== undefined) {
+      obj.status = portForwardStatusToJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const ListPortForwardsResponse: MessageFns<ListPortForwardsResponse> = {
+  fromJSON(object: any): ListPortForwardsResponse {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      infos: globalThis.Array.isArray(object?.infos)
+        ? object.infos.map((e: any) => PortForwardInfo.fromJSON(e))
+        : [],
+      overview: isSet(object.overview) ? PortForwardOverview.fromJSON(object.overview) : undefined,
+    };
+  },
+
+  toJSON(message: ListPortForwardsResponse): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.infos?.length) {
+      obj.infos = message.infos.map((e) => PortForwardInfo.toJSON(e));
+    }
+    if (message.overview !== undefined) {
+      obj.overview = PortForwardOverview.toJSON(message.overview);
+    }
+    return obj;
+  },
+};
+
+export const PortForwardOverview: MessageFns<PortForwardOverview> = {
+  fromJSON(object: any): PortForwardOverview {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      running: isSet(object.running) ? globalThis.Number(object.running) : 0,
+      stopped: isSet(object.stopped) ? globalThis.Number(object.stopped) : 0,
+      error: isSet(object.error) ? globalThis.Number(object.error) : 0,
+      tcp: isSet(object.tcp) ? globalThis.Number(object.tcp) : 0,
+      udp: isSet(object.udp) ? globalThis.Number(object.udp) : 0,
+      activeConnections: isSet(object.activeConnections)
+        ? globalThis.Number(object.activeConnections)
+        : isSet(object.active_connections)
+        ? globalThis.Number(object.active_connections)
+        : 0,
+      rateIn: isSet(object.rateIn)
+        ? globalThis.Number(object.rateIn)
+        : isSet(object.rate_in)
+        ? globalThis.Number(object.rate_in)
+        : 0,
+      rateOut: isSet(object.rateOut)
+        ? globalThis.Number(object.rateOut)
+        : isSet(object.rate_out)
+        ? globalThis.Number(object.rate_out)
+        : 0,
+      todayBytesIn: isSet(object.todayBytesIn)
+        ? globalThis.Number(object.todayBytesIn)
+        : isSet(object.today_bytes_in)
+        ? globalThis.Number(object.today_bytes_in)
+        : 0,
+      todayBytesOut: isSet(object.todayBytesOut)
+        ? globalThis.Number(object.todayBytesOut)
+        : isSet(object.today_bytes_out)
+        ? globalThis.Number(object.today_bytes_out)
+        : 0,
+      yesterdayBytes: isSet(object.yesterdayBytes)
+        ? globalThis.Number(object.yesterdayBytes)
+        : isSet(object.yesterday_bytes)
+        ? globalThis.Number(object.yesterday_bytes)
+        : 0,
+      todayPeakConnections: isSet(object.todayPeakConnections)
+        ? globalThis.Number(object.todayPeakConnections)
+        : isSet(object.today_peak_connections)
+        ? globalThis.Number(object.today_peak_connections)
+        : 0,
+      todayPeakTime: isSet(object.todayPeakTime)
+        ? fromJsonTimestamp(object.todayPeakTime)
+        : isSet(object.today_peak_time)
+        ? fromJsonTimestamp(object.today_peak_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PortForwardOverview): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.running !== 0) {
+      obj.running = Math.round(message.running);
+    }
+    if (message.stopped !== 0) {
+      obj.stopped = Math.round(message.stopped);
+    }
+    if (message.error !== 0) {
+      obj.error = Math.round(message.error);
+    }
+    if (message.tcp !== 0) {
+      obj.tcp = Math.round(message.tcp);
+    }
+    if (message.udp !== 0) {
+      obj.udp = Math.round(message.udp);
+    }
+    if (message.activeConnections !== 0) {
+      obj.activeConnections = Math.round(message.activeConnections);
+    }
+    if (message.rateIn !== 0) {
+      obj.rateIn = Math.round(message.rateIn);
+    }
+    if (message.rateOut !== 0) {
+      obj.rateOut = Math.round(message.rateOut);
+    }
+    if (message.todayBytesIn !== 0) {
+      obj.todayBytesIn = Math.round(message.todayBytesIn);
+    }
+    if (message.todayBytesOut !== 0) {
+      obj.todayBytesOut = Math.round(message.todayBytesOut);
+    }
+    if (message.yesterdayBytes !== 0) {
+      obj.yesterdayBytes = Math.round(message.yesterdayBytes);
+    }
+    if (message.todayPeakConnections !== 0) {
+      obj.todayPeakConnections = Math.round(message.todayPeakConnections);
+    }
+    if (message.todayPeakTime !== undefined) {
+      obj.todayPeakTime = message.todayPeakTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const CreatePortForwardRequest: MessageFns<CreatePortForwardRequest> = {
+  fromJSON(object: any): CreatePortForwardRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      type: isSet(object.type) ? portForwardTypeFromJSON(object.type) : PortForwardType.PORT_FORWARD_TYPE_UNSPECIFIED,
+      listenAddress: isSet(object.listenAddress)
+        ? globalThis.String(object.listenAddress)
+        : isSet(object.listen_address)
+        ? globalThis.String(object.listen_address)
+        : "",
+      listenPort: isSet(object.listenPort)
+        ? globalThis.Number(object.listenPort)
+        : isSet(object.listen_port)
+        ? globalThis.Number(object.listen_port)
+        : 0,
+      targetAddress: isSet(object.targetAddress)
+        ? globalThis.String(object.targetAddress)
+        : isSet(object.target_address)
+        ? globalThis.String(object.target_address)
+        : "",
+      targetPort: isSet(object.targetPort)
+        ? globalThis.Number(object.targetPort)
+        : isSet(object.target_port)
+        ? globalThis.Number(object.target_port)
+        : 0,
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : false,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : false,
+    };
+  },
+
+  toJSON(message: CreatePortForwardRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.type !== PortForwardType.PORT_FORWARD_TYPE_UNSPECIFIED) {
+      obj.type = portForwardTypeToJSON(message.type);
+    }
+    if (message.listenAddress !== "") {
+      obj.listenAddress = message.listenAddress;
+    }
+    if (message.listenPort !== 0) {
+      obj.listenPort = Math.round(message.listenPort);
+    }
+    if (message.targetAddress !== "") {
+      obj.targetAddress = message.targetAddress;
+    }
+    if (message.targetPort !== 0) {
+      obj.targetPort = Math.round(message.targetPort);
+    }
+    if (message.isEnable !== false) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.autoStart !== false) {
+      obj.autoStart = message.autoStart;
+    }
+    return obj;
+  },
+};
+
+export const CreatePortForwardResponse: MessageFns<CreatePortForwardResponse> = {
+  fromJSON(object: any): CreatePortForwardResponse {
+    return { info: isSet(object.info) ? PortForwardInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: CreatePortForwardResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = PortForwardInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const GetPortForwardRequest: MessageFns<GetPortForwardRequest> = {
+  fromJSON(object: any): GetPortForwardRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetPortForwardRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetPortForwardResponse: MessageFns<GetPortForwardResponse> = {
+  fromJSON(object: any): GetPortForwardResponse {
+    return { info: isSet(object.info) ? PortForwardInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: GetPortForwardResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = PortForwardInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const UpdatePortForwardRequest: MessageFns<UpdatePortForwardRequest> = {
+  fromJSON(object: any): UpdatePortForwardRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      type: isSet(object.type) ? portForwardTypeFromJSON(object.type) : undefined,
+      listenAddress: isSet(object.listenAddress)
+        ? globalThis.String(object.listenAddress)
+        : isSet(object.listen_address)
+        ? globalThis.String(object.listen_address)
+        : undefined,
+      listenPort: isSet(object.listenPort)
+        ? globalThis.Number(object.listenPort)
+        : isSet(object.listen_port)
+        ? globalThis.Number(object.listen_port)
+        : undefined,
+      targetAddress: isSet(object.targetAddress)
+        ? globalThis.String(object.targetAddress)
+        : isSet(object.target_address)
+        ? globalThis.String(object.target_address)
+        : undefined,
+      targetPort: isSet(object.targetPort)
+        ? globalThis.Number(object.targetPort)
+        : isSet(object.target_port)
+        ? globalThis.Number(object.target_port)
+        : undefined,
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : undefined,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : undefined,
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : undefined,
+    };
+  },
+
+  toJSON(message: UpdatePortForwardRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.type !== undefined) {
+      obj.type = portForwardTypeToJSON(message.type);
+    }
+    if (message.listenAddress !== undefined) {
+      obj.listenAddress = message.listenAddress;
+    }
+    if (message.listenPort !== undefined) {
+      obj.listenPort = Math.round(message.listenPort);
+    }
+    if (message.targetAddress !== undefined) {
+      obj.targetAddress = message.targetAddress;
+    }
+    if (message.targetPort !== undefined) {
+      obj.targetPort = Math.round(message.targetPort);
+    }
+    if (message.isEnable !== undefined) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.remark !== undefined) {
+      obj.remark = message.remark;
+    }
+    if (message.autoStart !== undefined) {
+      obj.autoStart = message.autoStart;
+    }
+    return obj;
+  },
+};
+
+export const UpdatePortForwardResponse: MessageFns<UpdatePortForwardResponse> = {
+  fromJSON(object: any): UpdatePortForwardResponse {
+    return { info: isSet(object.info) ? PortForwardInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: UpdatePortForwardResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = PortForwardInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const DeletePortForwardRequest: MessageFns<DeletePortForwardRequest> = {
+  fromJSON(object: any): DeletePortForwardRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeletePortForwardRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeletePortForwardResponse: MessageFns<DeletePortForwardResponse> = {
+  fromJSON(_: any): DeletePortForwardResponse {
+    return {};
+  },
+
+  toJSON(_: DeletePortForwardResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetPortForwardStatsRequest: MessageFns<GetPortForwardStatsRequest> = {
+  fromJSON(object: any): GetPortForwardStatsRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      startTimeMs: isSet(object.startTimeMs)
+        ? globalThis.Number(object.startTimeMs)
+        : isSet(object.start_time_ms)
+        ? globalThis.Number(object.start_time_ms)
+        : 0,
+      endTimeMs: isSet(object.endTimeMs)
+        ? globalThis.Number(object.endTimeMs)
+        : isSet(object.end_time_ms)
+        ? globalThis.Number(object.end_time_ms)
+        : 0,
+    };
+  },
+
+  toJSON(message: GetPortForwardStatsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.startTimeMs !== 0) {
+      obj.startTimeMs = Math.round(message.startTimeMs);
+    }
+    if (message.endTimeMs !== 0) {
+      obj.endTimeMs = Math.round(message.endTimeMs);
+    }
+    return obj;
+  },
+};
+
+export const GetPortForwardStatsResponse: MessageFns<GetPortForwardStatsResponse> = {
+  fromJSON(object: any): GetPortForwardStatsResponse {
+    return {
+      snapshot: isSet(object.snapshot) ? PortForwardStat.fromJSON(object.snapshot) : undefined,
+      points: globalThis.Array.isArray(object?.points)
+        ? object.points.map((e: any) => PortForwardStatPoint.fromJSON(e))
+        : [],
+      sampleIntervalSeconds: isSet(object.sampleIntervalSeconds)
+        ? globalThis.Number(object.sampleIntervalSeconds)
+        : isSet(object.sample_interval_seconds)
+        ? globalThis.Number(object.sample_interval_seconds)
+        : 0,
+      connections: globalThis.Array.isArray(object?.connections)
+        ? object.connections.map((e: any) => PortForwardConnection.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetPortForwardStatsResponse): unknown {
+    const obj: any = {};
+    if (message.snapshot !== undefined) {
+      obj.snapshot = PortForwardStat.toJSON(message.snapshot);
+    }
+    if (message.points?.length) {
+      obj.points = message.points.map((e) => PortForwardStatPoint.toJSON(e));
+    }
+    if (message.sampleIntervalSeconds !== 0) {
+      obj.sampleIntervalSeconds = Math.round(message.sampleIntervalSeconds);
+    }
+    if (message.connections?.length) {
+      obj.connections = message.connections.map((e) => PortForwardConnection.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const PortForwardConnection: MessageFns<PortForwardConnection> = {
+  fromJSON(object: any): PortForwardConnection {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      remoteAddr: isSet(object.remoteAddr)
+        ? globalThis.String(object.remoteAddr)
+        : isSet(object.remote_addr)
+        ? globalThis.String(object.remote_addr)
+        : "",
+      lan: isSet(object.lan) ? globalThis.Boolean(object.lan) : false,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      bytesIn: isSet(object.bytesIn)
+        ? globalThis.Number(object.bytesIn)
+        : isSet(object.bytes_in)
+        ? globalThis.Number(object.bytes_in)
+        : 0,
+      bytesOut: isSet(object.bytesOut)
+        ? globalThis.Number(object.bytesOut)
+        : isSet(object.bytes_out)
+        ? globalThis.Number(object.bytes_out)
+        : 0,
+    };
+  },
+
+  toJSON(message: PortForwardConnection): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.remoteAddr !== "") {
+      obj.remoteAddr = message.remoteAddr;
+    }
+    if (message.lan !== false) {
+      obj.lan = message.lan;
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.bytesIn !== 0) {
+      obj.bytesIn = Math.round(message.bytesIn);
+    }
+    if (message.bytesOut !== 0) {
+      obj.bytesOut = Math.round(message.bytesOut);
+    }
+    return obj;
+  },
+};
+
+export const ClosePortForwardConnectionsRequest: MessageFns<ClosePortForwardConnectionsRequest> = {
+  fromJSON(object: any): ClosePortForwardConnectionsRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      connIds: globalThis.Array.isArray(object?.connIds)
+        ? object.connIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.conn_ids)
+        ? object.conn_ids.map((e: any) =>
+          globalThis.String(e)
+        )
+        : [],
+      all: isSet(object.all) ? globalThis.Boolean(object.all) : false,
+    };
+  },
+
+  toJSON(message: ClosePortForwardConnectionsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.connIds?.length) {
+      obj.connIds = message.connIds;
+    }
+    if (message.all !== false) {
+      obj.all = message.all;
+    }
+    return obj;
+  },
+};
+
+export const ClosePortForwardConnectionsResponse: MessageFns<ClosePortForwardConnectionsResponse> = {
+  fromJSON(object: any): ClosePortForwardConnectionsResponse {
+    return { closed: isSet(object.closed) ? globalThis.Number(object.closed) : 0 };
+  },
+
+  toJSON(message: ClosePortForwardConnectionsResponse): unknown {
+    const obj: any = {};
+    if (message.closed !== 0) {
+      obj.closed = Math.round(message.closed);
+    }
+    return obj;
+  },
+};
+
+export const ResetPortForwardTrafficRequest: MessageFns<ResetPortForwardTrafficRequest> = {
+  fromJSON(object: any): ResetPortForwardTrafficRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: ResetPortForwardTrafficRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const ResetPortForwardTrafficResponse: MessageFns<ResetPortForwardTrafficResponse> = {
+  fromJSON(object: any): ResetPortForwardTrafficResponse {
+    return { info: isSet(object.info) ? PortForwardInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: ResetPortForwardTrafficResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = PortForwardInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const PortForwardStat: MessageFns<PortForwardStat> = {
+  fromJSON(object: any): PortForwardStat {
+    return {
+      running: isSet(object.running) ? globalThis.Boolean(object.running) : false,
+      activeConnections: isSet(object.activeConnections)
+        ? globalThis.Number(object.activeConnections)
+        : isSet(object.active_connections)
+        ? globalThis.Number(object.active_connections)
+        : 0,
+      totalConnections: isSet(object.totalConnections)
+        ? globalThis.Number(object.totalConnections)
+        : isSet(object.total_connections)
+        ? globalThis.Number(object.total_connections)
+        : 0,
+      bytesIn: isSet(object.bytesIn)
+        ? globalThis.Number(object.bytesIn)
+        : isSet(object.bytes_in)
+        ? globalThis.Number(object.bytes_in)
+        : 0,
+      bytesOut: isSet(object.bytesOut)
+        ? globalThis.Number(object.bytesOut)
+        : isSet(object.bytes_out)
+        ? globalThis.Number(object.bytes_out)
+        : 0,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      rateIn: isSet(object.rateIn)
+        ? globalThis.Number(object.rateIn)
+        : isSet(object.rate_in)
+        ? globalThis.Number(object.rate_in)
+        : 0,
+      rateOut: isSet(object.rateOut)
+        ? globalThis.Number(object.rateOut)
+        : isSet(object.rate_out)
+        ? globalThis.Number(object.rate_out)
+        : 0,
+      totalBytesIn: isSet(object.totalBytesIn)
+        ? globalThis.Number(object.totalBytesIn)
+        : isSet(object.total_bytes_in)
+        ? globalThis.Number(object.total_bytes_in)
+        : 0,
+      totalBytesOut: isSet(object.totalBytesOut)
+        ? globalThis.Number(object.totalBytesOut)
+        : isSet(object.total_bytes_out)
+        ? globalThis.Number(object.total_bytes_out)
+        : 0,
+    };
+  },
+
+  toJSON(message: PortForwardStat): unknown {
+    const obj: any = {};
+    if (message.running !== false) {
+      obj.running = message.running;
+    }
+    if (message.activeConnections !== 0) {
+      obj.activeConnections = Math.round(message.activeConnections);
+    }
+    if (message.totalConnections !== 0) {
+      obj.totalConnections = Math.round(message.totalConnections);
+    }
+    if (message.bytesIn !== 0) {
+      obj.bytesIn = Math.round(message.bytesIn);
+    }
+    if (message.bytesOut !== 0) {
+      obj.bytesOut = Math.round(message.bytesOut);
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.rateIn !== 0) {
+      obj.rateIn = Math.round(message.rateIn);
+    }
+    if (message.rateOut !== 0) {
+      obj.rateOut = Math.round(message.rateOut);
+    }
+    if (message.totalBytesIn !== 0) {
+      obj.totalBytesIn = Math.round(message.totalBytesIn);
+    }
+    if (message.totalBytesOut !== 0) {
+      obj.totalBytesOut = Math.round(message.totalBytesOut);
+    }
+    return obj;
+  },
+};
+
+export const PortForwardStatPoint: MessageFns<PortForwardStatPoint> = {
+  fromJSON(object: any): PortForwardStatPoint {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      activeConnections: isSet(object.activeConnections)
+        ? globalThis.Number(object.activeConnections)
+        : isSet(object.active_connections)
+        ? globalThis.Number(object.active_connections)
+        : 0,
+      bytesIn: isSet(object.bytesIn)
+        ? globalThis.Number(object.bytesIn)
+        : isSet(object.bytes_in)
+        ? globalThis.Number(object.bytes_in)
+        : 0,
+      bytesOut: isSet(object.bytesOut)
+        ? globalThis.Number(object.bytesOut)
+        : isSet(object.bytes_out)
+        ? globalThis.Number(object.bytes_out)
+        : 0,
+    };
+  },
+
+  toJSON(message: PortForwardStatPoint): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.activeConnections !== 0) {
+      obj.activeConnections = Math.round(message.activeConnections);
+    }
+    if (message.bytesIn !== 0) {
+      obj.bytesIn = Math.round(message.bytesIn);
+    }
+    if (message.bytesOut !== 0) {
+      obj.bytesOut = Math.round(message.bytesOut);
+    }
+    return obj;
+  },
+};
+
+export const PortForwardInfo: MessageFns<PortForwardInfo> = {
+  fromJSON(object: any): PortForwardInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      type: isSet(object.type) ? portForwardTypeFromJSON(object.type) : PortForwardType.PORT_FORWARD_TYPE_UNSPECIFIED,
+      listenAddress: isSet(object.listenAddress)
+        ? globalThis.String(object.listenAddress)
+        : isSet(object.listen_address)
+        ? globalThis.String(object.listen_address)
+        : "",
+      listenPort: isSet(object.listenPort)
+        ? globalThis.Number(object.listenPort)
+        : isSet(object.listen_port)
+        ? globalThis.Number(object.listen_port)
+        : 0,
+      targetAddress: isSet(object.targetAddress)
+        ? globalThis.String(object.targetAddress)
+        : isSet(object.target_address)
+        ? globalThis.String(object.target_address)
+        : "",
+      targetPort: isSet(object.targetPort)
+        ? globalThis.Number(object.targetPort)
+        : isSet(object.target_port)
+        ? globalThis.Number(object.target_port)
+        : 0,
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : false,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      activeConnections: isSet(object.activeConnections)
+        ? globalThis.Number(object.activeConnections)
+        : isSet(object.active_connections)
+        ? globalThis.Number(object.active_connections)
+        : 0,
+      totalConnections: isSet(object.totalConnections)
+        ? globalThis.Number(object.totalConnections)
+        : isSet(object.total_connections)
+        ? globalThis.Number(object.total_connections)
+        : 0,
+      bytesIn: isSet(object.bytesIn)
+        ? globalThis.Number(object.bytesIn)
+        : isSet(object.bytes_in)
+        ? globalThis.Number(object.bytes_in)
+        : 0,
+      bytesOut: isSet(object.bytesOut)
+        ? globalThis.Number(object.bytesOut)
+        : isSet(object.bytes_out)
+        ? globalThis.Number(object.bytes_out)
+        : 0,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      status: isSet(object.status)
+        ? portForwardStatusFromJSON(object.status)
+        : PortForwardStatus.PORT_FORWARD_STATUS_UNSPECIFIED,
+      rateIn: isSet(object.rateIn)
+        ? globalThis.Number(object.rateIn)
+        : isSet(object.rate_in)
+        ? globalThis.Number(object.rate_in)
+        : 0,
+      rateOut: isSet(object.rateOut)
+        ? globalThis.Number(object.rateOut)
+        : isSet(object.rate_out)
+        ? globalThis.Number(object.rate_out)
+        : 0,
+      rateHistory: globalThis.Array.isArray(object?.rateHistory)
+        ? object.rateHistory.map((e: any) => globalThis.Number(e))
+        : globalThis.Array.isArray(object?.rate_history)
+        ? object.rate_history.map((e: any) => globalThis.Number(e))
+        : [],
+      totalBytesIn: isSet(object.totalBytesIn)
+        ? globalThis.Number(object.totalBytesIn)
+        : isSet(object.total_bytes_in)
+        ? globalThis.Number(object.total_bytes_in)
+        : 0,
+      totalBytesOut: isSet(object.totalBytesOut)
+        ? globalThis.Number(object.totalBytesOut)
+        : isSet(object.total_bytes_out)
+        ? globalThis.Number(object.total_bytes_out)
+        : 0,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : false,
+    };
+  },
+
+  toJSON(message: PortForwardInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.type !== PortForwardType.PORT_FORWARD_TYPE_UNSPECIFIED) {
+      obj.type = portForwardTypeToJSON(message.type);
+    }
+    if (message.listenAddress !== "") {
+      obj.listenAddress = message.listenAddress;
+    }
+    if (message.listenPort !== 0) {
+      obj.listenPort = Math.round(message.listenPort);
+    }
+    if (message.targetAddress !== "") {
+      obj.targetAddress = message.targetAddress;
+    }
+    if (message.targetPort !== 0) {
+      obj.targetPort = Math.round(message.targetPort);
+    }
+    if (message.isEnable !== false) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.activeConnections !== 0) {
+      obj.activeConnections = Math.round(message.activeConnections);
+    }
+    if (message.totalConnections !== 0) {
+      obj.totalConnections = Math.round(message.totalConnections);
+    }
+    if (message.bytesIn !== 0) {
+      obj.bytesIn = Math.round(message.bytesIn);
+    }
+    if (message.bytesOut !== 0) {
+      obj.bytesOut = Math.round(message.bytesOut);
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.status !== PortForwardStatus.PORT_FORWARD_STATUS_UNSPECIFIED) {
+      obj.status = portForwardStatusToJSON(message.status);
+    }
+    if (message.rateIn !== 0) {
+      obj.rateIn = Math.round(message.rateIn);
+    }
+    if (message.rateOut !== 0) {
+      obj.rateOut = Math.round(message.rateOut);
+    }
+    if (message.rateHistory?.length) {
+      obj.rateHistory = message.rateHistory.map((e) => Math.round(e));
+    }
+    if (message.totalBytesIn !== 0) {
+      obj.totalBytesIn = Math.round(message.totalBytesIn);
+    }
+    if (message.totalBytesOut !== 0) {
+      obj.totalBytesOut = Math.round(message.totalBytesOut);
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.autoStart !== false) {
+      obj.autoStart = message.autoStart;
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

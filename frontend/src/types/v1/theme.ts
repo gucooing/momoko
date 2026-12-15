@@ -5,6 +5,7 @@
 // source: v1/theme.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -411,4 +412,1533 @@ export interface SetSiteThemeRequest {
 
 export interface SetSiteThemeResponse {
   theme: SiteTheme | undefined;
+}
+
+export const ThemeContent: MessageFns<ThemeContent> = {
+  fromJSON(object: any): ThemeContent {
+    return {
+      base: isSet(object.base) ? globalThis.String(object.base) : "",
+      tokensLight: isObject(object.tokensLight)
+        ? (globalThis.Object.entries(object.tokensLight) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.tokens_light)
+        ? (globalThis.Object.entries(object.tokens_light) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      tokensDark: isObject(object.tokensDark)
+        ? (globalThis.Object.entries(object.tokensDark) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.tokens_dark)
+        ? (globalThis.Object.entries(object.tokens_dark) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      background: isSet(object.background) ? ThemeBackground.fromJSON(object.background) : undefined,
+      shape: isSet(object.shape) ? ThemeShape.fromJSON(object.shape) : undefined,
+      banner: isSet(object.banner) ? ThemeBanner.fromJSON(object.banner) : undefined,
+      pages: isObject(object.pages)
+        ? (globalThis.Object.entries(object.pages) as [string, any][]).reduce(
+          (acc: { [key: string]: ThemePageOverride }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: ThemePageOverride.fromJSON(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      sizes: isObject(object.sizes)
+        ? (globalThis.Object.entries(object.sizes) as [string, any][]).reduce(
+          (acc: { [key: string]: number }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.Number(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: ThemeContent): unknown {
+    const obj: any = {};
+    if (message.base !== "") {
+      obj.base = message.base;
+    }
+    if (message.tokensLight) {
+      const entries = globalThis.Object.entries(message.tokensLight) as [string, string][];
+      if (entries.length > 0) {
+        obj.tokensLight = {};
+        entries.forEach(([k, v]) => {
+          obj.tokensLight[k] = v;
+        });
+      }
+    }
+    if (message.tokensDark) {
+      const entries = globalThis.Object.entries(message.tokensDark) as [string, string][];
+      if (entries.length > 0) {
+        obj.tokensDark = {};
+        entries.forEach(([k, v]) => {
+          obj.tokensDark[k] = v;
+        });
+      }
+    }
+    if (message.background !== undefined) {
+      obj.background = ThemeBackground.toJSON(message.background);
+    }
+    if (message.shape !== undefined) {
+      obj.shape = ThemeShape.toJSON(message.shape);
+    }
+    if (message.banner !== undefined) {
+      obj.banner = ThemeBanner.toJSON(message.banner);
+    }
+    if (message.pages) {
+      const entries = globalThis.Object.entries(message.pages) as [string, ThemePageOverride][];
+      if (entries.length > 0) {
+        obj.pages = {};
+        entries.forEach(([k, v]) => {
+          obj.pages[k] = ThemePageOverride.toJSON(v);
+        });
+      }
+    }
+    if (message.sizes) {
+      const entries = globalThis.Object.entries(message.sizes) as [string, number][];
+      if (entries.length > 0) {
+        obj.sizes = {};
+        entries.forEach(([k, v]) => {
+          obj.sizes[k] = floatToJson(v);
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const ThemeContent_TokensLightEntry: MessageFns<ThemeContent_TokensLightEntry> = {
+  fromJSON(object: any): ThemeContent_TokensLightEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ThemeContent_TokensLightEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ThemeContent_TokensDarkEntry: MessageFns<ThemeContent_TokensDarkEntry> = {
+  fromJSON(object: any): ThemeContent_TokensDarkEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ThemeContent_TokensDarkEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ThemeContent_PagesEntry: MessageFns<ThemeContent_PagesEntry> = {
+  fromJSON(object: any): ThemeContent_PagesEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? ThemePageOverride.fromJSON(object.value) : undefined,
+    };
+  },
+
+  toJSON(message: ThemeContent_PagesEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== undefined) {
+      obj.value = ThemePageOverride.toJSON(message.value);
+    }
+    return obj;
+  },
+};
+
+export const ThemeContent_SizesEntry: MessageFns<ThemeContent_SizesEntry> = {
+  fromJSON(object: any): ThemeContent_SizesEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.Number(object.value) : 0,
+    };
+  },
+
+  toJSON(message: ThemeContent_SizesEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== 0) {
+      obj.value = floatToJson(message.value);
+    }
+    return obj;
+  },
+};
+
+export const ThemeBackground: MessageFns<ThemeBackground> = {
+  fromJSON(object: any): ThemeBackground {
+    return {
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      color: isSet(object.color) ? globalThis.String(object.color) : "",
+      pattern: isSet(object.pattern) ? globalThis.String(object.pattern) : "",
+      patternColor: isSet(object.patternColor)
+        ? globalThis.String(object.patternColor)
+        : isSet(object.pattern_color)
+        ? globalThis.String(object.pattern_color)
+        : "",
+      gradientStops: globalThis.Array.isArray(object?.gradientStops)
+        ? object.gradientStops.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.gradient_stops)
+        ? object.gradient_stops.map((e: any) => globalThis.String(e))
+        : [],
+      gradientAngle: isSet(object.gradientAngle)
+        ? globalThis.Number(object.gradientAngle)
+        : isSet(object.gradient_angle)
+        ? globalThis.Number(object.gradient_angle)
+        : 0,
+      gradientKind: isSet(object.gradientKind)
+        ? globalThis.String(object.gradientKind)
+        : isSet(object.gradient_kind)
+        ? globalThis.String(object.gradient_kind)
+        : "",
+      gradientFlow: isSet(object.gradientFlow)
+        ? globalThis.Boolean(object.gradientFlow)
+        : isSet(object.gradient_flow)
+        ? globalThis.Boolean(object.gradient_flow)
+        : false,
+      image: isSet(object.image) ? globalThis.String(object.image) : "",
+      fit: isSet(object.fit) ? globalThis.String(object.fit) : "",
+      blur: isSet(object.blur) ? globalThis.Number(object.blur) : 0,
+      dim: isSet(object.dim) ? globalThis.Number(object.dim) : 0,
+      cardOpacity: isSet(object.cardOpacity)
+        ? globalThis.Number(object.cardOpacity)
+        : isSet(object.card_opacity)
+        ? globalThis.Number(object.card_opacity)
+        : 0,
+      autoDarkDim: isSet(object.autoDarkDim)
+        ? globalThis.Boolean(object.autoDarkDim)
+        : isSet(object.auto_dark_dim)
+        ? globalThis.Boolean(object.auto_dark_dim)
+        : false,
+    };
+  },
+
+  toJSON(message: ThemeBackground): unknown {
+    const obj: any = {};
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.color !== "") {
+      obj.color = message.color;
+    }
+    if (message.pattern !== "") {
+      obj.pattern = message.pattern;
+    }
+    if (message.patternColor !== "") {
+      obj.patternColor = message.patternColor;
+    }
+    if (message.gradientStops?.length) {
+      obj.gradientStops = message.gradientStops;
+    }
+    if (message.gradientAngle !== 0) {
+      obj.gradientAngle = Math.round(message.gradientAngle);
+    }
+    if (message.gradientKind !== "") {
+      obj.gradientKind = message.gradientKind;
+    }
+    if (message.gradientFlow !== false) {
+      obj.gradientFlow = message.gradientFlow;
+    }
+    if (message.image !== "") {
+      obj.image = message.image;
+    }
+    if (message.fit !== "") {
+      obj.fit = message.fit;
+    }
+    if (message.blur !== 0) {
+      obj.blur = Math.round(message.blur);
+    }
+    if (message.dim !== 0) {
+      obj.dim = Math.round(message.dim);
+    }
+    if (message.cardOpacity !== 0) {
+      obj.cardOpacity = Math.round(message.cardOpacity);
+    }
+    if (message.autoDarkDim !== false) {
+      obj.autoDarkDim = message.autoDarkDim;
+    }
+    return obj;
+  },
+};
+
+export const ThemeShape: MessageFns<ThemeShape> = {
+  fromJSON(object: any): ThemeShape {
+    return {
+      radius: isSet(object.radius) ? globalThis.Number(object.radius) : undefined,
+      font: isSet(object.font) ? globalThis.String(object.font) : "",
+      fontAsset: isSet(object.fontAsset)
+        ? globalThis.String(object.fontAsset)
+        : isSet(object.font_asset)
+        ? globalThis.String(object.font_asset)
+        : "",
+      fontName: isSet(object.fontName)
+        ? globalThis.String(object.fontName)
+        : isSet(object.font_name)
+        ? globalThis.String(object.font_name)
+        : "",
+      fontSize: isSet(object.fontSize)
+        ? globalThis.String(object.fontSize)
+        : isSet(object.font_size)
+        ? globalThis.String(object.font_size)
+        : "",
+      shadow: isSet(object.shadow) ? globalThis.String(object.shadow) : "",
+      button: isSet(object.button) ? globalThis.String(object.button) : "",
+      sidebar: isSet(object.sidebar) ? globalThis.String(object.sidebar) : "",
+      pill: isSet(object.pill) ? globalThis.String(object.pill) : "",
+      cardBorder: isSet(object.cardBorder)
+        ? globalThis.Boolean(object.cardBorder)
+        : isSet(object.card_border)
+        ? globalThis.Boolean(object.card_border)
+        : undefined,
+      stickerTilt: isSet(object.stickerTilt)
+        ? globalThis.Boolean(object.stickerTilt)
+        : isSet(object.sticker_tilt)
+        ? globalThis.Boolean(object.sticker_tilt)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ThemeShape): unknown {
+    const obj: any = {};
+    if (message.radius !== undefined) {
+      obj.radius = Math.round(message.radius);
+    }
+    if (message.font !== "") {
+      obj.font = message.font;
+    }
+    if (message.fontAsset !== "") {
+      obj.fontAsset = message.fontAsset;
+    }
+    if (message.fontName !== "") {
+      obj.fontName = message.fontName;
+    }
+    if (message.fontSize !== "") {
+      obj.fontSize = message.fontSize;
+    }
+    if (message.shadow !== "") {
+      obj.shadow = message.shadow;
+    }
+    if (message.button !== "") {
+      obj.button = message.button;
+    }
+    if (message.sidebar !== "") {
+      obj.sidebar = message.sidebar;
+    }
+    if (message.pill !== "") {
+      obj.pill = message.pill;
+    }
+    if (message.cardBorder !== undefined) {
+      obj.cardBorder = message.cardBorder;
+    }
+    if (message.stickerTilt !== undefined) {
+      obj.stickerTilt = message.stickerTilt;
+    }
+    return obj;
+  },
+};
+
+export const ThemeBanner: MessageFns<ThemeBanner> = {
+  fromJSON(object: any): ThemeBanner {
+    return {
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      gradient: isSet(object.gradient) ? globalThis.Number(object.gradient) : 0,
+      image: isSet(object.image) ? globalThis.String(object.image) : "",
+      dim: isSet(object.dim) ? globalThis.Number(object.dim) : 0,
+      ink: isSet(object.ink) ? globalThis.String(object.ink) : "",
+      focusX: isSet(object.focusX)
+        ? globalThis.Number(object.focusX)
+        : isSet(object.focus_x)
+        ? globalThis.Number(object.focus_x)
+        : 0,
+      focusY: isSet(object.focusY)
+        ? globalThis.Number(object.focusY)
+        : isSet(object.focus_y)
+        ? globalThis.Number(object.focus_y)
+        : 0,
+    };
+  },
+
+  toJSON(message: ThemeBanner): unknown {
+    const obj: any = {};
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.gradient !== 0) {
+      obj.gradient = Math.round(message.gradient);
+    }
+    if (message.image !== "") {
+      obj.image = message.image;
+    }
+    if (message.dim !== 0) {
+      obj.dim = Math.round(message.dim);
+    }
+    if (message.ink !== "") {
+      obj.ink = message.ink;
+    }
+    if (message.focusX !== 0) {
+      obj.focusX = Math.round(message.focusX);
+    }
+    if (message.focusY !== 0) {
+      obj.focusY = Math.round(message.focusY);
+    }
+    return obj;
+  },
+};
+
+export const ThemePageOverride: MessageFns<ThemePageOverride> = {
+  fromJSON(object: any): ThemePageOverride {
+    return {
+      tokensLight: isObject(object.tokensLight)
+        ? (globalThis.Object.entries(object.tokensLight) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.tokens_light)
+        ? (globalThis.Object.entries(object.tokens_light) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      tokensDark: isObject(object.tokensDark)
+        ? (globalThis.Object.entries(object.tokensDark) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.tokens_dark)
+        ? (globalThis.Object.entries(object.tokens_dark) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      background: isSet(object.background) ? ThemeBackground.fromJSON(object.background) : undefined,
+      cardOpacity: isSet(object.cardOpacity)
+        ? globalThis.Number(object.cardOpacity)
+        : isSet(object.card_opacity)
+        ? globalThis.Number(object.card_opacity)
+        : undefined,
+      banner: isSet(object.banner) ? ThemeBanner.fromJSON(object.banner) : undefined,
+      sizes: isObject(object.sizes)
+        ? (globalThis.Object.entries(object.sizes) as [string, any][]).reduce(
+          (acc: { [key: string]: number }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.Number(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: ThemePageOverride): unknown {
+    const obj: any = {};
+    if (message.tokensLight) {
+      const entries = globalThis.Object.entries(message.tokensLight) as [string, string][];
+      if (entries.length > 0) {
+        obj.tokensLight = {};
+        entries.forEach(([k, v]) => {
+          obj.tokensLight[k] = v;
+        });
+      }
+    }
+    if (message.tokensDark) {
+      const entries = globalThis.Object.entries(message.tokensDark) as [string, string][];
+      if (entries.length > 0) {
+        obj.tokensDark = {};
+        entries.forEach(([k, v]) => {
+          obj.tokensDark[k] = v;
+        });
+      }
+    }
+    if (message.background !== undefined) {
+      obj.background = ThemeBackground.toJSON(message.background);
+    }
+    if (message.cardOpacity !== undefined) {
+      obj.cardOpacity = Math.round(message.cardOpacity);
+    }
+    if (message.banner !== undefined) {
+      obj.banner = ThemeBanner.toJSON(message.banner);
+    }
+    if (message.sizes) {
+      const entries = globalThis.Object.entries(message.sizes) as [string, number][];
+      if (entries.length > 0) {
+        obj.sizes = {};
+        entries.forEach(([k, v]) => {
+          obj.sizes[k] = floatToJson(v);
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const ThemePageOverride_TokensLightEntry: MessageFns<ThemePageOverride_TokensLightEntry> = {
+  fromJSON(object: any): ThemePageOverride_TokensLightEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ThemePageOverride_TokensLightEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ThemePageOverride_TokensDarkEntry: MessageFns<ThemePageOverride_TokensDarkEntry> = {
+  fromJSON(object: any): ThemePageOverride_TokensDarkEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ThemePageOverride_TokensDarkEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ThemePageOverride_SizesEntry: MessageFns<ThemePageOverride_SizesEntry> = {
+  fromJSON(object: any): ThemePageOverride_SizesEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.Number(object.value) : 0,
+    };
+  },
+
+  toJSON(message: ThemePageOverride_SizesEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== 0) {
+      obj.value = floatToJson(message.value);
+    }
+    return obj;
+  },
+};
+
+export const ThemeAsset: MessageFns<ThemeAsset> = {
+  fromJSON(object: any): ThemeAsset {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      originalSize: isSet(object.originalSize)
+        ? globalThis.Number(object.originalSize)
+        : isSet(object.original_size)
+        ? globalThis.Number(object.original_size)
+        : 0,
+      width: isSet(object.width) ? globalThis.Number(object.width) : 0,
+      height: isSet(object.height) ? globalThis.Number(object.height) : 0,
+    };
+  },
+
+  toJSON(message: ThemeAsset): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.originalSize !== 0) {
+      obj.originalSize = Math.round(message.originalSize);
+    }
+    if (message.width !== 0) {
+      obj.width = Math.round(message.width);
+    }
+    if (message.height !== 0) {
+      obj.height = Math.round(message.height);
+    }
+    return obj;
+  },
+};
+
+export const Theme: MessageFns<Theme> = {
+  fromJSON(object: any): Theme {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      author: isSet(object.author) ? globalThis.String(object.author) : "",
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      source: isSet(object.source) ? globalThis.String(object.source) : "",
+      content: isSet(object.content) ? ThemeContent.fromJSON(object.content) : undefined,
+      assets: globalThis.Array.isArray(object?.assets) ? object.assets.map((e: any) => ThemeAsset.fromJSON(e)) : [],
+      siteDefault: isSet(object.siteDefault)
+        ? globalThis.Boolean(object.siteDefault)
+        : isSet(object.site_default)
+        ? globalThis.Boolean(object.site_default)
+        : false,
+      createdAt: isSet(object.createdAt)
+        ? fromJsonTimestamp(object.createdAt)
+        : isSet(object.created_at)
+        ? fromJsonTimestamp(object.created_at)
+        : undefined,
+      updatedAt: isSet(object.updatedAt)
+        ? fromJsonTimestamp(object.updatedAt)
+        : isSet(object.updated_at)
+        ? fromJsonTimestamp(object.updated_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: Theme): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.author !== "") {
+      obj.author = message.author;
+    }
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.source !== "") {
+      obj.source = message.source;
+    }
+    if (message.content !== undefined) {
+      obj.content = ThemeContent.toJSON(message.content);
+    }
+    if (message.assets?.length) {
+      obj.assets = message.assets.map((e) => ThemeAsset.toJSON(e));
+    }
+    if (message.siteDefault !== false) {
+      obj.siteDefault = message.siteDefault;
+    }
+    if (message.createdAt !== undefined) {
+      obj.createdAt = message.createdAt.toISOString();
+    }
+    if (message.updatedAt !== undefined) {
+      obj.updatedAt = message.updatedAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListThemesRequest: MessageFns<ListThemesRequest> = {
+  fromJSON(_: any): ListThemesRequest {
+    return {};
+  },
+
+  toJSON(_: ListThemesRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ListThemesResponse: MessageFns<ListThemesResponse> = {
+  fromJSON(object: any): ListThemesResponse {
+    return { themes: globalThis.Array.isArray(object?.themes) ? object.themes.map((e: any) => Theme.fromJSON(e)) : [] };
+  },
+
+  toJSON(message: ListThemesResponse): unknown {
+    const obj: any = {};
+    if (message.themes?.length) {
+      obj.themes = message.themes.map((e) => Theme.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const GetThemeRequest: MessageFns<GetThemeRequest> = {
+  fromJSON(object: any): GetThemeRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetThemeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetThemeResponse: MessageFns<GetThemeResponse> = {
+  fromJSON(object: any): GetThemeResponse {
+    return { theme: isSet(object.theme) ? Theme.fromJSON(object.theme) : undefined };
+  },
+
+  toJSON(message: GetThemeResponse): unknown {
+    const obj: any = {};
+    if (message.theme !== undefined) {
+      obj.theme = Theme.toJSON(message.theme);
+    }
+    return obj;
+  },
+};
+
+export const CreateThemeRequest: MessageFns<CreateThemeRequest> = {
+  fromJSON(object: any): CreateThemeRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      content: isSet(object.content) ? ThemeContent.fromJSON(object.content) : undefined,
+    };
+  },
+
+  toJSON(message: CreateThemeRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.content !== undefined) {
+      obj.content = ThemeContent.toJSON(message.content);
+    }
+    return obj;
+  },
+};
+
+export const CreateThemeResponse: MessageFns<CreateThemeResponse> = {
+  fromJSON(object: any): CreateThemeResponse {
+    return { theme: isSet(object.theme) ? Theme.fromJSON(object.theme) : undefined };
+  },
+
+  toJSON(message: CreateThemeResponse): unknown {
+    const obj: any = {};
+    if (message.theme !== undefined) {
+      obj.theme = Theme.toJSON(message.theme);
+    }
+    return obj;
+  },
+};
+
+export const UpdateThemeRequest: MessageFns<UpdateThemeRequest> = {
+  fromJSON(object: any): UpdateThemeRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      content: isSet(object.content) ? ThemeContent.fromJSON(object.content) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateThemeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.content !== undefined) {
+      obj.content = ThemeContent.toJSON(message.content);
+    }
+    return obj;
+  },
+};
+
+export const UpdateThemeResponse: MessageFns<UpdateThemeResponse> = {
+  fromJSON(object: any): UpdateThemeResponse {
+    return { theme: isSet(object.theme) ? Theme.fromJSON(object.theme) : undefined };
+  },
+
+  toJSON(message: UpdateThemeResponse): unknown {
+    const obj: any = {};
+    if (message.theme !== undefined) {
+      obj.theme = Theme.toJSON(message.theme);
+    }
+    return obj;
+  },
+};
+
+export const DeleteThemeRequest: MessageFns<DeleteThemeRequest> = {
+  fromJSON(object: any): DeleteThemeRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteThemeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteThemeResponse: MessageFns<DeleteThemeResponse> = {
+  fromJSON(_: any): DeleteThemeResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteThemeResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const DuplicateThemeRequest: MessageFns<DuplicateThemeRequest> = {
+  fromJSON(object: any): DuplicateThemeRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: DuplicateThemeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+};
+
+export const DuplicateThemeResponse: MessageFns<DuplicateThemeResponse> = {
+  fromJSON(object: any): DuplicateThemeResponse {
+    return { theme: isSet(object.theme) ? Theme.fromJSON(object.theme) : undefined };
+  },
+
+  toJSON(message: DuplicateThemeResponse): unknown {
+    const obj: any = {};
+    if (message.theme !== undefined) {
+      obj.theme = Theme.toJSON(message.theme);
+    }
+    return obj;
+  },
+};
+
+export const UploadThemeAssetRequest: MessageFns<UploadThemeAssetRequest> = {
+  fromJSON(object: any): UploadThemeAssetRequest {
+    return {
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+      data: isSet(object.data) ? globalThis.String(object.data) : "",
+    };
+  },
+
+  toJSON(message: UploadThemeAssetRequest): unknown {
+    const obj: any = {};
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    if (message.data !== "") {
+      obj.data = message.data;
+    }
+    return obj;
+  },
+};
+
+export const UploadThemeAssetResponse: MessageFns<UploadThemeAssetResponse> = {
+  fromJSON(object: any): UploadThemeAssetResponse {
+    return { asset: isSet(object.asset) ? ThemeAsset.fromJSON(object.asset) : undefined };
+  },
+
+  toJSON(message: UploadThemeAssetResponse): unknown {
+    const obj: any = {};
+    if (message.asset !== undefined) {
+      obj.asset = ThemeAsset.toJSON(message.asset);
+    }
+    return obj;
+  },
+};
+
+export const ThemePackageImage: MessageFns<ThemePackageImage> = {
+  fromJSON(object: any): ThemePackageImage {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      dataUrl: isSet(object.dataUrl)
+        ? globalThis.String(object.dataUrl)
+        : isSet(object.data_url)
+        ? globalThis.String(object.data_url)
+        : "",
+      width: isSet(object.width) ? globalThis.Number(object.width) : 0,
+      height: isSet(object.height) ? globalThis.Number(object.height) : 0,
+      originalSize: isSet(object.originalSize)
+        ? globalThis.Number(object.originalSize)
+        : isSet(object.original_size)
+        ? globalThis.Number(object.original_size)
+        : 0,
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+    };
+  },
+
+  toJSON(message: ThemePackageImage): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.dataUrl !== "") {
+      obj.dataUrl = message.dataUrl;
+    }
+    if (message.width !== 0) {
+      obj.width = Math.round(message.width);
+    }
+    if (message.height !== 0) {
+      obj.height = Math.round(message.height);
+    }
+    if (message.originalSize !== 0) {
+      obj.originalSize = Math.round(message.originalSize);
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    return obj;
+  },
+};
+
+export const ThemePackageCheck: MessageFns<ThemePackageCheck> = {
+  fromJSON(object: any): ThemePackageCheck {
+    return {
+      level: isSet(object.level) ? globalThis.String(object.level) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      params: isObject(object.params)
+        ? (globalThis.Object.entries(object.params) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: ThemePackageCheck): unknown {
+    const obj: any = {};
+    if (message.level !== "") {
+      obj.level = message.level;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.params) {
+      const entries = globalThis.Object.entries(message.params) as [string, string][];
+      if (entries.length > 0) {
+        obj.params = {};
+        entries.forEach(([k, v]) => {
+          obj.params[k] = v;
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const ThemePackageCheck_ParamsEntry: MessageFns<ThemePackageCheck_ParamsEntry> = {
+  fromJSON(object: any): ThemePackageCheck_ParamsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ThemePackageCheck_ParamsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ThemePackageInfo: MessageFns<ThemePackageInfo> = {
+  fromJSON(object: any): ThemePackageInfo {
+    return {
+      format: isSet(object.format) ? globalThis.Number(object.format) : 0,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      author: isSet(object.author) ? globalThis.String(object.author) : "",
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      content: isSet(object.content) ? ThemeContent.fromJSON(object.content) : undefined,
+      images: globalThis.Array.isArray(object?.images)
+        ? object.images.map((e: any) => ThemePackageImage.fromJSON(e))
+        : [],
+      checks: globalThis.Array.isArray(object?.checks)
+        ? object.checks.map((e: any) => ThemePackageCheck.fromJSON(e))
+        : [],
+      packageSize: isSet(object.packageSize)
+        ? globalThis.Number(object.packageSize)
+        : isSet(object.package_size)
+        ? globalThis.Number(object.package_size)
+        : 0,
+      conflictThemeId: isSet(object.conflictThemeId)
+        ? globalThis.String(object.conflictThemeId)
+        : isSet(object.conflict_theme_id)
+        ? globalThis.String(object.conflict_theme_id)
+        : "",
+      conflictVersion: isSet(object.conflictVersion)
+        ? globalThis.String(object.conflictVersion)
+        : isSet(object.conflict_version)
+        ? globalThis.String(object.conflict_version)
+        : "",
+      fonts: isObject(object.fonts)
+        ? (globalThis.Object.entries(object.fonts) as [string, any][]).reduce(
+          (acc: { [key: string]: number }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.Number(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: ThemePackageInfo): unknown {
+    const obj: any = {};
+    if (message.format !== 0) {
+      obj.format = Math.round(message.format);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.author !== "") {
+      obj.author = message.author;
+    }
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.content !== undefined) {
+      obj.content = ThemeContent.toJSON(message.content);
+    }
+    if (message.images?.length) {
+      obj.images = message.images.map((e) => ThemePackageImage.toJSON(e));
+    }
+    if (message.checks?.length) {
+      obj.checks = message.checks.map((e) => ThemePackageCheck.toJSON(e));
+    }
+    if (message.packageSize !== 0) {
+      obj.packageSize = Math.round(message.packageSize);
+    }
+    if (message.conflictThemeId !== "") {
+      obj.conflictThemeId = message.conflictThemeId;
+    }
+    if (message.conflictVersion !== "") {
+      obj.conflictVersion = message.conflictVersion;
+    }
+    if (message.fonts) {
+      const entries = globalThis.Object.entries(message.fonts) as [string, number][];
+      if (entries.length > 0) {
+        obj.fonts = {};
+        entries.forEach(([k, v]) => {
+          obj.fonts[k] = Math.round(v);
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const ThemePackageInfo_FontsEntry: MessageFns<ThemePackageInfo_FontsEntry> = {
+  fromJSON(object: any): ThemePackageInfo_FontsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.Number(object.value) : 0,
+    };
+  },
+
+  toJSON(message: ThemePackageInfo_FontsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== 0) {
+      obj.value = Math.round(message.value);
+    }
+    return obj;
+  },
+};
+
+export const InspectThemePackageRequest: MessageFns<InspectThemePackageRequest> = {
+  fromJSON(object: any): InspectThemePackageRequest {
+    return {
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+      data: isSet(object.data) ? globalThis.String(object.data) : "",
+    };
+  },
+
+  toJSON(message: InspectThemePackageRequest): unknown {
+    const obj: any = {};
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    if (message.data !== "") {
+      obj.data = message.data;
+    }
+    return obj;
+  },
+};
+
+export const InspectThemePackageResponse: MessageFns<InspectThemePackageResponse> = {
+  fromJSON(object: any): InspectThemePackageResponse {
+    return { info: isSet(object.info) ? ThemePackageInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: InspectThemePackageResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = ThemePackageInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const ImportThemePackageRequest: MessageFns<ImportThemePackageRequest> = {
+  fromJSON(object: any): ImportThemePackageRequest {
+    return {
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+      data: isSet(object.data) ? globalThis.String(object.data) : "",
+      conflict: isSet(object.conflict) ? globalThis.String(object.conflict) : "",
+    };
+  },
+
+  toJSON(message: ImportThemePackageRequest): unknown {
+    const obj: any = {};
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    if (message.data !== "") {
+      obj.data = message.data;
+    }
+    if (message.conflict !== "") {
+      obj.conflict = message.conflict;
+    }
+    return obj;
+  },
+};
+
+export const ImportThemePackageResponse: MessageFns<ImportThemePackageResponse> = {
+  fromJSON(object: any): ImportThemePackageResponse {
+    return { theme: isSet(object.theme) ? Theme.fromJSON(object.theme) : undefined };
+  },
+
+  toJSON(message: ImportThemePackageResponse): unknown {
+    const obj: any = {};
+    if (message.theme !== undefined) {
+      obj.theme = Theme.toJSON(message.theme);
+    }
+    return obj;
+  },
+};
+
+export const ExportThemePackageRequest: MessageFns<ExportThemePackageRequest> = {
+  fromJSON(object: any): ExportThemePackageRequest {
+    return {
+      themeId: isSet(object.themeId)
+        ? globalThis.String(object.themeId)
+        : isSet(object.theme_id)
+        ? globalThis.String(object.theme_id)
+        : "",
+      content: isSet(object.content) ? ThemeContent.fromJSON(object.content) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      includeImages: isSet(object.includeImages)
+        ? globalThis.Boolean(object.includeImages)
+        : isSet(object.include_images)
+        ? globalThis.Boolean(object.include_images)
+        : false,
+      includePages: isSet(object.includePages)
+        ? globalThis.Boolean(object.includePages)
+        : isSet(object.include_pages)
+        ? globalThis.Boolean(object.include_pages)
+        : false,
+      includeShape: isSet(object.includeShape)
+        ? globalThis.Boolean(object.includeShape)
+        : isSet(object.include_shape)
+        ? globalThis.Boolean(object.include_shape)
+        : false,
+      onlyPage: isSet(object.onlyPage)
+        ? globalThis.String(object.onlyPage)
+        : isSet(object.only_page)
+        ? globalThis.String(object.only_page)
+        : "",
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+    };
+  },
+
+  toJSON(message: ExportThemePackageRequest): unknown {
+    const obj: any = {};
+    if (message.themeId !== "") {
+      obj.themeId = message.themeId;
+    }
+    if (message.content !== undefined) {
+      obj.content = ThemeContent.toJSON(message.content);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.includeImages !== false) {
+      obj.includeImages = message.includeImages;
+    }
+    if (message.includePages !== false) {
+      obj.includePages = message.includePages;
+    }
+    if (message.includeShape !== false) {
+      obj.includeShape = message.includeShape;
+    }
+    if (message.onlyPage !== "") {
+      obj.onlyPage = message.onlyPage;
+    }
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    return obj;
+  },
+};
+
+export const ExportThemePackageResponse: MessageFns<ExportThemePackageResponse> = {
+  fromJSON(object: any): ExportThemePackageResponse {
+    return {
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+      data: isSet(object.data) ? globalThis.String(object.data) : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+    };
+  },
+
+  toJSON(message: ExportThemePackageResponse): unknown {
+    const obj: any = {};
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    if (message.data !== "") {
+      obj.data = message.data;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    return obj;
+  },
+};
+
+export const SiteTheme: MessageFns<SiteTheme> = {
+  fromJSON(object: any): SiteTheme {
+    return {
+      themeId: isSet(object.themeId)
+        ? globalThis.String(object.themeId)
+        : isSet(object.theme_id)
+        ? globalThis.String(object.theme_id)
+        : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      content: isSet(object.content) ? ThemeContent.fromJSON(object.content) : undefined,
+      updatedAt: isSet(object.updatedAt)
+        ? fromJsonTimestamp(object.updatedAt)
+        : isSet(object.updated_at)
+        ? fromJsonTimestamp(object.updated_at)
+        : undefined,
+      updatedBy: isSet(object.updatedBy)
+        ? globalThis.String(object.updatedBy)
+        : isSet(object.updated_by)
+        ? globalThis.String(object.updated_by)
+        : "",
+    };
+  },
+
+  toJSON(message: SiteTheme): unknown {
+    const obj: any = {};
+    if (message.themeId !== "") {
+      obj.themeId = message.themeId;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.content !== undefined) {
+      obj.content = ThemeContent.toJSON(message.content);
+    }
+    if (message.updatedAt !== undefined) {
+      obj.updatedAt = message.updatedAt.toISOString();
+    }
+    if (message.updatedBy !== "") {
+      obj.updatedBy = message.updatedBy;
+    }
+    return obj;
+  },
+};
+
+export const GetSiteThemeRequest: MessageFns<GetSiteThemeRequest> = {
+  fromJSON(_: any): GetSiteThemeRequest {
+    return {};
+  },
+
+  toJSON(_: GetSiteThemeRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetSiteThemeResponse: MessageFns<GetSiteThemeResponse> = {
+  fromJSON(object: any): GetSiteThemeResponse {
+    return { theme: isSet(object.theme) ? SiteTheme.fromJSON(object.theme) : undefined };
+  },
+
+  toJSON(message: GetSiteThemeResponse): unknown {
+    const obj: any = {};
+    if (message.theme !== undefined) {
+      obj.theme = SiteTheme.toJSON(message.theme);
+    }
+    return obj;
+  },
+};
+
+export const SetSiteThemeRequest: MessageFns<SetSiteThemeRequest> = {
+  fromJSON(object: any): SetSiteThemeRequest {
+    return {
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      themeId: isSet(object.themeId)
+        ? globalThis.String(object.themeId)
+        : isSet(object.theme_id)
+        ? globalThis.String(object.theme_id)
+        : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      content: isSet(object.content) ? ThemeContent.fromJSON(object.content) : undefined,
+    };
+  },
+
+  toJSON(message: SetSiteThemeRequest): unknown {
+    const obj: any = {};
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.themeId !== "") {
+      obj.themeId = message.themeId;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.content !== undefined) {
+      obj.content = ThemeContent.toJSON(message.content);
+    }
+    return obj;
+  },
+};
+
+export const SetSiteThemeResponse: MessageFns<SetSiteThemeResponse> = {
+  fromJSON(object: any): SetSiteThemeResponse {
+    return { theme: isSet(object.theme) ? SiteTheme.fromJSON(object.theme) : undefined };
+  },
+
+  toJSON(message: SetSiteThemeResponse): unknown {
+    const obj: any = {};
+    if (message.theme !== undefined) {
+      obj.theme = SiteTheme.toJSON(message.theme);
+    }
+    return obj;
+  },
+};
+
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

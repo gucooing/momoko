@@ -13,6 +13,7 @@ import (
 
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/data/ent/gen"
+	entuser "momoko/internal/data/ent/gen/user"
 	"momoko/pkg/cache"
 	"momoko/pkg/common"
 	"momoko/pkg/oidcserver"
@@ -388,7 +389,13 @@ func (u *OIDCUsecase) ExchangeToken(ctx context.Context, req oidcserver.TokenReq
 	}
 	user, err := u.users.FindByID(ctx, code.UserID)
 	if err != nil {
+		if gen.IsNotFound(err) {
+			return nil, oidcErr(oidcserver.ErrInvalidCode)
+		}
 		return nil, ErrSystem(err)
+	}
+	if user.Status != entuser.StatusActive {
+		return nil, oidcErr(oidcserver.ErrInvalidCode)
 	}
 	key, err := u.signingKey(ctx)
 	if err != nil {
@@ -432,7 +439,13 @@ func (u *OIDCUsecase) Userinfo(ctx context.Context, token string, origin string)
 	}
 	user, err := u.users.FindByID(ctx, claims.Subject)
 	if err != nil {
+		if gen.IsNotFound(err) {
+			return nil, oidcErr(oidcserver.ErrTokenInvalid)
+		}
 		return nil, ErrSystem(err)
+	}
+	if user.Status != entuser.StatusActive {
+		return nil, oidcErr(oidcserver.ErrTokenInvalid)
 	}
 	userClaims := toOIDCUserClaims(user)
 	return &oidcserver.UserinfoResponse{

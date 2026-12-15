@@ -23,13 +23,17 @@ var nodeServicePrefixes = []struct {
 	{"/v1.TunnelManager/", ""},
 	{"/v1.TaskManager/", ""},
 	{"/v1.OpenSSHManager/", constant.SSHManage},
+	{"/v1.TerminalService/", constant.SSHManage},
 	{"/v1.MonitorManager/", ""},
 	{"/v1.IQCheckManager/", ""},
 	{"/v1.GameServerService/", ""},
 	{"/v1.GameGMService/", ""},
 	{"/v1.gakumas.GakumasGMService/", ""},
 	{"/v1.PassportAdminService/", ""},
+	{"/v1.AgentSettingService/", ""},
 	{"/v1.AgentService/", ""},
+	{"/v1.AgentGitService/", ""},
+	{"/v1.AgentFileService/", ""},
 }
 
 // nodeOperations 是上述服务之外单独开放给远程节点的操作，值为本机仅需登录的操作的远程所需权限；
@@ -123,10 +127,9 @@ var nodeTunnelPaths = map[string]constant.Permissions{
 	biz.DockerTaskWSPath:          constant.DockerView,
 	biz.DockerImageExportPath:     constant.DockerImageManage,
 	biz.DockerImageImportPath:     constant.DockerImageManage,
-	biz.OpenSSHWSPath:             constant.SSHManage,
-	biz.ShellWSPath:               constant.Shell,
-	biz.AgentWsPath:               constant.AgentUse,
-	biz.AgentLoginWsPath:          constant.AgentManage,
+	biz.TerminalSSHAttachPath:     constant.SSHManage,
+	biz.TerminalShellAttachPath:   constant.Shell,
+	biz.AgentStreamPath:           constant.AgentUse,
 	biz.SystemUpdateUploadPath:    constant.SystemUpdate,
 }
 

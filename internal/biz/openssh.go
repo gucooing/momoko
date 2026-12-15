@@ -8,20 +8,13 @@ import (
 	"sync"
 	"time"
 
-	"golang.org/x/net/websocket"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/data/ent/gen"
 	"momoko/internal/data/ent/gen/sshhost"
-	"momoko/pkg/shellcore"
 	"momoko/pkg/sshcore"
 )
-
-const OpenSSHWSPath = "/api/v1/openssh/ws"
-
-// ShellWSPath 本机终端（在 Momoko 所在机器上开一个 shell），权限 shell:use。
-const ShellWSPath = "/api/v1/shell/ws"
 
 type OpenSSHRepo interface {
 	GetSSHHosts(ctx context.Context, page, pageSize int64, userID string, filter SSHHostListFilter) ([]*gen.SSHHost, int64, error)
@@ -364,20 +357,30 @@ func (o *OpenSSHUsecase) resolveTestConfig(ctx context.Context, userID string, r
 	return base, nil
 }
 
-func (o *OpenSSHUsecase) StartSSHWebSocket(ctx context.Context, conn *websocket.Conn, userID, hostID string) error {
+// TerminalTarget 用户能访问的主机的连接配置和「用户名@主机名」，并记下这次连接的时间。
+func (o *OpenSSHUsecase) TerminalTarget(ctx context.Context, userID, hostID string) (sshcore.Config, string, error) {
+	host, err := o.repo.GetSSHHostByUserID(ctx, userID, hostID)
+	if err != nil {
+		return sshcore.Config{}, "", o.wrapSSHRepoErr(err)
+	}
 	cfg, err := o.repo.GetSSHHostConfigByUserID(ctx, userID, hostID)
 	if err != nil {
-		_ = websocket.Message.Send(conn, err.Error())
-		return o.wrapSSHRepoErr(err)
+		return sshcore.Config{}, "", o.wrapSSHRepoErr(err)
 	}
 	_ = o.repo.TouchSSHHostConnect(ctx, hostID, time.Now())
-	return sshcore.ServeWebSocket(conn, cfg)
+	name := host.Name
+	if name == "" {
+		name = host.Host
+	}
+	return cfg, host.Username + "@" + name, nil
 }
 
-// StartShellWebSocket 在本机开一个 shell 接到 conn 上，连接断开即结束。
-// dir 是起始目录（绝对路径，空的用主目录）；能开终端就能 cd 到任何地方，这里只校验它是个存在的目录。
-func (o *OpenSSHUsecase) StartShellWebSocket(conn *websocket.Conn, dir string) error {
-	return shellcore.ServeWebSocket(conn, dir)
+// CheckAccess 用户能不能访问这台主机（自己的或分享给自己的）。
+func (o *OpenSSHUsecase) CheckAccess(ctx context.Context, userID, hostID string) error {
+	if _, err := o.repo.GetSSHHostByUserID(ctx, userID, hostID); err != nil {
+		return o.wrapSSHRepoErr(err)
+	}
+	return nil
 }
 
 func validateCreateSSHHost(req *v1.CreateSSHHostRequest) error {
@@ -428,7 +431,6 @@ func (o *OpenSSHUsecase) toSSHHostInfo(item *gen.SSHHost, userID string) *v1.SSH
 		Fingerprint: item.Fingerprint,
 		Remark:      item.Remark,
 		Tags:        item.Tags,
-		WsPath:      OpenSSHWSPath,
 		CreateTime:  timestamppb.New(item.CreateTime),
 		UpdateTime:  timestamppb.New(item.UpdateTime),
 

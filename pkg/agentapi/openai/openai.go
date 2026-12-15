@@ -8,29 +8,29 @@ import (
 	"net/http"
 	"strings"
 
+	v1 "momoko/api/gen/v1"
 	"momoko/pkg/agentapi"
 )
-
-// ID 记在供应商上的类型。
-const ID = "openai"
 
 // Vendor OpenAI Responses 兼容的接口。
 type Vendor struct{}
 
 var _ agentapi.Vendor = Vendor{}
 
-func (Vendor) ID() string          { return ID }
-func (Vendor) Protocols() []string { return []string{agentapi.ProtocolOpenAI} }
-func (Vendor) BaseURL() string     { return "" }
+func (Vendor) ID() v1.AgentVendor { return v1.AgentVendor_AGENT_VENDOR_OPENAI }
+func (Vendor) Protocols() []v1.AgentApiProtocol {
+	return []v1.AgentApiProtocol{v1.AgentApiProtocol_AGENT_API_PROTOCOL_OPENAI}
+}
+func (Vendor) BaseURL() string { return "" }
 
 // Endpoint 用户填的就是 /responses 之前的那一段。
-func (Vendor) Endpoint(_ string, c agentapi.Conn) string { return c.BaseURL }
+func (Vendor) Endpoint(_ v1.AgentApiProtocol, c agentapi.Conn) string { return c.BaseURL }
 
 func (Vendor) Models(ctx context.Context, c agentapi.Conn) ([]agentapi.Model, error) {
 	return ListModels(ctx, c, c.BaseURL)
 }
 
-func (Vendor) Test(ctx context.Context, _ string, c agentapi.Conn, model, message string) (agentapi.Reply, error) {
+func (Vendor) Test(ctx context.Context, _ v1.AgentApiProtocol, c agentapi.Conn, model, message string) (agentapi.Reply, error) {
 	return Send(ctx, c, c.BaseURL, model, message)
 }
 

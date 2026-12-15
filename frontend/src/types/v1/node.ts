@@ -5,6 +5,7 @@
 // source: v1/node.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -21,6 +22,38 @@ export enum APIKeyStatus {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function aPIKeyStatusFromJSON(object: any): APIKeyStatus {
+  switch (object) {
+    case 0:
+    case "APIKeyStatus_Valid":
+      return APIKeyStatus.APIKeyStatus_Valid;
+    case 1:
+    case "APIKeyStatus_Expiring":
+      return APIKeyStatus.APIKeyStatus_Expiring;
+    case 2:
+    case "APIKeyStatus_Expired":
+      return APIKeyStatus.APIKeyStatus_Expired;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return APIKeyStatus.UNRECOGNIZED;
+  }
+}
+
+export function aPIKeyStatusToJSON(object: APIKeyStatus): string {
+  switch (object) {
+    case APIKeyStatus.APIKeyStatus_Valid:
+      return "APIKeyStatus_Valid";
+    case APIKeyStatus.APIKeyStatus_Expiring:
+      return "APIKeyStatus_Expiring";
+    case APIKeyStatus.APIKeyStatus_Expired:
+      return "APIKeyStatus_Expired";
+    case APIKeyStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 节点连接状态 */
 export enum NodeState {
   /** NodeState_Unknown - 未检测 */
@@ -32,6 +65,43 @@ export enum NodeState {
   /** NodeState_Unauthorized - 鉴权失败（API Key 无效、过期或时间偏差过大） */
   NodeState_Unauthorized = "NodeState_Unauthorized",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function nodeStateFromJSON(object: any): NodeState {
+  switch (object) {
+    case 0:
+    case "NodeState_Unknown":
+      return NodeState.NodeState_Unknown;
+    case 1:
+    case "NodeState_Online":
+      return NodeState.NodeState_Online;
+    case 2:
+    case "NodeState_Offline":
+      return NodeState.NodeState_Offline;
+    case 3:
+    case "NodeState_Unauthorized":
+      return NodeState.NodeState_Unauthorized;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return NodeState.UNRECOGNIZED;
+  }
+}
+
+export function nodeStateToJSON(object: NodeState): string {
+  switch (object) {
+    case NodeState.NodeState_Unknown:
+      return "NodeState_Unknown";
+    case NodeState.NodeState_Online:
+      return "NodeState_Online";
+    case NodeState.NodeState_Offline:
+      return "NodeState_Offline";
+    case NodeState.NodeState_Unauthorized:
+      return "NodeState_Unauthorized";
+    case NodeState.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 export interface CreateAPIKeyRequest {
@@ -401,4 +471,967 @@ export interface GetNodeContextResponse {
     | undefined;
   /** 当前用户在该节点的生效权限（节点授予 ∩ 当前用户在主控的权限） */
   permissions: string[];
+}
+
+export const CreateAPIKeyRequest: MessageFns<CreateAPIKeyRequest> = {
+  fromJSON(object: any): CreateAPIKeyRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      permissions: globalThis.Array.isArray(object?.permissions)
+        ? object.permissions.map((e: any) => globalThis.String(e))
+        : [],
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+    };
+  },
+
+  toJSON(message: CreateAPIKeyRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.permissions?.length) {
+      obj.permissions = message.permissions;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    return obj;
+  },
+};
+
+export const CreateAPIKeyResponse: MessageFns<CreateAPIKeyResponse> = {
+  fromJSON(object: any): CreateAPIKeyResponse {
+    return { info: isSet(object.info) ? APIKeyInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: CreateAPIKeyResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = APIKeyInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const ListAPIKeysRequest: MessageFns<ListAPIKeysRequest> = {
+  fromJSON(object: any): ListAPIKeysRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      status: isSet(object.status) ? aPIKeyStatusFromJSON(object.status) : undefined,
+      allUsers: isSet(object.allUsers)
+        ? globalThis.Boolean(object.allUsers)
+        : isSet(object.all_users)
+        ? globalThis.Boolean(object.all_users)
+        : false,
+      ownerId: isSet(object.ownerId)
+        ? globalThis.String(object.ownerId)
+        : isSet(object.owner_id)
+        ? globalThis.String(object.owner_id)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ListAPIKeysRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.status !== undefined) {
+      obj.status = aPIKeyStatusToJSON(message.status);
+    }
+    if (message.allUsers !== false) {
+      obj.allUsers = message.allUsers;
+    }
+    if (message.ownerId !== undefined) {
+      obj.ownerId = message.ownerId;
+    }
+    return obj;
+  },
+};
+
+export const ListAPIKeysResponse: MessageFns<ListAPIKeysResponse> = {
+  fromJSON(object: any): ListAPIKeysResponse {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      infos: globalThis.Array.isArray(object?.infos)
+        ? object.infos.map((e: any) => APIKeyInfo.fromJSON(e))
+        : [],
+      validCount: isSet(object.validCount)
+        ? globalThis.Number(object.validCount)
+        : isSet(object.valid_count)
+        ? globalThis.Number(object.valid_count)
+        : 0,
+      expiringCount: isSet(object.expiringCount)
+        ? globalThis.Number(object.expiringCount)
+        : isSet(object.expiring_count)
+        ? globalThis.Number(object.expiring_count)
+        : 0,
+      expiredCount: isSet(object.expiredCount)
+        ? globalThis.Number(object.expiredCount)
+        : isSet(object.expired_count)
+        ? globalThis.Number(object.expired_count)
+        : 0,
+      owners: globalThis.Array.isArray(object?.owners)
+        ? object.owners.map((e: any) => APIKeyOwnerStat.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListAPIKeysResponse): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.infos?.length) {
+      obj.infos = message.infos.map((e) => APIKeyInfo.toJSON(e));
+    }
+    if (message.validCount !== 0) {
+      obj.validCount = Math.round(message.validCount);
+    }
+    if (message.expiringCount !== 0) {
+      obj.expiringCount = Math.round(message.expiringCount);
+    }
+    if (message.expiredCount !== 0) {
+      obj.expiredCount = Math.round(message.expiredCount);
+    }
+    if (message.owners?.length) {
+      obj.owners = message.owners.map((e) => APIKeyOwnerStat.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const APIKeyOwner: MessageFns<APIKeyOwner> = {
+  fromJSON(object: any): APIKeyOwner {
+    return {
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      avatar: isSet(object.avatar) ? globalThis.String(object.avatar) : "",
+    };
+  },
+
+  toJSON(message: APIKeyOwner): unknown {
+    const obj: any = {};
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.avatar !== "") {
+      obj.avatar = message.avatar;
+    }
+    return obj;
+  },
+};
+
+export const APIKeyOwnerStat: MessageFns<APIKeyOwnerStat> = {
+  fromJSON(object: any): APIKeyOwnerStat {
+    return {
+      owner: isSet(object.owner) ? APIKeyOwner.fromJSON(object.owner) : undefined,
+      count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+    };
+  },
+
+  toJSON(message: APIKeyOwnerStat): unknown {
+    const obj: any = {};
+    if (message.owner !== undefined) {
+      obj.owner = APIKeyOwner.toJSON(message.owner);
+    }
+    if (message.count !== 0) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+};
+
+export const CopyAPIKeyRequest: MessageFns<CopyAPIKeyRequest> = {
+  fromJSON(object: any): CopyAPIKeyRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: CopyAPIKeyRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const CopyAPIKeyResponse: MessageFns<CopyAPIKeyResponse> = {
+  fromJSON(object: any): CopyAPIKeyResponse {
+    return { info: isSet(object.info) ? APIKeyInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: CopyAPIKeyResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = APIKeyInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const APIKeyPermissionSet: MessageFns<APIKeyPermissionSet> = {
+  fromJSON(object: any): APIKeyPermissionSet {
+    return { items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: APIKeyPermissionSet): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items;
+    }
+    return obj;
+  },
+};
+
+export const UpdateAPIKeyRequest: MessageFns<UpdateAPIKeyRequest> = {
+  fromJSON(object: any): UpdateAPIKeyRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      neverExpires: isSet(object.neverExpires)
+        ? globalThis.Boolean(object.neverExpires)
+        : isSet(object.never_expires)
+        ? globalThis.Boolean(object.never_expires)
+        : undefined,
+      permissions: isSet(object.permissions) ? APIKeyPermissionSet.fromJSON(object.permissions) : undefined,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateAPIKeyRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.neverExpires !== undefined) {
+      obj.neverExpires = message.neverExpires;
+    }
+    if (message.permissions !== undefined) {
+      obj.permissions = APIKeyPermissionSet.toJSON(message.permissions);
+    }
+    if (message.remark !== undefined) {
+      obj.remark = message.remark;
+    }
+    return obj;
+  },
+};
+
+export const UpdateAPIKeyResponse: MessageFns<UpdateAPIKeyResponse> = {
+  fromJSON(object: any): UpdateAPIKeyResponse {
+    return { info: isSet(object.info) ? APIKeyInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: UpdateAPIKeyResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = APIKeyInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const RefreshAPIKeyRequest: MessageFns<RefreshAPIKeyRequest> = {
+  fromJSON(object: any): RefreshAPIKeyRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: RefreshAPIKeyRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const RefreshAPIKeyResponse: MessageFns<RefreshAPIKeyResponse> = {
+  fromJSON(object: any): RefreshAPIKeyResponse {
+    return { info: isSet(object.info) ? APIKeyInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: RefreshAPIKeyResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = APIKeyInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const DeleteAPIKeyRequest: MessageFns<DeleteAPIKeyRequest> = {
+  fromJSON(object: any): DeleteAPIKeyRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteAPIKeyRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteAPIKeyResponse: MessageFns<DeleteAPIKeyResponse> = {
+  fromJSON(_: any): DeleteAPIKeyResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteAPIKeyResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const APIKeyInfo: MessageFns<APIKeyInfo> = {
+  fromJSON(object: any): APIKeyInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      apiKey: isSet(object.apiKey)
+        ? globalThis.String(object.apiKey)
+        : isSet(object.api_key)
+        ? globalThis.String(object.api_key)
+        : "",
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      permissions: globalThis.Array.isArray(object?.permissions)
+        ? object.permissions.map((e: any) => globalThis.String(e))
+        : [],
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      lastUsedTime: isSet(object.lastUsedTime)
+        ? fromJsonTimestamp(object.lastUsedTime)
+        : isSet(object.last_used_time)
+        ? fromJsonTimestamp(object.last_used_time)
+        : undefined,
+      lastUsedIp: isSet(object.lastUsedIp)
+        ? globalThis.String(object.lastUsedIp)
+        : isSet(object.last_used_ip)
+        ? globalThis.String(object.last_used_ip)
+        : "",
+      status: isSet(object.status) ? aPIKeyStatusFromJSON(object.status) : APIKeyStatus.APIKeyStatus_Valid,
+      owner: isSet(object.owner) ? APIKeyOwner.fromJSON(object.owner) : undefined,
+      mine: isSet(object.mine) ? globalThis.Boolean(object.mine) : false,
+    };
+  },
+
+  toJSON(message: APIKeyInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.apiKey !== "") {
+      obj.apiKey = message.apiKey;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.permissions?.length) {
+      obj.permissions = message.permissions;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.lastUsedTime !== undefined) {
+      obj.lastUsedTime = message.lastUsedTime.toISOString();
+    }
+    if (message.lastUsedIp !== "") {
+      obj.lastUsedIp = message.lastUsedIp;
+    }
+    if (message.status !== APIKeyStatus.APIKeyStatus_Valid) {
+      obj.status = aPIKeyStatusToJSON(message.status);
+    }
+    if (message.owner !== undefined) {
+      obj.owner = APIKeyOwner.toJSON(message.owner);
+    }
+    if (message.mine !== false) {
+      obj.mine = message.mine;
+    }
+    return obj;
+  },
+};
+
+export const NodeRemoteInfo: MessageFns<NodeRemoteInfo> = {
+  fromJSON(object: any): NodeRemoteInfo {
+    return {
+      hostname: isSet(object.hostname) ? globalThis.String(object.hostname) : "",
+      os: isSet(object.os) ? globalThis.String(object.os) : "",
+      arch: isSet(object.arch) ? globalThis.String(object.arch) : "",
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      apiKeyName: isSet(object.apiKeyName)
+        ? globalThis.String(object.apiKeyName)
+        : isSet(object.api_key_name)
+        ? globalThis.String(object.api_key_name)
+        : "",
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      permissions: globalThis.Array.isArray(object?.permissions)
+        ? object.permissions.map((e: any) => globalThis.String(e))
+        : [],
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      serverTime: isSet(object.serverTime)
+        ? fromJsonTimestamp(object.serverTime)
+        : isSet(object.server_time)
+        ? fromJsonTimestamp(object.server_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: NodeRemoteInfo): unknown {
+    const obj: any = {};
+    if (message.hostname !== "") {
+      obj.hostname = message.hostname;
+    }
+    if (message.os !== "") {
+      obj.os = message.os;
+    }
+    if (message.arch !== "") {
+      obj.arch = message.arch;
+    }
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.apiKeyName !== "") {
+      obj.apiKeyName = message.apiKeyName;
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.permissions?.length) {
+      obj.permissions = message.permissions;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.serverTime !== undefined) {
+      obj.serverTime = message.serverTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const NodeStatus: MessageFns<NodeStatus> = {
+  fromJSON(object: any): NodeStatus {
+    return {
+      state: isSet(object.state) ? nodeStateFromJSON(object.state) : NodeState.NodeState_Unknown,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      checkTime: isSet(object.checkTime)
+        ? fromJsonTimestamp(object.checkTime)
+        : isSet(object.check_time)
+        ? fromJsonTimestamp(object.check_time)
+        : undefined,
+      latencyMs: isSet(object.latencyMs)
+        ? globalThis.Number(object.latencyMs)
+        : isSet(object.latency_ms)
+        ? globalThis.Number(object.latency_ms)
+        : 0,
+      remote: isSet(object.remote) ? NodeRemoteInfo.fromJSON(object.remote) : undefined,
+      lastOnlineTime: isSet(object.lastOnlineTime)
+        ? fromJsonTimestamp(object.lastOnlineTime)
+        : isSet(object.last_online_time)
+        ? fromJsonTimestamp(object.last_online_time)
+        : undefined,
+      lastRemote: isSet(object.lastRemote)
+        ? NodeRemoteInfo.fromJSON(object.lastRemote)
+        : isSet(object.last_remote)
+        ? NodeRemoteInfo.fromJSON(object.last_remote)
+        : undefined,
+    };
+  },
+
+  toJSON(message: NodeStatus): unknown {
+    const obj: any = {};
+    if (message.state !== NodeState.NodeState_Unknown) {
+      obj.state = nodeStateToJSON(message.state);
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.checkTime !== undefined) {
+      obj.checkTime = message.checkTime.toISOString();
+    }
+    if (message.latencyMs !== 0) {
+      obj.latencyMs = Math.round(message.latencyMs);
+    }
+    if (message.remote !== undefined) {
+      obj.remote = NodeRemoteInfo.toJSON(message.remote);
+    }
+    if (message.lastOnlineTime !== undefined) {
+      obj.lastOnlineTime = message.lastOnlineTime.toISOString();
+    }
+    if (message.lastRemote !== undefined) {
+      obj.lastRemote = NodeRemoteInfo.toJSON(message.lastRemote);
+    }
+    return obj;
+  },
+};
+
+export const NodeInfo: MessageFns<NodeInfo> = {
+  fromJSON(object: any): NodeInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      address: isSet(object.address) ? globalThis.String(object.address) : "",
+      tls: isSet(object.tls) ? globalThis.Boolean(object.tls) : false,
+      tlsSkipVerify: isSet(object.tlsSkipVerify)
+        ? globalThis.Boolean(object.tlsSkipVerify)
+        : isSet(object.tls_skip_verify)
+        ? globalThis.Boolean(object.tls_skip_verify)
+        : false,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      apiKey: isSet(object.apiKey)
+        ? globalThis.String(object.apiKey)
+        : isSet(object.api_key)
+        ? globalThis.String(object.api_key)
+        : "",
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      status: isSet(object.status) ? NodeStatus.fromJSON(object.status) : undefined,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: NodeInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.address !== "") {
+      obj.address = message.address;
+    }
+    if (message.tls !== false) {
+      obj.tls = message.tls;
+    }
+    if (message.tlsSkipVerify !== false) {
+      obj.tlsSkipVerify = message.tlsSkipVerify;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.apiKey !== "") {
+      obj.apiKey = message.apiKey;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.status !== undefined) {
+      obj.status = NodeStatus.toJSON(message.status);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListNodesRequest: MessageFns<ListNodesRequest> = {
+  fromJSON(object: any): ListNodesRequest {
+    return { keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined };
+  },
+
+  toJSON(message: ListNodesRequest): unknown {
+    const obj: any = {};
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    return obj;
+  },
+};
+
+export const ListNodesResponse: MessageFns<ListNodesResponse> = {
+  fromJSON(object: any): ListNodesResponse {
+    return {
+      infos: globalThis.Array.isArray(object?.infos) ? object.infos.map((e: any) => NodeInfo.fromJSON(e)) : [],
+      local: isSet(object.local) ? NodeRemoteInfo.fromJSON(object.local) : undefined,
+    };
+  },
+
+  toJSON(message: ListNodesResponse): unknown {
+    const obj: any = {};
+    if (message.infos?.length) {
+      obj.infos = message.infos.map((e) => NodeInfo.toJSON(e));
+    }
+    if (message.local !== undefined) {
+      obj.local = NodeRemoteInfo.toJSON(message.local);
+    }
+    return obj;
+  },
+};
+
+export const CreateNodeRequest: MessageFns<CreateNodeRequest> = {
+  fromJSON(object: any): CreateNodeRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      address: isSet(object.address) ? globalThis.String(object.address) : "",
+      apiKey: isSet(object.apiKey)
+        ? globalThis.String(object.apiKey)
+        : isSet(object.api_key)
+        ? globalThis.String(object.api_key)
+        : "",
+      tls: isSet(object.tls) ? globalThis.Boolean(object.tls) : false,
+      tlsSkipVerify: isSet(object.tlsSkipVerify)
+        ? globalThis.Boolean(object.tlsSkipVerify)
+        : isSet(object.tls_skip_verify)
+        ? globalThis.Boolean(object.tls_skip_verify)
+        : false,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+    };
+  },
+
+  toJSON(message: CreateNodeRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.address !== "") {
+      obj.address = message.address;
+    }
+    if (message.apiKey !== "") {
+      obj.apiKey = message.apiKey;
+    }
+    if (message.tls !== false) {
+      obj.tls = message.tls;
+    }
+    if (message.tlsSkipVerify !== false) {
+      obj.tlsSkipVerify = message.tlsSkipVerify;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    return obj;
+  },
+};
+
+export const CreateNodeResponse: MessageFns<CreateNodeResponse> = {
+  fromJSON(object: any): CreateNodeResponse {
+    return { info: isSet(object.info) ? NodeInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: CreateNodeResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = NodeInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const UpdateNodeRequest: MessageFns<UpdateNodeRequest> = {
+  fromJSON(object: any): UpdateNodeRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      address: isSet(object.address) ? globalThis.String(object.address) : undefined,
+      apiKey: isSet(object.apiKey)
+        ? globalThis.String(object.apiKey)
+        : isSet(object.api_key)
+        ? globalThis.String(object.api_key)
+        : undefined,
+      tls: isSet(object.tls) ? globalThis.Boolean(object.tls) : undefined,
+      tlsSkipVerify: isSet(object.tlsSkipVerify)
+        ? globalThis.Boolean(object.tlsSkipVerify)
+        : isSet(object.tls_skip_verify)
+        ? globalThis.Boolean(object.tls_skip_verify)
+        : undefined,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateNodeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.address !== undefined) {
+      obj.address = message.address;
+    }
+    if (message.apiKey !== undefined) {
+      obj.apiKey = message.apiKey;
+    }
+    if (message.tls !== undefined) {
+      obj.tls = message.tls;
+    }
+    if (message.tlsSkipVerify !== undefined) {
+      obj.tlsSkipVerify = message.tlsSkipVerify;
+    }
+    if (message.remark !== undefined) {
+      obj.remark = message.remark;
+    }
+    return obj;
+  },
+};
+
+export const UpdateNodeResponse: MessageFns<UpdateNodeResponse> = {
+  fromJSON(object: any): UpdateNodeResponse {
+    return { info: isSet(object.info) ? NodeInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: UpdateNodeResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = NodeInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const DeleteNodeRequest: MessageFns<DeleteNodeRequest> = {
+  fromJSON(object: any): DeleteNodeRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteNodeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteNodeResponse: MessageFns<DeleteNodeResponse> = {
+  fromJSON(_: any): DeleteNodeResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteNodeResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const TestNodeRequest: MessageFns<TestNodeRequest> = {
+  fromJSON(object: any): TestNodeRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : undefined,
+      address: isSet(object.address) ? globalThis.String(object.address) : undefined,
+      apiKey: isSet(object.apiKey)
+        ? globalThis.String(object.apiKey)
+        : isSet(object.api_key)
+        ? globalThis.String(object.api_key)
+        : undefined,
+      tls: isSet(object.tls) ? globalThis.Boolean(object.tls) : undefined,
+      tlsSkipVerify: isSet(object.tlsSkipVerify)
+        ? globalThis.Boolean(object.tlsSkipVerify)
+        : isSet(object.tls_skip_verify)
+        ? globalThis.Boolean(object.tls_skip_verify)
+        : undefined,
+    };
+  },
+
+  toJSON(message: TestNodeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = message.id;
+    }
+    if (message.address !== undefined) {
+      obj.address = message.address;
+    }
+    if (message.apiKey !== undefined) {
+      obj.apiKey = message.apiKey;
+    }
+    if (message.tls !== undefined) {
+      obj.tls = message.tls;
+    }
+    if (message.tlsSkipVerify !== undefined) {
+      obj.tlsSkipVerify = message.tlsSkipVerify;
+    }
+    return obj;
+  },
+};
+
+export const TestNodeResponse: MessageFns<TestNodeResponse> = {
+  fromJSON(object: any): TestNodeResponse {
+    return { status: isSet(object.status) ? NodeStatus.fromJSON(object.status) : undefined };
+  },
+
+  toJSON(message: TestNodeResponse): unknown {
+    const obj: any = {};
+    if (message.status !== undefined) {
+      obj.status = NodeStatus.toJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const GetNodeContextRequest: MessageFns<GetNodeContextRequest> = {
+  fromJSON(object: any): GetNodeContextRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetNodeContextRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetNodeContextResponse: MessageFns<GetNodeContextResponse> = {
+  fromJSON(object: any): GetNodeContextResponse {
+    return {
+      info: isSet(object.info) ? NodeInfo.fromJSON(object.info) : undefined,
+      permissions: globalThis.Array.isArray(object?.permissions)
+        ? object.permissions.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetNodeContextResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = NodeInfo.toJSON(message.info);
+    }
+    if (message.permissions?.length) {
+      obj.permissions = message.permissions;
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

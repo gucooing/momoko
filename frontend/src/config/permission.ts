@@ -35,6 +35,10 @@ export const PERM = {
 	// ---- 工具 ----
 	NETWORK_MANAGE: 'network:manage',
 
+	// ---- 终端 ----
+	SHELL_USE: 'shell:use',
+	SSH_MANAGE: 'ssh:manage',
+
 	// ---- 智商检测 ----
 	IQCHECK_VIEW: 'iqcheck:view',
 	IQCHECK_EDIT: 'iqcheck:edit',
@@ -42,7 +46,6 @@ export const PERM = {
 	// ---- Agent ----
 	AGENT_USE: 'agent:use',
 	AGENT_MANAGE: 'agent:manage',
-	AGENT_ADMIN: 'agent:admin',
 } as const
 
 export type PermissionKey = (typeof PERM)[keyof typeof PERM]

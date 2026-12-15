@@ -16,8 +16,6 @@ import (
 	"sync"
 	"time"
 
-	"github.com/shirou/gopsutil/v4/process"
-
 	"momoko/pkg/agentsandbox"
 	"momoko/pkg/sysenv"
 )
@@ -39,10 +37,9 @@ type Config struct {
 
 // Process 一个正在运行（或已经退出）的进程。
 type Process struct {
-	cmd       *exec.Cmd
-	stdin     io.WriteCloser
-	stdout    io.ReadCloser
-	startedAt time.Time
+	cmd    *exec.Cmd
+	stdin  io.WriteCloser
+	stdout io.ReadCloser
 
 	mu     sync.Mutex
 	stderr []byte
@@ -88,7 +85,7 @@ func Start(cfg Config) (*Process, error) {
 	} else if err := cmd.Start(); err != nil {
 		return nil, fmt.Errorf("启动 %s 失败：%v", name, err)
 	}
-	p := &Process{cmd: cmd, stdin: stdin, stdout: stdout, startedAt: time.Now(), done: make(chan struct{})}
+	p := &Process{cmd: cmd, stdin: stdin, stdout: stdout, done: make(chan struct{})}
 	stderrDone := make(chan struct{})
 	go func() {
 		defer close(stderrDone)
@@ -112,12 +109,19 @@ func Start(cfg Config) (*Process, error) {
 	return p, nil
 }
 
-// resolve 找到命令对应的可执行文件。带路径的相对命令相对工作目录；Windows 上 npx 这类会解析到 .cmd。
+// resolve 找到命令对应的可执行文件。带路径的相对命令相对工作目录；只有名字的在新起进程用的 PATH（见 pkg/sysenv）里找；
+// Windows 上 npx 这类会解析到 .cmd。
 func resolve(command, dir string) (string, error) {
-	if dir != "" && !filepath.IsAbs(command) && filepath.Base(command) != command {
-		command = filepath.Join(dir, command)
+	if filepath.Base(command) != command {
+		if dir != "" && !filepath.IsAbs(command) {
+			command = filepath.Join(dir, command)
+		}
+		return exec.LookPath(command)
 	}
-	return exec.LookPath(command)
+	if path, ok := Lookup(command); ok {
+		return path, nil
+	}
+	return "", exec.ErrNotFound
 }
 
 func (p *Process) appendStderr(b []byte) {
@@ -137,9 +141,6 @@ func (p *Process) Stdout() io.ReadCloser { return p.stdout }
 
 // PID 进程号。
 func (p *Process) PID() int { return p.cmd.Process.Pid }
-
-// StartedAt 启动时间。
-func (p *Process) StartedAt() time.Time { return p.startedAt }
 
 // Done 在进程退出后关闭。
 func (p *Process) Done() <-chan struct{} { return p.done }
@@ -190,6 +191,14 @@ func (p *Process) Kill() {
 	})
 }
 
+// Err 进程退出的错误（正常退出、还没退出时为 nil）。
+func (p *Process) Err() error {
+	if !p.Exited() {
+		return nil
+	}
+	return p.exitErr
+}
+
 // Wait 等进程退出，最多等 timeout。
 func (p *Process) Wait(timeout time.Duration) bool {
 	timer := time.NewTimer(timeout)
@@ -200,36 +209,6 @@ func (p *Process) Wait(timeout time.Duration) bool {
 	case <-timer.C:
 		return false
 	}
-}
-
-// MemoryBytes 进程和它所有子进程占用的内存（RSS）之和；读不到返回 0。要遍历进程树，只在有人要看时调用。
-func (p *Process) MemoryBytes() int64 {
-	if p.Exited() {
-		return 0
-	}
-	root, err := process.NewProcess(int32(p.PID()))
-	if err != nil {
-		return 0
-	}
-	return treeMemory(root, 0)
-}
-
-func treeMemory(proc *process.Process, depth int) int64 {
-	var total int64
-	if info, err := proc.MemoryInfo(); err == nil && info != nil {
-		total += int64(info.RSS)
-	}
-	if depth >= 4 {
-		return total
-	}
-	children, err := proc.Children()
-	if err != nil {
-		return total
-	}
-	for _, child := range children {
-		total += treeMemory(child, depth+1)
-	}
-	return total
 }
 
 // MergeEnv 在 base（KEY=VALUE 列表）上追加或覆盖 extra；值为空字符串表示清掉这个变量。
@@ -265,10 +244,18 @@ func mergeEnv(base []string, extra map[string]string) []string {
 	return out
 }
 
-// Lookup 在 PATH 里找一个命令，返回它的完整路径。
+// Lookup 找一个命令，返回它的完整路径：带路径的直接看那个文件，只有名字的在新起进程用的 PATH（见 pkg/sysenv）里找。
 func Lookup(name string) (string, bool) {
-	path, err := exec.LookPath(name)
-	return path, err == nil
+	if filepath.Base(name) != name {
+		path, err := exec.LookPath(name)
+		return path, err == nil
+	}
+	for _, dir := range sysenv.Path() {
+		if path, err := exec.LookPath(filepath.Join(dir, name)); err == nil {
+			return path, true
+		}
+	}
+	return "", false
 }
 
 // SplitCommand 把一行启动命令拆成命令和参数，认单引号和双引号。

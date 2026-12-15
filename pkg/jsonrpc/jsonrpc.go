@@ -3,16 +3,18 @@
 package jsonrpc
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
+
+	"momoko/pkg/ndjson"
 )
 
 // 标准错误码。
@@ -24,8 +26,8 @@ const (
 	CodeInternalError  = -32603
 )
 
-// maxLine 一条消息最长多少字节，超过的整行丢掉：免得被刷屏的输出撑爆内存。
-const maxLine = 16 << 20
+// responseHead 应答的开头：{"id":…,"result" 或 "error"（前面可以有 "jsonrpc":"2.0"）。
+var responseHead = regexp.MustCompile(`^\{\s*(?:"jsonrpc"\s*:\s*"2\.0"\s*,\s*)?"id"\s*:\s*(-?\d+|"(?:[^"\\]|\\.)*")\s*,\s*"(?:result|error)"`)
 
 // Error 是 JSON-RPC 的错误对象。
 type Error struct {
@@ -157,6 +159,9 @@ type Conn struct {
 	queueMu sync.Mutex
 	queue   []*Message
 	wake    chan struct{}
+	// 读到末尾（或读出错）后关闭；读到的消息分发完才真正关闭连接
+	eof    chan struct{}
+	eofErr error
 
 	done      chan struct{}
 	closeOnce sync.Once
@@ -169,6 +174,7 @@ func NewConn(r io.Reader, w io.Writer, h Handler) *Conn {
 		w:       w,
 		pending: make(map[string]chan *Message),
 		wake:    make(chan struct{}, 1),
+		eof:     make(chan struct{}),
 		done:    make(chan struct{}),
 	}
 	go c.readLoop(r)
@@ -204,10 +210,14 @@ func (c *Conn) shutdown(err error) {
 }
 
 func (c *Conn) readLoop(r io.Reader) {
-	reader := bufio.NewReaderSize(r, 64*1024)
+	reader := ndjson.NewReader(r)
 	for {
-		line, err := readLine(reader)
-		if msg := Parse(line); msg != nil {
+		line, over, err := reader.Next()
+		msg := Parse(line)
+		if over {
+			msg = tooLarge(line)
+		}
+		if msg != nil {
 			c.queueMu.Lock()
 			c.queue = append(c.queue, msg)
 			c.queueMu.Unlock()
@@ -220,29 +230,20 @@ func (c *Conn) readLoop(r io.Reader) {
 			if errors.Is(err, io.EOF) {
 				err = ErrClosed
 			}
-			c.shutdown(err)
+			c.eofErr = err
+			close(c.eof)
 			return
 		}
 	}
 }
 
-// readLine 读一行，不含换行符；超过 maxLine 的行整行丢掉，返回空行。
-func readLine(r *bufio.Reader) ([]byte, error) {
-	var line []byte
-	over := false
-	for {
-		chunk, err := r.ReadSlice('\n')
-		if !over {
-			line = append(line, chunk...)
-			if len(line) > maxLine {
-				over, line = true, nil
-			}
-		}
-		if errors.Is(err, bufio.ErrBufferFull) {
-			continue
-		}
-		return line, err
+// tooLarge 超长的一行（只有开头）：是应答的话换成这个调用的错误应答（调用方马上知道，不会一直等到超时），别的丢掉。
+func tooLarge(head []byte) *Message {
+	m := responseHead.FindSubmatch(head)
+	if m == nil {
+		return nil
 	}
+	return &Message{JSONRPC: "2.0", ID: json.RawMessage(m[1]), Error: NewError(CodeInternalError, fmt.Sprintf("回复太大（超过 %d MB），没有读", ndjson.MaxLine>>20))}
 }
 
 func (c *Conn) dispatchLoop() {
@@ -259,17 +260,26 @@ func (c *Conn) dispatchLoop() {
 		}
 		select {
 		case <-c.wake:
+		case <-c.eof:
+			// 对端发完最后几条就退出了：先把读到的应答、通知交出去，再关闭连接。
+			c.drain()
+			c.shutdown(c.eofErr)
+			return
 		case <-c.done:
 			// 关闭前已经读到的消息照常处理完。
-			c.queueMu.Lock()
-			rest := c.queue
-			c.queue = nil
-			c.queueMu.Unlock()
-			for _, msg := range rest {
-				c.dispatch(msg)
-			}
+			c.drain()
 			return
 		}
+	}
+}
+
+func (c *Conn) drain() {
+	c.queueMu.Lock()
+	rest := c.queue
+	c.queue = nil
+	c.queueMu.Unlock()
+	for _, msg := range rest {
+		c.dispatch(msg)
 	}
 }
 

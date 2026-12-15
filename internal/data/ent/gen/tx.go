@@ -14,24 +14,20 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
-	// AgentEvent is the client for interacting with the AgentEvent builders.
-	AgentEvent *AgentEventClient
-	// AgentMcpServer is the client for interacting with the AgentMcpServer builders.
-	AgentMcpServer *AgentMcpServerClient
-	// AgentNotify is the client for interacting with the AgentNotify builders.
-	AgentNotify *AgentNotifyClient
-	// AgentProvider is the client for interacting with the AgentProvider builders.
-	AgentProvider *AgentProviderClient
-	// AgentRuntime is the client for interacting with the AgentRuntime builders.
-	AgentRuntime *AgentRuntimeClient
-	// AgentRuntimeModel is the client for interacting with the AgentRuntimeModel builders.
-	AgentRuntimeModel *AgentRuntimeModelClient
-	// AgentSession is the client for interacting with the AgentSession builders.
-	AgentSession *AgentSessionClient
-	// AgentSkill is the client for interacting with the AgentSkill builders.
-	AgentSkill *AgentSkillClient
-	// AgentWorkspace is the client for interacting with the AgentWorkspace builders.
-	AgentWorkspace *AgentWorkspaceClient
+	// Agent is the client for interacting with the Agent builders.
+	Agent *AgentClient
+	// AgentAccount is the client for interacting with the AgentAccount builders.
+	AgentAccount *AgentAccountClient
+	// AgentHook is the client for interacting with the AgentHook builders.
+	AgentHook *AgentHookClient
+	// AgentProject is the client for interacting with the AgentProject builders.
+	AgentProject *AgentProjectClient
+	// AgentServer is the client for interacting with the AgentServer builders.
+	AgentServer *AgentServerClient
+	// AgentSkillPack is the client for interacting with the AgentSkillPack builders.
+	AgentSkillPack *AgentSkillPackClient
+	// AgentThread is the client for interacting with the AgentThread builders.
+	AgentThread *AgentThreadClient
 	// ClientHook is the client for interacting with the ClientHook builders.
 	ClientHook *ClientHookClient
 	// ClientHookAccess is the client for interacting with the ClientHookAccess builders.
@@ -271,15 +267,13 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
-	tx.AgentEvent = NewAgentEventClient(tx.config)
-	tx.AgentMcpServer = NewAgentMcpServerClient(tx.config)
-	tx.AgentNotify = NewAgentNotifyClient(tx.config)
-	tx.AgentProvider = NewAgentProviderClient(tx.config)
-	tx.AgentRuntime = NewAgentRuntimeClient(tx.config)
-	tx.AgentRuntimeModel = NewAgentRuntimeModelClient(tx.config)
-	tx.AgentSession = NewAgentSessionClient(tx.config)
-	tx.AgentSkill = NewAgentSkillClient(tx.config)
-	tx.AgentWorkspace = NewAgentWorkspaceClient(tx.config)
+	tx.Agent = NewAgentClient(tx.config)
+	tx.AgentAccount = NewAgentAccountClient(tx.config)
+	tx.AgentHook = NewAgentHookClient(tx.config)
+	tx.AgentProject = NewAgentProjectClient(tx.config)
+	tx.AgentServer = NewAgentServerClient(tx.config)
+	tx.AgentSkillPack = NewAgentSkillPackClient(tx.config)
+	tx.AgentThread = NewAgentThreadClient(tx.config)
 	tx.ClientHook = NewClientHookClient(tx.config)
 	tx.ClientHookAccess = NewClientHookAccessClient(tx.config)
 	tx.ClientLog = NewClientLogClient(tx.config)
@@ -343,7 +337,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: AgentEvent.QueryXXX(), the query will be executed
+// applies a query, for example: Agent.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

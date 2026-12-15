@@ -11,15 +11,13 @@ import (
 
 	"momoko/internal/data/ent/gen/migrate"
 
-	"momoko/internal/data/ent/gen/agentevent"
-	"momoko/internal/data/ent/gen/agentmcpserver"
-	"momoko/internal/data/ent/gen/agentnotify"
-	"momoko/internal/data/ent/gen/agentprovider"
-	"momoko/internal/data/ent/gen/agentruntime"
-	"momoko/internal/data/ent/gen/agentruntimemodel"
-	"momoko/internal/data/ent/gen/agentsession"
-	"momoko/internal/data/ent/gen/agentskill"
-	"momoko/internal/data/ent/gen/agentworkspace"
+	"momoko/internal/data/ent/gen/agent"
+	"momoko/internal/data/ent/gen/agentaccount"
+	"momoko/internal/data/ent/gen/agenthook"
+	"momoko/internal/data/ent/gen/agentproject"
+	"momoko/internal/data/ent/gen/agentserver"
+	"momoko/internal/data/ent/gen/agentskillpack"
+	"momoko/internal/data/ent/gen/agentthread"
 	"momoko/internal/data/ent/gen/clienthook"
 	"momoko/internal/data/ent/gen/clienthookaccess"
 	"momoko/internal/data/ent/gen/clientlog"
@@ -88,24 +86,20 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
-	// AgentEvent is the client for interacting with the AgentEvent builders.
-	AgentEvent *AgentEventClient
-	// AgentMcpServer is the client for interacting with the AgentMcpServer builders.
-	AgentMcpServer *AgentMcpServerClient
-	// AgentNotify is the client for interacting with the AgentNotify builders.
-	AgentNotify *AgentNotifyClient
-	// AgentProvider is the client for interacting with the AgentProvider builders.
-	AgentProvider *AgentProviderClient
-	// AgentRuntime is the client for interacting with the AgentRuntime builders.
-	AgentRuntime *AgentRuntimeClient
-	// AgentRuntimeModel is the client for interacting with the AgentRuntimeModel builders.
-	AgentRuntimeModel *AgentRuntimeModelClient
-	// AgentSession is the client for interacting with the AgentSession builders.
-	AgentSession *AgentSessionClient
-	// AgentSkill is the client for interacting with the AgentSkill builders.
-	AgentSkill *AgentSkillClient
-	// AgentWorkspace is the client for interacting with the AgentWorkspace builders.
-	AgentWorkspace *AgentWorkspaceClient
+	// Agent is the client for interacting with the Agent builders.
+	Agent *AgentClient
+	// AgentAccount is the client for interacting with the AgentAccount builders.
+	AgentAccount *AgentAccountClient
+	// AgentHook is the client for interacting with the AgentHook builders.
+	AgentHook *AgentHookClient
+	// AgentProject is the client for interacting with the AgentProject builders.
+	AgentProject *AgentProjectClient
+	// AgentServer is the client for interacting with the AgentServer builders.
+	AgentServer *AgentServerClient
+	// AgentSkillPack is the client for interacting with the AgentSkillPack builders.
+	AgentSkillPack *AgentSkillPackClient
+	// AgentThread is the client for interacting with the AgentThread builders.
+	AgentThread *AgentThreadClient
 	// ClientHook is the client for interacting with the ClientHook builders.
 	ClientHook *ClientHookClient
 	// ClientHookAccess is the client for interacting with the ClientHookAccess builders.
@@ -225,15 +219,13 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
-	c.AgentEvent = NewAgentEventClient(c.config)
-	c.AgentMcpServer = NewAgentMcpServerClient(c.config)
-	c.AgentNotify = NewAgentNotifyClient(c.config)
-	c.AgentProvider = NewAgentProviderClient(c.config)
-	c.AgentRuntime = NewAgentRuntimeClient(c.config)
-	c.AgentRuntimeModel = NewAgentRuntimeModelClient(c.config)
-	c.AgentSession = NewAgentSessionClient(c.config)
-	c.AgentSkill = NewAgentSkillClient(c.config)
-	c.AgentWorkspace = NewAgentWorkspaceClient(c.config)
+	c.Agent = NewAgentClient(c.config)
+	c.AgentAccount = NewAgentAccountClient(c.config)
+	c.AgentHook = NewAgentHookClient(c.config)
+	c.AgentProject = NewAgentProjectClient(c.config)
+	c.AgentServer = NewAgentServerClient(c.config)
+	c.AgentSkillPack = NewAgentSkillPackClient(c.config)
+	c.AgentThread = NewAgentThreadClient(c.config)
 	c.ClientHook = NewClientHookClient(c.config)
 	c.ClientHookAccess = NewClientHookAccessClient(c.config)
 	c.ClientLog = NewClientLogClient(c.config)
@@ -380,15 +372,13 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	return &Tx{
 		ctx:                ctx,
 		config:             cfg,
-		AgentEvent:         NewAgentEventClient(cfg),
-		AgentMcpServer:     NewAgentMcpServerClient(cfg),
-		AgentNotify:        NewAgentNotifyClient(cfg),
-		AgentProvider:      NewAgentProviderClient(cfg),
-		AgentRuntime:       NewAgentRuntimeClient(cfg),
-		AgentRuntimeModel:  NewAgentRuntimeModelClient(cfg),
-		AgentSession:       NewAgentSessionClient(cfg),
-		AgentSkill:         NewAgentSkillClient(cfg),
-		AgentWorkspace:     NewAgentWorkspaceClient(cfg),
+		Agent:              NewAgentClient(cfg),
+		AgentAccount:       NewAgentAccountClient(cfg),
+		AgentHook:          NewAgentHookClient(cfg),
+		AgentProject:       NewAgentProjectClient(cfg),
+		AgentServer:        NewAgentServerClient(cfg),
+		AgentSkillPack:     NewAgentSkillPackClient(cfg),
+		AgentThread:        NewAgentThreadClient(cfg),
 		ClientHook:         NewClientHookClient(cfg),
 		ClientHookAccess:   NewClientHookAccessClient(cfg),
 		ClientLog:          NewClientLogClient(cfg),
@@ -462,15 +452,13 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	return &Tx{
 		ctx:                ctx,
 		config:             cfg,
-		AgentEvent:         NewAgentEventClient(cfg),
-		AgentMcpServer:     NewAgentMcpServerClient(cfg),
-		AgentNotify:        NewAgentNotifyClient(cfg),
-		AgentProvider:      NewAgentProviderClient(cfg),
-		AgentRuntime:       NewAgentRuntimeClient(cfg),
-		AgentRuntimeModel:  NewAgentRuntimeModelClient(cfg),
-		AgentSession:       NewAgentSessionClient(cfg),
-		AgentSkill:         NewAgentSkillClient(cfg),
-		AgentWorkspace:     NewAgentWorkspaceClient(cfg),
+		Agent:              NewAgentClient(cfg),
+		AgentAccount:       NewAgentAccountClient(cfg),
+		AgentHook:          NewAgentHookClient(cfg),
+		AgentProject:       NewAgentProjectClient(cfg),
+		AgentServer:        NewAgentServerClient(cfg),
+		AgentSkillPack:     NewAgentSkillPackClient(cfg),
+		AgentThread:        NewAgentThreadClient(cfg),
 		ClientHook:         NewClientHookClient(cfg),
 		ClientHookAccess:   NewClientHookAccessClient(cfg),
 		ClientLog:          NewClientLogClient(cfg),
@@ -531,7 +519,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		AgentEvent.
+//		Agent.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -554,20 +542,19 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AgentEvent, c.AgentMcpServer, c.AgentNotify, c.AgentProvider, c.AgentRuntime,
-		c.AgentRuntimeModel, c.AgentSession, c.AgentSkill, c.AgentWorkspace,
-		c.ClientHook, c.ClientHookAccess, c.ClientLog, c.EmailTemplate, c.FileShare,
-		c.FileShareDownload, c.FileSource, c.FileUpload, c.FileUploadChunk,
-		c.FrpTunnel, c.FrpTunnelStat, c.GameConfigRevision, c.GameServer,
-		c.GameServerHistory, c.GiftCode, c.GiftCodeBatch, c.GiftCodeRedeem,
-		c.GmExecution, c.GmSelfService, c.IQCheckPrompt, c.IQCheckResult,
-		c.IQCheckSite, c.Instance, c.InstanceType, c.Menu, c.MonitorSample, c.Node,
-		c.OIDCClient, c.OperationLog, c.PassportGrant, c.PassportInvite,
-		c.PassportLoginLog, c.PassportMessage, c.PassportPlay, c.PassportSession,
-		c.PassportUser, c.PayMerchant, c.PayOrder, c.PortForward, c.PortForwardStat,
-		c.Role, c.SQLMigration, c.SSHHost, c.Session, c.SponsorChannel, c.SponsorCost,
-		c.SystemConfig, c.Task, c.ThemeAsset, c.User, c.UserAPIKey, c.UserMessage,
-		c.UserTheme, c.WalletTransaction,
+		c.Agent, c.AgentAccount, c.AgentHook, c.AgentProject, c.AgentServer,
+		c.AgentSkillPack, c.AgentThread, c.ClientHook, c.ClientHookAccess, c.ClientLog,
+		c.EmailTemplate, c.FileShare, c.FileShareDownload, c.FileSource, c.FileUpload,
+		c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat, c.GameConfigRevision,
+		c.GameServer, c.GameServerHistory, c.GiftCode, c.GiftCodeBatch,
+		c.GiftCodeRedeem, c.GmExecution, c.GmSelfService, c.IQCheckPrompt,
+		c.IQCheckResult, c.IQCheckSite, c.Instance, c.InstanceType, c.Menu,
+		c.MonitorSample, c.Node, c.OIDCClient, c.OperationLog, c.PassportGrant,
+		c.PassportInvite, c.PassportLoginLog, c.PassportMessage, c.PassportPlay,
+		c.PassportSession, c.PassportUser, c.PayMerchant, c.PayOrder, c.PortForward,
+		c.PortForwardStat, c.Role, c.SQLMigration, c.SSHHost, c.Session,
+		c.SponsorChannel, c.SponsorCost, c.SystemConfig, c.Task, c.ThemeAsset, c.User,
+		c.UserAPIKey, c.UserMessage, c.UserTheme, c.WalletTransaction,
 	} {
 		n.Use(hooks...)
 	}
@@ -577,20 +564,19 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AgentEvent, c.AgentMcpServer, c.AgentNotify, c.AgentProvider, c.AgentRuntime,
-		c.AgentRuntimeModel, c.AgentSession, c.AgentSkill, c.AgentWorkspace,
-		c.ClientHook, c.ClientHookAccess, c.ClientLog, c.EmailTemplate, c.FileShare,
-		c.FileShareDownload, c.FileSource, c.FileUpload, c.FileUploadChunk,
-		c.FrpTunnel, c.FrpTunnelStat, c.GameConfigRevision, c.GameServer,
-		c.GameServerHistory, c.GiftCode, c.GiftCodeBatch, c.GiftCodeRedeem,
-		c.GmExecution, c.GmSelfService, c.IQCheckPrompt, c.IQCheckResult,
-		c.IQCheckSite, c.Instance, c.InstanceType, c.Menu, c.MonitorSample, c.Node,
-		c.OIDCClient, c.OperationLog, c.PassportGrant, c.PassportInvite,
-		c.PassportLoginLog, c.PassportMessage, c.PassportPlay, c.PassportSession,
-		c.PassportUser, c.PayMerchant, c.PayOrder, c.PortForward, c.PortForwardStat,
-		c.Role, c.SQLMigration, c.SSHHost, c.Session, c.SponsorChannel, c.SponsorCost,
-		c.SystemConfig, c.Task, c.ThemeAsset, c.User, c.UserAPIKey, c.UserMessage,
-		c.UserTheme, c.WalletTransaction,
+		c.Agent, c.AgentAccount, c.AgentHook, c.AgentProject, c.AgentServer,
+		c.AgentSkillPack, c.AgentThread, c.ClientHook, c.ClientHookAccess, c.ClientLog,
+		c.EmailTemplate, c.FileShare, c.FileShareDownload, c.FileSource, c.FileUpload,
+		c.FileUploadChunk, c.FrpTunnel, c.FrpTunnelStat, c.GameConfigRevision,
+		c.GameServer, c.GameServerHistory, c.GiftCode, c.GiftCodeBatch,
+		c.GiftCodeRedeem, c.GmExecution, c.GmSelfService, c.IQCheckPrompt,
+		c.IQCheckResult, c.IQCheckSite, c.Instance, c.InstanceType, c.Menu,
+		c.MonitorSample, c.Node, c.OIDCClient, c.OperationLog, c.PassportGrant,
+		c.PassportInvite, c.PassportLoginLog, c.PassportMessage, c.PassportPlay,
+		c.PassportSession, c.PassportUser, c.PayMerchant, c.PayOrder, c.PortForward,
+		c.PortForwardStat, c.Role, c.SQLMigration, c.SSHHost, c.Session,
+		c.SponsorChannel, c.SponsorCost, c.SystemConfig, c.Task, c.ThemeAsset, c.User,
+		c.UserAPIKey, c.UserMessage, c.UserTheme, c.WalletTransaction,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -599,24 +585,20 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
-	case *AgentEventMutation:
-		return c.AgentEvent.mutate(ctx, m)
-	case *AgentMcpServerMutation:
-		return c.AgentMcpServer.mutate(ctx, m)
-	case *AgentNotifyMutation:
-		return c.AgentNotify.mutate(ctx, m)
-	case *AgentProviderMutation:
-		return c.AgentProvider.mutate(ctx, m)
-	case *AgentRuntimeMutation:
-		return c.AgentRuntime.mutate(ctx, m)
-	case *AgentRuntimeModelMutation:
-		return c.AgentRuntimeModel.mutate(ctx, m)
-	case *AgentSessionMutation:
-		return c.AgentSession.mutate(ctx, m)
-	case *AgentSkillMutation:
-		return c.AgentSkill.mutate(ctx, m)
-	case *AgentWorkspaceMutation:
-		return c.AgentWorkspace.mutate(ctx, m)
+	case *AgentMutation:
+		return c.Agent.mutate(ctx, m)
+	case *AgentAccountMutation:
+		return c.AgentAccount.mutate(ctx, m)
+	case *AgentHookMutation:
+		return c.AgentHook.mutate(ctx, m)
+	case *AgentProjectMutation:
+		return c.AgentProject.mutate(ctx, m)
+	case *AgentServerMutation:
+		return c.AgentServer.mutate(ctx, m)
+	case *AgentSkillPackMutation:
+		return c.AgentSkillPack.mutate(ctx, m)
+	case *AgentThreadMutation:
+		return c.AgentThread.mutate(ctx, m)
 	case *ClientHookMutation:
 		return c.ClientHook.mutate(ctx, m)
 	case *ClientHookAccessMutation:
@@ -730,107 +712,107 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	}
 }
 
-// AgentEventClient is a client for the AgentEvent schema.
-type AgentEventClient struct {
+// AgentClient is a client for the Agent schema.
+type AgentClient struct {
 	config
 }
 
-// NewAgentEventClient returns a client for the AgentEvent from the given config.
-func NewAgentEventClient(c config) *AgentEventClient {
-	return &AgentEventClient{config: c}
+// NewAgentClient returns a client for the Agent from the given config.
+func NewAgentClient(c config) *AgentClient {
+	return &AgentClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentevent.Hooks(f(g(h())))`.
-func (c *AgentEventClient) Use(hooks ...Hook) {
-	c.hooks.AgentEvent = append(c.hooks.AgentEvent, hooks...)
+// A call to `Use(f, g, h)` equals to `agent.Hooks(f(g(h())))`.
+func (c *AgentClient) Use(hooks ...Hook) {
+	c.hooks.Agent = append(c.hooks.Agent, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentevent.Intercept(f(g(h())))`.
-func (c *AgentEventClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentEvent = append(c.inters.AgentEvent, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `agent.Intercept(f(g(h())))`.
+func (c *AgentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Agent = append(c.inters.Agent, interceptors...)
 }
 
-// Create returns a builder for creating a AgentEvent entity.
-func (c *AgentEventClient) Create() *AgentEventCreate {
-	mutation := newAgentEventMutation(c.config, OpCreate)
-	return &AgentEventCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a Agent entity.
+func (c *AgentClient) Create() *AgentCreate {
+	mutation := newAgentMutation(c.config, OpCreate)
+	return &AgentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of AgentEvent entities.
-func (c *AgentEventClient) CreateBulk(builders ...*AgentEventCreate) *AgentEventCreateBulk {
-	return &AgentEventCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of Agent entities.
+func (c *AgentClient) CreateBulk(builders ...*AgentCreate) *AgentCreateBulk {
+	return &AgentCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *AgentEventClient) MapCreateBulk(slice any, setFunc func(*AgentEventCreate, int)) *AgentEventCreateBulk {
+func (c *AgentClient) MapCreateBulk(slice any, setFunc func(*AgentCreate, int)) *AgentCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &AgentEventCreateBulk{err: fmt.Errorf("calling to AgentEventClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &AgentCreateBulk{err: fmt.Errorf("calling to AgentClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*AgentEventCreate, rv.Len())
+	builders := make([]*AgentCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &AgentEventCreateBulk{config: c.config, builders: builders}
+	return &AgentCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for AgentEvent.
-func (c *AgentEventClient) Update() *AgentEventUpdate {
-	mutation := newAgentEventMutation(c.config, OpUpdate)
-	return &AgentEventUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for Agent.
+func (c *AgentClient) Update() *AgentUpdate {
+	mutation := newAgentMutation(c.config, OpUpdate)
+	return &AgentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *AgentEventClient) UpdateOne(_m *AgentEvent) *AgentEventUpdateOne {
-	mutation := newAgentEventMutation(c.config, OpUpdateOne, withAgentEvent(_m))
-	return &AgentEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentClient) UpdateOne(_m *Agent) *AgentUpdateOne {
+	mutation := newAgentMutation(c.config, OpUpdateOne, withAgent(_m))
+	return &AgentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AgentEventClient) UpdateOneID(id int) *AgentEventUpdateOne {
-	mutation := newAgentEventMutation(c.config, OpUpdateOne, withAgentEventID(id))
-	return &AgentEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentClient) UpdateOneID(id string) *AgentUpdateOne {
+	mutation := newAgentMutation(c.config, OpUpdateOne, withAgentID(id))
+	return &AgentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for AgentEvent.
-func (c *AgentEventClient) Delete() *AgentEventDelete {
-	mutation := newAgentEventMutation(c.config, OpDelete)
-	return &AgentEventDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for Agent.
+func (c *AgentClient) Delete() *AgentDelete {
+	mutation := newAgentMutation(c.config, OpDelete)
+	return &AgentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *AgentEventClient) DeleteOne(_m *AgentEvent) *AgentEventDeleteOne {
+func (c *AgentClient) DeleteOne(_m *Agent) *AgentDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentEventClient) DeleteOneID(id int) *AgentEventDeleteOne {
-	builder := c.Delete().Where(agentevent.ID(id))
+func (c *AgentClient) DeleteOneID(id string) *AgentDeleteOne {
+	builder := c.Delete().Where(agent.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &AgentEventDeleteOne{builder}
+	return &AgentDeleteOne{builder}
 }
 
-// Query returns a query builder for AgentEvent.
-func (c *AgentEventClient) Query() *AgentEventQuery {
-	return &AgentEventQuery{
+// Query returns a query builder for Agent.
+func (c *AgentClient) Query() *AgentQuery {
+	return &AgentQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentEvent},
+		ctx:    &QueryContext{Type: TypeAgent},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a AgentEvent entity by its id.
-func (c *AgentEventClient) Get(ctx context.Context, id int) (*AgentEvent, error) {
-	return c.Query().Where(agentevent.ID(id)).Only(ctx)
+// Get returns a Agent entity by its id.
+func (c *AgentClient) Get(ctx context.Context, id string) (*Agent, error) {
+	return c.Query().Where(agent.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AgentEventClient) GetX(ctx context.Context, id int) *AgentEvent {
+func (c *AgentClient) GetX(ctx context.Context, id string) *Agent {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -839,131 +821,131 @@ func (c *AgentEventClient) GetX(ctx context.Context, id int) *AgentEvent {
 }
 
 // Hooks returns the client hooks.
-func (c *AgentEventClient) Hooks() []Hook {
-	return c.hooks.AgentEvent
+func (c *AgentClient) Hooks() []Hook {
+	return c.hooks.Agent
 }
 
 // Interceptors returns the client interceptors.
-func (c *AgentEventClient) Interceptors() []Interceptor {
-	return c.inters.AgentEvent
+func (c *AgentClient) Interceptors() []Interceptor {
+	return c.inters.Agent
 }
 
-func (c *AgentEventClient) mutate(ctx context.Context, m *AgentEventMutation) (Value, error) {
+func (c *AgentClient) mutate(ctx context.Context, m *AgentMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&AgentEventCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&AgentEventUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&AgentEventUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&AgentEventDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&AgentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("gen: unknown AgentEvent mutation op: %q", m.Op())
+		return nil, fmt.Errorf("gen: unknown Agent mutation op: %q", m.Op())
 	}
 }
 
-// AgentMcpServerClient is a client for the AgentMcpServer schema.
-type AgentMcpServerClient struct {
+// AgentAccountClient is a client for the AgentAccount schema.
+type AgentAccountClient struct {
 	config
 }
 
-// NewAgentMcpServerClient returns a client for the AgentMcpServer from the given config.
-func NewAgentMcpServerClient(c config) *AgentMcpServerClient {
-	return &AgentMcpServerClient{config: c}
+// NewAgentAccountClient returns a client for the AgentAccount from the given config.
+func NewAgentAccountClient(c config) *AgentAccountClient {
+	return &AgentAccountClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentmcpserver.Hooks(f(g(h())))`.
-func (c *AgentMcpServerClient) Use(hooks ...Hook) {
-	c.hooks.AgentMcpServer = append(c.hooks.AgentMcpServer, hooks...)
+// A call to `Use(f, g, h)` equals to `agentaccount.Hooks(f(g(h())))`.
+func (c *AgentAccountClient) Use(hooks ...Hook) {
+	c.hooks.AgentAccount = append(c.hooks.AgentAccount, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentmcpserver.Intercept(f(g(h())))`.
-func (c *AgentMcpServerClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentMcpServer = append(c.inters.AgentMcpServer, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `agentaccount.Intercept(f(g(h())))`.
+func (c *AgentAccountClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AgentAccount = append(c.inters.AgentAccount, interceptors...)
 }
 
-// Create returns a builder for creating a AgentMcpServer entity.
-func (c *AgentMcpServerClient) Create() *AgentMcpServerCreate {
-	mutation := newAgentMcpServerMutation(c.config, OpCreate)
-	return &AgentMcpServerCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a AgentAccount entity.
+func (c *AgentAccountClient) Create() *AgentAccountCreate {
+	mutation := newAgentAccountMutation(c.config, OpCreate)
+	return &AgentAccountCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of AgentMcpServer entities.
-func (c *AgentMcpServerClient) CreateBulk(builders ...*AgentMcpServerCreate) *AgentMcpServerCreateBulk {
-	return &AgentMcpServerCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of AgentAccount entities.
+func (c *AgentAccountClient) CreateBulk(builders ...*AgentAccountCreate) *AgentAccountCreateBulk {
+	return &AgentAccountCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *AgentMcpServerClient) MapCreateBulk(slice any, setFunc func(*AgentMcpServerCreate, int)) *AgentMcpServerCreateBulk {
+func (c *AgentAccountClient) MapCreateBulk(slice any, setFunc func(*AgentAccountCreate, int)) *AgentAccountCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &AgentMcpServerCreateBulk{err: fmt.Errorf("calling to AgentMcpServerClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &AgentAccountCreateBulk{err: fmt.Errorf("calling to AgentAccountClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*AgentMcpServerCreate, rv.Len())
+	builders := make([]*AgentAccountCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &AgentMcpServerCreateBulk{config: c.config, builders: builders}
+	return &AgentAccountCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for AgentMcpServer.
-func (c *AgentMcpServerClient) Update() *AgentMcpServerUpdate {
-	mutation := newAgentMcpServerMutation(c.config, OpUpdate)
-	return &AgentMcpServerUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for AgentAccount.
+func (c *AgentAccountClient) Update() *AgentAccountUpdate {
+	mutation := newAgentAccountMutation(c.config, OpUpdate)
+	return &AgentAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *AgentMcpServerClient) UpdateOne(_m *AgentMcpServer) *AgentMcpServerUpdateOne {
-	mutation := newAgentMcpServerMutation(c.config, OpUpdateOne, withAgentMcpServer(_m))
-	return &AgentMcpServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentAccountClient) UpdateOne(_m *AgentAccount) *AgentAccountUpdateOne {
+	mutation := newAgentAccountMutation(c.config, OpUpdateOne, withAgentAccount(_m))
+	return &AgentAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AgentMcpServerClient) UpdateOneID(id string) *AgentMcpServerUpdateOne {
-	mutation := newAgentMcpServerMutation(c.config, OpUpdateOne, withAgentMcpServerID(id))
-	return &AgentMcpServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentAccountClient) UpdateOneID(id string) *AgentAccountUpdateOne {
+	mutation := newAgentAccountMutation(c.config, OpUpdateOne, withAgentAccountID(id))
+	return &AgentAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for AgentMcpServer.
-func (c *AgentMcpServerClient) Delete() *AgentMcpServerDelete {
-	mutation := newAgentMcpServerMutation(c.config, OpDelete)
-	return &AgentMcpServerDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for AgentAccount.
+func (c *AgentAccountClient) Delete() *AgentAccountDelete {
+	mutation := newAgentAccountMutation(c.config, OpDelete)
+	return &AgentAccountDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *AgentMcpServerClient) DeleteOne(_m *AgentMcpServer) *AgentMcpServerDeleteOne {
+func (c *AgentAccountClient) DeleteOne(_m *AgentAccount) *AgentAccountDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentMcpServerClient) DeleteOneID(id string) *AgentMcpServerDeleteOne {
-	builder := c.Delete().Where(agentmcpserver.ID(id))
+func (c *AgentAccountClient) DeleteOneID(id string) *AgentAccountDeleteOne {
+	builder := c.Delete().Where(agentaccount.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &AgentMcpServerDeleteOne{builder}
+	return &AgentAccountDeleteOne{builder}
 }
 
-// Query returns a query builder for AgentMcpServer.
-func (c *AgentMcpServerClient) Query() *AgentMcpServerQuery {
-	return &AgentMcpServerQuery{
+// Query returns a query builder for AgentAccount.
+func (c *AgentAccountClient) Query() *AgentAccountQuery {
+	return &AgentAccountQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentMcpServer},
+		ctx:    &QueryContext{Type: TypeAgentAccount},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a AgentMcpServer entity by its id.
-func (c *AgentMcpServerClient) Get(ctx context.Context, id string) (*AgentMcpServer, error) {
-	return c.Query().Where(agentmcpserver.ID(id)).Only(ctx)
+// Get returns a AgentAccount entity by its id.
+func (c *AgentAccountClient) Get(ctx context.Context, id string) (*AgentAccount, error) {
+	return c.Query().Where(agentaccount.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AgentMcpServerClient) GetX(ctx context.Context, id string) *AgentMcpServer {
+func (c *AgentAccountClient) GetX(ctx context.Context, id string) *AgentAccount {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -972,131 +954,131 @@ func (c *AgentMcpServerClient) GetX(ctx context.Context, id string) *AgentMcpSer
 }
 
 // Hooks returns the client hooks.
-func (c *AgentMcpServerClient) Hooks() []Hook {
-	return c.hooks.AgentMcpServer
+func (c *AgentAccountClient) Hooks() []Hook {
+	return c.hooks.AgentAccount
 }
 
 // Interceptors returns the client interceptors.
-func (c *AgentMcpServerClient) Interceptors() []Interceptor {
-	return c.inters.AgentMcpServer
+func (c *AgentAccountClient) Interceptors() []Interceptor {
+	return c.inters.AgentAccount
 }
 
-func (c *AgentMcpServerClient) mutate(ctx context.Context, m *AgentMcpServerMutation) (Value, error) {
+func (c *AgentAccountClient) mutate(ctx context.Context, m *AgentAccountMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&AgentMcpServerCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentAccountCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&AgentMcpServerUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentAccountUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&AgentMcpServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentAccountUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&AgentMcpServerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&AgentAccountDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("gen: unknown AgentMcpServer mutation op: %q", m.Op())
+		return nil, fmt.Errorf("gen: unknown AgentAccount mutation op: %q", m.Op())
 	}
 }
 
-// AgentNotifyClient is a client for the AgentNotify schema.
-type AgentNotifyClient struct {
+// AgentHookClient is a client for the AgentHook schema.
+type AgentHookClient struct {
 	config
 }
 
-// NewAgentNotifyClient returns a client for the AgentNotify from the given config.
-func NewAgentNotifyClient(c config) *AgentNotifyClient {
-	return &AgentNotifyClient{config: c}
+// NewAgentHookClient returns a client for the AgentHook from the given config.
+func NewAgentHookClient(c config) *AgentHookClient {
+	return &AgentHookClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentnotify.Hooks(f(g(h())))`.
-func (c *AgentNotifyClient) Use(hooks ...Hook) {
-	c.hooks.AgentNotify = append(c.hooks.AgentNotify, hooks...)
+// A call to `Use(f, g, h)` equals to `agenthook.Hooks(f(g(h())))`.
+func (c *AgentHookClient) Use(hooks ...Hook) {
+	c.hooks.AgentHook = append(c.hooks.AgentHook, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentnotify.Intercept(f(g(h())))`.
-func (c *AgentNotifyClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentNotify = append(c.inters.AgentNotify, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `agenthook.Intercept(f(g(h())))`.
+func (c *AgentHookClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AgentHook = append(c.inters.AgentHook, interceptors...)
 }
 
-// Create returns a builder for creating a AgentNotify entity.
-func (c *AgentNotifyClient) Create() *AgentNotifyCreate {
-	mutation := newAgentNotifyMutation(c.config, OpCreate)
-	return &AgentNotifyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a AgentHook entity.
+func (c *AgentHookClient) Create() *AgentHookCreate {
+	mutation := newAgentHookMutation(c.config, OpCreate)
+	return &AgentHookCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of AgentNotify entities.
-func (c *AgentNotifyClient) CreateBulk(builders ...*AgentNotifyCreate) *AgentNotifyCreateBulk {
-	return &AgentNotifyCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of AgentHook entities.
+func (c *AgentHookClient) CreateBulk(builders ...*AgentHookCreate) *AgentHookCreateBulk {
+	return &AgentHookCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *AgentNotifyClient) MapCreateBulk(slice any, setFunc func(*AgentNotifyCreate, int)) *AgentNotifyCreateBulk {
+func (c *AgentHookClient) MapCreateBulk(slice any, setFunc func(*AgentHookCreate, int)) *AgentHookCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &AgentNotifyCreateBulk{err: fmt.Errorf("calling to AgentNotifyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &AgentHookCreateBulk{err: fmt.Errorf("calling to AgentHookClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*AgentNotifyCreate, rv.Len())
+	builders := make([]*AgentHookCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &AgentNotifyCreateBulk{config: c.config, builders: builders}
+	return &AgentHookCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for AgentNotify.
-func (c *AgentNotifyClient) Update() *AgentNotifyUpdate {
-	mutation := newAgentNotifyMutation(c.config, OpUpdate)
-	return &AgentNotifyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for AgentHook.
+func (c *AgentHookClient) Update() *AgentHookUpdate {
+	mutation := newAgentHookMutation(c.config, OpUpdate)
+	return &AgentHookUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *AgentNotifyClient) UpdateOne(_m *AgentNotify) *AgentNotifyUpdateOne {
-	mutation := newAgentNotifyMutation(c.config, OpUpdateOne, withAgentNotify(_m))
-	return &AgentNotifyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentHookClient) UpdateOne(_m *AgentHook) *AgentHookUpdateOne {
+	mutation := newAgentHookMutation(c.config, OpUpdateOne, withAgentHook(_m))
+	return &AgentHookUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AgentNotifyClient) UpdateOneID(id string) *AgentNotifyUpdateOne {
-	mutation := newAgentNotifyMutation(c.config, OpUpdateOne, withAgentNotifyID(id))
-	return &AgentNotifyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentHookClient) UpdateOneID(id string) *AgentHookUpdateOne {
+	mutation := newAgentHookMutation(c.config, OpUpdateOne, withAgentHookID(id))
+	return &AgentHookUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for AgentNotify.
-func (c *AgentNotifyClient) Delete() *AgentNotifyDelete {
-	mutation := newAgentNotifyMutation(c.config, OpDelete)
-	return &AgentNotifyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for AgentHook.
+func (c *AgentHookClient) Delete() *AgentHookDelete {
+	mutation := newAgentHookMutation(c.config, OpDelete)
+	return &AgentHookDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *AgentNotifyClient) DeleteOne(_m *AgentNotify) *AgentNotifyDeleteOne {
+func (c *AgentHookClient) DeleteOne(_m *AgentHook) *AgentHookDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentNotifyClient) DeleteOneID(id string) *AgentNotifyDeleteOne {
-	builder := c.Delete().Where(agentnotify.ID(id))
+func (c *AgentHookClient) DeleteOneID(id string) *AgentHookDeleteOne {
+	builder := c.Delete().Where(agenthook.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &AgentNotifyDeleteOne{builder}
+	return &AgentHookDeleteOne{builder}
 }
 
-// Query returns a query builder for AgentNotify.
-func (c *AgentNotifyClient) Query() *AgentNotifyQuery {
-	return &AgentNotifyQuery{
+// Query returns a query builder for AgentHook.
+func (c *AgentHookClient) Query() *AgentHookQuery {
+	return &AgentHookQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentNotify},
+		ctx:    &QueryContext{Type: TypeAgentHook},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a AgentNotify entity by its id.
-func (c *AgentNotifyClient) Get(ctx context.Context, id string) (*AgentNotify, error) {
-	return c.Query().Where(agentnotify.ID(id)).Only(ctx)
+// Get returns a AgentHook entity by its id.
+func (c *AgentHookClient) Get(ctx context.Context, id string) (*AgentHook, error) {
+	return c.Query().Where(agenthook.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AgentNotifyClient) GetX(ctx context.Context, id string) *AgentNotify {
+func (c *AgentHookClient) GetX(ctx context.Context, id string) *AgentHook {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1105,131 +1087,131 @@ func (c *AgentNotifyClient) GetX(ctx context.Context, id string) *AgentNotify {
 }
 
 // Hooks returns the client hooks.
-func (c *AgentNotifyClient) Hooks() []Hook {
-	return c.hooks.AgentNotify
+func (c *AgentHookClient) Hooks() []Hook {
+	return c.hooks.AgentHook
 }
 
 // Interceptors returns the client interceptors.
-func (c *AgentNotifyClient) Interceptors() []Interceptor {
-	return c.inters.AgentNotify
+func (c *AgentHookClient) Interceptors() []Interceptor {
+	return c.inters.AgentHook
 }
 
-func (c *AgentNotifyClient) mutate(ctx context.Context, m *AgentNotifyMutation) (Value, error) {
+func (c *AgentHookClient) mutate(ctx context.Context, m *AgentHookMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&AgentNotifyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentHookCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&AgentNotifyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentHookUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&AgentNotifyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentHookUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&AgentNotifyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&AgentHookDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("gen: unknown AgentNotify mutation op: %q", m.Op())
+		return nil, fmt.Errorf("gen: unknown AgentHook mutation op: %q", m.Op())
 	}
 }
 
-// AgentProviderClient is a client for the AgentProvider schema.
-type AgentProviderClient struct {
+// AgentProjectClient is a client for the AgentProject schema.
+type AgentProjectClient struct {
 	config
 }
 
-// NewAgentProviderClient returns a client for the AgentProvider from the given config.
-func NewAgentProviderClient(c config) *AgentProviderClient {
-	return &AgentProviderClient{config: c}
+// NewAgentProjectClient returns a client for the AgentProject from the given config.
+func NewAgentProjectClient(c config) *AgentProjectClient {
+	return &AgentProjectClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentprovider.Hooks(f(g(h())))`.
-func (c *AgentProviderClient) Use(hooks ...Hook) {
-	c.hooks.AgentProvider = append(c.hooks.AgentProvider, hooks...)
+// A call to `Use(f, g, h)` equals to `agentproject.Hooks(f(g(h())))`.
+func (c *AgentProjectClient) Use(hooks ...Hook) {
+	c.hooks.AgentProject = append(c.hooks.AgentProject, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentprovider.Intercept(f(g(h())))`.
-func (c *AgentProviderClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentProvider = append(c.inters.AgentProvider, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `agentproject.Intercept(f(g(h())))`.
+func (c *AgentProjectClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AgentProject = append(c.inters.AgentProject, interceptors...)
 }
 
-// Create returns a builder for creating a AgentProvider entity.
-func (c *AgentProviderClient) Create() *AgentProviderCreate {
-	mutation := newAgentProviderMutation(c.config, OpCreate)
-	return &AgentProviderCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a AgentProject entity.
+func (c *AgentProjectClient) Create() *AgentProjectCreate {
+	mutation := newAgentProjectMutation(c.config, OpCreate)
+	return &AgentProjectCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of AgentProvider entities.
-func (c *AgentProviderClient) CreateBulk(builders ...*AgentProviderCreate) *AgentProviderCreateBulk {
-	return &AgentProviderCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of AgentProject entities.
+func (c *AgentProjectClient) CreateBulk(builders ...*AgentProjectCreate) *AgentProjectCreateBulk {
+	return &AgentProjectCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *AgentProviderClient) MapCreateBulk(slice any, setFunc func(*AgentProviderCreate, int)) *AgentProviderCreateBulk {
+func (c *AgentProjectClient) MapCreateBulk(slice any, setFunc func(*AgentProjectCreate, int)) *AgentProjectCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &AgentProviderCreateBulk{err: fmt.Errorf("calling to AgentProviderClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &AgentProjectCreateBulk{err: fmt.Errorf("calling to AgentProjectClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*AgentProviderCreate, rv.Len())
+	builders := make([]*AgentProjectCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &AgentProviderCreateBulk{config: c.config, builders: builders}
+	return &AgentProjectCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for AgentProvider.
-func (c *AgentProviderClient) Update() *AgentProviderUpdate {
-	mutation := newAgentProviderMutation(c.config, OpUpdate)
-	return &AgentProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for AgentProject.
+func (c *AgentProjectClient) Update() *AgentProjectUpdate {
+	mutation := newAgentProjectMutation(c.config, OpUpdate)
+	return &AgentProjectUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *AgentProviderClient) UpdateOne(_m *AgentProvider) *AgentProviderUpdateOne {
-	mutation := newAgentProviderMutation(c.config, OpUpdateOne, withAgentProvider(_m))
-	return &AgentProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentProjectClient) UpdateOne(_m *AgentProject) *AgentProjectUpdateOne {
+	mutation := newAgentProjectMutation(c.config, OpUpdateOne, withAgentProject(_m))
+	return &AgentProjectUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AgentProviderClient) UpdateOneID(id string) *AgentProviderUpdateOne {
-	mutation := newAgentProviderMutation(c.config, OpUpdateOne, withAgentProviderID(id))
-	return &AgentProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentProjectClient) UpdateOneID(id string) *AgentProjectUpdateOne {
+	mutation := newAgentProjectMutation(c.config, OpUpdateOne, withAgentProjectID(id))
+	return &AgentProjectUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for AgentProvider.
-func (c *AgentProviderClient) Delete() *AgentProviderDelete {
-	mutation := newAgentProviderMutation(c.config, OpDelete)
-	return &AgentProviderDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for AgentProject.
+func (c *AgentProjectClient) Delete() *AgentProjectDelete {
+	mutation := newAgentProjectMutation(c.config, OpDelete)
+	return &AgentProjectDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *AgentProviderClient) DeleteOne(_m *AgentProvider) *AgentProviderDeleteOne {
+func (c *AgentProjectClient) DeleteOne(_m *AgentProject) *AgentProjectDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentProviderClient) DeleteOneID(id string) *AgentProviderDeleteOne {
-	builder := c.Delete().Where(agentprovider.ID(id))
+func (c *AgentProjectClient) DeleteOneID(id string) *AgentProjectDeleteOne {
+	builder := c.Delete().Where(agentproject.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &AgentProviderDeleteOne{builder}
+	return &AgentProjectDeleteOne{builder}
 }
 
-// Query returns a query builder for AgentProvider.
-func (c *AgentProviderClient) Query() *AgentProviderQuery {
-	return &AgentProviderQuery{
+// Query returns a query builder for AgentProject.
+func (c *AgentProjectClient) Query() *AgentProjectQuery {
+	return &AgentProjectQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentProvider},
+		ctx:    &QueryContext{Type: TypeAgentProject},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a AgentProvider entity by its id.
-func (c *AgentProviderClient) Get(ctx context.Context, id string) (*AgentProvider, error) {
-	return c.Query().Where(agentprovider.ID(id)).Only(ctx)
+// Get returns a AgentProject entity by its id.
+func (c *AgentProjectClient) Get(ctx context.Context, id string) (*AgentProject, error) {
+	return c.Query().Where(agentproject.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AgentProviderClient) GetX(ctx context.Context, id string) *AgentProvider {
+func (c *AgentProjectClient) GetX(ctx context.Context, id string) *AgentProject {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1238,131 +1220,131 @@ func (c *AgentProviderClient) GetX(ctx context.Context, id string) *AgentProvide
 }
 
 // Hooks returns the client hooks.
-func (c *AgentProviderClient) Hooks() []Hook {
-	return c.hooks.AgentProvider
+func (c *AgentProjectClient) Hooks() []Hook {
+	return c.hooks.AgentProject
 }
 
 // Interceptors returns the client interceptors.
-func (c *AgentProviderClient) Interceptors() []Interceptor {
-	return c.inters.AgentProvider
+func (c *AgentProjectClient) Interceptors() []Interceptor {
+	return c.inters.AgentProject
 }
 
-func (c *AgentProviderClient) mutate(ctx context.Context, m *AgentProviderMutation) (Value, error) {
+func (c *AgentProjectClient) mutate(ctx context.Context, m *AgentProjectMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&AgentProviderCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentProjectCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&AgentProviderUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentProjectUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&AgentProviderUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentProjectUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&AgentProviderDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&AgentProjectDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("gen: unknown AgentProvider mutation op: %q", m.Op())
+		return nil, fmt.Errorf("gen: unknown AgentProject mutation op: %q", m.Op())
 	}
 }
 
-// AgentRuntimeClient is a client for the AgentRuntime schema.
-type AgentRuntimeClient struct {
+// AgentServerClient is a client for the AgentServer schema.
+type AgentServerClient struct {
 	config
 }
 
-// NewAgentRuntimeClient returns a client for the AgentRuntime from the given config.
-func NewAgentRuntimeClient(c config) *AgentRuntimeClient {
-	return &AgentRuntimeClient{config: c}
+// NewAgentServerClient returns a client for the AgentServer from the given config.
+func NewAgentServerClient(c config) *AgentServerClient {
+	return &AgentServerClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentruntime.Hooks(f(g(h())))`.
-func (c *AgentRuntimeClient) Use(hooks ...Hook) {
-	c.hooks.AgentRuntime = append(c.hooks.AgentRuntime, hooks...)
+// A call to `Use(f, g, h)` equals to `agentserver.Hooks(f(g(h())))`.
+func (c *AgentServerClient) Use(hooks ...Hook) {
+	c.hooks.AgentServer = append(c.hooks.AgentServer, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentruntime.Intercept(f(g(h())))`.
-func (c *AgentRuntimeClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentRuntime = append(c.inters.AgentRuntime, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `agentserver.Intercept(f(g(h())))`.
+func (c *AgentServerClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AgentServer = append(c.inters.AgentServer, interceptors...)
 }
 
-// Create returns a builder for creating a AgentRuntime entity.
-func (c *AgentRuntimeClient) Create() *AgentRuntimeCreate {
-	mutation := newAgentRuntimeMutation(c.config, OpCreate)
-	return &AgentRuntimeCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a AgentServer entity.
+func (c *AgentServerClient) Create() *AgentServerCreate {
+	mutation := newAgentServerMutation(c.config, OpCreate)
+	return &AgentServerCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of AgentRuntime entities.
-func (c *AgentRuntimeClient) CreateBulk(builders ...*AgentRuntimeCreate) *AgentRuntimeCreateBulk {
-	return &AgentRuntimeCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of AgentServer entities.
+func (c *AgentServerClient) CreateBulk(builders ...*AgentServerCreate) *AgentServerCreateBulk {
+	return &AgentServerCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *AgentRuntimeClient) MapCreateBulk(slice any, setFunc func(*AgentRuntimeCreate, int)) *AgentRuntimeCreateBulk {
+func (c *AgentServerClient) MapCreateBulk(slice any, setFunc func(*AgentServerCreate, int)) *AgentServerCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &AgentRuntimeCreateBulk{err: fmt.Errorf("calling to AgentRuntimeClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &AgentServerCreateBulk{err: fmt.Errorf("calling to AgentServerClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*AgentRuntimeCreate, rv.Len())
+	builders := make([]*AgentServerCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &AgentRuntimeCreateBulk{config: c.config, builders: builders}
+	return &AgentServerCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for AgentRuntime.
-func (c *AgentRuntimeClient) Update() *AgentRuntimeUpdate {
-	mutation := newAgentRuntimeMutation(c.config, OpUpdate)
-	return &AgentRuntimeUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for AgentServer.
+func (c *AgentServerClient) Update() *AgentServerUpdate {
+	mutation := newAgentServerMutation(c.config, OpUpdate)
+	return &AgentServerUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *AgentRuntimeClient) UpdateOne(_m *AgentRuntime) *AgentRuntimeUpdateOne {
-	mutation := newAgentRuntimeMutation(c.config, OpUpdateOne, withAgentRuntime(_m))
-	return &AgentRuntimeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentServerClient) UpdateOne(_m *AgentServer) *AgentServerUpdateOne {
+	mutation := newAgentServerMutation(c.config, OpUpdateOne, withAgentServer(_m))
+	return &AgentServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AgentRuntimeClient) UpdateOneID(id string) *AgentRuntimeUpdateOne {
-	mutation := newAgentRuntimeMutation(c.config, OpUpdateOne, withAgentRuntimeID(id))
-	return &AgentRuntimeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentServerClient) UpdateOneID(id string) *AgentServerUpdateOne {
+	mutation := newAgentServerMutation(c.config, OpUpdateOne, withAgentServerID(id))
+	return &AgentServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for AgentRuntime.
-func (c *AgentRuntimeClient) Delete() *AgentRuntimeDelete {
-	mutation := newAgentRuntimeMutation(c.config, OpDelete)
-	return &AgentRuntimeDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for AgentServer.
+func (c *AgentServerClient) Delete() *AgentServerDelete {
+	mutation := newAgentServerMutation(c.config, OpDelete)
+	return &AgentServerDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *AgentRuntimeClient) DeleteOne(_m *AgentRuntime) *AgentRuntimeDeleteOne {
+func (c *AgentServerClient) DeleteOne(_m *AgentServer) *AgentServerDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentRuntimeClient) DeleteOneID(id string) *AgentRuntimeDeleteOne {
-	builder := c.Delete().Where(agentruntime.ID(id))
+func (c *AgentServerClient) DeleteOneID(id string) *AgentServerDeleteOne {
+	builder := c.Delete().Where(agentserver.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &AgentRuntimeDeleteOne{builder}
+	return &AgentServerDeleteOne{builder}
 }
 
-// Query returns a query builder for AgentRuntime.
-func (c *AgentRuntimeClient) Query() *AgentRuntimeQuery {
-	return &AgentRuntimeQuery{
+// Query returns a query builder for AgentServer.
+func (c *AgentServerClient) Query() *AgentServerQuery {
+	return &AgentServerQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentRuntime},
+		ctx:    &QueryContext{Type: TypeAgentServer},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a AgentRuntime entity by its id.
-func (c *AgentRuntimeClient) Get(ctx context.Context, id string) (*AgentRuntime, error) {
-	return c.Query().Where(agentruntime.ID(id)).Only(ctx)
+// Get returns a AgentServer entity by its id.
+func (c *AgentServerClient) Get(ctx context.Context, id string) (*AgentServer, error) {
+	return c.Query().Where(agentserver.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AgentRuntimeClient) GetX(ctx context.Context, id string) *AgentRuntime {
+func (c *AgentServerClient) GetX(ctx context.Context, id string) *AgentServer {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1371,131 +1353,131 @@ func (c *AgentRuntimeClient) GetX(ctx context.Context, id string) *AgentRuntime 
 }
 
 // Hooks returns the client hooks.
-func (c *AgentRuntimeClient) Hooks() []Hook {
-	return c.hooks.AgentRuntime
+func (c *AgentServerClient) Hooks() []Hook {
+	return c.hooks.AgentServer
 }
 
 // Interceptors returns the client interceptors.
-func (c *AgentRuntimeClient) Interceptors() []Interceptor {
-	return c.inters.AgentRuntime
+func (c *AgentServerClient) Interceptors() []Interceptor {
+	return c.inters.AgentServer
 }
 
-func (c *AgentRuntimeClient) mutate(ctx context.Context, m *AgentRuntimeMutation) (Value, error) {
+func (c *AgentServerClient) mutate(ctx context.Context, m *AgentServerMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&AgentRuntimeCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentServerCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&AgentRuntimeUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentServerUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&AgentRuntimeUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&AgentRuntimeDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&AgentServerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("gen: unknown AgentRuntime mutation op: %q", m.Op())
+		return nil, fmt.Errorf("gen: unknown AgentServer mutation op: %q", m.Op())
 	}
 }
 
-// AgentRuntimeModelClient is a client for the AgentRuntimeModel schema.
-type AgentRuntimeModelClient struct {
+// AgentSkillPackClient is a client for the AgentSkillPack schema.
+type AgentSkillPackClient struct {
 	config
 }
 
-// NewAgentRuntimeModelClient returns a client for the AgentRuntimeModel from the given config.
-func NewAgentRuntimeModelClient(c config) *AgentRuntimeModelClient {
-	return &AgentRuntimeModelClient{config: c}
+// NewAgentSkillPackClient returns a client for the AgentSkillPack from the given config.
+func NewAgentSkillPackClient(c config) *AgentSkillPackClient {
+	return &AgentSkillPackClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentruntimemodel.Hooks(f(g(h())))`.
-func (c *AgentRuntimeModelClient) Use(hooks ...Hook) {
-	c.hooks.AgentRuntimeModel = append(c.hooks.AgentRuntimeModel, hooks...)
+// A call to `Use(f, g, h)` equals to `agentskillpack.Hooks(f(g(h())))`.
+func (c *AgentSkillPackClient) Use(hooks ...Hook) {
+	c.hooks.AgentSkillPack = append(c.hooks.AgentSkillPack, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentruntimemodel.Intercept(f(g(h())))`.
-func (c *AgentRuntimeModelClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentRuntimeModel = append(c.inters.AgentRuntimeModel, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `agentskillpack.Intercept(f(g(h())))`.
+func (c *AgentSkillPackClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AgentSkillPack = append(c.inters.AgentSkillPack, interceptors...)
 }
 
-// Create returns a builder for creating a AgentRuntimeModel entity.
-func (c *AgentRuntimeModelClient) Create() *AgentRuntimeModelCreate {
-	mutation := newAgentRuntimeModelMutation(c.config, OpCreate)
-	return &AgentRuntimeModelCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a AgentSkillPack entity.
+func (c *AgentSkillPackClient) Create() *AgentSkillPackCreate {
+	mutation := newAgentSkillPackMutation(c.config, OpCreate)
+	return &AgentSkillPackCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of AgentRuntimeModel entities.
-func (c *AgentRuntimeModelClient) CreateBulk(builders ...*AgentRuntimeModelCreate) *AgentRuntimeModelCreateBulk {
-	return &AgentRuntimeModelCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of AgentSkillPack entities.
+func (c *AgentSkillPackClient) CreateBulk(builders ...*AgentSkillPackCreate) *AgentSkillPackCreateBulk {
+	return &AgentSkillPackCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *AgentRuntimeModelClient) MapCreateBulk(slice any, setFunc func(*AgentRuntimeModelCreate, int)) *AgentRuntimeModelCreateBulk {
+func (c *AgentSkillPackClient) MapCreateBulk(slice any, setFunc func(*AgentSkillPackCreate, int)) *AgentSkillPackCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &AgentRuntimeModelCreateBulk{err: fmt.Errorf("calling to AgentRuntimeModelClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &AgentSkillPackCreateBulk{err: fmt.Errorf("calling to AgentSkillPackClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*AgentRuntimeModelCreate, rv.Len())
+	builders := make([]*AgentSkillPackCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &AgentRuntimeModelCreateBulk{config: c.config, builders: builders}
+	return &AgentSkillPackCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for AgentRuntimeModel.
-func (c *AgentRuntimeModelClient) Update() *AgentRuntimeModelUpdate {
-	mutation := newAgentRuntimeModelMutation(c.config, OpUpdate)
-	return &AgentRuntimeModelUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for AgentSkillPack.
+func (c *AgentSkillPackClient) Update() *AgentSkillPackUpdate {
+	mutation := newAgentSkillPackMutation(c.config, OpUpdate)
+	return &AgentSkillPackUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *AgentRuntimeModelClient) UpdateOne(_m *AgentRuntimeModel) *AgentRuntimeModelUpdateOne {
-	mutation := newAgentRuntimeModelMutation(c.config, OpUpdateOne, withAgentRuntimeModel(_m))
-	return &AgentRuntimeModelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentSkillPackClient) UpdateOne(_m *AgentSkillPack) *AgentSkillPackUpdateOne {
+	mutation := newAgentSkillPackMutation(c.config, OpUpdateOne, withAgentSkillPack(_m))
+	return &AgentSkillPackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AgentRuntimeModelClient) UpdateOneID(id int) *AgentRuntimeModelUpdateOne {
-	mutation := newAgentRuntimeModelMutation(c.config, OpUpdateOne, withAgentRuntimeModelID(id))
-	return &AgentRuntimeModelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentSkillPackClient) UpdateOneID(id string) *AgentSkillPackUpdateOne {
+	mutation := newAgentSkillPackMutation(c.config, OpUpdateOne, withAgentSkillPackID(id))
+	return &AgentSkillPackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for AgentRuntimeModel.
-func (c *AgentRuntimeModelClient) Delete() *AgentRuntimeModelDelete {
-	mutation := newAgentRuntimeModelMutation(c.config, OpDelete)
-	return &AgentRuntimeModelDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for AgentSkillPack.
+func (c *AgentSkillPackClient) Delete() *AgentSkillPackDelete {
+	mutation := newAgentSkillPackMutation(c.config, OpDelete)
+	return &AgentSkillPackDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *AgentRuntimeModelClient) DeleteOne(_m *AgentRuntimeModel) *AgentRuntimeModelDeleteOne {
+func (c *AgentSkillPackClient) DeleteOne(_m *AgentSkillPack) *AgentSkillPackDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentRuntimeModelClient) DeleteOneID(id int) *AgentRuntimeModelDeleteOne {
-	builder := c.Delete().Where(agentruntimemodel.ID(id))
+func (c *AgentSkillPackClient) DeleteOneID(id string) *AgentSkillPackDeleteOne {
+	builder := c.Delete().Where(agentskillpack.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &AgentRuntimeModelDeleteOne{builder}
+	return &AgentSkillPackDeleteOne{builder}
 }
 
-// Query returns a query builder for AgentRuntimeModel.
-func (c *AgentRuntimeModelClient) Query() *AgentRuntimeModelQuery {
-	return &AgentRuntimeModelQuery{
+// Query returns a query builder for AgentSkillPack.
+func (c *AgentSkillPackClient) Query() *AgentSkillPackQuery {
+	return &AgentSkillPackQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentRuntimeModel},
+		ctx:    &QueryContext{Type: TypeAgentSkillPack},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a AgentRuntimeModel entity by its id.
-func (c *AgentRuntimeModelClient) Get(ctx context.Context, id int) (*AgentRuntimeModel, error) {
-	return c.Query().Where(agentruntimemodel.ID(id)).Only(ctx)
+// Get returns a AgentSkillPack entity by its id.
+func (c *AgentSkillPackClient) Get(ctx context.Context, id string) (*AgentSkillPack, error) {
+	return c.Query().Where(agentskillpack.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AgentRuntimeModelClient) GetX(ctx context.Context, id int) *AgentRuntimeModel {
+func (c *AgentSkillPackClient) GetX(ctx context.Context, id string) *AgentSkillPack {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1504,131 +1486,131 @@ func (c *AgentRuntimeModelClient) GetX(ctx context.Context, id int) *AgentRuntim
 }
 
 // Hooks returns the client hooks.
-func (c *AgentRuntimeModelClient) Hooks() []Hook {
-	return c.hooks.AgentRuntimeModel
+func (c *AgentSkillPackClient) Hooks() []Hook {
+	return c.hooks.AgentSkillPack
 }
 
 // Interceptors returns the client interceptors.
-func (c *AgentRuntimeModelClient) Interceptors() []Interceptor {
-	return c.inters.AgentRuntimeModel
+func (c *AgentSkillPackClient) Interceptors() []Interceptor {
+	return c.inters.AgentSkillPack
 }
 
-func (c *AgentRuntimeModelClient) mutate(ctx context.Context, m *AgentRuntimeModelMutation) (Value, error) {
+func (c *AgentSkillPackClient) mutate(ctx context.Context, m *AgentSkillPackMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&AgentRuntimeModelCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentSkillPackCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&AgentRuntimeModelUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentSkillPackUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&AgentRuntimeModelUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentSkillPackUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&AgentRuntimeModelDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&AgentSkillPackDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("gen: unknown AgentRuntimeModel mutation op: %q", m.Op())
+		return nil, fmt.Errorf("gen: unknown AgentSkillPack mutation op: %q", m.Op())
 	}
 }
 
-// AgentSessionClient is a client for the AgentSession schema.
-type AgentSessionClient struct {
+// AgentThreadClient is a client for the AgentThread schema.
+type AgentThreadClient struct {
 	config
 }
 
-// NewAgentSessionClient returns a client for the AgentSession from the given config.
-func NewAgentSessionClient(c config) *AgentSessionClient {
-	return &AgentSessionClient{config: c}
+// NewAgentThreadClient returns a client for the AgentThread from the given config.
+func NewAgentThreadClient(c config) *AgentThreadClient {
+	return &AgentThreadClient{config: c}
 }
 
 // Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentsession.Hooks(f(g(h())))`.
-func (c *AgentSessionClient) Use(hooks ...Hook) {
-	c.hooks.AgentSession = append(c.hooks.AgentSession, hooks...)
+// A call to `Use(f, g, h)` equals to `agentthread.Hooks(f(g(h())))`.
+func (c *AgentThreadClient) Use(hooks ...Hook) {
+	c.hooks.AgentThread = append(c.hooks.AgentThread, hooks...)
 }
 
 // Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentsession.Intercept(f(g(h())))`.
-func (c *AgentSessionClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentSession = append(c.inters.AgentSession, interceptors...)
+// A call to `Intercept(f, g, h)` equals to `agentthread.Intercept(f(g(h())))`.
+func (c *AgentThreadClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AgentThread = append(c.inters.AgentThread, interceptors...)
 }
 
-// Create returns a builder for creating a AgentSession entity.
-func (c *AgentSessionClient) Create() *AgentSessionCreate {
-	mutation := newAgentSessionMutation(c.config, OpCreate)
-	return &AgentSessionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Create returns a builder for creating a AgentThread entity.
+func (c *AgentThreadClient) Create() *AgentThreadCreate {
+	mutation := newAgentThreadMutation(c.config, OpCreate)
+	return &AgentThreadCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// CreateBulk returns a builder for creating a bulk of AgentSession entities.
-func (c *AgentSessionClient) CreateBulk(builders ...*AgentSessionCreate) *AgentSessionCreateBulk {
-	return &AgentSessionCreateBulk{config: c.config, builders: builders}
+// CreateBulk returns a builder for creating a bulk of AgentThread entities.
+func (c *AgentThreadClient) CreateBulk(builders ...*AgentThreadCreate) *AgentThreadCreateBulk {
+	return &AgentThreadCreateBulk{config: c.config, builders: builders}
 }
 
 // MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
 // a builder and applies setFunc on it.
-func (c *AgentSessionClient) MapCreateBulk(slice any, setFunc func(*AgentSessionCreate, int)) *AgentSessionCreateBulk {
+func (c *AgentThreadClient) MapCreateBulk(slice any, setFunc func(*AgentThreadCreate, int)) *AgentThreadCreateBulk {
 	rv := reflect.ValueOf(slice)
 	if rv.Kind() != reflect.Slice {
-		return &AgentSessionCreateBulk{err: fmt.Errorf("calling to AgentSessionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+		return &AgentThreadCreateBulk{err: fmt.Errorf("calling to AgentThreadClient.MapCreateBulk with wrong type %T, need slice", slice)}
 	}
-	builders := make([]*AgentSessionCreate, rv.Len())
+	builders := make([]*AgentThreadCreate, rv.Len())
 	for i := 0; i < rv.Len(); i++ {
 		builders[i] = c.Create()
 		setFunc(builders[i], i)
 	}
-	return &AgentSessionCreateBulk{config: c.config, builders: builders}
+	return &AgentThreadCreateBulk{config: c.config, builders: builders}
 }
 
-// Update returns an update builder for AgentSession.
-func (c *AgentSessionClient) Update() *AgentSessionUpdate {
-	mutation := newAgentSessionMutation(c.config, OpUpdate)
-	return &AgentSessionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Update returns an update builder for AgentThread.
+func (c *AgentThreadClient) Update() *AgentThreadUpdate {
+	mutation := newAgentThreadMutation(c.config, OpUpdate)
+	return &AgentThreadUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOne returns an update builder for the given entity.
-func (c *AgentSessionClient) UpdateOne(_m *AgentSession) *AgentSessionUpdateOne {
-	mutation := newAgentSessionMutation(c.config, OpUpdateOne, withAgentSession(_m))
-	return &AgentSessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentThreadClient) UpdateOne(_m *AgentThread) *AgentThreadUpdateOne {
+	mutation := newAgentThreadMutation(c.config, OpUpdateOne, withAgentThread(_m))
+	return &AgentThreadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // UpdateOneID returns an update builder for the given id.
-func (c *AgentSessionClient) UpdateOneID(id string) *AgentSessionUpdateOne {
-	mutation := newAgentSessionMutation(c.config, OpUpdateOne, withAgentSessionID(id))
-	return &AgentSessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+func (c *AgentThreadClient) UpdateOneID(id string) *AgentThreadUpdateOne {
+	mutation := newAgentThreadMutation(c.config, OpUpdateOne, withAgentThreadID(id))
+	return &AgentThreadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
-// Delete returns a delete builder for AgentSession.
-func (c *AgentSessionClient) Delete() *AgentSessionDelete {
-	mutation := newAgentSessionMutation(c.config, OpDelete)
-	return &AgentSessionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+// Delete returns a delete builder for AgentThread.
+func (c *AgentThreadClient) Delete() *AgentThreadDelete {
+	mutation := newAgentThreadMutation(c.config, OpDelete)
+	return &AgentThreadDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
 }
 
 // DeleteOne returns a builder for deleting the given entity.
-func (c *AgentSessionClient) DeleteOne(_m *AgentSession) *AgentSessionDeleteOne {
+func (c *AgentThreadClient) DeleteOne(_m *AgentThread) *AgentThreadDeleteOne {
 	return c.DeleteOneID(_m.ID)
 }
 
 // DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentSessionClient) DeleteOneID(id string) *AgentSessionDeleteOne {
-	builder := c.Delete().Where(agentsession.ID(id))
+func (c *AgentThreadClient) DeleteOneID(id string) *AgentThreadDeleteOne {
+	builder := c.Delete().Where(agentthread.ID(id))
 	builder.mutation.id = &id
 	builder.mutation.op = OpDeleteOne
-	return &AgentSessionDeleteOne{builder}
+	return &AgentThreadDeleteOne{builder}
 }
 
-// Query returns a query builder for AgentSession.
-func (c *AgentSessionClient) Query() *AgentSessionQuery {
-	return &AgentSessionQuery{
+// Query returns a query builder for AgentThread.
+func (c *AgentThreadClient) Query() *AgentThreadQuery {
+	return &AgentThreadQuery{
 		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentSession},
+		ctx:    &QueryContext{Type: TypeAgentThread},
 		inters: c.Interceptors(),
 	}
 }
 
-// Get returns a AgentSession entity by its id.
-func (c *AgentSessionClient) Get(ctx context.Context, id string) (*AgentSession, error) {
-	return c.Query().Where(agentsession.ID(id)).Only(ctx)
+// Get returns a AgentThread entity by its id.
+func (c *AgentThreadClient) Get(ctx context.Context, id string) (*AgentThread, error) {
+	return c.Query().Where(agentthread.ID(id)).Only(ctx)
 }
 
 // GetX is like Get, but panics if an error occurs.
-func (c *AgentSessionClient) GetX(ctx context.Context, id string) *AgentSession {
+func (c *AgentThreadClient) GetX(ctx context.Context, id string) *AgentThread {
 	obj, err := c.Get(ctx, id)
 	if err != nil {
 		panic(err)
@@ -1637,293 +1619,27 @@ func (c *AgentSessionClient) GetX(ctx context.Context, id string) *AgentSession 
 }
 
 // Hooks returns the client hooks.
-func (c *AgentSessionClient) Hooks() []Hook {
-	return c.hooks.AgentSession
+func (c *AgentThreadClient) Hooks() []Hook {
+	return c.hooks.AgentThread
 }
 
 // Interceptors returns the client interceptors.
-func (c *AgentSessionClient) Interceptors() []Interceptor {
-	return c.inters.AgentSession
+func (c *AgentThreadClient) Interceptors() []Interceptor {
+	return c.inters.AgentThread
 }
 
-func (c *AgentSessionClient) mutate(ctx context.Context, m *AgentSessionMutation) (Value, error) {
+func (c *AgentThreadClient) mutate(ctx context.Context, m *AgentThreadMutation) (Value, error) {
 	switch m.Op() {
 	case OpCreate:
-		return (&AgentSessionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentThreadCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdate:
-		return (&AgentSessionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentThreadUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpUpdateOne:
-		return (&AgentSessionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+		return (&AgentThreadUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
 	case OpDelete, OpDeleteOne:
-		return (&AgentSessionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+		return (&AgentThreadDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
-		return nil, fmt.Errorf("gen: unknown AgentSession mutation op: %q", m.Op())
-	}
-}
-
-// AgentSkillClient is a client for the AgentSkill schema.
-type AgentSkillClient struct {
-	config
-}
-
-// NewAgentSkillClient returns a client for the AgentSkill from the given config.
-func NewAgentSkillClient(c config) *AgentSkillClient {
-	return &AgentSkillClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentskill.Hooks(f(g(h())))`.
-func (c *AgentSkillClient) Use(hooks ...Hook) {
-	c.hooks.AgentSkill = append(c.hooks.AgentSkill, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentskill.Intercept(f(g(h())))`.
-func (c *AgentSkillClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentSkill = append(c.inters.AgentSkill, interceptors...)
-}
-
-// Create returns a builder for creating a AgentSkill entity.
-func (c *AgentSkillClient) Create() *AgentSkillCreate {
-	mutation := newAgentSkillMutation(c.config, OpCreate)
-	return &AgentSkillCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of AgentSkill entities.
-func (c *AgentSkillClient) CreateBulk(builders ...*AgentSkillCreate) *AgentSkillCreateBulk {
-	return &AgentSkillCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AgentSkillClient) MapCreateBulk(slice any, setFunc func(*AgentSkillCreate, int)) *AgentSkillCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AgentSkillCreateBulk{err: fmt.Errorf("calling to AgentSkillClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AgentSkillCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AgentSkillCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for AgentSkill.
-func (c *AgentSkillClient) Update() *AgentSkillUpdate {
-	mutation := newAgentSkillMutation(c.config, OpUpdate)
-	return &AgentSkillUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AgentSkillClient) UpdateOne(_m *AgentSkill) *AgentSkillUpdateOne {
-	mutation := newAgentSkillMutation(c.config, OpUpdateOne, withAgentSkill(_m))
-	return &AgentSkillUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AgentSkillClient) UpdateOneID(id string) *AgentSkillUpdateOne {
-	mutation := newAgentSkillMutation(c.config, OpUpdateOne, withAgentSkillID(id))
-	return &AgentSkillUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for AgentSkill.
-func (c *AgentSkillClient) Delete() *AgentSkillDelete {
-	mutation := newAgentSkillMutation(c.config, OpDelete)
-	return &AgentSkillDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AgentSkillClient) DeleteOne(_m *AgentSkill) *AgentSkillDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentSkillClient) DeleteOneID(id string) *AgentSkillDeleteOne {
-	builder := c.Delete().Where(agentskill.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AgentSkillDeleteOne{builder}
-}
-
-// Query returns a query builder for AgentSkill.
-func (c *AgentSkillClient) Query() *AgentSkillQuery {
-	return &AgentSkillQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentSkill},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a AgentSkill entity by its id.
-func (c *AgentSkillClient) Get(ctx context.Context, id string) (*AgentSkill, error) {
-	return c.Query().Where(agentskill.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AgentSkillClient) GetX(ctx context.Context, id string) *AgentSkill {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *AgentSkillClient) Hooks() []Hook {
-	return c.hooks.AgentSkill
-}
-
-// Interceptors returns the client interceptors.
-func (c *AgentSkillClient) Interceptors() []Interceptor {
-	return c.inters.AgentSkill
-}
-
-func (c *AgentSkillClient) mutate(ctx context.Context, m *AgentSkillMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AgentSkillCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AgentSkillUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AgentSkillUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AgentSkillDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("gen: unknown AgentSkill mutation op: %q", m.Op())
-	}
-}
-
-// AgentWorkspaceClient is a client for the AgentWorkspace schema.
-type AgentWorkspaceClient struct {
-	config
-}
-
-// NewAgentWorkspaceClient returns a client for the AgentWorkspace from the given config.
-func NewAgentWorkspaceClient(c config) *AgentWorkspaceClient {
-	return &AgentWorkspaceClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `agentworkspace.Hooks(f(g(h())))`.
-func (c *AgentWorkspaceClient) Use(hooks ...Hook) {
-	c.hooks.AgentWorkspace = append(c.hooks.AgentWorkspace, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `agentworkspace.Intercept(f(g(h())))`.
-func (c *AgentWorkspaceClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AgentWorkspace = append(c.inters.AgentWorkspace, interceptors...)
-}
-
-// Create returns a builder for creating a AgentWorkspace entity.
-func (c *AgentWorkspaceClient) Create() *AgentWorkspaceCreate {
-	mutation := newAgentWorkspaceMutation(c.config, OpCreate)
-	return &AgentWorkspaceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of AgentWorkspace entities.
-func (c *AgentWorkspaceClient) CreateBulk(builders ...*AgentWorkspaceCreate) *AgentWorkspaceCreateBulk {
-	return &AgentWorkspaceCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AgentWorkspaceClient) MapCreateBulk(slice any, setFunc func(*AgentWorkspaceCreate, int)) *AgentWorkspaceCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AgentWorkspaceCreateBulk{err: fmt.Errorf("calling to AgentWorkspaceClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AgentWorkspaceCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AgentWorkspaceCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for AgentWorkspace.
-func (c *AgentWorkspaceClient) Update() *AgentWorkspaceUpdate {
-	mutation := newAgentWorkspaceMutation(c.config, OpUpdate)
-	return &AgentWorkspaceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AgentWorkspaceClient) UpdateOne(_m *AgentWorkspace) *AgentWorkspaceUpdateOne {
-	mutation := newAgentWorkspaceMutation(c.config, OpUpdateOne, withAgentWorkspace(_m))
-	return &AgentWorkspaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AgentWorkspaceClient) UpdateOneID(id string) *AgentWorkspaceUpdateOne {
-	mutation := newAgentWorkspaceMutation(c.config, OpUpdateOne, withAgentWorkspaceID(id))
-	return &AgentWorkspaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for AgentWorkspace.
-func (c *AgentWorkspaceClient) Delete() *AgentWorkspaceDelete {
-	mutation := newAgentWorkspaceMutation(c.config, OpDelete)
-	return &AgentWorkspaceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AgentWorkspaceClient) DeleteOne(_m *AgentWorkspace) *AgentWorkspaceDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AgentWorkspaceClient) DeleteOneID(id string) *AgentWorkspaceDeleteOne {
-	builder := c.Delete().Where(agentworkspace.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AgentWorkspaceDeleteOne{builder}
-}
-
-// Query returns a query builder for AgentWorkspace.
-func (c *AgentWorkspaceClient) Query() *AgentWorkspaceQuery {
-	return &AgentWorkspaceQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAgentWorkspace},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a AgentWorkspace entity by its id.
-func (c *AgentWorkspaceClient) Get(ctx context.Context, id string) (*AgentWorkspace, error) {
-	return c.Query().Where(agentworkspace.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AgentWorkspaceClient) GetX(ctx context.Context, id string) *AgentWorkspace {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *AgentWorkspaceClient) Hooks() []Hook {
-	return c.hooks.AgentWorkspace
-}
-
-// Interceptors returns the client interceptors.
-func (c *AgentWorkspaceClient) Interceptors() []Interceptor {
-	return c.inters.AgentWorkspace
-}
-
-func (c *AgentWorkspaceClient) mutate(ctx context.Context, m *AgentWorkspaceMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AgentWorkspaceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AgentWorkspaceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AgentWorkspaceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AgentWorkspaceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("gen: unknown AgentWorkspace mutation op: %q", m.Op())
+		return nil, fmt.Errorf("gen: unknown AgentThread mutation op: %q", m.Op())
 	}
 }
 
@@ -9480,30 +9196,28 @@ func (c *WalletTransactionClient) mutate(ctx context.Context, m *WalletTransacti
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AgentEvent, AgentMcpServer, AgentNotify, AgentProvider, AgentRuntime,
-		AgentRuntimeModel, AgentSession, AgentSkill, AgentWorkspace, ClientHook,
-		ClientHookAccess, ClientLog, EmailTemplate, FileShare, FileShareDownload,
-		FileSource, FileUpload, FileUploadChunk, FrpTunnel, FrpTunnelStat,
-		GameConfigRevision, GameServer, GameServerHistory, GiftCode, GiftCodeBatch,
-		GiftCodeRedeem, GmExecution, GmSelfService, IQCheckPrompt, IQCheckResult,
-		IQCheckSite, Instance, InstanceType, Menu, MonitorSample, Node, OIDCClient,
-		OperationLog, PassportGrant, PassportInvite, PassportLoginLog, PassportMessage,
-		PassportPlay, PassportSession, PassportUser, PayMerchant, PayOrder,
-		PortForward, PortForwardStat, Role, SQLMigration, SSHHost, Session,
+		Agent, AgentAccount, AgentHook, AgentProject, AgentServer, AgentSkillPack,
+		AgentThread, ClientHook, ClientHookAccess, ClientLog, EmailTemplate, FileShare,
+		FileShareDownload, FileSource, FileUpload, FileUploadChunk, FrpTunnel,
+		FrpTunnelStat, GameConfigRevision, GameServer, GameServerHistory, GiftCode,
+		GiftCodeBatch, GiftCodeRedeem, GmExecution, GmSelfService, IQCheckPrompt,
+		IQCheckResult, IQCheckSite, Instance, InstanceType, Menu, MonitorSample, Node,
+		OIDCClient, OperationLog, PassportGrant, PassportInvite, PassportLoginLog,
+		PassportMessage, PassportPlay, PassportSession, PassportUser, PayMerchant,
+		PayOrder, PortForward, PortForwardStat, Role, SQLMigration, SSHHost, Session,
 		SponsorChannel, SponsorCost, SystemConfig, Task, ThemeAsset, User, UserAPIKey,
 		UserMessage, UserTheme, WalletTransaction []ent.Hook
 	}
 	inters struct {
-		AgentEvent, AgentMcpServer, AgentNotify, AgentProvider, AgentRuntime,
-		AgentRuntimeModel, AgentSession, AgentSkill, AgentWorkspace, ClientHook,
-		ClientHookAccess, ClientLog, EmailTemplate, FileShare, FileShareDownload,
-		FileSource, FileUpload, FileUploadChunk, FrpTunnel, FrpTunnelStat,
-		GameConfigRevision, GameServer, GameServerHistory, GiftCode, GiftCodeBatch,
-		GiftCodeRedeem, GmExecution, GmSelfService, IQCheckPrompt, IQCheckResult,
-		IQCheckSite, Instance, InstanceType, Menu, MonitorSample, Node, OIDCClient,
-		OperationLog, PassportGrant, PassportInvite, PassportLoginLog, PassportMessage,
-		PassportPlay, PassportSession, PassportUser, PayMerchant, PayOrder,
-		PortForward, PortForwardStat, Role, SQLMigration, SSHHost, Session,
+		Agent, AgentAccount, AgentHook, AgentProject, AgentServer, AgentSkillPack,
+		AgentThread, ClientHook, ClientHookAccess, ClientLog, EmailTemplate, FileShare,
+		FileShareDownload, FileSource, FileUpload, FileUploadChunk, FrpTunnel,
+		FrpTunnelStat, GameConfigRevision, GameServer, GameServerHistory, GiftCode,
+		GiftCodeBatch, GiftCodeRedeem, GmExecution, GmSelfService, IQCheckPrompt,
+		IQCheckResult, IQCheckSite, Instance, InstanceType, Menu, MonitorSample, Node,
+		OIDCClient, OperationLog, PassportGrant, PassportInvite, PassportLoginLog,
+		PassportMessage, PassportPlay, PassportSession, PassportUser, PayMerchant,
+		PayOrder, PortForward, PortForwardStat, Role, SQLMigration, SSHHost, Session,
 		SponsorChannel, SponsorCost, SystemConfig, Task, ThemeAsset, User, UserAPIKey,
 		UserMessage, UserTheme, WalletTransaction []ent.Interceptor
 	}

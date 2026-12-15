@@ -6,18 +6,20 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"os/exec"
+	pathpkg "path"
 	"path/filepath"
-	"sort"
+	"strconv"
 	"strings"
-
-	"momoko/pkg/agentfs"
+	"time"
 )
 
 // maxPatch 单个文件的改动最多带多少字节的 diff。
 const maxPatch = 256 * 1024
+
+// gitWaitDelay 超时结束 git 之后最多再等它的输出这么久。
+const gitWaitDelay = 3 * time.Second
 
 // Info 读目录的 Git 信息：是不是仓库、当前分支（游离状态给短哈希）。
 func Info(dir string) (isGit bool, branch string) {
@@ -53,6 +55,8 @@ func Run(ctx context.Context, dir string, args ...string) (string, error) {
 	cmd := exec.CommandContext(ctx, "git", args...)
 	cmd.Dir = dir
 	cmd.Env = gitEnv()
+	// 超时结束 git 后不再等它的输出：Windows 上 git 是个外壳，结束它后真正干活的子进程还占着管道
+	cmd.WaitDelay = gitWaitDelay
 	var stdout, stderr strings.Builder
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
@@ -108,161 +112,131 @@ func Clone(ctx context.Context, gitURL, branch, path string, depth int) error {
 	return err
 }
 
-// Worktree 一个新建的工作树。
-type Worktree struct {
-	Name string
-	Path string
-}
+// Mark 文件树里一个路径的改动标记。
+type Mark int
 
-// AddWorktree 在 path 给仓库建一个新工作树：名字是 <slug>-wt<序号>，分支叫 momoko/<名字>，从 base（提交或分支）分出来。
-func AddWorktree(ctx context.Context, repo, path, slug, base string) (*Worktree, error) {
-	if isGit, _ := Info(repo); !isGit {
-		return nil, errors.New("这个目录不是 Git 仓库，不能用独立工作树")
-	}
-	if _, err := os.Stat(path); err == nil {
-		return nil, errors.New("工作树目录已经存在：" + path)
-	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return nil, errors.New("建不了工作树目录：" + err.Error())
-	}
-	for n := 1; n < 1000; n++ {
-		name := fmt.Sprintf("%s-wt%d", slug, n)
-		_, err := Run(ctx, repo, "worktree", "add", "-b", "momoko/"+name, path, base)
-		if err != nil {
-			// 分支名被占了就换下一个序号，其它错误直接报。
-			if strings.Contains(err.Error(), "already exists") {
-				continue
-			}
-			return nil, errors.New("建工作树失败：" + err.Error())
-		}
-		return &Worktree{Name: name, Path: path}, nil
-	}
-	return nil, errors.New("工作树太多了，先清理一些")
-}
+const (
+	MarkNone Mark = iota
+	MarkModified
+	MarkAdded
+	MarkConflicted
+	// MarkContains 目录：里面有改动
+	MarkContains
+)
 
-// Head 目录当前所在的提交。
-func Head(ctx context.Context, dir string) (string, error) {
-	out, err := Run(ctx, dir, "rev-parse", "HEAD")
-	return strings.TrimSpace(out), err
-}
-
-// CopyChanges 把工作树 from 里没提交的改动（改过的、新加的、删掉的文件，不含被忽略的）照搬到 to。
-// to 是从 from 的 HEAD 分出来的另一个工作树，搬完两边的文件一样。
-func CopyChanges(ctx context.Context, from, to string) error {
-	out, err := Run(ctx, from, "-c", "core.quotepath=off", "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all")
-	if err != nil {
-		return err
-	}
-	for _, entry := range strings.Split(out, "\x00") {
-		// 每条是「XY 路径」：XY 是暂存区和工作区的状态
-		if len(entry) < 4 {
-			continue
-		}
-		rel := filepath.FromSlash(entry[3:])
-		if strings.Contains(entry[:2], "D") {
-			_ = os.Remove(filepath.Join(to, rel))
-			continue
-		}
-		if err := agentfs.CopyFile(filepath.Join(from, rel), filepath.Join(to, rel)); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// RemoveWorktree 删掉 AddWorktree 建的工作树：目录连同没提交的改动一起删掉，再删分支。
-// force 为 false 时分支只在已经合并过时才删，没合并的提交留在分支上。
-func RemoveWorktree(ctx context.Context, repo string, wt *Worktree, force bool) {
-	_, _ = Run(ctx, repo, "worktree", "remove", "--force", wt.Path)
-	_ = os.RemoveAll(wt.Path)
-	_, _ = Run(ctx, repo, "worktree", "prune")
-	flag := "-d"
-	if force {
-		flag = "-D"
-	}
-	_, _ = Run(ctx, repo, "branch", flag, "momoko/"+wt.Name)
-}
-
-// Marks 仓库 dir 里子目录 sub（相对路径，空 = 整个仓库）下有未提交改动的文件：路径 → M（改过）/ A（新增）；
-// 含有改动的目录也标上 M。只让 git 看这个子目录，不扫整个仓库。不是仓库时返回空表。
-func Marks(ctx context.Context, dir, sub string) map[string]string {
-	marks := map[string]string{}
-	if isGit, _ := Info(dir); !isGit {
-		return marks
-	}
+// Marks 仓库 dir 里子目录 sub（相对路径，空为整个仓库）下有没提交的改动的路径（相对 dir）和它们的标记；
+// 含有改动的目录标成 MarkContains。只让 git 看这个子目录。
+func Marks(ctx context.Context, dir, sub string) (map[string]Mark, error) {
 	spec := "."
 	if sub = strings.Trim(filepath.ToSlash(sub), "/"); sub != "" {
 		spec = sub
 	}
-	out, err := Run(ctx, dir, "-c", "core.quotepath=off", "status", "--porcelain", "--untracked-files=all", "--", spec)
+	out, err := Run(ctx, dir, "-c", "core.quotepath=off", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--", spec)
 	if err != nil {
-		return marks
+		return nil, err
 	}
-	for _, line := range strings.Split(out, "\n") {
-		if len(line) < 4 {
+	marks := map[string]Mark{}
+	entries := strings.Split(out, "\x00")
+	for i := 0; i < len(entries); i++ {
+		entry := entries[i]
+		if len(entry) < 4 {
 			continue
 		}
-		code, path := line[:2], strings.TrimSpace(line[3:])
-		if i := strings.Index(path, " -> "); i >= 0 {
-			path = path[i+4:]
+		code, path := entry[:2], entry[3:]
+		if code[0] == 'R' || code[0] == 'C' {
+			// -z 时改名的原路径跟在后面单独一项
+			i++
 		}
-		mark := "M"
-		if code == "??" || strings.Contains(code, "A") {
-			mark = "A"
+		mark := MarkModified
+		switch {
+		case conflictCodes[code] != ConflictNone:
+			mark = MarkConflicted
+		case code == "??" || strings.Contains(code, "A"):
+			mark = MarkAdded
 		}
-		path = strings.Trim(path, `"`)
 		marks[path] = mark
-		for d := filepath.ToSlash(filepath.Dir(path)); d != "." && d != "/" && marks[d] == ""; d = filepath.ToSlash(filepath.Dir(d)) {
-			marks[d] = "M"
+		for d := pathpkg.Dir(path); d != "." && d != "/" && marks[d] == MarkNone; d = pathpkg.Dir(d) {
+			marks[d] = MarkContains
 		}
 	}
-	return marks
+	return marks, nil
 }
 
-// Repos 找 root 下面 maxDepth 层以内的 Git 仓库（root 自己不算），返回相对路径（正斜杠），按路径排序，最多 limit 个。
-// 找到一个仓库就不再往它里面翻；隐藏目录和依赖、产物目录不翻。给本身不是仓库、但下面放着几个仓库的会话目录用。
-func Repos(root string, maxDepth, limit int) []string {
-	var repos []string
-	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if err != nil || !d.IsDir() || path == root {
-			return nil
-		}
-		if len(repos) >= limit {
-			return filepath.SkipAll
-		}
-		name := d.Name()
-		if strings.HasPrefix(name, ".") {
-			return filepath.SkipDir
-		}
-		switch name {
-		case "node_modules", "vendor", "dist", "build", "target", "__pycache__":
-			return filepath.SkipDir
-		}
-		rel, err := filepath.Rel(root, path)
-		if err != nil {
-			return filepath.SkipDir
-		}
-		if isGit, _ := Info(path); isGit {
-			repos = append(repos, filepath.ToSlash(rel))
-			return filepath.SkipDir
-		}
-		if strings.Count(rel, string(filepath.Separator))+1 >= maxDepth {
-			return filepath.SkipDir
-		}
-		return nil
-	})
-	sort.Strings(repos)
-	return repos
-}
-
-// Files 仓库里的文件（已跟踪的加上没被忽略的新文件），相对路径。不是仓库时 ok 为 false。
-func Files(ctx context.Context, dir string) (files []string, ok bool) {
-	if isGit, _ := Info(dir); !isGit {
-		return nil, false
+// FindFiles 仓库里文件名或路径含 keyword（不分大小写）的文件（已跟踪的加上没被忽略的新文件），路径相对 dir，
+// 只看 dir 这个子目录。最多 limit 个，多了 truncated 为 true。
+func FindFiles(ctx context.Context, dir, keyword string, limit int) (files []string, truncated bool, err error) {
+	args := []string{"-c", "core.quotepath=off", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--"}
+	if keyword = strings.TrimSpace(keyword); keyword != "" {
+		args = append(args, ":(icase,glob)**/*"+globEscape(keyword)+"*", ":(icase,glob)**/*"+globEscape(keyword)+"*/**")
 	}
-	out, err := Run(ctx, dir, "-c", "core.quotepath=off", "ls-files", "--cached", "--others", "--exclude-standard")
+	out, err := Run(ctx, dir, args...)
 	if err != nil {
-		return nil, false
+		return nil, false, err
 	}
-	return lines(out), true
+	seen := map[string]bool{}
+	for _, f := range strings.Split(out, "\x00") {
+		if f == "" || seen[f] {
+			continue
+		}
+		if len(files) == limit {
+			return files, true, nil
+		}
+		seen[f] = true
+		files = append(files, f)
+	}
+	return files, false, nil
+}
+
+// globEscape 转义 glob 里的特殊字符。
+func globEscape(s string) string {
+	return strings.NewReplacer(`\`, `\\`, "*", `\*`, "?", `\?`, "[", `\[`).Replace(s)
+}
+
+// Hit 内容搜索的一处结果。
+type Hit struct {
+	Path string
+	Line int
+	Text string
+}
+
+// Grep 在 dir 里按内容搜（字面匹配，跳过二进制文件和被 .gitignore 忽略的文件；不是仓库的目录也能搜）。
+// 最多 limit 处，多了 truncated 为 true。
+func Grep(ctx context.Context, dir, query string, caseSensitive bool, limit int) (hits []Hit, truncated bool, err error) {
+	args := []string{"-c", "core.quotepath=off", "grep", "--no-index", "--exclude-standard", "-I", "-n", "-z", "-F", "--no-color"}
+	if !caseSensitive {
+		args = append(args, "-i")
+	}
+	args = append(args, "-e", query)
+	cmd := exec.CommandContext(ctx, "git", args...)
+	cmd.Dir, cmd.Env = dir, gitEnv()
+	var stdout, stderr strings.Builder
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		// 没搜到时退出码是 1，什么也不说
+		var exit *exec.ExitError
+		if errors.As(err, &exit) && exit.ExitCode() == 1 && strings.TrimSpace(stderr.String()) == "" {
+			return nil, false, nil
+		}
+		if msg := tailLines(stderr.String(), 3); msg != "" {
+			return nil, false, errors.New(msg)
+		}
+		return nil, false, err
+	}
+	out := stdout.String()
+	for _, line := range strings.Split(out, "\n") {
+		// -z：路径\0行号\0内容
+		parts := strings.SplitN(line, "\x00", 3)
+		if len(parts) != 3 {
+			continue
+		}
+		n, err := strconv.Atoi(parts[1])
+		if err != nil {
+			continue
+		}
+		if len(hits) == limit {
+			return hits, true, nil
+		}
+		hits = append(hits, Hit{Path: parts[0], Line: n, Text: parts[2]})
+	}
+	return hits, false, nil
 }

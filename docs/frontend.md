@@ -7,10 +7,13 @@
 
 工程的安装、开发与打包命令见 [frontend/README.md](../frontend/README.md)。
 
+打包后的文件由 Momoko 自己提供（`internal/server/dist.go`），响应带 `X-Content-Type-Options: nosniff`，并且只允许被本站嵌入（`X-Frame-Options: SAMEORIGIN`、`Content-Security-Policy: frame-ancestors 'self'`），别的网站不能把后台或通行证放进 iframe 诱导点击。
+
 ## 页面
 
 - 页面不缓存。离开页面就卸载，它的定时刷新、WebSocket、订阅随之停掉；再进来重新创建、重新读数据。页面里的一切切换（页内标签 `?tab=`、子视图、分段按钮）也一样：切到哪个就新建哪个。
 - 一个地址属于哪个页面由 `src/router/pageKey.ts` 决定：只改页内参数（`tab`、`view`、`session`、`workspace`）时还是同一个页面，路径或其他参数变了就是另一个页面。标签栏按同样的规则一个页面一个标签。
+- 会越开越多的一排标签（标签栏、悬浮终端、Agent 工作区的终端、侧边栏、打开的文件）都放在 `components/ui/TabStrip.vue` 里：放不下时能左右滚（滚轮也行），切到、新开的标签自动滚到看得见的地方，右边多一个「⌄」列出全部标签，能切换、能关。浮在按钮旁边的列表、菜单用 `composables/usePopupPosition.ts` 定位：放在 body 上、不被外面裁掉，下面放不下就往上弹，太长就滚动。
 - 页面的数据归页面：数据、轮询与连接写在页面组件或页面目录下的组合函数里（如工作台的 `useDashboardHome`、应用列表的 `useInstanceList`、应用控制台的 `useInstanceConsole`），随页面创建和销毁。Pinia 只放全站共享的状态：登录用户、菜单与权限、节点、主题、标签栏。
 - 应用控制台的连接属于页面：在页面里切到「文件」「配置」时不断开，终端回到「控制台」时按连接收到的输出重画；离开页面断开，再进来重连，后端重放最近的输出。SSH 终端页的多个会话、顶栏的悬浮终端是正在使用的连接，不是缓存：前者在页面里切换会话时都连着，后者挂在外壳上，换页面也不断。
 - 唯一保留的是用户自己还没保存的输入：Code 页打开的文件里没保存的改动、没提交的提交说明，在同一个页面里切换时保留，页面卸载时清掉。

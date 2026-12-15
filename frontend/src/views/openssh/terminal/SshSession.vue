@@ -1,8 +1,6 @@
-<!-- 单个 SSH 会话：TerminalConsole + SSH 传输层（getSshHostInfo → wsPath → buildBackendWebSocketUrl → ws 直连，
-     @data 原样发送、文本帧写入终端、@resize 上报、onopen 补发初始尺寸）。
-     服务端控制帧走 WebSocket 二进制帧（JSON），需在握手 URL 中订阅：latency=1 → {"type":"latency","ms":N}（momoko → SSH 服务端往返延迟）。
-     顶栏工具按原型：复制 / 粘贴 / 字号 / 明暗 / 全屏，最右是「断开 / 重连」药丸；底栏：状态 · 地址 · 终端类型 · 列×行 · 延迟 · 会话时长 · 认证方式。
-     手机：顶栏由 #lead 放主机与状态（插槽参数 latency / cols / rows），无底栏，终端满屏、下方按键条。
+<!-- 单个 SSH 会话：TerminalConsole 加上这个标签的连接（节点上的 SSH 终端会话，见 useSshConnection）和主机信息。
+     顶栏工具按原型：复制 / 粘贴 / 字号 / 明暗 / 全屏，最右是「断开 / 重连」药丸；底栏：状态 · 地址 · 终端类型 · 列×行 · 会话时长 · 认证方式。
+     手机：顶栏由 #lead 放主机与状态（插槽参数 cols / rows），无底栏，终端满屏、下方按键条。
      同一页面可同时开多个会话（由 index.vue 用 v-show 切换）。暴露 sendCommand(cmd) 给「快捷命令」。 -->
 <template>
   <TerminalConsole
@@ -21,7 +19,7 @@
     @action="onAction"
   >
     <template v-if="$slots.lead" #lead>
-      <slot name="lead" :latency="latencyMs" :cols="term?.cols || 0" :rows="term?.rows || 0" />
+      <slot name="lead" :cols="term?.cols || 0" :rows="term?.rows || 0" />
     </template>
 
     <template #overlay>
@@ -38,12 +36,6 @@
       </div>
     </template>
 
-    <template #footer-meta>
-      <span v-if="socketStatus === 'connected' && latencyMs" class="ssh-session__meta m-num">
-        <UIcon name="i-lucide-activity" />{{ t('ssh.term.latency', { ms: latencyMs }) }}
-      </span>
-    </template>
-
     <template #footer-right>
       <span class="ssh-session__foot">
         <span v-if="startedAt" class="m-num">{{ t('ssh.term.sessionDuration', { time: durationText }) }}</span>
@@ -54,15 +46,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIntervalFn } from '@vueuse/core'
-import { getSshHostInfo } from '@/api/openssh'
-import { buildBackendWebSocketUrl } from '@/utils/websocket'
 import { SSHAuthType, type SSHHostInfo } from '@/types/v1/openssh'
-import type { ConsoleSocketStatus } from '@/stores/instance/types'
 import type { TerminalAction } from '@/components/terminal/TerminalShell.vue'
 import TerminalConsole from '@/components/terminal/TerminalConsole.vue'
+import type { ConsoleSocketStatus } from '@/stores/instance/types'
+import { useSshConnection } from './useSshConnection'
+import { useSshHostInfo } from './useSshHostInfo'
 
 defineOptions({ name: 'SshSession' })
 
@@ -73,30 +65,37 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-
-const socketStatus = ref<ConsoleSocketStatus>('disconnected')
-const connInfo = ref({ host: '-', port: '22', username: 'root', name: '', authType: '' as string, keyType: '' })
-const wsPath = ref('')
-const everConnected = ref(false)
-const startedAt = ref(0)
-const now = ref(Date.now())
-const latencyMs = ref(0)
-
-let ws: WebSocket | null = null
 const term = ref<InstanceType<typeof TerminalConsole>>()
+const everConnected = ref(false)
+const now = ref(Date.now())
 
-const setStatus = (s: ConsoleSocketStatus) => {
-  socketStatus.value = s
-  emit('status', s)
+const { info, load } = useSshHostInfo(props.hostId)
+const conn = useSshConnection(props.hostId, {
+  output: (text) => term.value?.write(text),
+  closed: () => notifyClosed(),
+})
+const socketStatus = conn.status
+
+const notifyClosed = () => {
+  emit('status', socketStatus.value)
+  term.value?.writeln('')
+  term.value?.writeln(`\x1b[31m${t('ssh.common.disconnectedNotice')}\x1b[0m`)
 }
 
+const connInfo = computed(() => ({
+  host: info.value?.host ?? '-',
+  port: String(info.value?.port ?? 22),
+  username: info.value?.username ?? '',
+  name: info.value?.name ?? '',
+}))
 const addr = computed(() => `${connInfo.value.username}@${connInfo.value.host}:${connInfo.value.port}`)
 
 const authLabel = computed(() => {
-  if (connInfo.value.authType === SSHAuthType.SSH_AUTH_TYPE_KEY) {
-    return connInfo.value.keyType ? `${t('ssh.term.authKey')} · ${connInfo.value.keyType}` : t('ssh.term.authKey')
+  const i = info.value
+  if (i?.authType === SSHAuthType.SSH_AUTH_TYPE_KEY) {
+    return i.keyType ? `${t('ssh.term.authKey')} · ${i.keyType}` : t('ssh.term.authKey')
   }
-  if (connInfo.value.authType === SSHAuthType.SSH_AUTH_TYPE_PASSWORD) return t('ssh.term.authPassword')
+  if (i?.authType === SSHAuthType.SSH_AUTH_TYPE_PASSWORD) return t('ssh.term.authPassword')
   return ''
 })
 
@@ -104,6 +103,7 @@ useIntervalFn(() => {
   now.value = Date.now()
 }, 1000)
 
+const startedAt = conn.startedAt
 const durationText = computed(() => {
   const total = Math.max(0, Math.floor((now.value - startedAt.value) / 1000))
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -114,13 +114,8 @@ const showOverlay = computed(
   () => (everConnected.value && socketStatus.value === 'disconnected') || socketStatus.value === 'error',
 )
 
-const onData = (data: string | Uint8Array) => {
-  if (ws?.readyState === WebSocket.OPEN) ws.send(data)
-}
-
-const onResize = ({ cols, rows }: { cols: number; rows: number }) => {
-  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'resize', cols, rows }))
-}
+const onData = (data: string | Uint8Array) => conn.input(data)
+const onResize = ({ cols, rows }: { cols: number; rows: number }) => conn.resize(cols, rows)
 
 const statusLabel = computed(() => {
   switch (socketStatus.value) {
@@ -144,150 +139,60 @@ const actions = computed<TerminalAction[]>(() => {
   ]
 })
 
+/** 重新读主机信息（快捷命令等改了之后），不影响连接 */
+const reloadInfo = async () => {
+  const i = await load()
+  if (i) emit('info', i)
+  return i
+}
+
+const connect = async () => {
+  emit('status', 'connecting')
+  await reloadInfo()
+  await conn.connect(term.value?.cols ?? 0, term.value?.rows ?? 0)
+  emit('status', socketStatus.value)
+  if (socketStatus.value === 'error') feedback.warning(t('ssh.common.connectionFailed'))
+}
+
+const disconnect = () => {
+  if (conn.disconnect()) notifyClosed()
+  else emit('status', socketStatus.value)
+}
+
+const reconnect = () => {
+  disconnect()
+  void connect()
+}
+
 const onAction = (key: string) => {
   if (key === 'reconnect') reconnect()
   else if (key === 'disconnect') disconnect()
 }
 
-const buildWsUrl = () => {
-  if (!props.hostId || !wsPath.value) return ''
-  return buildBackendWebSocketUrl(wsPath.value, (url) => {
-    url.searchParams.set('hostID', props.hostId)
-    url.searchParams.set('latency', '1')
-  })
-}
-
-// 服务端控制帧（二进制 JSON）
-const onControl = (raw: ArrayBuffer) => {
-  try {
-    const msg = JSON.parse(new TextDecoder().decode(raw)) as { type?: string; ms?: number }
-    if (msg.type === 'latency' && typeof msg.ms === 'number') latencyMs.value = Math.max(1, Math.round(msg.ms))
-  } catch {
-    /* 非控制帧的二进制数据忽略 */
-  }
-}
-
-/** 重新拉取主机信息（快捷命令等改了之后刷新），不影响当前连接 */
-const loadInfo = async () => {
-  try {
-    const { data } = await getSshHostInfo({ id: props.hostId })
-    if (!data?.info) return null
-    const info = data.info
-    wsPath.value = info.wsPath
-    connInfo.value = {
-      host: info.host,
-      port: String(info.port),
-      username: info.username,
-      name: info.name,
-      authType: info.authType,
-      keyType: info.keyType,
-    }
-    emit('info', info)
-    return info
-  } catch {
-    return null
-  }
-}
-
-const connect = async () => {
-  if (!props.hostId) {
-    feedback.warning(t('ssh.common.missingParams'))
-    return
-  }
-
-  setStatus('connecting')
-  latencyMs.value = 0
-  if (!(await loadInfo())) wsPath.value = ''
-
-  const url = buildWsUrl()
-  if (!url) {
-    setStatus('disconnected')
-    feedback.warning(t('ssh.common.missingParams'))
-    return
-  }
-
-  const socket = new WebSocket(url)
-  socket.binaryType = 'arraybuffer'
-  ws = socket
-
-  socket.onopen = () => {
-    if (ws !== socket) return
-    setStatus('connected')
-    everConnected.value = true
-    startedAt.value = Date.now()
-    const terminal = term.value
-    // fit 发生在连接建立前，onResize 不会再触发，这里补发一次当前尺寸
-    if (terminal && terminal.cols > 0 && terminal.rows > 0) {
-      socket.send(JSON.stringify({ type: 'resize', cols: terminal.cols, rows: terminal.rows }))
-    }
-    terminal?.focus()
-  }
-
-  socket.onmessage = (event) => {
-    if (typeof event.data === 'string') term.value?.write(event.data)
-    else if (event.data instanceof ArrayBuffer) onControl(event.data)
-  }
-
-  socket.onerror = () => {
-    if (ws !== socket) return
-    setStatus('error')
-  }
-
-  socket.onclose = () => {
-    if (ws !== socket) return
-    ws = null
-    startedAt.value = 0
-    latencyMs.value = 0
-    if (socketStatus.value !== 'disconnected') {
-      if (socketStatus.value !== 'error') setStatus('disconnected')
-      term.value?.writeln('')
-      term.value?.writeln(`\x1b[31m${t('ssh.common.disconnectedNotice')}\x1b[0m`)
-    }
-  }
-}
-
-const disconnect = () => {
-  const socket = ws
-  ws = null
-  startedAt.value = 0
-  latencyMs.value = 0
-  setStatus('disconnected')
-  if (socket) {
-    socket.close()
-    term.value?.writeln('')
-    term.value?.writeln(`\x1b[31m${t('ssh.common.disconnectedNotice')}\x1b[0m`)
-  }
-}
-
-const reconnect = () => {
-  disconnect()
-  window.setTimeout(() => void connect(), 200)
-}
-
 /** 快捷命令：整行发送并回车 */
 const sendCommand = (cmd: string) => {
-  if (ws?.readyState !== WebSocket.OPEN) {
+  if (!conn.connected()) {
     feedback.warning(t('ssh.term.notConnected'))
     return
   }
-  ws.send(`${cmd}\r`)
+  conn.input(`${cmd}\r`)
   term.value?.focus()
 }
 
 const focus = () => term.value?.focus()
 const fit = () => term.value?.fit()
 
-onMounted(() => {
-  if (props.hostId) window.setTimeout(() => void connect(), 200)
+// 连上时记下「连过」（断开后才显示重连遮罩）、聚焦终端、告诉页面
+watch(socketStatus, (s) => {
+  if (s !== 'connected') return
+  everConnected.value = true
+  emit('status', s)
+  term.value?.focus()
 })
 
-onBeforeUnmount(() => {
-  const socket = ws
-  ws = null
-  socket?.close()
-})
+onMounted(() => void connect())
 
-defineExpose({ reconnect, disconnect, focus, fit, sendCommand, reloadInfo: loadInfo })
+defineExpose({ reconnect, disconnect, focus, fit, sendCommand, reloadInfo })
 </script>
 
 <style scoped lang="scss">

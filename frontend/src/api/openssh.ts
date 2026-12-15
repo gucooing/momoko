@@ -1,12 +1,12 @@
 import request from '@/utils/request'
-import type {
+import { getAs } from '@/utils/protoRequest'
+import {
   CreateSSHHostRequest,
   CreateSSHHostResponse,
   DeleteSSHHostRequest,
   DeleteSSHHostResponse,
-  GetSSHHostInfoRequest,
   GetSSHHostInfoResponse,
-  GetSSHHostsRequest,
+  type GetSSHHostsRequest,
   GetSSHHostsResponse,
   ShareSSHHostRequest,
   ShareSSHHostResponse,
@@ -18,17 +18,15 @@ import type {
   UpdateSSHHostResponse,
 } from '@/types/v1/openssh'
 
-export const getSshHosts = (params: GetSSHHostsRequest) => {
-  return request.get<GetSSHHostsResponse>('/openssh/host', { params })
-}
+/** 能访问的 SSH 主机（解码后的一页） */
+export const getSshHosts = (params: Partial<GetSSHHostsRequest>) => getAs(GetSSHHostsResponse, '/openssh/host', { params })
 
 export const createSshHost = (data: CreateSSHHostRequest) => {
   return request.post<CreateSSHHostResponse>('/openssh/host', data)
 }
 
-export const getSshHostInfo = (params: GetSSHHostInfoRequest) => {
-  return request.get<GetSSHHostInfoResponse>(`/openssh/host/${params.id}`)
-}
+/** 一台主机的信息（解码后的） */
+export const getSshHostInfo = (id: string) => getAs(GetSSHHostInfoResponse, `/openssh/host/${encodeURIComponent(id)}`)
 
 export const updateSshHost = (data: UpdateSSHHostRequest) => {
   return request.put<UpdateSSHHostResponse>(`/openssh/host/${data.id}`, data)

@@ -45,3 +45,142 @@ export interface LaunchHookKey {
   /** 这个版本的密钥，用会话密钥加密（AES-256-GCM，附加数据为版本 id）：12 字节 nonce 后接密文，base64 */
   key: string;
 }
+
+export const GetLaunchHookRequest: MessageFns<GetLaunchHookRequest> = {
+  fromJSON(object: any): GetLaunchHookRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+    };
+  },
+
+  toJSON(message: GetLaunchHookRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    return obj;
+  },
+};
+
+export const LaunchHook: MessageFns<LaunchHook> = {
+  fromJSON(object: any): LaunchHook {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      sha256: isSet(object.sha256) ? globalThis.String(object.sha256) : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      publicKey: isSet(object.publicKey)
+        ? globalThis.String(object.publicKey)
+        : isSet(object.public_key)
+        ? globalThis.String(object.public_key)
+        : "",
+    };
+  },
+
+  toJSON(message: LaunchHook): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.sha256 !== "") {
+      obj.sha256 = message.sha256;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.publicKey !== "") {
+      obj.publicKey = message.publicKey;
+    }
+    return obj;
+  },
+};
+
+export const LaunchHookRequest: MessageFns<LaunchHookRequest> = {
+  fromJSON(object: any): LaunchHookRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+    };
+  },
+
+  toJSON(message: LaunchHookRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const RequestLaunchHookKeyRequest: MessageFns<RequestLaunchHookKeyRequest> = {
+  fromJSON(object: any): RequestLaunchHookKeyRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      request: isSet(object.request) ? globalThis.String(object.request) : "",
+    };
+  },
+
+  toJSON(message: RequestLaunchHookKeyRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.request !== "") {
+      obj.request = message.request;
+    }
+    return obj;
+  },
+};
+
+export const LaunchHookKey: MessageFns<LaunchHookKey> = {
+  fromJSON(object: any): LaunchHookKey {
+    return { key: isSet(object.key) ? globalThis.String(object.key) : "" };
+  },
+
+  toJSON(message: LaunchHookKey): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    return obj;
+  },
+};
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
+}

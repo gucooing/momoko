@@ -24,142 +24,2911 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type AgentKV struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
+type AgentRunStatus int32
 
-func (x *AgentKV) Reset() {
-	*x = AgentKV{}
-	mi := &file_v1_agent_proto_msgTypes[0]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
+const (
+	AgentRunStatus_AGENT_RUN_STATUS_UNSPECIFIED AgentRunStatus = 0
+	AgentRunStatus_AGENT_RUN_STATUS_IDLE        AgentRunStatus = 1
+	AgentRunStatus_AGENT_RUN_STATUS_RUNNING     AgentRunStatus = 2
+	// 等你批准
+	AgentRunStatus_AGENT_RUN_STATUS_WAITING AgentRunStatus = 3
+	// 等你回答
+	AgentRunStatus_AGENT_RUN_STATUS_ASKING AgentRunStatus = 4
+)
 
-func (x *AgentKV) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentKV) ProtoMessage() {}
-
-func (x *AgentKV) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[0]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+// Enum value maps for AgentRunStatus.
+var (
+	AgentRunStatus_name = map[int32]string{
+		0: "AGENT_RUN_STATUS_UNSPECIFIED",
+		1: "AGENT_RUN_STATUS_IDLE",
+		2: "AGENT_RUN_STATUS_RUNNING",
+		3: "AGENT_RUN_STATUS_WAITING",
+		4: "AGENT_RUN_STATUS_ASKING",
 	}
-	return mi.MessageOf(x)
+	AgentRunStatus_value = map[string]int32{
+		"AGENT_RUN_STATUS_UNSPECIFIED": 0,
+		"AGENT_RUN_STATUS_IDLE":        1,
+		"AGENT_RUN_STATUS_RUNNING":     2,
+		"AGENT_RUN_STATUS_WAITING":     3,
+		"AGENT_RUN_STATUS_ASKING":      4,
+	}
+)
+
+func (x AgentRunStatus) Enum() *AgentRunStatus {
+	p := new(AgentRunStatus)
+	*p = x
+	return p
 }
 
-// Deprecated: Use AgentKV.ProtoReflect.Descriptor instead.
-func (*AgentKV) Descriptor() ([]byte, []int) {
+func (x AgentRunStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentRunStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[0].Descriptor()
+}
+
+func (AgentRunStatus) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[0]
+}
+
+func (x AgentRunStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentRunStatus.Descriptor instead.
+func (AgentRunStatus) EnumDescriptor() ([]byte, []int) {
 	return file_v1_agent_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *AgentKV) GetKey() string {
-	if x != nil {
-		return x.Key
+type AgentReviewTarget int32
+
+const (
+	AgentReviewTarget_AGENT_REVIEW_TARGET_UNSPECIFIED AgentReviewTarget = 0
+	// 未提交的改动
+	AgentReviewTarget_AGENT_REVIEW_TARGET_UNCOMMITTED AgentReviewTarget = 1
+	// 和某个分支比
+	AgentReviewTarget_AGENT_REVIEW_TARGET_BASE_BRANCH AgentReviewTarget = 2
+	// 某个提交
+	AgentReviewTarget_AGENT_REVIEW_TARGET_COMMIT AgentReviewTarget = 3
+	// 按自己写的要求
+	AgentReviewTarget_AGENT_REVIEW_TARGET_CUSTOM AgentReviewTarget = 4
+)
+
+// Enum value maps for AgentReviewTarget.
+var (
+	AgentReviewTarget_name = map[int32]string{
+		0: "AGENT_REVIEW_TARGET_UNSPECIFIED",
+		1: "AGENT_REVIEW_TARGET_UNCOMMITTED",
+		2: "AGENT_REVIEW_TARGET_BASE_BRANCH",
+		3: "AGENT_REVIEW_TARGET_COMMIT",
+		4: "AGENT_REVIEW_TARGET_CUSTOM",
 	}
-	return ""
-}
-
-func (x *AgentKV) GetValue() string {
-	if x != nil {
-		return x.Value
+	AgentReviewTarget_value = map[string]int32{
+		"AGENT_REVIEW_TARGET_UNSPECIFIED": 0,
+		"AGENT_REVIEW_TARGET_UNCOMMITTED": 1,
+		"AGENT_REVIEW_TARGET_BASE_BRANCH": 2,
+		"AGENT_REVIEW_TARGET_COMMIT":      3,
+		"AGENT_REVIEW_TARGET_CUSTOM":      4,
 	}
-	return ""
+)
+
+func (x AgentReviewTarget) Enum() *AgentReviewTarget {
+	p := new(AgentReviewTarget)
+	*p = x
+	return p
 }
 
-// 带密文的键值（MCP 的环境变量和请求头）：value 只写，留空表示保留原值；masked 是脱敏后的后几位
-type AgentSecretKV struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Key   string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
-	// 提交时的明文；留空表示保留已保存的值
-	Value string `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
-	// 已保存的值的后四位（返回时只给这个）
-	Tail          string `protobuf:"bytes,3,opt,name=tail,proto3" json:"tail,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+func (x AgentReviewTarget) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
 }
 
-func (x *AgentSecretKV) Reset() {
-	*x = AgentSecretKV{}
-	mi := &file_v1_agent_proto_msgTypes[1]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
+func (AgentReviewTarget) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[1].Descriptor()
 }
 
-func (x *AgentSecretKV) String() string {
-	return protoimpl.X.MessageStringOf(x)
+func (AgentReviewTarget) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[1]
 }
 
-func (*AgentSecretKV) ProtoMessage() {}
-
-func (x *AgentSecretKV) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[1]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
+func (x AgentReviewTarget) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
 }
 
-// Deprecated: Use AgentSecretKV.ProtoReflect.Descriptor instead.
-func (*AgentSecretKV) Descriptor() ([]byte, []int) {
+// Deprecated: Use AgentReviewTarget.Descriptor instead.
+func (AgentReviewTarget) EnumDescriptor() ([]byte, []int) {
 	return file_v1_agent_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *AgentSecretKV) GetKey() string {
+type AgentGoalStatus int32
+
+const (
+	AgentGoalStatus_AGENT_GOAL_STATUS_UNSPECIFIED AgentGoalStatus = 0
+	AgentGoalStatus_AGENT_GOAL_STATUS_ACTIVE      AgentGoalStatus = 1
+	AgentGoalStatus_AGENT_GOAL_STATUS_PAUSED      AgentGoalStatus = 2
+	AgentGoalStatus_AGENT_GOAL_STATUS_BLOCKED     AgentGoalStatus = 3
+	// 用量到了上限
+	AgentGoalStatus_AGENT_GOAL_STATUS_USAGE_LIMITED AgentGoalStatus = 4
+	// 预算用完了
+	AgentGoalStatus_AGENT_GOAL_STATUS_BUDGET_LIMITED AgentGoalStatus = 5
+	AgentGoalStatus_AGENT_GOAL_STATUS_COMPLETE       AgentGoalStatus = 6
+)
+
+// Enum value maps for AgentGoalStatus.
+var (
+	AgentGoalStatus_name = map[int32]string{
+		0: "AGENT_GOAL_STATUS_UNSPECIFIED",
+		1: "AGENT_GOAL_STATUS_ACTIVE",
+		2: "AGENT_GOAL_STATUS_PAUSED",
+		3: "AGENT_GOAL_STATUS_BLOCKED",
+		4: "AGENT_GOAL_STATUS_USAGE_LIMITED",
+		5: "AGENT_GOAL_STATUS_BUDGET_LIMITED",
+		6: "AGENT_GOAL_STATUS_COMPLETE",
+	}
+	AgentGoalStatus_value = map[string]int32{
+		"AGENT_GOAL_STATUS_UNSPECIFIED":    0,
+		"AGENT_GOAL_STATUS_ACTIVE":         1,
+		"AGENT_GOAL_STATUS_PAUSED":         2,
+		"AGENT_GOAL_STATUS_BLOCKED":        3,
+		"AGENT_GOAL_STATUS_USAGE_LIMITED":  4,
+		"AGENT_GOAL_STATUS_BUDGET_LIMITED": 5,
+		"AGENT_GOAL_STATUS_COMPLETE":       6,
+	}
+)
+
+func (x AgentGoalStatus) Enum() *AgentGoalStatus {
+	p := new(AgentGoalStatus)
+	*p = x
+	return p
+}
+
+func (x AgentGoalStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentGoalStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[2].Descriptor()
+}
+
+func (AgentGoalStatus) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[2]
+}
+
+func (x AgentGoalStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentGoalStatus.Descriptor instead.
+func (AgentGoalStatus) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{2}
+}
+
+type AgentToolKind int32
+
+const (
+	AgentToolKind_AGENT_TOOL_KIND_UNSPECIFIED AgentToolKind = 0
+	AgentToolKind_AGENT_TOOL_KIND_READ        AgentToolKind = 1
+	AgentToolKind_AGENT_TOOL_KIND_EDIT        AgentToolKind = 2
+	AgentToolKind_AGENT_TOOL_KIND_COMMAND     AgentToolKind = 3
+	AgentToolKind_AGENT_TOOL_KIND_SEARCH      AgentToolKind = 4
+	AgentToolKind_AGENT_TOOL_KIND_WEB         AgentToolKind = 5
+	AgentToolKind_AGENT_TOOL_KIND_MCP         AgentToolKind = 6
+	AgentToolKind_AGENT_TOOL_KIND_OTHER       AgentToolKind = 7
+	// 看图片、生成图片（图片的位置在 paths 里）
+	AgentToolKind_AGENT_TOOL_KIND_IMAGE AgentToolKind = 8
+)
+
+// Enum value maps for AgentToolKind.
+var (
+	AgentToolKind_name = map[int32]string{
+		0: "AGENT_TOOL_KIND_UNSPECIFIED",
+		1: "AGENT_TOOL_KIND_READ",
+		2: "AGENT_TOOL_KIND_EDIT",
+		3: "AGENT_TOOL_KIND_COMMAND",
+		4: "AGENT_TOOL_KIND_SEARCH",
+		5: "AGENT_TOOL_KIND_WEB",
+		6: "AGENT_TOOL_KIND_MCP",
+		7: "AGENT_TOOL_KIND_OTHER",
+		8: "AGENT_TOOL_KIND_IMAGE",
+	}
+	AgentToolKind_value = map[string]int32{
+		"AGENT_TOOL_KIND_UNSPECIFIED": 0,
+		"AGENT_TOOL_KIND_READ":        1,
+		"AGENT_TOOL_KIND_EDIT":        2,
+		"AGENT_TOOL_KIND_COMMAND":     3,
+		"AGENT_TOOL_KIND_SEARCH":      4,
+		"AGENT_TOOL_KIND_WEB":         5,
+		"AGENT_TOOL_KIND_MCP":         6,
+		"AGENT_TOOL_KIND_OTHER":       7,
+		"AGENT_TOOL_KIND_IMAGE":       8,
+	}
+)
+
+func (x AgentToolKind) Enum() *AgentToolKind {
+	p := new(AgentToolKind)
+	*p = x
+	return p
+}
+
+func (x AgentToolKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentToolKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[3].Descriptor()
+}
+
+func (AgentToolKind) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[3]
+}
+
+func (x AgentToolKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentToolKind.Descriptor instead.
+func (AgentToolKind) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{3}
+}
+
+type AgentToolStatus int32
+
+const (
+	AgentToolStatus_AGENT_TOOL_STATUS_UNSPECIFIED AgentToolStatus = 0
+	AgentToolStatus_AGENT_TOOL_STATUS_RUNNING     AgentToolStatus = 1
+	AgentToolStatus_AGENT_TOOL_STATUS_COMPLETED   AgentToolStatus = 2
+	AgentToolStatus_AGENT_TOOL_STATUS_FAILED      AgentToolStatus = 3
+	// 被拒绝了
+	AgentToolStatus_AGENT_TOOL_STATUS_DECLINED AgentToolStatus = 4
+	// 转到后台运行
+	AgentToolStatus_AGENT_TOOL_STATUS_BACKGROUND AgentToolStatus = 5
+	AgentToolStatus_AGENT_TOOL_STATUS_STOPPED    AgentToolStatus = 6
+)
+
+// Enum value maps for AgentToolStatus.
+var (
+	AgentToolStatus_name = map[int32]string{
+		0: "AGENT_TOOL_STATUS_UNSPECIFIED",
+		1: "AGENT_TOOL_STATUS_RUNNING",
+		2: "AGENT_TOOL_STATUS_COMPLETED",
+		3: "AGENT_TOOL_STATUS_FAILED",
+		4: "AGENT_TOOL_STATUS_DECLINED",
+		5: "AGENT_TOOL_STATUS_BACKGROUND",
+		6: "AGENT_TOOL_STATUS_STOPPED",
+	}
+	AgentToolStatus_value = map[string]int32{
+		"AGENT_TOOL_STATUS_UNSPECIFIED": 0,
+		"AGENT_TOOL_STATUS_RUNNING":     1,
+		"AGENT_TOOL_STATUS_COMPLETED":   2,
+		"AGENT_TOOL_STATUS_FAILED":      3,
+		"AGENT_TOOL_STATUS_DECLINED":    4,
+		"AGENT_TOOL_STATUS_BACKGROUND":  5,
+		"AGENT_TOOL_STATUS_STOPPED":     6,
+	}
+)
+
+func (x AgentToolStatus) Enum() *AgentToolStatus {
+	p := new(AgentToolStatus)
+	*p = x
+	return p
+}
+
+func (x AgentToolStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentToolStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[4].Descriptor()
+}
+
+func (AgentToolStatus) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[4]
+}
+
+func (x AgentToolStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentToolStatus.Descriptor instead.
+func (AgentToolStatus) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{4}
+}
+
+type AgentWebAction int32
+
+const (
+	AgentWebAction_AGENT_WEB_ACTION_UNSPECIFIED  AgentWebAction = 0
+	AgentWebAction_AGENT_WEB_ACTION_SEARCH       AgentWebAction = 1
+	AgentWebAction_AGENT_WEB_ACTION_OPEN_PAGE    AgentWebAction = 2
+	AgentWebAction_AGENT_WEB_ACTION_FIND_IN_PAGE AgentWebAction = 3
+)
+
+// Enum value maps for AgentWebAction.
+var (
+	AgentWebAction_name = map[int32]string{
+		0: "AGENT_WEB_ACTION_UNSPECIFIED",
+		1: "AGENT_WEB_ACTION_SEARCH",
+		2: "AGENT_WEB_ACTION_OPEN_PAGE",
+		3: "AGENT_WEB_ACTION_FIND_IN_PAGE",
+	}
+	AgentWebAction_value = map[string]int32{
+		"AGENT_WEB_ACTION_UNSPECIFIED":  0,
+		"AGENT_WEB_ACTION_SEARCH":       1,
+		"AGENT_WEB_ACTION_OPEN_PAGE":    2,
+		"AGENT_WEB_ACTION_FIND_IN_PAGE": 3,
+	}
+)
+
+func (x AgentWebAction) Enum() *AgentWebAction {
+	p := new(AgentWebAction)
+	*p = x
+	return p
+}
+
+func (x AgentWebAction) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentWebAction) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[5].Descriptor()
+}
+
+func (AgentWebAction) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[5]
+}
+
+func (x AgentWebAction) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentWebAction.Descriptor instead.
+func (AgentWebAction) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{5}
+}
+
+type AgentPlanStepStatus int32
+
+const (
+	AgentPlanStepStatus_AGENT_PLAN_STEP_STATUS_UNSPECIFIED AgentPlanStepStatus = 0
+	AgentPlanStepStatus_AGENT_PLAN_STEP_STATUS_PENDING     AgentPlanStepStatus = 1
+	AgentPlanStepStatus_AGENT_PLAN_STEP_STATUS_IN_PROGRESS AgentPlanStepStatus = 2
+	AgentPlanStepStatus_AGENT_PLAN_STEP_STATUS_COMPLETED   AgentPlanStepStatus = 3
+)
+
+// Enum value maps for AgentPlanStepStatus.
+var (
+	AgentPlanStepStatus_name = map[int32]string{
+		0: "AGENT_PLAN_STEP_STATUS_UNSPECIFIED",
+		1: "AGENT_PLAN_STEP_STATUS_PENDING",
+		2: "AGENT_PLAN_STEP_STATUS_IN_PROGRESS",
+		3: "AGENT_PLAN_STEP_STATUS_COMPLETED",
+	}
+	AgentPlanStepStatus_value = map[string]int32{
+		"AGENT_PLAN_STEP_STATUS_UNSPECIFIED": 0,
+		"AGENT_PLAN_STEP_STATUS_PENDING":     1,
+		"AGENT_PLAN_STEP_STATUS_IN_PROGRESS": 2,
+		"AGENT_PLAN_STEP_STATUS_COMPLETED":   3,
+	}
+)
+
+func (x AgentPlanStepStatus) Enum() *AgentPlanStepStatus {
+	p := new(AgentPlanStepStatus)
+	*p = x
+	return p
+}
+
+func (x AgentPlanStepStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentPlanStepStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[6].Descriptor()
+}
+
+func (AgentPlanStepStatus) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[6]
+}
+
+func (x AgentPlanStepStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentPlanStepStatus.Descriptor instead.
+func (AgentPlanStepStatus) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{6}
+}
+
+type AgentRequestKind int32
+
+const (
+	AgentRequestKind_AGENT_REQUEST_KIND_UNSPECIFIED AgentRequestKind = 0
+	// 批准跑命令
+	AgentRequestKind_AGENT_REQUEST_KIND_COMMAND AgentRequestKind = 1
+	// 批准改文件
+	AgentRequestKind_AGENT_REQUEST_KIND_FILE AgentRequestKind = 2
+	// 批准用别的工具
+	AgentRequestKind_AGENT_REQUEST_KIND_TOOL AgentRequestKind = 3
+	// 计划写好了，要不要开始
+	AgentRequestKind_AGENT_REQUEST_KIND_PLAN     AgentRequestKind = 4
+	AgentRequestKind_AGENT_REQUEST_KIND_QUESTION AgentRequestKind = 5
+	// 要沙箱外面的权限
+	AgentRequestKind_AGENT_REQUEST_KIND_PERMISSIONS AgentRequestKind = 6
+)
+
+// Enum value maps for AgentRequestKind.
+var (
+	AgentRequestKind_name = map[int32]string{
+		0: "AGENT_REQUEST_KIND_UNSPECIFIED",
+		1: "AGENT_REQUEST_KIND_COMMAND",
+		2: "AGENT_REQUEST_KIND_FILE",
+		3: "AGENT_REQUEST_KIND_TOOL",
+		4: "AGENT_REQUEST_KIND_PLAN",
+		5: "AGENT_REQUEST_KIND_QUESTION",
+		6: "AGENT_REQUEST_KIND_PERMISSIONS",
+	}
+	AgentRequestKind_value = map[string]int32{
+		"AGENT_REQUEST_KIND_UNSPECIFIED": 0,
+		"AGENT_REQUEST_KIND_COMMAND":     1,
+		"AGENT_REQUEST_KIND_FILE":        2,
+		"AGENT_REQUEST_KIND_TOOL":        3,
+		"AGENT_REQUEST_KIND_PLAN":        4,
+		"AGENT_REQUEST_KIND_QUESTION":    5,
+		"AGENT_REQUEST_KIND_PERMISSIONS": 6,
+	}
+)
+
+func (x AgentRequestKind) Enum() *AgentRequestKind {
+	p := new(AgentRequestKind)
+	*p = x
+	return p
+}
+
+func (x AgentRequestKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentRequestKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[7].Descriptor()
+}
+
+func (AgentRequestKind) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[7]
+}
+
+func (x AgentRequestKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentRequestKind.Descriptor instead.
+func (AgentRequestKind) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{7}
+}
+
+// 回应的选择
+type AgentDecision int32
+
+const (
+	AgentDecision_AGENT_DECISION_UNSPECIFIED AgentDecision = 0
+	// 允许这一次
+	AgentDecision_AGENT_DECISION_ALLOW AgentDecision = 1
+	// 总是允许（写进 Agent 自己的规则）
+	AgentDecision_AGENT_DECISION_ALLOW_ALWAYS AgentDecision = 2
+	// 这个会话都允许
+	AgentDecision_AGENT_DECISION_ALLOW_SESSION AgentDecision = 3
+	AgentDecision_AGENT_DECISION_DENY          AgentDecision = 4
+	// 拒绝并停下这一轮
+	AgentDecision_AGENT_DECISION_CANCEL AgentDecision = 5
+	// 计划：开始，自动接受编辑
+	AgentDecision_AGENT_DECISION_PLAN_ACCEPT_EDITS AgentDecision = 6
+	// 计划：开始，每次询问
+	AgentDecision_AGENT_DECISION_PLAN_ASK AgentDecision = 7
+	// 计划：接着改（附带意见）
+	AgentDecision_AGENT_DECISION_PLAN_REVISE AgentDecision = 8
+	// 提问：提交回答
+	AgentDecision_AGENT_DECISION_ANSWER AgentDecision = 9
+	// 提问：跳过
+	AgentDecision_AGENT_DECISION_SKIP AgentDecision = 10
+)
+
+// Enum value maps for AgentDecision.
+var (
+	AgentDecision_name = map[int32]string{
+		0:  "AGENT_DECISION_UNSPECIFIED",
+		1:  "AGENT_DECISION_ALLOW",
+		2:  "AGENT_DECISION_ALLOW_ALWAYS",
+		3:  "AGENT_DECISION_ALLOW_SESSION",
+		4:  "AGENT_DECISION_DENY",
+		5:  "AGENT_DECISION_CANCEL",
+		6:  "AGENT_DECISION_PLAN_ACCEPT_EDITS",
+		7:  "AGENT_DECISION_PLAN_ASK",
+		8:  "AGENT_DECISION_PLAN_REVISE",
+		9:  "AGENT_DECISION_ANSWER",
+		10: "AGENT_DECISION_SKIP",
+	}
+	AgentDecision_value = map[string]int32{
+		"AGENT_DECISION_UNSPECIFIED":       0,
+		"AGENT_DECISION_ALLOW":             1,
+		"AGENT_DECISION_ALLOW_ALWAYS":      2,
+		"AGENT_DECISION_ALLOW_SESSION":     3,
+		"AGENT_DECISION_DENY":              4,
+		"AGENT_DECISION_CANCEL":            5,
+		"AGENT_DECISION_PLAN_ACCEPT_EDITS": 6,
+		"AGENT_DECISION_PLAN_ASK":          7,
+		"AGENT_DECISION_PLAN_REVISE":       8,
+		"AGENT_DECISION_ANSWER":            9,
+		"AGENT_DECISION_SKIP":              10,
+	}
+)
+
+func (x AgentDecision) Enum() *AgentDecision {
+	p := new(AgentDecision)
+	*p = x
+	return p
+}
+
+func (x AgentDecision) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentDecision) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[8].Descriptor()
+}
+
+func (AgentDecision) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[8]
+}
+
+func (x AgentDecision) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentDecision.Descriptor instead.
+func (AgentDecision) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{8}
+}
+
+type AgentPermissionKind int32
+
+const (
+	AgentPermissionKind_AGENT_PERMISSION_KIND_UNSPECIFIED AgentPermissionKind = 0
+	AgentPermissionKind_AGENT_PERMISSION_KIND_NETWORK     AgentPermissionKind = 1
+	AgentPermissionKind_AGENT_PERMISSION_KIND_WRITE       AgentPermissionKind = 2
+	AgentPermissionKind_AGENT_PERMISSION_KIND_READ        AgentPermissionKind = 3
+)
+
+// Enum value maps for AgentPermissionKind.
+var (
+	AgentPermissionKind_name = map[int32]string{
+		0: "AGENT_PERMISSION_KIND_UNSPECIFIED",
+		1: "AGENT_PERMISSION_KIND_NETWORK",
+		2: "AGENT_PERMISSION_KIND_WRITE",
+		3: "AGENT_PERMISSION_KIND_READ",
+	}
+	AgentPermissionKind_value = map[string]int32{
+		"AGENT_PERMISSION_KIND_UNSPECIFIED": 0,
+		"AGENT_PERMISSION_KIND_NETWORK":     1,
+		"AGENT_PERMISSION_KIND_WRITE":       2,
+		"AGENT_PERMISSION_KIND_READ":        3,
+	}
+)
+
+func (x AgentPermissionKind) Enum() *AgentPermissionKind {
+	p := new(AgentPermissionKind)
+	*p = x
+	return p
+}
+
+func (x AgentPermissionKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentPermissionKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[9].Descriptor()
+}
+
+func (AgentPermissionKind) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[9]
+}
+
+func (x AgentPermissionKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentPermissionKind.Descriptor instead.
+func (AgentPermissionKind) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{9}
+}
+
+type AgentPermissionScope int32
+
+const (
+	AgentPermissionScope_AGENT_PERMISSION_SCOPE_UNSPECIFIED AgentPermissionScope = 0
+	AgentPermissionScope_AGENT_PERMISSION_SCOPE_TURN        AgentPermissionScope = 1
+	AgentPermissionScope_AGENT_PERMISSION_SCOPE_SESSION     AgentPermissionScope = 2
+)
+
+// Enum value maps for AgentPermissionScope.
+var (
+	AgentPermissionScope_name = map[int32]string{
+		0: "AGENT_PERMISSION_SCOPE_UNSPECIFIED",
+		1: "AGENT_PERMISSION_SCOPE_TURN",
+		2: "AGENT_PERMISSION_SCOPE_SESSION",
+	}
+	AgentPermissionScope_value = map[string]int32{
+		"AGENT_PERMISSION_SCOPE_UNSPECIFIED": 0,
+		"AGENT_PERMISSION_SCOPE_TURN":        1,
+		"AGENT_PERMISSION_SCOPE_SESSION":     2,
+	}
+)
+
+func (x AgentPermissionScope) Enum() *AgentPermissionScope {
+	p := new(AgentPermissionScope)
+	*p = x
+	return p
+}
+
+func (x AgentPermissionScope) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentPermissionScope) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[10].Descriptor()
+}
+
+func (AgentPermissionScope) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[10]
+}
+
+func (x AgentPermissionScope) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentPermissionScope.Descriptor instead.
+func (AgentPermissionScope) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{10}
+}
+
+type AgentRequestOutcome int32
+
+const (
+	AgentRequestOutcome_AGENT_REQUEST_OUTCOME_UNSPECIFIED AgentRequestOutcome = 0
+	// 用户回应了（decision 是选的）
+	AgentRequestOutcome_AGENT_REQUEST_OUTCOME_ANSWERED AgentRequestOutcome = 1
+	// 这一轮停了、进程结束了，没回应
+	AgentRequestOutcome_AGENT_REQUEST_OUTCOME_CANCELLED AgentRequestOutcome = 2
+	// Agent 自己撤回了
+	AgentRequestOutcome_AGENT_REQUEST_OUTCOME_WITHDRAWN AgentRequestOutcome = 3
+)
+
+// Enum value maps for AgentRequestOutcome.
+var (
+	AgentRequestOutcome_name = map[int32]string{
+		0: "AGENT_REQUEST_OUTCOME_UNSPECIFIED",
+		1: "AGENT_REQUEST_OUTCOME_ANSWERED",
+		2: "AGENT_REQUEST_OUTCOME_CANCELLED",
+		3: "AGENT_REQUEST_OUTCOME_WITHDRAWN",
+	}
+	AgentRequestOutcome_value = map[string]int32{
+		"AGENT_REQUEST_OUTCOME_UNSPECIFIED": 0,
+		"AGENT_REQUEST_OUTCOME_ANSWERED":    1,
+		"AGENT_REQUEST_OUTCOME_CANCELLED":   2,
+		"AGENT_REQUEST_OUTCOME_WITHDRAWN":   3,
+	}
+)
+
+func (x AgentRequestOutcome) Enum() *AgentRequestOutcome {
+	p := new(AgentRequestOutcome)
+	*p = x
+	return p
+}
+
+func (x AgentRequestOutcome) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentRequestOutcome) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[11].Descriptor()
+}
+
+func (AgentRequestOutcome) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[11]
+}
+
+func (x AgentRequestOutcome) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentRequestOutcome.Descriptor instead.
+func (AgentRequestOutcome) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{11}
+}
+
+type AgentSubagentStatus int32
+
+const (
+	AgentSubagentStatus_AGENT_SUBAGENT_STATUS_UNSPECIFIED AgentSubagentStatus = 0
+	AgentSubagentStatus_AGENT_SUBAGENT_STATUS_RUNNING     AgentSubagentStatus = 1
+	AgentSubagentStatus_AGENT_SUBAGENT_STATUS_COMPLETED   AgentSubagentStatus = 2
+	AgentSubagentStatus_AGENT_SUBAGENT_STATUS_FAILED      AgentSubagentStatus = 3
+	AgentSubagentStatus_AGENT_SUBAGENT_STATUS_STOPPED     AgentSubagentStatus = 4
+)
+
+// Enum value maps for AgentSubagentStatus.
+var (
+	AgentSubagentStatus_name = map[int32]string{
+		0: "AGENT_SUBAGENT_STATUS_UNSPECIFIED",
+		1: "AGENT_SUBAGENT_STATUS_RUNNING",
+		2: "AGENT_SUBAGENT_STATUS_COMPLETED",
+		3: "AGENT_SUBAGENT_STATUS_FAILED",
+		4: "AGENT_SUBAGENT_STATUS_STOPPED",
+	}
+	AgentSubagentStatus_value = map[string]int32{
+		"AGENT_SUBAGENT_STATUS_UNSPECIFIED": 0,
+		"AGENT_SUBAGENT_STATUS_RUNNING":     1,
+		"AGENT_SUBAGENT_STATUS_COMPLETED":   2,
+		"AGENT_SUBAGENT_STATUS_FAILED":      3,
+		"AGENT_SUBAGENT_STATUS_STOPPED":     4,
+	}
+)
+
+func (x AgentSubagentStatus) Enum() *AgentSubagentStatus {
+	p := new(AgentSubagentStatus)
+	*p = x
+	return p
+}
+
+func (x AgentSubagentStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentSubagentStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[12].Descriptor()
+}
+
+func (AgentSubagentStatus) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[12]
+}
+
+func (x AgentSubagentStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentSubagentStatus.Descriptor instead.
+func (AgentSubagentStatus) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{12}
+}
+
+type AgentHookStatus int32
+
+const (
+	AgentHookStatus_AGENT_HOOK_STATUS_UNSPECIFIED AgentHookStatus = 0
+	AgentHookStatus_AGENT_HOOK_STATUS_RUNNING     AgentHookStatus = 1
+	AgentHookStatus_AGENT_HOOK_STATUS_PASSED      AgentHookStatus = 2
+	AgentHookStatus_AGENT_HOOK_STATUS_BLOCKED     AgentHookStatus = 3
+	AgentHookStatus_AGENT_HOOK_STATUS_FAILED      AgentHookStatus = 4
+)
+
+// Enum value maps for AgentHookStatus.
+var (
+	AgentHookStatus_name = map[int32]string{
+		0: "AGENT_HOOK_STATUS_UNSPECIFIED",
+		1: "AGENT_HOOK_STATUS_RUNNING",
+		2: "AGENT_HOOK_STATUS_PASSED",
+		3: "AGENT_HOOK_STATUS_BLOCKED",
+		4: "AGENT_HOOK_STATUS_FAILED",
+	}
+	AgentHookStatus_value = map[string]int32{
+		"AGENT_HOOK_STATUS_UNSPECIFIED": 0,
+		"AGENT_HOOK_STATUS_RUNNING":     1,
+		"AGENT_HOOK_STATUS_PASSED":      2,
+		"AGENT_HOOK_STATUS_BLOCKED":     3,
+		"AGENT_HOOK_STATUS_FAILED":      4,
+	}
+)
+
+func (x AgentHookStatus) Enum() *AgentHookStatus {
+	p := new(AgentHookStatus)
+	*p = x
+	return p
+}
+
+func (x AgentHookStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentHookStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[13].Descriptor()
+}
+
+func (AgentHookStatus) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[13]
+}
+
+func (x AgentHookStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentHookStatus.Descriptor instead.
+func (AgentHookStatus) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{13}
+}
+
+type AgentTurnStatus int32
+
+const (
+	AgentTurnStatus_AGENT_TURN_STATUS_UNSPECIFIED AgentTurnStatus = 0
+	AgentTurnStatus_AGENT_TURN_STATUS_COMPLETED   AgentTurnStatus = 1
+	AgentTurnStatus_AGENT_TURN_STATUS_INTERRUPTED AgentTurnStatus = 2
+	AgentTurnStatus_AGENT_TURN_STATUS_FAILED      AgentTurnStatus = 3
+	// 花到了上限
+	AgentTurnStatus_AGENT_TURN_STATUS_BUDGET AgentTurnStatus = 4
+)
+
+// Enum value maps for AgentTurnStatus.
+var (
+	AgentTurnStatus_name = map[int32]string{
+		0: "AGENT_TURN_STATUS_UNSPECIFIED",
+		1: "AGENT_TURN_STATUS_COMPLETED",
+		2: "AGENT_TURN_STATUS_INTERRUPTED",
+		3: "AGENT_TURN_STATUS_FAILED",
+		4: "AGENT_TURN_STATUS_BUDGET",
+	}
+	AgentTurnStatus_value = map[string]int32{
+		"AGENT_TURN_STATUS_UNSPECIFIED": 0,
+		"AGENT_TURN_STATUS_COMPLETED":   1,
+		"AGENT_TURN_STATUS_INTERRUPTED": 2,
+		"AGENT_TURN_STATUS_FAILED":      3,
+		"AGENT_TURN_STATUS_BUDGET":      4,
+	}
+)
+
+func (x AgentTurnStatus) Enum() *AgentTurnStatus {
+	p := new(AgentTurnStatus)
+	*p = x
+	return p
+}
+
+func (x AgentTurnStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentTurnStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[14].Descriptor()
+}
+
+func (AgentTurnStatus) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[14]
+}
+
+func (x AgentTurnStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentTurnStatus.Descriptor instead.
+func (AgentTurnStatus) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{14}
+}
+
+type AgentNoticeKind int32
+
+const (
+	AgentNoticeKind_AGENT_NOTICE_KIND_UNSPECIFIED AgentNoticeKind = 0
+	// 你停下了这一轮
+	AgentNoticeKind_AGENT_NOTICE_KIND_INTERRUPTED AgentNoticeKind = 1
+	// 这一轮改的文件已经还原，对话还在
+	AgentNoticeKind_AGENT_NOTICE_KIND_FILES_RESTORED AgentNoticeKind = 2
+	// 从别的会话复刻出来
+	AgentNoticeKind_AGENT_NOTICE_KIND_FORKED AgentNoticeKind = 3
+	// 换了账户
+	AgentNoticeKind_AGENT_NOTICE_KIND_ACCOUNT_CHANGED AgentNoticeKind = 4
+	// 换了权限模式
+	AgentNoticeKind_AGENT_NOTICE_KIND_MODE_CHANGED AgentNoticeKind = 5
+	// 上下文压缩好了
+	AgentNoticeKind_AGENT_NOTICE_KIND_COMPACTED AgentNoticeKind = 6
+	// 开始审查
+	AgentNoticeKind_AGENT_NOTICE_KIND_REVIEW_STARTED AgentNoticeKind = 7
+	AgentNoticeKind_AGENT_NOTICE_KIND_GOAL_SET       AgentNoticeKind = 8
+	AgentNoticeKind_AGENT_NOTICE_KIND_GOAL_CLEARED   AgentNoticeKind = 9
+	// Agent 进程结束了
+	AgentNoticeKind_AGENT_NOTICE_KIND_PROCESS_EXITED AgentNoticeKind = 10
+	// Agent 报的错
+	AgentNoticeKind_AGENT_NOTICE_KIND_ERROR AgentNoticeKind = 11
+	// Agent 接不上原来的会话，新开了一段对话
+	AgentNoticeKind_AGENT_NOTICE_KIND_RESTARTED AgentNoticeKind = 12
+)
+
+// Enum value maps for AgentNoticeKind.
+var (
+	AgentNoticeKind_name = map[int32]string{
+		0:  "AGENT_NOTICE_KIND_UNSPECIFIED",
+		1:  "AGENT_NOTICE_KIND_INTERRUPTED",
+		2:  "AGENT_NOTICE_KIND_FILES_RESTORED",
+		3:  "AGENT_NOTICE_KIND_FORKED",
+		4:  "AGENT_NOTICE_KIND_ACCOUNT_CHANGED",
+		5:  "AGENT_NOTICE_KIND_MODE_CHANGED",
+		6:  "AGENT_NOTICE_KIND_COMPACTED",
+		7:  "AGENT_NOTICE_KIND_REVIEW_STARTED",
+		8:  "AGENT_NOTICE_KIND_GOAL_SET",
+		9:  "AGENT_NOTICE_KIND_GOAL_CLEARED",
+		10: "AGENT_NOTICE_KIND_PROCESS_EXITED",
+		11: "AGENT_NOTICE_KIND_ERROR",
+		12: "AGENT_NOTICE_KIND_RESTARTED",
+	}
+	AgentNoticeKind_value = map[string]int32{
+		"AGENT_NOTICE_KIND_UNSPECIFIED":     0,
+		"AGENT_NOTICE_KIND_INTERRUPTED":     1,
+		"AGENT_NOTICE_KIND_FILES_RESTORED":  2,
+		"AGENT_NOTICE_KIND_FORKED":          3,
+		"AGENT_NOTICE_KIND_ACCOUNT_CHANGED": 4,
+		"AGENT_NOTICE_KIND_MODE_CHANGED":    5,
+		"AGENT_NOTICE_KIND_COMPACTED":       6,
+		"AGENT_NOTICE_KIND_REVIEW_STARTED":  7,
+		"AGENT_NOTICE_KIND_GOAL_SET":        8,
+		"AGENT_NOTICE_KIND_GOAL_CLEARED":    9,
+		"AGENT_NOTICE_KIND_PROCESS_EXITED":  10,
+		"AGENT_NOTICE_KIND_ERROR":           11,
+		"AGENT_NOTICE_KIND_RESTARTED":       12,
+	}
+)
+
+func (x AgentNoticeKind) Enum() *AgentNoticeKind {
+	p := new(AgentNoticeKind)
+	*p = x
+	return p
+}
+
+func (x AgentNoticeKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentNoticeKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[15].Descriptor()
+}
+
+func (AgentNoticeKind) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[15]
+}
+
+func (x AgentNoticeKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentNoticeKind.Descriptor instead.
+func (AgentNoticeKind) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{15}
+}
+
+type AgentDeltaKind int32
+
+const (
+	AgentDeltaKind_AGENT_DELTA_KIND_UNSPECIFIED AgentDeltaKind = 0
+	AgentDeltaKind_AGENT_DELTA_KIND_TEXT        AgentDeltaKind = 1
+	AgentDeltaKind_AGENT_DELTA_KIND_THOUGHT     AgentDeltaKind = 2
+	// 命令的输出
+	AgentDeltaKind_AGENT_DELTA_KIND_OUTPUT AgentDeltaKind = 3
+)
+
+// Enum value maps for AgentDeltaKind.
+var (
+	AgentDeltaKind_name = map[int32]string{
+		0: "AGENT_DELTA_KIND_UNSPECIFIED",
+		1: "AGENT_DELTA_KIND_TEXT",
+		2: "AGENT_DELTA_KIND_THOUGHT",
+		3: "AGENT_DELTA_KIND_OUTPUT",
+	}
+	AgentDeltaKind_value = map[string]int32{
+		"AGENT_DELTA_KIND_UNSPECIFIED": 0,
+		"AGENT_DELTA_KIND_TEXT":        1,
+		"AGENT_DELTA_KIND_THOUGHT":     2,
+		"AGENT_DELTA_KIND_OUTPUT":      3,
+	}
+)
+
+func (x AgentDeltaKind) Enum() *AgentDeltaKind {
+	p := new(AgentDeltaKind)
+	*p = x
+	return p
+}
+
+func (x AgentDeltaKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentDeltaKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_v1_agent_proto_enumTypes[16].Descriptor()
+}
+
+func (AgentDeltaKind) Type() protoreflect.EnumType {
+	return &file_v1_agent_proto_enumTypes[16]
+}
+
+func (x AgentDeltaKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentDeltaKind.Descriptor instead.
+func (AgentDeltaKind) EnumDescriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{16}
+}
+
+type AgentThread struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Title     string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	AgentId   string                 `protobuf:"bytes,3,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	AgentName string                 `protobuf:"bytes,4,opt,name=agent_name,json=agentName,proto3" json:"agent_name,omitempty"`
+	Adapter   AgentAdapter           `protobuf:"varint,5,opt,name=adapter,proto3,enum=v1.AgentAdapter" json:"adapter,omitempty"`
+	// 工作区；在主目录里跑的为空
+	ProjectId   string `protobuf:"bytes,6,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	ProjectName string `protobuf:"bytes,7,opt,name=project_name,json=projectName,proto3" json:"project_name,omitempty"`
+	// 工作目录：工作区目录，或者服务器用户的主目录
+	Cwd         string           `protobuf:"bytes,9,opt,name=cwd,proto3" json:"cwd,omitempty"`
+	Account     *AgentAccountRef `protobuf:"bytes,11,opt,name=account,proto3" json:"account,omitempty"`
+	AccountName string           `protobuf:"bytes,12,opt,name=account_name,json=accountName,proto3" json:"account_name,omitempty"`
+	Options     *AgentOptions    `protobuf:"bytes,13,opt,name=options,proto3" json:"options,omitempty"`
+	Servers     []string         `protobuf:"bytes,15,rep,name=servers,proto3" json:"servers,omitempty"`
+	// 花费上限（美元，0 表示不限）
+	BudgetUsd float64        `protobuf:"fixed64,16,opt,name=budget_usd,json=budgetUsd,proto3" json:"budget_usd,omitempty"`
+	Pinned    bool           `protobuf:"varint,17,opt,name=pinned,proto3" json:"pinned,omitempty"`
+	Archived  bool           `protobuf:"varint,18,opt,name=archived,proto3" json:"archived,omitempty"`
+	Status    AgentRunStatus `protobuf:"varint,19,opt,name=status,proto3,enum=v1.AgentRunStatus" json:"status,omitempty"`
+	// 进程在跑
+	Live       bool                   `protobuf:"varint,20,opt,name=live,proto3" json:"live,omitempty"`
+	CreateTime *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,22,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	// 复刻来源的标题
+	ForkedFrom string `protobuf:"bytes,23,opt,name=forked_from,json=forkedFrom,proto3" json:"forked_from,omitempty"`
+	// 等你批准或回答的那件事（状态是等待时）
+	Waiting       AgentRequestKind `protobuf:"varint,24,opt,name=waiting,proto3,enum=v1.AgentRequestKind" json:"waiting,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentThread) Reset() {
+	*x = AgentThread{}
+	mi := &file_v1_agent_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentThread) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentThread) ProtoMessage() {}
+
+func (x *AgentThread) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[0]
 	if x != nil {
-		return x.Key
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentThread.ProtoReflect.Descriptor instead.
+func (*AgentThread) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *AgentThread) GetId() string {
+	if x != nil {
+		return x.Id
 	}
 	return ""
 }
 
-func (x *AgentSecretKV) GetValue() string {
+func (x *AgentThread) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *AgentThread) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+func (x *AgentThread) GetAgentName() string {
+	if x != nil {
+		return x.AgentName
+	}
+	return ""
+}
+
+func (x *AgentThread) GetAdapter() AgentAdapter {
+	if x != nil {
+		return x.Adapter
+	}
+	return AgentAdapter_AGENT_ADAPTER_UNSPECIFIED
+}
+
+func (x *AgentThread) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *AgentThread) GetProjectName() string {
+	if x != nil {
+		return x.ProjectName
+	}
+	return ""
+}
+
+func (x *AgentThread) GetCwd() string {
+	if x != nil {
+		return x.Cwd
+	}
+	return ""
+}
+
+func (x *AgentThread) GetAccount() *AgentAccountRef {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
+func (x *AgentThread) GetAccountName() string {
+	if x != nil {
+		return x.AccountName
+	}
+	return ""
+}
+
+func (x *AgentThread) GetOptions() *AgentOptions {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
+func (x *AgentThread) GetServers() []string {
+	if x != nil {
+		return x.Servers
+	}
+	return nil
+}
+
+func (x *AgentThread) GetBudgetUsd() float64 {
+	if x != nil {
+		return x.BudgetUsd
+	}
+	return 0
+}
+
+func (x *AgentThread) GetPinned() bool {
+	if x != nil {
+		return x.Pinned
+	}
+	return false
+}
+
+func (x *AgentThread) GetArchived() bool {
+	if x != nil {
+		return x.Archived
+	}
+	return false
+}
+
+func (x *AgentThread) GetStatus() AgentRunStatus {
+	if x != nil {
+		return x.Status
+	}
+	return AgentRunStatus_AGENT_RUN_STATUS_UNSPECIFIED
+}
+
+func (x *AgentThread) GetLive() bool {
+	if x != nil {
+		return x.Live
+	}
+	return false
+}
+
+func (x *AgentThread) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+func (x *AgentThread) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
+func (x *AgentThread) GetForkedFrom() string {
+	if x != nil {
+		return x.ForkedFrom
+	}
+	return ""
+}
+
+func (x *AgentThread) GetWaiting() AgentRequestKind {
+	if x != nil {
+		return x.Waiting
+	}
+	return AgentRequestKind_AGENT_REQUEST_KIND_UNSPECIFIED
+}
+
+type ListAgentThreadsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Archived      bool                   `protobuf:"varint,1,opt,name=archived,proto3" json:"archived,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAgentThreadsRequest) Reset() {
+	*x = ListAgentThreadsRequest{}
+	mi := &file_v1_agent_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAgentThreadsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAgentThreadsRequest) ProtoMessage() {}
+
+func (x *ListAgentThreadsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAgentThreadsRequest.ProtoReflect.Descriptor instead.
+func (*ListAgentThreadsRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ListAgentThreadsRequest) GetArchived() bool {
+	if x != nil {
+		return x.Archived
+	}
+	return false
+}
+
+type ListAgentThreadsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Threads       []*AgentThread         `protobuf:"bytes,1,rep,name=threads,proto3" json:"threads,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListAgentThreadsResponse) Reset() {
+	*x = ListAgentThreadsResponse{}
+	mi := &file_v1_agent_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListAgentThreadsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListAgentThreadsResponse) ProtoMessage() {}
+
+func (x *ListAgentThreadsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListAgentThreadsResponse.ProtoReflect.Descriptor instead.
+func (*ListAgentThreadsResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *ListAgentThreadsResponse) GetThreads() []*AgentThread {
+	if x != nil {
+		return x.Threads
+	}
+	return nil
+}
+
+type GetAgentThreadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAgentThreadRequest) Reset() {
+	*x = GetAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAgentThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAgentThreadRequest) ProtoMessage() {}
+
+func (x *GetAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*GetAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *GetAgentThreadRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type GetAgentLiveStateRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAgentLiveStateRequest) Reset() {
+	*x = GetAgentLiveStateRequest{}
+	mi := &file_v1_agent_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAgentLiveStateRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAgentLiveStateRequest) ProtoMessage() {}
+
+func (x *GetAgentLiveStateRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAgentLiveStateRequest.ProtoReflect.Descriptor instead.
+func (*GetAgentLiveStateRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *GetAgentLiveStateRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type AgentAttachment struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 上传的附件（upload_id），或者引用的工作目录里的文件、文件夹（path，相对工作目录）
+	UploadId string `protobuf:"bytes,1,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
+	Path     string `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	// 编辑器里选中的几行（都为 0 表示整个文件；Agent 认这种写法时才能用）
+	LineFrom      int32 `protobuf:"varint,3,opt,name=line_from,json=lineFrom,proto3" json:"line_from,omitempty"`
+	LineTo        int32 `protobuf:"varint,4,opt,name=line_to,json=lineTo,proto3" json:"line_to,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentAttachment) Reset() {
+	*x = AgentAttachment{}
+	mi := &file_v1_agent_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentAttachment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentAttachment) ProtoMessage() {}
+
+func (x *AgentAttachment) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentAttachment.ProtoReflect.Descriptor instead.
+func (*AgentAttachment) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *AgentAttachment) GetUploadId() string {
+	if x != nil {
+		return x.UploadId
+	}
+	return ""
+}
+
+func (x *AgentAttachment) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *AgentAttachment) GetLineFrom() int32 {
+	if x != nil {
+		return x.LineFrom
+	}
+	return 0
+}
+
+func (x *AgentAttachment) GetLineTo() int32 {
+	if x != nil {
+		return x.LineTo
+	}
+	return 0
+}
+
+type CreateAgentThreadRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	AgentId string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	// 在主目录里跑时为空
+	ProjectId string           `protobuf:"bytes,2,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
+	Account   *AgentAccountRef `protobuf:"bytes,4,opt,name=account,proto3" json:"account,omitempty"`
+	Options   *AgentOptions    `protobuf:"bytes,5,opt,name=options,proto3" json:"options,omitempty"`
+	// Momoko 加的 MCP 服务器中这次开着的
+	Servers       []string           `protobuf:"bytes,7,rep,name=servers,proto3" json:"servers,omitempty"`
+	BudgetUsd     float64            `protobuf:"fixed64,8,opt,name=budget_usd,json=budgetUsd,proto3" json:"budget_usd,omitempty"`
+	Text          string             `protobuf:"bytes,9,opt,name=text,proto3" json:"text,omitempty"`
+	Attachments   []*AgentAttachment `protobuf:"bytes,10,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateAgentThreadRequest) Reset() {
+	*x = CreateAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateAgentThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateAgentThreadRequest) ProtoMessage() {}
+
+func (x *CreateAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*CreateAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *CreateAgentThreadRequest) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+func (x *CreateAgentThreadRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+func (x *CreateAgentThreadRequest) GetAccount() *AgentAccountRef {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
+func (x *CreateAgentThreadRequest) GetOptions() *AgentOptions {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
+func (x *CreateAgentThreadRequest) GetServers() []string {
+	if x != nil {
+		return x.Servers
+	}
+	return nil
+}
+
+func (x *CreateAgentThreadRequest) GetBudgetUsd() float64 {
+	if x != nil {
+		return x.BudgetUsd
+	}
+	return 0
+}
+
+func (x *CreateAgentThreadRequest) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *CreateAgentThreadRequest) GetAttachments() []*AgentAttachment {
+	if x != nil {
+		return x.Attachments
+	}
+	return nil
+}
+
+type SendAgentMessageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Text          string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	Attachments   []*AgentAttachment     `protobuf:"bytes,3,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendAgentMessageRequest) Reset() {
+	*x = SendAgentMessageRequest{}
+	mi := &file_v1_agent_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendAgentMessageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendAgentMessageRequest) ProtoMessage() {}
+
+func (x *SendAgentMessageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendAgentMessageRequest.ProtoReflect.Descriptor instead.
+func (*SendAgentMessageRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SendAgentMessageRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SendAgentMessageRequest) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *SendAgentMessageRequest) GetAttachments() []*AgentAttachment {
+	if x != nil {
+		return x.Attachments
+	}
+	return nil
+}
+
+type SendAgentMessageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendAgentMessageResponse) Reset() {
+	*x = SendAgentMessageResponse{}
+	mi := &file_v1_agent_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendAgentMessageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendAgentMessageResponse) ProtoMessage() {}
+
+func (x *SendAgentMessageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendAgentMessageResponse.ProtoReflect.Descriptor instead.
+func (*SendAgentMessageResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{8}
+}
+
+type SteerAgentThreadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Text          string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	Attachments   []*AgentAttachment     `protobuf:"bytes,3,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SteerAgentThreadRequest) Reset() {
+	*x = SteerAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SteerAgentThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SteerAgentThreadRequest) ProtoMessage() {}
+
+func (x *SteerAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SteerAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*SteerAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *SteerAgentThreadRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SteerAgentThreadRequest) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *SteerAgentThreadRequest) GetAttachments() []*AgentAttachment {
+	if x != nil {
+		return x.Attachments
+	}
+	return nil
+}
+
+type SteerAgentThreadResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SteerAgentThreadResponse) Reset() {
+	*x = SteerAgentThreadResponse{}
+	mi := &file_v1_agent_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SteerAgentThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SteerAgentThreadResponse) ProtoMessage() {}
+
+func (x *SteerAgentThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SteerAgentThreadResponse.ProtoReflect.Descriptor instead.
+func (*SteerAgentThreadResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{10}
+}
+
+type WithdrawAgentMessageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	MessageId     string                 `protobuf:"bytes,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WithdrawAgentMessageRequest) Reset() {
+	*x = WithdrawAgentMessageRequest{}
+	mi := &file_v1_agent_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WithdrawAgentMessageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WithdrawAgentMessageRequest) ProtoMessage() {}
+
+func (x *WithdrawAgentMessageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WithdrawAgentMessageRequest.ProtoReflect.Descriptor instead.
+func (*WithdrawAgentMessageRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *WithdrawAgentMessageRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *WithdrawAgentMessageRequest) GetMessageId() string {
+	if x != nil {
+		return x.MessageId
+	}
+	return ""
+}
+
+type WithdrawAgentMessageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WithdrawAgentMessageResponse) Reset() {
+	*x = WithdrawAgentMessageResponse{}
+	mi := &file_v1_agent_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WithdrawAgentMessageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WithdrawAgentMessageResponse) ProtoMessage() {}
+
+func (x *WithdrawAgentMessageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WithdrawAgentMessageResponse.ProtoReflect.Descriptor instead.
+func (*WithdrawAgentMessageResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{12}
+}
+
+type SendQueuedAgentMessageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	MessageId     string                 `protobuf:"bytes,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendQueuedAgentMessageRequest) Reset() {
+	*x = SendQueuedAgentMessageRequest{}
+	mi := &file_v1_agent_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendQueuedAgentMessageRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendQueuedAgentMessageRequest) ProtoMessage() {}
+
+func (x *SendQueuedAgentMessageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendQueuedAgentMessageRequest.ProtoReflect.Descriptor instead.
+func (*SendQueuedAgentMessageRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *SendQueuedAgentMessageRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SendQueuedAgentMessageRequest) GetMessageId() string {
+	if x != nil {
+		return x.MessageId
+	}
+	return ""
+}
+
+type SendQueuedAgentMessageResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SendQueuedAgentMessageResponse) Reset() {
+	*x = SendQueuedAgentMessageResponse{}
+	mi := &file_v1_agent_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SendQueuedAgentMessageResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SendQueuedAgentMessageResponse) ProtoMessage() {}
+
+func (x *SendQueuedAgentMessageResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SendQueuedAgentMessageResponse.ProtoReflect.Descriptor instead.
+func (*SendQueuedAgentMessageResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{14}
+}
+
+type InterruptAgentThreadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InterruptAgentThreadRequest) Reset() {
+	*x = InterruptAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InterruptAgentThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InterruptAgentThreadRequest) ProtoMessage() {}
+
+func (x *InterruptAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InterruptAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*InterruptAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *InterruptAgentThreadRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type InterruptAgentThreadResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InterruptAgentThreadResponse) Reset() {
+	*x = InterruptAgentThreadResponse{}
+	mi := &file_v1_agent_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InterruptAgentThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InterruptAgentThreadResponse) ProtoMessage() {}
+
+func (x *InterruptAgentThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InterruptAgentThreadResponse.ProtoReflect.Descriptor instead.
+func (*InterruptAgentThreadResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{16}
+}
+
+type StopAgentTaskRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	TaskId        string                 `protobuf:"bytes,2,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StopAgentTaskRequest) Reset() {
+	*x = StopAgentTaskRequest{}
+	mi := &file_v1_agent_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StopAgentTaskRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StopAgentTaskRequest) ProtoMessage() {}
+
+func (x *StopAgentTaskRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StopAgentTaskRequest.ProtoReflect.Descriptor instead.
+func (*StopAgentTaskRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *StopAgentTaskRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *StopAgentTaskRequest) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+type StopAgentTaskResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StopAgentTaskResponse) Reset() {
+	*x = StopAgentTaskResponse{}
+	mi := &file_v1_agent_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StopAgentTaskResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StopAgentTaskResponse) ProtoMessage() {}
+
+func (x *StopAgentTaskResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StopAgentTaskResponse.ProtoReflect.Descriptor instead.
+func (*StopAgentTaskResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{18}
+}
+
+type UpdateAgentThreadOptionsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Account       *AgentAccountRef       `protobuf:"bytes,2,opt,name=account,proto3" json:"account,omitempty"`
+	Options       *AgentOptions          `protobuf:"bytes,3,opt,name=options,proto3" json:"options,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateAgentThreadOptionsRequest) Reset() {
+	*x = UpdateAgentThreadOptionsRequest{}
+	mi := &file_v1_agent_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateAgentThreadOptionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateAgentThreadOptionsRequest) ProtoMessage() {}
+
+func (x *UpdateAgentThreadOptionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateAgentThreadOptionsRequest.ProtoReflect.Descriptor instead.
+func (*UpdateAgentThreadOptionsRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *UpdateAgentThreadOptionsRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UpdateAgentThreadOptionsRequest) GetAccount() *AgentAccountRef {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
+func (x *UpdateAgentThreadOptionsRequest) GetOptions() *AgentOptions {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
+type RenameAgentThreadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameAgentThreadRequest) Reset() {
+	*x = RenameAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameAgentThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameAgentThreadRequest) ProtoMessage() {}
+
+func (x *RenameAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*RenameAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *RenameAgentThreadRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *RenameAgentThreadRequest) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+type RenameAgentThreadResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameAgentThreadResponse) Reset() {
+	*x = RenameAgentThreadResponse{}
+	mi := &file_v1_agent_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameAgentThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameAgentThreadResponse) ProtoMessage() {}
+
+func (x *RenameAgentThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameAgentThreadResponse.ProtoReflect.Descriptor instead.
+func (*RenameAgentThreadResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{21}
+}
+
+type PinAgentThreadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Pinned        bool                   `protobuf:"varint,2,opt,name=pinned,proto3" json:"pinned,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PinAgentThreadRequest) Reset() {
+	*x = PinAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PinAgentThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PinAgentThreadRequest) ProtoMessage() {}
+
+func (x *PinAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PinAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*PinAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *PinAgentThreadRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PinAgentThreadRequest) GetPinned() bool {
+	if x != nil {
+		return x.Pinned
+	}
+	return false
+}
+
+type PinAgentThreadResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PinAgentThreadResponse) Reset() {
+	*x = PinAgentThreadResponse{}
+	mi := &file_v1_agent_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PinAgentThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PinAgentThreadResponse) ProtoMessage() {}
+
+func (x *PinAgentThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PinAgentThreadResponse.ProtoReflect.Descriptor instead.
+func (*PinAgentThreadResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{23}
+}
+
+type ArchiveAgentThreadsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	Archived      bool                   `protobuf:"varint,2,opt,name=archived,proto3" json:"archived,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ArchiveAgentThreadsRequest) Reset() {
+	*x = ArchiveAgentThreadsRequest{}
+	mi := &file_v1_agent_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ArchiveAgentThreadsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ArchiveAgentThreadsRequest) ProtoMessage() {}
+
+func (x *ArchiveAgentThreadsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ArchiveAgentThreadsRequest.ProtoReflect.Descriptor instead.
+func (*ArchiveAgentThreadsRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *ArchiveAgentThreadsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+func (x *ArchiveAgentThreadsRequest) GetArchived() bool {
+	if x != nil {
+		return x.Archived
+	}
+	return false
+}
+
+type ArchiveAgentThreadsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 在跑、没归档的
+	Skipped       []string `protobuf:"bytes,1,rep,name=skipped,proto3" json:"skipped,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ArchiveAgentThreadsResponse) Reset() {
+	*x = ArchiveAgentThreadsResponse{}
+	mi := &file_v1_agent_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ArchiveAgentThreadsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ArchiveAgentThreadsResponse) ProtoMessage() {}
+
+func (x *ArchiveAgentThreadsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ArchiveAgentThreadsResponse.ProtoReflect.Descriptor instead.
+func (*ArchiveAgentThreadsResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ArchiveAgentThreadsResponse) GetSkipped() []string {
+	if x != nil {
+		return x.Skipped
+	}
+	return nil
+}
+
+type DeleteAgentThreadsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAgentThreadsRequest) Reset() {
+	*x = DeleteAgentThreadsRequest{}
+	mi := &file_v1_agent_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAgentThreadsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAgentThreadsRequest) ProtoMessage() {}
+
+func (x *DeleteAgentThreadsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAgentThreadsRequest.ProtoReflect.Descriptor instead.
+func (*DeleteAgentThreadsRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *DeleteAgentThreadsRequest) GetIds() []string {
+	if x != nil {
+		return x.Ids
+	}
+	return nil
+}
+
+type DeleteAgentThreadsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Skipped       []string               `protobuf:"bytes,1,rep,name=skipped,proto3" json:"skipped,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteAgentThreadsResponse) Reset() {
+	*x = DeleteAgentThreadsResponse{}
+	mi := &file_v1_agent_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteAgentThreadsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteAgentThreadsResponse) ProtoMessage() {}
+
+func (x *DeleteAgentThreadsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteAgentThreadsResponse.ProtoReflect.Descriptor instead.
+func (*DeleteAgentThreadsResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *DeleteAgentThreadsResponse) GetSkipped() []string {
+	if x != nil {
+		return x.Skipped
+	}
+	return nil
+}
+
+type ForkAgentThreadRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// 到这条用户消息为止（含）；空表示整段
+	MessageId     string `protobuf:"bytes,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ForkAgentThreadRequest) Reset() {
+	*x = ForkAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ForkAgentThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ForkAgentThreadRequest) ProtoMessage() {}
+
+func (x *ForkAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ForkAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*ForkAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *ForkAgentThreadRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ForkAgentThreadRequest) GetMessageId() string {
+	if x != nil {
+		return x.MessageId
+	}
+	return ""
+}
+
+type PreviewAgentRewindRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// 这一轮开头的用户消息
+	MessageId     string `protobuf:"bytes,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewAgentRewindRequest) Reset() {
+	*x = PreviewAgentRewindRequest{}
+	mi := &file_v1_agent_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewAgentRewindRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewAgentRewindRequest) ProtoMessage() {}
+
+func (x *PreviewAgentRewindRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewAgentRewindRequest.ProtoReflect.Descriptor instead.
+func (*PreviewAgentRewindRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *PreviewAgentRewindRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *PreviewAgentRewindRequest) GetMessageId() string {
+	if x != nil {
+		return x.MessageId
+	}
+	return ""
+}
+
+type PreviewAgentRewindResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Files         []string               `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewAgentRewindResponse) Reset() {
+	*x = PreviewAgentRewindResponse{}
+	mi := &file_v1_agent_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewAgentRewindResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewAgentRewindResponse) ProtoMessage() {}
+
+func (x *PreviewAgentRewindResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewAgentRewindResponse.ProtoReflect.Descriptor instead.
+func (*PreviewAgentRewindResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *PreviewAgentRewindResponse) GetFiles() []string {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+type RewindAgentThreadRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	MessageId string                 `protobuf:"bytes,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	// 退回对话（Agent 能退回对话时）
+	Conversation bool `protobuf:"varint,3,opt,name=conversation,proto3" json:"conversation,omitempty"`
+	// 还原文件（Agent 自己能按消息还原文件时）
+	Files bool `protobuf:"varint,4,opt,name=files,proto3" json:"files,omitempty"`
+	// 退回对话后作为新消息发出
+	Text          string             `protobuf:"bytes,5,opt,name=text,proto3" json:"text,omitempty"`
+	Attachments   []*AgentAttachment `protobuf:"bytes,6,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RewindAgentThreadRequest) Reset() {
+	*x = RewindAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RewindAgentThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RewindAgentThreadRequest) ProtoMessage() {}
+
+func (x *RewindAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RewindAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*RewindAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *RewindAgentThreadRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *RewindAgentThreadRequest) GetMessageId() string {
+	if x != nil {
+		return x.MessageId
+	}
+	return ""
+}
+
+func (x *RewindAgentThreadRequest) GetConversation() bool {
+	if x != nil {
+		return x.Conversation
+	}
+	return false
+}
+
+func (x *RewindAgentThreadRequest) GetFiles() bool {
+	if x != nil {
+		return x.Files
+	}
+	return false
+}
+
+func (x *RewindAgentThreadRequest) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *RewindAgentThreadRequest) GetAttachments() []*AgentAttachment {
+	if x != nil {
+		return x.Attachments
+	}
+	return nil
+}
+
+type RewindAgentThreadResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Files         []string               `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RewindAgentThreadResponse) Reset() {
+	*x = RewindAgentThreadResponse{}
+	mi := &file_v1_agent_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RewindAgentThreadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RewindAgentThreadResponse) ProtoMessage() {}
+
+func (x *RewindAgentThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RewindAgentThreadResponse.ProtoReflect.Descriptor instead.
+func (*RewindAgentThreadResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *RewindAgentThreadResponse) GetFiles() []string {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+type ReviewAgentThreadRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Target AgentReviewTarget      `protobuf:"varint,2,opt,name=target,proto3,enum=v1.AgentReviewTarget" json:"target,omitempty"`
+	// 分支名、提交哈希或者要求
+	Value         string `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReviewAgentThreadRequest) Reset() {
+	*x = ReviewAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewAgentThreadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewAgentThreadRequest) ProtoMessage() {}
+
+func (x *ReviewAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*ReviewAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *ReviewAgentThreadRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ReviewAgentThreadRequest) GetTarget() AgentReviewTarget {
+	if x != nil {
+		return x.Target
+	}
+	return AgentReviewTarget_AGENT_REVIEW_TARGET_UNSPECIFIED
+}
+
+func (x *ReviewAgentThreadRequest) GetValue() string {
 	if x != nil {
 		return x.Value
 	}
 	return ""
 }
 
-func (x *AgentSecretKV) GetTail() string {
-	if x != nil {
-		return x.Tail
-	}
-	return ""
-}
-
-type GetAgentOptionsRequest struct {
+type ReviewAgentThreadResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetAgentOptionsRequest) Reset() {
-	*x = GetAgentOptionsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[2]
+func (x *ReviewAgentThreadResponse) Reset() {
+	*x = ReviewAgentThreadResponse{}
+	mi := &file_v1_agent_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetAgentOptionsRequest) String() string {
+func (x *ReviewAgentThreadResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetAgentOptionsRequest) ProtoMessage() {}
+func (*ReviewAgentThreadResponse) ProtoMessage() {}
 
-func (x *GetAgentOptionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[2]
+func (x *ReviewAgentThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -170,33 +2939,33 @@ func (x *GetAgentOptionsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetAgentOptionsRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentOptionsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{2}
+// Deprecated: Use ReviewAgentThreadResponse.ProtoReflect.Descriptor instead.
+func (*ReviewAgentThreadResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{34}
 }
 
-type GetAgentOptionsResponse struct {
+type CompactAgentThreadRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Runtimes      []*AgentRuntimeOptions `protobuf:"bytes,1,rep,name=runtimes,proto3" json:"runtimes,omitempty"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetAgentOptionsResponse) Reset() {
-	*x = GetAgentOptionsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[3]
+func (x *CompactAgentThreadRequest) Reset() {
+	*x = CompactAgentThreadRequest{}
+	mi := &file_v1_agent_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetAgentOptionsResponse) String() string {
+func (x *CompactAgentThreadRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetAgentOptionsResponse) ProtoMessage() {}
+func (*CompactAgentThreadRequest) ProtoMessage() {}
 
-func (x *GetAgentOptionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[3]
+func (x *CompactAgentThreadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -207,51 +2976,39 @@ func (x *GetAgentOptionsResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetAgentOptionsResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentOptionsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{3}
+// Deprecated: Use CompactAgentThreadRequest.ProtoReflect.Descriptor instead.
+func (*CompactAgentThreadRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{35}
 }
 
-func (x *GetAgentOptionsResponse) GetRuntimes() []*AgentRuntimeOptions {
+func (x *CompactAgentThreadRequest) GetId() string {
 	if x != nil {
-		return x.Runtimes
+		return x.Id
 	}
-	return nil
+	return ""
 }
 
-type AgentRuntimeOptions struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	RuntimeId   string                 `protobuf:"bytes,1,opt,name=runtime_id,json=runtimeId,proto3" json:"runtime_id,omitempty"`
-	RuntimeName string                 `protobuf:"bytes,2,opt,name=runtime_name,json=runtimeName,proto3" json:"runtime_name,omitempty"`
-	// claude | codex | antigravity | custom
-	Kind      string                  `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
-	Ready     bool                    `protobuf:"varint,4,opt,name=ready,proto3" json:"ready,omitempty"`
-	Providers []*AgentProviderOptions `protobuf:"bytes,5,rep,name=providers,proto3" json:"providers,omitempty"`
-	// 权限模式由 Agent 提供
-	Modes       []*AgentChoice     `protobuf:"bytes,6,rep,name=modes,proto3" json:"modes,omitempty"`
-	DefaultMode string             `protobuf:"bytes,7,opt,name=default_mode,json=defaultMode,proto3" json:"default_mode,omitempty"`
-	Caps        *AgentCapabilities `protobuf:"bytes,8,opt,name=caps,proto3" json:"caps,omitempty"`
-	// 开始会话前能选 Turbo：启动时就不再询问任何操作，开始后不能改
-	Unrestricted  bool `protobuf:"varint,9,opt,name=unrestricted,proto3" json:"unrestricted,omitempty"`
+type CompactAgentThreadResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AgentRuntimeOptions) Reset() {
-	*x = AgentRuntimeOptions{}
-	mi := &file_v1_agent_proto_msgTypes[4]
+func (x *CompactAgentThreadResponse) Reset() {
+	*x = CompactAgentThreadResponse{}
+	mi := &file_v1_agent_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AgentRuntimeOptions) String() string {
+func (x *CompactAgentThreadResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AgentRuntimeOptions) ProtoMessage() {}
+func (*CompactAgentThreadResponse) ProtoMessage() {}
 
-func (x *AgentRuntimeOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[4]
+func (x *CompactAgentThreadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -262,107 +3019,33 @@ func (x *AgentRuntimeOptions) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AgentRuntimeOptions.ProtoReflect.Descriptor instead.
-func (*AgentRuntimeOptions) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{4}
+// Deprecated: Use CompactAgentThreadResponse.ProtoReflect.Descriptor instead.
+func (*CompactAgentThreadResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{36}
 }
 
-func (x *AgentRuntimeOptions) GetRuntimeId() string {
-	if x != nil {
-		return x.RuntimeId
-	}
-	return ""
-}
-
-func (x *AgentRuntimeOptions) GetRuntimeName() string {
-	if x != nil {
-		return x.RuntimeName
-	}
-	return ""
-}
-
-func (x *AgentRuntimeOptions) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *AgentRuntimeOptions) GetReady() bool {
-	if x != nil {
-		return x.Ready
-	}
-	return false
-}
-
-func (x *AgentRuntimeOptions) GetProviders() []*AgentProviderOptions {
-	if x != nil {
-		return x.Providers
-	}
-	return nil
-}
-
-func (x *AgentRuntimeOptions) GetModes() []*AgentChoice {
-	if x != nil {
-		return x.Modes
-	}
-	return nil
-}
-
-func (x *AgentRuntimeOptions) GetDefaultMode() string {
-	if x != nil {
-		return x.DefaultMode
-	}
-	return ""
-}
-
-func (x *AgentRuntimeOptions) GetCaps() *AgentCapabilities {
-	if x != nil {
-		return x.Caps
-	}
-	return nil
-}
-
-func (x *AgentRuntimeOptions) GetUnrestricted() bool {
-	if x != nil {
-		return x.Unrestricted
-	}
-	return false
-}
-
-type AgentProviderOptions struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 空字符串表示用服务器上已有的登录（用户自己在服务器上登录命令行）
-	ProviderId string `protobuf:"bytes,1,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
-	// api：用户起的名称；system：服务器上登录的账号（检查时 Agent 报的，可能为空）
-	Name         string              `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Models       []*AgentModelOption `protobuf:"bytes,3,rep,name=models,proto3" json:"models,omitempty"`
-	DefaultModel string              `protobuf:"bytes,4,opt,name=default_model,json=defaultModel,proto3" json:"default_model,omitempty"`
-	// api | system
-	Kind string `protobuf:"bytes,5,opt,name=kind,proto3" json:"kind,omitempty"`
-	// api：ok | bad | untested
-	Status string `protobuf:"bytes,6,opt,name=status,proto3" json:"status,omitempty"`
-	// api：供应商类型（AgentVendor.id）
-	Vendor        string `protobuf:"bytes,7,opt,name=vendor,proto3" json:"vendor,omitempty"`
+type GetAgentContextUsageRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AgentProviderOptions) Reset() {
-	*x = AgentProviderOptions{}
-	mi := &file_v1_agent_proto_msgTypes[5]
+func (x *GetAgentContextUsageRequest) Reset() {
+	*x = GetAgentContextUsageRequest{}
+	mi := &file_v1_agent_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AgentProviderOptions) String() string {
+func (x *GetAgentContextUsageRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AgentProviderOptions) ProtoMessage() {}
+func (*GetAgentContextUsageRequest) ProtoMessage() {}
 
-func (x *AgentProviderOptions) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[5]
+func (x *GetAgentContextUsageRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -373,89 +3056,448 @@ func (x *AgentProviderOptions) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AgentProviderOptions.ProtoReflect.Descriptor instead.
-func (*AgentProviderOptions) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{5}
+// Deprecated: Use GetAgentContextUsageRequest.ProtoReflect.Descriptor instead.
+func (*GetAgentContextUsageRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{37}
 }
 
-func (x *AgentProviderOptions) GetProviderId() string {
+func (x *GetAgentContextUsageRequest) GetId() string {
 	if x != nil {
-		return x.ProviderId
+		return x.Id
 	}
 	return ""
 }
 
-func (x *AgentProviderOptions) GetName() string {
+// 上下文里的一类占用（名字是 Agent 报的）
+type AgentContextCategory struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Name   string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Tokens int64                  `protobuf:"varint,2,opt,name=tokens,proto3" json:"tokens,omitempty"`
+	// 延迟加载：用到时才进上下文，不算在已用里（Agent 报的）
+	Deferred      bool `protobuf:"varint,3,opt,name=deferred,proto3" json:"deferred,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentContextCategory) Reset() {
+	*x = AgentContextCategory{}
+	mi := &file_v1_agent_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentContextCategory) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentContextCategory) ProtoMessage() {}
+
+func (x *AgentContextCategory) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentContextCategory.ProtoReflect.Descriptor instead.
+func (*AgentContextCategory) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *AgentContextCategory) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *AgentProviderOptions) GetModels() []*AgentModelOption {
+func (x *AgentContextCategory) GetTokens() int64 {
 	if x != nil {
-		return x.Models
+		return x.Tokens
+	}
+	return 0
+}
+
+func (x *AgentContextCategory) GetDeferred() bool {
+	if x != nil {
+		return x.Deferred
+	}
+	return false
+}
+
+type AgentContextFile struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Tokens        int64                  `protobuf:"varint,2,opt,name=tokens,proto3" json:"tokens,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentContextFile) Reset() {
+	*x = AgentContextFile{}
+	mi := &file_v1_agent_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentContextFile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentContextFile) ProtoMessage() {}
+
+func (x *AgentContextFile) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentContextFile.ProtoReflect.Descriptor instead.
+func (*AgentContextFile) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *AgentContextFile) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *AgentContextFile) GetTokens() int64 {
+	if x != nil {
+		return x.Tokens
+	}
+	return 0
+}
+
+type AgentContextServer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Tools         int32                  `protobuf:"varint,2,opt,name=tools,proto3" json:"tools,omitempty"`
+	Tokens        int64                  `protobuf:"varint,3,opt,name=tokens,proto3" json:"tokens,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentContextServer) Reset() {
+	*x = AgentContextServer{}
+	mi := &file_v1_agent_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentContextServer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentContextServer) ProtoMessage() {}
+
+func (x *AgentContextServer) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentContextServer.ProtoReflect.Descriptor instead.
+func (*AgentContextServer) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *AgentContextServer) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AgentContextServer) GetTools() int32 {
+	if x != nil {
+		return x.Tools
+	}
+	return 0
+}
+
+func (x *AgentContextServer) GetTokens() int64 {
+	if x != nil {
+		return x.Tokens
+	}
+	return 0
+}
+
+// 上下文已用和窗口大小（token 数，Agent 报的）
+type AgentContextLevel struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Used          int64                  `protobuf:"varint,1,opt,name=used,proto3" json:"used,omitempty"`
+	Window        int64                  `protobuf:"varint,2,opt,name=window,proto3" json:"window,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentContextLevel) Reset() {
+	*x = AgentContextLevel{}
+	mi := &file_v1_agent_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentContextLevel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentContextLevel) ProtoMessage() {}
+
+func (x *AgentContextLevel) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentContextLevel.ProtoReflect.Descriptor instead.
+func (*AgentContextLevel) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *AgentContextLevel) GetUsed() int64 {
+	if x != nil {
+		return x.Used
+	}
+	return 0
+}
+
+func (x *AgentContextLevel) GetWindow() int64 {
+	if x != nil {
+		return x.Window
+	}
+	return 0
+}
+
+// 上下文明细（Agent 报的数）
+type AgentContextUsage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Model string                 `protobuf:"bytes,1,opt,name=model,proto3" json:"model,omitempty"`
+	Used  int64                  `protobuf:"varint,2,opt,name=used,proto3" json:"used,omitempty"`
+	// 能用的窗口（到这里会自动压缩）和模型原始窗口
+	Window        int64                   `protobuf:"varint,3,opt,name=window,proto3" json:"window,omitempty"`
+	RawWindow     int64                   `protobuf:"varint,4,opt,name=raw_window,json=rawWindow,proto3" json:"raw_window,omitempty"`
+	AutoCompact   bool                    `protobuf:"varint,5,opt,name=auto_compact,json=autoCompact,proto3" json:"auto_compact,omitempty"`
+	Categories    []*AgentContextCategory `protobuf:"bytes,6,rep,name=categories,proto3" json:"categories,omitempty"`
+	MemoryFiles   []*AgentContextFile     `protobuf:"bytes,7,rep,name=memory_files,json=memoryFiles,proto3" json:"memory_files,omitempty"`
+	Servers       []*AgentContextServer   `protobuf:"bytes,8,rep,name=servers,proto3" json:"servers,omitempty"`
+	Percent       int32                   `protobuf:"varint,9,opt,name=percent,proto3" json:"percent,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentContextUsage) Reset() {
+	*x = AgentContextUsage{}
+	mi := &file_v1_agent_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentContextUsage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentContextUsage) ProtoMessage() {}
+
+func (x *AgentContextUsage) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentContextUsage.ProtoReflect.Descriptor instead.
+func (*AgentContextUsage) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *AgentContextUsage) GetModel() string {
+	if x != nil {
+		return x.Model
+	}
+	return ""
+}
+
+func (x *AgentContextUsage) GetUsed() int64 {
+	if x != nil {
+		return x.Used
+	}
+	return 0
+}
+
+func (x *AgentContextUsage) GetWindow() int64 {
+	if x != nil {
+		return x.Window
+	}
+	return 0
+}
+
+func (x *AgentContextUsage) GetRawWindow() int64 {
+	if x != nil {
+		return x.RawWindow
+	}
+	return 0
+}
+
+func (x *AgentContextUsage) GetAutoCompact() bool {
+	if x != nil {
+		return x.AutoCompact
+	}
+	return false
+}
+
+func (x *AgentContextUsage) GetCategories() []*AgentContextCategory {
+	if x != nil {
+		return x.Categories
 	}
 	return nil
 }
 
-func (x *AgentProviderOptions) GetDefaultModel() string {
+func (x *AgentContextUsage) GetMemoryFiles() []*AgentContextFile {
 	if x != nil {
-		return x.DefaultModel
+		return x.MemoryFiles
+	}
+	return nil
+}
+
+func (x *AgentContextUsage) GetServers() []*AgentContextServer {
+	if x != nil {
+		return x.Servers
+	}
+	return nil
+}
+
+func (x *AgentContextUsage) GetPercent() int32 {
+	if x != nil {
+		return x.Percent
+	}
+	return 0
+}
+
+type AgentGoal struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Objective string                 `protobuf:"bytes,1,opt,name=objective,proto3" json:"objective,omitempty"`
+	Status    AgentGoalStatus        `protobuf:"varint,2,opt,name=status,proto3,enum=v1.AgentGoalStatus" json:"status,omitempty"`
+	// 0 表示不限
+	TokenBudget   int64 `protobuf:"varint,3,opt,name=token_budget,json=tokenBudget,proto3" json:"token_budget,omitempty"`
+	TokensUsed    int64 `protobuf:"varint,4,opt,name=tokens_used,json=tokensUsed,proto3" json:"tokens_used,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentGoal) Reset() {
+	*x = AgentGoal{}
+	mi := &file_v1_agent_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentGoal) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentGoal) ProtoMessage() {}
+
+func (x *AgentGoal) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentGoal.ProtoReflect.Descriptor instead.
+func (*AgentGoal) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *AgentGoal) GetObjective() string {
+	if x != nil {
+		return x.Objective
 	}
 	return ""
 }
 
-func (x *AgentProviderOptions) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *AgentProviderOptions) GetStatus() string {
+func (x *AgentGoal) GetStatus() AgentGoalStatus {
 	if x != nil {
 		return x.Status
 	}
-	return ""
+	return AgentGoalStatus_AGENT_GOAL_STATUS_UNSPECIFIED
 }
 
-func (x *AgentProviderOptions) GetVendor() string {
+func (x *AgentGoal) GetTokenBudget() int64 {
 	if x != nil {
-		return x.Vendor
+		return x.TokenBudget
 	}
-	return ""
+	return 0
 }
 
-type AgentModelOption struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// 这个模型能选的推理强度；为空表示不可调
-	Efforts       []*AgentChoice `protobuf:"bytes,3,rep,name=efforts,proto3" json:"efforts,omitempty"`
-	DefaultEffort string         `protobuf:"bytes,4,opt,name=default_effort,json=defaultEffort,proto3" json:"default_effort,omitempty"`
-	// 服务器上的登录：管理页给这个模型设的最长上下文和最长输出（token 数），0 = 用 Agent 自己的
-	ContextWindow int64 `protobuf:"varint,5,opt,name=context_window,json=contextWindow,proto3" json:"context_window,omitempty"`
-	MaxOutput     int64 `protobuf:"varint,6,opt,name=max_output,json=maxOutput,proto3" json:"max_output,omitempty"`
+func (x *AgentGoal) GetTokensUsed() int64 {
+	if x != nil {
+		return x.TokensUsed
+	}
+	return 0
+}
+
+type SetAgentGoalRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Objective     string                 `protobuf:"bytes,2,opt,name=objective,proto3" json:"objective,omitempty"`
+	TokenBudget   int64                  `protobuf:"varint,3,opt,name=token_budget,json=tokenBudget,proto3" json:"token_budget,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AgentModelOption) Reset() {
-	*x = AgentModelOption{}
-	mi := &file_v1_agent_proto_msgTypes[6]
+func (x *SetAgentGoalRequest) Reset() {
+	*x = SetAgentGoalRequest{}
+	mi := &file_v1_agent_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AgentModelOption) String() string {
+func (x *SetAgentGoalRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AgentModelOption) ProtoMessage() {}
+func (*SetAgentGoalRequest) ProtoMessage() {}
 
-func (x *AgentModelOption) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[6]
+func (x *SetAgentGoalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -466,79 +3508,339 @@ func (x *AgentModelOption) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AgentModelOption.ProtoReflect.Descriptor instead.
-func (*AgentModelOption) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{6}
+// Deprecated: Use SetAgentGoalRequest.ProtoReflect.Descriptor instead.
+func (*SetAgentGoalRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{44}
 }
 
-func (x *AgentModelOption) GetId() string {
+func (x *SetAgentGoalRequest) GetId() string {
 	if x != nil {
 		return x.Id
 	}
 	return ""
 }
 
-func (x *AgentModelOption) GetName() string {
+func (x *SetAgentGoalRequest) GetObjective() string {
 	if x != nil {
-		return x.Name
+		return x.Objective
 	}
 	return ""
 }
 
-func (x *AgentModelOption) GetEfforts() []*AgentChoice {
+func (x *SetAgentGoalRequest) GetTokenBudget() int64 {
 	if x != nil {
-		return x.Efforts
+		return x.TokenBudget
+	}
+	return 0
+}
+
+type ClearAgentGoalRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClearAgentGoalRequest) Reset() {
+	*x = ClearAgentGoalRequest{}
+	mi := &file_v1_agent_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClearAgentGoalRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClearAgentGoalRequest) ProtoMessage() {}
+
+func (x *ClearAgentGoalRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClearAgentGoalRequest.ProtoReflect.Descriptor instead.
+func (*ClearAgentGoalRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ClearAgentGoalRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type ClearAgentGoalResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClearAgentGoalResponse) Reset() {
+	*x = ClearAgentGoalResponse{}
+	mi := &file_v1_agent_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClearAgentGoalResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClearAgentGoalResponse) ProtoMessage() {}
+
+func (x *ClearAgentGoalResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClearAgentGoalResponse.ProtoReflect.Descriptor instead.
+func (*ClearAgentGoalResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{46}
+}
+
+type RefreshAgentThreadLimitsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RefreshAgentThreadLimitsRequest) Reset() {
+	*x = RefreshAgentThreadLimitsRequest{}
+	mi := &file_v1_agent_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RefreshAgentThreadLimitsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RefreshAgentThreadLimitsRequest) ProtoMessage() {}
+
+func (x *RefreshAgentThreadLimitsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RefreshAgentThreadLimitsRequest.ProtoReflect.Descriptor instead.
+func (*RefreshAgentThreadLimitsRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *RefreshAgentThreadLimitsRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type GetAgentThreadHistoryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// 读更早的一页：上一页给的 older；空为最新的一页
+	Before        string `protobuf:"bytes,2,opt,name=before,proto3" json:"before,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAgentThreadHistoryRequest) Reset() {
+	*x = GetAgentThreadHistoryRequest{}
+	mi := &file_v1_agent_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAgentThreadHistoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAgentThreadHistoryRequest) ProtoMessage() {}
+
+func (x *GetAgentThreadHistoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAgentThreadHistoryRequest.ProtoReflect.Descriptor instead.
+func (*GetAgentThreadHistoryRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *GetAgentThreadHistoryRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *GetAgentThreadHistoryRequest) GetBefore() string {
+	if x != nil {
+		return x.Before
+	}
+	return ""
+}
+
+type GetAgentSubagentHistoryRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// 派它的那次工具调用的 id（AgentSubagentRun.id）
+	SubagentId    string `protobuf:"bytes,2,opt,name=subagent_id,json=subagentId,proto3" json:"subagent_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAgentSubagentHistoryRequest) Reset() {
+	*x = GetAgentSubagentHistoryRequest{}
+	mi := &file_v1_agent_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAgentSubagentHistoryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAgentSubagentHistoryRequest) ProtoMessage() {}
+
+func (x *GetAgentSubagentHistoryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAgentSubagentHistoryRequest.ProtoReflect.Descriptor instead.
+func (*GetAgentSubagentHistoryRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *GetAgentSubagentHistoryRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *GetAgentSubagentHistoryRequest) GetSubagentId() string {
+	if x != nil {
+		return x.SubagentId
+	}
+	return ""
+}
+
+type AgentThreadHistory struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 从旧到新
+	Events []*AgentEvent `protobuf:"bytes,1,rep,name=events,proto3" json:"events,omitempty"`
+	// 还有更早的记录时，读更早一页带上它（Agent 自己的游标）；读到头了为空
+	Older         string `protobuf:"bytes,2,opt,name=older,proto3" json:"older,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentThreadHistory) Reset() {
+	*x = AgentThreadHistory{}
+	mi := &file_v1_agent_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentThreadHistory) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentThreadHistory) ProtoMessage() {}
+
+func (x *AgentThreadHistory) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentThreadHistory.ProtoReflect.Descriptor instead.
+func (*AgentThreadHistory) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *AgentThreadHistory) GetEvents() []*AgentEvent {
+	if x != nil {
+		return x.Events
 	}
 	return nil
 }
 
-func (x *AgentModelOption) GetDefaultEffort() string {
+func (x *AgentThreadHistory) GetOlder() string {
 	if x != nil {
-		return x.DefaultEffort
+		return x.Older
 	}
 	return ""
 }
 
-func (x *AgentModelOption) GetContextWindow() int64 {
-	if x != nil {
-		return x.ContextWindow
-	}
-	return 0
-}
-
-func (x *AgentModelOption) GetMaxOutput() int64 {
-	if x != nil {
-		return x.MaxOutput
-	}
-	return 0
-}
-
-type AgentChoice struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	// 批准选项的种类：allow_once | allow_always | reject_once | reject_always
-	Kind          string `protobuf:"bytes,4,opt,name=kind,proto3" json:"kind,omitempty"`
+type SyncAgentThreadsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 空为主目录
+	ProjectId     string `protobuf:"bytes,1,opt,name=project_id,json=projectId,proto3" json:"project_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AgentChoice) Reset() {
-	*x = AgentChoice{}
-	mi := &file_v1_agent_proto_msgTypes[7]
+func (x *SyncAgentThreadsRequest) Reset() {
+	*x = SyncAgentThreadsRequest{}
+	mi := &file_v1_agent_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AgentChoice) String() string {
+func (x *SyncAgentThreadsRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AgentChoice) ProtoMessage() {}
+func (*SyncAgentThreadsRequest) ProtoMessage() {}
 
-func (x *AgentChoice) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[7]
+func (x *SyncAgentThreadsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -549,180 +3851,542 @@ func (x *AgentChoice) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AgentChoice.ProtoReflect.Descriptor instead.
-func (*AgentChoice) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{7}
+// Deprecated: Use SyncAgentThreadsRequest.ProtoReflect.Descriptor instead.
+func (*SyncAgentThreadsRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{51}
 }
 
-func (x *AgentChoice) GetId() string {
+func (x *SyncAgentThreadsRequest) GetProjectId() string {
+	if x != nil {
+		return x.ProjectId
+	}
+	return ""
+}
+
+// 一个 Agent 没能列出会话
+type AgentSyncFailure struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AgentName     string                 `protobuf:"bytes,1,opt,name=agent_name,json=agentName,proto3" json:"agent_name,omitempty"`
+	Error         string                 `protobuf:"bytes,2,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentSyncFailure) Reset() {
+	*x = AgentSyncFailure{}
+	mi := &file_v1_agent_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentSyncFailure) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentSyncFailure) ProtoMessage() {}
+
+func (x *AgentSyncFailure) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentSyncFailure.ProtoReflect.Descriptor instead.
+func (*AgentSyncFailure) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *AgentSyncFailure) GetAgentName() string {
+	if x != nil {
+		return x.AgentName
+	}
+	return ""
+}
+
+func (x *AgentSyncFailure) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
+type SyncAgentThreadsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Added         int32                  `protobuf:"varint,1,opt,name=added,proto3" json:"added,omitempty"`
+	Updated       int32                  `protobuf:"varint,2,opt,name=updated,proto3" json:"updated,omitempty"`
+	Failures      []*AgentSyncFailure    `protobuf:"bytes,3,rep,name=failures,proto3" json:"failures,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SyncAgentThreadsResponse) Reset() {
+	*x = SyncAgentThreadsResponse{}
+	mi := &file_v1_agent_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SyncAgentThreadsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SyncAgentThreadsResponse) ProtoMessage() {}
+
+func (x *SyncAgentThreadsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SyncAgentThreadsResponse.ProtoReflect.Descriptor instead.
+func (*SyncAgentThreadsResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *SyncAgentThreadsResponse) GetAdded() int32 {
+	if x != nil {
+		return x.Added
+	}
+	return 0
+}
+
+func (x *SyncAgentThreadsResponse) GetUpdated() int32 {
+	if x != nil {
+		return x.Updated
+	}
+	return 0
+}
+
+func (x *SyncAgentThreadsResponse) GetFailures() []*AgentSyncFailure {
+	if x != nil {
+		return x.Failures
+	}
+	return nil
+}
+
+// 会话里的一件事（从 Agent 的记录里读出来的，或者正在跑时推送的）。同一个 id 的条目后来的事件更新前面的。
+type AgentEvent struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Time  *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=time,proto3" json:"time,omitempty"`
+	// 属于哪个子 Agent（主会话为空）
+	Parent string `protobuf:"bytes,3,opt,name=parent,proto3" json:"parent,omitempty"`
+	// Agent 那边的位置：用户消息上是退回、复刻到这条消息之前时 Agent 接到哪里，别的是 Agent 那边这条消息的 id
+	Ref string `protobuf:"bytes,4,opt,name=ref,proto3" json:"ref,omitempty"`
+	// Types that are valid to be assigned to Body:
+	//
+	//	*AgentEvent_User
+	//	*AgentEvent_Text
+	//	*AgentEvent_Thought
+	//	*AgentEvent_Tool
+	//	*AgentEvent_Plan
+	//	*AgentEvent_Request
+	//	*AgentEvent_RequestUpdate
+	//	*AgentEvent_Subagent
+	//	*AgentEvent_Relay
+	//	*AgentEvent_Hook
+	//	*AgentEvent_Turn
+	//	*AgentEvent_Notice
+	//	*AgentEvent_Review
+	//	*AgentEvent_Goal
+	Body          isAgentEvent_Body `protobuf_oneof:"body"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentEvent) Reset() {
+	*x = AgentEvent{}
+	mi := &file_v1_agent_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentEvent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentEvent) ProtoMessage() {}
+
+func (x *AgentEvent) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentEvent.ProtoReflect.Descriptor instead.
+func (*AgentEvent) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *AgentEvent) GetTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Time
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *AgentEvent) GetRef() string {
+	if x != nil {
+		return x.Ref
+	}
+	return ""
+}
+
+func (x *AgentEvent) GetBody() isAgentEvent_Body {
+	if x != nil {
+		return x.Body
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetUser() *AgentUserMessage {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_User); ok {
+			return x.User
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetText() *AgentText {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Text); ok {
+			return x.Text
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetThought() *AgentText {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Thought); ok {
+			return x.Thought
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetTool() *AgentToolCall {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Tool); ok {
+			return x.Tool
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetPlan() *AgentPlan {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Plan); ok {
+			return x.Plan
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetRequest() *AgentRequest {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Request); ok {
+			return x.Request
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetRequestUpdate() *AgentRequestUpdate {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_RequestUpdate); ok {
+			return x.RequestUpdate
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetSubagent() *AgentSubagentRun {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Subagent); ok {
+			return x.Subagent
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetRelay() *AgentRelay {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Relay); ok {
+			return x.Relay
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetHook() *AgentHookRun {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Hook); ok {
+			return x.Hook
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetTurn() *AgentTurn {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Turn); ok {
+			return x.Turn
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetNotice() *AgentNotice {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Notice); ok {
+			return x.Notice
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetReview() *AgentReview {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Review); ok {
+			return x.Review
+		}
+	}
+	return nil
+}
+
+func (x *AgentEvent) GetGoal() *AgentGoal {
+	if x != nil {
+		if x, ok := x.Body.(*AgentEvent_Goal); ok {
+			return x.Goal
+		}
+	}
+	return nil
+}
+
+type isAgentEvent_Body interface {
+	isAgentEvent_Body()
+}
+
+type AgentEvent_User struct {
+	User *AgentUserMessage `protobuf:"bytes,10,opt,name=user,proto3,oneof"`
+}
+
+type AgentEvent_Text struct {
+	Text *AgentText `protobuf:"bytes,11,opt,name=text,proto3,oneof"`
+}
+
+type AgentEvent_Thought struct {
+	Thought *AgentText `protobuf:"bytes,12,opt,name=thought,proto3,oneof"`
+}
+
+type AgentEvent_Tool struct {
+	Tool *AgentToolCall `protobuf:"bytes,13,opt,name=tool,proto3,oneof"`
+}
+
+type AgentEvent_Plan struct {
+	Plan *AgentPlan `protobuf:"bytes,14,opt,name=plan,proto3,oneof"`
+}
+
+type AgentEvent_Request struct {
+	Request *AgentRequest `protobuf:"bytes,15,opt,name=request,proto3,oneof"`
+}
+
+type AgentEvent_RequestUpdate struct {
+	RequestUpdate *AgentRequestUpdate `protobuf:"bytes,16,opt,name=request_update,json=requestUpdate,proto3,oneof"`
+}
+
+type AgentEvent_Subagent struct {
+	Subagent *AgentSubagentRun `protobuf:"bytes,17,opt,name=subagent,proto3,oneof"`
+}
+
+type AgentEvent_Relay struct {
+	Relay *AgentRelay `protobuf:"bytes,18,opt,name=relay,proto3,oneof"`
+}
+
+type AgentEvent_Hook struct {
+	Hook *AgentHookRun `protobuf:"bytes,19,opt,name=hook,proto3,oneof"`
+}
+
+type AgentEvent_Turn struct {
+	Turn *AgentTurn `protobuf:"bytes,20,opt,name=turn,proto3,oneof"`
+}
+
+type AgentEvent_Notice struct {
+	Notice *AgentNotice `protobuf:"bytes,21,opt,name=notice,proto3,oneof"`
+}
+
+type AgentEvent_Review struct {
+	Review *AgentReview `protobuf:"bytes,22,opt,name=review,proto3,oneof"`
+}
+
+type AgentEvent_Goal struct {
+	Goal *AgentGoal `protobuf:"bytes,23,opt,name=goal,proto3,oneof"`
+}
+
+func (*AgentEvent_User) isAgentEvent_Body() {}
+
+func (*AgentEvent_Text) isAgentEvent_Body() {}
+
+func (*AgentEvent_Thought) isAgentEvent_Body() {}
+
+func (*AgentEvent_Tool) isAgentEvent_Body() {}
+
+func (*AgentEvent_Plan) isAgentEvent_Body() {}
+
+func (*AgentEvent_Request) isAgentEvent_Body() {}
+
+func (*AgentEvent_RequestUpdate) isAgentEvent_Body() {}
+
+func (*AgentEvent_Subagent) isAgentEvent_Body() {}
+
+func (*AgentEvent_Relay) isAgentEvent_Body() {}
+
+func (*AgentEvent_Hook) isAgentEvent_Body() {}
+
+func (*AgentEvent_Turn) isAgentEvent_Body() {}
+
+func (*AgentEvent_Notice) isAgentEvent_Body() {}
+
+func (*AgentEvent_Review) isAgentEvent_Body() {}
+
+func (*AgentEvent_Goal) isAgentEvent_Body() {}
+
+type AgentUserMessage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Agent 那边这条消息的 id
+	Id   string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Text string `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	// 带的文件：上传的附件，和引用的工作目录里的文件、文件夹
+	Attachments []*AgentMessageAttachment `protobuf:"bytes,3,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	// 插进正在进行的一轮
+	Steer bool `protobuf:"varint,4,opt,name=steer,proto3" json:"steer,omitempty"`
+	// Agent 给的 id 和发出时页面上用的不一样时，发出时用的那个（页面把那一条换成这一条）
+	LocalId       string `protobuf:"bytes,5,opt,name=local_id,json=localId,proto3" json:"local_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentUserMessage) Reset() {
+	*x = AgentUserMessage{}
+	mi := &file_v1_agent_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentUserMessage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentUserMessage) ProtoMessage() {}
+
+func (x *AgentUserMessage) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentUserMessage.ProtoReflect.Descriptor instead.
+func (*AgentUserMessage) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *AgentUserMessage) GetId() string {
 	if x != nil {
 		return x.Id
 	}
 	return ""
 }
 
-func (x *AgentChoice) GetName() string {
+func (x *AgentUserMessage) GetText() string {
 	if x != nil {
-		return x.Name
+		return x.Text
 	}
 	return ""
 }
 
-func (x *AgentChoice) GetDescription() string {
+func (x *AgentUserMessage) GetAttachments() []*AgentMessageAttachment {
 	if x != nil {
-		return x.Description
+		return x.Attachments
 	}
-	return ""
+	return nil
 }
 
-func (x *AgentChoice) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-// Agent 在初始化时声明的能力；没声明的，对应的界面元素不出现
-type AgentCapabilities struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Resume          bool                   `protobuf:"varint,2,opt,name=resume,proto3" json:"resume,omitempty"`
-	Fork            bool                   `protobuf:"varint,3,opt,name=fork,proto3" json:"fork,omitempty"`
-	AdditionalDirs  bool                   `protobuf:"varint,4,opt,name=additional_dirs,json=additionalDirs,proto3" json:"additional_dirs,omitempty"`
-	Image           bool                   `protobuf:"varint,5,opt,name=image,proto3" json:"image,omitempty"`
-	EmbeddedContext bool                   `protobuf:"varint,6,opt,name=embedded_context,json=embeddedContext,proto3" json:"embedded_context,omitempty"`
-	McpHttp         bool                   `protobuf:"varint,7,opt,name=mcp_http,json=mcpHttp,proto3" json:"mcp_http,omitempty"`
-	McpSse          bool                   `protobuf:"varint,8,opt,name=mcp_sse,json=mcpSse,proto3" json:"mcp_sse,omitempty"`
-	Close           bool                   `protobuf:"varint,9,opt,name=close,proto3" json:"close,omitempty"`
-	Subagents       bool                   `protobuf:"varint,10,opt,name=subagents,proto3" json:"subagents,omitempty"`
-	// 一轮还没结束时能把消息插进去（ACP v2）；不能的只能排队
-	Steer         bool `protobuf:"varint,11,opt,name=steer,proto3" json:"steer,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentCapabilities) Reset() {
-	*x = AgentCapabilities{}
-	mi := &file_v1_agent_proto_msgTypes[8]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentCapabilities) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentCapabilities) ProtoMessage() {}
-
-func (x *AgentCapabilities) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[8]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentCapabilities.ProtoReflect.Descriptor instead.
-func (*AgentCapabilities) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{8}
-}
-
-func (x *AgentCapabilities) GetResume() bool {
-	if x != nil {
-		return x.Resume
-	}
-	return false
-}
-
-func (x *AgentCapabilities) GetFork() bool {
-	if x != nil {
-		return x.Fork
-	}
-	return false
-}
-
-func (x *AgentCapabilities) GetAdditionalDirs() bool {
-	if x != nil {
-		return x.AdditionalDirs
-	}
-	return false
-}
-
-func (x *AgentCapabilities) GetImage() bool {
-	if x != nil {
-		return x.Image
-	}
-	return false
-}
-
-func (x *AgentCapabilities) GetEmbeddedContext() bool {
-	if x != nil {
-		return x.EmbeddedContext
-	}
-	return false
-}
-
-func (x *AgentCapabilities) GetMcpHttp() bool {
-	if x != nil {
-		return x.McpHttp
-	}
-	return false
-}
-
-func (x *AgentCapabilities) GetMcpSse() bool {
-	if x != nil {
-		return x.McpSse
-	}
-	return false
-}
-
-func (x *AgentCapabilities) GetClose() bool {
-	if x != nil {
-		return x.Close
-	}
-	return false
-}
-
-func (x *AgentCapabilities) GetSubagents() bool {
-	if x != nil {
-		return x.Subagents
-	}
-	return false
-}
-
-func (x *AgentCapabilities) GetSteer() bool {
+func (x *AgentUserMessage) GetSteer() bool {
 	if x != nil {
 		return x.Steer
 	}
 	return false
 }
 
-type GetAgentOverviewRequest struct {
+func (x *AgentUserMessage) GetLocalId() string {
+	if x != nil {
+		return x.LocalId
+	}
+	return ""
+}
+
+// 消息带的一个文件，从 Agent 自己记录里的写法读出来：上传的图片带着内容（显示缩略图），其余的只有名字和位置
+type AgentMessageAttachment struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Agent 管理页：会话、工作区、MCP、技能数所有人的（要有 agent:admin，且是直接登录的）
-	All           bool `protobuf:"varint,1,opt,name=all,proto3" json:"all,omitempty"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// 在服务器上的位置（绝对路径）；只有内容的图片为空
+	Path      string `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	MediaType string `protobuf:"bytes,3,opt,name=media_type,json=mediaType,proto3" json:"media_type,omitempty"`
+	Data      []byte `protobuf:"bytes,4,opt,name=data,proto3" json:"data,omitempty"`
+	// 引用的几行（都为 0 是整个文件）
+	LineFrom      int32 `protobuf:"varint,5,opt,name=line_from,json=lineFrom,proto3" json:"line_from,omitempty"`
+	LineTo        int32 `protobuf:"varint,6,opt,name=line_to,json=lineTo,proto3" json:"line_to,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetAgentOverviewRequest) Reset() {
-	*x = GetAgentOverviewRequest{}
-	mi := &file_v1_agent_proto_msgTypes[9]
+func (x *AgentMessageAttachment) Reset() {
+	*x = AgentMessageAttachment{}
+	mi := &file_v1_agent_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetAgentOverviewRequest) String() string {
+func (x *AgentMessageAttachment) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetAgentOverviewRequest) ProtoMessage() {}
+func (*AgentMessageAttachment) ProtoMessage() {}
 
-func (x *GetAgentOverviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[9]
+func (x *AgentMessageAttachment) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -733,52 +4397,403 @@ func (x *GetAgentOverviewRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetAgentOverviewRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentOverviewRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{9}
+// Deprecated: Use AgentMessageAttachment.ProtoReflect.Descriptor instead.
+func (*AgentMessageAttachment) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{56}
 }
 
-func (x *GetAgentOverviewRequest) GetAll() bool {
+func (x *AgentMessageAttachment) GetName() string {
 	if x != nil {
-		return x.All
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AgentMessageAttachment) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *AgentMessageAttachment) GetMediaType() string {
+	if x != nil {
+		return x.MediaType
+	}
+	return ""
+}
+
+func (x *AgentMessageAttachment) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *AgentMessageAttachment) GetLineFrom() int32 {
+	if x != nil {
+		return x.LineFrom
+	}
+	return 0
+}
+
+func (x *AgentMessageAttachment) GetLineTo() int32 {
+	if x != nil {
+		return x.LineTo
+	}
+	return 0
+}
+
+type AgentText struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Text  string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	// Agent 报的用时（毫秒）
+	DurationMs    int64 `protobuf:"varint,3,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentText) Reset() {
+	*x = AgentText{}
+	mi := &file_v1_agent_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentText) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentText) ProtoMessage() {}
+
+func (x *AgentText) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentText.ProtoReflect.Descriptor instead.
+func (*AgentText) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *AgentText) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AgentText) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *AgentText) GetDurationMs() int64 {
+	if x != nil {
+		return x.DurationMs
+	}
+	return 0
+}
+
+// Agent 自己把一条命令拆成的一步（Codex 的 commandActions，原样）：类型（read、listFiles、search、unknown）、
+// 这一步的命令、涉及的路径、搜的内容、读的文件名
+type AgentCommandAction struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Type          string                 `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	Command       string                 `protobuf:"bytes,2,opt,name=command,proto3" json:"command,omitempty"`
+	Path          string                 `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
+	Query         string                 `protobuf:"bytes,4,opt,name=query,proto3" json:"query,omitempty"`
+	Name          string                 `protobuf:"bytes,5,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentCommandAction) Reset() {
+	*x = AgentCommandAction{}
+	mi := &file_v1_agent_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentCommandAction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentCommandAction) ProtoMessage() {}
+
+func (x *AgentCommandAction) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentCommandAction.ProtoReflect.Descriptor instead.
+func (*AgentCommandAction) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *AgentCommandAction) GetType() string {
+	if x != nil {
+		return x.Type
+	}
+	return ""
+}
+
+func (x *AgentCommandAction) GetCommand() string {
+	if x != nil {
+		return x.Command
+	}
+	return ""
+}
+
+func (x *AgentCommandAction) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *AgentCommandAction) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *AgentCommandAction) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type AgentToolCall struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind  AgentToolKind          `protobuf:"varint,2,opt,name=kind,proto3,enum=v1.AgentToolKind" json:"kind,omitempty"`
+	// Agent 报的工具名（MCP 工具是 服务器/工具）
+	Name        string          `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Status      AgentToolStatus `protobuf:"varint,4,opt,name=status,proto3,enum=v1.AgentToolStatus" json:"status,omitempty"`
+	Description string          `protobuf:"bytes,5,opt,name=description,proto3" json:"description,omitempty"`
+	Command     string          `protobuf:"bytes,6,opt,name=command,proto3" json:"command,omitempty"`
+	// 读、改、搜索涉及的文件
+	Paths []string `protobuf:"bytes,7,rep,name=paths,proto3" json:"paths,omitempty"`
+	// 搜索的内容、网页搜索词、页面里找的字
+	Query     string         `protobuf:"bytes,8,opt,name=query,proto3" json:"query,omitempty"`
+	Url       string         `protobuf:"bytes,9,opt,name=url,proto3" json:"url,omitempty"`
+	WebAction AgentWebAction `protobuf:"varint,10,opt,name=web_action,json=webAction,proto3,enum=v1.AgentWebAction" json:"web_action,omitempty"`
+	// 输出（只留最后一段）
+	Output string `protobuf:"bytes,11,opt,name=output,proto3" json:"output,omitempty"`
+	// 改文件的 diff
+	Diff        string `protobuf:"bytes,12,opt,name=diff,proto3" json:"diff,omitempty"`
+	ExitCode    int32  `protobuf:"varint,13,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
+	HasExitCode bool   `protobuf:"varint,14,opt,name=has_exit_code,json=hasExitCode,proto3" json:"has_exit_code,omitempty"`
+	DurationMs  int64  `protobuf:"varint,15,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
+	// 后台任务的 id（能停的）
+	TaskId string `protobuf:"bytes,16,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	// 命令：Agent 自己拆成的几步（报时）
+	Actions []*AgentCommandAction `protobuf:"bytes,17,rep,name=actions,proto3" json:"actions,omitempty"`
+	// 转到后台的命令把输出写在哪个文件（Agent 给的，跑着时就有）：页面按文件打开看
+	OutputFile    string `protobuf:"bytes,18,opt,name=output_file,json=outputFile,proto3" json:"output_file,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentToolCall) Reset() {
+	*x = AgentToolCall{}
+	mi := &file_v1_agent_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentToolCall) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentToolCall) ProtoMessage() {}
+
+func (x *AgentToolCall) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentToolCall.ProtoReflect.Descriptor instead.
+func (*AgentToolCall) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *AgentToolCall) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AgentToolCall) GetKind() AgentToolKind {
+	if x != nil {
+		return x.Kind
+	}
+	return AgentToolKind_AGENT_TOOL_KIND_UNSPECIFIED
+}
+
+func (x *AgentToolCall) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AgentToolCall) GetStatus() AgentToolStatus {
+	if x != nil {
+		return x.Status
+	}
+	return AgentToolStatus_AGENT_TOOL_STATUS_UNSPECIFIED
+}
+
+func (x *AgentToolCall) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *AgentToolCall) GetCommand() string {
+	if x != nil {
+		return x.Command
+	}
+	return ""
+}
+
+func (x *AgentToolCall) GetPaths() []string {
+	if x != nil {
+		return x.Paths
+	}
+	return nil
+}
+
+func (x *AgentToolCall) GetQuery() string {
+	if x != nil {
+		return x.Query
+	}
+	return ""
+}
+
+func (x *AgentToolCall) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *AgentToolCall) GetWebAction() AgentWebAction {
+	if x != nil {
+		return x.WebAction
+	}
+	return AgentWebAction_AGENT_WEB_ACTION_UNSPECIFIED
+}
+
+func (x *AgentToolCall) GetOutput() string {
+	if x != nil {
+		return x.Output
+	}
+	return ""
+}
+
+func (x *AgentToolCall) GetDiff() string {
+	if x != nil {
+		return x.Diff
+	}
+	return ""
+}
+
+func (x *AgentToolCall) GetExitCode() int32 {
+	if x != nil {
+		return x.ExitCode
+	}
+	return 0
+}
+
+func (x *AgentToolCall) GetHasExitCode() bool {
+	if x != nil {
+		return x.HasExitCode
 	}
 	return false
 }
 
-type GetAgentOverviewResponse struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Sessions        int32                  `protobuf:"varint,1,opt,name=sessions,proto3" json:"sessions,omitempty"`
-	SessionsRunning int32                  `protobuf:"varint,2,opt,name=sessions_running,json=sessionsRunning,proto3" json:"sessions_running,omitempty"`
-	SessionsWaiting int32                  `protobuf:"varint,3,opt,name=sessions_waiting,json=sessionsWaiting,proto3" json:"sessions_waiting,omitempty"`
-	Workspaces      int32                  `protobuf:"varint,4,opt,name=workspaces,proto3" json:"workspaces,omitempty"`
-	Providers       int32                  `protobuf:"varint,5,opt,name=providers,proto3" json:"providers,omitempty"`
-	McpServers      int32                  `protobuf:"varint,8,opt,name=mcp_servers,json=mcpServers,proto3" json:"mcp_servers,omitempty"`
-	McpOk           int32                  `protobuf:"varint,9,opt,name=mcp_ok,json=mcpOk,proto3" json:"mcp_ok,omitempty"`
-	Skills          int32                  `protobuf:"varint,10,opt,name=skills,proto3" json:"skills,omitempty"`
-	SkillsEnabled   int32                  `protobuf:"varint,11,opt,name=skills_enabled,json=skillsEnabled,proto3" json:"skills_enabled,omitempty"`
-	Runtimes        int32                  `protobuf:"varint,12,opt,name=runtimes,proto3" json:"runtimes,omitempty"`
-	RuntimesReady   int32                  `protobuf:"varint,13,opt,name=runtimes_ready,json=runtimesReady,proto3" json:"runtimes_ready,omitempty"`
-	NotifyChannels  int32                  `protobuf:"varint,14,opt,name=notify_channels,json=notifyChannels,proto3" json:"notify_channels,omitempty"`
-	NotifyEnabled   int32                  `protobuf:"varint,15,opt,name=notify_enabled,json=notifyEnabled,proto3" json:"notify_enabled,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+func (x *AgentToolCall) GetDurationMs() int64 {
+	if x != nil {
+		return x.DurationMs
+	}
+	return 0
 }
 
-func (x *GetAgentOverviewResponse) Reset() {
-	*x = GetAgentOverviewResponse{}
-	mi := &file_v1_agent_proto_msgTypes[10]
+func (x *AgentToolCall) GetTaskId() string {
+	if x != nil {
+		return x.TaskId
+	}
+	return ""
+}
+
+func (x *AgentToolCall) GetActions() []*AgentCommandAction {
+	if x != nil {
+		return x.Actions
+	}
+	return nil
+}
+
+func (x *AgentToolCall) GetOutputFile() string {
+	if x != nil {
+		return x.OutputFile
+	}
+	return ""
+}
+
+type AgentPlanStep struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Text          string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	Status        AgentPlanStepStatus    `protobuf:"varint,2,opt,name=status,proto3,enum=v1.AgentPlanStepStatus" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentPlanStep) Reset() {
+	*x = AgentPlanStep{}
+	mi := &file_v1_agent_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetAgentOverviewResponse) String() string {
+func (x *AgentPlanStep) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetAgentOverviewResponse) ProtoMessage() {}
+func (*AgentPlanStep) ProtoMessage() {}
 
-func (x *GetAgentOverviewResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[10]
+func (x *AgentPlanStep) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -789,118 +4804,924 @@ func (x *GetAgentOverviewResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetAgentOverviewResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentOverviewResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{10}
+// Deprecated: Use AgentPlanStep.ProtoReflect.Descriptor instead.
+func (*AgentPlanStep) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{60}
 }
 
-func (x *GetAgentOverviewResponse) GetSessions() int32 {
+func (x *AgentPlanStep) GetText() string {
 	if x != nil {
-		return x.Sessions
+		return x.Text
+	}
+	return ""
+}
+
+func (x *AgentPlanStep) GetStatus() AgentPlanStepStatus {
+	if x != nil {
+		return x.Status
+	}
+	return AgentPlanStepStatus_AGENT_PLAN_STEP_STATUS_UNSPECIFIED
+}
+
+type AgentPlan struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Steps []*AgentPlanStep       `protobuf:"bytes,1,rep,name=steps,proto3" json:"steps,omitempty"`
+	// 同一份计划后来的更新用同一个 id
+	Id            string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentPlan) Reset() {
+	*x = AgentPlan{}
+	mi := &file_v1_agent_proto_msgTypes[61]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentPlan) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentPlan) ProtoMessage() {}
+
+func (x *AgentPlan) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[61]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentPlan.ProtoReflect.Descriptor instead.
+func (*AgentPlan) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{61}
+}
+
+func (x *AgentPlan) GetSteps() []*AgentPlanStep {
+	if x != nil {
+		return x.Steps
+	}
+	return nil
+}
+
+func (x *AgentPlan) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type AgentPermission struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Kind  AgentPermissionKind    `protobuf:"varint,1,opt,name=kind,proto3,enum=v1.AgentPermissionKind" json:"kind,omitempty"`
+	// 主机或路径
+	Target        string `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentPermission) Reset() {
+	*x = AgentPermission{}
+	mi := &file_v1_agent_proto_msgTypes[62]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentPermission) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentPermission) ProtoMessage() {}
+
+func (x *AgentPermission) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[62]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentPermission.ProtoReflect.Descriptor instead.
+func (*AgentPermission) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{62}
+}
+
+func (x *AgentPermission) GetKind() AgentPermissionKind {
+	if x != nil {
+		return x.Kind
+	}
+	return AgentPermissionKind_AGENT_PERMISSION_KIND_UNSPECIFIED
+}
+
+func (x *AgentPermission) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
+type AgentQuestionOption struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Label         string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
+	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentQuestionOption) Reset() {
+	*x = AgentQuestionOption{}
+	mi := &file_v1_agent_proto_msgTypes[63]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentQuestionOption) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentQuestionOption) ProtoMessage() {}
+
+func (x *AgentQuestionOption) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[63]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentQuestionOption.ProtoReflect.Descriptor instead.
+func (*AgentQuestionOption) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{63}
+}
+
+func (x *AgentQuestionOption) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *AgentQuestionOption) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+type AgentQuestion struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// 短标题
+	Header   string                 `protobuf:"bytes,2,opt,name=header,proto3" json:"header,omitempty"`
+	Text     string                 `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
+	Options  []*AgentQuestionOption `protobuf:"bytes,4,rep,name=options,proto3" json:"options,omitempty"`
+	Multiple bool                   `protobuf:"varint,5,opt,name=multiple,proto3" json:"multiple,omitempty"`
+	// 能自己写答案
+	Other         bool `protobuf:"varint,6,opt,name=other,proto3" json:"other,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentQuestion) Reset() {
+	*x = AgentQuestion{}
+	mi := &file_v1_agent_proto_msgTypes[64]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentQuestion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentQuestion) ProtoMessage() {}
+
+func (x *AgentQuestion) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[64]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentQuestion.ProtoReflect.Descriptor instead.
+func (*AgentQuestion) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{64}
+}
+
+func (x *AgentQuestion) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AgentQuestion) GetHeader() string {
+	if x != nil {
+		return x.Header
+	}
+	return ""
+}
+
+func (x *AgentQuestion) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *AgentQuestion) GetOptions() []*AgentQuestionOption {
+	if x != nil {
+		return x.Options
+	}
+	return nil
+}
+
+func (x *AgentQuestion) GetMultiple() bool {
+	if x != nil {
+		return x.Multiple
+	}
+	return false
+}
+
+func (x *AgentQuestion) GetOther() bool {
+	if x != nil {
+		return x.Other
+	}
+	return false
+}
+
+type AgentRequest struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Id      string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind    AgentRequestKind       `protobuf:"varint,2,opt,name=kind,proto3,enum=v1.AgentRequestKind" json:"kind,omitempty"`
+	Tool    string                 `protobuf:"bytes,3,opt,name=tool,proto3" json:"tool,omitempty"`
+	Command string                 `protobuf:"bytes,4,opt,name=command,proto3" json:"command,omitempty"`
+	Path    string                 `protobuf:"bytes,5,opt,name=path,proto3" json:"path,omitempty"`
+	Diff    string                 `protobuf:"bytes,6,opt,name=diff,proto3" json:"diff,omitempty"`
+	Reason  string                 `protobuf:"bytes,7,opt,name=reason,proto3" json:"reason,omitempty"`
+	// 能选的回应
+	Decisions []AgentDecision `protobuf:"varint,8,rep,packed,name=decisions,proto3,enum=v1.AgentDecision" json:"decisions,omitempty"`
+	// 「总是允许」会写进去的规则
+	Rule string `protobuf:"bytes,9,opt,name=rule,proto3" json:"rule,omitempty"`
+	// 计划正文
+	Plan          string             `protobuf:"bytes,10,opt,name=plan,proto3" json:"plan,omitempty"`
+	Questions     []*AgentQuestion   `protobuf:"bytes,11,rep,name=questions,proto3" json:"questions,omitempty"`
+	Permissions   []*AgentPermission `protobuf:"bytes,12,rep,name=permissions,proto3" json:"permissions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentRequest) Reset() {
+	*x = AgentRequest{}
+	mi := &file_v1_agent_proto_msgTypes[65]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentRequest) ProtoMessage() {}
+
+func (x *AgentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[65]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentRequest.ProtoReflect.Descriptor instead.
+func (*AgentRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{65}
+}
+
+func (x *AgentRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AgentRequest) GetKind() AgentRequestKind {
+	if x != nil {
+		return x.Kind
+	}
+	return AgentRequestKind_AGENT_REQUEST_KIND_UNSPECIFIED
+}
+
+func (x *AgentRequest) GetTool() string {
+	if x != nil {
+		return x.Tool
+	}
+	return ""
+}
+
+func (x *AgentRequest) GetCommand() string {
+	if x != nil {
+		return x.Command
+	}
+	return ""
+}
+
+func (x *AgentRequest) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *AgentRequest) GetDiff() string {
+	if x != nil {
+		return x.Diff
+	}
+	return ""
+}
+
+func (x *AgentRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *AgentRequest) GetDecisions() []AgentDecision {
+	if x != nil {
+		return x.Decisions
+	}
+	return nil
+}
+
+func (x *AgentRequest) GetRule() string {
+	if x != nil {
+		return x.Rule
+	}
+	return ""
+}
+
+func (x *AgentRequest) GetPlan() string {
+	if x != nil {
+		return x.Plan
+	}
+	return ""
+}
+
+func (x *AgentRequest) GetQuestions() []*AgentQuestion {
+	if x != nil {
+		return x.Questions
+	}
+	return nil
+}
+
+func (x *AgentRequest) GetPermissions() []*AgentPermission {
+	if x != nil {
+		return x.Permissions
+	}
+	return nil
+}
+
+type AgentAnswer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	QuestionId    string                 `protobuf:"bytes,1,opt,name=question_id,json=questionId,proto3" json:"question_id,omitempty"`
+	Values        []string               `protobuf:"bytes,2,rep,name=values,proto3" json:"values,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentAnswer) Reset() {
+	*x = AgentAnswer{}
+	mi := &file_v1_agent_proto_msgTypes[66]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentAnswer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentAnswer) ProtoMessage() {}
+
+func (x *AgentAnswer) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[66]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentAnswer.ProtoReflect.Descriptor instead.
+func (*AgentAnswer) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{66}
+}
+
+func (x *AgentAnswer) GetQuestionId() string {
+	if x != nil {
+		return x.QuestionId
+	}
+	return ""
+}
+
+func (x *AgentAnswer) GetValues() []string {
+	if x != nil {
+		return x.Values
+	}
+	return nil
+}
+
+type AgentRequestUpdate struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Id       string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Outcome  AgentRequestOutcome    `protobuf:"varint,2,opt,name=outcome,proto3,enum=v1.AgentRequestOutcome" json:"outcome,omitempty"`
+	Decision AgentDecision          `protobuf:"varint,3,opt,name=decision,proto3,enum=v1.AgentDecision" json:"decision,omitempty"`
+	Answers  []*AgentAnswer         `protobuf:"bytes,4,rep,name=answers,proto3" json:"answers,omitempty"`
+	// 计划接着改的意见
+	Feedback      string               `protobuf:"bytes,5,opt,name=feedback,proto3" json:"feedback,omitempty"`
+	Granted       []*AgentPermission   `protobuf:"bytes,6,rep,name=granted,proto3" json:"granted,omitempty"`
+	Scope         AgentPermissionScope `protobuf:"varint,7,opt,name=scope,proto3,enum=v1.AgentPermissionScope" json:"scope,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentRequestUpdate) Reset() {
+	*x = AgentRequestUpdate{}
+	mi := &file_v1_agent_proto_msgTypes[67]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentRequestUpdate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentRequestUpdate) ProtoMessage() {}
+
+func (x *AgentRequestUpdate) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[67]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentRequestUpdate.ProtoReflect.Descriptor instead.
+func (*AgentRequestUpdate) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{67}
+}
+
+func (x *AgentRequestUpdate) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AgentRequestUpdate) GetOutcome() AgentRequestOutcome {
+	if x != nil {
+		return x.Outcome
+	}
+	return AgentRequestOutcome_AGENT_REQUEST_OUTCOME_UNSPECIFIED
+}
+
+func (x *AgentRequestUpdate) GetDecision() AgentDecision {
+	if x != nil {
+		return x.Decision
+	}
+	return AgentDecision_AGENT_DECISION_UNSPECIFIED
+}
+
+func (x *AgentRequestUpdate) GetAnswers() []*AgentAnswer {
+	if x != nil {
+		return x.Answers
+	}
+	return nil
+}
+
+func (x *AgentRequestUpdate) GetFeedback() string {
+	if x != nil {
+		return x.Feedback
+	}
+	return ""
+}
+
+func (x *AgentRequestUpdate) GetGranted() []*AgentPermission {
+	if x != nil {
+		return x.Granted
+	}
+	return nil
+}
+
+func (x *AgentRequestUpdate) GetScope() AgentPermissionScope {
+	if x != nil {
+		return x.Scope
+	}
+	return AgentPermissionScope_AGENT_PERMISSION_SCOPE_UNSPECIFIED
+}
+
+type RespondAgentRequestRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	RequestId     string                 `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Decision      AgentDecision          `protobuf:"varint,3,opt,name=decision,proto3,enum=v1.AgentDecision" json:"decision,omitempty"`
+	Answers       []*AgentAnswer         `protobuf:"bytes,4,rep,name=answers,proto3" json:"answers,omitempty"`
+	Feedback      string                 `protobuf:"bytes,5,opt,name=feedback,proto3" json:"feedback,omitempty"`
+	Granted       []*AgentPermission     `protobuf:"bytes,6,rep,name=granted,proto3" json:"granted,omitempty"`
+	Scope         AgentPermissionScope   `protobuf:"varint,7,opt,name=scope,proto3,enum=v1.AgentPermissionScope" json:"scope,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RespondAgentRequestRequest) Reset() {
+	*x = RespondAgentRequestRequest{}
+	mi := &file_v1_agent_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RespondAgentRequestRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RespondAgentRequestRequest) ProtoMessage() {}
+
+func (x *RespondAgentRequestRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RespondAgentRequestRequest.ProtoReflect.Descriptor instead.
+func (*RespondAgentRequestRequest) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{68}
+}
+
+func (x *RespondAgentRequestRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *RespondAgentRequestRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *RespondAgentRequestRequest) GetDecision() AgentDecision {
+	if x != nil {
+		return x.Decision
+	}
+	return AgentDecision_AGENT_DECISION_UNSPECIFIED
+}
+
+func (x *RespondAgentRequestRequest) GetAnswers() []*AgentAnswer {
+	if x != nil {
+		return x.Answers
+	}
+	return nil
+}
+
+func (x *RespondAgentRequestRequest) GetFeedback() string {
+	if x != nil {
+		return x.Feedback
+	}
+	return ""
+}
+
+func (x *RespondAgentRequestRequest) GetGranted() []*AgentPermission {
+	if x != nil {
+		return x.Granted
+	}
+	return nil
+}
+
+func (x *RespondAgentRequestRequest) GetScope() AgentPermissionScope {
+	if x != nil {
+		return x.Scope
+	}
+	return AgentPermissionScope_AGENT_PERMISSION_SCOPE_UNSPECIFIED
+}
+
+type RespondAgentRequestResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RespondAgentRequestResponse) Reset() {
+	*x = RespondAgentRequestResponse{}
+	mi := &file_v1_agent_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RespondAgentRequestResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RespondAgentRequestResponse) ProtoMessage() {}
+
+func (x *RespondAgentRequestResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RespondAgentRequestResponse.ProtoReflect.Descriptor instead.
+func (*RespondAgentRequestResponse) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{69}
+}
+
+// 主会话派出的一个子 Agent（id 是它在主会话里的那次工具调用）
+type AgentSubagentRun struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Title string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	// 用的子智能体定义
+	Definition string              `protobuf:"bytes,3,opt,name=definition,proto3" json:"definition,omitempty"`
+	Status     AgentSubagentStatus `protobuf:"varint,4,opt,name=status,proto3,enum=v1.AgentSubagentStatus" json:"status,omitempty"`
+	// 一句话进度
+	Progress   string `protobuf:"bytes,5,opt,name=progress,proto3" json:"progress,omitempty"`
+	DurationMs int64  `protobuf:"varint,6,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
+	// 能停时的任务 id
+	TaskId        string `protobuf:"bytes,7,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentSubagentRun) Reset() {
+	*x = AgentSubagentRun{}
+	mi := &file_v1_agent_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentSubagentRun) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentSubagentRun) ProtoMessage() {}
+
+func (x *AgentSubagentRun) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentSubagentRun.ProtoReflect.Descriptor instead.
+func (*AgentSubagentRun) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{70}
+}
+
+func (x *AgentSubagentRun) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AgentSubagentRun) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *AgentSubagentRun) GetDefinition() string {
+	if x != nil {
+		return x.Definition
+	}
+	return ""
+}
+
+func (x *AgentSubagentRun) GetStatus() AgentSubagentStatus {
+	if x != nil {
+		return x.Status
+	}
+	return AgentSubagentStatus_AGENT_SUBAGENT_STATUS_UNSPECIFIED
+}
+
+func (x *AgentSubagentRun) GetProgress() string {
+	if x != nil {
+		return x.Progress
+	}
+	return ""
+}
+
+func (x *AgentSubagentRun) GetDurationMs() int64 {
+	if x != nil {
+		return x.DurationMs
 	}
 	return 0
 }
 
-func (x *GetAgentOverviewResponse) GetSessionsRunning() int32 {
+func (x *AgentSubagentRun) GetTaskId() string {
 	if x != nil {
-		return x.SessionsRunning
+		return x.TaskId
 	}
-	return 0
+	return ""
 }
 
-func (x *GetAgentOverviewResponse) GetSessionsWaiting() int32 {
-	if x != nil {
-		return x.SessionsWaiting
-	}
-	return 0
+// 子 Agent 交回主会话的话
+type AgentRelay struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	SubagentId    string                 `protobuf:"bytes,1,opt,name=subagent_id,json=subagentId,proto3" json:"subagent_id,omitempty"`
+	Text          string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetAgentOverviewResponse) GetWorkspaces() int32 {
-	if x != nil {
-		return x.Workspaces
-	}
-	return 0
+func (x *AgentRelay) Reset() {
+	*x = AgentRelay{}
+	mi := &file_v1_agent_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetAgentOverviewResponse) GetProviders() int32 {
-	if x != nil {
-		return x.Providers
-	}
-	return 0
+func (x *AgentRelay) String() string {
+	return protoimpl.X.MessageStringOf(x)
 }
 
-func (x *GetAgentOverviewResponse) GetMcpServers() int32 {
+func (*AgentRelay) ProtoMessage() {}
+
+func (x *AgentRelay) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[71]
 	if x != nil {
-		return x.McpServers
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
 	}
-	return 0
+	return mi.MessageOf(x)
 }
 
-func (x *GetAgentOverviewResponse) GetMcpOk() int32 {
-	if x != nil {
-		return x.McpOk
-	}
-	return 0
+// Deprecated: Use AgentRelay.ProtoReflect.Descriptor instead.
+func (*AgentRelay) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{71}
 }
 
-func (x *GetAgentOverviewResponse) GetSkills() int32 {
+func (x *AgentRelay) GetSubagentId() string {
 	if x != nil {
-		return x.Skills
+		return x.SubagentId
 	}
-	return 0
+	return ""
 }
 
-func (x *GetAgentOverviewResponse) GetSkillsEnabled() int32 {
+func (x *AgentRelay) GetText() string {
 	if x != nil {
-		return x.SkillsEnabled
+		return x.Text
 	}
-	return 0
+	return ""
 }
 
-func (x *GetAgentOverviewResponse) GetRuntimes() int32 {
-	if x != nil {
-		return x.Runtimes
-	}
-	return 0
+type AgentHookRun struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Event         AgentHookEvent         `protobuf:"varint,2,opt,name=event,proto3,enum=v1.AgentHookEvent" json:"event,omitempty"`
+	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
+	Status        AgentHookStatus        `protobuf:"varint,4,opt,name=status,proto3,enum=v1.AgentHookStatus" json:"status,omitempty"`
+	Output        string                 `protobuf:"bytes,5,opt,name=output,proto3" json:"output,omitempty"`
+	ExitCode      int32                  `protobuf:"varint,6,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetAgentOverviewResponse) GetRuntimesReady() int32 {
-	if x != nil {
-		return x.RuntimesReady
-	}
-	return 0
+func (x *AgentHookRun) Reset() {
+	*x = AgentHookRun{}
+	mi := &file_v1_agent_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetAgentOverviewResponse) GetNotifyChannels() int32 {
-	if x != nil {
-		return x.NotifyChannels
-	}
-	return 0
+func (x *AgentHookRun) String() string {
+	return protoimpl.X.MessageStringOf(x)
 }
 
-func (x *GetAgentOverviewResponse) GetNotifyEnabled() int32 {
+func (*AgentHookRun) ProtoMessage() {}
+
+func (x *AgentHookRun) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[72]
 	if x != nil {
-		return x.NotifyEnabled
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentHookRun.ProtoReflect.Descriptor instead.
+func (*AgentHookRun) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{72}
+}
+
+func (x *AgentHookRun) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *AgentHookRun) GetEvent() AgentHookEvent {
+	if x != nil {
+		return x.Event
+	}
+	return AgentHookEvent_AGENT_HOOK_EVENT_UNSPECIFIED
+}
+
+func (x *AgentHookRun) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *AgentHookRun) GetStatus() AgentHookStatus {
+	if x != nil {
+		return x.Status
+	}
+	return AgentHookStatus_AGENT_HOOK_STATUS_UNSPECIFIED
+}
+
+func (x *AgentHookRun) GetOutput() string {
+	if x != nil {
+		return x.Output
+	}
+	return ""
+}
+
+func (x *AgentHookRun) GetExitCode() int32 {
+	if x != nil {
+		return x.ExitCode
 	}
 	return 0
 }
 
 type AgentUsage struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Total int64                  `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
-	// 不含缓存命中和缓存写入
-	Input         int64 `protobuf:"varint,2,opt,name=input,proto3" json:"input,omitempty"`
-	Output        int64 `protobuf:"varint,3,opt,name=output,proto3" json:"output,omitempty"`
-	CacheRead     int64 `protobuf:"varint,4,opt,name=cache_read,json=cacheRead,proto3" json:"cache_read,omitempty"`
-	CacheWrite    int64 `protobuf:"varint,5,opt,name=cache_write,json=cacheWrite,proto3" json:"cache_write,omitempty"`
-	Thought       int64 `protobuf:"varint,6,opt,name=thought,proto3" json:"thought,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Input         int64                  `protobuf:"varint,1,opt,name=input,proto3" json:"input,omitempty"`
+	Output        int64                  `protobuf:"varint,2,opt,name=output,proto3" json:"output,omitempty"`
+	CacheRead     int64                  `protobuf:"varint,3,opt,name=cache_read,json=cacheRead,proto3" json:"cache_read,omitempty"`
+	CacheWrite    int64                  `protobuf:"varint,4,opt,name=cache_write,json=cacheWrite,proto3" json:"cache_write,omitempty"`
+	Reasoning     int64                  `protobuf:"varint,5,opt,name=reasoning,proto3" json:"reasoning,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AgentUsage) Reset() {
 	*x = AgentUsage{}
-	mi := &file_v1_agent_proto_msgTypes[11]
+	mi := &file_v1_agent_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -912,7 +5733,7 @@ func (x *AgentUsage) String() string {
 func (*AgentUsage) ProtoMessage() {}
 
 func (x *AgentUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[11]
+	mi := &file_v1_agent_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -925,14 +5746,7 @@ func (x *AgentUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentUsage.ProtoReflect.Descriptor instead.
 func (*AgentUsage) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *AgentUsage) GetTotal() int64 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
+	return file_v1_agent_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *AgentUsage) GetInput() int64 {
@@ -963,125 +5777,56 @@ func (x *AgentUsage) GetCacheWrite() int64 {
 	return 0
 }
 
-func (x *AgentUsage) GetThought() int64 {
+func (x *AgentUsage) GetReasoning() int64 {
 	if x != nil {
-		return x.Thought
+		return x.Reasoning
 	}
 	return 0
 }
 
-// Agent 进程的实时状态，不落库；只在有人要看时读（内存要遍历进程树）
-type AgentProcess struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Command     string                 `protobuf:"bytes,1,opt,name=command,proto3" json:"command,omitempty"`
-	Pid         int32                  `protobuf:"varint,2,opt,name=pid,proto3" json:"pid,omitempty"`
-	MemoryBytes int64                  `protobuf:"varint,3,opt,name=memory_bytes,json=memoryBytes,proto3" json:"memory_bytes,omitempty"`
-	StartedAt   *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
-	Args        []string               `protobuf:"bytes,5,rep,name=args,proto3" json:"args,omitempty"`
-	// 这个进程里派出过的子 Agent，按派出的先后
-	Subagents     []*AgentProcessSubagent `protobuf:"bytes,6,rep,name=subagents,proto3" json:"subagents,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentProcess) Reset() {
-	*x = AgentProcess{}
-	mi := &file_v1_agent_proto_msgTypes[12]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentProcess) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentProcess) ProtoMessage() {}
-
-func (x *AgentProcess) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[12]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentProcess.ProtoReflect.Descriptor instead.
-func (*AgentProcess) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{12}
-}
-
-func (x *AgentProcess) GetCommand() string {
-	if x != nil {
-		return x.Command
-	}
-	return ""
-}
-
-func (x *AgentProcess) GetPid() int32 {
-	if x != nil {
-		return x.Pid
-	}
-	return 0
-}
-
-func (x *AgentProcess) GetMemoryBytes() int64 {
-	if x != nil {
-		return x.MemoryBytes
-	}
-	return 0
-}
-
-func (x *AgentProcess) GetStartedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.StartedAt
-	}
-	return nil
-}
-
-func (x *AgentProcess) GetArgs() []string {
-	if x != nil {
-		return x.Args
-	}
-	return nil
-}
-
-func (x *AgentProcess) GetSubagents() []*AgentProcessSubagent {
-	if x != nil {
-		return x.Subagents
-	}
-	return nil
-}
-
-// Agent 进程里的一个子 Agent
-type AgentProcessSubagent struct {
+// 一轮结束
+type AgentTurn struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Title string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	// running | requires_action | idle（做完了）
-	State         string `protobuf:"bytes,3,opt,name=state,proto3" json:"state,omitempty"`
+	// 这一轮开头的用户消息
+	MessageId  string          `protobuf:"bytes,1,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	Status     AgentTurnStatus `protobuf:"varint,2,opt,name=status,proto3,enum=v1.AgentTurnStatus" json:"status,omitempty"`
+	Error      string          `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
+	DurationMs int64           `protobuf:"varint,4,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
+	// Agent 报的用量
+	Usage *AgentUsage `protobuf:"bytes,5,opt,name=usage,proto3" json:"usage,omitempty"`
+	// 这一轮改过的文件
+	Files []string `protobuf:"bytes,6,rep,name=files,proto3" json:"files,omitempty"`
+	// 到这一轮为止的花费（Agent 估算，美元）
+	CostUsd float64 `protobuf:"fixed64,7,opt,name=cost_usd,json=costUsd,proto3" json:"cost_usd,omitempty"`
+	// 上下文用了百分之多少（Agent 报时）
+	ContextPercent int32 `protobuf:"varint,8,opt,name=context_percent,json=contextPercent,proto3" json:"context_percent,omitempty"`
+	// Agent 那边这一轮的 id（退回对话时用）
+	Ref string `protobuf:"bytes,9,opt,name=ref,proto3" json:"ref,omitempty"`
+	// 花在请求模型上的时间（算输出速度用；Agent 不报时为 0，用整轮的时间）
+	ApiDurationMs int64 `protobuf:"varint,10,opt,name=api_duration_ms,json=apiDurationMs,proto3" json:"api_duration_ms,omitempty"`
+	// 出错时 Agent 报的错误类型（Codex 的 codexErrorInfo，比如 badRequest、usageLimitExceeded；不报时为空）
+	ErrorKind string `protobuf:"bytes,11,opt,name=error_kind,json=errorKind,proto3" json:"error_kind,omitempty"`
+	// 出错时上游接口的 HTTP 状态码（Agent 报时）
+	ErrorStatus   int32 `protobuf:"varint,12,opt,name=error_status,json=errorStatus,proto3" json:"error_status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AgentProcessSubagent) Reset() {
-	*x = AgentProcessSubagent{}
-	mi := &file_v1_agent_proto_msgTypes[13]
+func (x *AgentTurn) Reset() {
+	*x = AgentTurn{}
+	mi := &file_v1_agent_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AgentProcessSubagent) String() string {
+func (x *AgentTurn) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AgentProcessSubagent) ProtoMessage() {}
+func (*AgentTurn) ProtoMessage() {}
 
-func (x *AgentProcessSubagent) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[13]
+func (x *AgentTurn) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1092,5452 +5837,120 @@ func (x *AgentProcessSubagent) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AgentProcessSubagent.ProtoReflect.Descriptor instead.
-func (*AgentProcessSubagent) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{13}
+// Deprecated: Use AgentTurn.ProtoReflect.Descriptor instead.
+func (*AgentTurn) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{74}
 }
 
-func (x *AgentProcessSubagent) GetId() string {
+func (x *AgentTurn) GetMessageId() string {
 	if x != nil {
-		return x.Id
+		return x.MessageId
 	}
 	return ""
 }
 
-func (x *AgentProcessSubagent) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *AgentProcessSubagent) GetState() string {
-	if x != nil {
-		return x.State
-	}
-	return ""
-}
-
-type AgentSession struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Title       string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	RuntimeId   string                 `protobuf:"bytes,3,opt,name=runtime_id,json=runtimeId,proto3" json:"runtime_id,omitempty"`
-	RuntimeName string                 `protobuf:"bytes,4,opt,name=runtime_name,json=runtimeName,proto3" json:"runtime_name,omitempty"`
-	// claude | codex | antigravity | custom
-	RuntimeKind   string `protobuf:"bytes,5,opt,name=runtime_kind,json=runtimeKind,proto3" json:"runtime_kind,omitempty"`
-	WorkspaceId   string `protobuf:"bytes,6,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	WorkspaceName string `protobuf:"bytes,7,opt,name=workspace_name,json=workspaceName,proto3" json:"workspace_name,omitempty"`
-	// 实际运行目录：工作区目录、工作树目录或临时目录
-	Cwd       string   `protobuf:"bytes,8,opt,name=cwd,proto3" json:"cwd,omitempty"`
-	ExtraDirs []string `protobuf:"bytes,9,rep,name=extra_dirs,json=extraDirs,proto3" json:"extra_dirs,omitempty"`
-	// 工作树名；不在工作树里为空
-	Worktree   string `protobuf:"bytes,10,opt,name=worktree,proto3" json:"worktree,omitempty"`
-	ProviderId string `protobuf:"bytes,11,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
-	// 供应商的名称（原样）；怎么显示由页面按 provider_kind / provider_vendor 决定
-	ProviderName string `protobuf:"bytes,12,opt,name=provider_name,json=providerName,proto3" json:"provider_name,omitempty"`
-	Model        string `protobuf:"bytes,13,opt,name=model,proto3" json:"model,omitempty"`
-	Effort       string `protobuf:"bytes,14,opt,name=effort,proto3" json:"effort,omitempty"`
-	Mode         string `protobuf:"bytes,15,opt,name=mode,proto3" json:"mode,omitempty"`
-	ModeName     string `protobuf:"bytes,16,opt,name=mode_name,json=modeName,proto3" json:"mode_name,omitempty"`
-	// running | waiting | idle | error | archived
-	Status string `protobuf:"bytes,17,opt,name=status,proto3" json:"status,omitempty"`
-	Error  string `protobuf:"bytes,18,opt,name=error,proto3" json:"error,omitempty"`
-	// 复刻来源；detached 表示已移到外层
-	ParentId   string                 `protobuf:"bytes,19,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
-	Detached   bool                   `protobuf:"varint,21,opt,name=detached,proto3" json:"detached,omitempty"`
-	UserId     string                 `protobuf:"bytes,22,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	ActiveAt   *timestamppb.Timestamp `protobuf:"bytes,24,opt,name=active_at,json=activeAt,proto3" json:"active_at,omitempty"`
-	CreateTime *timestamppb.Timestamp `protobuf:"bytes,25,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	// Agent 侧的会话 ID
-	AcpSessionId string `protobuf:"bytes,28,opt,name=acp_session_id,json=acpSessionId,proto3" json:"acp_session_id,omitempty"`
-	// 累计用量；Agent 没给过为空
-	Usage *AgentUsage `protobuf:"bytes,30,opt,name=usage,proto3" json:"usage,omitempty"`
-	Turns int32       `protobuf:"varint,31,opt,name=turns,proto3" json:"turns,omitempty"`
-	// 最近一轮
-	LastUsage   *AgentUsage `protobuf:"bytes,32,opt,name=last_usage,json=lastUsage,proto3" json:"last_usage,omitempty"`
-	ContextUsed int64       `protobuf:"varint,33,opt,name=context_used,json=contextUsed,proto3" json:"context_used,omitempty"`
-	ContextSize int64       `protobuf:"varint,34,opt,name=context_size,json=contextSize,proto3" json:"context_size,omitempty"`
-	// api | system
-	ProviderKind   string `protobuf:"bytes,39,opt,name=provider_kind,json=providerKind,proto3" json:"provider_kind,omitempty"`
-	ProviderVendor string `protobuf:"bytes,40,opt,name=provider_vendor,json=providerVendor,proto3" json:"provider_vendor,omitempty"`
-	// 有 Agent 进程在跑；一轮结束后进程还留着，空闲超时才结束，所以空闲的会话也可能有
-	Live bool `protobuf:"varint,41,opt,name=live,proto3" json:"live,omitempty"`
-	// 以 Turbo 开始的：不再询问任何操作，权限模式不起作用
-	Unrestricted  bool `protobuf:"varint,42,opt,name=unrestricted,proto3" json:"unrestricted,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentSession) Reset() {
-	*x = AgentSession{}
-	mi := &file_v1_agent_proto_msgTypes[14]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentSession) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentSession) ProtoMessage() {}
-
-func (x *AgentSession) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[14]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentSession.ProtoReflect.Descriptor instead.
-func (*AgentSession) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{14}
-}
-
-func (x *AgentSession) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *AgentSession) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *AgentSession) GetRuntimeId() string {
-	if x != nil {
-		return x.RuntimeId
-	}
-	return ""
-}
-
-func (x *AgentSession) GetRuntimeName() string {
-	if x != nil {
-		return x.RuntimeName
-	}
-	return ""
-}
-
-func (x *AgentSession) GetRuntimeKind() string {
-	if x != nil {
-		return x.RuntimeKind
-	}
-	return ""
-}
-
-func (x *AgentSession) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *AgentSession) GetWorkspaceName() string {
-	if x != nil {
-		return x.WorkspaceName
-	}
-	return ""
-}
-
-func (x *AgentSession) GetCwd() string {
-	if x != nil {
-		return x.Cwd
-	}
-	return ""
-}
-
-func (x *AgentSession) GetExtraDirs() []string {
-	if x != nil {
-		return x.ExtraDirs
-	}
-	return nil
-}
-
-func (x *AgentSession) GetWorktree() string {
-	if x != nil {
-		return x.Worktree
-	}
-	return ""
-}
-
-func (x *AgentSession) GetProviderId() string {
-	if x != nil {
-		return x.ProviderId
-	}
-	return ""
-}
-
-func (x *AgentSession) GetProviderName() string {
-	if x != nil {
-		return x.ProviderName
-	}
-	return ""
-}
-
-func (x *AgentSession) GetModel() string {
-	if x != nil {
-		return x.Model
-	}
-	return ""
-}
-
-func (x *AgentSession) GetEffort() string {
-	if x != nil {
-		return x.Effort
-	}
-	return ""
-}
-
-func (x *AgentSession) GetMode() string {
-	if x != nil {
-		return x.Mode
-	}
-	return ""
-}
-
-func (x *AgentSession) GetModeName() string {
-	if x != nil {
-		return x.ModeName
-	}
-	return ""
-}
-
-func (x *AgentSession) GetStatus() string {
+func (x *AgentTurn) GetStatus() AgentTurnStatus {
 	if x != nil {
 		return x.Status
 	}
-	return ""
+	return AgentTurnStatus_AGENT_TURN_STATUS_UNSPECIFIED
 }
 
-func (x *AgentSession) GetError() string {
+func (x *AgentTurn) GetError() string {
 	if x != nil {
 		return x.Error
 	}
 	return ""
 }
 
-func (x *AgentSession) GetParentId() string {
+func (x *AgentTurn) GetDurationMs() int64 {
 	if x != nil {
-		return x.ParentId
+		return x.DurationMs
 	}
-	return ""
+	return 0
 }
 
-func (x *AgentSession) GetDetached() bool {
-	if x != nil {
-		return x.Detached
-	}
-	return false
-}
-
-func (x *AgentSession) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-func (x *AgentSession) GetActiveAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.ActiveAt
-	}
-	return nil
-}
-
-func (x *AgentSession) GetCreateTime() *timestamppb.Timestamp {
-	if x != nil {
-		return x.CreateTime
-	}
-	return nil
-}
-
-func (x *AgentSession) GetAcpSessionId() string {
-	if x != nil {
-		return x.AcpSessionId
-	}
-	return ""
-}
-
-func (x *AgentSession) GetUsage() *AgentUsage {
+func (x *AgentTurn) GetUsage() *AgentUsage {
 	if x != nil {
 		return x.Usage
 	}
 	return nil
 }
 
-func (x *AgentSession) GetTurns() int32 {
-	if x != nil {
-		return x.Turns
-	}
-	return 0
-}
-
-func (x *AgentSession) GetLastUsage() *AgentUsage {
-	if x != nil {
-		return x.LastUsage
-	}
-	return nil
-}
-
-func (x *AgentSession) GetContextUsed() int64 {
-	if x != nil {
-		return x.ContextUsed
-	}
-	return 0
-}
-
-func (x *AgentSession) GetContextSize() int64 {
-	if x != nil {
-		return x.ContextSize
-	}
-	return 0
-}
-
-func (x *AgentSession) GetProviderKind() string {
-	if x != nil {
-		return x.ProviderKind
-	}
-	return ""
-}
-
-func (x *AgentSession) GetProviderVendor() string {
-	if x != nil {
-		return x.ProviderVendor
-	}
-	return ""
-}
-
-func (x *AgentSession) GetLive() bool {
-	if x != nil {
-		return x.Live
-	}
-	return false
-}
-
-func (x *AgentSession) GetUnrestricted() bool {
-	if x != nil {
-		return x.Unrestricted
-	}
-	return false
-}
-
-// 打开一个会话时才给的信息：每次状态变化都推整份会话，这些不跟着推
-type AgentSessionDetail struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 当前分支（工作目录是 Git 仓库时）
-	Branch      string   `protobuf:"bytes,1,opt,name=branch,proto3" json:"branch,omitempty"`
-	McpNames    []string `protobuf:"bytes,2,rep,name=mcp_names,json=mcpNames,proto3" json:"mcp_names,omitempty"`
-	SkillNames  []string `protobuf:"bytes,3,rep,name=skill_names,json=skillNames,proto3" json:"skill_names,omitempty"`
-	ParentTitle string   `protobuf:"bytes,4,opt,name=parent_title,json=parentTitle,proto3" json:"parent_title,omitempty"`
-	// Agent 自报的名字和版本
-	AgentName     string `protobuf:"bytes,5,opt,name=agent_name,json=agentName,proto3" json:"agent_name,omitempty"`
-	AgentVersion  string `protobuf:"bytes,6,opt,name=agent_version,json=agentVersion,proto3" json:"agent_version,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentSessionDetail) Reset() {
-	*x = AgentSessionDetail{}
-	mi := &file_v1_agent_proto_msgTypes[15]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentSessionDetail) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentSessionDetail) ProtoMessage() {}
-
-func (x *AgentSessionDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[15]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentSessionDetail.ProtoReflect.Descriptor instead.
-func (*AgentSessionDetail) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{15}
-}
-
-func (x *AgentSessionDetail) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-func (x *AgentSessionDetail) GetMcpNames() []string {
-	if x != nil {
-		return x.McpNames
-	}
-	return nil
-}
-
-func (x *AgentSessionDetail) GetSkillNames() []string {
-	if x != nil {
-		return x.SkillNames
-	}
-	return nil
-}
-
-func (x *AgentSessionDetail) GetParentTitle() string {
-	if x != nil {
-		return x.ParentTitle
-	}
-	return ""
-}
-
-func (x *AgentSessionDetail) GetAgentName() string {
-	if x != nil {
-		return x.AgentName
-	}
-	return ""
-}
-
-func (x *AgentSessionDetail) GetAgentVersion() string {
-	if x != nil {
-		return x.AgentVersion
-	}
-	return ""
-}
-
-type AgentUser struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Username      string                 `protobuf:"bytes,3,opt,name=username,proto3" json:"username,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentUser) Reset() {
-	*x = AgentUser{}
-	mi := &file_v1_agent_proto_msgTypes[16]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentUser) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentUser) ProtoMessage() {}
-
-func (x *AgentUser) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[16]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentUser.ProtoReflect.Descriptor instead.
-func (*AgentUser) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{16}
-}
-
-func (x *AgentUser) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *AgentUser) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentUser) GetUsername() string {
-	if x != nil {
-		return x.Username
-	}
-	return ""
-}
-
-type AgentSidebarWorkspace struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Path          string                 `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
-	IsGit         bool                   `protobuf:"varint,4,opt,name=is_git,json=isGit,proto3" json:"is_git,omitempty"`
-	Branch        string                 `protobuf:"bytes,5,opt,name=branch,proto3" json:"branch,omitempty"`
-	SessionCount  int32                  `protobuf:"varint,6,opt,name=session_count,json=sessionCount,proto3" json:"session_count,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentSidebarWorkspace) Reset() {
-	*x = AgentSidebarWorkspace{}
-	mi := &file_v1_agent_proto_msgTypes[17]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentSidebarWorkspace) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentSidebarWorkspace) ProtoMessage() {}
-
-func (x *AgentSidebarWorkspace) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[17]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentSidebarWorkspace.ProtoReflect.Descriptor instead.
-func (*AgentSidebarWorkspace) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{17}
-}
-
-func (x *AgentSidebarWorkspace) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *AgentSidebarWorkspace) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentSidebarWorkspace) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *AgentSidebarWorkspace) GetIsGit() bool {
-	if x != nil {
-		return x.IsGit
-	}
-	return false
-}
-
-func (x *AgentSidebarWorkspace) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-func (x *AgentSidebarWorkspace) GetSessionCount() int32 {
-	if x != nil {
-		return x.SessionCount
-	}
-	return 0
-}
-
-type GetAgentSidebarRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Keyword       string                 `protobuf:"bytes,1,opt,name=keyword,proto3" json:"keyword,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentSidebarRequest) Reset() {
-	*x = GetAgentSidebarRequest{}
-	mi := &file_v1_agent_proto_msgTypes[18]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentSidebarRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentSidebarRequest) ProtoMessage() {}
-
-func (x *GetAgentSidebarRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[18]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentSidebarRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentSidebarRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{18}
-}
-
-func (x *GetAgentSidebarRequest) GetKeyword() string {
-	if x != nil {
-		return x.Keyword
-	}
-	return ""
-}
-
-type GetAgentSidebarResponse struct {
-	state      protoimpl.MessageState   `protogen:"open.v1"`
-	Workspaces []*AgentSidebarWorkspace `protobuf:"bytes,1,rep,name=workspaces,proto3" json:"workspaces,omitempty"`
-	// 未归档的会话，按最近活动倒序；workspace_id 为空的归在「无工作区」
-	Sessions      []*AgentSession `protobuf:"bytes,2,rep,name=sessions,proto3" json:"sessions,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentSidebarResponse) Reset() {
-	*x = GetAgentSidebarResponse{}
-	mi := &file_v1_agent_proto_msgTypes[19]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentSidebarResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentSidebarResponse) ProtoMessage() {}
-
-func (x *GetAgentSidebarResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[19]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentSidebarResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentSidebarResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{19}
-}
-
-func (x *GetAgentSidebarResponse) GetWorkspaces() []*AgentSidebarWorkspace {
-	if x != nil {
-		return x.Workspaces
-	}
-	return nil
-}
-
-func (x *GetAgentSidebarResponse) GetSessions() []*AgentSession {
-	if x != nil {
-		return x.Sessions
-	}
-	return nil
-}
-
-type ListAgentSessionsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// all（默认）| running | waiting | idle | error | archived
-	Status   string `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
-	Keyword  string `protobuf:"bytes,2,opt,name=keyword,proto3" json:"keyword,omitempty"`
-	Page     int32  `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
-	PageSize int32  `protobuf:"varint,4,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// 所有人的会话（Agent 管理页，要有 agent:admin）；默认只有自己的
-	All           bool `protobuf:"varint,5,opt,name=all,proto3" json:"all,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentSessionsRequest) Reset() {
-	*x = ListAgentSessionsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[20]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentSessionsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentSessionsRequest) ProtoMessage() {}
-
-func (x *ListAgentSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[20]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentSessionsRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{20}
-}
-
-func (x *ListAgentSessionsRequest) GetStatus() string {
-	if x != nil {
-		return x.Status
-	}
-	return ""
-}
-
-func (x *ListAgentSessionsRequest) GetKeyword() string {
-	if x != nil {
-		return x.Keyword
-	}
-	return ""
-}
-
-func (x *ListAgentSessionsRequest) GetPage() int32 {
-	if x != nil {
-		return x.Page
-	}
-	return 0
-}
-
-func (x *ListAgentSessionsRequest) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-func (x *ListAgentSessionsRequest) GetAll() bool {
-	if x != nil {
-		return x.All
-	}
-	return false
-}
-
-type ListAgentSessionsResponse struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	Sessions []*AgentSession        `protobuf:"bytes,1,rep,name=sessions,proto3" json:"sessions,omitempty"`
-	Total    int64                  `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
-	// 各状态的数量（不受 status 筛选影响，受 keyword 影响）
-	CountAll      int64 `protobuf:"varint,3,opt,name=count_all,json=countAll,proto3" json:"count_all,omitempty"`
-	CountRunning  int64 `protobuf:"varint,4,opt,name=count_running,json=countRunning,proto3" json:"count_running,omitempty"`
-	CountWaiting  int64 `protobuf:"varint,5,opt,name=count_waiting,json=countWaiting,proto3" json:"count_waiting,omitempty"`
-	CountIdle     int64 `protobuf:"varint,6,opt,name=count_idle,json=countIdle,proto3" json:"count_idle,omitempty"`
-	CountError    int64 `protobuf:"varint,7,opt,name=count_error,json=countError,proto3" json:"count_error,omitempty"`
-	CountArchived int64 `protobuf:"varint,8,opt,name=count_archived,json=countArchived,proto3" json:"count_archived,omitempty"`
-	// 这一页会话的主人
-	Users []*AgentUser `protobuf:"bytes,9,rep,name=users,proto3" json:"users,omitempty"`
-	// 这一页每个会话复刻出来（没移到外层）的会话数
-	ForkCounts    map[string]int32 `protobuf:"bytes,10,rep,name=fork_counts,json=forkCounts,proto3" json:"fork_counts,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentSessionsResponse) Reset() {
-	*x = ListAgentSessionsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[21]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentSessionsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentSessionsResponse) ProtoMessage() {}
-
-func (x *ListAgentSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[21]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentSessionsResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{21}
-}
-
-func (x *ListAgentSessionsResponse) GetSessions() []*AgentSession {
-	if x != nil {
-		return x.Sessions
-	}
-	return nil
-}
-
-func (x *ListAgentSessionsResponse) GetTotal() int64 {
-	if x != nil {
-		return x.Total
-	}
-	return 0
-}
-
-func (x *ListAgentSessionsResponse) GetCountAll() int64 {
-	if x != nil {
-		return x.CountAll
-	}
-	return 0
-}
-
-func (x *ListAgentSessionsResponse) GetCountRunning() int64 {
-	if x != nil {
-		return x.CountRunning
-	}
-	return 0
-}
-
-func (x *ListAgentSessionsResponse) GetCountWaiting() int64 {
-	if x != nil {
-		return x.CountWaiting
-	}
-	return 0
-}
-
-func (x *ListAgentSessionsResponse) GetCountIdle() int64 {
-	if x != nil {
-		return x.CountIdle
-	}
-	return 0
-}
-
-func (x *ListAgentSessionsResponse) GetCountError() int64 {
-	if x != nil {
-		return x.CountError
-	}
-	return 0
-}
-
-func (x *ListAgentSessionsResponse) GetCountArchived() int64 {
-	if x != nil {
-		return x.CountArchived
-	}
-	return 0
-}
-
-func (x *ListAgentSessionsResponse) GetUsers() []*AgentUser {
-	if x != nil {
-		return x.Users
-	}
-	return nil
-}
-
-func (x *ListAgentSessionsResponse) GetForkCounts() map[string]int32 {
-	if x != nil {
-		return x.ForkCounts
-	}
-	return nil
-}
-
-// 附件：图片和文件随消息上传，工作区里的文件用路径引用
-type AgentAttachment struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// image | file | paste（粘贴的一大段文字，存成会话临时目录里的文本文件）| ref | snippet（打开的文件里选中的一段）
-	Kind string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	// snippet 是「路径:起止行」
-	Name string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Mime string `protobuf:"bytes,3,opt,name=mime,proto3" json:"mime,omitempty"`
-	// ref / snippet：相对会话目录的路径
-	Path string `protobuf:"bytes,5,opt,name=path,proto3" json:"path,omitempty"`
-	// paste 的原文；snippet 选中的文字
-	Text string `protobuf:"bytes,6,opt,name=text,proto3" json:"text,omitempty"`
-	// image / file：上传（CreateAgentUpload）的 id
-	UploadId      string `protobuf:"bytes,7,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentAttachment) Reset() {
-	*x = AgentAttachment{}
-	mi := &file_v1_agent_proto_msgTypes[22]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentAttachment) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentAttachment) ProtoMessage() {}
-
-func (x *AgentAttachment) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[22]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentAttachment.ProtoReflect.Descriptor instead.
-func (*AgentAttachment) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{22}
-}
-
-func (x *AgentAttachment) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *AgentAttachment) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentAttachment) GetMime() string {
-	if x != nil {
-		return x.Mime
-	}
-	return ""
-}
-
-func (x *AgentAttachment) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *AgentAttachment) GetText() string {
-	if x != nil {
-		return x.Text
-	}
-	return ""
-}
-
-func (x *AgentAttachment) GetUploadId() string {
-	if x != nil {
-		return x.UploadId
-	}
-	return ""
-}
-
-type CreateAgentSessionRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 空 = 不用工作区，在临时目录里运行
-	WorkspaceId string   `protobuf:"bytes,1,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	ExtraDirs   []string `protobuf:"bytes,2,rep,name=extra_dirs,json=extraDirs,proto3" json:"extra_dirs,omitempty"`
-	// 在独立工作树里运行
-	Worktree    bool               `protobuf:"varint,3,opt,name=worktree,proto3" json:"worktree,omitempty"`
-	RuntimeId   string             `protobuf:"bytes,4,opt,name=runtime_id,json=runtimeId,proto3" json:"runtime_id,omitempty"`
-	ProviderId  string             `protobuf:"bytes,5,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
-	Model       string             `protobuf:"bytes,6,opt,name=model,proto3" json:"model,omitempty"`
-	Effort      string             `protobuf:"bytes,7,opt,name=effort,proto3" json:"effort,omitempty"`
-	Mode        string             `protobuf:"bytes,8,opt,name=mode,proto3" json:"mode,omitempty"`
-	McpIds      []string           `protobuf:"bytes,9,rep,name=mcp_ids,json=mcpIds,proto3" json:"mcp_ids,omitempty"`
-	Text        string             `protobuf:"bytes,10,opt,name=text,proto3" json:"text,omitempty"`
-	Attachments []*AgentAttachment `protobuf:"bytes,11,rep,name=attachments,proto3" json:"attachments,omitempty"`
-	// Turbo（见 AgentRuntimeOptions.unrestricted）
-	Unrestricted  bool `protobuf:"varint,12,opt,name=unrestricted,proto3" json:"unrestricted,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentSessionRequest) Reset() {
-	*x = CreateAgentSessionRequest{}
-	mi := &file_v1_agent_proto_msgTypes[23]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentSessionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentSessionRequest) ProtoMessage() {}
-
-func (x *CreateAgentSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[23]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentSessionRequest.ProtoReflect.Descriptor instead.
-func (*CreateAgentSessionRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{23}
-}
-
-func (x *CreateAgentSessionRequest) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *CreateAgentSessionRequest) GetExtraDirs() []string {
-	if x != nil {
-		return x.ExtraDirs
-	}
-	return nil
-}
-
-func (x *CreateAgentSessionRequest) GetWorktree() bool {
-	if x != nil {
-		return x.Worktree
-	}
-	return false
-}
-
-func (x *CreateAgentSessionRequest) GetRuntimeId() string {
-	if x != nil {
-		return x.RuntimeId
-	}
-	return ""
-}
-
-func (x *CreateAgentSessionRequest) GetProviderId() string {
-	if x != nil {
-		return x.ProviderId
-	}
-	return ""
-}
-
-func (x *CreateAgentSessionRequest) GetModel() string {
-	if x != nil {
-		return x.Model
-	}
-	return ""
-}
-
-func (x *CreateAgentSessionRequest) GetEffort() string {
-	if x != nil {
-		return x.Effort
-	}
-	return ""
-}
-
-func (x *CreateAgentSessionRequest) GetMode() string {
-	if x != nil {
-		return x.Mode
-	}
-	return ""
-}
-
-func (x *CreateAgentSessionRequest) GetMcpIds() []string {
-	if x != nil {
-		return x.McpIds
-	}
-	return nil
-}
-
-func (x *CreateAgentSessionRequest) GetText() string {
-	if x != nil {
-		return x.Text
-	}
-	return ""
-}
-
-func (x *CreateAgentSessionRequest) GetAttachments() []*AgentAttachment {
-	if x != nil {
-		return x.Attachments
-	}
-	return nil
-}
-
-func (x *CreateAgentSessionRequest) GetUnrestricted() bool {
-	if x != nil {
-		return x.Unrestricted
-	}
-	return false
-}
-
-type CreateAgentSessionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Session       *AgentSession          `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentSessionResponse) Reset() {
-	*x = CreateAgentSessionResponse{}
-	mi := &file_v1_agent_proto_msgTypes[24]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentSessionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentSessionResponse) ProtoMessage() {}
-
-func (x *CreateAgentSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[24]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentSessionResponse.ProtoReflect.Descriptor instead.
-func (*CreateAgentSessionResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{24}
-}
-
-func (x *CreateAgentSessionResponse) GetSession() *AgentSession {
-	if x != nil {
-		return x.Session
-	}
-	return nil
-}
-
-type GetAgentSessionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentSessionRequest) Reset() {
-	*x = GetAgentSessionRequest{}
-	mi := &file_v1_agent_proto_msgTypes[25]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentSessionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentSessionRequest) ProtoMessage() {}
-
-func (x *GetAgentSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[25]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentSessionRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentSessionRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{25}
-}
-
-func (x *GetAgentSessionRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type GetAgentSessionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Session       *AgentSession          `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
-	Detail        *AgentSessionDetail    `protobuf:"bytes,2,opt,name=detail,proto3" json:"detail,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentSessionResponse) Reset() {
-	*x = GetAgentSessionResponse{}
-	mi := &file_v1_agent_proto_msgTypes[26]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentSessionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentSessionResponse) ProtoMessage() {}
-
-func (x *GetAgentSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[26]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentSessionResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentSessionResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{26}
-}
-
-func (x *GetAgentSessionResponse) GetSession() *AgentSession {
-	if x != nil {
-		return x.Session
-	}
-	return nil
-}
-
-func (x *GetAgentSessionResponse) GetDetail() *AgentSessionDetail {
-	if x != nil {
-		return x.Detail
-	}
-	return nil
-}
-
-type GetAgentSessionProcessRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentSessionProcessRequest) Reset() {
-	*x = GetAgentSessionProcessRequest{}
-	mi := &file_v1_agent_proto_msgTypes[27]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentSessionProcessRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentSessionProcessRequest) ProtoMessage() {}
-
-func (x *GetAgentSessionProcessRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[27]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentSessionProcessRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentSessionProcessRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{27}
-}
-
-func (x *GetAgentSessionProcessRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-// 会话没有进程在跑时 process 为空
-type GetAgentSessionProcessResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Process       *AgentProcess          `protobuf:"bytes,1,opt,name=process,proto3" json:"process,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentSessionProcessResponse) Reset() {
-	*x = GetAgentSessionProcessResponse{}
-	mi := &file_v1_agent_proto_msgTypes[28]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentSessionProcessResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentSessionProcessResponse) ProtoMessage() {}
-
-func (x *GetAgentSessionProcessResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[28]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentSessionProcessResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentSessionProcessResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{28}
-}
-
-func (x *GetAgentSessionProcessResponse) GetProcess() *AgentProcess {
-	if x != nil {
-		return x.Process
-	}
-	return nil
-}
-
-type PromptAgentSessionRequest struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Text        string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
-	Attachments []*AgentAttachment     `protobuf:"bytes,3,rep,name=attachments,proto3" json:"attachments,omitempty"`
-	// 一轮还没结束时：steer 插进正在做的事里（ACP v2，capabilities.steer），queue 排队、等这一轮结束再发；空同 steer
-	Mode          string `protobuf:"bytes,4,opt,name=mode,proto3" json:"mode,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PromptAgentSessionRequest) Reset() {
-	*x = PromptAgentSessionRequest{}
-	mi := &file_v1_agent_proto_msgTypes[29]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PromptAgentSessionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PromptAgentSessionRequest) ProtoMessage() {}
-
-func (x *PromptAgentSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[29]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PromptAgentSessionRequest.ProtoReflect.Descriptor instead.
-func (*PromptAgentSessionRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{29}
-}
-
-func (x *PromptAgentSessionRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *PromptAgentSessionRequest) GetText() string {
-	if x != nil {
-		return x.Text
-	}
-	return ""
-}
-
-func (x *PromptAgentSessionRequest) GetAttachments() []*AgentAttachment {
-	if x != nil {
-		return x.Attachments
-	}
-	return nil
-}
-
-func (x *PromptAgentSessionRequest) GetMode() string {
-	if x != nil {
-		return x.Mode
-	}
-	return ""
-}
-
-type PromptAgentSessionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PromptAgentSessionResponse) Reset() {
-	*x = PromptAgentSessionResponse{}
-	mi := &file_v1_agent_proto_msgTypes[30]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PromptAgentSessionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PromptAgentSessionResponse) ProtoMessage() {}
-
-func (x *PromptAgentSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[30]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PromptAgentSessionResponse.ProtoReflect.Descriptor instead.
-func (*PromptAgentSessionResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{30}
-}
-
-type CancelAgentSessionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CancelAgentSessionRequest) Reset() {
-	*x = CancelAgentSessionRequest{}
-	mi := &file_v1_agent_proto_msgTypes[31]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CancelAgentSessionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CancelAgentSessionRequest) ProtoMessage() {}
-
-func (x *CancelAgentSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[31]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CancelAgentSessionRequest.ProtoReflect.Descriptor instead.
-func (*CancelAgentSessionRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{31}
-}
-
-func (x *CancelAgentSessionRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type CancelAgentSessionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CancelAgentSessionResponse) Reset() {
-	*x = CancelAgentSessionResponse{}
-	mi := &file_v1_agent_proto_msgTypes[32]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CancelAgentSessionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CancelAgentSessionResponse) ProtoMessage() {}
-
-func (x *CancelAgentSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[32]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CancelAgentSessionResponse.ProtoReflect.Descriptor instead.
-func (*CancelAgentSessionResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{32}
-}
-
-type StopAgentSessionItemRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 工具调用所在的子 Agent 会话 id，主会话为空；只停子 Agent 时是它的会话 id
-	Sub string `protobuf:"bytes,2,opt,name=sub,proto3" json:"sub,omitempty"`
-	// 要停的工具调用 id；为空表示停 sub 这个子 Agent
-	ToolId        string `protobuf:"bytes,3,opt,name=tool_id,json=toolId,proto3" json:"tool_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *StopAgentSessionItemRequest) Reset() {
-	*x = StopAgentSessionItemRequest{}
-	mi := &file_v1_agent_proto_msgTypes[33]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *StopAgentSessionItemRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*StopAgentSessionItemRequest) ProtoMessage() {}
-
-func (x *StopAgentSessionItemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[33]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use StopAgentSessionItemRequest.ProtoReflect.Descriptor instead.
-func (*StopAgentSessionItemRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{33}
-}
-
-func (x *StopAgentSessionItemRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *StopAgentSessionItemRequest) GetSub() string {
-	if x != nil {
-		return x.Sub
-	}
-	return ""
-}
-
-func (x *StopAgentSessionItemRequest) GetToolId() string {
-	if x != nil {
-		return x.ToolId
-	}
-	return ""
-}
-
-type StopAgentSessionItemResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *StopAgentSessionItemResponse) Reset() {
-	*x = StopAgentSessionItemResponse{}
-	mi := &file_v1_agent_proto_msgTypes[34]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *StopAgentSessionItemResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*StopAgentSessionItemResponse) ProtoMessage() {}
-
-func (x *StopAgentSessionItemResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[34]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use StopAgentSessionItemResponse.ProtoReflect.Descriptor instead.
-func (*StopAgentSessionItemResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{34}
-}
-
-type DeleteAgentQueuedPromptRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	QueueId       string                 `protobuf:"bytes,2,opt,name=queue_id,json=queueId,proto3" json:"queue_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentQueuedPromptRequest) Reset() {
-	*x = DeleteAgentQueuedPromptRequest{}
-	mi := &file_v1_agent_proto_msgTypes[35]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentQueuedPromptRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentQueuedPromptRequest) ProtoMessage() {}
-
-func (x *DeleteAgentQueuedPromptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[35]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentQueuedPromptRequest.ProtoReflect.Descriptor instead.
-func (*DeleteAgentQueuedPromptRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{35}
-}
-
-func (x *DeleteAgentQueuedPromptRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *DeleteAgentQueuedPromptRequest) GetQueueId() string {
-	if x != nil {
-		return x.QueueId
-	}
-	return ""
-}
-
-type DeleteAgentQueuedPromptResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentQueuedPromptResponse) Reset() {
-	*x = DeleteAgentQueuedPromptResponse{}
-	mi := &file_v1_agent_proto_msgTypes[36]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentQueuedPromptResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentQueuedPromptResponse) ProtoMessage() {}
-
-func (x *DeleteAgentQueuedPromptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[36]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentQueuedPromptResponse.ProtoReflect.Descriptor instead.
-func (*DeleteAgentQueuedPromptResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{36}
-}
-
-type SendAgentQueuedPromptRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	QueueId       string                 `protobuf:"bytes,2,opt,name=queue_id,json=queueId,proto3" json:"queue_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SendAgentQueuedPromptRequest) Reset() {
-	*x = SendAgentQueuedPromptRequest{}
-	mi := &file_v1_agent_proto_msgTypes[37]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SendAgentQueuedPromptRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SendAgentQueuedPromptRequest) ProtoMessage() {}
-
-func (x *SendAgentQueuedPromptRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[37]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SendAgentQueuedPromptRequest.ProtoReflect.Descriptor instead.
-func (*SendAgentQueuedPromptRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{37}
-}
-
-func (x *SendAgentQueuedPromptRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *SendAgentQueuedPromptRequest) GetQueueId() string {
-	if x != nil {
-		return x.QueueId
-	}
-	return ""
-}
-
-type SendAgentQueuedPromptResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SendAgentQueuedPromptResponse) Reset() {
-	*x = SendAgentQueuedPromptResponse{}
-	mi := &file_v1_agent_proto_msgTypes[38]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SendAgentQueuedPromptResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SendAgentQueuedPromptResponse) ProtoMessage() {}
-
-func (x *SendAgentQueuedPromptResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[38]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SendAgentQueuedPromptResponse.ProtoReflect.Descriptor instead.
-func (*SendAgentQueuedPromptResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{38}
-}
-
-type ResolveAgentPermissionRequest struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	RequestId string                 `protobuf:"bytes,2,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
-	// Agent 给的选项之一
-	OptionId      string `protobuf:"bytes,3,opt,name=option_id,json=optionId,proto3" json:"option_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ResolveAgentPermissionRequest) Reset() {
-	*x = ResolveAgentPermissionRequest{}
-	mi := &file_v1_agent_proto_msgTypes[39]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ResolveAgentPermissionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ResolveAgentPermissionRequest) ProtoMessage() {}
-
-func (x *ResolveAgentPermissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[39]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ResolveAgentPermissionRequest.ProtoReflect.Descriptor instead.
-func (*ResolveAgentPermissionRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{39}
-}
-
-func (x *ResolveAgentPermissionRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ResolveAgentPermissionRequest) GetRequestId() string {
-	if x != nil {
-		return x.RequestId
-	}
-	return ""
-}
-
-func (x *ResolveAgentPermissionRequest) GetOptionId() string {
-	if x != nil {
-		return x.OptionId
-	}
-	return ""
-}
-
-type ResolveAgentPermissionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ResolveAgentPermissionResponse) Reset() {
-	*x = ResolveAgentPermissionResponse{}
-	mi := &file_v1_agent_proto_msgTypes[40]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ResolveAgentPermissionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ResolveAgentPermissionResponse) ProtoMessage() {}
-
-func (x *ResolveAgentPermissionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[40]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ResolveAgentPermissionResponse.ProtoReflect.Descriptor instead.
-func (*ResolveAgentPermissionResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{40}
-}
-
-type SetAgentSessionOptionRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// mode | model | effort
-	Kind  string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
-	Value string `protobuf:"bytes,3,opt,name=value,proto3" json:"value,omitempty"`
-	// kind = model 时：模型所属的供应商
-	ProviderId    string `protobuf:"bytes,4,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentSessionOptionRequest) Reset() {
-	*x = SetAgentSessionOptionRequest{}
-	mi := &file_v1_agent_proto_msgTypes[41]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentSessionOptionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentSessionOptionRequest) ProtoMessage() {}
-
-func (x *SetAgentSessionOptionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[41]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentSessionOptionRequest.ProtoReflect.Descriptor instead.
-func (*SetAgentSessionOptionRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{41}
-}
-
-func (x *SetAgentSessionOptionRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *SetAgentSessionOptionRequest) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *SetAgentSessionOptionRequest) GetValue() string {
-	if x != nil {
-		return x.Value
-	}
-	return ""
-}
-
-func (x *SetAgentSessionOptionRequest) GetProviderId() string {
-	if x != nil {
-		return x.ProviderId
-	}
-	return ""
-}
-
-type SetAgentSessionOptionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Session       *AgentSession          `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentSessionOptionResponse) Reset() {
-	*x = SetAgentSessionOptionResponse{}
-	mi := &file_v1_agent_proto_msgTypes[42]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentSessionOptionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentSessionOptionResponse) ProtoMessage() {}
-
-func (x *SetAgentSessionOptionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[42]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentSessionOptionResponse.ProtoReflect.Descriptor instead.
-func (*SetAgentSessionOptionResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{42}
-}
-
-func (x *SetAgentSessionOptionResponse) GetSession() *AgentSession {
-	if x != nil {
-		return x.Session
-	}
-	return nil
-}
-
-type RenameAgentSessionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RenameAgentSessionRequest) Reset() {
-	*x = RenameAgentSessionRequest{}
-	mi := &file_v1_agent_proto_msgTypes[43]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RenameAgentSessionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RenameAgentSessionRequest) ProtoMessage() {}
-
-func (x *RenameAgentSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[43]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RenameAgentSessionRequest.ProtoReflect.Descriptor instead.
-func (*RenameAgentSessionRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{43}
-}
-
-func (x *RenameAgentSessionRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *RenameAgentSessionRequest) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-type RenameAgentSessionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RenameAgentSessionResponse) Reset() {
-	*x = RenameAgentSessionResponse{}
-	mi := &file_v1_agent_proto_msgTypes[44]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RenameAgentSessionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RenameAgentSessionResponse) ProtoMessage() {}
-
-func (x *RenameAgentSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[44]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RenameAgentSessionResponse.ProtoReflect.Descriptor instead.
-func (*RenameAgentSessionResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{44}
-}
-
-type ForkAgentSessionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Worktree      bool                   `protobuf:"varint,2,opt,name=worktree,proto3" json:"worktree,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ForkAgentSessionRequest) Reset() {
-	*x = ForkAgentSessionRequest{}
-	mi := &file_v1_agent_proto_msgTypes[45]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ForkAgentSessionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ForkAgentSessionRequest) ProtoMessage() {}
-
-func (x *ForkAgentSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[45]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ForkAgentSessionRequest.ProtoReflect.Descriptor instead.
-func (*ForkAgentSessionRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{45}
-}
-
-func (x *ForkAgentSessionRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ForkAgentSessionRequest) GetWorktree() bool {
-	if x != nil {
-		return x.Worktree
-	}
-	return false
-}
-
-type ForkAgentSessionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Session       *AgentSession          `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ForkAgentSessionResponse) Reset() {
-	*x = ForkAgentSessionResponse{}
-	mi := &file_v1_agent_proto_msgTypes[46]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ForkAgentSessionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ForkAgentSessionResponse) ProtoMessage() {}
-
-func (x *ForkAgentSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[46]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ForkAgentSessionResponse.ProtoReflect.Descriptor instead.
-func (*ForkAgentSessionResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{46}
-}
-
-func (x *ForkAgentSessionResponse) GetSession() *AgentSession {
-	if x != nil {
-		return x.Session
-	}
-	return nil
-}
-
-type DetachAgentSessionRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DetachAgentSessionRequest) Reset() {
-	*x = DetachAgentSessionRequest{}
-	mi := &file_v1_agent_proto_msgTypes[47]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DetachAgentSessionRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DetachAgentSessionRequest) ProtoMessage() {}
-
-func (x *DetachAgentSessionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[47]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DetachAgentSessionRequest.ProtoReflect.Descriptor instead.
-func (*DetachAgentSessionRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{47}
-}
-
-func (x *DetachAgentSessionRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type DetachAgentSessionResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DetachAgentSessionResponse) Reset() {
-	*x = DetachAgentSessionResponse{}
-	mi := &file_v1_agent_proto_msgTypes[48]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DetachAgentSessionResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DetachAgentSessionResponse) ProtoMessage() {}
-
-func (x *DetachAgentSessionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[48]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DetachAgentSessionResponse.ProtoReflect.Descriptor instead.
-func (*DetachAgentSessionResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{48}
-}
-
-type ArchiveAgentSessionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
-	Archived      bool                   `protobuf:"varint,2,opt,name=archived,proto3" json:"archived,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ArchiveAgentSessionsRequest) Reset() {
-	*x = ArchiveAgentSessionsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[49]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ArchiveAgentSessionsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ArchiveAgentSessionsRequest) ProtoMessage() {}
-
-func (x *ArchiveAgentSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[49]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ArchiveAgentSessionsRequest.ProtoReflect.Descriptor instead.
-func (*ArchiveAgentSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{49}
-}
-
-func (x *ArchiveAgentSessionsRequest) GetIds() []string {
-	if x != nil {
-		return x.Ids
-	}
-	return nil
-}
-
-func (x *ArchiveAgentSessionsRequest) GetArchived() bool {
-	if x != nil {
-		return x.Archived
-	}
-	return false
-}
-
-type ArchiveAgentSessionsResponse struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Changed int32                  `protobuf:"varint,1,opt,name=changed,proto3" json:"changed,omitempty"`
-	// 还在运行、没有归档的数量
-	Skipped       int32 `protobuf:"varint,2,opt,name=skipped,proto3" json:"skipped,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ArchiveAgentSessionsResponse) Reset() {
-	*x = ArchiveAgentSessionsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[50]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ArchiveAgentSessionsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ArchiveAgentSessionsResponse) ProtoMessage() {}
-
-func (x *ArchiveAgentSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[50]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ArchiveAgentSessionsResponse.ProtoReflect.Descriptor instead.
-func (*ArchiveAgentSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{50}
-}
-
-func (x *ArchiveAgentSessionsResponse) GetChanged() int32 {
-	if x != nil {
-		return x.Changed
-	}
-	return 0
-}
-
-func (x *ArchiveAgentSessionsResponse) GetSkipped() int32 {
-	if x != nil {
-		return x.Skipped
-	}
-	return 0
-}
-
-type DeleteAgentSessionsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Ids   []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
-	// 连同复刻出来的会话一起删；否则把它们移到外层保留
-	WithForks     bool `protobuf:"varint,2,opt,name=with_forks,json=withForks,proto3" json:"with_forks,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentSessionsRequest) Reset() {
-	*x = DeleteAgentSessionsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[51]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentSessionsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentSessionsRequest) ProtoMessage() {}
-
-func (x *DeleteAgentSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[51]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentSessionsRequest.ProtoReflect.Descriptor instead.
-func (*DeleteAgentSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{51}
-}
-
-func (x *DeleteAgentSessionsRequest) GetIds() []string {
-	if x != nil {
-		return x.Ids
-	}
-	return nil
-}
-
-func (x *DeleteAgentSessionsRequest) GetWithForks() bool {
-	if x != nil {
-		return x.WithForks
-	}
-	return false
-}
-
-type DeleteAgentSessionsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Deleted       int32                  `protobuf:"varint,1,opt,name=deleted,proto3" json:"deleted,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentSessionsResponse) Reset() {
-	*x = DeleteAgentSessionsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[52]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentSessionsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentSessionsResponse) ProtoMessage() {}
-
-func (x *DeleteAgentSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[52]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentSessionsResponse.ProtoReflect.Descriptor instead.
-func (*DeleteAgentSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{52}
-}
-
-func (x *DeleteAgentSessionsResponse) GetDeleted() int32 {
-	if x != nil {
-		return x.Deleted
-	}
-	return 0
-}
-
-type PurgeAgentSessionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PurgeAgentSessionsRequest) Reset() {
-	*x = PurgeAgentSessionsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[53]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PurgeAgentSessionsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PurgeAgentSessionsRequest) ProtoMessage() {}
-
-func (x *PurgeAgentSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[53]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PurgeAgentSessionsRequest.ProtoReflect.Descriptor instead.
-func (*PurgeAgentSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{53}
-}
-
-type PurgeAgentSessionsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Deleted       int32                  `protobuf:"varint,1,opt,name=deleted,proto3" json:"deleted,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PurgeAgentSessionsResponse) Reset() {
-	*x = PurgeAgentSessionsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[54]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PurgeAgentSessionsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PurgeAgentSessionsResponse) ProtoMessage() {}
-
-func (x *PurgeAgentSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[54]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PurgeAgentSessionsResponse.ProtoReflect.Descriptor instead.
-func (*PurgeAgentSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{54}
-}
-
-func (x *PurgeAgentSessionsResponse) GetDeleted() int32 {
-	if x != nil {
-		return x.Deleted
-	}
-	return 0
-}
-
-type ExportAgentSessionsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ids           []string               `protobuf:"bytes,1,rep,name=ids,proto3" json:"ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ExportAgentSessionsRequest) Reset() {
-	*x = ExportAgentSessionsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[55]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ExportAgentSessionsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ExportAgentSessionsRequest) ProtoMessage() {}
-
-func (x *ExportAgentSessionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[55]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ExportAgentSessionsRequest.ProtoReflect.Descriptor instead.
-func (*ExportAgentSessionsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{55}
-}
-
-func (x *ExportAgentSessionsRequest) GetIds() []string {
-	if x != nil {
-		return x.Ids
-	}
-	return nil
-}
-
-type ExportAgentSessionsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Sessions      []*AgentSessionExport  `protobuf:"bytes,1,rep,name=sessions,proto3" json:"sessions,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ExportAgentSessionsResponse) Reset() {
-	*x = ExportAgentSessionsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[56]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ExportAgentSessionsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ExportAgentSessionsResponse) ProtoMessage() {}
-
-func (x *ExportAgentSessionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[56]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ExportAgentSessionsResponse.ProtoReflect.Descriptor instead.
-func (*ExportAgentSessionsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{56}
-}
-
-func (x *ExportAgentSessionsResponse) GetSessions() []*AgentSessionExport {
-	if x != nil {
-		return x.Sessions
-	}
-	return nil
-}
-
-type AgentSessionExport struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Session *AgentSession          `protobuf:"bytes,1,opt,name=session,proto3" json:"session,omitempty"`
-	// 这个会话的全部事件（JSON 数组，和 WebSocket 里的事件同一个格式）
-	Events        string `protobuf:"bytes,2,opt,name=events,proto3" json:"events,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentSessionExport) Reset() {
-	*x = AgentSessionExport{}
-	mi := &file_v1_agent_proto_msgTypes[57]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentSessionExport) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentSessionExport) ProtoMessage() {}
-
-func (x *AgentSessionExport) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[57]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentSessionExport.ProtoReflect.Descriptor instead.
-func (*AgentSessionExport) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{57}
-}
-
-func (x *AgentSessionExport) GetSession() *AgentSession {
-	if x != nil {
-		return x.Session
-	}
-	return nil
-}
-
-func (x *AgentSessionExport) GetEvents() string {
-	if x != nil {
-		return x.Events
-	}
-	return ""
-}
-
-// 改动列表里的一个文件（路径都相对仓库，正斜杠）
-type AgentGitFile struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Path  string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	// 改名、复制前的路径
-	OrigPath string `protobuf:"bytes,2,opt,name=orig_path,json=origPath,proto3" json:"orig_path,omitempty"`
-	// M 修改 | A 新增 | D 删除 | R 改名 | C 复制 | T 类型变了 | U 没跟踪；冲突的是两边的状态（UU、AA、DU……）
-	Kind    string `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
-	Added   int32  `protobuf:"varint,4,opt,name=added,proto3" json:"added,omitempty"`
-	Deleted int32  `protobuf:"varint,5,opt,name=deleted,proto3" json:"deleted,omitempty"`
-	// 不是文本，没有增删行数
-	Binary        bool `protobuf:"varint,6,opt,name=binary,proto3" json:"binary,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentGitFile) Reset() {
-	*x = AgentGitFile{}
-	mi := &file_v1_agent_proto_msgTypes[58]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentGitFile) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentGitFile) ProtoMessage() {}
-
-func (x *AgentGitFile) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[58]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentGitFile.ProtoReflect.Descriptor instead.
-func (*AgentGitFile) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{58}
-}
-
-func (x *AgentGitFile) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *AgentGitFile) GetOrigPath() string {
-	if x != nil {
-		return x.OrigPath
-	}
-	return ""
-}
-
-func (x *AgentGitFile) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *AgentGitFile) GetAdded() int32 {
-	if x != nil {
-		return x.Added
-	}
-	return 0
-}
-
-func (x *AgentGitFile) GetDeleted() int32 {
-	if x != nil {
-		return x.Deleted
-	}
-	return 0
-}
-
-func (x *AgentGitFile) GetBinary() bool {
-	if x != nil {
-		return x.Binary
-	}
-	return false
-}
-
-// 一个仓库的状态
-type AgentGitStatus struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 仓库相对会话目录的路径；会话目录本身是仓库时为空
-	Repo string `protobuf:"bytes,1,opt,name=repo,proto3" json:"repo,omitempty"`
-	// 当前分支；游离 HEAD 时为空
-	Branch string `protobuf:"bytes,2,opt,name=branch,proto3" json:"branch,omitempty"`
-	// HEAD 的短哈希；还没有提交时为空
-	Head     string `protobuf:"bytes,3,opt,name=head,proto3" json:"head,omitempty"`
-	Upstream string `protobuf:"bytes,4,opt,name=upstream,proto3" json:"upstream,omitempty"`
-	// 上游分支已经在远程上删掉了
-	UpstreamGone bool  `protobuf:"varint,5,opt,name=upstream_gone,json=upstreamGone,proto3" json:"upstream_gone,omitempty"`
-	Ahead        int32 `protobuf:"varint,6,opt,name=ahead,proto3" json:"ahead,omitempty"`
-	Behind       int32 `protobuf:"varint,7,opt,name=behind,proto3" json:"behind,omitempty"`
-	// 进行中的操作：merge | rebase | am | cherry-pick | revert | bisect，没有为空
-	Operation string `protobuf:"bytes,8,opt,name=operation,proto3" json:"operation,omitempty"`
-	// 合并进来的分支、拣选 / 还原的提交，或者正在变基的分支
-	OperationRef string `protobuf:"bytes,9,opt,name=operation_ref,json=operationRef,proto3" json:"operation_ref,omitempty"`
-	// 变基到的提交
-	OperationOnto string `protobuf:"bytes,10,opt,name=operation_onto,json=operationOnto,proto3" json:"operation_onto,omitempty"`
-	// 变基进行到第几个、一共几个
-	OperationStep  int32           `protobuf:"varint,11,opt,name=operation_step,json=operationStep,proto3" json:"operation_step,omitempty"`
-	OperationTotal int32           `protobuf:"varint,12,opt,name=operation_total,json=operationTotal,proto3" json:"operation_total,omitempty"`
-	Staged         []*AgentGitFile `protobuf:"bytes,13,rep,name=staged,proto3" json:"staged,omitempty"`
-	// 工作区的改动，包括没跟踪的新文件
-	Unstaged   []*AgentGitFile `protobuf:"bytes,14,rep,name=unstaged,proto3" json:"unstaged,omitempty"`
-	Conflicted []*AgentGitFile `protobuf:"bytes,15,rep,name=conflicted,proto3" json:"conflicted,omitempty"`
-	Stashes    int32           `protobuf:"varint,16,opt,name=stashes,proto3" json:"stashes,omitempty"`
-	Remotes    []string        `protobuf:"bytes,17,rep,name=remotes,proto3" json:"remotes,omitempty"`
-	// 改动的文件太多，只列了前面一部分
-	Truncated bool `protobuf:"varint,18,opt,name=truncated,proto3" json:"truncated,omitempty"`
-	// 上一次提交的完整说明（修改上一次提交时放进输入框）
-	LastMessage   string `protobuf:"bytes,19,opt,name=last_message,json=lastMessage,proto3" json:"last_message,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentGitStatus) Reset() {
-	*x = AgentGitStatus{}
-	mi := &file_v1_agent_proto_msgTypes[59]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentGitStatus) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentGitStatus) ProtoMessage() {}
-
-func (x *AgentGitStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[59]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentGitStatus.ProtoReflect.Descriptor instead.
-func (*AgentGitStatus) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{59}
-}
-
-func (x *AgentGitStatus) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *AgentGitStatus) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-func (x *AgentGitStatus) GetHead() string {
-	if x != nil {
-		return x.Head
-	}
-	return ""
-}
-
-func (x *AgentGitStatus) GetUpstream() string {
-	if x != nil {
-		return x.Upstream
-	}
-	return ""
-}
-
-func (x *AgentGitStatus) GetUpstreamGone() bool {
-	if x != nil {
-		return x.UpstreamGone
-	}
-	return false
-}
-
-func (x *AgentGitStatus) GetAhead() int32 {
-	if x != nil {
-		return x.Ahead
-	}
-	return 0
-}
-
-func (x *AgentGitStatus) GetBehind() int32 {
-	if x != nil {
-		return x.Behind
-	}
-	return 0
-}
-
-func (x *AgentGitStatus) GetOperation() string {
-	if x != nil {
-		return x.Operation
-	}
-	return ""
-}
-
-func (x *AgentGitStatus) GetOperationRef() string {
-	if x != nil {
-		return x.OperationRef
-	}
-	return ""
-}
-
-func (x *AgentGitStatus) GetOperationOnto() string {
-	if x != nil {
-		return x.OperationOnto
-	}
-	return ""
-}
-
-func (x *AgentGitStatus) GetOperationStep() int32 {
-	if x != nil {
-		return x.OperationStep
-	}
-	return 0
-}
-
-func (x *AgentGitStatus) GetOperationTotal() int32 {
-	if x != nil {
-		return x.OperationTotal
-	}
-	return 0
-}
-
-func (x *AgentGitStatus) GetStaged() []*AgentGitFile {
-	if x != nil {
-		return x.Staged
-	}
-	return nil
-}
-
-func (x *AgentGitStatus) GetUnstaged() []*AgentGitFile {
-	if x != nil {
-		return x.Unstaged
-	}
-	return nil
-}
-
-func (x *AgentGitStatus) GetConflicted() []*AgentGitFile {
-	if x != nil {
-		return x.Conflicted
-	}
-	return nil
-}
-
-func (x *AgentGitStatus) GetStashes() int32 {
-	if x != nil {
-		return x.Stashes
-	}
-	return 0
-}
-
-func (x *AgentGitStatus) GetRemotes() []string {
-	if x != nil {
-		return x.Remotes
-	}
-	return nil
-}
-
-func (x *AgentGitStatus) GetTruncated() bool {
-	if x != nil {
-		return x.Truncated
-	}
-	return false
-}
-
-func (x *AgentGitStatus) GetLastMessage() string {
-	if x != nil {
-		return x.LastMessage
-	}
-	return ""
-}
-
-type GetAgentGitStatusRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentGitStatusRequest) Reset() {
-	*x = GetAgentGitStatusRequest{}
-	mi := &file_v1_agent_proto_msgTypes[60]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentGitStatusRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentGitStatusRequest) ProtoMessage() {}
-
-func (x *GetAgentGitStatusRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[60]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentGitStatusRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentGitStatusRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{60}
-}
-
-func (x *GetAgentGitStatusRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type GetAgentGitStatusResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 会话目录本身是仓库时只有它一个；否则是它下面几层里找到的仓库；都没有时为空
-	Repos         []*AgentGitStatus `protobuf:"bytes,1,rep,name=repos,proto3" json:"repos,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentGitStatusResponse) Reset() {
-	*x = GetAgentGitStatusResponse{}
-	mi := &file_v1_agent_proto_msgTypes[61]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentGitStatusResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentGitStatusResponse) ProtoMessage() {}
-
-func (x *GetAgentGitStatusResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[61]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentGitStatusResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentGitStatusResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{61}
-}
-
-func (x *GetAgentGitStatusResponse) GetRepos() []*AgentGitStatus {
-	if x != nil {
-		return x.Repos
-	}
-	return nil
-}
-
-type GetAgentGitDiffRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	Path  string                 `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
-	// 改名前的路径（暂存区里的改名、提交里的改名）
-	OrigPath string `protobuf:"bytes,4,opt,name=orig_path,json=origPath,proto3" json:"orig_path,omitempty"`
-	// unstaged（工作区相对暂存区）| staged（暂存区相对 HEAD）| conflict（冲突的文件现在的内容）|
-	// commit（某次提交相对它的第一个父提交）| stash（某个储藏）| head（整个仓库相对 HEAD 的补丁，path 为空）
-	Source string `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
-	// commit、stash 时的哈希
-	Ref           string `protobuf:"bytes,6,opt,name=ref,proto3" json:"ref,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentGitDiffRequest) Reset() {
-	*x = GetAgentGitDiffRequest{}
-	mi := &file_v1_agent_proto_msgTypes[62]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentGitDiffRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentGitDiffRequest) ProtoMessage() {}
-
-func (x *GetAgentGitDiffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[62]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentGitDiffRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentGitDiffRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{62}
-}
-
-func (x *GetAgentGitDiffRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *GetAgentGitDiffRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *GetAgentGitDiffRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *GetAgentGitDiffRequest) GetOrigPath() string {
-	if x != nil {
-		return x.OrigPath
-	}
-	return ""
-}
-
-func (x *GetAgentGitDiffRequest) GetSource() string {
-	if x != nil {
-		return x.Source
-	}
-	return ""
-}
-
-func (x *GetAgentGitDiffRequest) GetRef() string {
-	if x != nil {
-		return x.Ref
-	}
-	return ""
-}
-
-type GetAgentGitDiffResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 从 @@ 开始的各段；head 时是带文件头的完整补丁
-	Patch  string `protobuf:"bytes,1,opt,name=patch,proto3" json:"patch,omitempty"`
-	Binary bool   `protobuf:"varint,2,opt,name=binary,proto3" json:"binary,omitempty"`
-	// 太大，没给
-	TooLarge      bool `protobuf:"varint,3,opt,name=too_large,json=tooLarge,proto3" json:"too_large,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentGitDiffResponse) Reset() {
-	*x = GetAgentGitDiffResponse{}
-	mi := &file_v1_agent_proto_msgTypes[63]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentGitDiffResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentGitDiffResponse) ProtoMessage() {}
-
-func (x *GetAgentGitDiffResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[63]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentGitDiffResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentGitDiffResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{63}
-}
-
-func (x *GetAgentGitDiffResponse) GetPatch() string {
-	if x != nil {
-		return x.Patch
-	}
-	return ""
-}
-
-func (x *GetAgentGitDiffResponse) GetBinary() bool {
-	if x != nil {
-		return x.Binary
-	}
-	return false
-}
-
-func (x *GetAgentGitDiffResponse) GetTooLarge() bool {
-	if x != nil {
-		return x.TooLarge
-	}
-	return false
-}
-
-type UpdateAgentGitFilesRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	// stage | unstage | discard | ours（采用当前）| theirs（采用传入）| resolve（标记已解决）| ignore（加进 .gitignore）
-	Action string   `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
-	Paths  []string `protobuf:"bytes,4,rep,name=paths,proto3" json:"paths,omitempty"`
-	// stage、unstage、discard 时对全部文件
-	All           bool `protobuf:"varint,5,opt,name=all,proto3" json:"all,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentGitFilesRequest) Reset() {
-	*x = UpdateAgentGitFilesRequest{}
-	mi := &file_v1_agent_proto_msgTypes[64]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentGitFilesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentGitFilesRequest) ProtoMessage() {}
-
-func (x *UpdateAgentGitFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[64]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentGitFilesRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentGitFilesRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{64}
-}
-
-func (x *UpdateAgentGitFilesRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitFilesRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitFilesRequest) GetAction() string {
-	if x != nil {
-		return x.Action
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitFilesRequest) GetPaths() []string {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
-}
-
-func (x *UpdateAgentGitFilesRequest) GetAll() bool {
-	if x != nil {
-		return x.All
-	}
-	return false
-}
-
-type UpdateAgentGitFilesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentGitFilesResponse) Reset() {
-	*x = UpdateAgentGitFilesResponse{}
-	mi := &file_v1_agent_proto_msgTypes[65]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentGitFilesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentGitFilesResponse) ProtoMessage() {}
-
-func (x *UpdateAgentGitFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[65]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentGitFilesResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentGitFilesResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{65}
-}
-
-type ApplyAgentGitLinesRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	Path  string                 `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
-	// stage（从工作区的 diff 暂存）| unstage（从暂存区的 diff 取消暂存）| discard（撤销工作区里的这几行）
-	Action string `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"`
-	// 页面上显示的那份 diff（从 @@ 开始）；文件在这期间又改过的话 git 会拒绝
-	Patch string `protobuf:"bytes,5,opt,name=patch,proto3" json:"patch,omitempty"`
-	// 选中的行：patch 按换行拆开后的序号（只算 + 和 - 行）
-	Lines         []int32 `protobuf:"varint,6,rep,packed,name=lines,proto3" json:"lines,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ApplyAgentGitLinesRequest) Reset() {
-	*x = ApplyAgentGitLinesRequest{}
-	mi := &file_v1_agent_proto_msgTypes[66]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ApplyAgentGitLinesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ApplyAgentGitLinesRequest) ProtoMessage() {}
-
-func (x *ApplyAgentGitLinesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[66]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ApplyAgentGitLinesRequest.ProtoReflect.Descriptor instead.
-func (*ApplyAgentGitLinesRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{66}
-}
-
-func (x *ApplyAgentGitLinesRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ApplyAgentGitLinesRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *ApplyAgentGitLinesRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *ApplyAgentGitLinesRequest) GetAction() string {
-	if x != nil {
-		return x.Action
-	}
-	return ""
-}
-
-func (x *ApplyAgentGitLinesRequest) GetPatch() string {
-	if x != nil {
-		return x.Patch
-	}
-	return ""
-}
-
-func (x *ApplyAgentGitLinesRequest) GetLines() []int32 {
-	if x != nil {
-		return x.Lines
-	}
-	return nil
-}
-
-type ApplyAgentGitLinesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ApplyAgentGitLinesResponse) Reset() {
-	*x = ApplyAgentGitLinesResponse{}
-	mi := &file_v1_agent_proto_msgTypes[67]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ApplyAgentGitLinesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ApplyAgentGitLinesResponse) ProtoMessage() {}
-
-func (x *ApplyAgentGitLinesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[67]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ApplyAgentGitLinesResponse.ProtoReflect.Descriptor instead.
-func (*ApplyAgentGitLinesResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{67}
-}
-
-type CommitAgentGitRequest struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Id      string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo    string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	Message string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	// 修改上一次提交；说明为空时沿用原来的
-	Amend bool `protobuf:"varint,4,opt,name=amend,proto3" json:"amend,omitempty"`
-	// 先暂存全部改动
-	All bool `protobuf:"varint,5,opt,name=all,proto3" json:"all,omitempty"`
-	// 不跑提交钩子
-	NoVerify bool `protobuf:"varint,6,opt,name=no_verify,json=noVerify,proto3" json:"no_verify,omitempty"`
-	// 加上 Signed-off-by
-	Signoff       bool `protobuf:"varint,7,opt,name=signoff,proto3" json:"signoff,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CommitAgentGitRequest) Reset() {
-	*x = CommitAgentGitRequest{}
-	mi := &file_v1_agent_proto_msgTypes[68]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CommitAgentGitRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CommitAgentGitRequest) ProtoMessage() {}
-
-func (x *CommitAgentGitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[68]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CommitAgentGitRequest.ProtoReflect.Descriptor instead.
-func (*CommitAgentGitRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{68}
-}
-
-func (x *CommitAgentGitRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *CommitAgentGitRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *CommitAgentGitRequest) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *CommitAgentGitRequest) GetAmend() bool {
-	if x != nil {
-		return x.Amend
-	}
-	return false
-}
-
-func (x *CommitAgentGitRequest) GetAll() bool {
-	if x != nil {
-		return x.All
-	}
-	return false
-}
-
-func (x *CommitAgentGitRequest) GetNoVerify() bool {
-	if x != nil {
-		return x.NoVerify
-	}
-	return false
-}
-
-func (x *CommitAgentGitRequest) GetSignoff() bool {
-	if x != nil {
-		return x.Signoff
-	}
-	return false
-}
-
-type CommitAgentGitResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 新提交的短哈希
-	Head          string `protobuf:"bytes,1,opt,name=head,proto3" json:"head,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CommitAgentGitResponse) Reset() {
-	*x = CommitAgentGitResponse{}
-	mi := &file_v1_agent_proto_msgTypes[69]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CommitAgentGitResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CommitAgentGitResponse) ProtoMessage() {}
-
-func (x *CommitAgentGitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[69]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CommitAgentGitResponse.ProtoReflect.Descriptor instead.
-func (*CommitAgentGitResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{69}
-}
-
-func (x *CommitAgentGitResponse) GetHead() string {
-	if x != nil {
-		return x.Head
-	}
-	return ""
-}
-
-type GenerateAgentGitMessageRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo          string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GenerateAgentGitMessageRequest) Reset() {
-	*x = GenerateAgentGitMessageRequest{}
-	mi := &file_v1_agent_proto_msgTypes[70]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GenerateAgentGitMessageRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GenerateAgentGitMessageRequest) ProtoMessage() {}
-
-func (x *GenerateAgentGitMessageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[70]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GenerateAgentGitMessageRequest.ProtoReflect.Descriptor instead.
-func (*GenerateAgentGitMessageRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{70}
-}
-
-func (x *GenerateAgentGitMessageRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *GenerateAgentGitMessageRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-type GenerateAgentGitMessageResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Message       string                 `protobuf:"bytes,1,opt,name=message,proto3" json:"message,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GenerateAgentGitMessageResponse) Reset() {
-	*x = GenerateAgentGitMessageResponse{}
-	mi := &file_v1_agent_proto_msgTypes[71]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GenerateAgentGitMessageResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GenerateAgentGitMessageResponse) ProtoMessage() {}
-
-func (x *GenerateAgentGitMessageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[71]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GenerateAgentGitMessageResponse.ProtoReflect.Descriptor instead.
-func (*GenerateAgentGitMessageResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{71}
-}
-
-func (x *GenerateAgentGitMessageResponse) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-type ResetAgentGitRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	// 提交：哈希、HEAD~1……
-	Target string `protobuf:"bytes,3,opt,name=target,proto3" json:"target,omitempty"`
-	// soft（改动留在暂存区）| mixed（留在工作区）| hard（全部丢掉）
-	Mode          string `protobuf:"bytes,4,opt,name=mode,proto3" json:"mode,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ResetAgentGitRequest) Reset() {
-	*x = ResetAgentGitRequest{}
-	mi := &file_v1_agent_proto_msgTypes[72]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ResetAgentGitRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ResetAgentGitRequest) ProtoMessage() {}
-
-func (x *ResetAgentGitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[72]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ResetAgentGitRequest.ProtoReflect.Descriptor instead.
-func (*ResetAgentGitRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{72}
-}
-
-func (x *ResetAgentGitRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ResetAgentGitRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *ResetAgentGitRequest) GetTarget() string {
-	if x != nil {
-		return x.Target
-	}
-	return ""
-}
-
-func (x *ResetAgentGitRequest) GetMode() string {
-	if x != nil {
-		return x.Mode
-	}
-	return ""
-}
-
-type ResetAgentGitResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ResetAgentGitResponse) Reset() {
-	*x = ResetAgentGitResponse{}
-	mi := &file_v1_agent_proto_msgTypes[73]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ResetAgentGitResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ResetAgentGitResponse) ProtoMessage() {}
-
-func (x *ResetAgentGitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[73]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ResetAgentGitResponse.ProtoReflect.Descriptor instead.
-func (*ResetAgentGitResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{73}
-}
-
-type AgentGitBranch struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 本地分支名，或者远程分支的「远程/分支」
-	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// 指向的提交（短哈希）和它的说明、时间
-	Commit        string                 `protobuf:"bytes,2,opt,name=commit,proto3" json:"commit,omitempty"`
-	Subject       string                 `protobuf:"bytes,3,opt,name=subject,proto3" json:"subject,omitempty"`
-	Date          *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date,proto3" json:"date,omitempty"`
-	Current       bool                   `protobuf:"varint,5,opt,name=current,proto3" json:"current,omitempty"`
-	Upstream      string                 `protobuf:"bytes,6,opt,name=upstream,proto3" json:"upstream,omitempty"`
-	UpstreamGone  bool                   `protobuf:"varint,7,opt,name=upstream_gone,json=upstreamGone,proto3" json:"upstream_gone,omitempty"`
-	Ahead         int32                  `protobuf:"varint,8,opt,name=ahead,proto3" json:"ahead,omitempty"`
-	Behind        int32                  `protobuf:"varint,9,opt,name=behind,proto3" json:"behind,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentGitBranch) Reset() {
-	*x = AgentGitBranch{}
-	mi := &file_v1_agent_proto_msgTypes[74]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentGitBranch) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentGitBranch) ProtoMessage() {}
-
-func (x *AgentGitBranch) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[74]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentGitBranch.ProtoReflect.Descriptor instead.
-func (*AgentGitBranch) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{74}
-}
-
-func (x *AgentGitBranch) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentGitBranch) GetCommit() string {
-	if x != nil {
-		return x.Commit
-	}
-	return ""
-}
-
-func (x *AgentGitBranch) GetSubject() string {
-	if x != nil {
-		return x.Subject
-	}
-	return ""
-}
-
-func (x *AgentGitBranch) GetDate() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Date
-	}
-	return nil
-}
-
-func (x *AgentGitBranch) GetCurrent() bool {
-	if x != nil {
-		return x.Current
-	}
-	return false
-}
-
-func (x *AgentGitBranch) GetUpstream() string {
-	if x != nil {
-		return x.Upstream
-	}
-	return ""
-}
-
-func (x *AgentGitBranch) GetUpstreamGone() bool {
-	if x != nil {
-		return x.UpstreamGone
-	}
-	return false
-}
-
-func (x *AgentGitBranch) GetAhead() int32 {
-	if x != nil {
-		return x.Ahead
-	}
-	return 0
-}
-
-func (x *AgentGitBranch) GetBehind() int32 {
-	if x != nil {
-		return x.Behind
-	}
-	return 0
-}
-
-type AgentGitTag struct {
-	state  protoimpl.MessageState `protogen:"open.v1"`
-	Name   string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Commit string                 `protobuf:"bytes,2,opt,name=commit,proto3" json:"commit,omitempty"`
-	// 附注标签的说明，轻量标签是它指向的提交的说明
-	Subject       string                 `protobuf:"bytes,3,opt,name=subject,proto3" json:"subject,omitempty"`
-	Date          *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=date,proto3" json:"date,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentGitTag) Reset() {
-	*x = AgentGitTag{}
-	mi := &file_v1_agent_proto_msgTypes[75]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentGitTag) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentGitTag) ProtoMessage() {}
-
-func (x *AgentGitTag) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[75]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentGitTag.ProtoReflect.Descriptor instead.
-func (*AgentGitTag) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{75}
-}
-
-func (x *AgentGitTag) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentGitTag) GetCommit() string {
-	if x != nil {
-		return x.Commit
-	}
-	return ""
-}
-
-func (x *AgentGitTag) GetSubject() string {
-	if x != nil {
-		return x.Subject
-	}
-	return ""
-}
-
-func (x *AgentGitTag) GetDate() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Date
-	}
-	return nil
-}
-
-type AgentGitRemote struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	FetchUrl      string                 `protobuf:"bytes,2,opt,name=fetch_url,json=fetchUrl,proto3" json:"fetch_url,omitempty"`
-	PushUrl       string                 `protobuf:"bytes,3,opt,name=push_url,json=pushUrl,proto3" json:"push_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentGitRemote) Reset() {
-	*x = AgentGitRemote{}
-	mi := &file_v1_agent_proto_msgTypes[76]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentGitRemote) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentGitRemote) ProtoMessage() {}
-
-func (x *AgentGitRemote) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[76]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentGitRemote.ProtoReflect.Descriptor instead.
-func (*AgentGitRemote) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{76}
-}
-
-func (x *AgentGitRemote) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentGitRemote) GetFetchUrl() string {
-	if x != nil {
-		return x.FetchUrl
-	}
-	return ""
-}
-
-func (x *AgentGitRemote) GetPushUrl() string {
-	if x != nil {
-		return x.PushUrl
-	}
-	return ""
-}
-
-type ListAgentGitRefsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo          string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentGitRefsRequest) Reset() {
-	*x = ListAgentGitRefsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[77]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentGitRefsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentGitRefsRequest) ProtoMessage() {}
-
-func (x *ListAgentGitRefsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[77]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentGitRefsRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentGitRefsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{77}
-}
-
-func (x *ListAgentGitRefsRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ListAgentGitRefsRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-type ListAgentGitRefsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 当前分支在前，其余按最近提交
-	Branches       []*AgentGitBranch `protobuf:"bytes,1,rep,name=branches,proto3" json:"branches,omitempty"`
-	RemoteBranches []*AgentGitBranch `protobuf:"bytes,2,rep,name=remote_branches,json=remoteBranches,proto3" json:"remote_branches,omitempty"`
-	Tags           []*AgentGitTag    `protobuf:"bytes,3,rep,name=tags,proto3" json:"tags,omitempty"`
-	Remotes        []*AgentGitRemote `protobuf:"bytes,4,rep,name=remotes,proto3" json:"remotes,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
-}
-
-func (x *ListAgentGitRefsResponse) Reset() {
-	*x = ListAgentGitRefsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[78]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentGitRefsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentGitRefsResponse) ProtoMessage() {}
-
-func (x *ListAgentGitRefsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[78]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentGitRefsResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentGitRefsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{78}
-}
-
-func (x *ListAgentGitRefsResponse) GetBranches() []*AgentGitBranch {
-	if x != nil {
-		return x.Branches
-	}
-	return nil
-}
-
-func (x *ListAgentGitRefsResponse) GetRemoteBranches() []*AgentGitBranch {
-	if x != nil {
-		return x.RemoteBranches
-	}
-	return nil
-}
-
-func (x *ListAgentGitRefsResponse) GetTags() []*AgentGitTag {
-	if x != nil {
-		return x.Tags
-	}
-	return nil
-}
-
-func (x *ListAgentGitRefsResponse) GetRemotes() []*AgentGitRemote {
-	if x != nil {
-		return x.Remotes
-	}
-	return nil
-}
-
-type UpdateAgentGitRefRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	// checkout | create-branch | rename-branch | delete-branch | delete-remote-branch | merge | rebase |
-	// create-tag | delete-tag | push-tag | delete-remote-tag
-	Action string `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
-	// 分支、标签名；checkout 时也可以是远程分支、提交哈希
-	Name string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	// 改名后的名字
-	NewName string `protobuf:"bytes,5,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
-	// 新建分支、标签时从哪开始（空 = HEAD）
-	From string `protobuf:"bytes,6,opt,name=from,proto3" json:"from,omitempty"`
-	// 新建分支后切过去
-	Checkout bool `protobuf:"varint,7,opt,name=checkout,proto3" json:"checkout,omitempty"`
-	// 删除没合并过的分支
-	Force bool `protobuf:"varint,8,opt,name=force,proto3" json:"force,omitempty"`
-	// 附注标签的说明（空 = 轻量标签）
-	Message string `protobuf:"bytes,9,opt,name=message,proto3" json:"message,omitempty"`
-	// 推送 / 删除远程标签时用哪个远程（空 = 默认的）
-	Remote        string `protobuf:"bytes,10,opt,name=remote,proto3" json:"remote,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentGitRefRequest) Reset() {
-	*x = UpdateAgentGitRefRequest{}
-	mi := &file_v1_agent_proto_msgTypes[79]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentGitRefRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentGitRefRequest) ProtoMessage() {}
-
-func (x *UpdateAgentGitRefRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[79]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentGitRefRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentGitRefRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{79}
-}
-
-func (x *UpdateAgentGitRefRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRefRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRefRequest) GetAction() string {
-	if x != nil {
-		return x.Action
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRefRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRefRequest) GetNewName() string {
-	if x != nil {
-		return x.NewName
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRefRequest) GetFrom() string {
-	if x != nil {
-		return x.From
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRefRequest) GetCheckout() bool {
-	if x != nil {
-		return x.Checkout
-	}
-	return false
-}
-
-func (x *UpdateAgentGitRefRequest) GetForce() bool {
-	if x != nil {
-		return x.Force
-	}
-	return false
-}
-
-func (x *UpdateAgentGitRefRequest) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRefRequest) GetRemote() string {
-	if x != nil {
-		return x.Remote
-	}
-	return ""
-}
-
-type UpdateAgentGitRefResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// git 说的话（合并、变基的结果）
-	Output        string `protobuf:"bytes,1,opt,name=output,proto3" json:"output,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentGitRefResponse) Reset() {
-	*x = UpdateAgentGitRefResponse{}
-	mi := &file_v1_agent_proto_msgTypes[80]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentGitRefResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentGitRefResponse) ProtoMessage() {}
-
-func (x *UpdateAgentGitRefResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[80]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentGitRefResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentGitRefResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{80}
-}
-
-func (x *UpdateAgentGitRefResponse) GetOutput() string {
-	if x != nil {
-		return x.Output
-	}
-	return ""
-}
-
-type SyncAgentGitRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	// fetch | pull | push
-	Action string `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
-	// 远程；fetch 时为空是全部，push 时为空是上游的（没有上游时是默认的）
-	Remote string `protobuf:"bytes,4,opt,name=remote,proto3" json:"remote,omitempty"`
-	// pull：merge | rebase | ff-only，空 = 按仓库的设置（没设过用 merge）
-	Mode string `protobuf:"bytes,5,opt,name=mode,proto3" json:"mode,omitempty"`
-	// push：强制推送（--force-with-lease，远程上有别人新推的提交时会拒绝）
-	Force bool `protobuf:"varint,6,opt,name=force,proto3" json:"force,omitempty"`
-	// push：连同标签
-	Tags          bool `protobuf:"varint,7,opt,name=tags,proto3" json:"tags,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SyncAgentGitRequest) Reset() {
-	*x = SyncAgentGitRequest{}
-	mi := &file_v1_agent_proto_msgTypes[81]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SyncAgentGitRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SyncAgentGitRequest) ProtoMessage() {}
-
-func (x *SyncAgentGitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[81]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SyncAgentGitRequest.ProtoReflect.Descriptor instead.
-func (*SyncAgentGitRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{81}
-}
-
-func (x *SyncAgentGitRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *SyncAgentGitRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *SyncAgentGitRequest) GetAction() string {
-	if x != nil {
-		return x.Action
-	}
-	return ""
-}
-
-func (x *SyncAgentGitRequest) GetRemote() string {
-	if x != nil {
-		return x.Remote
-	}
-	return ""
-}
-
-func (x *SyncAgentGitRequest) GetMode() string {
-	if x != nil {
-		return x.Mode
-	}
-	return ""
-}
-
-func (x *SyncAgentGitRequest) GetForce() bool {
-	if x != nil {
-		return x.Force
-	}
-	return false
-}
-
-func (x *SyncAgentGitRequest) GetTags() bool {
-	if x != nil {
-		return x.Tags
-	}
-	return false
-}
-
-type SyncAgentGitResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Output        string                 `protobuf:"bytes,1,opt,name=output,proto3" json:"output,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SyncAgentGitResponse) Reset() {
-	*x = SyncAgentGitResponse{}
-	mi := &file_v1_agent_proto_msgTypes[82]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SyncAgentGitResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SyncAgentGitResponse) ProtoMessage() {}
-
-func (x *SyncAgentGitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[82]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SyncAgentGitResponse.ProtoReflect.Descriptor instead.
-func (*SyncAgentGitResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{82}
-}
-
-func (x *SyncAgentGitResponse) GetOutput() string {
-	if x != nil {
-		return x.Output
-	}
-	return ""
-}
-
-type UpdateAgentGitRemoteRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	// add | set-url | rename | remove
-	Action        string `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
-	Name          string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	Url           string `protobuf:"bytes,5,opt,name=url,proto3" json:"url,omitempty"`
-	NewName       string `protobuf:"bytes,6,opt,name=new_name,json=newName,proto3" json:"new_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentGitRemoteRequest) Reset() {
-	*x = UpdateAgentGitRemoteRequest{}
-	mi := &file_v1_agent_proto_msgTypes[83]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentGitRemoteRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentGitRemoteRequest) ProtoMessage() {}
-
-func (x *UpdateAgentGitRemoteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[83]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentGitRemoteRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentGitRemoteRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{83}
-}
-
-func (x *UpdateAgentGitRemoteRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRemoteRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRemoteRequest) GetAction() string {
-	if x != nil {
-		return x.Action
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRemoteRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRemoteRequest) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitRemoteRequest) GetNewName() string {
-	if x != nil {
-		return x.NewName
-	}
-	return ""
-}
-
-type UpdateAgentGitRemoteResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentGitRemoteResponse) Reset() {
-	*x = UpdateAgentGitRemoteResponse{}
-	mi := &file_v1_agent_proto_msgTypes[84]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentGitRemoteResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentGitRemoteResponse) ProtoMessage() {}
-
-func (x *UpdateAgentGitRemoteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[84]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentGitRemoteResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentGitRemoteResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{84}
-}
-
-type AgentGitStash struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Index   int32                  `protobuf:"varint,1,opt,name=index,proto3" json:"index,omitempty"`
-	Hash    string                 `protobuf:"bytes,2,opt,name=hash,proto3" json:"hash,omitempty"`
-	Message string                 `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	// 储藏时所在的分支
-	Branch        string                 `protobuf:"bytes,4,opt,name=branch,proto3" json:"branch,omitempty"`
-	Date          *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=date,proto3" json:"date,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentGitStash) Reset() {
-	*x = AgentGitStash{}
-	mi := &file_v1_agent_proto_msgTypes[85]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentGitStash) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentGitStash) ProtoMessage() {}
-
-func (x *AgentGitStash) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[85]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentGitStash.ProtoReflect.Descriptor instead.
-func (*AgentGitStash) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{85}
-}
-
-func (x *AgentGitStash) GetIndex() int32 {
-	if x != nil {
-		return x.Index
-	}
-	return 0
-}
-
-func (x *AgentGitStash) GetHash() string {
-	if x != nil {
-		return x.Hash
-	}
-	return ""
-}
-
-func (x *AgentGitStash) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *AgentGitStash) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-func (x *AgentGitStash) GetDate() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Date
-	}
-	return nil
-}
-
-type ListAgentGitStashesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo          string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentGitStashesRequest) Reset() {
-	*x = ListAgentGitStashesRequest{}
-	mi := &file_v1_agent_proto_msgTypes[86]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentGitStashesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentGitStashesRequest) ProtoMessage() {}
-
-func (x *ListAgentGitStashesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[86]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentGitStashesRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentGitStashesRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{86}
-}
-
-func (x *ListAgentGitStashesRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ListAgentGitStashesRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-type ListAgentGitStashesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Stashes       []*AgentGitStash       `protobuf:"bytes,1,rep,name=stashes,proto3" json:"stashes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentGitStashesResponse) Reset() {
-	*x = ListAgentGitStashesResponse{}
-	mi := &file_v1_agent_proto_msgTypes[87]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentGitStashesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentGitStashesResponse) ProtoMessage() {}
-
-func (x *ListAgentGitStashesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[87]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentGitStashesResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentGitStashesResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{87}
-}
-
-func (x *ListAgentGitStashesResponse) GetStashes() []*AgentGitStash {
-	if x != nil {
-		return x.Stashes
-	}
-	return nil
-}
-
-type UpdateAgentGitStashRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	// push | apply | pop | drop
-	Action string `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
-	// apply、pop、drop：储藏的哈希（按哈希找，列表在这期间变了也不会弄错）
-	Hash string `protobuf:"bytes,4,opt,name=hash,proto3" json:"hash,omitempty"`
-	// push：说明
-	Message string `protobuf:"bytes,5,opt,name=message,proto3" json:"message,omitempty"`
-	// push：连同没跟踪的文件
-	Untracked bool `protobuf:"varint,6,opt,name=untracked,proto3" json:"untracked,omitempty"`
-	// push：只储藏暂存了的
-	Staged bool `protobuf:"varint,7,opt,name=staged,proto3" json:"staged,omitempty"`
-	// apply、pop：连暂存状态一起恢复
-	Index bool `protobuf:"varint,8,opt,name=index,proto3" json:"index,omitempty"`
-	// push：只储藏这些文件（空 = 全部）
-	Paths         []string `protobuf:"bytes,9,rep,name=paths,proto3" json:"paths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentGitStashRequest) Reset() {
-	*x = UpdateAgentGitStashRequest{}
-	mi := &file_v1_agent_proto_msgTypes[88]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentGitStashRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentGitStashRequest) ProtoMessage() {}
-
-func (x *UpdateAgentGitStashRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[88]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentGitStashRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentGitStashRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{88}
-}
-
-func (x *UpdateAgentGitStashRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitStashRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitStashRequest) GetAction() string {
-	if x != nil {
-		return x.Action
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitStashRequest) GetHash() string {
-	if x != nil {
-		return x.Hash
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitStashRequest) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-func (x *UpdateAgentGitStashRequest) GetUntracked() bool {
-	if x != nil {
-		return x.Untracked
-	}
-	return false
-}
-
-func (x *UpdateAgentGitStashRequest) GetStaged() bool {
-	if x != nil {
-		return x.Staged
-	}
-	return false
-}
-
-func (x *UpdateAgentGitStashRequest) GetIndex() bool {
-	if x != nil {
-		return x.Index
-	}
-	return false
-}
-
-func (x *UpdateAgentGitStashRequest) GetPaths() []string {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
-}
-
-type UpdateAgentGitStashResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Output        string                 `protobuf:"bytes,1,opt,name=output,proto3" json:"output,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentGitStashResponse) Reset() {
-	*x = UpdateAgentGitStashResponse{}
-	mi := &file_v1_agent_proto_msgTypes[89]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentGitStashResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentGitStashResponse) ProtoMessage() {}
-
-func (x *UpdateAgentGitStashResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[89]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentGitStashResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentGitStashResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{89}
-}
-
-func (x *UpdateAgentGitStashResponse) GetOutput() string {
-	if x != nil {
-		return x.Output
-	}
-	return ""
-}
-
-type RunAgentGitOperationRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	// cherry-pick | revert（commit 是哪个提交）| continue | skip | abort（进行中的合并、变基、拣选、还原）
-	Action        string `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
-	Commit        string `protobuf:"bytes,4,opt,name=commit,proto3" json:"commit,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RunAgentGitOperationRequest) Reset() {
-	*x = RunAgentGitOperationRequest{}
-	mi := &file_v1_agent_proto_msgTypes[90]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RunAgentGitOperationRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RunAgentGitOperationRequest) ProtoMessage() {}
-
-func (x *RunAgentGitOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[90]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RunAgentGitOperationRequest.ProtoReflect.Descriptor instead.
-func (*RunAgentGitOperationRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{90}
-}
-
-func (x *RunAgentGitOperationRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *RunAgentGitOperationRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *RunAgentGitOperationRequest) GetAction() string {
-	if x != nil {
-		return x.Action
-	}
-	return ""
-}
-
-func (x *RunAgentGitOperationRequest) GetCommit() string {
-	if x != nil {
-		return x.Commit
-	}
-	return ""
-}
-
-type RunAgentGitOperationResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Output        string                 `protobuf:"bytes,1,opt,name=output,proto3" json:"output,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *RunAgentGitOperationResponse) Reset() {
-	*x = RunAgentGitOperationResponse{}
-	mi := &file_v1_agent_proto_msgTypes[91]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *RunAgentGitOperationResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*RunAgentGitOperationResponse) ProtoMessage() {}
-
-func (x *RunAgentGitOperationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[91]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use RunAgentGitOperationResponse.ProtoReflect.Descriptor instead.
-func (*RunAgentGitOperationResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{91}
-}
-
-func (x *RunAgentGitOperationResponse) GetOutput() string {
-	if x != nil {
-		return x.Output
-	}
-	return ""
-}
-
-type AgentGitCommit struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Hash      string                 `protobuf:"bytes,1,opt,name=hash,proto3" json:"hash,omitempty"`
-	ShortHash string                 `protobuf:"bytes,2,opt,name=short_hash,json=shortHash,proto3" json:"short_hash,omitempty"`
-	Parents   []string               `protobuf:"bytes,3,rep,name=parents,proto3" json:"parents,omitempty"`
-	Author    string                 `protobuf:"bytes,4,opt,name=author,proto3" json:"author,omitempty"`
-	Email     string                 `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
-	Date      *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=date,proto3" json:"date,omitempty"`
-	Subject   string                 `protobuf:"bytes,7,opt,name=subject,proto3" json:"subject,omitempty"`
-	// 指向它的分支、标签：HEAD -> main、origin/main、tag: v1.0
-	Refs          []string `protobuf:"bytes,8,rep,name=refs,proto3" json:"refs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentGitCommit) Reset() {
-	*x = AgentGitCommit{}
-	mi := &file_v1_agent_proto_msgTypes[92]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentGitCommit) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentGitCommit) ProtoMessage() {}
-
-func (x *AgentGitCommit) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[92]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentGitCommit.ProtoReflect.Descriptor instead.
-func (*AgentGitCommit) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{92}
-}
-
-func (x *AgentGitCommit) GetHash() string {
-	if x != nil {
-		return x.Hash
-	}
-	return ""
-}
-
-func (x *AgentGitCommit) GetShortHash() string {
-	if x != nil {
-		return x.ShortHash
-	}
-	return ""
-}
-
-func (x *AgentGitCommit) GetParents() []string {
-	if x != nil {
-		return x.Parents
-	}
-	return nil
-}
-
-func (x *AgentGitCommit) GetAuthor() string {
-	if x != nil {
-		return x.Author
-	}
-	return ""
-}
-
-func (x *AgentGitCommit) GetEmail() string {
-	if x != nil {
-		return x.Email
-	}
-	return ""
-}
-
-func (x *AgentGitCommit) GetDate() *timestamppb.Timestamp {
-	if x != nil {
-		return x.Date
-	}
-	return nil
-}
-
-func (x *AgentGitCommit) GetSubject() string {
-	if x != nil {
-		return x.Subject
-	}
-	return ""
-}
-
-func (x *AgentGitCommit) GetRefs() []string {
-	if x != nil {
-		return x.Refs
-	}
-	return nil
-}
-
-type ListAgentGitLogRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	Skip  int32                  `protobuf:"varint,3,opt,name=skip,proto3" json:"skip,omitempty"`
-	Limit int32                  `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
-	// 从哪个分支 / 提交往前看（空 = 当前）
-	Ref string `protobuf:"bytes,5,opt,name=ref,proto3" json:"ref,omitempty"`
-	// 看所有分支
-	All bool `protobuf:"varint,6,opt,name=all,proto3" json:"all,omitempty"`
-	// 只看动过这个文件的（相对仓库）
-	Path string `protobuf:"bytes,7,opt,name=path,proto3" json:"path,omitempty"`
-	// 在提交说明里搜
-	Keyword       string `protobuf:"bytes,8,opt,name=keyword,proto3" json:"keyword,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentGitLogRequest) Reset() {
-	*x = ListAgentGitLogRequest{}
-	mi := &file_v1_agent_proto_msgTypes[93]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentGitLogRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentGitLogRequest) ProtoMessage() {}
-
-func (x *ListAgentGitLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[93]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentGitLogRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentGitLogRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{93}
-}
-
-func (x *ListAgentGitLogRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ListAgentGitLogRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *ListAgentGitLogRequest) GetSkip() int32 {
-	if x != nil {
-		return x.Skip
-	}
-	return 0
-}
-
-func (x *ListAgentGitLogRequest) GetLimit() int32 {
-	if x != nil {
-		return x.Limit
-	}
-	return 0
-}
-
-func (x *ListAgentGitLogRequest) GetRef() string {
-	if x != nil {
-		return x.Ref
-	}
-	return ""
-}
-
-func (x *ListAgentGitLogRequest) GetAll() bool {
-	if x != nil {
-		return x.All
-	}
-	return false
-}
-
-func (x *ListAgentGitLogRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *ListAgentGitLogRequest) GetKeyword() string {
-	if x != nil {
-		return x.Keyword
-	}
-	return ""
-}
-
-type ListAgentGitLogResponse struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Commits []*AgentGitCommit      `protobuf:"bytes,1,rep,name=commits,proto3" json:"commits,omitempty"`
-	// 后面还有
-	More          bool `protobuf:"varint,2,opt,name=more,proto3" json:"more,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentGitLogResponse) Reset() {
-	*x = ListAgentGitLogResponse{}
-	mi := &file_v1_agent_proto_msgTypes[94]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentGitLogResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentGitLogResponse) ProtoMessage() {}
-
-func (x *ListAgentGitLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[94]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentGitLogResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentGitLogResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{94}
-}
-
-func (x *ListAgentGitLogResponse) GetCommits() []*AgentGitCommit {
-	if x != nil {
-		return x.Commits
-	}
-	return nil
-}
-
-func (x *ListAgentGitLogResponse) GetMore() bool {
-	if x != nil {
-		return x.More
-	}
-	return false
-}
-
-type GetAgentGitCommitRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Repo  string                 `protobuf:"bytes,2,opt,name=repo,proto3" json:"repo,omitempty"`
-	Hash  string                 `protobuf:"bytes,3,opt,name=hash,proto3" json:"hash,omitempty"`
-	// 是一个储藏：文件列表连同没跟踪的
-	Stash         bool `protobuf:"varint,4,opt,name=stash,proto3" json:"stash,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentGitCommitRequest) Reset() {
-	*x = GetAgentGitCommitRequest{}
-	mi := &file_v1_agent_proto_msgTypes[95]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentGitCommitRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentGitCommitRequest) ProtoMessage() {}
-
-func (x *GetAgentGitCommitRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[95]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentGitCommitRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentGitCommitRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{95}
-}
-
-func (x *GetAgentGitCommitRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *GetAgentGitCommitRequest) GetRepo() string {
-	if x != nil {
-		return x.Repo
-	}
-	return ""
-}
-
-func (x *GetAgentGitCommitRequest) GetHash() string {
-	if x != nil {
-		return x.Hash
-	}
-	return ""
-}
-
-func (x *GetAgentGitCommitRequest) GetStash() bool {
-	if x != nil {
-		return x.Stash
-	}
-	return false
-}
-
-type GetAgentGitCommitResponse struct {
-	state  protoimpl.MessageState `protogen:"open.v1"`
-	Commit *AgentGitCommit        `protobuf:"bytes,1,opt,name=commit,proto3" json:"commit,omitempty"`
-	// 说明标题后面的部分
-	Body          string                 `protobuf:"bytes,2,opt,name=body,proto3" json:"body,omitempty"`
-	Committer     string                 `protobuf:"bytes,3,opt,name=committer,proto3" json:"committer,omitempty"`
-	CommitDate    *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=commit_date,json=commitDate,proto3" json:"commit_date,omitempty"`
-	Files         []*AgentGitFile        `protobuf:"bytes,5,rep,name=files,proto3" json:"files,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentGitCommitResponse) Reset() {
-	*x = GetAgentGitCommitResponse{}
-	mi := &file_v1_agent_proto_msgTypes[96]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentGitCommitResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentGitCommitResponse) ProtoMessage() {}
-
-func (x *GetAgentGitCommitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[96]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentGitCommitResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentGitCommitResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{96}
-}
-
-func (x *GetAgentGitCommitResponse) GetCommit() *AgentGitCommit {
-	if x != nil {
-		return x.Commit
-	}
-	return nil
-}
-
-func (x *GetAgentGitCommitResponse) GetBody() string {
-	if x != nil {
-		return x.Body
-	}
-	return ""
-}
-
-func (x *GetAgentGitCommitResponse) GetCommitter() string {
-	if x != nil {
-		return x.Committer
-	}
-	return ""
-}
-
-func (x *GetAgentGitCommitResponse) GetCommitDate() *timestamppb.Timestamp {
-	if x != nil {
-		return x.CommitDate
-	}
-	return nil
-}
-
-func (x *GetAgentGitCommitResponse) GetFiles() []*AgentGitFile {
+func (x *AgentTurn) GetFiles() []string {
 	if x != nil {
 		return x.Files
 	}
 	return nil
 }
 
-type InitAgentGitRepoRequest struct {
+func (x *AgentTurn) GetCostUsd() float64 {
+	if x != nil {
+		return x.CostUsd
+	}
+	return 0
+}
+
+func (x *AgentTurn) GetContextPercent() int32 {
+	if x != nil {
+		return x.ContextPercent
+	}
+	return 0
+}
+
+func (x *AgentTurn) GetRef() string {
+	if x != nil {
+		return x.Ref
+	}
+	return ""
+}
+
+func (x *AgentTurn) GetApiDurationMs() int64 {
+	if x != nil {
+		return x.ApiDurationMs
+	}
+	return 0
+}
+
+func (x *AgentTurn) GetErrorKind() string {
+	if x != nil {
+		return x.ErrorKind
+	}
+	return ""
+}
+
+func (x *AgentTurn) GetErrorStatus() int32 {
+	if x != nil {
+		return x.ErrorStatus
+	}
+	return 0
+}
+
+type AgentNotice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 相对会话目录（空 = 会话目录本身）
-	Path          string `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	Kind  AgentNoticeKind        `protobuf:"varint,1,opt,name=kind,proto3,enum=v1.AgentNoticeKind" json:"kind,omitempty"`
+	Text  string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	// 涉及的文件数、百分比等
+	Count         int64 `protobuf:"varint,3,opt,name=count,proto3" json:"count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *InitAgentGitRepoRequest) Reset() {
-	*x = InitAgentGitRepoRequest{}
-	mi := &file_v1_agent_proto_msgTypes[97]
+func (x *AgentNotice) Reset() {
+	*x = AgentNotice{}
+	mi := &file_v1_agent_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *InitAgentGitRepoRequest) String() string {
+func (x *AgentNotice) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*InitAgentGitRepoRequest) ProtoMessage() {}
+func (*AgentNotice) ProtoMessage() {}
 
-func (x *InitAgentGitRepoRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[97]
+func (x *AgentNotice) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6548,1261 +5961,57 @@ func (x *InitAgentGitRepoRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use InitAgentGitRepoRequest.ProtoReflect.Descriptor instead.
-func (*InitAgentGitRepoRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{97}
+// Deprecated: Use AgentNotice.ProtoReflect.Descriptor instead.
+func (*AgentNotice) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{75}
 }
 
-func (x *InitAgentGitRepoRequest) GetId() string {
+func (x *AgentNotice) GetKind() AgentNoticeKind {
 	if x != nil {
-		return x.Id
+		return x.Kind
+	}
+	return AgentNoticeKind_AGENT_NOTICE_KIND_UNSPECIFIED
+}
+
+func (x *AgentNotice) GetText() string {
+	if x != nil {
+		return x.Text
 	}
 	return ""
 }
 
-func (x *InitAgentGitRepoRequest) GetPath() string {
+func (x *AgentNotice) GetCount() int64 {
 	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-type InitAgentGitRepoResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *InitAgentGitRepoResponse) Reset() {
-	*x = InitAgentGitRepoResponse{}
-	mi := &file_v1_agent_proto_msgTypes[98]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *InitAgentGitRepoResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*InitAgentGitRepoResponse) ProtoMessage() {}
-
-func (x *InitAgentGitRepoResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[98]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use InitAgentGitRepoResponse.ProtoReflect.Descriptor instead.
-func (*InitAgentGitRepoResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{98}
-}
-
-type AgentFileEntry struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Name    string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Path    string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
-	IsDir   bool                   `protobuf:"varint,3,opt,name=is_dir,json=isDir,proto3" json:"is_dir,omitempty"`
-	Size    int64                  `protobuf:"varint,4,opt,name=size,proto3" json:"size,omitempty"`
-	ModTime *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=mod_time,json=modTime,proto3" json:"mod_time,omitempty"`
-	// 未提交改动的标记：M | A，没有为空
-	Change        string `protobuf:"bytes,6,opt,name=change,proto3" json:"change,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentFileEntry) Reset() {
-	*x = AgentFileEntry{}
-	mi := &file_v1_agent_proto_msgTypes[99]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentFileEntry) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentFileEntry) ProtoMessage() {}
-
-func (x *AgentFileEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[99]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentFileEntry.ProtoReflect.Descriptor instead.
-func (*AgentFileEntry) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{99}
-}
-
-func (x *AgentFileEntry) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentFileEntry) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *AgentFileEntry) GetIsDir() bool {
-	if x != nil {
-		return x.IsDir
-	}
-	return false
-}
-
-func (x *AgentFileEntry) GetSize() int64 {
-	if x != nil {
-		return x.Size
+		return x.Count
 	}
 	return 0
 }
 
-func (x *AgentFileEntry) GetModTime() *timestamppb.Timestamp {
-	if x != nil {
-		return x.ModTime
-	}
-	return nil
-}
-
-func (x *AgentFileEntry) GetChange() string {
-	if x != nil {
-		return x.Change
-	}
-	return ""
-}
-
-type ListAgentSessionFilesRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 相对会话目录，空 = 根
-	Dir           string `protobuf:"bytes,2,opt,name=dir,proto3" json:"dir,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentSessionFilesRequest) Reset() {
-	*x = ListAgentSessionFilesRequest{}
-	mi := &file_v1_agent_proto_msgTypes[100]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentSessionFilesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentSessionFilesRequest) ProtoMessage() {}
-
-func (x *ListAgentSessionFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[100]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentSessionFilesRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentSessionFilesRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{100}
-}
-
-func (x *ListAgentSessionFilesRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ListAgentSessionFilesRequest) GetDir() string {
-	if x != nil {
-		return x.Dir
-	}
-	return ""
-}
-
-type ListAgentSessionFilesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Entries       []*AgentFileEntry      `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentSessionFilesResponse) Reset() {
-	*x = ListAgentSessionFilesResponse{}
-	mi := &file_v1_agent_proto_msgTypes[101]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentSessionFilesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentSessionFilesResponse) ProtoMessage() {}
-
-func (x *ListAgentSessionFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[101]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentSessionFilesResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentSessionFilesResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{101}
-}
-
-func (x *ListAgentSessionFilesResponse) GetEntries() []*AgentFileEntry {
-	if x != nil {
-		return x.Entries
-	}
-	return nil
-}
-
-type ReadAgentSessionFileRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ReadAgentSessionFileRequest) Reset() {
-	*x = ReadAgentSessionFileRequest{}
-	mi := &file_v1_agent_proto_msgTypes[102]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ReadAgentSessionFileRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ReadAgentSessionFileRequest) ProtoMessage() {}
-
-func (x *ReadAgentSessionFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[102]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ReadAgentSessionFileRequest.ProtoReflect.Descriptor instead.
-func (*ReadAgentSessionFileRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{102}
-}
-
-func (x *ReadAgentSessionFileRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ReadAgentSessionFileRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-type ReadAgentSessionFileResponse struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Path    string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	Content string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
-	// 不是文本或太大时为 true，content 为空
-	Binary   bool  `protobuf:"varint,3,opt,name=binary,proto3" json:"binary,omitempty"`
-	TooLarge bool  `protobuf:"varint,4,opt,name=too_large,json=tooLarge,proto3" json:"too_large,omitempty"`
-	Size     int64 `protobuf:"varint,5,opt,name=size,proto3" json:"size,omitempty"`
-	// 读到时文件的修改时间（Unix 纳秒）：保存时带回来，期间被别人（Agent）改过就不覆盖
-	ModTime       int64 `protobuf:"varint,6,opt,name=mod_time,json=modTime,proto3" json:"mod_time,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ReadAgentSessionFileResponse) Reset() {
-	*x = ReadAgentSessionFileResponse{}
-	mi := &file_v1_agent_proto_msgTypes[103]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ReadAgentSessionFileResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ReadAgentSessionFileResponse) ProtoMessage() {}
-
-func (x *ReadAgentSessionFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[103]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ReadAgentSessionFileResponse.ProtoReflect.Descriptor instead.
-func (*ReadAgentSessionFileResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{103}
-}
-
-func (x *ReadAgentSessionFileResponse) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *ReadAgentSessionFileResponse) GetContent() string {
-	if x != nil {
-		return x.Content
-	}
-	return ""
-}
-
-func (x *ReadAgentSessionFileResponse) GetBinary() bool {
-	if x != nil {
-		return x.Binary
-	}
-	return false
-}
-
-func (x *ReadAgentSessionFileResponse) GetTooLarge() bool {
-	if x != nil {
-		return x.TooLarge
-	}
-	return false
-}
-
-func (x *ReadAgentSessionFileResponse) GetSize() int64 {
-	if x != nil {
-		return x.Size
-	}
-	return 0
-}
-
-func (x *ReadAgentSessionFileResponse) GetModTime() int64 {
-	if x != nil {
-		return x.ModTime
-	}
-	return 0
-}
-
-type AgentFileDownloadsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 会话的文件；新会话页还没有会话时给工作区
-	SessionId   string `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
-	WorkspaceId string `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	// 相对工作目录（新会话页是工作区目录）的路径，或者绝对路径（要在会话目录、工作目录、附加目录里）
-	Paths []string `protobuf:"bytes,3,rep,name=paths,proto3" json:"paths,omitempty"`
-	// paths 相对会话的附件目录：消息附件、工具调用产出的图片（事件里记的 file）
-	Uploads       bool `protobuf:"varint,4,opt,name=uploads,proto3" json:"uploads,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentFileDownloadsRequest) Reset() {
-	*x = AgentFileDownloadsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[104]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentFileDownloadsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentFileDownloadsRequest) ProtoMessage() {}
-
-func (x *AgentFileDownloadsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[104]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentFileDownloadsRequest.ProtoReflect.Descriptor instead.
-func (*AgentFileDownloadsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{104}
-}
-
-func (x *AgentFileDownloadsRequest) GetSessionId() string {
-	if x != nil {
-		return x.SessionId
-	}
-	return ""
-}
-
-func (x *AgentFileDownloadsRequest) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *AgentFileDownloadsRequest) GetPaths() []string {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
-}
-
-func (x *AgentFileDownloadsRequest) GetUploads() bool {
-	if x != nil {
-		return x.Uploads
-	}
-	return false
-}
-
-type AgentFileDownloads struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 下载地址（在浏览器里打开），和 paths 一一对应；文件不在或不在能访问的目录里为空
-	Urls          []string `protobuf:"bytes,1,rep,name=urls,proto3" json:"urls,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentFileDownloads) Reset() {
-	*x = AgentFileDownloads{}
-	mi := &file_v1_agent_proto_msgTypes[105]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentFileDownloads) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentFileDownloads) ProtoMessage() {}
-
-func (x *AgentFileDownloads) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[105]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentFileDownloads.ProtoReflect.Descriptor instead.
-func (*AgentFileDownloads) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{105}
-}
-
-func (x *AgentFileDownloads) GetUrls() []string {
-	if x != nil {
-		return x.Urls
-	}
-	return nil
-}
-
-type AgentUploadRequest struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	FileName string                 `protobuf:"bytes,1,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
-	FileSize int64                  `protobuf:"varint,2,opt,name=file_size,json=fileSize,proto3" json:"file_size,omitempty"`
-	// 文件指纹（和文件管理的上传一样算）：同一个文件续传、已经传完的直接用
-	Hash          string `protobuf:"bytes,3,opt,name=hash,proto3" json:"hash,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentUploadRequest) Reset() {
-	*x = AgentUploadRequest{}
-	mi := &file_v1_agent_proto_msgTypes[106]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentUploadRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentUploadRequest) ProtoMessage() {}
-
-func (x *AgentUploadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[106]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentUploadRequest.ProtoReflect.Descriptor instead.
-func (*AgentUploadRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{106}
-}
-
-func (x *AgentUploadRequest) GetFileName() string {
-	if x != nil {
-		return x.FileName
-	}
-	return ""
-}
-
-func (x *AgentUploadRequest) GetFileSize() int64 {
-	if x != nil {
-		return x.FileSize
-	}
-	return 0
-}
-
-func (x *AgentUploadRequest) GetHash() string {
-	if x != nil {
-		return x.Hash
-	}
-	return ""
-}
-
-type SearchAgentFilesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
-	WorkspaceId   string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	Keyword       string                 `protobuf:"bytes,3,opt,name=keyword,proto3" json:"keyword,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SearchAgentFilesRequest) Reset() {
-	*x = SearchAgentFilesRequest{}
-	mi := &file_v1_agent_proto_msgTypes[107]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SearchAgentFilesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SearchAgentFilesRequest) ProtoMessage() {}
-
-func (x *SearchAgentFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[107]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SearchAgentFilesRequest.ProtoReflect.Descriptor instead.
-func (*SearchAgentFilesRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{107}
-}
-
-func (x *SearchAgentFilesRequest) GetSessionId() string {
-	if x != nil {
-		return x.SessionId
-	}
-	return ""
-}
-
-func (x *SearchAgentFilesRequest) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *SearchAgentFilesRequest) GetKeyword() string {
-	if x != nil {
-		return x.Keyword
-	}
-	return ""
-}
-
-type SearchAgentFilesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Paths         []string               `protobuf:"bytes,1,rep,name=paths,proto3" json:"paths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SearchAgentFilesResponse) Reset() {
-	*x = SearchAgentFilesResponse{}
-	mi := &file_v1_agent_proto_msgTypes[108]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SearchAgentFilesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SearchAgentFilesResponse) ProtoMessage() {}
-
-func (x *SearchAgentFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[108]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SearchAgentFilesResponse.ProtoReflect.Descriptor instead.
-func (*SearchAgentFilesResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{108}
-}
-
-func (x *SearchAgentFilesResponse) GetPaths() []string {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
-}
-
-type SaveAgentFileRequest struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	SessionId   string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
-	WorkspaceId string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	// 相对会话目录（或工作区目录）
-	Path    string `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
-	Content string `protobuf:"bytes,4,opt,name=content,proto3" json:"content,omitempty"`
-	// 新建：文件已经存在时不覆盖
-	Create bool `protobuf:"varint,5,opt,name=create,proto3" json:"create,omitempty"`
-	// 打开时读到的修改时间：不为 0 且文件之后又被改过时不保存（force 时照样覆盖）
-	BaseModTime   int64 `protobuf:"varint,6,opt,name=base_mod_time,json=baseModTime,proto3" json:"base_mod_time,omitempty"`
-	Force         bool  `protobuf:"varint,7,opt,name=force,proto3" json:"force,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SaveAgentFileRequest) Reset() {
-	*x = SaveAgentFileRequest{}
-	mi := &file_v1_agent_proto_msgTypes[109]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SaveAgentFileRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SaveAgentFileRequest) ProtoMessage() {}
-
-func (x *SaveAgentFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[109]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SaveAgentFileRequest.ProtoReflect.Descriptor instead.
-func (*SaveAgentFileRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{109}
-}
-
-func (x *SaveAgentFileRequest) GetSessionId() string {
-	if x != nil {
-		return x.SessionId
-	}
-	return ""
-}
-
-func (x *SaveAgentFileRequest) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *SaveAgentFileRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *SaveAgentFileRequest) GetContent() string {
-	if x != nil {
-		return x.Content
-	}
-	return ""
-}
-
-func (x *SaveAgentFileRequest) GetCreate() bool {
-	if x != nil {
-		return x.Create
-	}
-	return false
-}
-
-func (x *SaveAgentFileRequest) GetBaseModTime() int64 {
-	if x != nil {
-		return x.BaseModTime
-	}
-	return 0
-}
-
-func (x *SaveAgentFileRequest) GetForce() bool {
-	if x != nil {
-		return x.Force
-	}
-	return false
-}
-
-type SaveAgentFileResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 保存后的修改时间，下次保存带回来
-	ModTime int64 `protobuf:"varint,1,opt,name=mod_time,json=modTime,proto3" json:"mod_time,omitempty"`
-	// 文件在打开之后被改过了，这次没有保存（页面问要覆盖还是重新读）
-	Conflict      bool `protobuf:"varint,2,opt,name=conflict,proto3" json:"conflict,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SaveAgentFileResponse) Reset() {
-	*x = SaveAgentFileResponse{}
-	mi := &file_v1_agent_proto_msgTypes[110]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SaveAgentFileResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SaveAgentFileResponse) ProtoMessage() {}
-
-func (x *SaveAgentFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[110]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SaveAgentFileResponse.ProtoReflect.Descriptor instead.
-func (*SaveAgentFileResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{110}
-}
-
-func (x *SaveAgentFileResponse) GetModTime() int64 {
-	if x != nil {
-		return x.ModTime
-	}
-	return 0
-}
-
-func (x *SaveAgentFileResponse) GetConflict() bool {
-	if x != nil {
-		return x.Conflict
-	}
-	return false
-}
-
-type CreateAgentDirRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
-	WorkspaceId   string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	Path          string                 `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentDirRequest) Reset() {
-	*x = CreateAgentDirRequest{}
-	mi := &file_v1_agent_proto_msgTypes[111]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentDirRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentDirRequest) ProtoMessage() {}
-
-func (x *CreateAgentDirRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[111]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentDirRequest.ProtoReflect.Descriptor instead.
-func (*CreateAgentDirRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{111}
-}
-
-func (x *CreateAgentDirRequest) GetSessionId() string {
-	if x != nil {
-		return x.SessionId
-	}
-	return ""
-}
-
-func (x *CreateAgentDirRequest) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *CreateAgentDirRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-type CreateAgentDirResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentDirResponse) Reset() {
-	*x = CreateAgentDirResponse{}
-	mi := &file_v1_agent_proto_msgTypes[112]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentDirResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentDirResponse) ProtoMessage() {}
-
-func (x *CreateAgentDirResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[112]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentDirResponse.ProtoReflect.Descriptor instead.
-func (*CreateAgentDirResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{112}
-}
-
-type MoveAgentFileRequest struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	SessionId   string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
-	WorkspaceId string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	From        string                 `protobuf:"bytes,3,opt,name=from,proto3" json:"from,omitempty"`
-	// 新的路径（同一层是改名，换了上级目录是挪位置）；已经有同名的不覆盖
-	To            string `protobuf:"bytes,4,opt,name=to,proto3" json:"to,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MoveAgentFileRequest) Reset() {
-	*x = MoveAgentFileRequest{}
-	mi := &file_v1_agent_proto_msgTypes[113]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MoveAgentFileRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MoveAgentFileRequest) ProtoMessage() {}
-
-func (x *MoveAgentFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[113]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MoveAgentFileRequest.ProtoReflect.Descriptor instead.
-func (*MoveAgentFileRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{113}
-}
-
-func (x *MoveAgentFileRequest) GetSessionId() string {
-	if x != nil {
-		return x.SessionId
-	}
-	return ""
-}
-
-func (x *MoveAgentFileRequest) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *MoveAgentFileRequest) GetFrom() string {
-	if x != nil {
-		return x.From
-	}
-	return ""
-}
-
-func (x *MoveAgentFileRequest) GetTo() string {
-	if x != nil {
-		return x.To
-	}
-	return ""
-}
-
-type MoveAgentFileResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MoveAgentFileResponse) Reset() {
-	*x = MoveAgentFileResponse{}
-	mi := &file_v1_agent_proto_msgTypes[114]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MoveAgentFileResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MoveAgentFileResponse) ProtoMessage() {}
-
-func (x *MoveAgentFileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[114]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MoveAgentFileResponse.ProtoReflect.Descriptor instead.
-func (*MoveAgentFileResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{114}
-}
-
-type DeleteAgentFilesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
-	WorkspaceId   string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	Paths         []string               `protobuf:"bytes,3,rep,name=paths,proto3" json:"paths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentFilesRequest) Reset() {
-	*x = DeleteAgentFilesRequest{}
-	mi := &file_v1_agent_proto_msgTypes[115]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentFilesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentFilesRequest) ProtoMessage() {}
-
-func (x *DeleteAgentFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[115]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentFilesRequest.ProtoReflect.Descriptor instead.
-func (*DeleteAgentFilesRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{115}
-}
-
-func (x *DeleteAgentFilesRequest) GetSessionId() string {
-	if x != nil {
-		return x.SessionId
-	}
-	return ""
-}
-
-func (x *DeleteAgentFilesRequest) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-func (x *DeleteAgentFilesRequest) GetPaths() []string {
-	if x != nil {
-		return x.Paths
-	}
-	return nil
-}
-
-type DeleteAgentFilesResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentFilesResponse) Reset() {
-	*x = DeleteAgentFilesResponse{}
-	mi := &file_v1_agent_proto_msgTypes[116]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentFilesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentFilesResponse) ProtoMessage() {}
-
-func (x *DeleteAgentFilesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[116]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentFilesResponse.ProtoReflect.Descriptor instead.
-func (*DeleteAgentFilesResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{116}
-}
-
-type GetAgentPreviewTokenRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SessionId     string                 `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
-	WorkspaceId   string                 `protobuf:"bytes,2,opt,name=workspace_id,json=workspaceId,proto3" json:"workspace_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentPreviewTokenRequest) Reset() {
-	*x = GetAgentPreviewTokenRequest{}
-	mi := &file_v1_agent_proto_msgTypes[117]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentPreviewTokenRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentPreviewTokenRequest) ProtoMessage() {}
-
-func (x *GetAgentPreviewTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[117]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentPreviewTokenRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentPreviewTokenRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{117}
-}
-
-func (x *GetAgentPreviewTokenRequest) GetSessionId() string {
-	if x != nil {
-		return x.SessionId
-	}
-	return ""
-}
-
-func (x *GetAgentPreviewTokenRequest) GetWorkspaceId() string {
-	if x != nil {
-		return x.WorkspaceId
-	}
-	return ""
-}
-
-type GetAgentPreviewTokenResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Token string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
-	// 过期时间（Unix 秒）
-	ExpiresAt     int64 `protobuf:"varint,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentPreviewTokenResponse) Reset() {
-	*x = GetAgentPreviewTokenResponse{}
-	mi := &file_v1_agent_proto_msgTypes[118]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentPreviewTokenResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentPreviewTokenResponse) ProtoMessage() {}
-
-func (x *GetAgentPreviewTokenResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[118]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentPreviewTokenResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentPreviewTokenResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{118}
-}
-
-func (x *GetAgentPreviewTokenResponse) GetToken() string {
-	if x != nil {
-		return x.Token
-	}
-	return ""
-}
-
-func (x *GetAgentPreviewTokenResponse) GetExpiresAt() int64 {
-	if x != nil {
-		return x.ExpiresAt
-	}
-	return 0
-}
-
-type AgentWorkspace struct {
+type AgentReview struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
-	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name   string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Path   string                 `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
-	IsGit  bool                   `protobuf:"varint,4,opt,name=is_git,json=isGit,proto3" json:"is_git,omitempty"`
-	Branch string                 `protobuf:"bytes,5,opt,name=branch,proto3" json:"branch,omitempty"`
-	// 空 | cloning | failed
-	CloneStatus string `protobuf:"bytes,6,opt,name=clone_status,json=cloneStatus,proto3" json:"clone_status,omitempty"`
-	CloneError  string `protobuf:"bytes,7,opt,name=clone_error,json=cloneError,proto3" json:"clone_error,omitempty"`
-	// 默认模型连带确定供应商和 Agent
-	RuntimeId    string                 `protobuf:"bytes,8,opt,name=runtime_id,json=runtimeId,proto3" json:"runtime_id,omitempty"`
-	RuntimeName  string                 `protobuf:"bytes,9,opt,name=runtime_name,json=runtimeName,proto3" json:"runtime_name,omitempty"`
-	ProviderId   string                 `protobuf:"bytes,10,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
-	ProviderName string                 `protobuf:"bytes,11,opt,name=provider_name,json=providerName,proto3" json:"provider_name,omitempty"`
-	Model        string                 `protobuf:"bytes,12,opt,name=model,proto3" json:"model,omitempty"`
-	Effort       string                 `protobuf:"bytes,13,opt,name=effort,proto3" json:"effort,omitempty"`
-	Mode         string                 `protobuf:"bytes,14,opt,name=mode,proto3" json:"mode,omitempty"`
-	ModeName     string                 `protobuf:"bytes,15,opt,name=mode_name,json=modeName,proto3" json:"mode_name,omitempty"`
-	McpIds       []string               `protobuf:"bytes,16,rep,name=mcp_ids,json=mcpIds,proto3" json:"mcp_ids,omitempty"`
-	SessionCount int32                  `protobuf:"varint,17,opt,name=session_count,json=sessionCount,proto3" json:"session_count,omitempty"`
-	ActiveAt     *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=active_at,json=activeAt,proto3" json:"active_at,omitempty"`
-	// 目录已经不存在
-	Missing bool `protobuf:"varint,19,opt,name=missing,proto3" json:"missing,omitempty"`
-	// api | system
-	ProviderKind   string `protobuf:"bytes,20,opt,name=provider_kind,json=providerKind,proto3" json:"provider_kind,omitempty"`
-	ProviderVendor string `protobuf:"bytes,21,opt,name=provider_vendor,json=providerVendor,proto3" json:"provider_vendor,omitempty"`
-	// 所属用户
-	UserId        string `protobuf:"bytes,22,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	Target AgentReviewTarget      `protobuf:"varint,1,opt,name=target,proto3,enum=v1.AgentReviewTarget" json:"target,omitempty"`
+	Value  string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	// Agent 给的审查结果（Markdown）
+	Text          string `protobuf:"bytes,3,opt,name=text,proto3" json:"text,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AgentWorkspace) Reset() {
-	*x = AgentWorkspace{}
-	mi := &file_v1_agent_proto_msgTypes[119]
+func (x *AgentReview) Reset() {
+	*x = AgentReview{}
+	mi := &file_v1_agent_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AgentWorkspace) String() string {
+func (x *AgentReview) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AgentWorkspace) ProtoMessage() {}
+func (*AgentReview) ProtoMessage() {}
 
-func (x *AgentWorkspace) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[119]
+func (x *AgentReview) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7813,481 +6022,58 @@ func (x *AgentWorkspace) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AgentWorkspace.ProtoReflect.Descriptor instead.
-func (*AgentWorkspace) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{119}
+// Deprecated: Use AgentReview.ProtoReflect.Descriptor instead.
+func (*AgentReview) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{76}
 }
 
-func (x *AgentWorkspace) GetId() string {
+func (x *AgentReview) GetTarget() AgentReviewTarget {
 	if x != nil {
-		return x.Id
+		return x.Target
+	}
+	return AgentReviewTarget_AGENT_REVIEW_TARGET_UNSPECIFIED
+}
+
+func (x *AgentReview) GetValue() string {
+	if x != nil {
+		return x.Value
 	}
 	return ""
 }
 
-func (x *AgentWorkspace) GetName() string {
+func (x *AgentReview) GetText() string {
 	if x != nil {
-		return x.Name
+		return x.Text
 	}
 	return ""
 }
 
-func (x *AgentWorkspace) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetIsGit() bool {
-	if x != nil {
-		return x.IsGit
-	}
-	return false
-}
-
-func (x *AgentWorkspace) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetCloneStatus() string {
-	if x != nil {
-		return x.CloneStatus
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetCloneError() string {
-	if x != nil {
-		return x.CloneError
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetRuntimeId() string {
-	if x != nil {
-		return x.RuntimeId
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetRuntimeName() string {
-	if x != nil {
-		return x.RuntimeName
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetProviderId() string {
-	if x != nil {
-		return x.ProviderId
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetProviderName() string {
-	if x != nil {
-		return x.ProviderName
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetModel() string {
-	if x != nil {
-		return x.Model
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetEffort() string {
-	if x != nil {
-		return x.Effort
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetMode() string {
-	if x != nil {
-		return x.Mode
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetModeName() string {
-	if x != nil {
-		return x.ModeName
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetMcpIds() []string {
-	if x != nil {
-		return x.McpIds
-	}
-	return nil
-}
-
-func (x *AgentWorkspace) GetSessionCount() int32 {
-	if x != nil {
-		return x.SessionCount
-	}
-	return 0
-}
-
-func (x *AgentWorkspace) GetActiveAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.ActiveAt
-	}
-	return nil
-}
-
-func (x *AgentWorkspace) GetMissing() bool {
-	if x != nil {
-		return x.Missing
-	}
-	return false
-}
-
-func (x *AgentWorkspace) GetProviderKind() string {
-	if x != nil {
-		return x.ProviderKind
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetProviderVendor() string {
-	if x != nil {
-		return x.ProviderVendor
-	}
-	return ""
-}
-
-func (x *AgentWorkspace) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-type AgentDoc struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// AGENTS.md | CLAUDE.md
-	Name          string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Exists        bool   `protobuf:"varint,2,opt,name=exists,proto3" json:"exists,omitempty"`
-	Content       string `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentDoc) Reset() {
-	*x = AgentDoc{}
-	mi := &file_v1_agent_proto_msgTypes[120]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentDoc) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentDoc) ProtoMessage() {}
-
-func (x *AgentDoc) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[120]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentDoc.ProtoReflect.Descriptor instead.
-func (*AgentDoc) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{120}
-}
-
-func (x *AgentDoc) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentDoc) GetExists() bool {
-	if x != nil {
-		return x.Exists
-	}
-	return false
-}
-
-func (x *AgentDoc) GetContent() string {
-	if x != nil {
-		return x.Content
-	}
-	return ""
-}
-
-type ListAgentWorkspacesRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 所有人的工作区（Agent 管理页，要有 agent:admin）；默认只有自己的
-	All           bool `protobuf:"varint,1,opt,name=all,proto3" json:"all,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentWorkspacesRequest) Reset() {
-	*x = ListAgentWorkspacesRequest{}
-	mi := &file_v1_agent_proto_msgTypes[121]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentWorkspacesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentWorkspacesRequest) ProtoMessage() {}
-
-func (x *ListAgentWorkspacesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[121]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentWorkspacesRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentWorkspacesRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{121}
-}
-
-func (x *ListAgentWorkspacesRequest) GetAll() bool {
-	if x != nil {
-		return x.All
-	}
-	return false
-}
-
-type ListAgentWorkspacesResponse struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	Workspaces []*AgentWorkspace      `protobuf:"bytes,1,rep,name=workspaces,proto3" json:"workspaces,omitempty"`
-	// all 时这些工作区的主人
-	Users         []*AgentUser `protobuf:"bytes,2,rep,name=users,proto3" json:"users,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentWorkspacesResponse) Reset() {
-	*x = ListAgentWorkspacesResponse{}
-	mi := &file_v1_agent_proto_msgTypes[122]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentWorkspacesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentWorkspacesResponse) ProtoMessage() {}
-
-func (x *ListAgentWorkspacesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[122]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentWorkspacesResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentWorkspacesResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{122}
-}
-
-func (x *ListAgentWorkspacesResponse) GetWorkspaces() []*AgentWorkspace {
-	if x != nil {
-		return x.Workspaces
-	}
-	return nil
-}
-
-func (x *ListAgentWorkspacesResponse) GetUsers() []*AgentUser {
-	if x != nil {
-		return x.Users
-	}
-	return nil
-}
-
-type CreateAgentWorkspaceRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// dir | git
-	Source string `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
-	Name   string `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// dir：已有目录；git：克隆到哪（空 = 默认位置）
-	Path       string   `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
-	GitUrl     string   `protobuf:"bytes,4,opt,name=git_url,json=gitUrl,proto3" json:"git_url,omitempty"`
-	GitBranch  string   `protobuf:"bytes,5,opt,name=git_branch,json=gitBranch,proto3" json:"git_branch,omitempty"`
-	RuntimeId  string   `protobuf:"bytes,6,opt,name=runtime_id,json=runtimeId,proto3" json:"runtime_id,omitempty"`
-	ProviderId string   `protobuf:"bytes,7,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
-	Model      string   `protobuf:"bytes,8,opt,name=model,proto3" json:"model,omitempty"`
-	Effort     string   `protobuf:"bytes,9,opt,name=effort,proto3" json:"effort,omitempty"`
-	Mode       string   `protobuf:"bytes,10,opt,name=mode,proto3" json:"mode,omitempty"`
-	McpIds     []string `protobuf:"bytes,11,rep,name=mcp_ids,json=mcpIds,proto3" json:"mcp_ids,omitempty"`
-	// 要写入的项目指令文件
-	Docs          []*AgentDoc `protobuf:"bytes,12,rep,name=docs,proto3" json:"docs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentWorkspaceRequest) Reset() {
-	*x = CreateAgentWorkspaceRequest{}
-	mi := &file_v1_agent_proto_msgTypes[123]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentWorkspaceRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentWorkspaceRequest) ProtoMessage() {}
-
-func (x *CreateAgentWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[123]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentWorkspaceRequest.ProtoReflect.Descriptor instead.
-func (*CreateAgentWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{123}
-}
-
-func (x *CreateAgentWorkspaceRequest) GetSource() string {
-	if x != nil {
-		return x.Source
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetGitUrl() string {
-	if x != nil {
-		return x.GitUrl
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetGitBranch() string {
-	if x != nil {
-		return x.GitBranch
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetRuntimeId() string {
-	if x != nil {
-		return x.RuntimeId
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetProviderId() string {
-	if x != nil {
-		return x.ProviderId
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetModel() string {
-	if x != nil {
-		return x.Model
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetEffort() string {
-	if x != nil {
-		return x.Effort
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetMode() string {
-	if x != nil {
-		return x.Mode
-	}
-	return ""
-}
-
-func (x *CreateAgentWorkspaceRequest) GetMcpIds() []string {
-	if x != nil {
-		return x.McpIds
-	}
-	return nil
-}
-
-func (x *CreateAgentWorkspaceRequest) GetDocs() []*AgentDoc {
-	if x != nil {
-		return x.Docs
-	}
-	return nil
-}
-
-type CreateAgentWorkspaceResponse struct {
+// 不落库的文字流：之后会有完整的 text、thought 或 tool 事件
+type AgentDelta struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Workspace     *AgentWorkspace        `protobuf:"bytes,1,opt,name=workspace,proto3" json:"workspace,omitempty"`
+	ItemId        string                 `protobuf:"bytes,1,opt,name=item_id,json=itemId,proto3" json:"item_id,omitempty"`
+	Parent        string                 `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
+	Kind          AgentDeltaKind         `protobuf:"varint,3,opt,name=kind,proto3,enum=v1.AgentDeltaKind" json:"kind,omitempty"`
+	Text          string                 `protobuf:"bytes,4,opt,name=text,proto3" json:"text,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateAgentWorkspaceResponse) Reset() {
-	*x = CreateAgentWorkspaceResponse{}
-	mi := &file_v1_agent_proto_msgTypes[124]
+func (x *AgentDelta) Reset() {
+	*x = AgentDelta{}
+	mi := &file_v1_agent_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateAgentWorkspaceResponse) String() string {
+func (x *AgentDelta) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateAgentWorkspaceResponse) ProtoMessage() {}
+func (*AgentDelta) ProtoMessage() {}
 
-func (x *CreateAgentWorkspaceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[124]
+func (x *AgentDelta) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8298,464 +6084,62 @@ func (x *CreateAgentWorkspaceResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateAgentWorkspaceResponse.ProtoReflect.Descriptor instead.
-func (*CreateAgentWorkspaceResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{124}
+// Deprecated: Use AgentDelta.ProtoReflect.Descriptor instead.
+func (*AgentDelta) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{77}
 }
 
-func (x *CreateAgentWorkspaceResponse) GetWorkspace() *AgentWorkspace {
+func (x *AgentDelta) GetItemId() string {
 	if x != nil {
-		return x.Workspace
-	}
-	return nil
-}
-
-type UpdateAgentWorkspaceRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Path          string                 `protobuf:"bytes,3,opt,name=path,proto3" json:"path,omitempty"`
-	RuntimeId     string                 `protobuf:"bytes,6,opt,name=runtime_id,json=runtimeId,proto3" json:"runtime_id,omitempty"`
-	ProviderId    string                 `protobuf:"bytes,7,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
-	Model         string                 `protobuf:"bytes,8,opt,name=model,proto3" json:"model,omitempty"`
-	Effort        string                 `protobuf:"bytes,9,opt,name=effort,proto3" json:"effort,omitempty"`
-	Mode          string                 `protobuf:"bytes,10,opt,name=mode,proto3" json:"mode,omitempty"`
-	McpIds        []string               `protobuf:"bytes,11,rep,name=mcp_ids,json=mcpIds,proto3" json:"mcp_ids,omitempty"`
-	Docs          []*AgentDoc            `protobuf:"bytes,12,rep,name=docs,proto3" json:"docs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentWorkspaceRequest) Reset() {
-	*x = UpdateAgentWorkspaceRequest{}
-	mi := &file_v1_agent_proto_msgTypes[125]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentWorkspaceRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentWorkspaceRequest) ProtoMessage() {}
-
-func (x *UpdateAgentWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[125]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentWorkspaceRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{125}
-}
-
-func (x *UpdateAgentWorkspaceRequest) GetId() string {
-	if x != nil {
-		return x.Id
+		return x.ItemId
 	}
 	return ""
 }
 
-func (x *UpdateAgentWorkspaceRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *UpdateAgentWorkspaceRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *UpdateAgentWorkspaceRequest) GetRuntimeId() string {
-	if x != nil {
-		return x.RuntimeId
-	}
-	return ""
-}
-
-func (x *UpdateAgentWorkspaceRequest) GetProviderId() string {
-	if x != nil {
-		return x.ProviderId
-	}
-	return ""
-}
-
-func (x *UpdateAgentWorkspaceRequest) GetModel() string {
-	if x != nil {
-		return x.Model
-	}
-	return ""
-}
-
-func (x *UpdateAgentWorkspaceRequest) GetEffort() string {
-	if x != nil {
-		return x.Effort
-	}
-	return ""
-}
-
-func (x *UpdateAgentWorkspaceRequest) GetMode() string {
-	if x != nil {
-		return x.Mode
-	}
-	return ""
-}
-
-func (x *UpdateAgentWorkspaceRequest) GetMcpIds() []string {
-	if x != nil {
-		return x.McpIds
-	}
-	return nil
-}
-
-func (x *UpdateAgentWorkspaceRequest) GetDocs() []*AgentDoc {
-	if x != nil {
-		return x.Docs
-	}
-	return nil
-}
-
-type UpdateAgentWorkspaceResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Workspace     *AgentWorkspace        `protobuf:"bytes,1,opt,name=workspace,proto3" json:"workspace,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentWorkspaceResponse) Reset() {
-	*x = UpdateAgentWorkspaceResponse{}
-	mi := &file_v1_agent_proto_msgTypes[126]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentWorkspaceResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentWorkspaceResponse) ProtoMessage() {}
-
-func (x *UpdateAgentWorkspaceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[126]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentWorkspaceResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentWorkspaceResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{126}
-}
-
-func (x *UpdateAgentWorkspaceResponse) GetWorkspace() *AgentWorkspace {
-	if x != nil {
-		return x.Workspace
-	}
-	return nil
-}
-
-type DeleteAgentWorkspaceRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentWorkspaceRequest) Reset() {
-	*x = DeleteAgentWorkspaceRequest{}
-	mi := &file_v1_agent_proto_msgTypes[127]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentWorkspaceRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentWorkspaceRequest) ProtoMessage() {}
-
-func (x *DeleteAgentWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[127]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentWorkspaceRequest.ProtoReflect.Descriptor instead.
-func (*DeleteAgentWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{127}
-}
-
-func (x *DeleteAgentWorkspaceRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type DeleteAgentWorkspaceResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentWorkspaceResponse) Reset() {
-	*x = DeleteAgentWorkspaceResponse{}
-	mi := &file_v1_agent_proto_msgTypes[128]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentWorkspaceResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentWorkspaceResponse) ProtoMessage() {}
-
-func (x *DeleteAgentWorkspaceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[128]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentWorkspaceResponse.ProtoReflect.Descriptor instead.
-func (*DeleteAgentWorkspaceResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{128}
-}
-
-type AgentDir struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Path          string                 `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
-	IsGit         bool                   `protobuf:"varint,3,opt,name=is_git,json=isGit,proto3" json:"is_git,omitempty"`
-	Branch        string                 `protobuf:"bytes,4,opt,name=branch,proto3" json:"branch,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentDir) Reset() {
-	*x = AgentDir{}
-	mi := &file_v1_agent_proto_msgTypes[129]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentDir) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentDir) ProtoMessage() {}
-
-func (x *AgentDir) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[129]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentDir.ProtoReflect.Descriptor instead.
-func (*AgentDir) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{129}
-}
-
-func (x *AgentDir) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentDir) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *AgentDir) GetIsGit() bool {
-	if x != nil {
-		return x.IsGit
-	}
-	return false
-}
-
-func (x *AgentDir) GetBranch() string {
-	if x != nil {
-		return x.Branch
-	}
-	return ""
-}
-
-type ListAgentDirsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 空 = 根（Windows 上是盘符列表）
-	Path          string `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentDirsRequest) Reset() {
-	*x = ListAgentDirsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[130]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentDirsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentDirsRequest) ProtoMessage() {}
-
-func (x *ListAgentDirsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[130]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentDirsRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentDirsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{130}
-}
-
-func (x *ListAgentDirsRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-type ListAgentDirsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Path  string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	// 上一级；已经在根为空
-	Parent string      `protobuf:"bytes,2,opt,name=parent,proto3" json:"parent,omitempty"`
-	Dirs   []*AgentDir `protobuf:"bytes,3,rep,name=dirs,proto3" json:"dirs,omitempty"`
-	// 克隆仓库的默认上级目录
-	CloneBase     string `protobuf:"bytes,4,opt,name=clone_base,json=cloneBase,proto3" json:"clone_base,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentDirsResponse) Reset() {
-	*x = ListAgentDirsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[131]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentDirsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentDirsResponse) ProtoMessage() {}
-
-func (x *ListAgentDirsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[131]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentDirsResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentDirsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{131}
-}
-
-func (x *ListAgentDirsResponse) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *ListAgentDirsResponse) GetParent() string {
+func (x *AgentDelta) GetParent() string {
 	if x != nil {
 		return x.Parent
 	}
 	return ""
 }
 
-func (x *ListAgentDirsResponse) GetDirs() []*AgentDir {
+func (x *AgentDelta) GetKind() AgentDeltaKind {
 	if x != nil {
-		return x.Dirs
+		return x.Kind
 	}
-	return nil
+	return AgentDeltaKind_AGENT_DELTA_KIND_UNSPECIFIED
 }
 
-func (x *ListAgentDirsResponse) GetCloneBase() string {
+func (x *AgentDelta) GetText() string {
 	if x != nil {
-		return x.CloneBase
+		return x.Text
 	}
 	return ""
 }
 
-type BrowseAgentWorkspaceRequest struct {
+type AgentQueuedMessage struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Dir           string                 `protobuf:"bytes,2,opt,name=dir,proto3" json:"dir,omitempty"`
+	Text          string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *BrowseAgentWorkspaceRequest) Reset() {
-	*x = BrowseAgentWorkspaceRequest{}
-	mi := &file_v1_agent_proto_msgTypes[132]
+func (x *AgentQueuedMessage) Reset() {
+	*x = AgentQueuedMessage{}
+	mi := &file_v1_agent_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *BrowseAgentWorkspaceRequest) String() string {
+func (x *AgentQueuedMessage) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*BrowseAgentWorkspaceRequest) ProtoMessage() {}
+func (*AgentQueuedMessage) ProtoMessage() {}
 
-func (x *BrowseAgentWorkspaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[132]
+func (x *AgentQueuedMessage) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8766,289 +6150,65 @@ func (x *BrowseAgentWorkspaceRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use BrowseAgentWorkspaceRequest.ProtoReflect.Descriptor instead.
-func (*BrowseAgentWorkspaceRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{132}
+// Deprecated: Use AgentQueuedMessage.ProtoReflect.Descriptor instead.
+func (*AgentQueuedMessage) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{78}
 }
 
-func (x *BrowseAgentWorkspaceRequest) GetId() string {
+func (x *AgentQueuedMessage) GetId() string {
 	if x != nil {
 		return x.Id
 	}
 	return ""
 }
 
-func (x *BrowseAgentWorkspaceRequest) GetDir() string {
+func (x *AgentQueuedMessage) GetText() string {
 	if x != nil {
-		return x.Dir
+		return x.Text
 	}
 	return ""
 }
 
-type BrowseAgentWorkspaceResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Entries       []*AgentFileEntry      `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *BrowseAgentWorkspaceResponse) Reset() {
-	*x = BrowseAgentWorkspaceResponse{}
-	mi := &file_v1_agent_proto_msgTypes[133]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *BrowseAgentWorkspaceResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*BrowseAgentWorkspaceResponse) ProtoMessage() {}
-
-func (x *BrowseAgentWorkspaceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[133]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use BrowseAgentWorkspaceResponse.ProtoReflect.Descriptor instead.
-func (*BrowseAgentWorkspaceResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{133}
-}
-
-func (x *BrowseAgentWorkspaceResponse) GetEntries() []*AgentFileEntry {
-	if x != nil {
-		return x.Entries
-	}
-	return nil
-}
-
-type ReadAgentWorkspaceFileRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 相对工作区目录
-	Path          string `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ReadAgentWorkspaceFileRequest) Reset() {
-	*x = ReadAgentWorkspaceFileRequest{}
-	mi := &file_v1_agent_proto_msgTypes[134]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ReadAgentWorkspaceFileRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ReadAgentWorkspaceFileRequest) ProtoMessage() {}
-
-func (x *ReadAgentWorkspaceFileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[134]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ReadAgentWorkspaceFileRequest.ProtoReflect.Descriptor instead.
-func (*ReadAgentWorkspaceFileRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{134}
-}
-
-func (x *ReadAgentWorkspaceFileRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *ReadAgentWorkspaceFileRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-type GetAgentDocsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentDocsRequest) Reset() {
-	*x = GetAgentDocsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[135]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentDocsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentDocsRequest) ProtoMessage() {}
-
-func (x *GetAgentDocsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[135]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentDocsRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentDocsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{135}
-}
-
-func (x *GetAgentDocsRequest) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-type GetAgentDocsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Docs          []*AgentDoc            `protobuf:"bytes,1,rep,name=docs,proto3" json:"docs,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentDocsResponse) Reset() {
-	*x = GetAgentDocsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[136]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentDocsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentDocsResponse) ProtoMessage() {}
-
-func (x *GetAgentDocsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[136]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentDocsResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentDocsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{136}
-}
-
-func (x *GetAgentDocsResponse) GetDocs() []*AgentDoc {
-	if x != nil {
-		return x.Docs
-	}
-	return nil
-}
-
-// 推理等级：name 是会话里能选的等级，value 是选中它时实际发给接口的值（空 = 不带这个参数）
-type AgentModelLevel struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Value         string                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentModelLevel) Reset() {
-	*x = AgentModelLevel{}
-	mi := &file_v1_agent_proto_msgTypes[137]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentModelLevel) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentModelLevel) ProtoMessage() {}
-
-func (x *AgentModelLevel) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[137]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentModelLevel.ProtoReflect.Descriptor instead.
-func (*AgentModelLevel) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{137}
-}
-
-func (x *AgentModelLevel) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentModelLevel) GetValue() string {
-	if x != nil {
-		return x.Value
-	}
-	return ""
-}
-
-type AgentModel struct {
+// 进程在跑时会话现在的状态
+type AgentLiveState struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
-	Id     string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Levels []*AgentModelLevel     `protobuf:"bytes,2,rep,name=levels,proto3" json:"levels,omitempty"`
-	// 最长上下文和最长输出（token 数），启动 Agent 时交给它；新模型默认 1000000 和 128000
-	ContextWindow int64 `protobuf:"varint,3,opt,name=context_window,json=contextWindow,proto3" json:"context_window,omitempty"`
-	MaxOutput     int64 `protobuf:"varint,4,opt,name=max_output,json=maxOutput,proto3" json:"max_output,omitempty"`
+	Status AgentRunStatus         `protobuf:"varint,1,opt,name=status,proto3,enum=v1.AgentRunStatus" json:"status,omitempty"`
+	Queue  []*AgentQueuedMessage  `protobuf:"bytes,2,rep,name=queue,proto3" json:"queue,omitempty"`
+	// 下一句建议
+	Suggestion string `protobuf:"bytes,3,opt,name=suggestion,proto3" json:"suggestion,omitempty"`
+	// 会话中可用的命令
+	Commands []*AgentCommand `protobuf:"bytes,4,rep,name=commands,proto3" json:"commands,omitempty"`
+	// 进程报的模型、模式
+	Models []*AgentModel `protobuf:"bytes,5,rep,name=models,proto3" json:"models,omitempty"`
+	Modes  []*AgentMode  `protobuf:"bytes,6,rep,name=modes,proto3" json:"modes,omitempty"`
+	// 上下文用了多少（Agent 报的数）
+	Context *AgentContextLevel `protobuf:"bytes,8,opt,name=context,proto3" json:"context,omitempty"`
+	Goal    *AgentGoal         `protobuf:"bytes,9,opt,name=goal,proto3" json:"goal,omitempty"`
+	// 现在的花费（Agent 估算，美元）
+	CostUsd float64 `protobuf:"fixed64,10,opt,name=cost_usd,json=costUsd,proto3" json:"cost_usd,omitempty"`
+	// 等回应的请求（带 parent 和 request 的事件），先后按 Agent 发来的顺序
+	Requests []*AgentEvent `protobuf:"bytes,11,rep,name=requests,proto3" json:"requests,omitempty"`
+	// 这个会话到现在一共用的 token（Agent 报的累计数；不报累计的 Agent 没有）
+	Usage         *AgentUsage `protobuf:"bytes,12,opt,name=usage,proto3" json:"usage,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AgentModel) Reset() {
-	*x = AgentModel{}
-	mi := &file_v1_agent_proto_msgTypes[138]
+func (x *AgentLiveState) Reset() {
+	*x = AgentLiveState{}
+	mi := &file_v1_agent_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AgentModel) String() string {
+func (x *AgentLiveState) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AgentModel) ProtoMessage() {}
+func (*AgentLiveState) ProtoMessage() {}
 
-func (x *AgentModel) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[138]
+func (x *AgentLiveState) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9059,1201 +6219,119 @@ func (x *AgentModel) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AgentModel.ProtoReflect.Descriptor instead.
-func (*AgentModel) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{138}
+// Deprecated: Use AgentLiveState.ProtoReflect.Descriptor instead.
+func (*AgentLiveState) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{79}
 }
 
-func (x *AgentModel) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *AgentModel) GetLevels() []*AgentModelLevel {
-	if x != nil {
-		return x.Levels
-	}
-	return nil
-}
-
-func (x *AgentModel) GetContextWindow() int64 {
-	if x != nil {
-		return x.ContextWindow
-	}
-	return 0
-}
-
-func (x *AgentModel) GetMaxOutput() int64 {
-	if x != nil {
-		return x.MaxOutput
-	}
-	return 0
-}
-
-// 一种供应商类型：通用的兼容接口，或对某一家的专门适配
-type AgentVendor struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// anthropic（Anthropic 兼容）| openai（OpenAI Responses 兼容）| deepseek（DeepSeek 官方）…
-	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 能给哪些协议的 Agent 用：anthropic（Claude 系）| openai（Codex 系）
-	Protocols []string `protobuf:"bytes,2,rep,name=protocols,proto3" json:"protocols,omitempty"`
-	// 官方接口地址；不为空表示地址固定，不用填
-	BaseUrl string `protobuf:"bytes,3,opt,name=base_url,json=baseUrl,proto3" json:"base_url,omitempty"`
-	// 能查账户余额
-	Balance       bool `protobuf:"varint,4,opt,name=balance,proto3" json:"balance,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentVendor) Reset() {
-	*x = AgentVendor{}
-	mi := &file_v1_agent_proto_msgTypes[139]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentVendor) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentVendor) ProtoMessage() {}
-
-func (x *AgentVendor) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[139]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentVendor.ProtoReflect.Descriptor instead.
-func (*AgentVendor) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{139}
-}
-
-func (x *AgentVendor) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *AgentVendor) GetProtocols() []string {
-	if x != nil {
-		return x.Protocols
-	}
-	return nil
-}
-
-func (x *AgentVendor) GetBaseUrl() string {
-	if x != nil {
-		return x.BaseUrl
-	}
-	return ""
-}
-
-func (x *AgentVendor) GetBalance() bool {
-	if x != nil {
-		return x.Balance
-	}
-	return false
-}
-
-// 第三方接口（官方账号由用户自己在服务器上登录，见运行时的检查）。属于添加它的人，只有他自己用得上；
-// 管理员在 Agent 管理页加的是共享的，共享给所有人或指定的人，被共享到的人只能用、看不到密钥和环境变量
-type AgentProvider struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 供应商类型（AgentVendor.id），创建后不能改
-	Vendor string `protobuf:"bytes,3,opt,name=vendor,proto3" json:"vendor,omitempty"`
-	Name   string `protobuf:"bytes,4,opt,name=name,proto3" json:"name,omitempty"`
-	// ok | bad | untested
-	Status     string `protobuf:"bytes,10,opt,name=status,proto3" json:"status,omitempty"`
-	StatusText string `protobuf:"bytes,11,opt,name=status_text,json=statusText,proto3" json:"status_text,omitempty"`
-	// 用户填的接口地址；地址固定的类型为空
-	BaseUrl string `protobuf:"bytes,13,opt,name=base_url,json=baseUrl,proto3" json:"base_url,omitempty"`
-	// 只写；更新时留空表示保留原值
-	ApiKey string `protobuf:"bytes,14,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
-	// 脱敏后的后四位
-	ApiKeyTail    string                 `protobuf:"bytes,15,opt,name=api_key_tail,json=apiKeyTail,proto3" json:"api_key_tail,omitempty"`
-	Models        []*AgentModel          `protobuf:"bytes,16,rep,name=models,proto3" json:"models,omitempty"`
-	MainModel     string                 `protobuf:"bytes,17,opt,name=main_model,json=mainModel,proto3" json:"main_model,omitempty"`
-	FastModel     string                 `protobuf:"bytes,18,opt,name=fast_model,json=fastModel,proto3" json:"fast_model,omitempty"`
-	Env           []*AgentKV             `protobuf:"bytes,19,rep,name=env,proto3" json:"env,omitempty"`
-	TestLatencyMs int64                  `protobuf:"varint,20,opt,name=test_latency_ms,json=testLatencyMs,proto3" json:"test_latency_ms,omitempty"`
-	TestedAt      *timestamppb.Timestamp `protobuf:"bytes,21,opt,name=tested_at,json=testedAt,proto3" json:"tested_at,omitempty"`
-	// 所属用户；共享的是 @shared
-	UserId string `protobuf:"bytes,22,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	// 共享范围：空 = 只有主人自己用；all = 所有人；users = share_user_ids 里的人。
-	// 共享的只能在 Agent 管理页里（要有 agent:admin）新建和修改，别人那里只能用
-	Share        string   `protobuf:"bytes,23,opt,name=share,proto3" json:"share,omitempty"`
-	ShareUserIds []string `protobuf:"bytes,24,rep,name=share_user_ids,json=shareUserIds,proto3" json:"share_user_ids,omitempty"`
-	// 用这个接口的会话、测试、拉模型、查余额都走的代理（只有 Linux 能配）；不传或 type 为空是不走代理
-	Proxy         *AgentProxy `protobuf:"bytes,25,opt,name=proxy,proto3" json:"proxy,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentProvider) Reset() {
-	*x = AgentProvider{}
-	mi := &file_v1_agent_proto_msgTypes[140]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentProvider) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentProvider) ProtoMessage() {}
-
-func (x *AgentProvider) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[140]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentProvider.ProtoReflect.Descriptor instead.
-func (*AgentProvider) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{140}
-}
-
-func (x *AgentProvider) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *AgentProvider) GetVendor() string {
-	if x != nil {
-		return x.Vendor
-	}
-	return ""
-}
-
-func (x *AgentProvider) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentProvider) GetStatus() string {
+func (x *AgentLiveState) GetStatus() AgentRunStatus {
 	if x != nil {
 		return x.Status
 	}
-	return ""
+	return AgentRunStatus_AGENT_RUN_STATUS_UNSPECIFIED
 }
 
-func (x *AgentProvider) GetStatusText() string {
+func (x *AgentLiveState) GetQueue() []*AgentQueuedMessage {
 	if x != nil {
-		return x.StatusText
+		return x.Queue
+	}
+	return nil
+}
+
+func (x *AgentLiveState) GetSuggestion() string {
+	if x != nil {
+		return x.Suggestion
 	}
 	return ""
 }
 
-func (x *AgentProvider) GetBaseUrl() string {
+func (x *AgentLiveState) GetCommands() []*AgentCommand {
 	if x != nil {
-		return x.BaseUrl
+		return x.Commands
 	}
-	return ""
+	return nil
 }
 
-func (x *AgentProvider) GetApiKey() string {
-	if x != nil {
-		return x.ApiKey
-	}
-	return ""
-}
-
-func (x *AgentProvider) GetApiKeyTail() string {
-	if x != nil {
-		return x.ApiKeyTail
-	}
-	return ""
-}
-
-func (x *AgentProvider) GetModels() []*AgentModel {
+func (x *AgentLiveState) GetModels() []*AgentModel {
 	if x != nil {
 		return x.Models
 	}
 	return nil
 }
 
-func (x *AgentProvider) GetMainModel() string {
+func (x *AgentLiveState) GetModes() []*AgentMode {
 	if x != nil {
-		return x.MainModel
-	}
-	return ""
-}
-
-func (x *AgentProvider) GetFastModel() string {
-	if x != nil {
-		return x.FastModel
-	}
-	return ""
-}
-
-func (x *AgentProvider) GetEnv() []*AgentKV {
-	if x != nil {
-		return x.Env
+		return x.Modes
 	}
 	return nil
 }
 
-func (x *AgentProvider) GetTestLatencyMs() int64 {
+func (x *AgentLiveState) GetContext() *AgentContextLevel {
 	if x != nil {
-		return x.TestLatencyMs
+		return x.Context
+	}
+	return nil
+}
+
+func (x *AgentLiveState) GetGoal() *AgentGoal {
+	if x != nil {
+		return x.Goal
+	}
+	return nil
+}
+
+func (x *AgentLiveState) GetCostUsd() float64 {
+	if x != nil {
+		return x.CostUsd
 	}
 	return 0
 }
 
-func (x *AgentProvider) GetTestedAt() *timestamppb.Timestamp {
+func (x *AgentLiveState) GetRequests() []*AgentEvent {
 	if x != nil {
-		return x.TestedAt
+		return x.Requests
 	}
 	return nil
 }
 
-func (x *AgentProvider) GetUserId() string {
+func (x *AgentLiveState) GetUsage() *AgentUsage {
 	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-func (x *AgentProvider) GetShare() string {
-	if x != nil {
-		return x.Share
-	}
-	return ""
-}
-
-func (x *AgentProvider) GetShareUserIds() []string {
-	if x != nil {
-		return x.ShareUserIds
+		return x.Usage
 	}
 	return nil
 }
 
-func (x *AgentProvider) GetProxy() *AgentProxy {
-	if x != nil {
-		return x.Proxy
-	}
-	return nil
-}
-
-// 代理：配了之后 Agent 的进程（连同它启动的所有子进程）关在只经这个节点联网的沙箱里，看到的时区和语言是这里配的（只有 Linux）
-type AgentProxy struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 节点：分享链接（vless://、vmess://、trojan://、ss://、hysteria2://、hy2://、hysteria://、tuic://、anytls://、wireguard://、socks5://）
-	// 或 sing-box 的出站 JSON；空 = 不走代理。里面有密钥，只给能改的人
-	Node string `protobuf:"bytes,1,opt,name=node,proto3" json:"node,omitempty"`
-	// 只读：协议（sing-box 的 type）和节点的「主机:端口」
-	Protocol string `protobuf:"bytes,2,opt,name=protocol,proto3" json:"protocol,omitempty"`
-	Server   string `protobuf:"bytes,3,opt,name=server,proto3" json:"server,omitempty"`
-	// 沙箱里的时区（IANA 名称，如 America/Los_Angeles）；空 = 跟服务器一样
-	Timezone string `protobuf:"bytes,4,opt,name=timezone,proto3" json:"timezone,omitempty"`
-	// 沙箱里的语言区域（如 en_US.UTF-8）；空 = 跟服务器一样
-	Locale        string `protobuf:"bytes,5,opt,name=locale,proto3" json:"locale,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentProxy) Reset() {
-	*x = AgentProxy{}
-	mi := &file_v1_agent_proto_msgTypes[141]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentProxy) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentProxy) ProtoMessage() {}
-
-func (x *AgentProxy) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[141]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentProxy.ProtoReflect.Descriptor instead.
-func (*AgentProxy) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{141}
-}
-
-func (x *AgentProxy) GetNode() string {
-	if x != nil {
-		return x.Node
-	}
-	return ""
-}
-
-func (x *AgentProxy) GetProtocol() string {
-	if x != nil {
-		return x.Protocol
-	}
-	return ""
-}
-
-func (x *AgentProxy) GetServer() string {
-	if x != nil {
-		return x.Server
-	}
-	return ""
-}
-
-func (x *AgentProxy) GetTimezone() string {
-	if x != nil {
-		return x.Timezone
-	}
-	return ""
-}
-
-func (x *AgentProxy) GetLocale() string {
-	if x != nil {
-		return x.Locale
-	}
-	return ""
-}
-
-type ListAgentProvidersRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 所有人的第三方接口（Agent 管理页，要有 agent:admin）；默认是自己的，加上共享给自己的
-	All           bool `protobuf:"varint,1,opt,name=all,proto3" json:"all,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentProvidersRequest) Reset() {
-	*x = ListAgentProvidersRequest{}
-	mi := &file_v1_agent_proto_msgTypes[142]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentProvidersRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentProvidersRequest) ProtoMessage() {}
-
-func (x *ListAgentProvidersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[142]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentProvidersRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentProvidersRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{142}
-}
-
-func (x *ListAgentProvidersRequest) GetAll() bool {
-	if x != nil {
-		return x.All
-	}
-	return false
-}
-
-type ListAgentProvidersResponse struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Providers []*AgentProvider       `protobuf:"bytes,1,rep,name=providers,proto3" json:"providers,omitempty"`
-	// 能添加的供应商类型
-	Vendors []*AgentVendor `protobuf:"bytes,2,rep,name=vendors,proto3" json:"vendors,omitempty"`
-	// all 时这些接口的主人和共享给的人
-	Users []*AgentUser `protobuf:"bytes,3,rep,name=users,proto3" json:"users,omitempty"`
-	// 这台服务器的沙箱（配代理要用）
-	Sandbox       *AgentSandbox `protobuf:"bytes,4,opt,name=sandbox,proto3" json:"sandbox,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentProvidersResponse) Reset() {
-	*x = ListAgentProvidersResponse{}
-	mi := &file_v1_agent_proto_msgTypes[143]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentProvidersResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentProvidersResponse) ProtoMessage() {}
-
-func (x *ListAgentProvidersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[143]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentProvidersResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentProvidersResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{143}
-}
-
-func (x *ListAgentProvidersResponse) GetProviders() []*AgentProvider {
-	if x != nil {
-		return x.Providers
-	}
-	return nil
-}
-
-func (x *ListAgentProvidersResponse) GetVendors() []*AgentVendor {
-	if x != nil {
-		return x.Vendors
-	}
-	return nil
-}
-
-func (x *ListAgentProvidersResponse) GetUsers() []*AgentUser {
-	if x != nil {
-		return x.Users
-	}
-	return nil
-}
-
-func (x *ListAgentProvidersResponse) GetSandbox() *AgentSandbox {
-	if x != nil {
-		return x.Sandbox
-	}
-	return nil
-}
-
-// 沙箱：配了代理的 Agent 在里面跑，只经代理联网（只有 Linux）
-type AgentSandbox struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 这个系统能不能用沙箱（只有 Linux）；不能时页面上不显示代理
-	Supported bool `protobuf:"varint,1,opt,name=supported,proto3" json:"supported,omitempty"`
-	// Linux 上现在建不了沙箱的原因（比如没有以 root 运行）
-	Unavailable string `protobuf:"bytes,2,opt,name=unavailable,proto3" json:"unavailable,omitempty"`
-	// 已下载的 sing-box 版本；空 = 还没下载
-	SingBoxVersion string `protobuf:"bytes,3,opt,name=sing_box_version,json=singBoxVersion,proto3" json:"sing_box_version,omitempty"`
-	// 正在下载或更新 sing-box
-	Installing    bool `protobuf:"varint,4,opt,name=installing,proto3" json:"installing,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentSandbox) Reset() {
-	*x = AgentSandbox{}
-	mi := &file_v1_agent_proto_msgTypes[144]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentSandbox) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentSandbox) ProtoMessage() {}
-
-func (x *AgentSandbox) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[144]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentSandbox.ProtoReflect.Descriptor instead.
-func (*AgentSandbox) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{144}
-}
-
-func (x *AgentSandbox) GetSupported() bool {
-	if x != nil {
-		return x.Supported
-	}
-	return false
-}
-
-func (x *AgentSandbox) GetUnavailable() string {
-	if x != nil {
-		return x.Unavailable
-	}
-	return ""
-}
-
-func (x *AgentSandbox) GetSingBoxVersion() string {
-	if x != nil {
-		return x.SingBoxVersion
-	}
-	return ""
-}
-
-func (x *AgentSandbox) GetInstalling() bool {
-	if x != nil {
-		return x.Installing
-	}
-	return false
-}
-
-type CreateAgentProviderRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Provider      *AgentProvider         `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentProviderRequest) Reset() {
-	*x = CreateAgentProviderRequest{}
-	mi := &file_v1_agent_proto_msgTypes[145]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentProviderRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentProviderRequest) ProtoMessage() {}
-
-func (x *CreateAgentProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[145]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentProviderRequest.ProtoReflect.Descriptor instead.
-func (*CreateAgentProviderRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{145}
-}
-
-func (x *CreateAgentProviderRequest) GetProvider() *AgentProvider {
-	if x != nil {
-		return x.Provider
-	}
-	return nil
-}
-
-type CreateAgentProviderResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Provider      *AgentProvider         `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentProviderResponse) Reset() {
-	*x = CreateAgentProviderResponse{}
-	mi := &file_v1_agent_proto_msgTypes[146]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentProviderResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentProviderResponse) ProtoMessage() {}
-
-func (x *CreateAgentProviderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[146]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentProviderResponse.ProtoReflect.Descriptor instead.
-func (*CreateAgentProviderResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{146}
-}
-
-func (x *CreateAgentProviderResponse) GetProvider() *AgentProvider {
-	if x != nil {
-		return x.Provider
-	}
-	return nil
-}
-
-type UpdateAgentProviderRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Provider      *AgentProvider         `protobuf:"bytes,2,opt,name=provider,proto3" json:"provider,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentProviderRequest) Reset() {
-	*x = UpdateAgentProviderRequest{}
-	mi := &file_v1_agent_proto_msgTypes[147]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentProviderRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentProviderRequest) ProtoMessage() {}
-
-func (x *UpdateAgentProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[147]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentProviderRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentProviderRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{147}
-}
-
-func (x *UpdateAgentProviderRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *UpdateAgentProviderRequest) GetProvider() *AgentProvider {
-	if x != nil {
-		return x.Provider
-	}
-	return nil
-}
-
-type UpdateAgentProviderResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Provider      *AgentProvider         `protobuf:"bytes,1,opt,name=provider,proto3" json:"provider,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentProviderResponse) Reset() {
-	*x = UpdateAgentProviderResponse{}
-	mi := &file_v1_agent_proto_msgTypes[148]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentProviderResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentProviderResponse) ProtoMessage() {}
-
-func (x *UpdateAgentProviderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[148]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentProviderResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentProviderResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{148}
-}
-
-func (x *UpdateAgentProviderResponse) GetProvider() *AgentProvider {
-	if x != nil {
-		return x.Provider
-	}
-	return nil
-}
-
-type DeleteAgentProviderRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentProviderRequest) Reset() {
-	*x = DeleteAgentProviderRequest{}
-	mi := &file_v1_agent_proto_msgTypes[149]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentProviderRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentProviderRequest) ProtoMessage() {}
-
-func (x *DeleteAgentProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[149]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentProviderRequest.ProtoReflect.Descriptor instead.
-func (*DeleteAgentProviderRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{149}
-}
-
-func (x *DeleteAgentProviderRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type DeleteAgentProviderResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentProviderResponse) Reset() {
-	*x = DeleteAgentProviderResponse{}
-	mi := &file_v1_agent_proto_msgTypes[150]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentProviderResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentProviderResponse) ProtoMessage() {}
-
-func (x *DeleteAgentProviderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[150]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentProviderResponse.ProtoReflect.Descriptor instead.
-func (*DeleteAgentProviderResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{150}
-}
-
-type TestAgentProviderRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 表单草稿；有它就测草稿
-	Draft *AgentProvider `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
-	// 发给模型的消息；空 = hello
-	Message       string `protobuf:"bytes,3,opt,name=message,proto3" json:"message,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *TestAgentProviderRequest) Reset() {
-	*x = TestAgentProviderRequest{}
-	mi := &file_v1_agent_proto_msgTypes[151]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TestAgentProviderRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TestAgentProviderRequest) ProtoMessage() {}
-
-func (x *TestAgentProviderRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[151]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TestAgentProviderRequest.ProtoReflect.Descriptor instead.
-func (*TestAgentProviderRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{151}
-}
-
-func (x *TestAgentProviderRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *TestAgentProviderRequest) GetDraft() *AgentProvider {
-	if x != nil {
-		return x.Draft
-	}
-	return nil
-}
-
-func (x *TestAgentProviderRequest) GetMessage() string {
-	if x != nil {
-		return x.Message
-	}
-	return ""
-}
-
-// 一种协议的测试结果
-type AgentProviderTestResult struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// anthropic | openai
-	Protocol string `protobuf:"bytes,1,opt,name=protocol,proto3" json:"protocol,omitempty"`
-	Ok       bool   `protobuf:"varint,2,opt,name=ok,proto3" json:"ok,omitempty"`
-	// 失败的原因
-	Error     string `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
-	LatencyMs int64  `protobuf:"varint,4,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`
-	// 模型回的文字（不含思考过程）
-	Reply         string `protobuf:"bytes,5,opt,name=reply,proto3" json:"reply,omitempty"`
-	InputTokens   int64  `protobuf:"varint,6,opt,name=input_tokens,json=inputTokens,proto3" json:"input_tokens,omitempty"`
-	OutputTokens  int64  `protobuf:"varint,7,opt,name=output_tokens,json=outputTokens,proto3" json:"output_tokens,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentProviderTestResult) Reset() {
-	*x = AgentProviderTestResult{}
-	mi := &file_v1_agent_proto_msgTypes[152]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentProviderTestResult) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentProviderTestResult) ProtoMessage() {}
-
-func (x *AgentProviderTestResult) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[152]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentProviderTestResult.ProtoReflect.Descriptor instead.
-func (*AgentProviderTestResult) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{152}
-}
-
-func (x *AgentProviderTestResult) GetProtocol() string {
-	if x != nil {
-		return x.Protocol
-	}
-	return ""
-}
-
-func (x *AgentProviderTestResult) GetOk() bool {
-	if x != nil {
-		return x.Ok
-	}
-	return false
-}
-
-func (x *AgentProviderTestResult) GetError() string {
-	if x != nil {
-		return x.Error
-	}
-	return ""
-}
-
-func (x *AgentProviderTestResult) GetLatencyMs() int64 {
-	if x != nil {
-		return x.LatencyMs
-	}
-	return 0
-}
-
-func (x *AgentProviderTestResult) GetReply() string {
-	if x != nil {
-		return x.Reply
-	}
-	return ""
-}
-
-func (x *AgentProviderTestResult) GetInputTokens() int64 {
-	if x != nil {
-		return x.InputTokens
-	}
-	return 0
-}
-
-func (x *AgentProviderTestResult) GetOutputTokens() int64 {
-	if x != nil {
-		return x.OutputTokens
-	}
-	return 0
-}
-
-type TestAgentProviderResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 用的哪个模型
-	Model string `protobuf:"bytes,1,opt,name=model,proto3" json:"model,omitempty"`
-	// 供应商给的每种协议一条
-	Results       []*AgentProviderTestResult `protobuf:"bytes,2,rep,name=results,proto3" json:"results,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *TestAgentProviderResponse) Reset() {
-	*x = TestAgentProviderResponse{}
-	mi := &file_v1_agent_proto_msgTypes[153]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TestAgentProviderResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TestAgentProviderResponse) ProtoMessage() {}
-
-func (x *TestAgentProviderResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[153]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TestAgentProviderResponse.ProtoReflect.Descriptor instead.
-func (*TestAgentProviderResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{153}
-}
-
-func (x *TestAgentProviderResponse) GetModel() string {
-	if x != nil {
-		return x.Model
-	}
-	return ""
-}
-
-func (x *TestAgentProviderResponse) GetResults() []*AgentProviderTestResult {
-	if x != nil {
-		return x.Results
-	}
-	return nil
-}
-
-type FetchAgentProviderModelsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 供应商类型（AgentVendor.id）
-	Vendor  string `protobuf:"bytes,2,opt,name=vendor,proto3" json:"vendor,omitempty"`
-	BaseUrl string `protobuf:"bytes,3,opt,name=base_url,json=baseUrl,proto3" json:"base_url,omitempty"`
-	ApiKey  string `protobuf:"bytes,4,opt,name=api_key,json=apiKey,proto3" json:"api_key,omitempty"`
-	// 表单里的代理（密码留空用已保存的）；不传或 type 为空是不走代理
-	Proxy         *AgentProxy `protobuf:"bytes,5,opt,name=proxy,proto3" json:"proxy,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FetchAgentProviderModelsRequest) Reset() {
-	*x = FetchAgentProviderModelsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[154]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FetchAgentProviderModelsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FetchAgentProviderModelsRequest) ProtoMessage() {}
-
-func (x *FetchAgentProviderModelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[154]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FetchAgentProviderModelsRequest.ProtoReflect.Descriptor instead.
-func (*FetchAgentProviderModelsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{154}
-}
-
-func (x *FetchAgentProviderModelsRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *FetchAgentProviderModelsRequest) GetVendor() string {
-	if x != nil {
-		return x.Vendor
-	}
-	return ""
-}
-
-func (x *FetchAgentProviderModelsRequest) GetBaseUrl() string {
-	if x != nil {
-		return x.BaseUrl
-	}
-	return ""
-}
-
-func (x *FetchAgentProviderModelsRequest) GetApiKey() string {
-	if x != nil {
-		return x.ApiKey
-	}
-	return ""
-}
-
-func (x *FetchAgentProviderModelsRequest) GetProxy() *AgentProxy {
-	if x != nil {
-		return x.Proxy
-	}
-	return nil
-}
-
-type FetchAgentProviderModelsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 接口给了才有推理等级、最长上下文和最长输出（没给的为空或 0）
-	Models        []*AgentModel `protobuf:"bytes,1,rep,name=models,proto3" json:"models,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *FetchAgentProviderModelsResponse) Reset() {
-	*x = FetchAgentProviderModelsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[155]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *FetchAgentProviderModelsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*FetchAgentProviderModelsResponse) ProtoMessage() {}
-
-func (x *FetchAgentProviderModelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[155]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use FetchAgentProviderModelsResponse.ProtoReflect.Descriptor instead.
-func (*FetchAgentProviderModelsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{155}
-}
-
-func (x *FetchAgentProviderModelsResponse) GetModels() []*AgentModel {
-	if x != nil {
-		return x.Models
-	}
-	return nil
-}
-
-// 一种币种的余额；金额是接口给的十进制字符串
-type AgentBalance struct {
+type AgentStreamMessage struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
-	Currency string                 `protobuf:"bytes,1,opt,name=currency,proto3" json:"currency,omitempty"`
-	Total    string                 `protobuf:"bytes,2,opt,name=total,proto3" json:"total,omitempty"`
-	// 赠送的
-	Granted string `protobuf:"bytes,3,opt,name=granted,proto3" json:"granted,omitempty"`
-	// 充值的
-	ToppedUp      string `protobuf:"bytes,4,opt,name=topped_up,json=toppedUp,proto3" json:"topped_up,omitempty"`
+	ThreadId string                 `protobuf:"bytes,1,opt,name=thread_id,json=threadId,proto3" json:"thread_id,omitempty"`
+	// Types that are valid to be assigned to Body:
+	//
+	//	*AgentStreamMessage_Event
+	//	*AgentStreamMessage_Delta
+	//	*AgentStreamMessage_State
+	//	*AgentStreamMessage_ThreadsChanged
+	//	*AgentStreamMessage_Reload
+	//	*AgentStreamMessage_LimitsChanged
+	Body          isAgentStreamMessage_Body `protobuf_oneof:"body"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AgentBalance) Reset() {
-	*x = AgentBalance{}
-	mi := &file_v1_agent_proto_msgTypes[156]
+func (x *AgentStreamMessage) Reset() {
+	*x = AgentStreamMessage{}
+	mi := &file_v1_agent_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AgentBalance) String() string {
+func (x *AgentStreamMessage) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AgentBalance) ProtoMessage() {}
+func (*AgentStreamMessage) ProtoMessage() {}
 
-func (x *AgentBalance) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[156]
+func (x *AgentStreamMessage) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10264,442 +6342,146 @@ func (x *AgentBalance) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AgentBalance.ProtoReflect.Descriptor instead.
-func (*AgentBalance) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{156}
+// Deprecated: Use AgentStreamMessage.ProtoReflect.Descriptor instead.
+func (*AgentStreamMessage) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{80}
 }
 
-func (x *AgentBalance) GetCurrency() string {
+func (x *AgentStreamMessage) GetThreadId() string {
 	if x != nil {
-		return x.Currency
+		return x.ThreadId
 	}
 	return ""
 }
 
-func (x *AgentBalance) GetTotal() string {
+func (x *AgentStreamMessage) GetBody() isAgentStreamMessage_Body {
 	if x != nil {
-		return x.Total
+		return x.Body
 	}
-	return ""
+	return nil
 }
 
-func (x *AgentBalance) GetGranted() string {
+func (x *AgentStreamMessage) GetEvent() *AgentEvent {
 	if x != nil {
-		return x.Granted
-	}
-	return ""
-}
-
-func (x *AgentBalance) GetToppedUp() string {
-	if x != nil {
-		return x.ToppedUp
-	}
-	return ""
-}
-
-type GetAgentProviderBalanceRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentProviderBalanceRequest) Reset() {
-	*x = GetAgentProviderBalanceRequest{}
-	mi := &file_v1_agent_proto_msgTypes[157]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentProviderBalanceRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentProviderBalanceRequest) ProtoMessage() {}
-
-func (x *GetAgentProviderBalanceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[157]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
+		if x, ok := x.Body.(*AgentStreamMessage_Event); ok {
+			return x.Event
 		}
-		return ms
 	}
-	return mi.MessageOf(x)
+	return nil
 }
 
-// Deprecated: Use GetAgentProviderBalanceRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentProviderBalanceRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{157}
-}
-
-func (x *GetAgentProviderBalanceRequest) GetId() string {
+func (x *AgentStreamMessage) GetDelta() *AgentDelta {
 	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type GetAgentProviderBalanceResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 查询失败的原因；不为空时其余字段无意义
-	Error string `protobuf:"bytes,1,opt,name=error,proto3" json:"error,omitempty"`
-	// 余额够不够继续调用
-	Available     bool            `protobuf:"varint,2,opt,name=available,proto3" json:"available,omitempty"`
-	Balances      []*AgentBalance `protobuf:"bytes,3,rep,name=balances,proto3" json:"balances,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentProviderBalanceResponse) Reset() {
-	*x = GetAgentProviderBalanceResponse{}
-	mi := &file_v1_agent_proto_msgTypes[158]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentProviderBalanceResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentProviderBalanceResponse) ProtoMessage() {}
-
-func (x *GetAgentProviderBalanceResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[158]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
+		if x, ok := x.Body.(*AgentStreamMessage_Delta); ok {
+			return x.Delta
 		}
-		return ms
 	}
-	return mi.MessageOf(x)
+	return nil
 }
 
-// Deprecated: Use GetAgentProviderBalanceResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentProviderBalanceResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{158}
-}
-
-func (x *GetAgentProviderBalanceResponse) GetError() string {
+func (x *AgentStreamMessage) GetState() *AgentLiveState {
 	if x != nil {
-		return x.Error
+		if x, ok := x.Body.(*AgentStreamMessage_State); ok {
+			return x.State
+		}
 	}
-	return ""
+	return nil
 }
 
-func (x *GetAgentProviderBalanceResponse) GetAvailable() bool {
+func (x *AgentStreamMessage) GetThreadsChanged() bool {
 	if x != nil {
-		return x.Available
+		if x, ok := x.Body.(*AgentStreamMessage_ThreadsChanged); ok {
+			return x.ThreadsChanged
+		}
 	}
 	return false
 }
 
-func (x *GetAgentProviderBalanceResponse) GetBalances() []*AgentBalance {
+func (x *AgentStreamMessage) GetReload() bool {
 	if x != nil {
-		return x.Balances
-	}
-	return nil
-}
-
-type AgentMcpServer struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	// stdio | http
-	Transport string           `protobuf:"bytes,4,opt,name=transport,proto3" json:"transport,omitempty"`
-	Command   string           `protobuf:"bytes,5,opt,name=command,proto3" json:"command,omitempty"`
-	Args      []string         `protobuf:"bytes,6,rep,name=args,proto3" json:"args,omitempty"`
-	Env       []*AgentSecretKV `protobuf:"bytes,7,rep,name=env,proto3" json:"env,omitempty"`
-	Url       string           `protobuf:"bytes,8,opt,name=url,proto3" json:"url,omitempty"`
-	Headers   []*AgentSecretKV `protobuf:"bytes,9,rep,name=headers,proto3" json:"headers,omitempty"`
-	DefaultOn bool             `protobuf:"varint,10,opt,name=default_on,json=defaultOn,proto3" json:"default_on,omitempty"`
-	// ok | fail | untested
-	Status     string                 `protobuf:"bytes,11,opt,name=status,proto3" json:"status,omitempty"`
-	StatusText string                 `protobuf:"bytes,12,opt,name=status_text,json=statusText,proto3" json:"status_text,omitempty"`
-	ToolCount  int32                  `protobuf:"varint,13,opt,name=tool_count,json=toolCount,proto3" json:"tool_count,omitempty"`
-	TestedAt   *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=tested_at,json=testedAt,proto3" json:"tested_at,omitempty"`
-	// 所属用户；共享的是 @shared
-	UserId string `protobuf:"bytes,15,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	// 共享范围：空 = 只有主人自己用；all = 所有人；users = share_user_ids 里的人。
-	// 共享的只能在Agent 管理页里（要有 agent:admin）新建和修改，别人那里只能用
-	Share         string   `protobuf:"bytes,16,opt,name=share,proto3" json:"share,omitempty"`
-	ShareUserIds  []string `protobuf:"bytes,17,rep,name=share_user_ids,json=shareUserIds,proto3" json:"share_user_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentMcpServer) Reset() {
-	*x = AgentMcpServer{}
-	mi := &file_v1_agent_proto_msgTypes[159]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentMcpServer) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentMcpServer) ProtoMessage() {}
-
-func (x *AgentMcpServer) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[159]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
+		if x, ok := x.Body.(*AgentStreamMessage_Reload); ok {
+			return x.Reload
 		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentMcpServer.ProtoReflect.Descriptor instead.
-func (*AgentMcpServer) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{159}
-}
-
-func (x *AgentMcpServer) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetTransport() string {
-	if x != nil {
-		return x.Transport
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetCommand() string {
-	if x != nil {
-		return x.Command
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetArgs() []string {
-	if x != nil {
-		return x.Args
-	}
-	return nil
-}
-
-func (x *AgentMcpServer) GetEnv() []*AgentSecretKV {
-	if x != nil {
-		return x.Env
-	}
-	return nil
-}
-
-func (x *AgentMcpServer) GetUrl() string {
-	if x != nil {
-		return x.Url
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetHeaders() []*AgentSecretKV {
-	if x != nil {
-		return x.Headers
-	}
-	return nil
-}
-
-func (x *AgentMcpServer) GetDefaultOn() bool {
-	if x != nil {
-		return x.DefaultOn
 	}
 	return false
 }
 
-func (x *AgentMcpServer) GetStatus() string {
+func (x *AgentStreamMessage) GetLimitsChanged() *AgentLimitsChanged {
 	if x != nil {
-		return x.Status
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetStatusText() string {
-	if x != nil {
-		return x.StatusText
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetToolCount() int32 {
-	if x != nil {
-		return x.ToolCount
-	}
-	return 0
-}
-
-func (x *AgentMcpServer) GetTestedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.TestedAt
-	}
-	return nil
-}
-
-func (x *AgentMcpServer) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetShare() string {
-	if x != nil {
-		return x.Share
-	}
-	return ""
-}
-
-func (x *AgentMcpServer) GetShareUserIds() []string {
-	if x != nil {
-		return x.ShareUserIds
-	}
-	return nil
-}
-
-type ListAgentMcpServersRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 所有人的 MCP 服务器（Agent 管理页，要有 agent:admin）；默认是自己的，加上共享给自己的
-	All           bool `protobuf:"varint,1,opt,name=all,proto3" json:"all,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentMcpServersRequest) Reset() {
-	*x = ListAgentMcpServersRequest{}
-	mi := &file_v1_agent_proto_msgTypes[160]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentMcpServersRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentMcpServersRequest) ProtoMessage() {}
-
-func (x *ListAgentMcpServersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[160]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
+		if x, ok := x.Body.(*AgentStreamMessage_LimitsChanged); ok {
+			return x.LimitsChanged
 		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentMcpServersRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentMcpServersRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{160}
-}
-
-func (x *ListAgentMcpServersRequest) GetAll() bool {
-	if x != nil {
-		return x.All
-	}
-	return false
-}
-
-type ListAgentMcpServersResponse struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Servers []*AgentMcpServer      `protobuf:"bytes,1,rep,name=servers,proto3" json:"servers,omitempty"`
-	// all 时这些服务器的主人和共享给的人
-	Users         []*AgentUser `protobuf:"bytes,2,rep,name=users,proto3" json:"users,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentMcpServersResponse) Reset() {
-	*x = ListAgentMcpServersResponse{}
-	mi := &file_v1_agent_proto_msgTypes[161]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentMcpServersResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentMcpServersResponse) ProtoMessage() {}
-
-func (x *ListAgentMcpServersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[161]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentMcpServersResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentMcpServersResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{161}
-}
-
-func (x *ListAgentMcpServersResponse) GetServers() []*AgentMcpServer {
-	if x != nil {
-		return x.Servers
 	}
 	return nil
 }
 
-func (x *ListAgentMcpServersResponse) GetUsers() []*AgentUser {
-	if x != nil {
-		return x.Users
-	}
-	return nil
+type isAgentStreamMessage_Body interface {
+	isAgentStreamMessage_Body()
 }
 
-type CreateAgentMcpServerRequest struct {
+type AgentStreamMessage_Event struct {
+	Event *AgentEvent `protobuf:"bytes,2,opt,name=event,proto3,oneof"`
+}
+
+type AgentStreamMessage_Delta struct {
+	Delta *AgentDelta `protobuf:"bytes,3,opt,name=delta,proto3,oneof"`
+}
+
+type AgentStreamMessage_State struct {
+	State *AgentLiveState `protobuf:"bytes,4,opt,name=state,proto3,oneof"`
+}
+
+type AgentStreamMessage_ThreadsChanged struct {
+	// 会话列表变了
+	ThreadsChanged bool `protobuf:"varint,5,opt,name=threads_changed,json=threadsChanged,proto3,oneof"`
+}
+
+type AgentStreamMessage_Reload struct {
+	// 记录变了（退回、复刻），要重新读
+	Reload bool `protobuf:"varint,6,opt,name=reload,proto3,oneof"`
+}
+
+type AgentStreamMessage_LimitsChanged struct {
+	// 一个 Agent 的官方账号的用量限额变了（Agent 随回复报的，或者刚刷新的）
+	LimitsChanged *AgentLimitsChanged `protobuf:"bytes,7,opt,name=limits_changed,json=limitsChanged,proto3,oneof"`
+}
+
+func (*AgentStreamMessage_Event) isAgentStreamMessage_Body() {}
+
+func (*AgentStreamMessage_Delta) isAgentStreamMessage_Body() {}
+
+func (*AgentStreamMessage_State) isAgentStreamMessage_Body() {}
+
+func (*AgentStreamMessage_ThreadsChanged) isAgentStreamMessage_Body() {}
+
+func (*AgentStreamMessage_Reload) isAgentStreamMessage_Body() {}
+
+func (*AgentStreamMessage_LimitsChanged) isAgentStreamMessage_Body() {}
+
+// Agent 的官方账号的用量限额（存在 Agent 的检测结果里，设置和工作区看的是同一份）
+type AgentLimitsChanged struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Server        *AgentMcpServer        `protobuf:"bytes,1,opt,name=server,proto3" json:"server,omitempty"`
+	AgentId       string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	Limits        *AgentLimits           `protobuf:"bytes,2,opt,name=limits,proto3" json:"limits,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *CreateAgentMcpServerRequest) Reset() {
-	*x = CreateAgentMcpServerRequest{}
-	mi := &file_v1_agent_proto_msgTypes[162]
+func (x *AgentLimitsChanged) Reset() {
+	*x = AgentLimitsChanged{}
+	mi := &file_v1_agent_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *CreateAgentMcpServerRequest) String() string {
+func (x *AgentLimitsChanged) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*CreateAgentMcpServerRequest) ProtoMessage() {}
+func (*AgentLimitsChanged) ProtoMessage() {}
 
-func (x *CreateAgentMcpServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[162]
+func (x *AgentLimitsChanged) ProtoReflect() protoreflect.Message {
+	mi := &file_v1_agent_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -10710,5234 +6492,591 @@ func (x *CreateAgentMcpServerRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use CreateAgentMcpServerRequest.ProtoReflect.Descriptor instead.
-func (*CreateAgentMcpServerRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{162}
+// Deprecated: Use AgentLimitsChanged.ProtoReflect.Descriptor instead.
+func (*AgentLimitsChanged) Descriptor() ([]byte, []int) {
+	return file_v1_agent_proto_rawDescGZIP(), []int{81}
 }
 
-func (x *CreateAgentMcpServerRequest) GetServer() *AgentMcpServer {
+func (x *AgentLimitsChanged) GetAgentId() string {
 	if x != nil {
-		return x.Server
+		return x.AgentId
 	}
-	return nil
+	return ""
 }
 
-type CreateAgentMcpServerResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Server        *AgentMcpServer        `protobuf:"bytes,1,opt,name=server,proto3" json:"server,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentMcpServerResponse) Reset() {
-	*x = CreateAgentMcpServerResponse{}
-	mi := &file_v1_agent_proto_msgTypes[163]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentMcpServerResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentMcpServerResponse) ProtoMessage() {}
-
-func (x *CreateAgentMcpServerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[163]
+func (x *AgentLimitsChanged) GetLimits() *AgentLimits {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentMcpServerResponse.ProtoReflect.Descriptor instead.
-func (*CreateAgentMcpServerResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{163}
-}
-
-func (x *CreateAgentMcpServerResponse) GetServer() *AgentMcpServer {
-	if x != nil {
-		return x.Server
+		return x.Limits
 	}
 	return nil
-}
-
-type UpdateAgentMcpServerRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Server        *AgentMcpServer        `protobuf:"bytes,2,opt,name=server,proto3" json:"server,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentMcpServerRequest) Reset() {
-	*x = UpdateAgentMcpServerRequest{}
-	mi := &file_v1_agent_proto_msgTypes[164]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentMcpServerRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentMcpServerRequest) ProtoMessage() {}
-
-func (x *UpdateAgentMcpServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[164]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentMcpServerRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentMcpServerRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{164}
-}
-
-func (x *UpdateAgentMcpServerRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *UpdateAgentMcpServerRequest) GetServer() *AgentMcpServer {
-	if x != nil {
-		return x.Server
-	}
-	return nil
-}
-
-type UpdateAgentMcpServerResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Server        *AgentMcpServer        `protobuf:"bytes,1,opt,name=server,proto3" json:"server,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentMcpServerResponse) Reset() {
-	*x = UpdateAgentMcpServerResponse{}
-	mi := &file_v1_agent_proto_msgTypes[165]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentMcpServerResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentMcpServerResponse) ProtoMessage() {}
-
-func (x *UpdateAgentMcpServerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[165]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentMcpServerResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentMcpServerResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{165}
-}
-
-func (x *UpdateAgentMcpServerResponse) GetServer() *AgentMcpServer {
-	if x != nil {
-		return x.Server
-	}
-	return nil
-}
-
-type DeleteAgentMcpServerRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentMcpServerRequest) Reset() {
-	*x = DeleteAgentMcpServerRequest{}
-	mi := &file_v1_agent_proto_msgTypes[166]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentMcpServerRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentMcpServerRequest) ProtoMessage() {}
-
-func (x *DeleteAgentMcpServerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[166]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentMcpServerRequest.ProtoReflect.Descriptor instead.
-func (*DeleteAgentMcpServerRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{166}
-}
-
-func (x *DeleteAgentMcpServerRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type DeleteAgentMcpServerResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentMcpServerResponse) Reset() {
-	*x = DeleteAgentMcpServerResponse{}
-	mi := &file_v1_agent_proto_msgTypes[167]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentMcpServerResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentMcpServerResponse) ProtoMessage() {}
-
-func (x *DeleteAgentMcpServerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[167]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentMcpServerResponse.ProtoReflect.Descriptor instead.
-func (*DeleteAgentMcpServerResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{167}
-}
-
-type SetAgentMcpDefaultRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	DefaultOn     bool                   `protobuf:"varint,2,opt,name=default_on,json=defaultOn,proto3" json:"default_on,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentMcpDefaultRequest) Reset() {
-	*x = SetAgentMcpDefaultRequest{}
-	mi := &file_v1_agent_proto_msgTypes[168]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentMcpDefaultRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentMcpDefaultRequest) ProtoMessage() {}
-
-func (x *SetAgentMcpDefaultRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[168]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentMcpDefaultRequest.ProtoReflect.Descriptor instead.
-func (*SetAgentMcpDefaultRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{168}
-}
-
-func (x *SetAgentMcpDefaultRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *SetAgentMcpDefaultRequest) GetDefaultOn() bool {
-	if x != nil {
-		return x.DefaultOn
-	}
-	return false
-}
-
-type SetAgentMcpDefaultResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentMcpDefaultResponse) Reset() {
-	*x = SetAgentMcpDefaultResponse{}
-	mi := &file_v1_agent_proto_msgTypes[169]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentMcpDefaultResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentMcpDefaultResponse) ProtoMessage() {}
-
-func (x *SetAgentMcpDefaultResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[169]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentMcpDefaultResponse.ProtoReflect.Descriptor instead.
-func (*SetAgentMcpDefaultResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{169}
-}
-
-type ImportAgentMcpServersRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Json  string                 `protobuf:"bytes,1,opt,name=json,proto3" json:"json,omitempty"`
-	// 导入成共享的（Agent 管理页，要有 agent:admin）：all | users；空是导入成自己的
-	Share         string   `protobuf:"bytes,2,opt,name=share,proto3" json:"share,omitempty"`
-	ShareUserIds  []string `protobuf:"bytes,3,rep,name=share_user_ids,json=shareUserIds,proto3" json:"share_user_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ImportAgentMcpServersRequest) Reset() {
-	*x = ImportAgentMcpServersRequest{}
-	mi := &file_v1_agent_proto_msgTypes[170]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ImportAgentMcpServersRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ImportAgentMcpServersRequest) ProtoMessage() {}
-
-func (x *ImportAgentMcpServersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[170]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ImportAgentMcpServersRequest.ProtoReflect.Descriptor instead.
-func (*ImportAgentMcpServersRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{170}
-}
-
-func (x *ImportAgentMcpServersRequest) GetJson() string {
-	if x != nil {
-		return x.Json
-	}
-	return ""
-}
-
-func (x *ImportAgentMcpServersRequest) GetShare() string {
-	if x != nil {
-		return x.Share
-	}
-	return ""
-}
-
-func (x *ImportAgentMcpServersRequest) GetShareUserIds() []string {
-	if x != nil {
-		return x.ShareUserIds
-	}
-	return nil
-}
-
-type ImportAgentMcpServersResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Servers       []*AgentMcpServer      `protobuf:"bytes,1,rep,name=servers,proto3" json:"servers,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ImportAgentMcpServersResponse) Reset() {
-	*x = ImportAgentMcpServersResponse{}
-	mi := &file_v1_agent_proto_msgTypes[171]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ImportAgentMcpServersResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ImportAgentMcpServersResponse) ProtoMessage() {}
-
-func (x *ImportAgentMcpServersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[171]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ImportAgentMcpServersResponse.ProtoReflect.Descriptor instead.
-func (*ImportAgentMcpServersResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{171}
-}
-
-func (x *ImportAgentMcpServersResponse) GetServers() []*AgentMcpServer {
-	if x != nil {
-		return x.Servers
-	}
-	return nil
-}
-
-type AgentSkill struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	// local（在这里写的）| git | zip | dir
-	Source    string `protobuf:"bytes,4,opt,name=source,proto3" json:"source,omitempty"`
-	Enabled   bool   `protobuf:"varint,5,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	FileCount int32  `protobuf:"varint,6,opt,name=file_count,json=fileCount,proto3" json:"file_count,omitempty"`
-	// 所属用户；共享的是 @shared
-	UserId string `protobuf:"bytes,7,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	// 共享范围：空 = 只有主人自己用；all = 所有人；users = share_user_ids 里的人。
-	// 共享的只能在Agent 管理页里（要有 agent:admin）新建和修改，别人那里只能用
-	Share         string   `protobuf:"bytes,8,opt,name=share,proto3" json:"share,omitempty"`
-	ShareUserIds  []string `protobuf:"bytes,9,rep,name=share_user_ids,json=shareUserIds,proto3" json:"share_user_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentSkill) Reset() {
-	*x = AgentSkill{}
-	mi := &file_v1_agent_proto_msgTypes[172]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentSkill) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentSkill) ProtoMessage() {}
-
-func (x *AgentSkill) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[172]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentSkill.ProtoReflect.Descriptor instead.
-func (*AgentSkill) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{172}
-}
-
-func (x *AgentSkill) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *AgentSkill) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentSkill) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
-func (x *AgentSkill) GetSource() string {
-	if x != nil {
-		return x.Source
-	}
-	return ""
-}
-
-func (x *AgentSkill) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *AgentSkill) GetFileCount() int32 {
-	if x != nil {
-		return x.FileCount
-	}
-	return 0
-}
-
-func (x *AgentSkill) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-func (x *AgentSkill) GetShare() string {
-	if x != nil {
-		return x.Share
-	}
-	return ""
-}
-
-func (x *AgentSkill) GetShareUserIds() []string {
-	if x != nil {
-		return x.ShareUserIds
-	}
-	return nil
-}
-
-type AgentSkillFile struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Path    string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
-	Content string                 `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
-	// 不是文本，只保留不编辑
-	Binary        bool `protobuf:"varint,3,opt,name=binary,proto3" json:"binary,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentSkillFile) Reset() {
-	*x = AgentSkillFile{}
-	mi := &file_v1_agent_proto_msgTypes[173]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentSkillFile) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentSkillFile) ProtoMessage() {}
-
-func (x *AgentSkillFile) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[173]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentSkillFile.ProtoReflect.Descriptor instead.
-func (*AgentSkillFile) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{173}
-}
-
-func (x *AgentSkillFile) GetPath() string {
-	if x != nil {
-		return x.Path
-	}
-	return ""
-}
-
-func (x *AgentSkillFile) GetContent() string {
-	if x != nil {
-		return x.Content
-	}
-	return ""
-}
-
-func (x *AgentSkillFile) GetBinary() bool {
-	if x != nil {
-		return x.Binary
-	}
-	return false
-}
-
-type ListAgentSkillsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 只要启用着的
-	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// 所有人的技能（Agent 管理页，要有 agent:admin）；默认是自己的，加上共享给自己的
-	All           bool `protobuf:"varint,2,opt,name=all,proto3" json:"all,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentSkillsRequest) Reset() {
-	*x = ListAgentSkillsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[174]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentSkillsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentSkillsRequest) ProtoMessage() {}
-
-func (x *ListAgentSkillsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[174]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentSkillsRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentSkillsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{174}
-}
-
-func (x *ListAgentSkillsRequest) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *ListAgentSkillsRequest) GetAll() bool {
-	if x != nil {
-		return x.All
-	}
-	return false
-}
-
-type ListAgentSkillsResponse struct {
-	state  protoimpl.MessageState `protogen:"open.v1"`
-	Skills []*AgentSkill          `protobuf:"bytes,1,rep,name=skills,proto3" json:"skills,omitempty"`
-	// all 时这些技能的主人和共享给的人
-	Users         []*AgentUser `protobuf:"bytes,2,rep,name=users,proto3" json:"users,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentSkillsResponse) Reset() {
-	*x = ListAgentSkillsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[175]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentSkillsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentSkillsResponse) ProtoMessage() {}
-
-func (x *ListAgentSkillsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[175]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentSkillsResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentSkillsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{175}
-}
-
-func (x *ListAgentSkillsResponse) GetSkills() []*AgentSkill {
-	if x != nil {
-		return x.Skills
-	}
-	return nil
-}
-
-func (x *ListAgentSkillsResponse) GetUsers() []*AgentUser {
-	if x != nil {
-		return x.Users
-	}
-	return nil
-}
-
-type GetAgentSkillRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentSkillRequest) Reset() {
-	*x = GetAgentSkillRequest{}
-	mi := &file_v1_agent_proto_msgTypes[176]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentSkillRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentSkillRequest) ProtoMessage() {}
-
-func (x *GetAgentSkillRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[176]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentSkillRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentSkillRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{176}
-}
-
-func (x *GetAgentSkillRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type GetAgentSkillResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Skill         *AgentSkill            `protobuf:"bytes,1,opt,name=skill,proto3" json:"skill,omitempty"`
-	Files         []*AgentSkillFile      `protobuf:"bytes,2,rep,name=files,proto3" json:"files,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentSkillResponse) Reset() {
-	*x = GetAgentSkillResponse{}
-	mi := &file_v1_agent_proto_msgTypes[177]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentSkillResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentSkillResponse) ProtoMessage() {}
-
-func (x *GetAgentSkillResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[177]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentSkillResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentSkillResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{177}
-}
-
-func (x *GetAgentSkillResponse) GetSkill() *AgentSkill {
-	if x != nil {
-		return x.Skill
-	}
-	return nil
-}
-
-func (x *GetAgentSkillResponse) GetFiles() []*AgentSkillFile {
-	if x != nil {
-		return x.Files
-	}
-	return nil
-}
-
-type CreateAgentSkillRequest struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Name        string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Description string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	Enabled     bool                   `protobuf:"varint,3,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	Files       []*AgentSkillFile      `protobuf:"bytes,4,rep,name=files,proto3" json:"files,omitempty"`
-	// 新建成共享的（Agent 管理页，要有 agent:admin）：all | users；空是自己的
-	Share         string   `protobuf:"bytes,5,opt,name=share,proto3" json:"share,omitempty"`
-	ShareUserIds  []string `protobuf:"bytes,6,rep,name=share_user_ids,json=shareUserIds,proto3" json:"share_user_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentSkillRequest) Reset() {
-	*x = CreateAgentSkillRequest{}
-	mi := &file_v1_agent_proto_msgTypes[178]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentSkillRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentSkillRequest) ProtoMessage() {}
-
-func (x *CreateAgentSkillRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[178]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentSkillRequest.ProtoReflect.Descriptor instead.
-func (*CreateAgentSkillRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{178}
-}
-
-func (x *CreateAgentSkillRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *CreateAgentSkillRequest) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
-func (x *CreateAgentSkillRequest) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *CreateAgentSkillRequest) GetFiles() []*AgentSkillFile {
-	if x != nil {
-		return x.Files
-	}
-	return nil
-}
-
-func (x *CreateAgentSkillRequest) GetShare() string {
-	if x != nil {
-		return x.Share
-	}
-	return ""
-}
-
-func (x *CreateAgentSkillRequest) GetShareUserIds() []string {
-	if x != nil {
-		return x.ShareUserIds
-	}
-	return nil
-}
-
-type CreateAgentSkillResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Skill         *AgentSkill            `protobuf:"bytes,1,opt,name=skill,proto3" json:"skill,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentSkillResponse) Reset() {
-	*x = CreateAgentSkillResponse{}
-	mi := &file_v1_agent_proto_msgTypes[179]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentSkillResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentSkillResponse) ProtoMessage() {}
-
-func (x *CreateAgentSkillResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[179]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentSkillResponse.ProtoReflect.Descriptor instead.
-func (*CreateAgentSkillResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{179}
-}
-
-func (x *CreateAgentSkillResponse) GetSkill() *AgentSkill {
-	if x != nil {
-		return x.Skill
-	}
-	return nil
-}
-
-type UpdateAgentSkillRequest struct {
-	state       protoimpl.MessageState `protogen:"open.v1"`
-	Id          string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name        string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	Description string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
-	Enabled     bool                   `protobuf:"varint,4,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	Files       []*AgentSkillFile      `protobuf:"bytes,5,rep,name=files,proto3" json:"files,omitempty"`
-	// 共享的技能才看：改共享范围（all | users）
-	Share         string   `protobuf:"bytes,6,opt,name=share,proto3" json:"share,omitempty"`
-	ShareUserIds  []string `protobuf:"bytes,7,rep,name=share_user_ids,json=shareUserIds,proto3" json:"share_user_ids,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentSkillRequest) Reset() {
-	*x = UpdateAgentSkillRequest{}
-	mi := &file_v1_agent_proto_msgTypes[180]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentSkillRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentSkillRequest) ProtoMessage() {}
-
-func (x *UpdateAgentSkillRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[180]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentSkillRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentSkillRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{180}
-}
-
-func (x *UpdateAgentSkillRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *UpdateAgentSkillRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *UpdateAgentSkillRequest) GetDescription() string {
-	if x != nil {
-		return x.Description
-	}
-	return ""
-}
-
-func (x *UpdateAgentSkillRequest) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *UpdateAgentSkillRequest) GetFiles() []*AgentSkillFile {
-	if x != nil {
-		return x.Files
-	}
-	return nil
-}
-
-func (x *UpdateAgentSkillRequest) GetShare() string {
-	if x != nil {
-		return x.Share
-	}
-	return ""
-}
-
-func (x *UpdateAgentSkillRequest) GetShareUserIds() []string {
-	if x != nil {
-		return x.ShareUserIds
-	}
-	return nil
-}
-
-type UpdateAgentSkillResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Skill         *AgentSkill            `protobuf:"bytes,1,opt,name=skill,proto3" json:"skill,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentSkillResponse) Reset() {
-	*x = UpdateAgentSkillResponse{}
-	mi := &file_v1_agent_proto_msgTypes[181]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentSkillResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentSkillResponse) ProtoMessage() {}
-
-func (x *UpdateAgentSkillResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[181]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentSkillResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentSkillResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{181}
-}
-
-func (x *UpdateAgentSkillResponse) GetSkill() *AgentSkill {
-	if x != nil {
-		return x.Skill
-	}
-	return nil
-}
-
-type DeleteAgentSkillRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentSkillRequest) Reset() {
-	*x = DeleteAgentSkillRequest{}
-	mi := &file_v1_agent_proto_msgTypes[182]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentSkillRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentSkillRequest) ProtoMessage() {}
-
-func (x *DeleteAgentSkillRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[182]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentSkillRequest.ProtoReflect.Descriptor instead.
-func (*DeleteAgentSkillRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{182}
-}
-
-func (x *DeleteAgentSkillRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type DeleteAgentSkillResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentSkillResponse) Reset() {
-	*x = DeleteAgentSkillResponse{}
-	mi := &file_v1_agent_proto_msgTypes[183]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentSkillResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentSkillResponse) ProtoMessage() {}
-
-func (x *DeleteAgentSkillResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[183]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentSkillResponse.ProtoReflect.Descriptor instead.
-func (*DeleteAgentSkillResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{183}
-}
-
-type SetAgentSkillEnabledRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Enabled       bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentSkillEnabledRequest) Reset() {
-	*x = SetAgentSkillEnabledRequest{}
-	mi := &file_v1_agent_proto_msgTypes[184]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentSkillEnabledRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentSkillEnabledRequest) ProtoMessage() {}
-
-func (x *SetAgentSkillEnabledRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[184]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentSkillEnabledRequest.ProtoReflect.Descriptor instead.
-func (*SetAgentSkillEnabledRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{184}
-}
-
-func (x *SetAgentSkillEnabledRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *SetAgentSkillEnabledRequest) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-type SetAgentSkillEnabledResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentSkillEnabledResponse) Reset() {
-	*x = SetAgentSkillEnabledResponse{}
-	mi := &file_v1_agent_proto_msgTypes[185]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentSkillEnabledResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentSkillEnabledResponse) ProtoMessage() {}
-
-func (x *SetAgentSkillEnabledResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[185]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentSkillEnabledResponse.ProtoReflect.Descriptor instead.
-func (*SetAgentSkillEnabledResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{185}
-}
-
-type ImportAgentSkillRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// zip（上传的压缩包）| url（压缩包下载链接）| git | dir
-	Source string `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
-	// 下载链接、git 地址或服务器上的目录
-	Location string `protobuf:"bytes,3,opt,name=location,proto3" json:"location,omitempty"`
-	// 导入成共享的（Agent 管理页，要有 agent:admin）：all | users；空是导入成自己的
-	Share        string   `protobuf:"bytes,4,opt,name=share,proto3" json:"share,omitempty"`
-	ShareUserIds []string `protobuf:"bytes,5,rep,name=share_user_ids,json=shareUserIds,proto3" json:"share_user_ids,omitempty"`
-	// zip：上传（CreateAgentUpload）的 id
-	UploadId      string `protobuf:"bytes,6,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ImportAgentSkillRequest) Reset() {
-	*x = ImportAgentSkillRequest{}
-	mi := &file_v1_agent_proto_msgTypes[186]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ImportAgentSkillRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ImportAgentSkillRequest) ProtoMessage() {}
-
-func (x *ImportAgentSkillRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[186]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ImportAgentSkillRequest.ProtoReflect.Descriptor instead.
-func (*ImportAgentSkillRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{186}
-}
-
-func (x *ImportAgentSkillRequest) GetSource() string {
-	if x != nil {
-		return x.Source
-	}
-	return ""
-}
-
-func (x *ImportAgentSkillRequest) GetLocation() string {
-	if x != nil {
-		return x.Location
-	}
-	return ""
-}
-
-func (x *ImportAgentSkillRequest) GetShare() string {
-	if x != nil {
-		return x.Share
-	}
-	return ""
-}
-
-func (x *ImportAgentSkillRequest) GetShareUserIds() []string {
-	if x != nil {
-		return x.ShareUserIds
-	}
-	return nil
-}
-
-func (x *ImportAgentSkillRequest) GetUploadId() string {
-	if x != nil {
-		return x.UploadId
-	}
-	return ""
-}
-
-type ImportAgentSkillResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Skills        []*AgentSkill          `protobuf:"bytes,1,rep,name=skills,proto3" json:"skills,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ImportAgentSkillResponse) Reset() {
-	*x = ImportAgentSkillResponse{}
-	mi := &file_v1_agent_proto_msgTypes[187]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ImportAgentSkillResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ImportAgentSkillResponse) ProtoMessage() {}
-
-func (x *ImportAgentSkillResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[187]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ImportAgentSkillResponse.ProtoReflect.Descriptor instead.
-func (*ImportAgentSkillResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{187}
-}
-
-func (x *ImportAgentSkillResponse) GetSkills() []*AgentSkill {
-	if x != nil {
-		return x.Skills
-	}
-	return nil
-}
-
-type ListAgentUsersRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentUsersRequest) Reset() {
-	*x = ListAgentUsersRequest{}
-	mi := &file_v1_agent_proto_msgTypes[188]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentUsersRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentUsersRequest) ProtoMessage() {}
-
-func (x *ListAgentUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[188]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentUsersRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentUsersRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{188}
-}
-
-type ListAgentUsersResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Users         []*AgentUser           `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentUsersResponse) Reset() {
-	*x = ListAgentUsersResponse{}
-	mi := &file_v1_agent_proto_msgTypes[189]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentUsersResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentUsersResponse) ProtoMessage() {}
-
-func (x *ListAgentUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[189]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentUsersResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentUsersResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{189}
-}
-
-func (x *ListAgentUsersResponse) GetUsers() []*AgentUser {
-	if x != nil {
-		return x.Users
-	}
-	return nil
-}
-
-type AgentRuntime struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Name  string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
-	// 检测出的系别：claude | codex | antigravity | custom（按 Agent 自报的名字，不看是哪一条）
-	Kind string `protobuf:"bytes,3,opt,name=kind,proto3" json:"kind,omitempty"`
-	// Momoko 下载并更新
-	Managed bool   `protobuf:"varint,4,opt,name=managed,proto3" json:"managed,omitempty"`
-	Command string `protobuf:"bytes,5,opt,name=command,proto3" json:"command,omitempty"`
-	Ready   bool   `protobuf:"varint,6,opt,name=ready,proto3" json:"ready,omitempty"`
-	// Agent 自报的名字和版本（agentInfo）
-	AgentName  string                 `protobuf:"bytes,7,opt,name=agent_name,json=agentName,proto3" json:"agent_name,omitempty"`
-	Error      string                 `protobuf:"bytes,8,opt,name=error,proto3" json:"error,omitempty"`
-	DetectedAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=detected_at,json=detectedAt,proto3" json:"detected_at,omitempty"`
-	// 有进程在跑的会话数
-	ActiveSessions int32 `protobuf:"varint,10,opt,name=active_sessions,json=activeSessions,proto3" json:"active_sessions,omitempty"`
-	// 正在下载或更新
-	Installing bool               `protobuf:"varint,11,opt,name=installing,proto3" json:"installing,omitempty"`
-	Caps       *AgentCapabilities `protobuf:"bytes,12,opt,name=caps,proto3" json:"caps,omitempty"`
-	// 服务器上已有的登录（没有为空）：账号名称和说明
-	AuthLabel string `protobuf:"bytes,13,opt,name=auth_label,json=authLabel,proto3" json:"auth_label,omitempty"`
-	// 内置的两条（Claude Code、Codex）：不能移除，命令固定
-	Builtin bool `protobuf:"varint,14,opt,name=builtin,proto3" json:"builtin,omitempty"`
-	// 能「Momoko 下载并更新」：只有带单文件发行包的（Claude Code）
-	CanInstall   bool   `protobuf:"varint,15,opt,name=can_install,json=canInstall,proto3" json:"can_install,omitempty"`
-	AgentVersion string `protobuf:"bytes,16,opt,name=agent_version,json=agentVersion,proto3" json:"agent_version,omitempty"`
-	AuthDetail   string `protobuf:"bytes,17,opt,name=auth_detail,json=authDetail,proto3" json:"auth_detail,omitempty"`
-	// 最近一次检查时服务器上已经登录（能开会话）；没登录时选择器里没有「服务器上的登录」
-	LoggedIn bool `protobuf:"varint,19,opt,name=logged_in,json=loggedIn,proto3" json:"logged_in,omitempty"`
-	// 检查时 Agent 给的模型和每个模型的推理强度
-	Models []*AgentModelOption `protobuf:"bytes,20,rep,name=models,proto3" json:"models,omitempty"`
-	// 启动参数（command 是可执行文件）
-	Args []string `protobuf:"bytes,18,rep,name=args,proto3" json:"args,omitempty"`
-	// 服务器上的登录走的代理（只有 Linux 能配）
-	Proxy *AgentProxy `protobuf:"bytes,21,opt,name=proxy,proto3" json:"proxy,omitempty"`
-	// 能在页面上的终端里登录（有登录命令）
-	CanLogin      bool `protobuf:"varint,22,opt,name=can_login,json=canLogin,proto3" json:"can_login,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentRuntime) Reset() {
-	*x = AgentRuntime{}
-	mi := &file_v1_agent_proto_msgTypes[190]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentRuntime) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentRuntime) ProtoMessage() {}
-
-func (x *AgentRuntime) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[190]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentRuntime.ProtoReflect.Descriptor instead.
-func (*AgentRuntime) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{190}
-}
-
-func (x *AgentRuntime) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *AgentRuntime) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AgentRuntime) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *AgentRuntime) GetManaged() bool {
-	if x != nil {
-		return x.Managed
-	}
-	return false
-}
-
-func (x *AgentRuntime) GetCommand() string {
-	if x != nil {
-		return x.Command
-	}
-	return ""
-}
-
-func (x *AgentRuntime) GetReady() bool {
-	if x != nil {
-		return x.Ready
-	}
-	return false
-}
-
-func (x *AgentRuntime) GetAgentName() string {
-	if x != nil {
-		return x.AgentName
-	}
-	return ""
-}
-
-func (x *AgentRuntime) GetError() string {
-	if x != nil {
-		return x.Error
-	}
-	return ""
-}
-
-func (x *AgentRuntime) GetDetectedAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.DetectedAt
-	}
-	return nil
-}
-
-func (x *AgentRuntime) GetActiveSessions() int32 {
-	if x != nil {
-		return x.ActiveSessions
-	}
-	return 0
-}
-
-func (x *AgentRuntime) GetInstalling() bool {
-	if x != nil {
-		return x.Installing
-	}
-	return false
-}
-
-func (x *AgentRuntime) GetCaps() *AgentCapabilities {
-	if x != nil {
-		return x.Caps
-	}
-	return nil
-}
-
-func (x *AgentRuntime) GetAuthLabel() string {
-	if x != nil {
-		return x.AuthLabel
-	}
-	return ""
-}
-
-func (x *AgentRuntime) GetBuiltin() bool {
-	if x != nil {
-		return x.Builtin
-	}
-	return false
-}
-
-func (x *AgentRuntime) GetCanInstall() bool {
-	if x != nil {
-		return x.CanInstall
-	}
-	return false
-}
-
-func (x *AgentRuntime) GetAgentVersion() string {
-	if x != nil {
-		return x.AgentVersion
-	}
-	return ""
-}
-
-func (x *AgentRuntime) GetAuthDetail() string {
-	if x != nil {
-		return x.AuthDetail
-	}
-	return ""
-}
-
-func (x *AgentRuntime) GetLoggedIn() bool {
-	if x != nil {
-		return x.LoggedIn
-	}
-	return false
-}
-
-func (x *AgentRuntime) GetModels() []*AgentModelOption {
-	if x != nil {
-		return x.Models
-	}
-	return nil
-}
-
-func (x *AgentRuntime) GetArgs() []string {
-	if x != nil {
-		return x.Args
-	}
-	return nil
-}
-
-func (x *AgentRuntime) GetProxy() *AgentProxy {
-	if x != nil {
-		return x.Proxy
-	}
-	return nil
-}
-
-func (x *AgentRuntime) GetCanLogin() bool {
-	if x != nil {
-		return x.CanLogin
-	}
-	return false
-}
-
-type AgentRunSettings struct {
-	state        protoimpl.MessageState `protogen:"open.v1"`
-	MaxProcesses int32                  `protobuf:"varint,1,opt,name=max_processes,json=maxProcesses,proto3" json:"max_processes,omitempty"`
-	// 0 = 不自动结束
-	IdleMinutes   int32 `protobuf:"varint,2,opt,name=idle_minutes,json=idleMinutes,proto3" json:"idle_minutes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentRunSettings) Reset() {
-	*x = AgentRunSettings{}
-	mi := &file_v1_agent_proto_msgTypes[191]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentRunSettings) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentRunSettings) ProtoMessage() {}
-
-func (x *AgentRunSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[191]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentRunSettings.ProtoReflect.Descriptor instead.
-func (*AgentRunSettings) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{191}
-}
-
-func (x *AgentRunSettings) GetMaxProcesses() int32 {
-	if x != nil {
-		return x.MaxProcesses
-	}
-	return 0
-}
-
-func (x *AgentRunSettings) GetIdleMinutes() int32 {
-	if x != nil {
-		return x.IdleMinutes
-	}
-	return 0
-}
-
-type ListAgentRuntimesRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentRuntimesRequest) Reset() {
-	*x = ListAgentRuntimesRequest{}
-	mi := &file_v1_agent_proto_msgTypes[192]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentRuntimesRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentRuntimesRequest) ProtoMessage() {}
-
-func (x *ListAgentRuntimesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[192]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentRuntimesRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentRuntimesRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{192}
-}
-
-type ListAgentRuntimesResponse struct {
-	state    protoimpl.MessageState `protogen:"open.v1"`
-	Runtimes []*AgentRuntime        `protobuf:"bytes,1,rep,name=runtimes,proto3" json:"runtimes,omitempty"`
-	Settings *AgentRunSettings      `protobuf:"bytes,2,opt,name=settings,proto3" json:"settings,omitempty"`
-	// 这台服务器的沙箱（配代理要用）
-	Sandbox       *AgentSandbox `protobuf:"bytes,3,opt,name=sandbox,proto3" json:"sandbox,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentRuntimesResponse) Reset() {
-	*x = ListAgentRuntimesResponse{}
-	mi := &file_v1_agent_proto_msgTypes[193]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentRuntimesResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentRuntimesResponse) ProtoMessage() {}
-
-func (x *ListAgentRuntimesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[193]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentRuntimesResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentRuntimesResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{193}
-}
-
-func (x *ListAgentRuntimesResponse) GetRuntimes() []*AgentRuntime {
-	if x != nil {
-		return x.Runtimes
-	}
-	return nil
-}
-
-func (x *ListAgentRuntimesResponse) GetSettings() *AgentRunSettings {
-	if x != nil {
-		return x.Settings
-	}
-	return nil
-}
-
-func (x *ListAgentRuntimesResponse) GetSandbox() *AgentSandbox {
-	if x != nil {
-		return x.Sandbox
-	}
-	return nil
-}
-
-type SetAgentRuntimeModeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Managed       bool                   `protobuf:"varint,2,opt,name=managed,proto3" json:"managed,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentRuntimeModeRequest) Reset() {
-	*x = SetAgentRuntimeModeRequest{}
-	mi := &file_v1_agent_proto_msgTypes[194]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentRuntimeModeRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentRuntimeModeRequest) ProtoMessage() {}
-
-func (x *SetAgentRuntimeModeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[194]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentRuntimeModeRequest.ProtoReflect.Descriptor instead.
-func (*SetAgentRuntimeModeRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{194}
-}
-
-func (x *SetAgentRuntimeModeRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *SetAgentRuntimeModeRequest) GetManaged() bool {
-	if x != nil {
-		return x.Managed
-	}
-	return false
-}
-
-type SetAgentRuntimeModeResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Runtime       *AgentRuntime          `protobuf:"bytes,1,opt,name=runtime,proto3" json:"runtime,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentRuntimeModeResponse) Reset() {
-	*x = SetAgentRuntimeModeResponse{}
-	mi := &file_v1_agent_proto_msgTypes[195]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentRuntimeModeResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentRuntimeModeResponse) ProtoMessage() {}
-
-func (x *SetAgentRuntimeModeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[195]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentRuntimeModeResponse.ProtoReflect.Descriptor instead.
-func (*SetAgentRuntimeModeResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{195}
-}
-
-func (x *SetAgentRuntimeModeResponse) GetRuntime() *AgentRuntime {
-	if x != nil {
-		return x.Runtime
-	}
-	return nil
-}
-
-type DetectAgentRuntimeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DetectAgentRuntimeRequest) Reset() {
-	*x = DetectAgentRuntimeRequest{}
-	mi := &file_v1_agent_proto_msgTypes[196]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DetectAgentRuntimeRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DetectAgentRuntimeRequest) ProtoMessage() {}
-
-func (x *DetectAgentRuntimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[196]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DetectAgentRuntimeRequest.ProtoReflect.Descriptor instead.
-func (*DetectAgentRuntimeRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{196}
-}
-
-func (x *DetectAgentRuntimeRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type DetectAgentRuntimeResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Runtime       *AgentRuntime          `protobuf:"bytes,1,opt,name=runtime,proto3" json:"runtime,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DetectAgentRuntimeResponse) Reset() {
-	*x = DetectAgentRuntimeResponse{}
-	mi := &file_v1_agent_proto_msgTypes[197]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DetectAgentRuntimeResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DetectAgentRuntimeResponse) ProtoMessage() {}
-
-func (x *DetectAgentRuntimeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[197]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DetectAgentRuntimeResponse.ProtoReflect.Descriptor instead.
-func (*DetectAgentRuntimeResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{197}
-}
-
-func (x *DetectAgentRuntimeResponse) GetRuntime() *AgentRuntime {
-	if x != nil {
-		return x.Runtime
-	}
-	return nil
-}
-
-// 服务器上的登录里一个模型在管理页的设置
-type AgentRuntimeModelSetting struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Model string                 `protobuf:"bytes,1,opt,name=model,proto3" json:"model,omitempty"`
-	// token 数，0 = 用 Agent 自己的
-	ContextWindow int64 `protobuf:"varint,2,opt,name=context_window,json=contextWindow,proto3" json:"context_window,omitempty"`
-	MaxOutput     int64 `protobuf:"varint,3,opt,name=max_output,json=maxOutput,proto3" json:"max_output,omitempty"`
-	// 会话里能选的推理等级：name 是显示的名字，value 是交给 Agent 的取值（空则同 name）
-	Levels        []*AgentModelLevel `protobuf:"bytes,4,rep,name=levels,proto3" json:"levels,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentRuntimeModelSetting) Reset() {
-	*x = AgentRuntimeModelSetting{}
-	mi := &file_v1_agent_proto_msgTypes[198]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentRuntimeModelSetting) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentRuntimeModelSetting) ProtoMessage() {}
-
-func (x *AgentRuntimeModelSetting) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[198]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentRuntimeModelSetting.ProtoReflect.Descriptor instead.
-func (*AgentRuntimeModelSetting) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{198}
-}
-
-func (x *AgentRuntimeModelSetting) GetModel() string {
-	if x != nil {
-		return x.Model
-	}
-	return ""
-}
-
-func (x *AgentRuntimeModelSetting) GetContextWindow() int64 {
-	if x != nil {
-		return x.ContextWindow
-	}
-	return 0
-}
-
-func (x *AgentRuntimeModelSetting) GetMaxOutput() int64 {
-	if x != nil {
-		return x.MaxOutput
-	}
-	return 0
-}
-
-func (x *AgentRuntimeModelSetting) GetLevels() []*AgentModelLevel {
-	if x != nil {
-		return x.Levels
-	}
-	return nil
-}
-
-type SetAgentRuntimeModelsRequest struct {
-	state         protoimpl.MessageState      `protogen:"open.v1"`
-	Id            string                      `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Models        []*AgentRuntimeModelSetting `protobuf:"bytes,2,rep,name=models,proto3" json:"models,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentRuntimeModelsRequest) Reset() {
-	*x = SetAgentRuntimeModelsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[199]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentRuntimeModelsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentRuntimeModelsRequest) ProtoMessage() {}
-
-func (x *SetAgentRuntimeModelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[199]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentRuntimeModelsRequest.ProtoReflect.Descriptor instead.
-func (*SetAgentRuntimeModelsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{199}
-}
-
-func (x *SetAgentRuntimeModelsRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *SetAgentRuntimeModelsRequest) GetModels() []*AgentRuntimeModelSetting {
-	if x != nil {
-		return x.Models
-	}
-	return nil
-}
-
-type SetAgentRuntimeModelsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Runtime       *AgentRuntime          `protobuf:"bytes,1,opt,name=runtime,proto3" json:"runtime,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentRuntimeModelsResponse) Reset() {
-	*x = SetAgentRuntimeModelsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[200]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentRuntimeModelsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentRuntimeModelsResponse) ProtoMessage() {}
-
-func (x *SetAgentRuntimeModelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[200]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentRuntimeModelsResponse.ProtoReflect.Descriptor instead.
-func (*SetAgentRuntimeModelsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{200}
-}
-
-func (x *SetAgentRuntimeModelsResponse) GetRuntime() *AgentRuntime {
-	if x != nil {
-		return x.Runtime
-	}
-	return nil
-}
-
-type GetAgentRuntimeModelLevelsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Model         string                 `protobuf:"bytes,2,opt,name=model,proto3" json:"model,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentRuntimeModelLevelsRequest) Reset() {
-	*x = GetAgentRuntimeModelLevelsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[201]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentRuntimeModelLevelsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentRuntimeModelLevelsRequest) ProtoMessage() {}
-
-func (x *GetAgentRuntimeModelLevelsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[201]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentRuntimeModelLevelsRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentRuntimeModelLevelsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{201}
-}
-
-func (x *GetAgentRuntimeModelLevelsRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *GetAgentRuntimeModelLevelsRequest) GetModel() string {
-	if x != nil {
-		return x.Model
-	}
-	return ""
-}
-
-type GetAgentRuntimeModelLevelsResponse struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// name 是 Agent 给的名字，value 是它的取值
-	Levels        []*AgentModelLevel `protobuf:"bytes,1,rep,name=levels,proto3" json:"levels,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentRuntimeModelLevelsResponse) Reset() {
-	*x = GetAgentRuntimeModelLevelsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[202]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentRuntimeModelLevelsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentRuntimeModelLevelsResponse) ProtoMessage() {}
-
-func (x *GetAgentRuntimeModelLevelsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[202]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentRuntimeModelLevelsResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentRuntimeModelLevelsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{202}
-}
-
-func (x *GetAgentRuntimeModelLevelsResponse) GetLevels() []*AgentModelLevel {
-	if x != nil {
-		return x.Levels
-	}
-	return nil
-}
-
-type UpdateAgentRuntimeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentRuntimeRequest) Reset() {
-	*x = UpdateAgentRuntimeRequest{}
-	mi := &file_v1_agent_proto_msgTypes[203]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentRuntimeRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentRuntimeRequest) ProtoMessage() {}
-
-func (x *UpdateAgentRuntimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[203]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentRuntimeRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentRuntimeRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{203}
-}
-
-func (x *UpdateAgentRuntimeRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type UpdateAgentRuntimeResponse struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Runtime *AgentRuntime          `protobuf:"bytes,1,opt,name=runtime,proto3" json:"runtime,omitempty"`
-	// 已安装的版本和最新版本；读不到为空
-	Current       string `protobuf:"bytes,2,opt,name=current,proto3" json:"current,omitempty"`
-	Latest        string `protobuf:"bytes,3,opt,name=latest,proto3" json:"latest,omitempty"`
-	Updated       bool   `protobuf:"varint,4,opt,name=updated,proto3" json:"updated,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentRuntimeResponse) Reset() {
-	*x = UpdateAgentRuntimeResponse{}
-	mi := &file_v1_agent_proto_msgTypes[204]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentRuntimeResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentRuntimeResponse) ProtoMessage() {}
-
-func (x *UpdateAgentRuntimeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[204]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentRuntimeResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentRuntimeResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{204}
-}
-
-func (x *UpdateAgentRuntimeResponse) GetRuntime() *AgentRuntime {
-	if x != nil {
-		return x.Runtime
-	}
-	return nil
-}
-
-func (x *UpdateAgentRuntimeResponse) GetCurrent() string {
-	if x != nil {
-		return x.Current
-	}
-	return ""
-}
-
-func (x *UpdateAgentRuntimeResponse) GetLatest() string {
-	if x != nil {
-		return x.Latest
-	}
-	return ""
-}
-
-func (x *UpdateAgentRuntimeResponse) GetUpdated() bool {
-	if x != nil {
-		return x.Updated
-	}
-	return false
-}
-
-type CreateAgentRuntimeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Command       string                 `protobuf:"bytes,2,opt,name=command,proto3" json:"command,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentRuntimeRequest) Reset() {
-	*x = CreateAgentRuntimeRequest{}
-	mi := &file_v1_agent_proto_msgTypes[205]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentRuntimeRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentRuntimeRequest) ProtoMessage() {}
-
-func (x *CreateAgentRuntimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[205]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentRuntimeRequest.ProtoReflect.Descriptor instead.
-func (*CreateAgentRuntimeRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{205}
-}
-
-func (x *CreateAgentRuntimeRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *CreateAgentRuntimeRequest) GetCommand() string {
-	if x != nil {
-		return x.Command
-	}
-	return ""
-}
-
-type CreateAgentRuntimeResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Runtime       *AgentRuntime          `protobuf:"bytes,1,opt,name=runtime,proto3" json:"runtime,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CreateAgentRuntimeResponse) Reset() {
-	*x = CreateAgentRuntimeResponse{}
-	mi := &file_v1_agent_proto_msgTypes[206]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CreateAgentRuntimeResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CreateAgentRuntimeResponse) ProtoMessage() {}
-
-func (x *CreateAgentRuntimeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[206]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CreateAgentRuntimeResponse.ProtoReflect.Descriptor instead.
-func (*CreateAgentRuntimeResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{206}
-}
-
-func (x *CreateAgentRuntimeResponse) GetRuntime() *AgentRuntime {
-	if x != nil {
-		return x.Runtime
-	}
-	return nil
-}
-
-type DeleteAgentRuntimeRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentRuntimeRequest) Reset() {
-	*x = DeleteAgentRuntimeRequest{}
-	mi := &file_v1_agent_proto_msgTypes[207]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentRuntimeRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentRuntimeRequest) ProtoMessage() {}
-
-func (x *DeleteAgentRuntimeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[207]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentRuntimeRequest.ProtoReflect.Descriptor instead.
-func (*DeleteAgentRuntimeRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{207}
-}
-
-func (x *DeleteAgentRuntimeRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-type DeleteAgentRuntimeResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentRuntimeResponse) Reset() {
-	*x = DeleteAgentRuntimeResponse{}
-	mi := &file_v1_agent_proto_msgTypes[208]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentRuntimeResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentRuntimeResponse) ProtoMessage() {}
-
-func (x *DeleteAgentRuntimeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[208]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentRuntimeResponse.ProtoReflect.Descriptor instead.
-func (*DeleteAgentRuntimeResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{208}
-}
-
-type UpdateAgentRunSettingsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Settings      *AgentRunSettings      `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentRunSettingsRequest) Reset() {
-	*x = UpdateAgentRunSettingsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[209]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentRunSettingsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentRunSettingsRequest) ProtoMessage() {}
-
-func (x *UpdateAgentRunSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[209]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentRunSettingsRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentRunSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{209}
-}
-
-func (x *UpdateAgentRunSettingsRequest) GetSettings() *AgentRunSettings {
-	if x != nil {
-		return x.Settings
-	}
-	return nil
-}
-
-type UpdateAgentRunSettingsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Settings      *AgentRunSettings      `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentRunSettingsResponse) Reset() {
-	*x = UpdateAgentRunSettingsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[210]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentRunSettingsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentRunSettingsResponse) ProtoMessage() {}
-
-func (x *UpdateAgentRunSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[210]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentRunSettingsResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentRunSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{210}
-}
-
-func (x *UpdateAgentRunSettingsResponse) GetSettings() *AgentRunSettings {
-	if x != nil {
-		return x.Settings
-	}
-	return nil
-}
-
-type SetAgentRuntimeProxyRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	// 不传或 type 为空是不走代理
-	Proxy         *AgentProxy `protobuf:"bytes,2,opt,name=proxy,proto3" json:"proxy,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentRuntimeProxyRequest) Reset() {
-	*x = SetAgentRuntimeProxyRequest{}
-	mi := &file_v1_agent_proto_msgTypes[211]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentRuntimeProxyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentRuntimeProxyRequest) ProtoMessage() {}
-
-func (x *SetAgentRuntimeProxyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[211]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentRuntimeProxyRequest.ProtoReflect.Descriptor instead.
-func (*SetAgentRuntimeProxyRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{211}
-}
-
-func (x *SetAgentRuntimeProxyRequest) GetId() string {
-	if x != nil {
-		return x.Id
-	}
-	return ""
-}
-
-func (x *SetAgentRuntimeProxyRequest) GetProxy() *AgentProxy {
-	if x != nil {
-		return x.Proxy
-	}
-	return nil
-}
-
-type SetAgentRuntimeProxyResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Runtime       *AgentRuntime          `protobuf:"bytes,1,opt,name=runtime,proto3" json:"runtime,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentRuntimeProxyResponse) Reset() {
-	*x = SetAgentRuntimeProxyResponse{}
-	mi := &file_v1_agent_proto_msgTypes[212]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentRuntimeProxyResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentRuntimeProxyResponse) ProtoMessage() {}
-
-func (x *SetAgentRuntimeProxyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[212]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentRuntimeProxyResponse.ProtoReflect.Descriptor instead.
-func (*SetAgentRuntimeProxyResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{212}
-}
-
-func (x *SetAgentRuntimeProxyResponse) GetRuntime() *AgentRuntime {
-	if x != nil {
-		return x.Runtime
-	}
-	return nil
-}
-
-type TestAgentProxyRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Proxy *AgentProxy            `protobuf:"bytes,1,opt,name=proxy,proto3" json:"proxy,omitempty"`
-	// 给哪个官方账户（运行时 id）或第三方接口（供应商 id）配的：决定连去哪里，密码留空时用它已保存的
-	RuntimeId  string `protobuf:"bytes,2,opt,name=runtime_id,json=runtimeId,proto3" json:"runtime_id,omitempty"`
-	ProviderId string `protobuf:"bytes,3,opt,name=provider_id,json=providerId,proto3" json:"provider_id,omitempty"`
-	// 第三方接口还没保存时：类型和接口地址
-	Vendor        string `protobuf:"bytes,4,opt,name=vendor,proto3" json:"vendor,omitempty"`
-	BaseUrl       string `protobuf:"bytes,5,opt,name=base_url,json=baseUrl,proto3" json:"base_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *TestAgentProxyRequest) Reset() {
-	*x = TestAgentProxyRequest{}
-	mi := &file_v1_agent_proto_msgTypes[213]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TestAgentProxyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TestAgentProxyRequest) ProtoMessage() {}
-
-func (x *TestAgentProxyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[213]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TestAgentProxyRequest.ProtoReflect.Descriptor instead.
-func (*TestAgentProxyRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{213}
-}
-
-func (x *TestAgentProxyRequest) GetProxy() *AgentProxy {
-	if x != nil {
-		return x.Proxy
-	}
-	return nil
-}
-
-func (x *TestAgentProxyRequest) GetRuntimeId() string {
-	if x != nil {
-		return x.RuntimeId
-	}
-	return ""
-}
-
-func (x *TestAgentProxyRequest) GetProviderId() string {
-	if x != nil {
-		return x.ProviderId
-	}
-	return ""
-}
-
-func (x *TestAgentProxyRequest) GetVendor() string {
-	if x != nil {
-		return x.Vendor
-	}
-	return ""
-}
-
-func (x *TestAgentProxyRequest) GetBaseUrl() string {
-	if x != nil {
-		return x.BaseUrl
-	}
-	return ""
-}
-
-type TestAgentProxyResponse struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Ok        bool                   `protobuf:"varint,1,opt,name=ok,proto3" json:"ok,omitempty"`
-	Error     string                 `protobuf:"bytes,2,opt,name=error,proto3" json:"error,omitempty"`
-	LatencyMs int64                  `protobuf:"varint,3,opt,name=latency_ms,json=latencyMs,proto3" json:"latency_ms,omitempty"`
-	// 请求的是哪里
-	Target        string `protobuf:"bytes,4,opt,name=target,proto3" json:"target,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *TestAgentProxyResponse) Reset() {
-	*x = TestAgentProxyResponse{}
-	mi := &file_v1_agent_proto_msgTypes[214]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TestAgentProxyResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TestAgentProxyResponse) ProtoMessage() {}
-
-func (x *TestAgentProxyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[214]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TestAgentProxyResponse.ProtoReflect.Descriptor instead.
-func (*TestAgentProxyResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{214}
-}
-
-func (x *TestAgentProxyResponse) GetOk() bool {
-	if x != nil {
-		return x.Ok
-	}
-	return false
-}
-
-func (x *TestAgentProxyResponse) GetError() string {
-	if x != nil {
-		return x.Error
-	}
-	return ""
-}
-
-func (x *TestAgentProxyResponse) GetLatencyMs() int64 {
-	if x != nil {
-		return x.LatencyMs
-	}
-	return 0
-}
-
-func (x *TestAgentProxyResponse) GetTarget() string {
-	if x != nil {
-		return x.Target
-	}
-	return ""
-}
-
-type UpdateAgentSandboxRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentSandboxRequest) Reset() {
-	*x = UpdateAgentSandboxRequest{}
-	mi := &file_v1_agent_proto_msgTypes[215]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentSandboxRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentSandboxRequest) ProtoMessage() {}
-
-func (x *UpdateAgentSandboxRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[215]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentSandboxRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentSandboxRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{215}
-}
-
-type UpdateAgentSandboxResponse struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Sandbox *AgentSandbox          `protobuf:"bytes,1,opt,name=sandbox,proto3" json:"sandbox,omitempty"`
-	// 原来的版本（没下载过为空）和最新版本
-	Current       string `protobuf:"bytes,2,opt,name=current,proto3" json:"current,omitempty"`
-	Latest        string `protobuf:"bytes,3,opt,name=latest,proto3" json:"latest,omitempty"`
-	Updated       bool   `protobuf:"varint,4,opt,name=updated,proto3" json:"updated,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentSandboxResponse) Reset() {
-	*x = UpdateAgentSandboxResponse{}
-	mi := &file_v1_agent_proto_msgTypes[216]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentSandboxResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentSandboxResponse) ProtoMessage() {}
-
-func (x *UpdateAgentSandboxResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[216]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentSandboxResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentSandboxResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{216}
-}
-
-func (x *UpdateAgentSandboxResponse) GetSandbox() *AgentSandbox {
-	if x != nil {
-		return x.Sandbox
-	}
-	return nil
-}
-
-func (x *UpdateAgentSandboxResponse) GetCurrent() string {
-	if x != nil {
-		return x.Current
-	}
-	return ""
-}
-
-func (x *UpdateAgentSandboxResponse) GetLatest() string {
-	if x != nil {
-		return x.Latest
-	}
-	return ""
-}
-
-func (x *UpdateAgentSandboxResponse) GetUpdated() bool {
-	if x != nil {
-		return x.Updated
-	}
-	return false
-}
-
-type AgentNotifyChannel struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// discord | telegram | feishu | qq
-	Kind       string `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	Configured bool   `protobuf:"varint,2,opt,name=configured,proto3" json:"configured,omitempty"`
-	Enabled    bool   `protobuf:"varint,3,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// 配置项；密钥类只返回脱敏值，保存时留空表示保留原值
-	Fields        map[string]string `protobuf:"bytes,4,rep,name=fields,proto3" json:"fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentNotifyChannel) Reset() {
-	*x = AgentNotifyChannel{}
-	mi := &file_v1_agent_proto_msgTypes[217]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentNotifyChannel) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentNotifyChannel) ProtoMessage() {}
-
-func (x *AgentNotifyChannel) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[217]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentNotifyChannel.ProtoReflect.Descriptor instead.
-func (*AgentNotifyChannel) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{217}
-}
-
-func (x *AgentNotifyChannel) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *AgentNotifyChannel) GetConfigured() bool {
-	if x != nil {
-		return x.Configured
-	}
-	return false
-}
-
-func (x *AgentNotifyChannel) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *AgentNotifyChannel) GetFields() map[string]string {
-	if x != nil {
-		return x.Fields
-	}
-	return nil
-}
-
-type AgentNotifyEvents struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 等待批准时
-	Ask bool `protobuf:"varint,1,opt,name=ask,proto3" json:"ask,omitempty"`
-	// 一轮结束时
-	Done bool `protobuf:"varint,2,opt,name=done,proto3" json:"done,omitempty"`
-	// 出错时
-	Error         bool `protobuf:"varint,3,opt,name=error,proto3" json:"error,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentNotifyEvents) Reset() {
-	*x = AgentNotifyEvents{}
-	mi := &file_v1_agent_proto_msgTypes[218]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentNotifyEvents) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentNotifyEvents) ProtoMessage() {}
-
-func (x *AgentNotifyEvents) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[218]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentNotifyEvents.ProtoReflect.Descriptor instead.
-func (*AgentNotifyEvents) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{218}
-}
-
-func (x *AgentNotifyEvents) GetAsk() bool {
-	if x != nil {
-		return x.Ask
-	}
-	return false
-}
-
-func (x *AgentNotifyEvents) GetDone() bool {
-	if x != nil {
-		return x.Done
-	}
-	return false
-}
-
-func (x *AgentNotifyEvents) GetError() bool {
-	if x != nil {
-		return x.Error
-	}
-	return false
-}
-
-type GetAgentNotifyRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentNotifyRequest) Reset() {
-	*x = GetAgentNotifyRequest{}
-	mi := &file_v1_agent_proto_msgTypes[219]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentNotifyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentNotifyRequest) ProtoMessage() {}
-
-func (x *GetAgentNotifyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[219]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentNotifyRequest.ProtoReflect.Descriptor instead.
-func (*GetAgentNotifyRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{219}
-}
-
-type GetAgentNotifyResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Events        *AgentNotifyEvents     `protobuf:"bytes,1,opt,name=events,proto3" json:"events,omitempty"`
-	Channels      []*AgentNotifyChannel  `protobuf:"bytes,2,rep,name=channels,proto3" json:"channels,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetAgentNotifyResponse) Reset() {
-	*x = GetAgentNotifyResponse{}
-	mi := &file_v1_agent_proto_msgTypes[220]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetAgentNotifyResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetAgentNotifyResponse) ProtoMessage() {}
-
-func (x *GetAgentNotifyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[220]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetAgentNotifyResponse.ProtoReflect.Descriptor instead.
-func (*GetAgentNotifyResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{220}
-}
-
-func (x *GetAgentNotifyResponse) GetEvents() *AgentNotifyEvents {
-	if x != nil {
-		return x.Events
-	}
-	return nil
-}
-
-func (x *GetAgentNotifyResponse) GetChannels() []*AgentNotifyChannel {
-	if x != nil {
-		return x.Channels
-	}
-	return nil
-}
-
-type UpdateAgentNotifyEventsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Events        *AgentNotifyEvents     `protobuf:"bytes,1,opt,name=events,proto3" json:"events,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentNotifyEventsRequest) Reset() {
-	*x = UpdateAgentNotifyEventsRequest{}
-	mi := &file_v1_agent_proto_msgTypes[221]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentNotifyEventsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentNotifyEventsRequest) ProtoMessage() {}
-
-func (x *UpdateAgentNotifyEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[221]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentNotifyEventsRequest.ProtoReflect.Descriptor instead.
-func (*UpdateAgentNotifyEventsRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{221}
-}
-
-func (x *UpdateAgentNotifyEventsRequest) GetEvents() *AgentNotifyEvents {
-	if x != nil {
-		return x.Events
-	}
-	return nil
-}
-
-type UpdateAgentNotifyEventsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *UpdateAgentNotifyEventsResponse) Reset() {
-	*x = UpdateAgentNotifyEventsResponse{}
-	mi := &file_v1_agent_proto_msgTypes[222]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *UpdateAgentNotifyEventsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*UpdateAgentNotifyEventsResponse) ProtoMessage() {}
-
-func (x *UpdateAgentNotifyEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[222]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use UpdateAgentNotifyEventsResponse.ProtoReflect.Descriptor instead.
-func (*UpdateAgentNotifyEventsResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{222}
-}
-
-type SaveAgentNotifyChannelRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	Fields        map[string]string      `protobuf:"bytes,2,rep,name=fields,proto3" json:"fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SaveAgentNotifyChannelRequest) Reset() {
-	*x = SaveAgentNotifyChannelRequest{}
-	mi := &file_v1_agent_proto_msgTypes[223]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SaveAgentNotifyChannelRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SaveAgentNotifyChannelRequest) ProtoMessage() {}
-
-func (x *SaveAgentNotifyChannelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[223]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SaveAgentNotifyChannelRequest.ProtoReflect.Descriptor instead.
-func (*SaveAgentNotifyChannelRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{223}
-}
-
-func (x *SaveAgentNotifyChannelRequest) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *SaveAgentNotifyChannelRequest) GetFields() map[string]string {
-	if x != nil {
-		return x.Fields
-	}
-	return nil
-}
-
-type SaveAgentNotifyChannelResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Channel       *AgentNotifyChannel    `protobuf:"bytes,1,opt,name=channel,proto3" json:"channel,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SaveAgentNotifyChannelResponse) Reset() {
-	*x = SaveAgentNotifyChannelResponse{}
-	mi := &file_v1_agent_proto_msgTypes[224]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SaveAgentNotifyChannelResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SaveAgentNotifyChannelResponse) ProtoMessage() {}
-
-func (x *SaveAgentNotifyChannelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[224]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SaveAgentNotifyChannelResponse.ProtoReflect.Descriptor instead.
-func (*SaveAgentNotifyChannelResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{224}
-}
-
-func (x *SaveAgentNotifyChannelResponse) GetChannel() *AgentNotifyChannel {
-	if x != nil {
-		return x.Channel
-	}
-	return nil
-}
-
-type SetAgentNotifyChannelEnabledRequest struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Kind    string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	Enabled bool                   `protobuf:"varint,2,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	// 别人的（Agent 管理页，要有 agent:admin）；空是自己的
-	UserId        string `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentNotifyChannelEnabledRequest) Reset() {
-	*x = SetAgentNotifyChannelEnabledRequest{}
-	mi := &file_v1_agent_proto_msgTypes[225]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentNotifyChannelEnabledRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentNotifyChannelEnabledRequest) ProtoMessage() {}
-
-func (x *SetAgentNotifyChannelEnabledRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[225]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentNotifyChannelEnabledRequest.ProtoReflect.Descriptor instead.
-func (*SetAgentNotifyChannelEnabledRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{225}
-}
-
-func (x *SetAgentNotifyChannelEnabledRequest) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *SetAgentNotifyChannelEnabledRequest) GetEnabled() bool {
-	if x != nil {
-		return x.Enabled
-	}
-	return false
-}
-
-func (x *SetAgentNotifyChannelEnabledRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-type SetAgentNotifyChannelEnabledResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SetAgentNotifyChannelEnabledResponse) Reset() {
-	*x = SetAgentNotifyChannelEnabledResponse{}
-	mi := &file_v1_agent_proto_msgTypes[226]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SetAgentNotifyChannelEnabledResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SetAgentNotifyChannelEnabledResponse) ProtoMessage() {}
-
-func (x *SetAgentNotifyChannelEnabledResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[226]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SetAgentNotifyChannelEnabledResponse.ProtoReflect.Descriptor instead.
-func (*SetAgentNotifyChannelEnabledResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{226}
-}
-
-type DeleteAgentNotifyChannelRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Kind  string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	// 别人的（Agent 管理页，要有 agent:admin）；空是自己的
-	UserId        string `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentNotifyChannelRequest) Reset() {
-	*x = DeleteAgentNotifyChannelRequest{}
-	mi := &file_v1_agent_proto_msgTypes[227]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentNotifyChannelRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentNotifyChannelRequest) ProtoMessage() {}
-
-func (x *DeleteAgentNotifyChannelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[227]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentNotifyChannelRequest.ProtoReflect.Descriptor instead.
-func (*DeleteAgentNotifyChannelRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{227}
-}
-
-func (x *DeleteAgentNotifyChannelRequest) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *DeleteAgentNotifyChannelRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-type DeleteAgentNotifyChannelResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteAgentNotifyChannelResponse) Reset() {
-	*x = DeleteAgentNotifyChannelResponse{}
-	mi := &file_v1_agent_proto_msgTypes[228]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteAgentNotifyChannelResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteAgentNotifyChannelResponse) ProtoMessage() {}
-
-func (x *DeleteAgentNotifyChannelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[228]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use DeleteAgentNotifyChannelResponse.ProtoReflect.Descriptor instead.
-func (*DeleteAgentNotifyChannelResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{228}
-}
-
-// 一个人的通知设置（Agent 管理页）
-type AgentNotifyOwner struct {
-	state  protoimpl.MessageState `protogen:"open.v1"`
-	UserId string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Events *AgentNotifyEvents     `protobuf:"bytes,2,opt,name=events,proto3" json:"events,omitempty"`
-	// 只有设置过的通知方式
-	Channels      []*AgentNotifyChannel `protobuf:"bytes,3,rep,name=channels,proto3" json:"channels,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AgentNotifyOwner) Reset() {
-	*x = AgentNotifyOwner{}
-	mi := &file_v1_agent_proto_msgTypes[229]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AgentNotifyOwner) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AgentNotifyOwner) ProtoMessage() {}
-
-func (x *AgentNotifyOwner) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[229]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AgentNotifyOwner.ProtoReflect.Descriptor instead.
-func (*AgentNotifyOwner) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{229}
-}
-
-func (x *AgentNotifyOwner) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-func (x *AgentNotifyOwner) GetEvents() *AgentNotifyEvents {
-	if x != nil {
-		return x.Events
-	}
-	return nil
-}
-
-func (x *AgentNotifyOwner) GetChannels() []*AgentNotifyChannel {
-	if x != nil {
-		return x.Channels
-	}
-	return nil
-}
-
-type ListAgentNotifyRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentNotifyRequest) Reset() {
-	*x = ListAgentNotifyRequest{}
-	mi := &file_v1_agent_proto_msgTypes[230]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentNotifyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentNotifyRequest) ProtoMessage() {}
-
-func (x *ListAgentNotifyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[230]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentNotifyRequest.ProtoReflect.Descriptor instead.
-func (*ListAgentNotifyRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{230}
-}
-
-type ListAgentNotifyResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Items         []*AgentNotifyOwner    `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
-	Users         []*AgentUser           `protobuf:"bytes,2,rep,name=users,proto3" json:"users,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListAgentNotifyResponse) Reset() {
-	*x = ListAgentNotifyResponse{}
-	mi := &file_v1_agent_proto_msgTypes[231]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListAgentNotifyResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListAgentNotifyResponse) ProtoMessage() {}
-
-func (x *ListAgentNotifyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[231]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListAgentNotifyResponse.ProtoReflect.Descriptor instead.
-func (*ListAgentNotifyResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{231}
-}
-
-func (x *ListAgentNotifyResponse) GetItems() []*AgentNotifyOwner {
-	if x != nil {
-		return x.Items
-	}
-	return nil
-}
-
-func (x *ListAgentNotifyResponse) GetUsers() []*AgentUser {
-	if x != nil {
-		return x.Users
-	}
-	return nil
-}
-
-type TestAgentNotifyChannelRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
-	Fields        map[string]string      `protobuf:"bytes,2,rep,name=fields,proto3" json:"fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *TestAgentNotifyChannelRequest) Reset() {
-	*x = TestAgentNotifyChannelRequest{}
-	mi := &file_v1_agent_proto_msgTypes[232]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TestAgentNotifyChannelRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TestAgentNotifyChannelRequest) ProtoMessage() {}
-
-func (x *TestAgentNotifyChannelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[232]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TestAgentNotifyChannelRequest.ProtoReflect.Descriptor instead.
-func (*TestAgentNotifyChannelRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{232}
-}
-
-func (x *TestAgentNotifyChannelRequest) GetKind() string {
-	if x != nil {
-		return x.Kind
-	}
-	return ""
-}
-
-func (x *TestAgentNotifyChannelRequest) GetFields() map[string]string {
-	if x != nil {
-		return x.Fields
-	}
-	return nil
-}
-
-type TestAgentNotifyChannelResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *TestAgentNotifyChannelResponse) Reset() {
-	*x = TestAgentNotifyChannelResponse{}
-	mi := &file_v1_agent_proto_msgTypes[233]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *TestAgentNotifyChannelResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*TestAgentNotifyChannelResponse) ProtoMessage() {}
-
-func (x *TestAgentNotifyChannelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[233]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use TestAgentNotifyChannelResponse.ProtoReflect.Descriptor instead.
-func (*TestAgentNotifyChannelResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{233}
-}
-
-type PublicAgentApprovalRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PublicAgentApprovalRequest) Reset() {
-	*x = PublicAgentApprovalRequest{}
-	mi := &file_v1_agent_proto_msgTypes[234]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PublicAgentApprovalRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PublicAgentApprovalRequest) ProtoMessage() {}
-
-func (x *PublicAgentApprovalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[234]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PublicAgentApprovalRequest.ProtoReflect.Descriptor instead.
-func (*PublicAgentApprovalRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{234}
-}
-
-func (x *PublicAgentApprovalRequest) GetToken() string {
-	if x != nil {
-		return x.Token
-	}
-	return ""
-}
-
-type PublicAgentApprovalResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	SessionTitle  string                 `protobuf:"bytes,1,opt,name=session_title,json=sessionTitle,proto3" json:"session_title,omitempty"`
-	RuntimeName   string                 `protobuf:"bytes,2,opt,name=runtime_name,json=runtimeName,proto3" json:"runtime_name,omitempty"`
-	WorkspaceName string                 `protobuf:"bytes,3,opt,name=workspace_name,json=workspaceName,proto3" json:"workspace_name,omitempty"`
-	// 要批准的事：工具标题和命令
-	Title   string         `protobuf:"bytes,4,opt,name=title,proto3" json:"title,omitempty"`
-	Detail  string         `protobuf:"bytes,5,opt,name=detail,proto3" json:"detail,omitempty"`
-	Options []*AgentChoice `protobuf:"bytes,6,rep,name=options,proto3" json:"options,omitempty"`
-	// pending | resolved | expired
-	State string `protobuf:"bytes,7,opt,name=state,proto3" json:"state,omitempty"`
-	// 已回答时选中的选项名
-	Outcome       string `protobuf:"bytes,8,opt,name=outcome,proto3" json:"outcome,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PublicAgentApprovalResponse) Reset() {
-	*x = PublicAgentApprovalResponse{}
-	mi := &file_v1_agent_proto_msgTypes[235]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PublicAgentApprovalResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PublicAgentApprovalResponse) ProtoMessage() {}
-
-func (x *PublicAgentApprovalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[235]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PublicAgentApprovalResponse.ProtoReflect.Descriptor instead.
-func (*PublicAgentApprovalResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{235}
-}
-
-func (x *PublicAgentApprovalResponse) GetSessionTitle() string {
-	if x != nil {
-		return x.SessionTitle
-	}
-	return ""
-}
-
-func (x *PublicAgentApprovalResponse) GetRuntimeName() string {
-	if x != nil {
-		return x.RuntimeName
-	}
-	return ""
-}
-
-func (x *PublicAgentApprovalResponse) GetWorkspaceName() string {
-	if x != nil {
-		return x.WorkspaceName
-	}
-	return ""
-}
-
-func (x *PublicAgentApprovalResponse) GetTitle() string {
-	if x != nil {
-		return x.Title
-	}
-	return ""
-}
-
-func (x *PublicAgentApprovalResponse) GetDetail() string {
-	if x != nil {
-		return x.Detail
-	}
-	return ""
-}
-
-func (x *PublicAgentApprovalResponse) GetOptions() []*AgentChoice {
-	if x != nil {
-		return x.Options
-	}
-	return nil
-}
-
-func (x *PublicAgentApprovalResponse) GetState() string {
-	if x != nil {
-		return x.State
-	}
-	return ""
-}
-
-func (x *PublicAgentApprovalResponse) GetOutcome() string {
-	if x != nil {
-		return x.Outcome
-	}
-	return ""
-}
-
-type PublicResolveAgentApprovalRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Token         string                 `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
-	OptionId      string                 `protobuf:"bytes,2,opt,name=option_id,json=optionId,proto3" json:"option_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PublicResolveAgentApprovalRequest) Reset() {
-	*x = PublicResolveAgentApprovalRequest{}
-	mi := &file_v1_agent_proto_msgTypes[236]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PublicResolveAgentApprovalRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PublicResolveAgentApprovalRequest) ProtoMessage() {}
-
-func (x *PublicResolveAgentApprovalRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[236]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PublicResolveAgentApprovalRequest.ProtoReflect.Descriptor instead.
-func (*PublicResolveAgentApprovalRequest) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{236}
-}
-
-func (x *PublicResolveAgentApprovalRequest) GetToken() string {
-	if x != nil {
-		return x.Token
-	}
-	return ""
-}
-
-func (x *PublicResolveAgentApprovalRequest) GetOptionId() string {
-	if x != nil {
-		return x.OptionId
-	}
-	return ""
-}
-
-type PublicResolveAgentApprovalResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *PublicResolveAgentApprovalResponse) Reset() {
-	*x = PublicResolveAgentApprovalResponse{}
-	mi := &file_v1_agent_proto_msgTypes[237]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *PublicResolveAgentApprovalResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*PublicResolveAgentApprovalResponse) ProtoMessage() {}
-
-func (x *PublicResolveAgentApprovalResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_v1_agent_proto_msgTypes[237]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use PublicResolveAgentApprovalResponse.ProtoReflect.Descriptor instead.
-func (*PublicResolveAgentApprovalResponse) Descriptor() ([]byte, []int) {
-	return file_v1_agent_proto_rawDescGZIP(), []int{237}
 }
 
 var File_v1_agent_proto protoreflect.FileDescriptor
 
 const file_v1_agent_proto_rawDesc = "" +
 	"\n" +
-	"\x0ev1/agent.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\rv1/file.proto\x1a\x13momoko/access.proto\"1\n" +
-	"\aAgentKV\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\"K\n" +
-	"\rAgentSecretKV\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\x12\x12\n" +
-	"\x04tail\x18\x03 \x01(\tR\x04tail\"\x18\n" +
-	"\x16GetAgentOptionsRequest\"N\n" +
-	"\x17GetAgentOptionsResponse\x123\n" +
-	"\bruntimes\x18\x01 \x03(\v2\x17.v1.AgentRuntimeOptionsR\bruntimes\"\xd2\x02\n" +
-	"\x13AgentRuntimeOptions\x12\x1d\n" +
-	"\n" +
-	"runtime_id\x18\x01 \x01(\tR\truntimeId\x12!\n" +
-	"\fruntime_name\x18\x02 \x01(\tR\vruntimeName\x12\x12\n" +
-	"\x04kind\x18\x03 \x01(\tR\x04kind\x12\x14\n" +
-	"\x05ready\x18\x04 \x01(\bR\x05ready\x126\n" +
-	"\tproviders\x18\x05 \x03(\v2\x18.v1.AgentProviderOptionsR\tproviders\x12%\n" +
-	"\x05modes\x18\x06 \x03(\v2\x0f.v1.AgentChoiceR\x05modes\x12!\n" +
-	"\fdefault_mode\x18\a \x01(\tR\vdefaultMode\x12)\n" +
-	"\x04caps\x18\b \x01(\v2\x15.v1.AgentCapabilitiesR\x04caps\x12\"\n" +
-	"\funrestricted\x18\t \x01(\bR\funrestricted\"\xe2\x01\n" +
-	"\x14AgentProviderOptions\x12\x1f\n" +
-	"\vprovider_id\x18\x01 \x01(\tR\n" +
-	"providerId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12,\n" +
-	"\x06models\x18\x03 \x03(\v2\x14.v1.AgentModelOptionR\x06models\x12#\n" +
-	"\rdefault_model\x18\x04 \x01(\tR\fdefaultModel\x12\x12\n" +
-	"\x04kind\x18\x05 \x01(\tR\x04kind\x12\x16\n" +
-	"\x06status\x18\x06 \x01(\tR\x06status\x12\x16\n" +
-	"\x06vendor\x18\a \x01(\tR\x06vendor\"\xce\x01\n" +
-	"\x10AgentModelOption\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12)\n" +
-	"\aefforts\x18\x03 \x03(\v2\x0f.v1.AgentChoiceR\aefforts\x12%\n" +
-	"\x0edefault_effort\x18\x04 \x01(\tR\rdefaultEffort\x12%\n" +
-	"\x0econtext_window\x18\x05 \x01(\x03R\rcontextWindow\x12\x1d\n" +
-	"\n" +
-	"max_output\x18\x06 \x01(\x03R\tmaxOutput\"g\n" +
-	"\vAgentChoice\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x12\n" +
-	"\x04kind\x18\x04 \x01(\tR\x04kind\"\xa7\x02\n" +
-	"\x11AgentCapabilities\x12\x16\n" +
-	"\x06resume\x18\x02 \x01(\bR\x06resume\x12\x12\n" +
-	"\x04fork\x18\x03 \x01(\bR\x04fork\x12'\n" +
-	"\x0fadditional_dirs\x18\x04 \x01(\bR\x0eadditionalDirs\x12\x14\n" +
-	"\x05image\x18\x05 \x01(\bR\x05image\x12)\n" +
-	"\x10embedded_context\x18\x06 \x01(\bR\x0fembeddedContext\x12\x19\n" +
-	"\bmcp_http\x18\a \x01(\bR\amcpHttp\x12\x17\n" +
-	"\amcp_sse\x18\b \x01(\bR\x06mcpSse\x12\x14\n" +
-	"\x05close\x18\t \x01(\bR\x05close\x12\x1c\n" +
-	"\tsubagents\x18\n" +
-	" \x01(\bR\tsubagents\x12\x14\n" +
-	"\x05steer\x18\v \x01(\bR\x05steer\"+\n" +
-	"\x17GetAgentOverviewRequest\x12\x10\n" +
-	"\x03all\x18\x01 \x01(\bR\x03all\"\xd4\x03\n" +
-	"\x18GetAgentOverviewResponse\x12\x1a\n" +
-	"\bsessions\x18\x01 \x01(\x05R\bsessions\x12)\n" +
-	"\x10sessions_running\x18\x02 \x01(\x05R\x0fsessionsRunning\x12)\n" +
-	"\x10sessions_waiting\x18\x03 \x01(\x05R\x0fsessionsWaiting\x12\x1e\n" +
-	"\n" +
-	"workspaces\x18\x04 \x01(\x05R\n" +
-	"workspaces\x12\x1c\n" +
-	"\tproviders\x18\x05 \x01(\x05R\tproviders\x12\x1f\n" +
-	"\vmcp_servers\x18\b \x01(\x05R\n" +
-	"mcpServers\x12\x15\n" +
-	"\x06mcp_ok\x18\t \x01(\x05R\x05mcpOk\x12\x16\n" +
-	"\x06skills\x18\n" +
-	" \x01(\x05R\x06skills\x12%\n" +
-	"\x0eskills_enabled\x18\v \x01(\x05R\rskillsEnabled\x12\x1a\n" +
-	"\bruntimes\x18\f \x01(\x05R\bruntimes\x12%\n" +
-	"\x0eruntimes_ready\x18\r \x01(\x05R\rruntimesReady\x12'\n" +
-	"\x0fnotify_channels\x18\x0e \x01(\x05R\x0enotifyChannels\x12%\n" +
-	"\x0enotify_enabled\x18\x0f \x01(\x05R\rnotifyEnabled\"\xaa\x01\n" +
-	"\n" +
-	"AgentUsage\x12\x14\n" +
-	"\x05total\x18\x01 \x01(\x03R\x05total\x12\x14\n" +
-	"\x05input\x18\x02 \x01(\x03R\x05input\x12\x16\n" +
-	"\x06output\x18\x03 \x01(\x03R\x06output\x12\x1d\n" +
-	"\n" +
-	"cache_read\x18\x04 \x01(\x03R\tcacheRead\x12\x1f\n" +
-	"\vcache_write\x18\x05 \x01(\x03R\n" +
-	"cacheWrite\x12\x18\n" +
-	"\athought\x18\x06 \x01(\x03R\athought\"\xe4\x01\n" +
-	"\fAgentProcess\x12\x18\n" +
-	"\acommand\x18\x01 \x01(\tR\acommand\x12\x10\n" +
-	"\x03pid\x18\x02 \x01(\x05R\x03pid\x12!\n" +
-	"\fmemory_bytes\x18\x03 \x01(\x03R\vmemoryBytes\x129\n" +
-	"\n" +
-	"started_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\x12\x12\n" +
-	"\x04args\x18\x05 \x03(\tR\x04args\x126\n" +
-	"\tsubagents\x18\x06 \x03(\v2\x18.v1.AgentProcessSubagentR\tsubagents\"R\n" +
-	"\x14AgentProcessSubagent\x12\x0e\n" +
+	"\x0ev1/agent.proto\x12\x02v1\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x13momoko/access.proto\x1a\x16v1/agent_setting.proto\"\xe3\x05\n" +
+	"\vAgentThread\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\x12\x14\n" +
-	"\x05state\x18\x03 \x01(\tR\x05state\"\xa8\b\n" +
-	"\fAgentSession\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1d\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x19\n" +
+	"\bagent_id\x18\x03 \x01(\tR\aagentId\x12\x1d\n" +
 	"\n" +
-	"runtime_id\x18\x03 \x01(\tR\truntimeId\x12!\n" +
-	"\fruntime_name\x18\x04 \x01(\tR\vruntimeName\x12!\n" +
-	"\fruntime_kind\x18\x05 \x01(\tR\vruntimeKind\x12!\n" +
-	"\fworkspace_id\x18\x06 \x01(\tR\vworkspaceId\x12%\n" +
-	"\x0eworkspace_name\x18\a \x01(\tR\rworkspaceName\x12\x10\n" +
-	"\x03cwd\x18\b \x01(\tR\x03cwd\x12\x1d\n" +
+	"agent_name\x18\x04 \x01(\tR\tagentName\x12*\n" +
+	"\aadapter\x18\x05 \x01(\x0e2\x10.v1.AgentAdapterR\aadapter\x12\x1d\n" +
 	"\n" +
-	"extra_dirs\x18\t \x03(\tR\textraDirs\x12\x1a\n" +
-	"\bworktree\x18\n" +
-	" \x01(\tR\bworktree\x12\x1f\n" +
-	"\vprovider_id\x18\v \x01(\tR\n" +
-	"providerId\x12#\n" +
-	"\rprovider_name\x18\f \x01(\tR\fproviderName\x12\x14\n" +
-	"\x05model\x18\r \x01(\tR\x05model\x12\x16\n" +
-	"\x06effort\x18\x0e \x01(\tR\x06effort\x12\x12\n" +
-	"\x04mode\x18\x0f \x01(\tR\x04mode\x12\x1b\n" +
-	"\tmode_name\x18\x10 \x01(\tR\bmodeName\x12\x16\n" +
-	"\x06status\x18\x11 \x01(\tR\x06status\x12\x14\n" +
-	"\x05error\x18\x12 \x01(\tR\x05error\x12\x1b\n" +
-	"\tparent_id\x18\x13 \x01(\tR\bparentId\x12\x1a\n" +
-	"\bdetached\x18\x15 \x01(\bR\bdetached\x12\x17\n" +
-	"\auser_id\x18\x16 \x01(\tR\x06userId\x127\n" +
-	"\tactive_at\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\bactiveAt\x12;\n" +
-	"\vcreate_time\x18\x19 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"createTime\x12$\n" +
-	"\x0eacp_session_id\x18\x1c \x01(\tR\facpSessionId\x12$\n" +
-	"\x05usage\x18\x1e \x01(\v2\x0e.v1.AgentUsageR\x05usage\x12\x14\n" +
-	"\x05turns\x18\x1f \x01(\x05R\x05turns\x12-\n" +
+	"project_id\x18\x06 \x01(\tR\tprojectId\x12!\n" +
+	"\fproject_name\x18\a \x01(\tR\vprojectName\x12\x10\n" +
+	"\x03cwd\x18\t \x01(\tR\x03cwd\x12-\n" +
+	"\aaccount\x18\v \x01(\v2\x13.v1.AgentAccountRefR\aaccount\x12!\n" +
+	"\faccount_name\x18\f \x01(\tR\vaccountName\x12*\n" +
+	"\aoptions\x18\r \x01(\v2\x10.v1.AgentOptionsR\aoptions\x12\x18\n" +
+	"\aservers\x18\x0f \x03(\tR\aservers\x12\x1d\n" +
 	"\n" +
-	"last_usage\x18  \x01(\v2\x0e.v1.AgentUsageR\tlastUsage\x12!\n" +
-	"\fcontext_used\x18! \x01(\x03R\vcontextUsed\x12!\n" +
-	"\fcontext_size\x18\" \x01(\x03R\vcontextSize\x12#\n" +
-	"\rprovider_kind\x18' \x01(\tR\fproviderKind\x12'\n" +
-	"\x0fprovider_vendor\x18( \x01(\tR\x0eproviderVendor\x12\x12\n" +
-	"\x04live\x18) \x01(\bR\x04live\x12\"\n" +
-	"\funrestricted\x18* \x01(\bR\funrestricted\"\xd1\x01\n" +
-	"\x12AgentSessionDetail\x12\x16\n" +
-	"\x06branch\x18\x01 \x01(\tR\x06branch\x12\x1b\n" +
-	"\tmcp_names\x18\x02 \x03(\tR\bmcpNames\x12\x1f\n" +
-	"\vskill_names\x18\x03 \x03(\tR\n" +
-	"skillNames\x12!\n" +
-	"\fparent_title\x18\x04 \x01(\tR\vparentTitle\x12\x1d\n" +
+	"budget_usd\x18\x10 \x01(\x01R\tbudgetUsd\x12\x16\n" +
+	"\x06pinned\x18\x11 \x01(\bR\x06pinned\x12\x1a\n" +
+	"\barchived\x18\x12 \x01(\bR\barchived\x12*\n" +
+	"\x06status\x18\x13 \x01(\x0e2\x12.v1.AgentRunStatusR\x06status\x12\x12\n" +
+	"\x04live\x18\x14 \x01(\bR\x04live\x12;\n" +
+	"\vcreate_time\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\x12;\n" +
+	"\vupdate_time\x18\x16 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"updateTime\x12\x1f\n" +
+	"\vforked_from\x18\x17 \x01(\tR\n" +
+	"forkedFrom\x12.\n" +
+	"\awaiting\x18\x18 \x01(\x0e2\x14.v1.AgentRequestKindR\awaiting\"5\n" +
+	"\x17ListAgentThreadsRequest\x12\x1a\n" +
+	"\barchived\x18\x01 \x01(\bR\barchived\"E\n" +
+	"\x18ListAgentThreadsResponse\x12)\n" +
+	"\athreads\x18\x01 \x03(\v2\x0f.v1.AgentThreadR\athreads\"'\n" +
+	"\x15GetAgentThreadRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"*\n" +
+	"\x18GetAgentLiveStateRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"x\n" +
+	"\x0fAgentAttachment\x12\x1b\n" +
+	"\tupload_id\x18\x01 \x01(\tR\buploadId\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x1b\n" +
+	"\tline_from\x18\x03 \x01(\x05R\blineFrom\x12\x17\n" +
+	"\aline_to\x18\x04 \x01(\x05R\x06lineTo\"\xb3\x02\n" +
+	"\x18CreateAgentThreadRequest\x12\x19\n" +
+	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12\x1d\n" +
 	"\n" +
-	"agent_name\x18\x05 \x01(\tR\tagentName\x12#\n" +
-	"\ragent_version\x18\x06 \x01(\tR\fagentVersion\"K\n" +
-	"\tAgentUser\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
-	"\busername\x18\x03 \x01(\tR\busername\"\xa3\x01\n" +
-	"\x15AgentSidebarWorkspace\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\x12\x15\n" +
-	"\x06is_git\x18\x04 \x01(\bR\x05isGit\x12\x16\n" +
-	"\x06branch\x18\x05 \x01(\tR\x06branch\x12#\n" +
-	"\rsession_count\x18\x06 \x01(\x05R\fsessionCount\"2\n" +
-	"\x16GetAgentSidebarRequest\x12\x18\n" +
-	"\akeyword\x18\x01 \x01(\tR\akeyword\"\x82\x01\n" +
-	"\x17GetAgentSidebarResponse\x129\n" +
+	"project_id\x18\x02 \x01(\tR\tprojectId\x12-\n" +
+	"\aaccount\x18\x04 \x01(\v2\x13.v1.AgentAccountRefR\aaccount\x12*\n" +
+	"\aoptions\x18\x05 \x01(\v2\x10.v1.AgentOptionsR\aoptions\x12\x18\n" +
+	"\aservers\x18\a \x03(\tR\aservers\x12\x1d\n" +
 	"\n" +
-	"workspaces\x18\x01 \x03(\v2\x19.v1.AgentSidebarWorkspaceR\n" +
-	"workspaces\x12,\n" +
-	"\bsessions\x18\x02 \x03(\v2\x10.v1.AgentSessionR\bsessions\"\x8f\x01\n" +
-	"\x18ListAgentSessionsRequest\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status\x12\x18\n" +
-	"\akeyword\x18\x02 \x01(\tR\akeyword\x12\x12\n" +
-	"\x04page\x18\x03 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\x12\x10\n" +
-	"\x03all\x18\x05 \x01(\bR\x03all\"\xe1\x03\n" +
-	"\x19ListAgentSessionsResponse\x12,\n" +
-	"\bsessions\x18\x01 \x03(\v2\x10.v1.AgentSessionR\bsessions\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\x03R\x05total\x12\x1b\n" +
-	"\tcount_all\x18\x03 \x01(\x03R\bcountAll\x12#\n" +
-	"\rcount_running\x18\x04 \x01(\x03R\fcountRunning\x12#\n" +
-	"\rcount_waiting\x18\x05 \x01(\x03R\fcountWaiting\x12\x1d\n" +
-	"\n" +
-	"count_idle\x18\x06 \x01(\x03R\tcountIdle\x12\x1f\n" +
-	"\vcount_error\x18\a \x01(\x03R\n" +
-	"countError\x12%\n" +
-	"\x0ecount_archived\x18\b \x01(\x03R\rcountArchived\x12#\n" +
-	"\x05users\x18\t \x03(\v2\r.v1.AgentUserR\x05users\x12N\n" +
-	"\vfork_counts\x18\n" +
-	" \x03(\v2-.v1.ListAgentSessionsResponse.ForkCountsEntryR\n" +
-	"forkCounts\x1a=\n" +
-	"\x0fForkCountsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\"\x92\x01\n" +
-	"\x0fAgentAttachment\x12\x12\n" +
-	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04mime\x18\x03 \x01(\tR\x04mime\x12\x12\n" +
-	"\x04path\x18\x05 \x01(\tR\x04path\x12\x12\n" +
-	"\x04text\x18\x06 \x01(\tR\x04text\x12\x1b\n" +
-	"\tupload_id\x18\a \x01(\tR\buploadId\"\x83\x03\n" +
-	"\x19CreateAgentSessionRequest\x12!\n" +
-	"\fworkspace_id\x18\x01 \x01(\tR\vworkspaceId\x12\x1d\n" +
-	"\n" +
-	"extra_dirs\x18\x02 \x03(\tR\textraDirs\x12\x1a\n" +
-	"\bworktree\x18\x03 \x01(\bR\bworktree\x12\x1d\n" +
-	"\n" +
-	"runtime_id\x18\x04 \x01(\tR\truntimeId\x12\x1f\n" +
-	"\vprovider_id\x18\x05 \x01(\tR\n" +
-	"providerId\x12\x14\n" +
-	"\x05model\x18\x06 \x01(\tR\x05model\x12\x16\n" +
-	"\x06effort\x18\a \x01(\tR\x06effort\x12\x12\n" +
-	"\x04mode\x18\b \x01(\tR\x04mode\x12\x17\n" +
-	"\amcp_ids\x18\t \x03(\tR\x06mcpIds\x12\x12\n" +
-	"\x04text\x18\n" +
-	" \x01(\tR\x04text\x125\n" +
-	"\vattachments\x18\v \x03(\v2\x13.v1.AgentAttachmentR\vattachments\x12\"\n" +
-	"\funrestricted\x18\f \x01(\bR\funrestricted\"H\n" +
-	"\x1aCreateAgentSessionResponse\x12*\n" +
-	"\asession\x18\x01 \x01(\v2\x10.v1.AgentSessionR\asession\"(\n" +
-	"\x16GetAgentSessionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"u\n" +
-	"\x17GetAgentSessionResponse\x12*\n" +
-	"\asession\x18\x01 \x01(\v2\x10.v1.AgentSessionR\asession\x12.\n" +
-	"\x06detail\x18\x02 \x01(\v2\x16.v1.AgentSessionDetailR\x06detail\"/\n" +
-	"\x1dGetAgentSessionProcessRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"L\n" +
-	"\x1eGetAgentSessionProcessResponse\x12*\n" +
-	"\aprocess\x18\x01 \x01(\v2\x10.v1.AgentProcessR\aprocess\"\x8a\x01\n" +
-	"\x19PromptAgentSessionRequest\x12\x0e\n" +
+	"budget_usd\x18\b \x01(\x01R\tbudgetUsd\x12\x12\n" +
+	"\x04text\x18\t \x01(\tR\x04text\x125\n" +
+	"\vattachments\x18\n" +
+	" \x03(\v2\x13.v1.AgentAttachmentR\vattachments\"t\n" +
+	"\x17SendAgentMessageRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\x125\n" +
-	"\vattachments\x18\x03 \x03(\v2\x13.v1.AgentAttachmentR\vattachments\x12\x12\n" +
-	"\x04mode\x18\x04 \x01(\tR\x04mode\"\x1c\n" +
-	"\x1aPromptAgentSessionResponse\"+\n" +
-	"\x19CancelAgentSessionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\x1c\n" +
-	"\x1aCancelAgentSessionResponse\"X\n" +
-	"\x1bStopAgentSessionItemRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
-	"\x03sub\x18\x02 \x01(\tR\x03sub\x12\x17\n" +
-	"\atool_id\x18\x03 \x01(\tR\x06toolId\"\x1e\n" +
-	"\x1cStopAgentSessionItemResponse\"K\n" +
-	"\x1eDeleteAgentQueuedPromptRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
-	"\bqueue_id\x18\x02 \x01(\tR\aqueueId\"!\n" +
-	"\x1fDeleteAgentQueuedPromptResponse\"I\n" +
-	"\x1cSendAgentQueuedPromptRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x19\n" +
-	"\bqueue_id\x18\x02 \x01(\tR\aqueueId\"\x1f\n" +
-	"\x1dSendAgentQueuedPromptResponse\"k\n" +
-	"\x1dResolveAgentPermissionRequest\x12\x0e\n" +
+	"\vattachments\x18\x03 \x03(\v2\x13.v1.AgentAttachmentR\vattachments\"\x1a\n" +
+	"\x18SendAgentMessageResponse\"t\n" +
+	"\x17SteerAgentThreadRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\x125\n" +
+	"\vattachments\x18\x03 \x03(\v2\x13.v1.AgentAttachmentR\vattachments\"\x1a\n" +
+	"\x18SteerAgentThreadResponse\"L\n" +
+	"\x1bWithdrawAgentMessageRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
-	"request_id\x18\x02 \x01(\tR\trequestId\x12\x1b\n" +
-	"\toption_id\x18\x03 \x01(\tR\boptionId\" \n" +
-	"\x1eResolveAgentPermissionResponse\"y\n" +
-	"\x1cSetAgentSessionOptionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x14\n" +
-	"\x05value\x18\x03 \x01(\tR\x05value\x12\x1f\n" +
-	"\vprovider_id\x18\x04 \x01(\tR\n" +
-	"providerId\"K\n" +
-	"\x1dSetAgentSessionOptionResponse\x12*\n" +
-	"\asession\x18\x01 \x01(\v2\x10.v1.AgentSessionR\asession\"A\n" +
-	"\x19RenameAgentSessionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\"\x1c\n" +
-	"\x1aRenameAgentSessionResponse\"E\n" +
-	"\x17ForkAgentSessionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
-	"\bworktree\x18\x02 \x01(\bR\bworktree\"F\n" +
-	"\x18ForkAgentSessionResponse\x12*\n" +
-	"\asession\x18\x01 \x01(\v2\x10.v1.AgentSessionR\asession\"+\n" +
-	"\x19DetachAgentSessionRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\x1c\n" +
-	"\x1aDetachAgentSessionResponse\"K\n" +
-	"\x1bArchiveAgentSessionsRequest\x12\x10\n" +
-	"\x03ids\x18\x01 \x03(\tR\x03ids\x12\x1a\n" +
-	"\barchived\x18\x02 \x01(\bR\barchived\"R\n" +
-	"\x1cArchiveAgentSessionsResponse\x12\x18\n" +
-	"\achanged\x18\x01 \x01(\x05R\achanged\x12\x18\n" +
-	"\askipped\x18\x02 \x01(\x05R\askipped\"M\n" +
-	"\x1aDeleteAgentSessionsRequest\x12\x10\n" +
-	"\x03ids\x18\x01 \x03(\tR\x03ids\x12\x1d\n" +
+	"message_id\x18\x02 \x01(\tR\tmessageId\"\x1e\n" +
+	"\x1cWithdrawAgentMessageResponse\"N\n" +
+	"\x1dSendQueuedAgentMessageRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
-	"with_forks\x18\x02 \x01(\bR\twithForks\"7\n" +
-	"\x1bDeleteAgentSessionsResponse\x12\x18\n" +
-	"\adeleted\x18\x01 \x01(\x05R\adeleted\"\x1b\n" +
-	"\x19PurgeAgentSessionsRequest\"6\n" +
-	"\x1aPurgeAgentSessionsResponse\x12\x18\n" +
-	"\adeleted\x18\x01 \x01(\x05R\adeleted\".\n" +
-	"\x1aExportAgentSessionsRequest\x12\x10\n" +
-	"\x03ids\x18\x01 \x03(\tR\x03ids\"Q\n" +
-	"\x1bExportAgentSessionsResponse\x122\n" +
-	"\bsessions\x18\x01 \x03(\v2\x16.v1.AgentSessionExportR\bsessions\"X\n" +
-	"\x12AgentSessionExport\x12*\n" +
-	"\asession\x18\x01 \x01(\v2\x10.v1.AgentSessionR\asession\x12\x16\n" +
-	"\x06events\x18\x02 \x01(\tR\x06events\"\x9b\x01\n" +
-	"\fAgentGitFile\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12\x1b\n" +
-	"\torig_path\x18\x02 \x01(\tR\borigPath\x12\x12\n" +
-	"\x04kind\x18\x03 \x01(\tR\x04kind\x12\x14\n" +
-	"\x05added\x18\x04 \x01(\x05R\x05added\x12\x18\n" +
-	"\adeleted\x18\x05 \x01(\x05R\adeleted\x12\x16\n" +
-	"\x06binary\x18\x06 \x01(\bR\x06binary\"\xf8\x04\n" +
-	"\x0eAgentGitStatus\x12\x12\n" +
-	"\x04repo\x18\x01 \x01(\tR\x04repo\x12\x16\n" +
-	"\x06branch\x18\x02 \x01(\tR\x06branch\x12\x12\n" +
-	"\x04head\x18\x03 \x01(\tR\x04head\x12\x1a\n" +
-	"\bupstream\x18\x04 \x01(\tR\bupstream\x12#\n" +
-	"\rupstream_gone\x18\x05 \x01(\bR\fupstreamGone\x12\x14\n" +
-	"\x05ahead\x18\x06 \x01(\x05R\x05ahead\x12\x16\n" +
-	"\x06behind\x18\a \x01(\x05R\x06behind\x12\x1c\n" +
-	"\toperation\x18\b \x01(\tR\toperation\x12#\n" +
-	"\roperation_ref\x18\t \x01(\tR\foperationRef\x12%\n" +
-	"\x0eoperation_onto\x18\n" +
-	" \x01(\tR\roperationOnto\x12%\n" +
-	"\x0eoperation_step\x18\v \x01(\x05R\roperationStep\x12'\n" +
-	"\x0foperation_total\x18\f \x01(\x05R\x0eoperationTotal\x12(\n" +
-	"\x06staged\x18\r \x03(\v2\x10.v1.AgentGitFileR\x06staged\x12,\n" +
-	"\bunstaged\x18\x0e \x03(\v2\x10.v1.AgentGitFileR\bunstaged\x120\n" +
-	"\n" +
-	"conflicted\x18\x0f \x03(\v2\x10.v1.AgentGitFileR\n" +
-	"conflicted\x12\x18\n" +
-	"\astashes\x18\x10 \x01(\x05R\astashes\x12\x18\n" +
-	"\aremotes\x18\x11 \x03(\tR\aremotes\x12\x1c\n" +
-	"\ttruncated\x18\x12 \x01(\bR\ttruncated\x12!\n" +
-	"\flast_message\x18\x13 \x01(\tR\vlastMessage\"*\n" +
-	"\x18GetAgentGitStatusRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"E\n" +
-	"\x19GetAgentGitStatusResponse\x12(\n" +
-	"\x05repos\x18\x01 \x03(\v2\x12.v1.AgentGitStatusR\x05repos\"\x97\x01\n" +
-	"\x16GetAgentGitDiffRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\x12\x1b\n" +
-	"\torig_path\x18\x04 \x01(\tR\borigPath\x12\x16\n" +
-	"\x06source\x18\x05 \x01(\tR\x06source\x12\x10\n" +
-	"\x03ref\x18\x06 \x01(\tR\x03ref\"d\n" +
-	"\x17GetAgentGitDiffResponse\x12\x14\n" +
-	"\x05patch\x18\x01 \x01(\tR\x05patch\x12\x16\n" +
-	"\x06binary\x18\x02 \x01(\bR\x06binary\x12\x1b\n" +
-	"\ttoo_large\x18\x03 \x01(\bR\btooLarge\"\x80\x01\n" +
-	"\x1aUpdateAgentGitFilesRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\x12\x14\n" +
-	"\x05paths\x18\x04 \x03(\tR\x05paths\x12\x10\n" +
-	"\x03all\x18\x05 \x01(\bR\x03all\"\x1d\n" +
-	"\x1bUpdateAgentGitFilesResponse\"\x97\x01\n" +
-	"\x19ApplyAgentGitLinesRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\x12\x16\n" +
-	"\x06action\x18\x04 \x01(\tR\x06action\x12\x14\n" +
-	"\x05patch\x18\x05 \x01(\tR\x05patch\x12\x14\n" +
-	"\x05lines\x18\x06 \x03(\x05R\x05lines\"\x1c\n" +
-	"\x1aApplyAgentGitLinesResponse\"\xb4\x01\n" +
-	"\x15CommitAgentGitRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\x12\x14\n" +
-	"\x05amend\x18\x04 \x01(\bR\x05amend\x12\x10\n" +
-	"\x03all\x18\x05 \x01(\bR\x03all\x12\x1b\n" +
-	"\tno_verify\x18\x06 \x01(\bR\bnoVerify\x12\x18\n" +
-	"\asignoff\x18\a \x01(\bR\asignoff\",\n" +
-	"\x16CommitAgentGitResponse\x12\x12\n" +
-	"\x04head\x18\x01 \x01(\tR\x04head\"D\n" +
-	"\x1eGenerateAgentGitMessageRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\";\n" +
-	"\x1fGenerateAgentGitMessageResponse\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage\"f\n" +
-	"\x14ResetAgentGitRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x16\n" +
-	"\x06target\x18\x03 \x01(\tR\x06target\x12\x12\n" +
-	"\x04mode\x18\x04 \x01(\tR\x04mode\"\x17\n" +
-	"\x15ResetAgentGitResponse\"\x8f\x02\n" +
-	"\x0eAgentGitBranch\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
-	"\x06commit\x18\x02 \x01(\tR\x06commit\x12\x18\n" +
-	"\asubject\x18\x03 \x01(\tR\asubject\x12.\n" +
-	"\x04date\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x04date\x12\x18\n" +
-	"\acurrent\x18\x05 \x01(\bR\acurrent\x12\x1a\n" +
-	"\bupstream\x18\x06 \x01(\tR\bupstream\x12#\n" +
-	"\rupstream_gone\x18\a \x01(\bR\fupstreamGone\x12\x14\n" +
-	"\x05ahead\x18\b \x01(\x05R\x05ahead\x12\x16\n" +
-	"\x06behind\x18\t \x01(\x05R\x06behind\"\x83\x01\n" +
-	"\vAgentGitTag\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
-	"\x06commit\x18\x02 \x01(\tR\x06commit\x12\x18\n" +
-	"\asubject\x18\x03 \x01(\tR\asubject\x12.\n" +
-	"\x04date\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\x04date\"\\\n" +
-	"\x0eAgentGitRemote\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
-	"\tfetch_url\x18\x02 \x01(\tR\bfetchUrl\x12\x19\n" +
-	"\bpush_url\x18\x03 \x01(\tR\apushUrl\"=\n" +
-	"\x17ListAgentGitRefsRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\"\xda\x01\n" +
-	"\x18ListAgentGitRefsResponse\x12.\n" +
-	"\bbranches\x18\x01 \x03(\v2\x12.v1.AgentGitBranchR\bbranches\x12;\n" +
-	"\x0fremote_branches\x18\x02 \x03(\v2\x12.v1.AgentGitBranchR\x0eremoteBranches\x12#\n" +
-	"\x04tags\x18\x03 \x03(\v2\x0f.v1.AgentGitTagR\x04tags\x12,\n" +
-	"\aremotes\x18\x04 \x03(\v2\x12.v1.AgentGitRemoteR\aremotes\"\xfd\x01\n" +
-	"\x18UpdateAgentGitRefRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12\x19\n" +
-	"\bnew_name\x18\x05 \x01(\tR\anewName\x12\x12\n" +
-	"\x04from\x18\x06 \x01(\tR\x04from\x12\x1a\n" +
-	"\bcheckout\x18\a \x01(\bR\bcheckout\x12\x14\n" +
-	"\x05force\x18\b \x01(\bR\x05force\x12\x18\n" +
-	"\amessage\x18\t \x01(\tR\amessage\x12\x16\n" +
-	"\x06remote\x18\n" +
-	" \x01(\tR\x06remote\"3\n" +
-	"\x19UpdateAgentGitRefResponse\x12\x16\n" +
-	"\x06output\x18\x01 \x01(\tR\x06output\"\xa7\x01\n" +
-	"\x13SyncAgentGitRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\x12\x16\n" +
-	"\x06remote\x18\x04 \x01(\tR\x06remote\x12\x12\n" +
-	"\x04mode\x18\x05 \x01(\tR\x04mode\x12\x14\n" +
-	"\x05force\x18\x06 \x01(\bR\x05force\x12\x12\n" +
-	"\x04tags\x18\a \x01(\bR\x04tags\".\n" +
-	"\x14SyncAgentGitResponse\x12\x16\n" +
-	"\x06output\x18\x01 \x01(\tR\x06output\"\x9a\x01\n" +
-	"\x1bUpdateAgentGitRemoteRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12\x10\n" +
-	"\x03url\x18\x05 \x01(\tR\x03url\x12\x19\n" +
-	"\bnew_name\x18\x06 \x01(\tR\anewName\"\x1e\n" +
-	"\x1cUpdateAgentGitRemoteResponse\"\x9b\x01\n" +
-	"\rAgentGitStash\x12\x14\n" +
-	"\x05index\x18\x01 \x01(\x05R\x05index\x12\x12\n" +
-	"\x04hash\x18\x02 \x01(\tR\x04hash\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\x12\x16\n" +
-	"\x06branch\x18\x04 \x01(\tR\x06branch\x12.\n" +
-	"\x04date\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x04date\"@\n" +
-	"\x1aListAgentGitStashesRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\"J\n" +
-	"\x1bListAgentGitStashesResponse\x12+\n" +
-	"\astashes\x18\x01 \x03(\v2\x11.v1.AgentGitStashR\astashes\"\xe8\x01\n" +
-	"\x1aUpdateAgentGitStashRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\x12\x12\n" +
-	"\x04hash\x18\x04 \x01(\tR\x04hash\x12\x18\n" +
-	"\amessage\x18\x05 \x01(\tR\amessage\x12\x1c\n" +
-	"\tuntracked\x18\x06 \x01(\bR\tuntracked\x12\x16\n" +
-	"\x06staged\x18\a \x01(\bR\x06staged\x12\x14\n" +
-	"\x05index\x18\b \x01(\bR\x05index\x12\x14\n" +
-	"\x05paths\x18\t \x03(\tR\x05paths\"5\n" +
-	"\x1bUpdateAgentGitStashResponse\x12\x16\n" +
-	"\x06output\x18\x01 \x01(\tR\x06output\"q\n" +
-	"\x1bRunAgentGitOperationRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\x12\x16\n" +
-	"\x06commit\x18\x04 \x01(\tR\x06commit\"6\n" +
-	"\x1cRunAgentGitOperationResponse\x12\x16\n" +
-	"\x06output\x18\x01 \x01(\tR\x06output\"\xe9\x01\n" +
-	"\x0eAgentGitCommit\x12\x12\n" +
-	"\x04hash\x18\x01 \x01(\tR\x04hash\x12\x1d\n" +
-	"\n" +
-	"short_hash\x18\x02 \x01(\tR\tshortHash\x12\x18\n" +
-	"\aparents\x18\x03 \x03(\tR\aparents\x12\x16\n" +
-	"\x06author\x18\x04 \x01(\tR\x06author\x12\x14\n" +
-	"\x05email\x18\x05 \x01(\tR\x05email\x12.\n" +
-	"\x04date\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x04date\x12\x18\n" +
-	"\asubject\x18\a \x01(\tR\asubject\x12\x12\n" +
-	"\x04refs\x18\b \x03(\tR\x04refs\"\xb8\x01\n" +
-	"\x16ListAgentGitLogRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x12\n" +
-	"\x04skip\x18\x03 \x01(\x05R\x04skip\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\x05R\x05limit\x12\x10\n" +
-	"\x03ref\x18\x05 \x01(\tR\x03ref\x12\x10\n" +
-	"\x03all\x18\x06 \x01(\bR\x03all\x12\x12\n" +
-	"\x04path\x18\a \x01(\tR\x04path\x12\x18\n" +
-	"\akeyword\x18\b \x01(\tR\akeyword\"[\n" +
-	"\x17ListAgentGitLogResponse\x12,\n" +
-	"\acommits\x18\x01 \x03(\v2\x12.v1.AgentGitCommitR\acommits\x12\x12\n" +
-	"\x04more\x18\x02 \x01(\bR\x04more\"h\n" +
-	"\x18GetAgentGitCommitRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04repo\x18\x02 \x01(\tR\x04repo\x12\x12\n" +
-	"\x04hash\x18\x03 \x01(\tR\x04hash\x12\x14\n" +
-	"\x05stash\x18\x04 \x01(\bR\x05stash\"\xde\x01\n" +
-	"\x19GetAgentGitCommitResponse\x12*\n" +
-	"\x06commit\x18\x01 \x01(\v2\x12.v1.AgentGitCommitR\x06commit\x12\x12\n" +
-	"\x04body\x18\x02 \x01(\tR\x04body\x12\x1c\n" +
-	"\tcommitter\x18\x03 \x01(\tR\tcommitter\x12;\n" +
-	"\vcommit_date\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"commitDate\x12&\n" +
-	"\x05files\x18\x05 \x03(\v2\x10.v1.AgentGitFileR\x05files\"=\n" +
-	"\x17InitAgentGitRepoRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\"\x1a\n" +
-	"\x18InitAgentGitRepoResponse\"\xb2\x01\n" +
-	"\x0eAgentFileEntry\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\x12\x15\n" +
-	"\x06is_dir\x18\x03 \x01(\bR\x05isDir\x12\x12\n" +
-	"\x04size\x18\x04 \x01(\x03R\x04size\x125\n" +
-	"\bmod_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\amodTime\x12\x16\n" +
-	"\x06change\x18\x06 \x01(\tR\x06change\"@\n" +
-	"\x1cListAgentSessionFilesRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
-	"\x03dir\x18\x02 \x01(\tR\x03dir\"M\n" +
-	"\x1dListAgentSessionFilesResponse\x12,\n" +
-	"\aentries\x18\x01 \x03(\v2\x12.v1.AgentFileEntryR\aentries\"A\n" +
-	"\x1bReadAgentSessionFileRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\"\xb0\x01\n" +
-	"\x1cReadAgentSessionFileResponse\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12\x18\n" +
-	"\acontent\x18\x02 \x01(\tR\acontent\x12\x16\n" +
-	"\x06binary\x18\x03 \x01(\bR\x06binary\x12\x1b\n" +
-	"\ttoo_large\x18\x04 \x01(\bR\btooLarge\x12\x12\n" +
-	"\x04size\x18\x05 \x01(\x03R\x04size\x12\x19\n" +
-	"\bmod_time\x18\x06 \x01(\x03R\amodTime\"\x8d\x01\n" +
-	"\x19AgentFileDownloadsRequest\x12\x1d\n" +
-	"\n" +
-	"session_id\x18\x01 \x01(\tR\tsessionId\x12!\n" +
-	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x14\n" +
-	"\x05paths\x18\x03 \x03(\tR\x05paths\x12\x18\n" +
-	"\auploads\x18\x04 \x01(\bR\auploads\"(\n" +
-	"\x12AgentFileDownloads\x12\x12\n" +
-	"\x04urls\x18\x01 \x03(\tR\x04urls\"b\n" +
-	"\x12AgentUploadRequest\x12\x1b\n" +
-	"\tfile_name\x18\x01 \x01(\tR\bfileName\x12\x1b\n" +
-	"\tfile_size\x18\x02 \x01(\x03R\bfileSize\x12\x12\n" +
-	"\x04hash\x18\x03 \x01(\tR\x04hash\"u\n" +
-	"\x17SearchAgentFilesRequest\x12\x1d\n" +
-	"\n" +
-	"session_id\x18\x01 \x01(\tR\tsessionId\x12!\n" +
-	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x18\n" +
-	"\akeyword\x18\x03 \x01(\tR\akeyword\"0\n" +
-	"\x18SearchAgentFilesResponse\x12\x14\n" +
-	"\x05paths\x18\x01 \x03(\tR\x05paths\"\xd8\x01\n" +
-	"\x14SaveAgentFileRequest\x12\x1d\n" +
-	"\n" +
-	"session_id\x18\x01 \x01(\tR\tsessionId\x12!\n" +
-	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\x12\x18\n" +
-	"\acontent\x18\x04 \x01(\tR\acontent\x12\x16\n" +
-	"\x06create\x18\x05 \x01(\bR\x06create\x12\"\n" +
-	"\rbase_mod_time\x18\x06 \x01(\x03R\vbaseModTime\x12\x14\n" +
-	"\x05force\x18\a \x01(\bR\x05force\"N\n" +
-	"\x15SaveAgentFileResponse\x12\x19\n" +
-	"\bmod_time\x18\x01 \x01(\x03R\amodTime\x12\x1a\n" +
-	"\bconflict\x18\x02 \x01(\bR\bconflict\"m\n" +
-	"\x15CreateAgentDirRequest\x12\x1d\n" +
-	"\n" +
-	"session_id\x18\x01 \x01(\tR\tsessionId\x12!\n" +
-	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\"\x18\n" +
-	"\x16CreateAgentDirResponse\"|\n" +
-	"\x14MoveAgentFileRequest\x12\x1d\n" +
-	"\n" +
-	"session_id\x18\x01 \x01(\tR\tsessionId\x12!\n" +
-	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x12\n" +
-	"\x04from\x18\x03 \x01(\tR\x04from\x12\x0e\n" +
-	"\x02to\x18\x04 \x01(\tR\x02to\"\x17\n" +
-	"\x15MoveAgentFileResponse\"q\n" +
-	"\x17DeleteAgentFilesRequest\x12\x1d\n" +
-	"\n" +
-	"session_id\x18\x01 \x01(\tR\tsessionId\x12!\n" +
-	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\x12\x14\n" +
-	"\x05paths\x18\x03 \x03(\tR\x05paths\"\x1a\n" +
-	"\x18DeleteAgentFilesResponse\"_\n" +
-	"\x1bGetAgentPreviewTokenRequest\x12\x1d\n" +
-	"\n" +
-	"session_id\x18\x01 \x01(\tR\tsessionId\x12!\n" +
-	"\fworkspace_id\x18\x02 \x01(\tR\vworkspaceId\"S\n" +
-	"\x1cGetAgentPreviewTokenResponse\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\tR\x05token\x12\x1d\n" +
-	"\n" +
-	"expires_at\x18\x02 \x01(\x03R\texpiresAt\"\x9a\x05\n" +
-	"\x0eAgentWorkspace\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\x12\x15\n" +
-	"\x06is_git\x18\x04 \x01(\bR\x05isGit\x12\x16\n" +
-	"\x06branch\x18\x05 \x01(\tR\x06branch\x12!\n" +
-	"\fclone_status\x18\x06 \x01(\tR\vcloneStatus\x12\x1f\n" +
-	"\vclone_error\x18\a \x01(\tR\n" +
-	"cloneError\x12\x1d\n" +
-	"\n" +
-	"runtime_id\x18\b \x01(\tR\truntimeId\x12!\n" +
-	"\fruntime_name\x18\t \x01(\tR\vruntimeName\x12\x1f\n" +
-	"\vprovider_id\x18\n" +
-	" \x01(\tR\n" +
-	"providerId\x12#\n" +
-	"\rprovider_name\x18\v \x01(\tR\fproviderName\x12\x14\n" +
-	"\x05model\x18\f \x01(\tR\x05model\x12\x16\n" +
-	"\x06effort\x18\r \x01(\tR\x06effort\x12\x12\n" +
-	"\x04mode\x18\x0e \x01(\tR\x04mode\x12\x1b\n" +
-	"\tmode_name\x18\x0f \x01(\tR\bmodeName\x12\x17\n" +
-	"\amcp_ids\x18\x10 \x03(\tR\x06mcpIds\x12#\n" +
-	"\rsession_count\x18\x11 \x01(\x05R\fsessionCount\x127\n" +
-	"\tactive_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\bactiveAt\x12\x18\n" +
-	"\amissing\x18\x13 \x01(\bR\amissing\x12#\n" +
-	"\rprovider_kind\x18\x14 \x01(\tR\fproviderKind\x12'\n" +
-	"\x0fprovider_vendor\x18\x15 \x01(\tR\x0eproviderVendor\x12\x17\n" +
-	"\auser_id\x18\x16 \x01(\tR\x06userId\"P\n" +
-	"\bAgentDoc\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
-	"\x06exists\x18\x02 \x01(\bR\x06exists\x12\x18\n" +
-	"\acontent\x18\x03 \x01(\tR\acontent\".\n" +
-	"\x1aListAgentWorkspacesRequest\x12\x10\n" +
-	"\x03all\x18\x01 \x01(\bR\x03all\"v\n" +
-	"\x1bListAgentWorkspacesResponse\x122\n" +
-	"\n" +
-	"workspaces\x18\x01 \x03(\v2\x12.v1.AgentWorkspaceR\n" +
-	"workspaces\x12#\n" +
-	"\x05users\x18\x02 \x03(\v2\r.v1.AgentUserR\x05users\"\xd2\x02\n" +
-	"\x1bCreateAgentWorkspaceRequest\x12\x16\n" +
-	"\x06source\x18\x01 \x01(\tR\x06source\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\x12\x17\n" +
-	"\agit_url\x18\x04 \x01(\tR\x06gitUrl\x12\x1d\n" +
-	"\n" +
-	"git_branch\x18\x05 \x01(\tR\tgitBranch\x12\x1d\n" +
-	"\n" +
-	"runtime_id\x18\x06 \x01(\tR\truntimeId\x12\x1f\n" +
-	"\vprovider_id\x18\a \x01(\tR\n" +
-	"providerId\x12\x14\n" +
-	"\x05model\x18\b \x01(\tR\x05model\x12\x16\n" +
-	"\x06effort\x18\t \x01(\tR\x06effort\x12\x12\n" +
-	"\x04mode\x18\n" +
-	" \x01(\tR\x04mode\x12\x17\n" +
-	"\amcp_ids\x18\v \x03(\tR\x06mcpIds\x12 \n" +
-	"\x04docs\x18\f \x03(\v2\f.v1.AgentDocR\x04docs\"P\n" +
-	"\x1cCreateAgentWorkspaceResponse\x120\n" +
-	"\tworkspace\x18\x01 \x01(\v2\x12.v1.AgentWorkspaceR\tworkspace\"\x92\x02\n" +
-	"\x1bUpdateAgentWorkspaceRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04path\x18\x03 \x01(\tR\x04path\x12\x1d\n" +
-	"\n" +
-	"runtime_id\x18\x06 \x01(\tR\truntimeId\x12\x1f\n" +
-	"\vprovider_id\x18\a \x01(\tR\n" +
-	"providerId\x12\x14\n" +
-	"\x05model\x18\b \x01(\tR\x05model\x12\x16\n" +
-	"\x06effort\x18\t \x01(\tR\x06effort\x12\x12\n" +
-	"\x04mode\x18\n" +
-	" \x01(\tR\x04mode\x12\x17\n" +
-	"\amcp_ids\x18\v \x03(\tR\x06mcpIds\x12 \n" +
-	"\x04docs\x18\f \x03(\v2\f.v1.AgentDocR\x04docs\"P\n" +
-	"\x1cUpdateAgentWorkspaceResponse\x120\n" +
-	"\tworkspace\x18\x01 \x01(\v2\x12.v1.AgentWorkspaceR\tworkspace\"-\n" +
-	"\x1bDeleteAgentWorkspaceRequest\x12\x0e\n" +
+	"message_id\x18\x02 \x01(\tR\tmessageId\" \n" +
+	"\x1eSendQueuedAgentMessageResponse\"-\n" +
+	"\x1bInterruptAgentThreadRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x1e\n" +
-	"\x1cDeleteAgentWorkspaceResponse\"a\n" +
-	"\bAgentDir\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\x12\x15\n" +
-	"\x06is_git\x18\x03 \x01(\bR\x05isGit\x12\x16\n" +
-	"\x06branch\x18\x04 \x01(\tR\x06branch\"*\n" +
-	"\x14ListAgentDirsRequest\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\"\x84\x01\n" +
-	"\x15ListAgentDirsResponse\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
-	"\x06parent\x18\x02 \x01(\tR\x06parent\x12 \n" +
-	"\x04dirs\x18\x03 \x03(\v2\f.v1.AgentDirR\x04dirs\x12\x1d\n" +
-	"\n" +
-	"clone_base\x18\x04 \x01(\tR\tcloneBase\"?\n" +
-	"\x1bBrowseAgentWorkspaceRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x10\n" +
-	"\x03dir\x18\x02 \x01(\tR\x03dir\"L\n" +
-	"\x1cBrowseAgentWorkspaceResponse\x12,\n" +
-	"\aentries\x18\x01 \x03(\v2\x12.v1.AgentFileEntryR\aentries\"C\n" +
-	"\x1dReadAgentWorkspaceFileRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04path\x18\x02 \x01(\tR\x04path\")\n" +
-	"\x13GetAgentDocsRequest\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\"8\n" +
-	"\x14GetAgentDocsResponse\x12 \n" +
-	"\x04docs\x18\x01 \x03(\v2\f.v1.AgentDocR\x04docs\";\n" +
-	"\x0fAgentModelLevel\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value\"\x8f\x01\n" +
-	"\n" +
-	"AgentModel\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12+\n" +
-	"\x06levels\x18\x02 \x03(\v2\x13.v1.AgentModelLevelR\x06levels\x12%\n" +
-	"\x0econtext_window\x18\x03 \x01(\x03R\rcontextWindow\x12\x1d\n" +
-	"\n" +
-	"max_output\x18\x04 \x01(\x03R\tmaxOutput\"p\n" +
-	"\vAgentVendor\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1c\n" +
-	"\tprotocols\x18\x02 \x03(\tR\tprotocols\x12\x19\n" +
-	"\bbase_url\x18\x03 \x01(\tR\abaseUrl\x12\x18\n" +
-	"\abalance\x18\x04 \x01(\bR\abalance\"\xbb\x04\n" +
-	"\rAgentProvider\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
-	"\x06vendor\x18\x03 \x01(\tR\x06vendor\x12\x12\n" +
-	"\x04name\x18\x04 \x01(\tR\x04name\x12\x16\n" +
-	"\x06status\x18\n" +
-	" \x01(\tR\x06status\x12\x1f\n" +
-	"\vstatus_text\x18\v \x01(\tR\n" +
-	"statusText\x12\x19\n" +
-	"\bbase_url\x18\r \x01(\tR\abaseUrl\x12\x17\n" +
-	"\aapi_key\x18\x0e \x01(\tR\x06apiKey\x12 \n" +
-	"\fapi_key_tail\x18\x0f \x01(\tR\n" +
-	"apiKeyTail\x12&\n" +
-	"\x06models\x18\x10 \x03(\v2\x0e.v1.AgentModelR\x06models\x12\x1d\n" +
-	"\n" +
-	"main_model\x18\x11 \x01(\tR\tmainModel\x12\x1d\n" +
-	"\n" +
-	"fast_model\x18\x12 \x01(\tR\tfastModel\x12\x1d\n" +
-	"\x03env\x18\x13 \x03(\v2\v.v1.AgentKVR\x03env\x12&\n" +
-	"\x0ftest_latency_ms\x18\x14 \x01(\x03R\rtestLatencyMs\x127\n" +
-	"\ttested_at\x18\x15 \x01(\v2\x1a.google.protobuf.TimestampR\btestedAt\x12\x17\n" +
-	"\auser_id\x18\x16 \x01(\tR\x06userId\x12\x14\n" +
-	"\x05share\x18\x17 \x01(\tR\x05share\x12$\n" +
-	"\x0eshare_user_ids\x18\x18 \x03(\tR\fshareUserIds\x12$\n" +
-	"\x05proxy\x18\x19 \x01(\v2\x0e.v1.AgentProxyR\x05proxy\"\x88\x01\n" +
-	"\n" +
-	"AgentProxy\x12\x12\n" +
-	"\x04node\x18\x01 \x01(\tR\x04node\x12\x1a\n" +
-	"\bprotocol\x18\x02 \x01(\tR\bprotocol\x12\x16\n" +
-	"\x06server\x18\x03 \x01(\tR\x06server\x12\x1a\n" +
-	"\btimezone\x18\x04 \x01(\tR\btimezone\x12\x16\n" +
-	"\x06locale\x18\x05 \x01(\tR\x06locale\"-\n" +
-	"\x19ListAgentProvidersRequest\x12\x10\n" +
-	"\x03all\x18\x01 \x01(\bR\x03all\"\xc9\x01\n" +
-	"\x1aListAgentProvidersResponse\x12/\n" +
-	"\tproviders\x18\x01 \x03(\v2\x11.v1.AgentProviderR\tproviders\x12)\n" +
-	"\avendors\x18\x02 \x03(\v2\x0f.v1.AgentVendorR\avendors\x12#\n" +
-	"\x05users\x18\x03 \x03(\v2\r.v1.AgentUserR\x05users\x12*\n" +
-	"\asandbox\x18\x04 \x01(\v2\x10.v1.AgentSandboxR\asandbox\"\x98\x01\n" +
-	"\fAgentSandbox\x12\x1c\n" +
-	"\tsupported\x18\x01 \x01(\bR\tsupported\x12 \n" +
-	"\vunavailable\x18\x02 \x01(\tR\vunavailable\x12(\n" +
-	"\x10sing_box_version\x18\x03 \x01(\tR\x0esingBoxVersion\x12\x1e\n" +
-	"\n" +
-	"installing\x18\x04 \x01(\bR\n" +
-	"installing\"K\n" +
-	"\x1aCreateAgentProviderRequest\x12-\n" +
-	"\bprovider\x18\x01 \x01(\v2\x11.v1.AgentProviderR\bprovider\"L\n" +
-	"\x1bCreateAgentProviderResponse\x12-\n" +
-	"\bprovider\x18\x01 \x01(\v2\x11.v1.AgentProviderR\bprovider\"[\n" +
-	"\x1aUpdateAgentProviderRequest\x12\x0e\n" +
+	"\x1cInterruptAgentThreadResponse\"?\n" +
+	"\x14StopAgentTaskRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x17\n" +
+	"\atask_id\x18\x02 \x01(\tR\x06taskId\"\x17\n" +
+	"\x15StopAgentTaskResponse\"\x8c\x01\n" +
+	"\x1fUpdateAgentThreadOptionsRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12-\n" +
-	"\bprovider\x18\x02 \x01(\v2\x11.v1.AgentProviderR\bprovider\"L\n" +
-	"\x1bUpdateAgentProviderResponse\x12-\n" +
-	"\bprovider\x18\x01 \x01(\v2\x11.v1.AgentProviderR\bprovider\",\n" +
-	"\x1aDeleteAgentProviderRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\x1d\n" +
-	"\x1bDeleteAgentProviderResponse\"m\n" +
-	"\x18TestAgentProviderRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
-	"\x05draft\x18\x02 \x01(\v2\x11.v1.AgentProviderR\x05draft\x12\x18\n" +
-	"\amessage\x18\x03 \x01(\tR\amessage\"\xd8\x01\n" +
-	"\x17AgentProviderTestResult\x12\x1a\n" +
-	"\bprotocol\x18\x01 \x01(\tR\bprotocol\x12\x0e\n" +
-	"\x02ok\x18\x02 \x01(\bR\x02ok\x12\x14\n" +
-	"\x05error\x18\x03 \x01(\tR\x05error\x12\x1d\n" +
-	"\n" +
-	"latency_ms\x18\x04 \x01(\x03R\tlatencyMs\x12\x14\n" +
-	"\x05reply\x18\x05 \x01(\tR\x05reply\x12!\n" +
-	"\finput_tokens\x18\x06 \x01(\x03R\vinputTokens\x12#\n" +
-	"\routput_tokens\x18\a \x01(\x03R\foutputTokens\"h\n" +
-	"\x19TestAgentProviderResponse\x12\x14\n" +
-	"\x05model\x18\x01 \x01(\tR\x05model\x125\n" +
-	"\aresults\x18\x02 \x03(\v2\x1b.v1.AgentProviderTestResultR\aresults\"\xa3\x01\n" +
-	"\x1fFetchAgentProviderModelsRequest\x12\x0e\n" +
+	"\aaccount\x18\x02 \x01(\v2\x13.v1.AgentAccountRefR\aaccount\x12*\n" +
+	"\aoptions\x18\x03 \x01(\v2\x10.v1.AgentOptionsR\aoptions\"@\n" +
+	"\x18RenameAgentThreadRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\"\x1b\n" +
+	"\x19RenameAgentThreadResponse\"?\n" +
+	"\x15PinAgentThreadRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
-	"\x06vendor\x18\x02 \x01(\tR\x06vendor\x12\x19\n" +
-	"\bbase_url\x18\x03 \x01(\tR\abaseUrl\x12\x17\n" +
-	"\aapi_key\x18\x04 \x01(\tR\x06apiKey\x12$\n" +
-	"\x05proxy\x18\x05 \x01(\v2\x0e.v1.AgentProxyR\x05proxy\"J\n" +
-	" FetchAgentProviderModelsResponse\x12&\n" +
-	"\x06models\x18\x01 \x03(\v2\x0e.v1.AgentModelR\x06models\"w\n" +
-	"\fAgentBalance\x12\x1a\n" +
-	"\bcurrency\x18\x01 \x01(\tR\bcurrency\x12\x14\n" +
-	"\x05total\x18\x02 \x01(\tR\x05total\x12\x18\n" +
-	"\agranted\x18\x03 \x01(\tR\agranted\x12\x1b\n" +
-	"\ttopped_up\x18\x04 \x01(\tR\btoppedUp\"0\n" +
-	"\x1eGetAgentProviderBalanceRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\x83\x01\n" +
-	"\x1fGetAgentProviderBalanceResponse\x12\x14\n" +
-	"\x05error\x18\x01 \x01(\tR\x05error\x12\x1c\n" +
-	"\tavailable\x18\x02 \x01(\bR\tavailable\x12,\n" +
-	"\bbalances\x18\x03 \x03(\v2\x10.v1.AgentBalanceR\bbalances\"\x8b\x04\n" +
-	"\x0eAgentMcpServer\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1c\n" +
-	"\ttransport\x18\x04 \x01(\tR\ttransport\x12\x18\n" +
-	"\acommand\x18\x05 \x01(\tR\acommand\x12\x12\n" +
-	"\x04args\x18\x06 \x03(\tR\x04args\x12#\n" +
-	"\x03env\x18\a \x03(\v2\x11.v1.AgentSecretKVR\x03env\x12\x10\n" +
-	"\x03url\x18\b \x01(\tR\x03url\x12+\n" +
-	"\aheaders\x18\t \x03(\v2\x11.v1.AgentSecretKVR\aheaders\x12\x1d\n" +
-	"\n" +
-	"default_on\x18\n" +
-	" \x01(\bR\tdefaultOn\x12\x16\n" +
-	"\x06status\x18\v \x01(\tR\x06status\x12\x1f\n" +
-	"\vstatus_text\x18\f \x01(\tR\n" +
-	"statusText\x12\x1d\n" +
-	"\n" +
-	"tool_count\x18\r \x01(\x05R\ttoolCount\x127\n" +
-	"\ttested_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\btestedAt\x12\x17\n" +
-	"\auser_id\x18\x0f \x01(\tR\x06userId\x12\x14\n" +
-	"\x05share\x18\x10 \x01(\tR\x05share\x12$\n" +
-	"\x0eshare_user_ids\x18\x11 \x03(\tR\fshareUserIds\".\n" +
-	"\x1aListAgentMcpServersRequest\x12\x10\n" +
-	"\x03all\x18\x01 \x01(\bR\x03all\"p\n" +
-	"\x1bListAgentMcpServersResponse\x12,\n" +
-	"\aservers\x18\x01 \x03(\v2\x12.v1.AgentMcpServerR\aservers\x12#\n" +
-	"\x05users\x18\x02 \x03(\v2\r.v1.AgentUserR\x05users\"I\n" +
-	"\x1bCreateAgentMcpServerRequest\x12*\n" +
-	"\x06server\x18\x01 \x01(\v2\x12.v1.AgentMcpServerR\x06server\"J\n" +
-	"\x1cCreateAgentMcpServerResponse\x12*\n" +
-	"\x06server\x18\x01 \x01(\v2\x12.v1.AgentMcpServerR\x06server\"Y\n" +
-	"\x1bUpdateAgentMcpServerRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12*\n" +
-	"\x06server\x18\x02 \x01(\v2\x12.v1.AgentMcpServerR\x06server\"J\n" +
-	"\x1cUpdateAgentMcpServerResponse\x12*\n" +
-	"\x06server\x18\x01 \x01(\v2\x12.v1.AgentMcpServerR\x06server\"-\n" +
-	"\x1bDeleteAgentMcpServerRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\x1e\n" +
-	"\x1cDeleteAgentMcpServerResponse\"J\n" +
-	"\x19SetAgentMcpDefaultRequest\x12\x0e\n" +
+	"\x06pinned\x18\x02 \x01(\bR\x06pinned\"\x18\n" +
+	"\x16PinAgentThreadResponse\"J\n" +
+	"\x1aArchiveAgentThreadsRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\x12\x1a\n" +
+	"\barchived\x18\x02 \x01(\bR\barchived\"7\n" +
+	"\x1bArchiveAgentThreadsResponse\x12\x18\n" +
+	"\askipped\x18\x01 \x03(\tR\askipped\"-\n" +
+	"\x19DeleteAgentThreadsRequest\x12\x10\n" +
+	"\x03ids\x18\x01 \x03(\tR\x03ids\"6\n" +
+	"\x1aDeleteAgentThreadsResponse\x12\x18\n" +
+	"\askipped\x18\x01 \x03(\tR\askipped\"G\n" +
+	"\x16ForkAgentThreadRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
-	"default_on\x18\x02 \x01(\bR\tdefaultOn\"\x1c\n" +
-	"\x1aSetAgentMcpDefaultResponse\"n\n" +
-	"\x1cImportAgentMcpServersRequest\x12\x12\n" +
-	"\x04json\x18\x01 \x01(\tR\x04json\x12\x14\n" +
-	"\x05share\x18\x02 \x01(\tR\x05share\x12$\n" +
-	"\x0eshare_user_ids\x18\x03 \x03(\tR\fshareUserIds\"M\n" +
-	"\x1dImportAgentMcpServersResponse\x12,\n" +
-	"\aservers\x18\x01 \x03(\v2\x12.v1.AgentMcpServerR\aservers\"\xf8\x01\n" +
+	"message_id\x18\x02 \x01(\tR\tmessageId\"J\n" +
+	"\x19PreviewAgentRewindRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
-	"AgentSkill\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x16\n" +
-	"\x06source\x18\x04 \x01(\tR\x06source\x12\x18\n" +
-	"\aenabled\x18\x05 \x01(\bR\aenabled\x12\x1d\n" +
+	"message_id\x18\x02 \x01(\tR\tmessageId\"2\n" +
+	"\x1aPreviewAgentRewindResponse\x12\x14\n" +
+	"\x05files\x18\x01 \x03(\tR\x05files\"\xce\x01\n" +
+	"\x18RewindAgentThreadRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
-	"file_count\x18\x06 \x01(\x05R\tfileCount\x12\x17\n" +
-	"\auser_id\x18\a \x01(\tR\x06userId\x12\x14\n" +
-	"\x05share\x18\b \x01(\tR\x05share\x12$\n" +
-	"\x0eshare_user_ids\x18\t \x03(\tR\fshareUserIds\"V\n" +
-	"\x0eAgentSkillFile\x12\x12\n" +
-	"\x04path\x18\x01 \x01(\tR\x04path\x12\x18\n" +
-	"\acontent\x18\x02 \x01(\tR\acontent\x12\x16\n" +
-	"\x06binary\x18\x03 \x01(\bR\x06binary\"D\n" +
-	"\x16ListAgentSkillsRequest\x12\x18\n" +
-	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x10\n" +
-	"\x03all\x18\x02 \x01(\bR\x03all\"f\n" +
-	"\x17ListAgentSkillsResponse\x12&\n" +
-	"\x06skills\x18\x01 \x03(\v2\x0e.v1.AgentSkillR\x06skills\x12#\n" +
-	"\x05users\x18\x02 \x03(\v2\r.v1.AgentUserR\x05users\"&\n" +
-	"\x14GetAgentSkillRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"g\n" +
-	"\x15GetAgentSkillResponse\x12$\n" +
-	"\x05skill\x18\x01 \x01(\v2\x0e.v1.AgentSkillR\x05skill\x12(\n" +
-	"\x05files\x18\x02 \x03(\v2\x12.v1.AgentSkillFileR\x05files\"\xcf\x01\n" +
-	"\x17CreateAgentSkillRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x18\n" +
-	"\aenabled\x18\x03 \x01(\bR\aenabled\x12(\n" +
-	"\x05files\x18\x04 \x03(\v2\x12.v1.AgentSkillFileR\x05files\x12\x14\n" +
-	"\x05share\x18\x05 \x01(\tR\x05share\x12$\n" +
-	"\x0eshare_user_ids\x18\x06 \x03(\tR\fshareUserIds\"@\n" +
-	"\x18CreateAgentSkillResponse\x12$\n" +
-	"\x05skill\x18\x01 \x01(\v2\x0e.v1.AgentSkillR\x05skill\"\xdf\x01\n" +
-	"\x17UpdateAgentSkillRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x18\n" +
-	"\aenabled\x18\x04 \x01(\bR\aenabled\x12(\n" +
-	"\x05files\x18\x05 \x03(\v2\x12.v1.AgentSkillFileR\x05files\x12\x14\n" +
-	"\x05share\x18\x06 \x01(\tR\x05share\x12$\n" +
-	"\x0eshare_user_ids\x18\a \x03(\tR\fshareUserIds\"@\n" +
-	"\x18UpdateAgentSkillResponse\x12$\n" +
-	"\x05skill\x18\x01 \x01(\v2\x0e.v1.AgentSkillR\x05skill\")\n" +
-	"\x17DeleteAgentSkillRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\x1a\n" +
-	"\x18DeleteAgentSkillResponse\"G\n" +
-	"\x1bSetAgentSkillEnabledRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
-	"\aenabled\x18\x02 \x01(\bR\aenabled\"\x1e\n" +
-	"\x1cSetAgentSkillEnabledResponse\"\xa6\x01\n" +
-	"\x17ImportAgentSkillRequest\x12\x16\n" +
-	"\x06source\x18\x01 \x01(\tR\x06source\x12\x1a\n" +
-	"\blocation\x18\x03 \x01(\tR\blocation\x12\x14\n" +
-	"\x05share\x18\x04 \x01(\tR\x05share\x12$\n" +
-	"\x0eshare_user_ids\x18\x05 \x03(\tR\fshareUserIds\x12\x1b\n" +
-	"\tupload_id\x18\x06 \x01(\tR\buploadId\"B\n" +
-	"\x18ImportAgentSkillResponse\x12&\n" +
-	"\x06skills\x18\x01 \x03(\v2\x0e.v1.AgentSkillR\x06skills\"\x17\n" +
-	"\x15ListAgentUsersRequest\"=\n" +
-	"\x16ListAgentUsersResponse\x12#\n" +
-	"\x05users\x18\x01 \x03(\v2\r.v1.AgentUserR\x05users\"\xb8\x05\n" +
-	"\fAgentRuntime\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
-	"\x04kind\x18\x03 \x01(\tR\x04kind\x12\x18\n" +
-	"\amanaged\x18\x04 \x01(\bR\amanaged\x12\x18\n" +
-	"\acommand\x18\x05 \x01(\tR\acommand\x12\x14\n" +
-	"\x05ready\x18\x06 \x01(\bR\x05ready\x12\x1d\n" +
-	"\n" +
-	"agent_name\x18\a \x01(\tR\tagentName\x12\x14\n" +
-	"\x05error\x18\b \x01(\tR\x05error\x12;\n" +
-	"\vdetected_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"detectedAt\x12'\n" +
-	"\x0factive_sessions\x18\n" +
-	" \x01(\x05R\x0eactiveSessions\x12\x1e\n" +
-	"\n" +
-	"installing\x18\v \x01(\bR\n" +
-	"installing\x12)\n" +
-	"\x04caps\x18\f \x01(\v2\x15.v1.AgentCapabilitiesR\x04caps\x12\x1d\n" +
-	"\n" +
-	"auth_label\x18\r \x01(\tR\tauthLabel\x12\x18\n" +
-	"\abuiltin\x18\x0e \x01(\bR\abuiltin\x12\x1f\n" +
-	"\vcan_install\x18\x0f \x01(\bR\n" +
-	"canInstall\x12#\n" +
-	"\ragent_version\x18\x10 \x01(\tR\fagentVersion\x12\x1f\n" +
-	"\vauth_detail\x18\x11 \x01(\tR\n" +
-	"authDetail\x12\x1b\n" +
-	"\tlogged_in\x18\x13 \x01(\bR\bloggedIn\x12,\n" +
-	"\x06models\x18\x14 \x03(\v2\x14.v1.AgentModelOptionR\x06models\x12\x12\n" +
-	"\x04args\x18\x12 \x03(\tR\x04args\x12$\n" +
-	"\x05proxy\x18\x15 \x01(\v2\x0e.v1.AgentProxyR\x05proxy\x12\x1b\n" +
-	"\tcan_login\x18\x16 \x01(\bR\bcanLogin\"Z\n" +
-	"\x10AgentRunSettings\x12#\n" +
-	"\rmax_processes\x18\x01 \x01(\x05R\fmaxProcesses\x12!\n" +
-	"\fidle_minutes\x18\x02 \x01(\x05R\vidleMinutes\"\x1a\n" +
-	"\x18ListAgentRuntimesRequest\"\xa7\x01\n" +
-	"\x19ListAgentRuntimesResponse\x12,\n" +
-	"\bruntimes\x18\x01 \x03(\v2\x10.v1.AgentRuntimeR\bruntimes\x120\n" +
-	"\bsettings\x18\x02 \x01(\v2\x14.v1.AgentRunSettingsR\bsettings\x12*\n" +
-	"\asandbox\x18\x03 \x01(\v2\x10.v1.AgentSandboxR\asandbox\"F\n" +
-	"\x1aSetAgentRuntimeModeRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
-	"\amanaged\x18\x02 \x01(\bR\amanaged\"I\n" +
-	"\x1bSetAgentRuntimeModeResponse\x12*\n" +
-	"\aruntime\x18\x01 \x01(\v2\x10.v1.AgentRuntimeR\aruntime\"+\n" +
-	"\x19DetectAgentRuntimeRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"H\n" +
-	"\x1aDetectAgentRuntimeResponse\x12*\n" +
-	"\aruntime\x18\x01 \x01(\v2\x10.v1.AgentRuntimeR\aruntime\"\xa3\x01\n" +
-	"\x18AgentRuntimeModelSetting\x12\x14\n" +
-	"\x05model\x18\x01 \x01(\tR\x05model\x12%\n" +
-	"\x0econtext_window\x18\x02 \x01(\x03R\rcontextWindow\x12\x1d\n" +
-	"\n" +
-	"max_output\x18\x03 \x01(\x03R\tmaxOutput\x12+\n" +
-	"\x06levels\x18\x04 \x03(\v2\x13.v1.AgentModelLevelR\x06levels\"d\n" +
-	"\x1cSetAgentRuntimeModelsRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x124\n" +
-	"\x06models\x18\x02 \x03(\v2\x1c.v1.AgentRuntimeModelSettingR\x06models\"K\n" +
-	"\x1dSetAgentRuntimeModelsResponse\x12*\n" +
-	"\aruntime\x18\x01 \x01(\v2\x10.v1.AgentRuntimeR\aruntime\"I\n" +
-	"!GetAgentRuntimeModelLevelsRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
-	"\x05model\x18\x02 \x01(\tR\x05model\"Q\n" +
-	"\"GetAgentRuntimeModelLevelsResponse\x12+\n" +
-	"\x06levels\x18\x01 \x03(\v2\x13.v1.AgentModelLevelR\x06levels\"+\n" +
-	"\x19UpdateAgentRuntimeRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"\x94\x01\n" +
-	"\x1aUpdateAgentRuntimeResponse\x12*\n" +
-	"\aruntime\x18\x01 \x01(\v2\x10.v1.AgentRuntimeR\aruntime\x12\x18\n" +
-	"\acurrent\x18\x02 \x01(\tR\acurrent\x12\x16\n" +
-	"\x06latest\x18\x03 \x01(\tR\x06latest\x12\x18\n" +
-	"\aupdated\x18\x04 \x01(\bR\aupdated\"I\n" +
-	"\x19CreateAgentRuntimeRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
-	"\acommand\x18\x02 \x01(\tR\acommand\"H\n" +
-	"\x1aCreateAgentRuntimeResponse\x12*\n" +
-	"\aruntime\x18\x01 \x01(\v2\x10.v1.AgentRuntimeR\aruntime\"+\n" +
-	"\x19DeleteAgentRuntimeRequest\x12\x0e\n" +
+	"message_id\x18\x02 \x01(\tR\tmessageId\x12\"\n" +
+	"\fconversation\x18\x03 \x01(\bR\fconversation\x12\x14\n" +
+	"\x05files\x18\x04 \x01(\bR\x05files\x12\x12\n" +
+	"\x04text\x18\x05 \x01(\tR\x04text\x125\n" +
+	"\vattachments\x18\x06 \x03(\v2\x13.v1.AgentAttachmentR\vattachments\"1\n" +
+	"\x19RewindAgentThreadResponse\x12\x14\n" +
+	"\x05files\x18\x01 \x03(\tR\x05files\"o\n" +
+	"\x18ReviewAgentThreadRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12-\n" +
+	"\x06target\x18\x02 \x01(\x0e2\x15.v1.AgentReviewTargetR\x06target\x12\x14\n" +
+	"\x05value\x18\x03 \x01(\tR\x05value\"\x1b\n" +
+	"\x19ReviewAgentThreadResponse\"+\n" +
+	"\x19CompactAgentThreadRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"\x1c\n" +
-	"\x1aDeleteAgentRuntimeResponse\"Q\n" +
-	"\x1dUpdateAgentRunSettingsRequest\x120\n" +
-	"\bsettings\x18\x01 \x01(\v2\x14.v1.AgentRunSettingsR\bsettings\"R\n" +
-	"\x1eUpdateAgentRunSettingsResponse\x120\n" +
-	"\bsettings\x18\x01 \x01(\v2\x14.v1.AgentRunSettingsR\bsettings\"S\n" +
-	"\x1bSetAgentRuntimeProxyRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\x12$\n" +
-	"\x05proxy\x18\x02 \x01(\v2\x0e.v1.AgentProxyR\x05proxy\"J\n" +
-	"\x1cSetAgentRuntimeProxyResponse\x12*\n" +
-	"\aruntime\x18\x01 \x01(\v2\x10.v1.AgentRuntimeR\aruntime\"\xb0\x01\n" +
-	"\x15TestAgentProxyRequest\x12$\n" +
-	"\x05proxy\x18\x01 \x01(\v2\x0e.v1.AgentProxyR\x05proxy\x12\x1d\n" +
+	"\x1aCompactAgentThreadResponse\"-\n" +
+	"\x1bGetAgentContextUsageRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"^\n" +
+	"\x14AgentContextCategory\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
+	"\x06tokens\x18\x02 \x01(\x03R\x06tokens\x12\x1a\n" +
+	"\bdeferred\x18\x03 \x01(\bR\bdeferred\">\n" +
+	"\x10AgentContextFile\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
+	"\x06tokens\x18\x02 \x01(\x03R\x06tokens\"V\n" +
+	"\x12AgentContextServer\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05tools\x18\x02 \x01(\x05R\x05tools\x12\x16\n" +
+	"\x06tokens\x18\x03 \x01(\x03R\x06tokens\"?\n" +
+	"\x11AgentContextLevel\x12\x12\n" +
+	"\x04used\x18\x01 \x01(\x03R\x04used\x12\x16\n" +
+	"\x06window\x18\x02 \x01(\x03R\x06window\"\xd6\x02\n" +
+	"\x11AgentContextUsage\x12\x14\n" +
+	"\x05model\x18\x01 \x01(\tR\x05model\x12\x12\n" +
+	"\x04used\x18\x02 \x01(\x03R\x04used\x12\x16\n" +
+	"\x06window\x18\x03 \x01(\x03R\x06window\x12\x1d\n" +
 	"\n" +
-	"runtime_id\x18\x02 \x01(\tR\truntimeId\x12\x1f\n" +
-	"\vprovider_id\x18\x03 \x01(\tR\n" +
-	"providerId\x12\x16\n" +
-	"\x06vendor\x18\x04 \x01(\tR\x06vendor\x12\x19\n" +
-	"\bbase_url\x18\x05 \x01(\tR\abaseUrl\"u\n" +
-	"\x16TestAgentProxyResponse\x12\x0e\n" +
-	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x14\n" +
-	"\x05error\x18\x02 \x01(\tR\x05error\x12\x1d\n" +
+	"raw_window\x18\x04 \x01(\x03R\trawWindow\x12!\n" +
+	"\fauto_compact\x18\x05 \x01(\bR\vautoCompact\x128\n" +
 	"\n" +
-	"latency_ms\x18\x03 \x01(\x03R\tlatencyMs\x12\x16\n" +
-	"\x06target\x18\x04 \x01(\tR\x06target\"\x1b\n" +
-	"\x19UpdateAgentSandboxRequest\"\x94\x01\n" +
-	"\x1aUpdateAgentSandboxResponse\x12*\n" +
-	"\asandbox\x18\x01 \x01(\v2\x10.v1.AgentSandboxR\asandbox\x12\x18\n" +
-	"\acurrent\x18\x02 \x01(\tR\acurrent\x12\x16\n" +
-	"\x06latest\x18\x03 \x01(\tR\x06latest\x12\x18\n" +
-	"\aupdated\x18\x04 \x01(\bR\aupdated\"\xd9\x01\n" +
-	"\x12AgentNotifyChannel\x12\x12\n" +
-	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1e\n" +
+	"categories\x18\x06 \x03(\v2\x18.v1.AgentContextCategoryR\n" +
+	"categories\x127\n" +
+	"\fmemory_files\x18\a \x03(\v2\x14.v1.AgentContextFileR\vmemoryFiles\x120\n" +
+	"\aservers\x18\b \x03(\v2\x16.v1.AgentContextServerR\aservers\x12\x18\n" +
+	"\apercent\x18\t \x01(\x05R\apercent\"\x9a\x01\n" +
+	"\tAgentGoal\x12\x1c\n" +
+	"\tobjective\x18\x01 \x01(\tR\tobjective\x12+\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x13.v1.AgentGoalStatusR\x06status\x12!\n" +
+	"\ftoken_budget\x18\x03 \x01(\x03R\vtokenBudget\x12\x1f\n" +
+	"\vtokens_used\x18\x04 \x01(\x03R\n" +
+	"tokensUsed\"f\n" +
+	"\x13SetAgentGoalRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1c\n" +
+	"\tobjective\x18\x02 \x01(\tR\tobjective\x12!\n" +
+	"\ftoken_budget\x18\x03 \x01(\x03R\vtokenBudget\"'\n" +
+	"\x15ClearAgentGoalRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x18\n" +
+	"\x16ClearAgentGoalResponse\"1\n" +
+	"\x1fRefreshAgentThreadLimitsRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"F\n" +
+	"\x1cGetAgentThreadHistoryRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06before\x18\x02 \x01(\tR\x06before\"Q\n" +
+	"\x1eGetAgentSubagentHistoryRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1f\n" +
+	"\vsubagent_id\x18\x02 \x01(\tR\n" +
+	"subagentId\"R\n" +
+	"\x12AgentThreadHistory\x12&\n" +
+	"\x06events\x18\x01 \x03(\v2\x0e.v1.AgentEventR\x06events\x12\x14\n" +
+	"\x05older\x18\x02 \x01(\tR\x05older\"8\n" +
+	"\x17SyncAgentThreadsRequest\x12\x1d\n" +
 	"\n" +
-	"configured\x18\x02 \x01(\bR\n" +
-	"configured\x12\x18\n" +
-	"\aenabled\x18\x03 \x01(\bR\aenabled\x12:\n" +
-	"\x06fields\x18\x04 \x03(\v2\".v1.AgentNotifyChannel.FieldsEntryR\x06fields\x1a9\n" +
-	"\vFieldsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"O\n" +
-	"\x11AgentNotifyEvents\x12\x10\n" +
-	"\x03ask\x18\x01 \x01(\bR\x03ask\x12\x12\n" +
-	"\x04done\x18\x02 \x01(\bR\x04done\x12\x14\n" +
-	"\x05error\x18\x03 \x01(\bR\x05error\"\x17\n" +
-	"\x15GetAgentNotifyRequest\"{\n" +
-	"\x16GetAgentNotifyResponse\x12-\n" +
-	"\x06events\x18\x01 \x01(\v2\x15.v1.AgentNotifyEventsR\x06events\x122\n" +
-	"\bchannels\x18\x02 \x03(\v2\x16.v1.AgentNotifyChannelR\bchannels\"O\n" +
-	"\x1eUpdateAgentNotifyEventsRequest\x12-\n" +
-	"\x06events\x18\x01 \x01(\v2\x15.v1.AgentNotifyEventsR\x06events\"!\n" +
-	"\x1fUpdateAgentNotifyEventsResponse\"\xb5\x01\n" +
-	"\x1dSaveAgentNotifyChannelRequest\x12\x12\n" +
-	"\x04kind\x18\x01 \x01(\tR\x04kind\x12E\n" +
-	"\x06fields\x18\x02 \x03(\v2-.v1.SaveAgentNotifyChannelRequest.FieldsEntryR\x06fields\x1a9\n" +
-	"\vFieldsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"R\n" +
-	"\x1eSaveAgentNotifyChannelResponse\x120\n" +
-	"\achannel\x18\x01 \x01(\v2\x16.v1.AgentNotifyChannelR\achannel\"l\n" +
-	"#SetAgentNotifyChannelEnabledRequest\x12\x12\n" +
-	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x18\n" +
-	"\aenabled\x18\x02 \x01(\bR\aenabled\x12\x17\n" +
-	"\auser_id\x18\x03 \x01(\tR\x06userId\"&\n" +
-	"$SetAgentNotifyChannelEnabledResponse\"N\n" +
-	"\x1fDeleteAgentNotifyChannelRequest\x12\x12\n" +
-	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"\"\n" +
-	" DeleteAgentNotifyChannelResponse\"\x8e\x01\n" +
-	"\x10AgentNotifyOwner\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12-\n" +
-	"\x06events\x18\x02 \x01(\v2\x15.v1.AgentNotifyEventsR\x06events\x122\n" +
-	"\bchannels\x18\x03 \x03(\v2\x16.v1.AgentNotifyChannelR\bchannels\"\x18\n" +
-	"\x16ListAgentNotifyRequest\"j\n" +
-	"\x17ListAgentNotifyResponse\x12*\n" +
-	"\x05items\x18\x01 \x03(\v2\x14.v1.AgentNotifyOwnerR\x05items\x12#\n" +
-	"\x05users\x18\x02 \x03(\v2\r.v1.AgentUserR\x05users\"\xb5\x01\n" +
-	"\x1dTestAgentNotifyChannelRequest\x12\x12\n" +
-	"\x04kind\x18\x01 \x01(\tR\x04kind\x12E\n" +
-	"\x06fields\x18\x02 \x03(\v2-.v1.TestAgentNotifyChannelRequest.FieldsEntryR\x06fields\x1a9\n" +
-	"\vFieldsEntry\x12\x10\n" +
-	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\" \n" +
-	"\x1eTestAgentNotifyChannelResponse\"2\n" +
-	"\x1aPublicAgentApprovalRequest\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\tR\x05token\"\x95\x02\n" +
-	"\x1bPublicAgentApprovalResponse\x12#\n" +
-	"\rsession_title\x18\x01 \x01(\tR\fsessionTitle\x12!\n" +
-	"\fruntime_name\x18\x02 \x01(\tR\vruntimeName\x12%\n" +
-	"\x0eworkspace_name\x18\x03 \x01(\tR\rworkspaceName\x12\x14\n" +
-	"\x05title\x18\x04 \x01(\tR\x05title\x12\x16\n" +
-	"\x06detail\x18\x05 \x01(\tR\x06detail\x12)\n" +
-	"\aoptions\x18\x06 \x03(\v2\x0f.v1.AgentChoiceR\aoptions\x12\x14\n" +
-	"\x05state\x18\a \x01(\tR\x05state\x12\x18\n" +
-	"\aoutcome\x18\b \x01(\tR\aoutcome\"V\n" +
-	"!PublicResolveAgentApprovalRequest\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\tR\x05token\x12\x1b\n" +
-	"\toption_id\x18\x02 \x01(\tR\boptionId\"$\n" +
-	"\"PublicResolveAgentApprovalResponse2\xc9k\n" +
-	"\fAgentService\x12x\n" +
-	"\x0fGetAgentOptions\x12\x1a.v1.GetAgentOptionsRequest\x1a\x1b.v1.GetAgentOptionsResponse\",\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/agent/options\x12|\n" +
-	"\x10GetAgentOverview\x12\x1b.v1.GetAgentOverviewRequest\x1a\x1c.v1.GetAgentOverviewResponse\"-\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/agent/overview\x12x\n" +
-	"\x0fGetAgentSidebar\x12\x1a.v1.GetAgentSidebarRequest\x1a\x1b.v1.GetAgentSidebarResponse\",\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/agent/sidebar\x12\x7f\n" +
-	"\x11ListAgentSessions\x12\x1c.v1.ListAgentSessionsRequest\x1a\x1d.v1.ListAgentSessionsResponse\"-\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/agent/sessions\x12\x85\x01\n" +
-	"\x12CreateAgentSession\x12\x1d.v1.CreateAgentSessionRequest\x1a\x1e.v1.CreateAgentSessionResponse\"0\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/v1/agent/sessions\x12~\n" +
-	"\x0fGetAgentSession\x12\x1a.v1.GetAgentSessionRequest\x1a\x1b.v1.GetAgentSessionResponse\"2\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/v1/agent/sessions/{id}\x12\x9b\x01\n" +
-	"\x16GetAgentSessionProcess\x12!.v1.GetAgentSessionProcessRequest\x1a\".v1.GetAgentSessionProcessResponse\":\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02%\x12#/api/v1/agent/sessions/{id}/process\x12\x91\x01\n" +
-	"\x12PromptAgentSession\x12\x1d.v1.PromptAgentSessionRequest\x1a\x1e.v1.PromptAgentSessionResponse\"<\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/sessions/{id}/prompt\x12\x91\x01\n" +
-	"\x12CancelAgentSession\x12\x1d.v1.CancelAgentSessionRequest\x1a\x1e.v1.CancelAgentSessionResponse\"<\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/sessions/{id}/cancel\x12\xa7\x01\n" +
-	"\x17DeleteAgentQueuedPrompt\x12\".v1.DeleteAgentQueuedPromptRequest\x1a#.v1.DeleteAgentQueuedPromptResponse\"C\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02.*,/api/v1/agent/sessions/{id}/queue/{queue_id}\x12\xa9\x01\n" +
-	"\x15SendAgentQueuedPrompt\x12 .v1.SendAgentQueuedPromptRequest\x1a!.v1.SendAgentQueuedPromptResponse\"K\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x026:\x01*\"1/api/v1/agent/sessions/{id}/queue/{queue_id}/send\x12\x9a\x01\n" +
-	"\x14StopAgentSessionItem\x12\x1f.v1.StopAgentSessionItemRequest\x1a .v1.StopAgentSessionItemResponse\"?\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/agent/sessions/{id}/stop-item\x12\xa1\x01\n" +
-	"\x16ResolveAgentPermission\x12!.v1.ResolveAgentPermissionRequest\x1a\".v1.ResolveAgentPermissionResponse\"@\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/agent/sessions/{id}/permission\x12\x9a\x01\n" +
-	"\x15SetAgentSessionOption\x12 .v1.SetAgentSessionOptionRequest\x1a!.v1.SetAgentSessionOptionResponse\"<\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/sessions/{id}/option\x12\x91\x01\n" +
-	"\x12RenameAgentSession\x12\x1d.v1.RenameAgentSessionRequest\x1a\x1e.v1.RenameAgentSessionResponse\"<\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/sessions/{id}/rename\x12\x89\x01\n" +
-	"\x10ForkAgentSession\x12\x1b.v1.ForkAgentSessionRequest\x1a\x1c.v1.ForkAgentSessionResponse\":\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/agent/sessions/{id}/fork\x12\x91\x01\n" +
-	"\x12DetachAgentSession\x12\x1d.v1.DetachAgentSessionRequest\x1a\x1e.v1.DetachAgentSessionResponse\"<\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/sessions/{id}/detach\x12\x93\x01\n" +
-	"\x14ArchiveAgentSessions\x12\x1f.v1.ArchiveAgentSessionsRequest\x1a .v1.ArchiveAgentSessionsResponse\"8\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/agent/sessions/archive\x12\x8f\x01\n" +
-	"\x13DeleteAgentSessions\x12\x1e.v1.DeleteAgentSessionsRequest\x1a\x1f.v1.DeleteAgentSessionsResponse\"7\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/agent/sessions/delete\x12\x8b\x01\n" +
-	"\x12PurgeAgentSessions\x12\x1d.v1.PurgeAgentSessionsRequest\x1a\x1e.v1.PurgeAgentSessionsResponse\"6\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/agent/sessions/purge\x12\x8f\x01\n" +
-	"\x13ExportAgentSessions\x12\x1e.v1.ExportAgentSessionsRequest\x1a\x1f.v1.ExportAgentSessionsResponse\"7\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/agent/sessions/export\x12\x8f\x01\n" +
-	"\x11GetAgentGitStatus\x12\x1c.v1.GetAgentGitStatusRequest\x1a\x1d.v1.GetAgentGitStatusResponse\"=\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02(\x12&/api/v1/agent/sessions/{id}/git/status\x12\x87\x01\n" +
-	"\x0fGetAgentGitDiff\x12\x1a.v1.GetAgentGitDiffRequest\x1a\x1b.v1.GetAgentGitDiffResponse\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&\x12$/api/v1/agent/sessions/{id}/git/diff\x12\x97\x01\n" +
-	"\x13UpdateAgentGitFiles\x12\x1e.v1.UpdateAgentGitFilesRequest\x1a\x1f.v1.UpdateAgentGitFilesResponse\"?\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/agent/sessions/{id}/git/files\x12\x94\x01\n" +
-	"\x12ApplyAgentGitLines\x12\x1d.v1.ApplyAgentGitLinesRequest\x1a\x1e.v1.ApplyAgentGitLinesResponse\"?\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/agent/sessions/{id}/git/lines\x12\x89\x01\n" +
-	"\x0eCommitAgentGit\x12\x19.v1.CommitAgentGitRequest\x1a\x1a.v1.CommitAgentGitResponse\"@\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/agent/sessions/{id}/git/commit\x12\xa5\x01\n" +
-	"\x17GenerateAgentGitMessage\x12\".v1.GenerateAgentGitMessageRequest\x1a#.v1.GenerateAgentGitMessageResponse\"A\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02,:\x01*\"'/api/v1/agent/sessions/{id}/git/message\x12\x85\x01\n" +
-	"\rResetAgentGit\x12\x18.v1.ResetAgentGitRequest\x1a\x19.v1.ResetAgentGitResponse\"?\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/agent/sessions/{id}/git/reset\x12\x8a\x01\n" +
-	"\x10ListAgentGitRefs\x12\x1b.v1.ListAgentGitRefsRequest\x1a\x1c.v1.ListAgentGitRefsResponse\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&\x12$/api/v1/agent/sessions/{id}/git/refs\x12\x8f\x01\n" +
-	"\x11UpdateAgentGitRef\x12\x1c.v1.UpdateAgentGitRefRequest\x1a\x1d.v1.UpdateAgentGitRefResponse\"=\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/agent/sessions/{id}/git/ref\x12\x81\x01\n" +
-	"\fSyncAgentGit\x12\x17.v1.SyncAgentGitRequest\x1a\x18.v1.SyncAgentGitResponse\">\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/agent/sessions/{id}/git/sync\x12\x9b\x01\n" +
-	"\x14UpdateAgentGitRemote\x12\x1f.v1.UpdateAgentGitRemoteRequest\x1a .v1.UpdateAgentGitRemoteResponse\"@\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02+:\x01*\"&/api/v1/agent/sessions/{id}/git/remote\x12\x96\x01\n" +
-	"\x13ListAgentGitStashes\x12\x1e.v1.ListAgentGitStashesRequest\x1a\x1f.v1.ListAgentGitStashesResponse\">\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02)\x12'/api/v1/agent/sessions/{id}/git/stashes\x12\x97\x01\n" +
-	"\x13UpdateAgentGitStash\x12\x1e.v1.UpdateAgentGitStashRequest\x1a\x1f.v1.UpdateAgentGitStashResponse\"?\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/agent/sessions/{id}/git/stash\x12\x9e\x01\n" +
-	"\x14RunAgentGitOperation\x12\x1f.v1.RunAgentGitOperationRequest\x1a .v1.RunAgentGitOperationResponse\"C\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02.:\x01*\")/api/v1/agent/sessions/{id}/git/operation\x12\x86\x01\n" +
-	"\x0fListAgentGitLog\x12\x1a.v1.ListAgentGitLogRequest\x1a\x1b.v1.ListAgentGitLogResponse\":\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02%\x12#/api/v1/agent/sessions/{id}/git/log\x12\x97\x01\n" +
-	"\x11GetAgentGitCommit\x12\x1c.v1.GetAgentGitCommitRequest\x1a\x1d.v1.GetAgentGitCommitResponse\"E\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x020\x12./api/v1/agent/sessions/{id}/git/commits/{hash}\x12\x8d\x01\n" +
-	"\x10InitAgentGitRepo\x12\x1b.v1.InitAgentGitRepoRequest\x1a\x1c.v1.InitAgentGitRepoResponse\">\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/agent/sessions/{id}/git/init\x12\x96\x01\n" +
-	"\x15ListAgentSessionFiles\x12 .v1.ListAgentSessionFilesRequest\x1a!.v1.ListAgentSessionFilesResponse\"8\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02#\x12!/api/v1/agent/sessions/{id}/files\x12\x92\x01\n" +
-	"\x14ReadAgentSessionFile\x12\x1f.v1.ReadAgentSessionFileRequest\x1a .v1.ReadAgentSessionFileResponse\"7\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\"\x12 /api/v1/agent/sessions/{id}/file\x12\x8a\x01\n" +
-	"\x18CreateAgentFileDownloads\x12\x1d.v1.AgentFileDownloadsRequest\x1a\x16.v1.AgentFileDownloads\"7\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/agent/files/downloads\x12l\n" +
-	"\x11CreateAgentUpload\x12\x16.v1.AgentUploadRequest\x1a\x0e.v1.UploadInfo\"/\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/agent/uploads\x12\x80\x01\n" +
-	"\x10SearchAgentFiles\x12\x1b.v1.SearchAgentFilesRequest\x1a\x1c.v1.SearchAgentFilesResponse\"1\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/agent/files/search\x12x\n" +
-	"\rSaveAgentFile\x12\x18.v1.SaveAgentFileRequest\x1a\x19.v1.SaveAgentFileResponse\"2\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/api/v1/agent/files/save\x12|\n" +
-	"\x0eCreateAgentDir\x12\x19.v1.CreateAgentDirRequest\x1a\x1a.v1.CreateAgentDirResponse\"3\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/v1/agent/files/mkdir\x12x\n" +
-	"\rMoveAgentFile\x12\x18.v1.MoveAgentFileRequest\x1a\x19.v1.MoveAgentFileResponse\"2\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/api/v1/agent/files/move\x12\x83\x01\n" +
-	"\x10DeleteAgentFiles\x12\x1b.v1.DeleteAgentFilesRequest\x1a\x1c.v1.DeleteAgentFilesResponse\"4\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/agent/files/delete\x12\x93\x01\n" +
-	"\x14GetAgentPreviewToken\x12\x1f.v1.GetAgentPreviewTokenRequest\x1a .v1.GetAgentPreviewTokenResponse\"8\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02#\x12!/api/v1/agent/files/preview-token\x12\x87\x01\n" +
-	"\x13ListAgentWorkspaces\x12\x1e.v1.ListAgentWorkspacesRequest\x1a\x1f.v1.ListAgentWorkspacesResponse\"/\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/agent/workspaces\x12\x8d\x01\n" +
-	"\x14CreateAgentWorkspace\x12\x1f.v1.CreateAgentWorkspaceRequest\x1a .v1.CreateAgentWorkspaceResponse\"2\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/api/v1/agent/workspaces\x12\x92\x01\n" +
-	"\x14UpdateAgentWorkspace\x12\x1f.v1.UpdateAgentWorkspaceRequest\x1a .v1.UpdateAgentWorkspaceResponse\"7\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\":\x01*\x1a\x1d/api/v1/agent/workspaces/{id}\x12\x8f\x01\n" +
-	"\x14DeleteAgentWorkspace\x12\x1f.v1.DeleteAgentWorkspaceRequest\x1a .v1.DeleteAgentWorkspaceResponse\"4\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1f*\x1d/api/v1/agent/workspaces/{id}\x12o\n" +
-	"\rListAgentDirs\x12\x18.v1.ListAgentDirsRequest\x1a\x19.v1.ListAgentDirsResponse\")\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/agent/dirs\x12\x96\x01\n" +
-	"\x14BrowseAgentWorkspace\x12\x1f.v1.BrowseAgentWorkspaceRequest\x1a .v1.BrowseAgentWorkspaceResponse\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&\x12$/api/v1/agent/workspaces/{id}/browse\x12\x98\x01\n" +
-	"\x16ReadAgentWorkspaceFile\x12!.v1.ReadAgentWorkspaceFileRequest\x1a .v1.ReadAgentSessionFileResponse\"9\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02$\x12\"/api/v1/agent/workspaces/{id}/file\x12l\n" +
-	"\fGetAgentDocs\x12\x17.v1.GetAgentDocsRequest\x1a\x18.v1.GetAgentDocsResponse\")\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x14\x12\x12/api/v1/agent/docs\x12\x83\x01\n" +
-	"\x12ListAgentProviders\x12\x1d.v1.ListAgentProvidersRequest\x1a\x1e.v1.ListAgentProvidersResponse\".\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x19\x12\x17/api/v1/agent/providers\x12\x89\x01\n" +
-	"\x13CreateAgentProvider\x12\x1e.v1.CreateAgentProviderRequest\x1a\x1f.v1.CreateAgentProviderResponse\"1\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/v1/agent/providers\x12\x8e\x01\n" +
-	"\x13UpdateAgentProvider\x12\x1e.v1.UpdateAgentProviderRequest\x1a\x1f.v1.UpdateAgentProviderResponse\"6\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02!:\x01*\x1a\x1c/api/v1/agent/providers/{id}\x12\x8b\x01\n" +
-	"\x13DeleteAgentProvider\x12\x1e.v1.DeleteAgentProviderRequest\x1a\x1f.v1.DeleteAgentProviderResponse\"3\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1e*\x1c/api/v1/agent/providers/{id}\x12\x88\x01\n" +
-	"\x11TestAgentProvider\x12\x1c.v1.TestAgentProviderRequest\x1a\x1d.v1.TestAgentProviderResponse\"6\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/agent/providers/test\x12\x9f\x01\n" +
-	"\x18FetchAgentProviderModels\x12#.v1.FetchAgentProviderModelsRequest\x1a$.v1.FetchAgentProviderModelsResponse\"8\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/agent/providers/models\x12\x9f\x01\n" +
-	"\x17GetAgentProviderBalance\x12\".v1.GetAgentProviderBalanceRequest\x1a#.v1.GetAgentProviderBalanceResponse\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&\x12$/api/v1/agent/providers/{id}/balance\x12\x80\x01\n" +
-	"\x13ListAgentMcpServers\x12\x1e.v1.ListAgentMcpServersRequest\x1a\x1f.v1.ListAgentMcpServersResponse\"(\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x13\x12\x11/api/v1/agent/mcp\x12\x86\x01\n" +
-	"\x14CreateAgentMcpServer\x12\x1f.v1.CreateAgentMcpServerRequest\x1a .v1.CreateAgentMcpServerResponse\"+\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/api/v1/agent/mcp\x12\x8b\x01\n" +
-	"\x14UpdateAgentMcpServer\x12\x1f.v1.UpdateAgentMcpServerRequest\x1a .v1.UpdateAgentMcpServerResponse\"0\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1b:\x01*\x1a\x16/api/v1/agent/mcp/{id}\x12\x88\x01\n" +
-	"\x14DeleteAgentMcpServer\x12\x1f.v1.DeleteAgentMcpServerRequest\x1a .v1.DeleteAgentMcpServerResponse\"-\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x18*\x16/api/v1/agent/mcp/{id}\x12\x8d\x01\n" +
-	"\x12SetAgentMcpDefault\x12\x1d.v1.SetAgentMcpDefaultRequest\x1a\x1e.v1.SetAgentMcpDefaultResponse\"8\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/agent/mcp/{id}/default\x12\x90\x01\n" +
-	"\x15ImportAgentMcpServers\x12 .v1.ImportAgentMcpServersRequest\x1a!.v1.ImportAgentMcpServersResponse\"2\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/api/v1/agent/mcp/import\x12w\n" +
-	"\x0fListAgentSkills\x12\x1a.v1.ListAgentSkillsRequest\x1a\x1b.v1.ListAgentSkillsResponse\"+\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/agent/skills\x12v\n" +
-	"\rGetAgentSkill\x12\x18.v1.GetAgentSkillRequest\x1a\x19.v1.GetAgentSkillResponse\"0\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/v1/agent/skills/{id}\x12}\n" +
-	"\x10CreateAgentSkill\x12\x1b.v1.CreateAgentSkillRequest\x1a\x1c.v1.CreateAgentSkillResponse\".\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/v1/agent/skills\x12\x82\x01\n" +
-	"\x10UpdateAgentSkill\x12\x1b.v1.UpdateAgentSkillRequest\x1a\x1c.v1.UpdateAgentSkillResponse\"3\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1e:\x01*\x1a\x19/api/v1/agent/skills/{id}\x12\x7f\n" +
-	"\x10DeleteAgentSkill\x12\x1b.v1.DeleteAgentSkillRequest\x1a\x1c.v1.DeleteAgentSkillResponse\"0\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1b*\x19/api/v1/agent/skills/{id}\x12\x96\x01\n" +
-	"\x14SetAgentSkillEnabled\x12\x1f.v1.SetAgentSkillEnabledRequest\x1a .v1.SetAgentSkillEnabledResponse\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/agent/skills/{id}/enabled\x12\x84\x01\n" +
-	"\x10ImportAgentSkill\x12\x1b.v1.ImportAgentSkillRequest\x1a\x1c.v1.ImportAgentSkillResponse\"5\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/agent/skills/import\x12s\n" +
-	"\x0eListAgentUsers\x12\x19.v1.ListAgentUsersRequest\x1a\x1a.v1.ListAgentUsersResponse\"*\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x15\x12\x13/api/v1/agent/users\x12\x7f\n" +
-	"\x11ListAgentRuntimes\x12\x1c.v1.ListAgentRuntimesRequest\x1a\x1d.v1.ListAgentRuntimesResponse\"-\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x18\x12\x16/api/v1/agent/runtimes\x12\x95\x01\n" +
-	"\x13SetAgentRuntimeMode\x12\x1e.v1.SetAgentRuntimeModeRequest\x1a\x1f.v1.SetAgentRuntimeModeResponse\"=\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/agent/runtimes/{id}/mode\x12\x94\x01\n" +
-	"\x12DetectAgentRuntime\x12\x1d.v1.DetectAgentRuntimeRequest\x1a\x1e.v1.DetectAgentRuntimeResponse\"?\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/runtimes/{id}/detect\x12\x9d\x01\n" +
-	"\x15SetAgentRuntimeModels\x12 .v1.SetAgentRuntimeModelsRequest\x1a!.v1.SetAgentRuntimeModelsResponse\"?\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/runtimes/{id}/models\x12\xa9\x01\n" +
-	"\x1aGetAgentRuntimeModelLevels\x12%.v1.GetAgentRuntimeModelLevelsRequest\x1a&.v1.GetAgentRuntimeModelLevelsResponse\"<\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02$\x12\"/api/v1/agent/runtimes/{id}/levels\x12\x94\x01\n" +
-	"\x12UpdateAgentRuntime\x12\x1d.v1.UpdateAgentRuntimeRequest\x1a\x1e.v1.UpdateAgentRuntimeResponse\"?\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/runtimes/{id}/update\x12\x88\x01\n" +
-	"\x12CreateAgentRuntime\x12\x1d.v1.CreateAgentRuntimeRequest\x1a\x1e.v1.CreateAgentRuntimeResponse\"3\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/v1/agent/runtimes\x12\x8a\x01\n" +
-	"\x12DeleteAgentRuntime\x12\x1d.v1.DeleteAgentRuntimeRequest\x1a\x1e.v1.DeleteAgentRuntimeResponse\"5\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02\x1d*\x1b/api/v1/agent/runtimes/{id}\x12\x9d\x01\n" +
-	"\x16UpdateAgentRunSettings\x12!.v1.UpdateAgentRunSettingsRequest\x1a\".v1.UpdateAgentRunSettingsResponse\"<\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/agent/runtimes/settings\x12\x99\x01\n" +
-	"\x14SetAgentRuntimeProxy\x12\x1f.v1.SetAgentRuntimeProxyRequest\x1a .v1.SetAgentRuntimeProxyResponse\">\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/agent/runtimes/{id}/proxy\x12{\n" +
-	"\x0eTestAgentProxy\x12\x19.v1.TestAgentProxyRequest\x1a\x1a.v1.TestAgentProxyResponse\"2\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/api/v1/agent/proxy/test\x12\x8e\x01\n" +
-	"\x12UpdateAgentSandbox\x12\x1d.v1.UpdateAgentSandboxRequest\x1a\x1e.v1.UpdateAgentSandboxResponse\"9\xca\xf3\x18\x0e\x1a\fagent:manage\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/agent/sandbox/update\x12t\n" +
-	"\x0eGetAgentNotify\x12\x19.v1.GetAgentNotifyRequest\x1a\x1a.v1.GetAgentNotifyResponse\"+\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x16\x12\x14/api/v1/agent/notify\x12\x99\x01\n" +
-	"\x17UpdateAgentNotifyEvents\x12\".v1.UpdateAgentNotifyEventsRequest\x1a#.v1.UpdateAgentNotifyEventsResponse\"5\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/v1/agent/notify/events\x12\x97\x01\n" +
-	"\x16SaveAgentNotifyChannel\x12!.v1.SaveAgentNotifyChannelRequest\x1a\".v1.SaveAgentNotifyChannelResponse\"6\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/agent/notify/channel\x12\xb1\x01\n" +
-	"\x1cSetAgentNotifyChannelEnabled\x12'.v1.SetAgentNotifyChannelEnabledRequest\x1a(.v1.SetAgentNotifyChannelEnabledResponse\">\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/agent/notify/channel/enabled\x12\xa4\x01\n" +
-	"\x18DeleteAgentNotifyChannel\x12#.v1.DeleteAgentNotifyChannelRequest\x1a$.v1.DeleteAgentNotifyChannelResponse\"=\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/agent/notify/channel/delete\x12{\n" +
-	"\x0fListAgentNotify\x12\x1a.v1.ListAgentNotifyRequest\x1a\x1b.v1.ListAgentNotifyResponse\"/\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1a\x12\x18/api/v1/agent/notify/all\x12\x9c\x01\n" +
-	"\x16TestAgentNotifyChannel\x12!.v1.TestAgentNotifyChannelRequest\x1a\".v1.TestAgentNotifyChannelResponse\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/agent/notify/channel/test2\xc1\x02\n" +
-	"\vAgentPublic\x12\x8b\x01\n" +
-	"\x13PublicAgentApproval\x12\x1e.v1.PublicAgentApprovalRequest\x1a\x1f.v1.PublicAgentApprovalResponse\"3\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02'\x12%/api/v1/public/agent/approval/{token}\x12\xa3\x01\n" +
-	"\x1aPublicResolveAgentApproval\x12%.v1.PublicResolveAgentApprovalRequest\x1a&.v1.PublicResolveAgentApprovalResponse\"6\xca\xf3\x18\x02\b\x01\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/public/agent/approval/{token}B\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
+	"project_id\x18\x01 \x01(\tR\tprojectId\"G\n" +
+	"\x10AgentSyncFailure\x12\x1d\n" +
+	"\n" +
+	"agent_name\x18\x01 \x01(\tR\tagentName\x12\x14\n" +
+	"\x05error\x18\x02 \x01(\tR\x05error\"|\n" +
+	"\x18SyncAgentThreadsResponse\x12\x14\n" +
+	"\x05added\x18\x01 \x01(\x05R\x05added\x12\x18\n" +
+	"\aupdated\x18\x02 \x01(\x05R\aupdated\x120\n" +
+	"\bfailures\x18\x03 \x03(\v2\x14.v1.AgentSyncFailureR\bfailures\"\xcb\x05\n" +
+	"\n" +
+	"AgentEvent\x12.\n" +
+	"\x04time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x04time\x12\x16\n" +
+	"\x06parent\x18\x03 \x01(\tR\x06parent\x12\x10\n" +
+	"\x03ref\x18\x04 \x01(\tR\x03ref\x12*\n" +
+	"\x04user\x18\n" +
+	" \x01(\v2\x14.v1.AgentUserMessageH\x00R\x04user\x12#\n" +
+	"\x04text\x18\v \x01(\v2\r.v1.AgentTextH\x00R\x04text\x12)\n" +
+	"\athought\x18\f \x01(\v2\r.v1.AgentTextH\x00R\athought\x12'\n" +
+	"\x04tool\x18\r \x01(\v2\x11.v1.AgentToolCallH\x00R\x04tool\x12#\n" +
+	"\x04plan\x18\x0e \x01(\v2\r.v1.AgentPlanH\x00R\x04plan\x12,\n" +
+	"\arequest\x18\x0f \x01(\v2\x10.v1.AgentRequestH\x00R\arequest\x12?\n" +
+	"\x0erequest_update\x18\x10 \x01(\v2\x16.v1.AgentRequestUpdateH\x00R\rrequestUpdate\x122\n" +
+	"\bsubagent\x18\x11 \x01(\v2\x14.v1.AgentSubagentRunH\x00R\bsubagent\x12&\n" +
+	"\x05relay\x18\x12 \x01(\v2\x0e.v1.AgentRelayH\x00R\x05relay\x12&\n" +
+	"\x04hook\x18\x13 \x01(\v2\x10.v1.AgentHookRunH\x00R\x04hook\x12#\n" +
+	"\x04turn\x18\x14 \x01(\v2\r.v1.AgentTurnH\x00R\x04turn\x12)\n" +
+	"\x06notice\x18\x15 \x01(\v2\x0f.v1.AgentNoticeH\x00R\x06notice\x12)\n" +
+	"\x06review\x18\x16 \x01(\v2\x0f.v1.AgentReviewH\x00R\x06review\x12#\n" +
+	"\x04goal\x18\x17 \x01(\v2\r.v1.AgentGoalH\x00R\x04goalB\x06\n" +
+	"\x04body\"\xa5\x01\n" +
+	"\x10AgentUserMessage\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\x12<\n" +
+	"\vattachments\x18\x03 \x03(\v2\x1a.v1.AgentMessageAttachmentR\vattachments\x12\x14\n" +
+	"\x05steer\x18\x04 \x01(\bR\x05steer\x12\x19\n" +
+	"\blocal_id\x18\x05 \x01(\tR\alocalId\"\xa9\x01\n" +
+	"\x16AgentMessageAttachment\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x1d\n" +
+	"\n" +
+	"media_type\x18\x03 \x01(\tR\tmediaType\x12\x12\n" +
+	"\x04data\x18\x04 \x01(\fR\x04data\x12\x1b\n" +
+	"\tline_from\x18\x05 \x01(\x05R\blineFrom\x12\x17\n" +
+	"\aline_to\x18\x06 \x01(\x05R\x06lineTo\"P\n" +
+	"\tAgentText\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\x12\x1f\n" +
+	"\vduration_ms\x18\x03 \x01(\x03R\n" +
+	"durationMs\"\x80\x01\n" +
+	"\x12AgentCommandAction\x12\x12\n" +
+	"\x04type\x18\x01 \x01(\tR\x04type\x12\x18\n" +
+	"\acommand\x18\x02 \x01(\tR\acommand\x12\x12\n" +
+	"\x04path\x18\x03 \x01(\tR\x04path\x12\x14\n" +
+	"\x05query\x18\x04 \x01(\tR\x05query\x12\x12\n" +
+	"\x04name\x18\x05 \x01(\tR\x04name\"\xae\x04\n" +
+	"\rAgentToolCall\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12%\n" +
+	"\x04kind\x18\x02 \x01(\x0e2\x11.v1.AgentToolKindR\x04kind\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12+\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x13.v1.AgentToolStatusR\x06status\x12 \n" +
+	"\vdescription\x18\x05 \x01(\tR\vdescription\x12\x18\n" +
+	"\acommand\x18\x06 \x01(\tR\acommand\x12\x14\n" +
+	"\x05paths\x18\a \x03(\tR\x05paths\x12\x14\n" +
+	"\x05query\x18\b \x01(\tR\x05query\x12\x10\n" +
+	"\x03url\x18\t \x01(\tR\x03url\x121\n" +
+	"\n" +
+	"web_action\x18\n" +
+	" \x01(\x0e2\x12.v1.AgentWebActionR\twebAction\x12\x16\n" +
+	"\x06output\x18\v \x01(\tR\x06output\x12\x12\n" +
+	"\x04diff\x18\f \x01(\tR\x04diff\x12\x1b\n" +
+	"\texit_code\x18\r \x01(\x05R\bexitCode\x12\"\n" +
+	"\rhas_exit_code\x18\x0e \x01(\bR\vhasExitCode\x12\x1f\n" +
+	"\vduration_ms\x18\x0f \x01(\x03R\n" +
+	"durationMs\x12\x17\n" +
+	"\atask_id\x18\x10 \x01(\tR\x06taskId\x120\n" +
+	"\aactions\x18\x11 \x03(\v2\x16.v1.AgentCommandActionR\aactions\x12\x1f\n" +
+	"\voutput_file\x18\x12 \x01(\tR\n" +
+	"outputFile\"T\n" +
+	"\rAgentPlanStep\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12/\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x17.v1.AgentPlanStepStatusR\x06status\"D\n" +
+	"\tAgentPlan\x12'\n" +
+	"\x05steps\x18\x01 \x03(\v2\x11.v1.AgentPlanStepR\x05steps\x12\x0e\n" +
+	"\x02id\x18\x02 \x01(\tR\x02id\"V\n" +
+	"\x0fAgentPermission\x12+\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x17.v1.AgentPermissionKindR\x04kind\x12\x16\n" +
+	"\x06target\x18\x02 \x01(\tR\x06target\"M\n" +
+	"\x13AgentQuestionOption\x12\x14\n" +
+	"\x05label\x18\x01 \x01(\tR\x05label\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\"\xb0\x01\n" +
+	"\rAgentQuestion\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06header\x18\x02 \x01(\tR\x06header\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\x121\n" +
+	"\aoptions\x18\x04 \x03(\v2\x17.v1.AgentQuestionOptionR\aoptions\x12\x1a\n" +
+	"\bmultiple\x18\x05 \x01(\bR\bmultiple\x12\x14\n" +
+	"\x05other\x18\x06 \x01(\bR\x05other\"\xf7\x02\n" +
+	"\fAgentRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12(\n" +
+	"\x04kind\x18\x02 \x01(\x0e2\x14.v1.AgentRequestKindR\x04kind\x12\x12\n" +
+	"\x04tool\x18\x03 \x01(\tR\x04tool\x12\x18\n" +
+	"\acommand\x18\x04 \x01(\tR\acommand\x12\x12\n" +
+	"\x04path\x18\x05 \x01(\tR\x04path\x12\x12\n" +
+	"\x04diff\x18\x06 \x01(\tR\x04diff\x12\x16\n" +
+	"\x06reason\x18\a \x01(\tR\x06reason\x12/\n" +
+	"\tdecisions\x18\b \x03(\x0e2\x11.v1.AgentDecisionR\tdecisions\x12\x12\n" +
+	"\x04rule\x18\t \x01(\tR\x04rule\x12\x12\n" +
+	"\x04plan\x18\n" +
+	" \x01(\tR\x04plan\x12/\n" +
+	"\tquestions\x18\v \x03(\v2\x11.v1.AgentQuestionR\tquestions\x125\n" +
+	"\vpermissions\x18\f \x03(\v2\x13.v1.AgentPermissionR\vpermissions\"F\n" +
+	"\vAgentAnswer\x12\x1f\n" +
+	"\vquestion_id\x18\x01 \x01(\tR\n" +
+	"questionId\x12\x16\n" +
+	"\x06values\x18\x02 \x03(\tR\x06values\"\xac\x02\n" +
+	"\x12AgentRequestUpdate\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x121\n" +
+	"\aoutcome\x18\x02 \x01(\x0e2\x17.v1.AgentRequestOutcomeR\aoutcome\x12-\n" +
+	"\bdecision\x18\x03 \x01(\x0e2\x11.v1.AgentDecisionR\bdecision\x12)\n" +
+	"\aanswers\x18\x04 \x03(\v2\x0f.v1.AgentAnswerR\aanswers\x12\x1a\n" +
+	"\bfeedback\x18\x05 \x01(\tR\bfeedback\x12-\n" +
+	"\agranted\x18\x06 \x03(\v2\x13.v1.AgentPermissionR\agranted\x12.\n" +
+	"\x05scope\x18\a \x01(\x0e2\x18.v1.AgentPermissionScopeR\x05scope\"\xa0\x02\n" +
+	"\x1aRespondAgentRequestRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x02 \x01(\tR\trequestId\x12-\n" +
+	"\bdecision\x18\x03 \x01(\x0e2\x11.v1.AgentDecisionR\bdecision\x12)\n" +
+	"\aanswers\x18\x04 \x03(\v2\x0f.v1.AgentAnswerR\aanswers\x12\x1a\n" +
+	"\bfeedback\x18\x05 \x01(\tR\bfeedback\x12-\n" +
+	"\agranted\x18\x06 \x03(\v2\x13.v1.AgentPermissionR\agranted\x12.\n" +
+	"\x05scope\x18\a \x01(\x0e2\x18.v1.AgentPermissionScopeR\x05scope\"\x1d\n" +
+	"\x1bRespondAgentRequestResponse\"\xdf\x01\n" +
+	"\x10AgentSubagentRun\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1e\n" +
+	"\n" +
+	"definition\x18\x03 \x01(\tR\n" +
+	"definition\x12/\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x17.v1.AgentSubagentStatusR\x06status\x12\x1a\n" +
+	"\bprogress\x18\x05 \x01(\tR\bprogress\x12\x1f\n" +
+	"\vduration_ms\x18\x06 \x01(\x03R\n" +
+	"durationMs\x12\x17\n" +
+	"\atask_id\x18\a \x01(\tR\x06taskId\"A\n" +
+	"\n" +
+	"AgentRelay\x12\x1f\n" +
+	"\vsubagent_id\x18\x01 \x01(\tR\n" +
+	"subagentId\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\"\xbe\x01\n" +
+	"\fAgentHookRun\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12(\n" +
+	"\x05event\x18\x02 \x01(\x0e2\x12.v1.AgentHookEventR\x05event\x12\x12\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\x12+\n" +
+	"\x06status\x18\x04 \x01(\x0e2\x13.v1.AgentHookStatusR\x06status\x12\x16\n" +
+	"\x06output\x18\x05 \x01(\tR\x06output\x12\x1b\n" +
+	"\texit_code\x18\x06 \x01(\x05R\bexitCode\"\x98\x01\n" +
+	"\n" +
+	"AgentUsage\x12\x14\n" +
+	"\x05input\x18\x01 \x01(\x03R\x05input\x12\x16\n" +
+	"\x06output\x18\x02 \x01(\x03R\x06output\x12\x1d\n" +
+	"\n" +
+	"cache_read\x18\x03 \x01(\x03R\tcacheRead\x12\x1f\n" +
+	"\vcache_write\x18\x04 \x01(\x03R\n" +
+	"cacheWrite\x12\x1c\n" +
+	"\treasoning\x18\x05 \x01(\x03R\treasoning\"\x8a\x03\n" +
+	"\tAgentTurn\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x01 \x01(\tR\tmessageId\x12+\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x13.v1.AgentTurnStatusR\x06status\x12\x14\n" +
+	"\x05error\x18\x03 \x01(\tR\x05error\x12\x1f\n" +
+	"\vduration_ms\x18\x04 \x01(\x03R\n" +
+	"durationMs\x12$\n" +
+	"\x05usage\x18\x05 \x01(\v2\x0e.v1.AgentUsageR\x05usage\x12\x14\n" +
+	"\x05files\x18\x06 \x03(\tR\x05files\x12\x19\n" +
+	"\bcost_usd\x18\a \x01(\x01R\acostUsd\x12'\n" +
+	"\x0fcontext_percent\x18\b \x01(\x05R\x0econtextPercent\x12\x10\n" +
+	"\x03ref\x18\t \x01(\tR\x03ref\x12&\n" +
+	"\x0fapi_duration_ms\x18\n" +
+	" \x01(\x03R\rapiDurationMs\x12\x1d\n" +
+	"\n" +
+	"error_kind\x18\v \x01(\tR\terrorKind\x12!\n" +
+	"\ferror_status\x18\f \x01(\x05R\verrorStatus\"`\n" +
+	"\vAgentNotice\x12'\n" +
+	"\x04kind\x18\x01 \x01(\x0e2\x13.v1.AgentNoticeKindR\x04kind\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\x12\x14\n" +
+	"\x05count\x18\x03 \x01(\x03R\x05count\"f\n" +
+	"\vAgentReview\x12-\n" +
+	"\x06target\x18\x01 \x01(\x0e2\x15.v1.AgentReviewTargetR\x06target\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value\x12\x12\n" +
+	"\x04text\x18\x03 \x01(\tR\x04text\"y\n" +
+	"\n" +
+	"AgentDelta\x12\x17\n" +
+	"\aitem_id\x18\x01 \x01(\tR\x06itemId\x12\x16\n" +
+	"\x06parent\x18\x02 \x01(\tR\x06parent\x12&\n" +
+	"\x04kind\x18\x03 \x01(\x0e2\x12.v1.AgentDeltaKindR\x04kind\x12\x12\n" +
+	"\x04text\x18\x04 \x01(\tR\x04text\"8\n" +
+	"\x12AgentQueuedMessage\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\"\xc6\x03\n" +
+	"\x0eAgentLiveState\x12*\n" +
+	"\x06status\x18\x01 \x01(\x0e2\x12.v1.AgentRunStatusR\x06status\x12,\n" +
+	"\x05queue\x18\x02 \x03(\v2\x16.v1.AgentQueuedMessageR\x05queue\x12\x1e\n" +
+	"\n" +
+	"suggestion\x18\x03 \x01(\tR\n" +
+	"suggestion\x12,\n" +
+	"\bcommands\x18\x04 \x03(\v2\x10.v1.AgentCommandR\bcommands\x12&\n" +
+	"\x06models\x18\x05 \x03(\v2\x0e.v1.AgentModelR\x06models\x12#\n" +
+	"\x05modes\x18\x06 \x03(\v2\r.v1.AgentModeR\x05modes\x12/\n" +
+	"\acontext\x18\b \x01(\v2\x15.v1.AgentContextLevelR\acontext\x12!\n" +
+	"\x04goal\x18\t \x01(\v2\r.v1.AgentGoalR\x04goal\x12\x19\n" +
+	"\bcost_usd\x18\n" +
+	" \x01(\x01R\acostUsd\x12*\n" +
+	"\brequests\x18\v \x03(\v2\x0e.v1.AgentEventR\brequests\x12$\n" +
+	"\x05usage\x18\f \x01(\v2\x0e.v1.AgentUsageR\x05usage\"\xbb\x02\n" +
+	"\x12AgentStreamMessage\x12\x1b\n" +
+	"\tthread_id\x18\x01 \x01(\tR\bthreadId\x12&\n" +
+	"\x05event\x18\x02 \x01(\v2\x0e.v1.AgentEventH\x00R\x05event\x12&\n" +
+	"\x05delta\x18\x03 \x01(\v2\x0e.v1.AgentDeltaH\x00R\x05delta\x12*\n" +
+	"\x05state\x18\x04 \x01(\v2\x12.v1.AgentLiveStateH\x00R\x05state\x12)\n" +
+	"\x0fthreads_changed\x18\x05 \x01(\bH\x00R\x0ethreadsChanged\x12\x18\n" +
+	"\x06reload\x18\x06 \x01(\bH\x00R\x06reload\x12?\n" +
+	"\x0elimits_changed\x18\a \x01(\v2\x16.v1.AgentLimitsChangedH\x00R\rlimitsChangedB\x06\n" +
+	"\x04body\"X\n" +
+	"\x12AgentLimitsChanged\x12\x19\n" +
+	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12'\n" +
+	"\x06limits\x18\x02 \x01(\v2\x0f.v1.AgentLimitsR\x06limits*\xa6\x01\n" +
+	"\x0eAgentRunStatus\x12 \n" +
+	"\x1cAGENT_RUN_STATUS_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15AGENT_RUN_STATUS_IDLE\x10\x01\x12\x1c\n" +
+	"\x18AGENT_RUN_STATUS_RUNNING\x10\x02\x12\x1c\n" +
+	"\x18AGENT_RUN_STATUS_WAITING\x10\x03\x12\x1b\n" +
+	"\x17AGENT_RUN_STATUS_ASKING\x10\x04*\xc2\x01\n" +
+	"\x11AgentReviewTarget\x12#\n" +
+	"\x1fAGENT_REVIEW_TARGET_UNSPECIFIED\x10\x00\x12#\n" +
+	"\x1fAGENT_REVIEW_TARGET_UNCOMMITTED\x10\x01\x12#\n" +
+	"\x1fAGENT_REVIEW_TARGET_BASE_BRANCH\x10\x02\x12\x1e\n" +
+	"\x1aAGENT_REVIEW_TARGET_COMMIT\x10\x03\x12\x1e\n" +
+	"\x1aAGENT_REVIEW_TARGET_CUSTOM\x10\x04*\xfa\x01\n" +
+	"\x0fAgentGoalStatus\x12!\n" +
+	"\x1dAGENT_GOAL_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18AGENT_GOAL_STATUS_ACTIVE\x10\x01\x12\x1c\n" +
+	"\x18AGENT_GOAL_STATUS_PAUSED\x10\x02\x12\x1d\n" +
+	"\x19AGENT_GOAL_STATUS_BLOCKED\x10\x03\x12#\n" +
+	"\x1fAGENT_GOAL_STATUS_USAGE_LIMITED\x10\x04\x12$\n" +
+	" AGENT_GOAL_STATUS_BUDGET_LIMITED\x10\x05\x12\x1e\n" +
+	"\x1aAGENT_GOAL_STATUS_COMPLETE\x10\x06*\x85\x02\n" +
+	"\rAgentToolKind\x12\x1f\n" +
+	"\x1bAGENT_TOOL_KIND_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14AGENT_TOOL_KIND_READ\x10\x01\x12\x18\n" +
+	"\x14AGENT_TOOL_KIND_EDIT\x10\x02\x12\x1b\n" +
+	"\x17AGENT_TOOL_KIND_COMMAND\x10\x03\x12\x1a\n" +
+	"\x16AGENT_TOOL_KIND_SEARCH\x10\x04\x12\x17\n" +
+	"\x13AGENT_TOOL_KIND_WEB\x10\x05\x12\x17\n" +
+	"\x13AGENT_TOOL_KIND_MCP\x10\x06\x12\x19\n" +
+	"\x15AGENT_TOOL_KIND_OTHER\x10\a\x12\x19\n" +
+	"\x15AGENT_TOOL_KIND_IMAGE\x10\b*\xf3\x01\n" +
+	"\x0fAgentToolStatus\x12!\n" +
+	"\x1dAGENT_TOOL_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19AGENT_TOOL_STATUS_RUNNING\x10\x01\x12\x1f\n" +
+	"\x1bAGENT_TOOL_STATUS_COMPLETED\x10\x02\x12\x1c\n" +
+	"\x18AGENT_TOOL_STATUS_FAILED\x10\x03\x12\x1e\n" +
+	"\x1aAGENT_TOOL_STATUS_DECLINED\x10\x04\x12 \n" +
+	"\x1cAGENT_TOOL_STATUS_BACKGROUND\x10\x05\x12\x1d\n" +
+	"\x19AGENT_TOOL_STATUS_STOPPED\x10\x06*\x92\x01\n" +
+	"\x0eAgentWebAction\x12 \n" +
+	"\x1cAGENT_WEB_ACTION_UNSPECIFIED\x10\x00\x12\x1b\n" +
+	"\x17AGENT_WEB_ACTION_SEARCH\x10\x01\x12\x1e\n" +
+	"\x1aAGENT_WEB_ACTION_OPEN_PAGE\x10\x02\x12!\n" +
+	"\x1dAGENT_WEB_ACTION_FIND_IN_PAGE\x10\x03*\xaf\x01\n" +
+	"\x13AgentPlanStepStatus\x12&\n" +
+	"\"AGENT_PLAN_STEP_STATUS_UNSPECIFIED\x10\x00\x12\"\n" +
+	"\x1eAGENT_PLAN_STEP_STATUS_PENDING\x10\x01\x12&\n" +
+	"\"AGENT_PLAN_STEP_STATUS_IN_PROGRESS\x10\x02\x12$\n" +
+	" AGENT_PLAN_STEP_STATUS_COMPLETED\x10\x03*\xf2\x01\n" +
+	"\x10AgentRequestKind\x12\"\n" +
+	"\x1eAGENT_REQUEST_KIND_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aAGENT_REQUEST_KIND_COMMAND\x10\x01\x12\x1b\n" +
+	"\x17AGENT_REQUEST_KIND_FILE\x10\x02\x12\x1b\n" +
+	"\x17AGENT_REQUEST_KIND_TOOL\x10\x03\x12\x1b\n" +
+	"\x17AGENT_REQUEST_KIND_PLAN\x10\x04\x12\x1f\n" +
+	"\x1bAGENT_REQUEST_KIND_QUESTION\x10\x05\x12\"\n" +
+	"\x1eAGENT_REQUEST_KIND_PERMISSIONS\x10\x06*\xd7\x02\n" +
+	"\rAgentDecision\x12\x1e\n" +
+	"\x1aAGENT_DECISION_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14AGENT_DECISION_ALLOW\x10\x01\x12\x1f\n" +
+	"\x1bAGENT_DECISION_ALLOW_ALWAYS\x10\x02\x12 \n" +
+	"\x1cAGENT_DECISION_ALLOW_SESSION\x10\x03\x12\x17\n" +
+	"\x13AGENT_DECISION_DENY\x10\x04\x12\x19\n" +
+	"\x15AGENT_DECISION_CANCEL\x10\x05\x12$\n" +
+	" AGENT_DECISION_PLAN_ACCEPT_EDITS\x10\x06\x12\x1b\n" +
+	"\x17AGENT_DECISION_PLAN_ASK\x10\a\x12\x1e\n" +
+	"\x1aAGENT_DECISION_PLAN_REVISE\x10\b\x12\x19\n" +
+	"\x15AGENT_DECISION_ANSWER\x10\t\x12\x17\n" +
+	"\x13AGENT_DECISION_SKIP\x10\n" +
+	"*\xa0\x01\n" +
+	"\x13AgentPermissionKind\x12%\n" +
+	"!AGENT_PERMISSION_KIND_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dAGENT_PERMISSION_KIND_NETWORK\x10\x01\x12\x1f\n" +
+	"\x1bAGENT_PERMISSION_KIND_WRITE\x10\x02\x12\x1e\n" +
+	"\x1aAGENT_PERMISSION_KIND_READ\x10\x03*\x83\x01\n" +
+	"\x14AgentPermissionScope\x12&\n" +
+	"\"AGENT_PERMISSION_SCOPE_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bAGENT_PERMISSION_SCOPE_TURN\x10\x01\x12\"\n" +
+	"\x1eAGENT_PERMISSION_SCOPE_SESSION\x10\x02*\xaa\x01\n" +
+	"\x13AgentRequestOutcome\x12%\n" +
+	"!AGENT_REQUEST_OUTCOME_UNSPECIFIED\x10\x00\x12\"\n" +
+	"\x1eAGENT_REQUEST_OUTCOME_ANSWERED\x10\x01\x12#\n" +
+	"\x1fAGENT_REQUEST_OUTCOME_CANCELLED\x10\x02\x12#\n" +
+	"\x1fAGENT_REQUEST_OUTCOME_WITHDRAWN\x10\x03*\xc9\x01\n" +
+	"\x13AgentSubagentStatus\x12%\n" +
+	"!AGENT_SUBAGENT_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dAGENT_SUBAGENT_STATUS_RUNNING\x10\x01\x12#\n" +
+	"\x1fAGENT_SUBAGENT_STATUS_COMPLETED\x10\x02\x12 \n" +
+	"\x1cAGENT_SUBAGENT_STATUS_FAILED\x10\x03\x12!\n" +
+	"\x1dAGENT_SUBAGENT_STATUS_STOPPED\x10\x04*\xae\x01\n" +
+	"\x0fAgentHookStatus\x12!\n" +
+	"\x1dAGENT_HOOK_STATUS_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19AGENT_HOOK_STATUS_RUNNING\x10\x01\x12\x1c\n" +
+	"\x18AGENT_HOOK_STATUS_PASSED\x10\x02\x12\x1d\n" +
+	"\x19AGENT_HOOK_STATUS_BLOCKED\x10\x03\x12\x1c\n" +
+	"\x18AGENT_HOOK_STATUS_FAILED\x10\x04*\xb4\x01\n" +
+	"\x0fAgentTurnStatus\x12!\n" +
+	"\x1dAGENT_TURN_STATUS_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bAGENT_TURN_STATUS_COMPLETED\x10\x01\x12!\n" +
+	"\x1dAGENT_TURN_STATUS_INTERRUPTED\x10\x02\x12\x1c\n" +
+	"\x18AGENT_TURN_STATUS_FAILED\x10\x03\x12\x1c\n" +
+	"\x18AGENT_TURN_STATUS_BUDGET\x10\x04*\xd5\x03\n" +
+	"\x0fAgentNoticeKind\x12!\n" +
+	"\x1dAGENT_NOTICE_KIND_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dAGENT_NOTICE_KIND_INTERRUPTED\x10\x01\x12$\n" +
+	" AGENT_NOTICE_KIND_FILES_RESTORED\x10\x02\x12\x1c\n" +
+	"\x18AGENT_NOTICE_KIND_FORKED\x10\x03\x12%\n" +
+	"!AGENT_NOTICE_KIND_ACCOUNT_CHANGED\x10\x04\x12\"\n" +
+	"\x1eAGENT_NOTICE_KIND_MODE_CHANGED\x10\x05\x12\x1f\n" +
+	"\x1bAGENT_NOTICE_KIND_COMPACTED\x10\x06\x12$\n" +
+	" AGENT_NOTICE_KIND_REVIEW_STARTED\x10\a\x12\x1e\n" +
+	"\x1aAGENT_NOTICE_KIND_GOAL_SET\x10\b\x12\"\n" +
+	"\x1eAGENT_NOTICE_KIND_GOAL_CLEARED\x10\t\x12$\n" +
+	" AGENT_NOTICE_KIND_PROCESS_EXITED\x10\n" +
+	"\x12\x1b\n" +
+	"\x17AGENT_NOTICE_KIND_ERROR\x10\v\x12\x1f\n" +
+	"\x1bAGENT_NOTICE_KIND_RESTARTED\x10\f*\x88\x01\n" +
+	"\x0eAgentDeltaKind\x12 \n" +
+	"\x1cAGENT_DELTA_KIND_UNSPECIFIED\x10\x00\x12\x19\n" +
+	"\x15AGENT_DELTA_KIND_TEXT\x10\x01\x12\x1c\n" +
+	"\x18AGENT_DELTA_KIND_THOUGHT\x10\x02\x12\x1b\n" +
+	"\x17AGENT_DELTA_KIND_OUTPUT\x10\x032\xa5\x1f\n" +
+	"\fAgentService\x12{\n" +
+	"\x10ListAgentThreads\x12\x1b.v1.ListAgentThreadsRequest\x1a\x1c.v1.ListAgentThreadsResponse\",\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x17\x12\x15/api/v1/agent/threads\x12o\n" +
+	"\x0eGetAgentThread\x12\x19.v1.GetAgentThreadRequest\x1a\x0f.v1.AgentThread\"1\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1c\x12\x1a/api/v1/agent/threads/{id}\x12\x8c\x01\n" +
+	"\x15GetAgentThreadHistory\x12 .v1.GetAgentThreadHistoryRequest\x1a\x16.v1.AgentThreadHistory\"9\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02$\x12\"/api/v1/agent/threads/{id}/history\x12\xa8\x01\n" +
+	"\x17GetAgentSubagentHistory\x12\".v1.GetAgentSubagentHistoryRequest\x1a\x16.v1.AgentThreadHistory\"Q\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02<\x12:/api/v1/agent/threads/{id}/subagents/{subagent_id}/history\x12\x83\x01\n" +
+	"\x10SyncAgentThreads\x12\x1b.v1.SyncAgentThreadsRequest\x1a\x1c.v1.SyncAgentThreadsResponse\"4\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/v1/agent/threads/sync\x12}\n" +
+	"\x11GetAgentLiveState\x12\x1c.v1.GetAgentLiveStateRequest\x1a\x12.v1.AgentLiveState\"6\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02!\x12\x1f/api/v1/agent/threads/{id}/live\x12s\n" +
+	"\x11CreateAgentThread\x12\x1c.v1.CreateAgentThreadRequest\x1a\x0f.v1.AgentThread\"/\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/v1/agent/threads\x12\x8c\x01\n" +
+	"\x10SendAgentMessage\x12\x1b.v1.SendAgentMessageRequest\x1a\x1c.v1.SendAgentMessageResponse\"=\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02(:\x01*\"#/api/v1/agent/threads/{id}/messages\x12\x89\x01\n" +
+	"\x10SteerAgentThread\x12\x1b.v1.SteerAgentThreadRequest\x1a\x1c.v1.SteerAgentThreadResponse\":\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02%:\x01*\" /api/v1/agent/threads/{id}/steer\x12\xab\x01\n" +
+	"\x14WithdrawAgentMessage\x12\x1f.v1.WithdrawAgentMessageRequest\x1a .v1.WithdrawAgentMessageResponse\"P\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02;:\x01*\"6/api/v1/agent/threads/{id}/queue/{message_id}/withdraw\x12\xad\x01\n" +
+	"\x16SendQueuedAgentMessage\x12!.v1.SendQueuedAgentMessageRequest\x1a\".v1.SendQueuedAgentMessageResponse\"L\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x027:\x01*\"2/api/v1/agent/threads/{id}/queue/{message_id}/send\x12\x99\x01\n" +
+	"\x14InterruptAgentThread\x12\x1f.v1.InterruptAgentThreadRequest\x1a .v1.InterruptAgentThreadResponse\">\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02):\x01*\"$/api/v1/agent/threads/{id}/interrupt\x12\xa2\x01\n" +
+	"\x13RespondAgentRequest\x12\x1e.v1.RespondAgentRequestRequest\x1a\x1f.v1.RespondAgentRequestResponse\"J\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x025:\x01*\"0/api/v1/agent/threads/{id}/requests/{request_id}\x12\x8f\x01\n" +
+	"\rStopAgentTask\x12\x18.v1.StopAgentTaskRequest\x1a\x19.v1.StopAgentTaskResponse\"I\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x024:\x01*\"//api/v1/agent/threads/{id}/tasks/{task_id}/stop\x12\x8e\x01\n" +
+	"\x18UpdateAgentThreadOptions\x12#.v1.UpdateAgentThreadOptionsRequest\x1a\x0f.v1.AgentThread\"<\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/threads/{id}/options\x12\x8d\x01\n" +
+	"\x11RenameAgentThread\x12\x1c.v1.RenameAgentThreadRequest\x1a\x1d.v1.RenameAgentThreadResponse\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/agent/threads/{id}/rename\x12\x81\x01\n" +
+	"\x0ePinAgentThread\x12\x19.v1.PinAgentThreadRequest\x1a\x1a.v1.PinAgentThreadResponse\"8\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/v1/agent/threads/{id}/pin\x12\x8f\x01\n" +
+	"\x13ArchiveAgentThreads\x12\x1e.v1.ArchiveAgentThreadsRequest\x1a\x1f.v1.ArchiveAgentThreadsResponse\"7\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/v1/agent/threads/archive\x12\x8b\x01\n" +
+	"\x12DeleteAgentThreads\x12\x1d.v1.DeleteAgentThreadsRequest\x1a\x1e.v1.DeleteAgentThreadsResponse\"6\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/v1/agent/threads/delete\x12y\n" +
+	"\x0fForkAgentThread\x12\x1a.v1.ForkAgentThreadRequest\x1a\x0f.v1.AgentThread\"9\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/agent/threads/{id}/fork\x12\x98\x01\n" +
+	"\x12PreviewAgentRewind\x12\x1d.v1.PreviewAgentRewindRequest\x1a\x1e.v1.PreviewAgentRewindResponse\"C\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02.:\x01*\")/api/v1/agent/threads/{id}/rewind/preview\x12\x8d\x01\n" +
+	"\x11RewindAgentThread\x12\x1c.v1.RewindAgentThreadRequest\x1a\x1d.v1.RewindAgentThreadResponse\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/agent/threads/{id}/rewind\x12\x8d\x01\n" +
+	"\x11ReviewAgentThread\x12\x1c.v1.ReviewAgentThreadRequest\x1a\x1d.v1.ReviewAgentThreadResponse\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/agent/threads/{id}/review\x12\x91\x01\n" +
+	"\x12CompactAgentThread\x12\x1d.v1.CompactAgentThreadRequest\x1a\x1e.v1.CompactAgentThreadResponse\"<\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02':\x01*\"\"/api/v1/agent/threads/{id}/compact\x12\x89\x01\n" +
+	"\x14GetAgentContextUsage\x12\x1f.v1.GetAgentContextUsageRequest\x1a\x15.v1.AgentContextUsage\"9\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02$\x12\"/api/v1/agent/threads/{id}/context\x12q\n" +
+	"\fSetAgentGoal\x12\x17.v1.SetAgentGoalRequest\x1a\r.v1.AgentGoal\"9\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/v1/agent/threads/{id}/goal\x12\x88\x01\n" +
+	"\x0eClearAgentGoal\x12\x19.v1.ClearAgentGoalRequest\x1a\x1a.v1.ClearAgentGoalResponse\"?\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02*:\x01*\"%/api/v1/agent/threads/{id}/goal/clear\x12\x8d\x01\n" +
+	"\x18RefreshAgentThreadLimits\x12#.v1.RefreshAgentThreadLimitsRequest\x1a\x0f.v1.AgentLimits\";\xca\xf3\x18\v\x1a\tagent:use\x82\xd3\xe4\x93\x02&:\x01*\"!/api/v1/agent/threads/{id}/limitsB\x16Z\x14momoko/api/gen/v1;v1b\x06proto3"
 
 var (
 	file_v1_agent_proto_rawDescOnce sync.Once
@@ -15951,582 +7090,262 @@ func file_v1_agent_proto_rawDescGZIP() []byte {
 	return file_v1_agent_proto_rawDescData
 }
 
-var file_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 242)
+var file_v1_agent_proto_enumTypes = make([]protoimpl.EnumInfo, 17)
+var file_v1_agent_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
 var file_v1_agent_proto_goTypes = []any{
-	(*AgentKV)(nil),                              // 0: v1.AgentKV
-	(*AgentSecretKV)(nil),                        // 1: v1.AgentSecretKV
-	(*GetAgentOptionsRequest)(nil),               // 2: v1.GetAgentOptionsRequest
-	(*GetAgentOptionsResponse)(nil),              // 3: v1.GetAgentOptionsResponse
-	(*AgentRuntimeOptions)(nil),                  // 4: v1.AgentRuntimeOptions
-	(*AgentProviderOptions)(nil),                 // 5: v1.AgentProviderOptions
-	(*AgentModelOption)(nil),                     // 6: v1.AgentModelOption
-	(*AgentChoice)(nil),                          // 7: v1.AgentChoice
-	(*AgentCapabilities)(nil),                    // 8: v1.AgentCapabilities
-	(*GetAgentOverviewRequest)(nil),              // 9: v1.GetAgentOverviewRequest
-	(*GetAgentOverviewResponse)(nil),             // 10: v1.GetAgentOverviewResponse
-	(*AgentUsage)(nil),                           // 11: v1.AgentUsage
-	(*AgentProcess)(nil),                         // 12: v1.AgentProcess
-	(*AgentProcessSubagent)(nil),                 // 13: v1.AgentProcessSubagent
-	(*AgentSession)(nil),                         // 14: v1.AgentSession
-	(*AgentSessionDetail)(nil),                   // 15: v1.AgentSessionDetail
-	(*AgentUser)(nil),                            // 16: v1.AgentUser
-	(*AgentSidebarWorkspace)(nil),                // 17: v1.AgentSidebarWorkspace
-	(*GetAgentSidebarRequest)(nil),               // 18: v1.GetAgentSidebarRequest
-	(*GetAgentSidebarResponse)(nil),              // 19: v1.GetAgentSidebarResponse
-	(*ListAgentSessionsRequest)(nil),             // 20: v1.ListAgentSessionsRequest
-	(*ListAgentSessionsResponse)(nil),            // 21: v1.ListAgentSessionsResponse
-	(*AgentAttachment)(nil),                      // 22: v1.AgentAttachment
-	(*CreateAgentSessionRequest)(nil),            // 23: v1.CreateAgentSessionRequest
-	(*CreateAgentSessionResponse)(nil),           // 24: v1.CreateAgentSessionResponse
-	(*GetAgentSessionRequest)(nil),               // 25: v1.GetAgentSessionRequest
-	(*GetAgentSessionResponse)(nil),              // 26: v1.GetAgentSessionResponse
-	(*GetAgentSessionProcessRequest)(nil),        // 27: v1.GetAgentSessionProcessRequest
-	(*GetAgentSessionProcessResponse)(nil),       // 28: v1.GetAgentSessionProcessResponse
-	(*PromptAgentSessionRequest)(nil),            // 29: v1.PromptAgentSessionRequest
-	(*PromptAgentSessionResponse)(nil),           // 30: v1.PromptAgentSessionResponse
-	(*CancelAgentSessionRequest)(nil),            // 31: v1.CancelAgentSessionRequest
-	(*CancelAgentSessionResponse)(nil),           // 32: v1.CancelAgentSessionResponse
-	(*StopAgentSessionItemRequest)(nil),          // 33: v1.StopAgentSessionItemRequest
-	(*StopAgentSessionItemResponse)(nil),         // 34: v1.StopAgentSessionItemResponse
-	(*DeleteAgentQueuedPromptRequest)(nil),       // 35: v1.DeleteAgentQueuedPromptRequest
-	(*DeleteAgentQueuedPromptResponse)(nil),      // 36: v1.DeleteAgentQueuedPromptResponse
-	(*SendAgentQueuedPromptRequest)(nil),         // 37: v1.SendAgentQueuedPromptRequest
-	(*SendAgentQueuedPromptResponse)(nil),        // 38: v1.SendAgentQueuedPromptResponse
-	(*ResolveAgentPermissionRequest)(nil),        // 39: v1.ResolveAgentPermissionRequest
-	(*ResolveAgentPermissionResponse)(nil),       // 40: v1.ResolveAgentPermissionResponse
-	(*SetAgentSessionOptionRequest)(nil),         // 41: v1.SetAgentSessionOptionRequest
-	(*SetAgentSessionOptionResponse)(nil),        // 42: v1.SetAgentSessionOptionResponse
-	(*RenameAgentSessionRequest)(nil),            // 43: v1.RenameAgentSessionRequest
-	(*RenameAgentSessionResponse)(nil),           // 44: v1.RenameAgentSessionResponse
-	(*ForkAgentSessionRequest)(nil),              // 45: v1.ForkAgentSessionRequest
-	(*ForkAgentSessionResponse)(nil),             // 46: v1.ForkAgentSessionResponse
-	(*DetachAgentSessionRequest)(nil),            // 47: v1.DetachAgentSessionRequest
-	(*DetachAgentSessionResponse)(nil),           // 48: v1.DetachAgentSessionResponse
-	(*ArchiveAgentSessionsRequest)(nil),          // 49: v1.ArchiveAgentSessionsRequest
-	(*ArchiveAgentSessionsResponse)(nil),         // 50: v1.ArchiveAgentSessionsResponse
-	(*DeleteAgentSessionsRequest)(nil),           // 51: v1.DeleteAgentSessionsRequest
-	(*DeleteAgentSessionsResponse)(nil),          // 52: v1.DeleteAgentSessionsResponse
-	(*PurgeAgentSessionsRequest)(nil),            // 53: v1.PurgeAgentSessionsRequest
-	(*PurgeAgentSessionsResponse)(nil),           // 54: v1.PurgeAgentSessionsResponse
-	(*ExportAgentSessionsRequest)(nil),           // 55: v1.ExportAgentSessionsRequest
-	(*ExportAgentSessionsResponse)(nil),          // 56: v1.ExportAgentSessionsResponse
-	(*AgentSessionExport)(nil),                   // 57: v1.AgentSessionExport
-	(*AgentGitFile)(nil),                         // 58: v1.AgentGitFile
-	(*AgentGitStatus)(nil),                       // 59: v1.AgentGitStatus
-	(*GetAgentGitStatusRequest)(nil),             // 60: v1.GetAgentGitStatusRequest
-	(*GetAgentGitStatusResponse)(nil),            // 61: v1.GetAgentGitStatusResponse
-	(*GetAgentGitDiffRequest)(nil),               // 62: v1.GetAgentGitDiffRequest
-	(*GetAgentGitDiffResponse)(nil),              // 63: v1.GetAgentGitDiffResponse
-	(*UpdateAgentGitFilesRequest)(nil),           // 64: v1.UpdateAgentGitFilesRequest
-	(*UpdateAgentGitFilesResponse)(nil),          // 65: v1.UpdateAgentGitFilesResponse
-	(*ApplyAgentGitLinesRequest)(nil),            // 66: v1.ApplyAgentGitLinesRequest
-	(*ApplyAgentGitLinesResponse)(nil),           // 67: v1.ApplyAgentGitLinesResponse
-	(*CommitAgentGitRequest)(nil),                // 68: v1.CommitAgentGitRequest
-	(*CommitAgentGitResponse)(nil),               // 69: v1.CommitAgentGitResponse
-	(*GenerateAgentGitMessageRequest)(nil),       // 70: v1.GenerateAgentGitMessageRequest
-	(*GenerateAgentGitMessageResponse)(nil),      // 71: v1.GenerateAgentGitMessageResponse
-	(*ResetAgentGitRequest)(nil),                 // 72: v1.ResetAgentGitRequest
-	(*ResetAgentGitResponse)(nil),                // 73: v1.ResetAgentGitResponse
-	(*AgentGitBranch)(nil),                       // 74: v1.AgentGitBranch
-	(*AgentGitTag)(nil),                          // 75: v1.AgentGitTag
-	(*AgentGitRemote)(nil),                       // 76: v1.AgentGitRemote
-	(*ListAgentGitRefsRequest)(nil),              // 77: v1.ListAgentGitRefsRequest
-	(*ListAgentGitRefsResponse)(nil),             // 78: v1.ListAgentGitRefsResponse
-	(*UpdateAgentGitRefRequest)(nil),             // 79: v1.UpdateAgentGitRefRequest
-	(*UpdateAgentGitRefResponse)(nil),            // 80: v1.UpdateAgentGitRefResponse
-	(*SyncAgentGitRequest)(nil),                  // 81: v1.SyncAgentGitRequest
-	(*SyncAgentGitResponse)(nil),                 // 82: v1.SyncAgentGitResponse
-	(*UpdateAgentGitRemoteRequest)(nil),          // 83: v1.UpdateAgentGitRemoteRequest
-	(*UpdateAgentGitRemoteResponse)(nil),         // 84: v1.UpdateAgentGitRemoteResponse
-	(*AgentGitStash)(nil),                        // 85: v1.AgentGitStash
-	(*ListAgentGitStashesRequest)(nil),           // 86: v1.ListAgentGitStashesRequest
-	(*ListAgentGitStashesResponse)(nil),          // 87: v1.ListAgentGitStashesResponse
-	(*UpdateAgentGitStashRequest)(nil),           // 88: v1.UpdateAgentGitStashRequest
-	(*UpdateAgentGitStashResponse)(nil),          // 89: v1.UpdateAgentGitStashResponse
-	(*RunAgentGitOperationRequest)(nil),          // 90: v1.RunAgentGitOperationRequest
-	(*RunAgentGitOperationResponse)(nil),         // 91: v1.RunAgentGitOperationResponse
-	(*AgentGitCommit)(nil),                       // 92: v1.AgentGitCommit
-	(*ListAgentGitLogRequest)(nil),               // 93: v1.ListAgentGitLogRequest
-	(*ListAgentGitLogResponse)(nil),              // 94: v1.ListAgentGitLogResponse
-	(*GetAgentGitCommitRequest)(nil),             // 95: v1.GetAgentGitCommitRequest
-	(*GetAgentGitCommitResponse)(nil),            // 96: v1.GetAgentGitCommitResponse
-	(*InitAgentGitRepoRequest)(nil),              // 97: v1.InitAgentGitRepoRequest
-	(*InitAgentGitRepoResponse)(nil),             // 98: v1.InitAgentGitRepoResponse
-	(*AgentFileEntry)(nil),                       // 99: v1.AgentFileEntry
-	(*ListAgentSessionFilesRequest)(nil),         // 100: v1.ListAgentSessionFilesRequest
-	(*ListAgentSessionFilesResponse)(nil),        // 101: v1.ListAgentSessionFilesResponse
-	(*ReadAgentSessionFileRequest)(nil),          // 102: v1.ReadAgentSessionFileRequest
-	(*ReadAgentSessionFileResponse)(nil),         // 103: v1.ReadAgentSessionFileResponse
-	(*AgentFileDownloadsRequest)(nil),            // 104: v1.AgentFileDownloadsRequest
-	(*AgentFileDownloads)(nil),                   // 105: v1.AgentFileDownloads
-	(*AgentUploadRequest)(nil),                   // 106: v1.AgentUploadRequest
-	(*SearchAgentFilesRequest)(nil),              // 107: v1.SearchAgentFilesRequest
-	(*SearchAgentFilesResponse)(nil),             // 108: v1.SearchAgentFilesResponse
-	(*SaveAgentFileRequest)(nil),                 // 109: v1.SaveAgentFileRequest
-	(*SaveAgentFileResponse)(nil),                // 110: v1.SaveAgentFileResponse
-	(*CreateAgentDirRequest)(nil),                // 111: v1.CreateAgentDirRequest
-	(*CreateAgentDirResponse)(nil),               // 112: v1.CreateAgentDirResponse
-	(*MoveAgentFileRequest)(nil),                 // 113: v1.MoveAgentFileRequest
-	(*MoveAgentFileResponse)(nil),                // 114: v1.MoveAgentFileResponse
-	(*DeleteAgentFilesRequest)(nil),              // 115: v1.DeleteAgentFilesRequest
-	(*DeleteAgentFilesResponse)(nil),             // 116: v1.DeleteAgentFilesResponse
-	(*GetAgentPreviewTokenRequest)(nil),          // 117: v1.GetAgentPreviewTokenRequest
-	(*GetAgentPreviewTokenResponse)(nil),         // 118: v1.GetAgentPreviewTokenResponse
-	(*AgentWorkspace)(nil),                       // 119: v1.AgentWorkspace
-	(*AgentDoc)(nil),                             // 120: v1.AgentDoc
-	(*ListAgentWorkspacesRequest)(nil),           // 121: v1.ListAgentWorkspacesRequest
-	(*ListAgentWorkspacesResponse)(nil),          // 122: v1.ListAgentWorkspacesResponse
-	(*CreateAgentWorkspaceRequest)(nil),          // 123: v1.CreateAgentWorkspaceRequest
-	(*CreateAgentWorkspaceResponse)(nil),         // 124: v1.CreateAgentWorkspaceResponse
-	(*UpdateAgentWorkspaceRequest)(nil),          // 125: v1.UpdateAgentWorkspaceRequest
-	(*UpdateAgentWorkspaceResponse)(nil),         // 126: v1.UpdateAgentWorkspaceResponse
-	(*DeleteAgentWorkspaceRequest)(nil),          // 127: v1.DeleteAgentWorkspaceRequest
-	(*DeleteAgentWorkspaceResponse)(nil),         // 128: v1.DeleteAgentWorkspaceResponse
-	(*AgentDir)(nil),                             // 129: v1.AgentDir
-	(*ListAgentDirsRequest)(nil),                 // 130: v1.ListAgentDirsRequest
-	(*ListAgentDirsResponse)(nil),                // 131: v1.ListAgentDirsResponse
-	(*BrowseAgentWorkspaceRequest)(nil),          // 132: v1.BrowseAgentWorkspaceRequest
-	(*BrowseAgentWorkspaceResponse)(nil),         // 133: v1.BrowseAgentWorkspaceResponse
-	(*ReadAgentWorkspaceFileRequest)(nil),        // 134: v1.ReadAgentWorkspaceFileRequest
-	(*GetAgentDocsRequest)(nil),                  // 135: v1.GetAgentDocsRequest
-	(*GetAgentDocsResponse)(nil),                 // 136: v1.GetAgentDocsResponse
-	(*AgentModelLevel)(nil),                      // 137: v1.AgentModelLevel
-	(*AgentModel)(nil),                           // 138: v1.AgentModel
-	(*AgentVendor)(nil),                          // 139: v1.AgentVendor
-	(*AgentProvider)(nil),                        // 140: v1.AgentProvider
-	(*AgentProxy)(nil),                           // 141: v1.AgentProxy
-	(*ListAgentProvidersRequest)(nil),            // 142: v1.ListAgentProvidersRequest
-	(*ListAgentProvidersResponse)(nil),           // 143: v1.ListAgentProvidersResponse
-	(*AgentSandbox)(nil),                         // 144: v1.AgentSandbox
-	(*CreateAgentProviderRequest)(nil),           // 145: v1.CreateAgentProviderRequest
-	(*CreateAgentProviderResponse)(nil),          // 146: v1.CreateAgentProviderResponse
-	(*UpdateAgentProviderRequest)(nil),           // 147: v1.UpdateAgentProviderRequest
-	(*UpdateAgentProviderResponse)(nil),          // 148: v1.UpdateAgentProviderResponse
-	(*DeleteAgentProviderRequest)(nil),           // 149: v1.DeleteAgentProviderRequest
-	(*DeleteAgentProviderResponse)(nil),          // 150: v1.DeleteAgentProviderResponse
-	(*TestAgentProviderRequest)(nil),             // 151: v1.TestAgentProviderRequest
-	(*AgentProviderTestResult)(nil),              // 152: v1.AgentProviderTestResult
-	(*TestAgentProviderResponse)(nil),            // 153: v1.TestAgentProviderResponse
-	(*FetchAgentProviderModelsRequest)(nil),      // 154: v1.FetchAgentProviderModelsRequest
-	(*FetchAgentProviderModelsResponse)(nil),     // 155: v1.FetchAgentProviderModelsResponse
-	(*AgentBalance)(nil),                         // 156: v1.AgentBalance
-	(*GetAgentProviderBalanceRequest)(nil),       // 157: v1.GetAgentProviderBalanceRequest
-	(*GetAgentProviderBalanceResponse)(nil),      // 158: v1.GetAgentProviderBalanceResponse
-	(*AgentMcpServer)(nil),                       // 159: v1.AgentMcpServer
-	(*ListAgentMcpServersRequest)(nil),           // 160: v1.ListAgentMcpServersRequest
-	(*ListAgentMcpServersResponse)(nil),          // 161: v1.ListAgentMcpServersResponse
-	(*CreateAgentMcpServerRequest)(nil),          // 162: v1.CreateAgentMcpServerRequest
-	(*CreateAgentMcpServerResponse)(nil),         // 163: v1.CreateAgentMcpServerResponse
-	(*UpdateAgentMcpServerRequest)(nil),          // 164: v1.UpdateAgentMcpServerRequest
-	(*UpdateAgentMcpServerResponse)(nil),         // 165: v1.UpdateAgentMcpServerResponse
-	(*DeleteAgentMcpServerRequest)(nil),          // 166: v1.DeleteAgentMcpServerRequest
-	(*DeleteAgentMcpServerResponse)(nil),         // 167: v1.DeleteAgentMcpServerResponse
-	(*SetAgentMcpDefaultRequest)(nil),            // 168: v1.SetAgentMcpDefaultRequest
-	(*SetAgentMcpDefaultResponse)(nil),           // 169: v1.SetAgentMcpDefaultResponse
-	(*ImportAgentMcpServersRequest)(nil),         // 170: v1.ImportAgentMcpServersRequest
-	(*ImportAgentMcpServersResponse)(nil),        // 171: v1.ImportAgentMcpServersResponse
-	(*AgentSkill)(nil),                           // 172: v1.AgentSkill
-	(*AgentSkillFile)(nil),                       // 173: v1.AgentSkillFile
-	(*ListAgentSkillsRequest)(nil),               // 174: v1.ListAgentSkillsRequest
-	(*ListAgentSkillsResponse)(nil),              // 175: v1.ListAgentSkillsResponse
-	(*GetAgentSkillRequest)(nil),                 // 176: v1.GetAgentSkillRequest
-	(*GetAgentSkillResponse)(nil),                // 177: v1.GetAgentSkillResponse
-	(*CreateAgentSkillRequest)(nil),              // 178: v1.CreateAgentSkillRequest
-	(*CreateAgentSkillResponse)(nil),             // 179: v1.CreateAgentSkillResponse
-	(*UpdateAgentSkillRequest)(nil),              // 180: v1.UpdateAgentSkillRequest
-	(*UpdateAgentSkillResponse)(nil),             // 181: v1.UpdateAgentSkillResponse
-	(*DeleteAgentSkillRequest)(nil),              // 182: v1.DeleteAgentSkillRequest
-	(*DeleteAgentSkillResponse)(nil),             // 183: v1.DeleteAgentSkillResponse
-	(*SetAgentSkillEnabledRequest)(nil),          // 184: v1.SetAgentSkillEnabledRequest
-	(*SetAgentSkillEnabledResponse)(nil),         // 185: v1.SetAgentSkillEnabledResponse
-	(*ImportAgentSkillRequest)(nil),              // 186: v1.ImportAgentSkillRequest
-	(*ImportAgentSkillResponse)(nil),             // 187: v1.ImportAgentSkillResponse
-	(*ListAgentUsersRequest)(nil),                // 188: v1.ListAgentUsersRequest
-	(*ListAgentUsersResponse)(nil),               // 189: v1.ListAgentUsersResponse
-	(*AgentRuntime)(nil),                         // 190: v1.AgentRuntime
-	(*AgentRunSettings)(nil),                     // 191: v1.AgentRunSettings
-	(*ListAgentRuntimesRequest)(nil),             // 192: v1.ListAgentRuntimesRequest
-	(*ListAgentRuntimesResponse)(nil),            // 193: v1.ListAgentRuntimesResponse
-	(*SetAgentRuntimeModeRequest)(nil),           // 194: v1.SetAgentRuntimeModeRequest
-	(*SetAgentRuntimeModeResponse)(nil),          // 195: v1.SetAgentRuntimeModeResponse
-	(*DetectAgentRuntimeRequest)(nil),            // 196: v1.DetectAgentRuntimeRequest
-	(*DetectAgentRuntimeResponse)(nil),           // 197: v1.DetectAgentRuntimeResponse
-	(*AgentRuntimeModelSetting)(nil),             // 198: v1.AgentRuntimeModelSetting
-	(*SetAgentRuntimeModelsRequest)(nil),         // 199: v1.SetAgentRuntimeModelsRequest
-	(*SetAgentRuntimeModelsResponse)(nil),        // 200: v1.SetAgentRuntimeModelsResponse
-	(*GetAgentRuntimeModelLevelsRequest)(nil),    // 201: v1.GetAgentRuntimeModelLevelsRequest
-	(*GetAgentRuntimeModelLevelsResponse)(nil),   // 202: v1.GetAgentRuntimeModelLevelsResponse
-	(*UpdateAgentRuntimeRequest)(nil),            // 203: v1.UpdateAgentRuntimeRequest
-	(*UpdateAgentRuntimeResponse)(nil),           // 204: v1.UpdateAgentRuntimeResponse
-	(*CreateAgentRuntimeRequest)(nil),            // 205: v1.CreateAgentRuntimeRequest
-	(*CreateAgentRuntimeResponse)(nil),           // 206: v1.CreateAgentRuntimeResponse
-	(*DeleteAgentRuntimeRequest)(nil),            // 207: v1.DeleteAgentRuntimeRequest
-	(*DeleteAgentRuntimeResponse)(nil),           // 208: v1.DeleteAgentRuntimeResponse
-	(*UpdateAgentRunSettingsRequest)(nil),        // 209: v1.UpdateAgentRunSettingsRequest
-	(*UpdateAgentRunSettingsResponse)(nil),       // 210: v1.UpdateAgentRunSettingsResponse
-	(*SetAgentRuntimeProxyRequest)(nil),          // 211: v1.SetAgentRuntimeProxyRequest
-	(*SetAgentRuntimeProxyResponse)(nil),         // 212: v1.SetAgentRuntimeProxyResponse
-	(*TestAgentProxyRequest)(nil),                // 213: v1.TestAgentProxyRequest
-	(*TestAgentProxyResponse)(nil),               // 214: v1.TestAgentProxyResponse
-	(*UpdateAgentSandboxRequest)(nil),            // 215: v1.UpdateAgentSandboxRequest
-	(*UpdateAgentSandboxResponse)(nil),           // 216: v1.UpdateAgentSandboxResponse
-	(*AgentNotifyChannel)(nil),                   // 217: v1.AgentNotifyChannel
-	(*AgentNotifyEvents)(nil),                    // 218: v1.AgentNotifyEvents
-	(*GetAgentNotifyRequest)(nil),                // 219: v1.GetAgentNotifyRequest
-	(*GetAgentNotifyResponse)(nil),               // 220: v1.GetAgentNotifyResponse
-	(*UpdateAgentNotifyEventsRequest)(nil),       // 221: v1.UpdateAgentNotifyEventsRequest
-	(*UpdateAgentNotifyEventsResponse)(nil),      // 222: v1.UpdateAgentNotifyEventsResponse
-	(*SaveAgentNotifyChannelRequest)(nil),        // 223: v1.SaveAgentNotifyChannelRequest
-	(*SaveAgentNotifyChannelResponse)(nil),       // 224: v1.SaveAgentNotifyChannelResponse
-	(*SetAgentNotifyChannelEnabledRequest)(nil),  // 225: v1.SetAgentNotifyChannelEnabledRequest
-	(*SetAgentNotifyChannelEnabledResponse)(nil), // 226: v1.SetAgentNotifyChannelEnabledResponse
-	(*DeleteAgentNotifyChannelRequest)(nil),      // 227: v1.DeleteAgentNotifyChannelRequest
-	(*DeleteAgentNotifyChannelResponse)(nil),     // 228: v1.DeleteAgentNotifyChannelResponse
-	(*AgentNotifyOwner)(nil),                     // 229: v1.AgentNotifyOwner
-	(*ListAgentNotifyRequest)(nil),               // 230: v1.ListAgentNotifyRequest
-	(*ListAgentNotifyResponse)(nil),              // 231: v1.ListAgentNotifyResponse
-	(*TestAgentNotifyChannelRequest)(nil),        // 232: v1.TestAgentNotifyChannelRequest
-	(*TestAgentNotifyChannelResponse)(nil),       // 233: v1.TestAgentNotifyChannelResponse
-	(*PublicAgentApprovalRequest)(nil),           // 234: v1.PublicAgentApprovalRequest
-	(*PublicAgentApprovalResponse)(nil),          // 235: v1.PublicAgentApprovalResponse
-	(*PublicResolveAgentApprovalRequest)(nil),    // 236: v1.PublicResolveAgentApprovalRequest
-	(*PublicResolveAgentApprovalResponse)(nil),   // 237: v1.PublicResolveAgentApprovalResponse
-	nil,                           // 238: v1.ListAgentSessionsResponse.ForkCountsEntry
-	nil,                           // 239: v1.AgentNotifyChannel.FieldsEntry
-	nil,                           // 240: v1.SaveAgentNotifyChannelRequest.FieldsEntry
-	nil,                           // 241: v1.TestAgentNotifyChannelRequest.FieldsEntry
-	(*timestamppb.Timestamp)(nil), // 242: google.protobuf.Timestamp
-	(*UploadInfo)(nil),            // 243: v1.UploadInfo
+	(AgentRunStatus)(0),                     // 0: v1.AgentRunStatus
+	(AgentReviewTarget)(0),                  // 1: v1.AgentReviewTarget
+	(AgentGoalStatus)(0),                    // 2: v1.AgentGoalStatus
+	(AgentToolKind)(0),                      // 3: v1.AgentToolKind
+	(AgentToolStatus)(0),                    // 4: v1.AgentToolStatus
+	(AgentWebAction)(0),                     // 5: v1.AgentWebAction
+	(AgentPlanStepStatus)(0),                // 6: v1.AgentPlanStepStatus
+	(AgentRequestKind)(0),                   // 7: v1.AgentRequestKind
+	(AgentDecision)(0),                      // 8: v1.AgentDecision
+	(AgentPermissionKind)(0),                // 9: v1.AgentPermissionKind
+	(AgentPermissionScope)(0),               // 10: v1.AgentPermissionScope
+	(AgentRequestOutcome)(0),                // 11: v1.AgentRequestOutcome
+	(AgentSubagentStatus)(0),                // 12: v1.AgentSubagentStatus
+	(AgentHookStatus)(0),                    // 13: v1.AgentHookStatus
+	(AgentTurnStatus)(0),                    // 14: v1.AgentTurnStatus
+	(AgentNoticeKind)(0),                    // 15: v1.AgentNoticeKind
+	(AgentDeltaKind)(0),                     // 16: v1.AgentDeltaKind
+	(*AgentThread)(nil),                     // 17: v1.AgentThread
+	(*ListAgentThreadsRequest)(nil),         // 18: v1.ListAgentThreadsRequest
+	(*ListAgentThreadsResponse)(nil),        // 19: v1.ListAgentThreadsResponse
+	(*GetAgentThreadRequest)(nil),           // 20: v1.GetAgentThreadRequest
+	(*GetAgentLiveStateRequest)(nil),        // 21: v1.GetAgentLiveStateRequest
+	(*AgentAttachment)(nil),                 // 22: v1.AgentAttachment
+	(*CreateAgentThreadRequest)(nil),        // 23: v1.CreateAgentThreadRequest
+	(*SendAgentMessageRequest)(nil),         // 24: v1.SendAgentMessageRequest
+	(*SendAgentMessageResponse)(nil),        // 25: v1.SendAgentMessageResponse
+	(*SteerAgentThreadRequest)(nil),         // 26: v1.SteerAgentThreadRequest
+	(*SteerAgentThreadResponse)(nil),        // 27: v1.SteerAgentThreadResponse
+	(*WithdrawAgentMessageRequest)(nil),     // 28: v1.WithdrawAgentMessageRequest
+	(*WithdrawAgentMessageResponse)(nil),    // 29: v1.WithdrawAgentMessageResponse
+	(*SendQueuedAgentMessageRequest)(nil),   // 30: v1.SendQueuedAgentMessageRequest
+	(*SendQueuedAgentMessageResponse)(nil),  // 31: v1.SendQueuedAgentMessageResponse
+	(*InterruptAgentThreadRequest)(nil),     // 32: v1.InterruptAgentThreadRequest
+	(*InterruptAgentThreadResponse)(nil),    // 33: v1.InterruptAgentThreadResponse
+	(*StopAgentTaskRequest)(nil),            // 34: v1.StopAgentTaskRequest
+	(*StopAgentTaskResponse)(nil),           // 35: v1.StopAgentTaskResponse
+	(*UpdateAgentThreadOptionsRequest)(nil), // 36: v1.UpdateAgentThreadOptionsRequest
+	(*RenameAgentThreadRequest)(nil),        // 37: v1.RenameAgentThreadRequest
+	(*RenameAgentThreadResponse)(nil),       // 38: v1.RenameAgentThreadResponse
+	(*PinAgentThreadRequest)(nil),           // 39: v1.PinAgentThreadRequest
+	(*PinAgentThreadResponse)(nil),          // 40: v1.PinAgentThreadResponse
+	(*ArchiveAgentThreadsRequest)(nil),      // 41: v1.ArchiveAgentThreadsRequest
+	(*ArchiveAgentThreadsResponse)(nil),     // 42: v1.ArchiveAgentThreadsResponse
+	(*DeleteAgentThreadsRequest)(nil),       // 43: v1.DeleteAgentThreadsRequest
+	(*DeleteAgentThreadsResponse)(nil),      // 44: v1.DeleteAgentThreadsResponse
+	(*ForkAgentThreadRequest)(nil),          // 45: v1.ForkAgentThreadRequest
+	(*PreviewAgentRewindRequest)(nil),       // 46: v1.PreviewAgentRewindRequest
+	(*PreviewAgentRewindResponse)(nil),      // 47: v1.PreviewAgentRewindResponse
+	(*RewindAgentThreadRequest)(nil),        // 48: v1.RewindAgentThreadRequest
+	(*RewindAgentThreadResponse)(nil),       // 49: v1.RewindAgentThreadResponse
+	(*ReviewAgentThreadRequest)(nil),        // 50: v1.ReviewAgentThreadRequest
+	(*ReviewAgentThreadResponse)(nil),       // 51: v1.ReviewAgentThreadResponse
+	(*CompactAgentThreadRequest)(nil),       // 52: v1.CompactAgentThreadRequest
+	(*CompactAgentThreadResponse)(nil),      // 53: v1.CompactAgentThreadResponse
+	(*GetAgentContextUsageRequest)(nil),     // 54: v1.GetAgentContextUsageRequest
+	(*AgentContextCategory)(nil),            // 55: v1.AgentContextCategory
+	(*AgentContextFile)(nil),                // 56: v1.AgentContextFile
+	(*AgentContextServer)(nil),              // 57: v1.AgentContextServer
+	(*AgentContextLevel)(nil),               // 58: v1.AgentContextLevel
+	(*AgentContextUsage)(nil),               // 59: v1.AgentContextUsage
+	(*AgentGoal)(nil),                       // 60: v1.AgentGoal
+	(*SetAgentGoalRequest)(nil),             // 61: v1.SetAgentGoalRequest
+	(*ClearAgentGoalRequest)(nil),           // 62: v1.ClearAgentGoalRequest
+	(*ClearAgentGoalResponse)(nil),          // 63: v1.ClearAgentGoalResponse
+	(*RefreshAgentThreadLimitsRequest)(nil), // 64: v1.RefreshAgentThreadLimitsRequest
+	(*GetAgentThreadHistoryRequest)(nil),    // 65: v1.GetAgentThreadHistoryRequest
+	(*GetAgentSubagentHistoryRequest)(nil),  // 66: v1.GetAgentSubagentHistoryRequest
+	(*AgentThreadHistory)(nil),              // 67: v1.AgentThreadHistory
+	(*SyncAgentThreadsRequest)(nil),         // 68: v1.SyncAgentThreadsRequest
+	(*AgentSyncFailure)(nil),                // 69: v1.AgentSyncFailure
+	(*SyncAgentThreadsResponse)(nil),        // 70: v1.SyncAgentThreadsResponse
+	(*AgentEvent)(nil),                      // 71: v1.AgentEvent
+	(*AgentUserMessage)(nil),                // 72: v1.AgentUserMessage
+	(*AgentMessageAttachment)(nil),          // 73: v1.AgentMessageAttachment
+	(*AgentText)(nil),                       // 74: v1.AgentText
+	(*AgentCommandAction)(nil),              // 75: v1.AgentCommandAction
+	(*AgentToolCall)(nil),                   // 76: v1.AgentToolCall
+	(*AgentPlanStep)(nil),                   // 77: v1.AgentPlanStep
+	(*AgentPlan)(nil),                       // 78: v1.AgentPlan
+	(*AgentPermission)(nil),                 // 79: v1.AgentPermission
+	(*AgentQuestionOption)(nil),             // 80: v1.AgentQuestionOption
+	(*AgentQuestion)(nil),                   // 81: v1.AgentQuestion
+	(*AgentRequest)(nil),                    // 82: v1.AgentRequest
+	(*AgentAnswer)(nil),                     // 83: v1.AgentAnswer
+	(*AgentRequestUpdate)(nil),              // 84: v1.AgentRequestUpdate
+	(*RespondAgentRequestRequest)(nil),      // 85: v1.RespondAgentRequestRequest
+	(*RespondAgentRequestResponse)(nil),     // 86: v1.RespondAgentRequestResponse
+	(*AgentSubagentRun)(nil),                // 87: v1.AgentSubagentRun
+	(*AgentRelay)(nil),                      // 88: v1.AgentRelay
+	(*AgentHookRun)(nil),                    // 89: v1.AgentHookRun
+	(*AgentUsage)(nil),                      // 90: v1.AgentUsage
+	(*AgentTurn)(nil),                       // 91: v1.AgentTurn
+	(*AgentNotice)(nil),                     // 92: v1.AgentNotice
+	(*AgentReview)(nil),                     // 93: v1.AgentReview
+	(*AgentDelta)(nil),                      // 94: v1.AgentDelta
+	(*AgentQueuedMessage)(nil),              // 95: v1.AgentQueuedMessage
+	(*AgentLiveState)(nil),                  // 96: v1.AgentLiveState
+	(*AgentStreamMessage)(nil),              // 97: v1.AgentStreamMessage
+	(*AgentLimitsChanged)(nil),              // 98: v1.AgentLimitsChanged
+	(AgentAdapter)(0),                       // 99: v1.AgentAdapter
+	(*AgentAccountRef)(nil),                 // 100: v1.AgentAccountRef
+	(*AgentOptions)(nil),                    // 101: v1.AgentOptions
+	(*timestamppb.Timestamp)(nil),           // 102: google.protobuf.Timestamp
+	(AgentHookEvent)(0),                     // 103: v1.AgentHookEvent
+	(*AgentCommand)(nil),                    // 104: v1.AgentCommand
+	(*AgentModel)(nil),                      // 105: v1.AgentModel
+	(*AgentMode)(nil),                       // 106: v1.AgentMode
+	(*AgentLimits)(nil),                     // 107: v1.AgentLimits
 }
 var file_v1_agent_proto_depIdxs = []int32{
-	4,   // 0: v1.GetAgentOptionsResponse.runtimes:type_name -> v1.AgentRuntimeOptions
-	5,   // 1: v1.AgentRuntimeOptions.providers:type_name -> v1.AgentProviderOptions
-	7,   // 2: v1.AgentRuntimeOptions.modes:type_name -> v1.AgentChoice
-	8,   // 3: v1.AgentRuntimeOptions.caps:type_name -> v1.AgentCapabilities
-	6,   // 4: v1.AgentProviderOptions.models:type_name -> v1.AgentModelOption
-	7,   // 5: v1.AgentModelOption.efforts:type_name -> v1.AgentChoice
-	242, // 6: v1.AgentProcess.started_at:type_name -> google.protobuf.Timestamp
-	13,  // 7: v1.AgentProcess.subagents:type_name -> v1.AgentProcessSubagent
-	242, // 8: v1.AgentSession.active_at:type_name -> google.protobuf.Timestamp
-	242, // 9: v1.AgentSession.create_time:type_name -> google.protobuf.Timestamp
-	11,  // 10: v1.AgentSession.usage:type_name -> v1.AgentUsage
-	11,  // 11: v1.AgentSession.last_usage:type_name -> v1.AgentUsage
-	17,  // 12: v1.GetAgentSidebarResponse.workspaces:type_name -> v1.AgentSidebarWorkspace
-	14,  // 13: v1.GetAgentSidebarResponse.sessions:type_name -> v1.AgentSession
-	14,  // 14: v1.ListAgentSessionsResponse.sessions:type_name -> v1.AgentSession
-	16,  // 15: v1.ListAgentSessionsResponse.users:type_name -> v1.AgentUser
-	238, // 16: v1.ListAgentSessionsResponse.fork_counts:type_name -> v1.ListAgentSessionsResponse.ForkCountsEntry
-	22,  // 17: v1.CreateAgentSessionRequest.attachments:type_name -> v1.AgentAttachment
-	14,  // 18: v1.CreateAgentSessionResponse.session:type_name -> v1.AgentSession
-	14,  // 19: v1.GetAgentSessionResponse.session:type_name -> v1.AgentSession
-	15,  // 20: v1.GetAgentSessionResponse.detail:type_name -> v1.AgentSessionDetail
-	12,  // 21: v1.GetAgentSessionProcessResponse.process:type_name -> v1.AgentProcess
-	22,  // 22: v1.PromptAgentSessionRequest.attachments:type_name -> v1.AgentAttachment
-	14,  // 23: v1.SetAgentSessionOptionResponse.session:type_name -> v1.AgentSession
-	14,  // 24: v1.ForkAgentSessionResponse.session:type_name -> v1.AgentSession
-	57,  // 25: v1.ExportAgentSessionsResponse.sessions:type_name -> v1.AgentSessionExport
-	14,  // 26: v1.AgentSessionExport.session:type_name -> v1.AgentSession
-	58,  // 27: v1.AgentGitStatus.staged:type_name -> v1.AgentGitFile
-	58,  // 28: v1.AgentGitStatus.unstaged:type_name -> v1.AgentGitFile
-	58,  // 29: v1.AgentGitStatus.conflicted:type_name -> v1.AgentGitFile
-	59,  // 30: v1.GetAgentGitStatusResponse.repos:type_name -> v1.AgentGitStatus
-	242, // 31: v1.AgentGitBranch.date:type_name -> google.protobuf.Timestamp
-	242, // 32: v1.AgentGitTag.date:type_name -> google.protobuf.Timestamp
-	74,  // 33: v1.ListAgentGitRefsResponse.branches:type_name -> v1.AgentGitBranch
-	74,  // 34: v1.ListAgentGitRefsResponse.remote_branches:type_name -> v1.AgentGitBranch
-	75,  // 35: v1.ListAgentGitRefsResponse.tags:type_name -> v1.AgentGitTag
-	76,  // 36: v1.ListAgentGitRefsResponse.remotes:type_name -> v1.AgentGitRemote
-	242, // 37: v1.AgentGitStash.date:type_name -> google.protobuf.Timestamp
-	85,  // 38: v1.ListAgentGitStashesResponse.stashes:type_name -> v1.AgentGitStash
-	242, // 39: v1.AgentGitCommit.date:type_name -> google.protobuf.Timestamp
-	92,  // 40: v1.ListAgentGitLogResponse.commits:type_name -> v1.AgentGitCommit
-	92,  // 41: v1.GetAgentGitCommitResponse.commit:type_name -> v1.AgentGitCommit
-	242, // 42: v1.GetAgentGitCommitResponse.commit_date:type_name -> google.protobuf.Timestamp
-	58,  // 43: v1.GetAgentGitCommitResponse.files:type_name -> v1.AgentGitFile
-	242, // 44: v1.AgentFileEntry.mod_time:type_name -> google.protobuf.Timestamp
-	99,  // 45: v1.ListAgentSessionFilesResponse.entries:type_name -> v1.AgentFileEntry
-	242, // 46: v1.AgentWorkspace.active_at:type_name -> google.protobuf.Timestamp
-	119, // 47: v1.ListAgentWorkspacesResponse.workspaces:type_name -> v1.AgentWorkspace
-	16,  // 48: v1.ListAgentWorkspacesResponse.users:type_name -> v1.AgentUser
-	120, // 49: v1.CreateAgentWorkspaceRequest.docs:type_name -> v1.AgentDoc
-	119, // 50: v1.CreateAgentWorkspaceResponse.workspace:type_name -> v1.AgentWorkspace
-	120, // 51: v1.UpdateAgentWorkspaceRequest.docs:type_name -> v1.AgentDoc
-	119, // 52: v1.UpdateAgentWorkspaceResponse.workspace:type_name -> v1.AgentWorkspace
-	129, // 53: v1.ListAgentDirsResponse.dirs:type_name -> v1.AgentDir
-	99,  // 54: v1.BrowseAgentWorkspaceResponse.entries:type_name -> v1.AgentFileEntry
-	120, // 55: v1.GetAgentDocsResponse.docs:type_name -> v1.AgentDoc
-	137, // 56: v1.AgentModel.levels:type_name -> v1.AgentModelLevel
-	138, // 57: v1.AgentProvider.models:type_name -> v1.AgentModel
-	0,   // 58: v1.AgentProvider.env:type_name -> v1.AgentKV
-	242, // 59: v1.AgentProvider.tested_at:type_name -> google.protobuf.Timestamp
-	141, // 60: v1.AgentProvider.proxy:type_name -> v1.AgentProxy
-	140, // 61: v1.ListAgentProvidersResponse.providers:type_name -> v1.AgentProvider
-	139, // 62: v1.ListAgentProvidersResponse.vendors:type_name -> v1.AgentVendor
-	16,  // 63: v1.ListAgentProvidersResponse.users:type_name -> v1.AgentUser
-	144, // 64: v1.ListAgentProvidersResponse.sandbox:type_name -> v1.AgentSandbox
-	140, // 65: v1.CreateAgentProviderRequest.provider:type_name -> v1.AgentProvider
-	140, // 66: v1.CreateAgentProviderResponse.provider:type_name -> v1.AgentProvider
-	140, // 67: v1.UpdateAgentProviderRequest.provider:type_name -> v1.AgentProvider
-	140, // 68: v1.UpdateAgentProviderResponse.provider:type_name -> v1.AgentProvider
-	140, // 69: v1.TestAgentProviderRequest.draft:type_name -> v1.AgentProvider
-	152, // 70: v1.TestAgentProviderResponse.results:type_name -> v1.AgentProviderTestResult
-	141, // 71: v1.FetchAgentProviderModelsRequest.proxy:type_name -> v1.AgentProxy
-	138, // 72: v1.FetchAgentProviderModelsResponse.models:type_name -> v1.AgentModel
-	156, // 73: v1.GetAgentProviderBalanceResponse.balances:type_name -> v1.AgentBalance
-	1,   // 74: v1.AgentMcpServer.env:type_name -> v1.AgentSecretKV
-	1,   // 75: v1.AgentMcpServer.headers:type_name -> v1.AgentSecretKV
-	242, // 76: v1.AgentMcpServer.tested_at:type_name -> google.protobuf.Timestamp
-	159, // 77: v1.ListAgentMcpServersResponse.servers:type_name -> v1.AgentMcpServer
-	16,  // 78: v1.ListAgentMcpServersResponse.users:type_name -> v1.AgentUser
-	159, // 79: v1.CreateAgentMcpServerRequest.server:type_name -> v1.AgentMcpServer
-	159, // 80: v1.CreateAgentMcpServerResponse.server:type_name -> v1.AgentMcpServer
-	159, // 81: v1.UpdateAgentMcpServerRequest.server:type_name -> v1.AgentMcpServer
-	159, // 82: v1.UpdateAgentMcpServerResponse.server:type_name -> v1.AgentMcpServer
-	159, // 83: v1.ImportAgentMcpServersResponse.servers:type_name -> v1.AgentMcpServer
-	172, // 84: v1.ListAgentSkillsResponse.skills:type_name -> v1.AgentSkill
-	16,  // 85: v1.ListAgentSkillsResponse.users:type_name -> v1.AgentUser
-	172, // 86: v1.GetAgentSkillResponse.skill:type_name -> v1.AgentSkill
-	173, // 87: v1.GetAgentSkillResponse.files:type_name -> v1.AgentSkillFile
-	173, // 88: v1.CreateAgentSkillRequest.files:type_name -> v1.AgentSkillFile
-	172, // 89: v1.CreateAgentSkillResponse.skill:type_name -> v1.AgentSkill
-	173, // 90: v1.UpdateAgentSkillRequest.files:type_name -> v1.AgentSkillFile
-	172, // 91: v1.UpdateAgentSkillResponse.skill:type_name -> v1.AgentSkill
-	172, // 92: v1.ImportAgentSkillResponse.skills:type_name -> v1.AgentSkill
-	16,  // 93: v1.ListAgentUsersResponse.users:type_name -> v1.AgentUser
-	242, // 94: v1.AgentRuntime.detected_at:type_name -> google.protobuf.Timestamp
-	8,   // 95: v1.AgentRuntime.caps:type_name -> v1.AgentCapabilities
-	6,   // 96: v1.AgentRuntime.models:type_name -> v1.AgentModelOption
-	141, // 97: v1.AgentRuntime.proxy:type_name -> v1.AgentProxy
-	190, // 98: v1.ListAgentRuntimesResponse.runtimes:type_name -> v1.AgentRuntime
-	191, // 99: v1.ListAgentRuntimesResponse.settings:type_name -> v1.AgentRunSettings
-	144, // 100: v1.ListAgentRuntimesResponse.sandbox:type_name -> v1.AgentSandbox
-	190, // 101: v1.SetAgentRuntimeModeResponse.runtime:type_name -> v1.AgentRuntime
-	190, // 102: v1.DetectAgentRuntimeResponse.runtime:type_name -> v1.AgentRuntime
-	137, // 103: v1.AgentRuntimeModelSetting.levels:type_name -> v1.AgentModelLevel
-	198, // 104: v1.SetAgentRuntimeModelsRequest.models:type_name -> v1.AgentRuntimeModelSetting
-	190, // 105: v1.SetAgentRuntimeModelsResponse.runtime:type_name -> v1.AgentRuntime
-	137, // 106: v1.GetAgentRuntimeModelLevelsResponse.levels:type_name -> v1.AgentModelLevel
-	190, // 107: v1.UpdateAgentRuntimeResponse.runtime:type_name -> v1.AgentRuntime
-	190, // 108: v1.CreateAgentRuntimeResponse.runtime:type_name -> v1.AgentRuntime
-	191, // 109: v1.UpdateAgentRunSettingsRequest.settings:type_name -> v1.AgentRunSettings
-	191, // 110: v1.UpdateAgentRunSettingsResponse.settings:type_name -> v1.AgentRunSettings
-	141, // 111: v1.SetAgentRuntimeProxyRequest.proxy:type_name -> v1.AgentProxy
-	190, // 112: v1.SetAgentRuntimeProxyResponse.runtime:type_name -> v1.AgentRuntime
-	141, // 113: v1.TestAgentProxyRequest.proxy:type_name -> v1.AgentProxy
-	144, // 114: v1.UpdateAgentSandboxResponse.sandbox:type_name -> v1.AgentSandbox
-	239, // 115: v1.AgentNotifyChannel.fields:type_name -> v1.AgentNotifyChannel.FieldsEntry
-	218, // 116: v1.GetAgentNotifyResponse.events:type_name -> v1.AgentNotifyEvents
-	217, // 117: v1.GetAgentNotifyResponse.channels:type_name -> v1.AgentNotifyChannel
-	218, // 118: v1.UpdateAgentNotifyEventsRequest.events:type_name -> v1.AgentNotifyEvents
-	240, // 119: v1.SaveAgentNotifyChannelRequest.fields:type_name -> v1.SaveAgentNotifyChannelRequest.FieldsEntry
-	217, // 120: v1.SaveAgentNotifyChannelResponse.channel:type_name -> v1.AgentNotifyChannel
-	218, // 121: v1.AgentNotifyOwner.events:type_name -> v1.AgentNotifyEvents
-	217, // 122: v1.AgentNotifyOwner.channels:type_name -> v1.AgentNotifyChannel
-	229, // 123: v1.ListAgentNotifyResponse.items:type_name -> v1.AgentNotifyOwner
-	16,  // 124: v1.ListAgentNotifyResponse.users:type_name -> v1.AgentUser
-	241, // 125: v1.TestAgentNotifyChannelRequest.fields:type_name -> v1.TestAgentNotifyChannelRequest.FieldsEntry
-	7,   // 126: v1.PublicAgentApprovalResponse.options:type_name -> v1.AgentChoice
-	2,   // 127: v1.AgentService.GetAgentOptions:input_type -> v1.GetAgentOptionsRequest
-	9,   // 128: v1.AgentService.GetAgentOverview:input_type -> v1.GetAgentOverviewRequest
-	18,  // 129: v1.AgentService.GetAgentSidebar:input_type -> v1.GetAgentSidebarRequest
-	20,  // 130: v1.AgentService.ListAgentSessions:input_type -> v1.ListAgentSessionsRequest
-	23,  // 131: v1.AgentService.CreateAgentSession:input_type -> v1.CreateAgentSessionRequest
-	25,  // 132: v1.AgentService.GetAgentSession:input_type -> v1.GetAgentSessionRequest
-	27,  // 133: v1.AgentService.GetAgentSessionProcess:input_type -> v1.GetAgentSessionProcessRequest
-	29,  // 134: v1.AgentService.PromptAgentSession:input_type -> v1.PromptAgentSessionRequest
-	31,  // 135: v1.AgentService.CancelAgentSession:input_type -> v1.CancelAgentSessionRequest
-	35,  // 136: v1.AgentService.DeleteAgentQueuedPrompt:input_type -> v1.DeleteAgentQueuedPromptRequest
-	37,  // 137: v1.AgentService.SendAgentQueuedPrompt:input_type -> v1.SendAgentQueuedPromptRequest
-	33,  // 138: v1.AgentService.StopAgentSessionItem:input_type -> v1.StopAgentSessionItemRequest
-	39,  // 139: v1.AgentService.ResolveAgentPermission:input_type -> v1.ResolveAgentPermissionRequest
-	41,  // 140: v1.AgentService.SetAgentSessionOption:input_type -> v1.SetAgentSessionOptionRequest
-	43,  // 141: v1.AgentService.RenameAgentSession:input_type -> v1.RenameAgentSessionRequest
-	45,  // 142: v1.AgentService.ForkAgentSession:input_type -> v1.ForkAgentSessionRequest
-	47,  // 143: v1.AgentService.DetachAgentSession:input_type -> v1.DetachAgentSessionRequest
-	49,  // 144: v1.AgentService.ArchiveAgentSessions:input_type -> v1.ArchiveAgentSessionsRequest
-	51,  // 145: v1.AgentService.DeleteAgentSessions:input_type -> v1.DeleteAgentSessionsRequest
-	53,  // 146: v1.AgentService.PurgeAgentSessions:input_type -> v1.PurgeAgentSessionsRequest
-	55,  // 147: v1.AgentService.ExportAgentSessions:input_type -> v1.ExportAgentSessionsRequest
-	60,  // 148: v1.AgentService.GetAgentGitStatus:input_type -> v1.GetAgentGitStatusRequest
-	62,  // 149: v1.AgentService.GetAgentGitDiff:input_type -> v1.GetAgentGitDiffRequest
-	64,  // 150: v1.AgentService.UpdateAgentGitFiles:input_type -> v1.UpdateAgentGitFilesRequest
-	66,  // 151: v1.AgentService.ApplyAgentGitLines:input_type -> v1.ApplyAgentGitLinesRequest
-	68,  // 152: v1.AgentService.CommitAgentGit:input_type -> v1.CommitAgentGitRequest
-	70,  // 153: v1.AgentService.GenerateAgentGitMessage:input_type -> v1.GenerateAgentGitMessageRequest
-	72,  // 154: v1.AgentService.ResetAgentGit:input_type -> v1.ResetAgentGitRequest
-	77,  // 155: v1.AgentService.ListAgentGitRefs:input_type -> v1.ListAgentGitRefsRequest
-	79,  // 156: v1.AgentService.UpdateAgentGitRef:input_type -> v1.UpdateAgentGitRefRequest
-	81,  // 157: v1.AgentService.SyncAgentGit:input_type -> v1.SyncAgentGitRequest
-	83,  // 158: v1.AgentService.UpdateAgentGitRemote:input_type -> v1.UpdateAgentGitRemoteRequest
-	86,  // 159: v1.AgentService.ListAgentGitStashes:input_type -> v1.ListAgentGitStashesRequest
-	88,  // 160: v1.AgentService.UpdateAgentGitStash:input_type -> v1.UpdateAgentGitStashRequest
-	90,  // 161: v1.AgentService.RunAgentGitOperation:input_type -> v1.RunAgentGitOperationRequest
-	93,  // 162: v1.AgentService.ListAgentGitLog:input_type -> v1.ListAgentGitLogRequest
-	95,  // 163: v1.AgentService.GetAgentGitCommit:input_type -> v1.GetAgentGitCommitRequest
-	97,  // 164: v1.AgentService.InitAgentGitRepo:input_type -> v1.InitAgentGitRepoRequest
-	100, // 165: v1.AgentService.ListAgentSessionFiles:input_type -> v1.ListAgentSessionFilesRequest
-	102, // 166: v1.AgentService.ReadAgentSessionFile:input_type -> v1.ReadAgentSessionFileRequest
-	104, // 167: v1.AgentService.CreateAgentFileDownloads:input_type -> v1.AgentFileDownloadsRequest
-	106, // 168: v1.AgentService.CreateAgentUpload:input_type -> v1.AgentUploadRequest
-	107, // 169: v1.AgentService.SearchAgentFiles:input_type -> v1.SearchAgentFilesRequest
-	109, // 170: v1.AgentService.SaveAgentFile:input_type -> v1.SaveAgentFileRequest
-	111, // 171: v1.AgentService.CreateAgentDir:input_type -> v1.CreateAgentDirRequest
-	113, // 172: v1.AgentService.MoveAgentFile:input_type -> v1.MoveAgentFileRequest
-	115, // 173: v1.AgentService.DeleteAgentFiles:input_type -> v1.DeleteAgentFilesRequest
-	117, // 174: v1.AgentService.GetAgentPreviewToken:input_type -> v1.GetAgentPreviewTokenRequest
-	121, // 175: v1.AgentService.ListAgentWorkspaces:input_type -> v1.ListAgentWorkspacesRequest
-	123, // 176: v1.AgentService.CreateAgentWorkspace:input_type -> v1.CreateAgentWorkspaceRequest
-	125, // 177: v1.AgentService.UpdateAgentWorkspace:input_type -> v1.UpdateAgentWorkspaceRequest
-	127, // 178: v1.AgentService.DeleteAgentWorkspace:input_type -> v1.DeleteAgentWorkspaceRequest
-	130, // 179: v1.AgentService.ListAgentDirs:input_type -> v1.ListAgentDirsRequest
-	132, // 180: v1.AgentService.BrowseAgentWorkspace:input_type -> v1.BrowseAgentWorkspaceRequest
-	134, // 181: v1.AgentService.ReadAgentWorkspaceFile:input_type -> v1.ReadAgentWorkspaceFileRequest
-	135, // 182: v1.AgentService.GetAgentDocs:input_type -> v1.GetAgentDocsRequest
-	142, // 183: v1.AgentService.ListAgentProviders:input_type -> v1.ListAgentProvidersRequest
-	145, // 184: v1.AgentService.CreateAgentProvider:input_type -> v1.CreateAgentProviderRequest
-	147, // 185: v1.AgentService.UpdateAgentProvider:input_type -> v1.UpdateAgentProviderRequest
-	149, // 186: v1.AgentService.DeleteAgentProvider:input_type -> v1.DeleteAgentProviderRequest
-	151, // 187: v1.AgentService.TestAgentProvider:input_type -> v1.TestAgentProviderRequest
-	154, // 188: v1.AgentService.FetchAgentProviderModels:input_type -> v1.FetchAgentProviderModelsRequest
-	157, // 189: v1.AgentService.GetAgentProviderBalance:input_type -> v1.GetAgentProviderBalanceRequest
-	160, // 190: v1.AgentService.ListAgentMcpServers:input_type -> v1.ListAgentMcpServersRequest
-	162, // 191: v1.AgentService.CreateAgentMcpServer:input_type -> v1.CreateAgentMcpServerRequest
-	164, // 192: v1.AgentService.UpdateAgentMcpServer:input_type -> v1.UpdateAgentMcpServerRequest
-	166, // 193: v1.AgentService.DeleteAgentMcpServer:input_type -> v1.DeleteAgentMcpServerRequest
-	168, // 194: v1.AgentService.SetAgentMcpDefault:input_type -> v1.SetAgentMcpDefaultRequest
-	170, // 195: v1.AgentService.ImportAgentMcpServers:input_type -> v1.ImportAgentMcpServersRequest
-	174, // 196: v1.AgentService.ListAgentSkills:input_type -> v1.ListAgentSkillsRequest
-	176, // 197: v1.AgentService.GetAgentSkill:input_type -> v1.GetAgentSkillRequest
-	178, // 198: v1.AgentService.CreateAgentSkill:input_type -> v1.CreateAgentSkillRequest
-	180, // 199: v1.AgentService.UpdateAgentSkill:input_type -> v1.UpdateAgentSkillRequest
-	182, // 200: v1.AgentService.DeleteAgentSkill:input_type -> v1.DeleteAgentSkillRequest
-	184, // 201: v1.AgentService.SetAgentSkillEnabled:input_type -> v1.SetAgentSkillEnabledRequest
-	186, // 202: v1.AgentService.ImportAgentSkill:input_type -> v1.ImportAgentSkillRequest
-	188, // 203: v1.AgentService.ListAgentUsers:input_type -> v1.ListAgentUsersRequest
-	192, // 204: v1.AgentService.ListAgentRuntimes:input_type -> v1.ListAgentRuntimesRequest
-	194, // 205: v1.AgentService.SetAgentRuntimeMode:input_type -> v1.SetAgentRuntimeModeRequest
-	196, // 206: v1.AgentService.DetectAgentRuntime:input_type -> v1.DetectAgentRuntimeRequest
-	199, // 207: v1.AgentService.SetAgentRuntimeModels:input_type -> v1.SetAgentRuntimeModelsRequest
-	201, // 208: v1.AgentService.GetAgentRuntimeModelLevels:input_type -> v1.GetAgentRuntimeModelLevelsRequest
-	203, // 209: v1.AgentService.UpdateAgentRuntime:input_type -> v1.UpdateAgentRuntimeRequest
-	205, // 210: v1.AgentService.CreateAgentRuntime:input_type -> v1.CreateAgentRuntimeRequest
-	207, // 211: v1.AgentService.DeleteAgentRuntime:input_type -> v1.DeleteAgentRuntimeRequest
-	209, // 212: v1.AgentService.UpdateAgentRunSettings:input_type -> v1.UpdateAgentRunSettingsRequest
-	211, // 213: v1.AgentService.SetAgentRuntimeProxy:input_type -> v1.SetAgentRuntimeProxyRequest
-	213, // 214: v1.AgentService.TestAgentProxy:input_type -> v1.TestAgentProxyRequest
-	215, // 215: v1.AgentService.UpdateAgentSandbox:input_type -> v1.UpdateAgentSandboxRequest
-	219, // 216: v1.AgentService.GetAgentNotify:input_type -> v1.GetAgentNotifyRequest
-	221, // 217: v1.AgentService.UpdateAgentNotifyEvents:input_type -> v1.UpdateAgentNotifyEventsRequest
-	223, // 218: v1.AgentService.SaveAgentNotifyChannel:input_type -> v1.SaveAgentNotifyChannelRequest
-	225, // 219: v1.AgentService.SetAgentNotifyChannelEnabled:input_type -> v1.SetAgentNotifyChannelEnabledRequest
-	227, // 220: v1.AgentService.DeleteAgentNotifyChannel:input_type -> v1.DeleteAgentNotifyChannelRequest
-	230, // 221: v1.AgentService.ListAgentNotify:input_type -> v1.ListAgentNotifyRequest
-	232, // 222: v1.AgentService.TestAgentNotifyChannel:input_type -> v1.TestAgentNotifyChannelRequest
-	234, // 223: v1.AgentPublic.PublicAgentApproval:input_type -> v1.PublicAgentApprovalRequest
-	236, // 224: v1.AgentPublic.PublicResolveAgentApproval:input_type -> v1.PublicResolveAgentApprovalRequest
-	3,   // 225: v1.AgentService.GetAgentOptions:output_type -> v1.GetAgentOptionsResponse
-	10,  // 226: v1.AgentService.GetAgentOverview:output_type -> v1.GetAgentOverviewResponse
-	19,  // 227: v1.AgentService.GetAgentSidebar:output_type -> v1.GetAgentSidebarResponse
-	21,  // 228: v1.AgentService.ListAgentSessions:output_type -> v1.ListAgentSessionsResponse
-	24,  // 229: v1.AgentService.CreateAgentSession:output_type -> v1.CreateAgentSessionResponse
-	26,  // 230: v1.AgentService.GetAgentSession:output_type -> v1.GetAgentSessionResponse
-	28,  // 231: v1.AgentService.GetAgentSessionProcess:output_type -> v1.GetAgentSessionProcessResponse
-	30,  // 232: v1.AgentService.PromptAgentSession:output_type -> v1.PromptAgentSessionResponse
-	32,  // 233: v1.AgentService.CancelAgentSession:output_type -> v1.CancelAgentSessionResponse
-	36,  // 234: v1.AgentService.DeleteAgentQueuedPrompt:output_type -> v1.DeleteAgentQueuedPromptResponse
-	38,  // 235: v1.AgentService.SendAgentQueuedPrompt:output_type -> v1.SendAgentQueuedPromptResponse
-	34,  // 236: v1.AgentService.StopAgentSessionItem:output_type -> v1.StopAgentSessionItemResponse
-	40,  // 237: v1.AgentService.ResolveAgentPermission:output_type -> v1.ResolveAgentPermissionResponse
-	42,  // 238: v1.AgentService.SetAgentSessionOption:output_type -> v1.SetAgentSessionOptionResponse
-	44,  // 239: v1.AgentService.RenameAgentSession:output_type -> v1.RenameAgentSessionResponse
-	46,  // 240: v1.AgentService.ForkAgentSession:output_type -> v1.ForkAgentSessionResponse
-	48,  // 241: v1.AgentService.DetachAgentSession:output_type -> v1.DetachAgentSessionResponse
-	50,  // 242: v1.AgentService.ArchiveAgentSessions:output_type -> v1.ArchiveAgentSessionsResponse
-	52,  // 243: v1.AgentService.DeleteAgentSessions:output_type -> v1.DeleteAgentSessionsResponse
-	54,  // 244: v1.AgentService.PurgeAgentSessions:output_type -> v1.PurgeAgentSessionsResponse
-	56,  // 245: v1.AgentService.ExportAgentSessions:output_type -> v1.ExportAgentSessionsResponse
-	61,  // 246: v1.AgentService.GetAgentGitStatus:output_type -> v1.GetAgentGitStatusResponse
-	63,  // 247: v1.AgentService.GetAgentGitDiff:output_type -> v1.GetAgentGitDiffResponse
-	65,  // 248: v1.AgentService.UpdateAgentGitFiles:output_type -> v1.UpdateAgentGitFilesResponse
-	67,  // 249: v1.AgentService.ApplyAgentGitLines:output_type -> v1.ApplyAgentGitLinesResponse
-	69,  // 250: v1.AgentService.CommitAgentGit:output_type -> v1.CommitAgentGitResponse
-	71,  // 251: v1.AgentService.GenerateAgentGitMessage:output_type -> v1.GenerateAgentGitMessageResponse
-	73,  // 252: v1.AgentService.ResetAgentGit:output_type -> v1.ResetAgentGitResponse
-	78,  // 253: v1.AgentService.ListAgentGitRefs:output_type -> v1.ListAgentGitRefsResponse
-	80,  // 254: v1.AgentService.UpdateAgentGitRef:output_type -> v1.UpdateAgentGitRefResponse
-	82,  // 255: v1.AgentService.SyncAgentGit:output_type -> v1.SyncAgentGitResponse
-	84,  // 256: v1.AgentService.UpdateAgentGitRemote:output_type -> v1.UpdateAgentGitRemoteResponse
-	87,  // 257: v1.AgentService.ListAgentGitStashes:output_type -> v1.ListAgentGitStashesResponse
-	89,  // 258: v1.AgentService.UpdateAgentGitStash:output_type -> v1.UpdateAgentGitStashResponse
-	91,  // 259: v1.AgentService.RunAgentGitOperation:output_type -> v1.RunAgentGitOperationResponse
-	94,  // 260: v1.AgentService.ListAgentGitLog:output_type -> v1.ListAgentGitLogResponse
-	96,  // 261: v1.AgentService.GetAgentGitCommit:output_type -> v1.GetAgentGitCommitResponse
-	98,  // 262: v1.AgentService.InitAgentGitRepo:output_type -> v1.InitAgentGitRepoResponse
-	101, // 263: v1.AgentService.ListAgentSessionFiles:output_type -> v1.ListAgentSessionFilesResponse
-	103, // 264: v1.AgentService.ReadAgentSessionFile:output_type -> v1.ReadAgentSessionFileResponse
-	105, // 265: v1.AgentService.CreateAgentFileDownloads:output_type -> v1.AgentFileDownloads
-	243, // 266: v1.AgentService.CreateAgentUpload:output_type -> v1.UploadInfo
-	108, // 267: v1.AgentService.SearchAgentFiles:output_type -> v1.SearchAgentFilesResponse
-	110, // 268: v1.AgentService.SaveAgentFile:output_type -> v1.SaveAgentFileResponse
-	112, // 269: v1.AgentService.CreateAgentDir:output_type -> v1.CreateAgentDirResponse
-	114, // 270: v1.AgentService.MoveAgentFile:output_type -> v1.MoveAgentFileResponse
-	116, // 271: v1.AgentService.DeleteAgentFiles:output_type -> v1.DeleteAgentFilesResponse
-	118, // 272: v1.AgentService.GetAgentPreviewToken:output_type -> v1.GetAgentPreviewTokenResponse
-	122, // 273: v1.AgentService.ListAgentWorkspaces:output_type -> v1.ListAgentWorkspacesResponse
-	124, // 274: v1.AgentService.CreateAgentWorkspace:output_type -> v1.CreateAgentWorkspaceResponse
-	126, // 275: v1.AgentService.UpdateAgentWorkspace:output_type -> v1.UpdateAgentWorkspaceResponse
-	128, // 276: v1.AgentService.DeleteAgentWorkspace:output_type -> v1.DeleteAgentWorkspaceResponse
-	131, // 277: v1.AgentService.ListAgentDirs:output_type -> v1.ListAgentDirsResponse
-	133, // 278: v1.AgentService.BrowseAgentWorkspace:output_type -> v1.BrowseAgentWorkspaceResponse
-	103, // 279: v1.AgentService.ReadAgentWorkspaceFile:output_type -> v1.ReadAgentSessionFileResponse
-	136, // 280: v1.AgentService.GetAgentDocs:output_type -> v1.GetAgentDocsResponse
-	143, // 281: v1.AgentService.ListAgentProviders:output_type -> v1.ListAgentProvidersResponse
-	146, // 282: v1.AgentService.CreateAgentProvider:output_type -> v1.CreateAgentProviderResponse
-	148, // 283: v1.AgentService.UpdateAgentProvider:output_type -> v1.UpdateAgentProviderResponse
-	150, // 284: v1.AgentService.DeleteAgentProvider:output_type -> v1.DeleteAgentProviderResponse
-	153, // 285: v1.AgentService.TestAgentProvider:output_type -> v1.TestAgentProviderResponse
-	155, // 286: v1.AgentService.FetchAgentProviderModels:output_type -> v1.FetchAgentProviderModelsResponse
-	158, // 287: v1.AgentService.GetAgentProviderBalance:output_type -> v1.GetAgentProviderBalanceResponse
-	161, // 288: v1.AgentService.ListAgentMcpServers:output_type -> v1.ListAgentMcpServersResponse
-	163, // 289: v1.AgentService.CreateAgentMcpServer:output_type -> v1.CreateAgentMcpServerResponse
-	165, // 290: v1.AgentService.UpdateAgentMcpServer:output_type -> v1.UpdateAgentMcpServerResponse
-	167, // 291: v1.AgentService.DeleteAgentMcpServer:output_type -> v1.DeleteAgentMcpServerResponse
-	169, // 292: v1.AgentService.SetAgentMcpDefault:output_type -> v1.SetAgentMcpDefaultResponse
-	171, // 293: v1.AgentService.ImportAgentMcpServers:output_type -> v1.ImportAgentMcpServersResponse
-	175, // 294: v1.AgentService.ListAgentSkills:output_type -> v1.ListAgentSkillsResponse
-	177, // 295: v1.AgentService.GetAgentSkill:output_type -> v1.GetAgentSkillResponse
-	179, // 296: v1.AgentService.CreateAgentSkill:output_type -> v1.CreateAgentSkillResponse
-	181, // 297: v1.AgentService.UpdateAgentSkill:output_type -> v1.UpdateAgentSkillResponse
-	183, // 298: v1.AgentService.DeleteAgentSkill:output_type -> v1.DeleteAgentSkillResponse
-	185, // 299: v1.AgentService.SetAgentSkillEnabled:output_type -> v1.SetAgentSkillEnabledResponse
-	187, // 300: v1.AgentService.ImportAgentSkill:output_type -> v1.ImportAgentSkillResponse
-	189, // 301: v1.AgentService.ListAgentUsers:output_type -> v1.ListAgentUsersResponse
-	193, // 302: v1.AgentService.ListAgentRuntimes:output_type -> v1.ListAgentRuntimesResponse
-	195, // 303: v1.AgentService.SetAgentRuntimeMode:output_type -> v1.SetAgentRuntimeModeResponse
-	197, // 304: v1.AgentService.DetectAgentRuntime:output_type -> v1.DetectAgentRuntimeResponse
-	200, // 305: v1.AgentService.SetAgentRuntimeModels:output_type -> v1.SetAgentRuntimeModelsResponse
-	202, // 306: v1.AgentService.GetAgentRuntimeModelLevels:output_type -> v1.GetAgentRuntimeModelLevelsResponse
-	204, // 307: v1.AgentService.UpdateAgentRuntime:output_type -> v1.UpdateAgentRuntimeResponse
-	206, // 308: v1.AgentService.CreateAgentRuntime:output_type -> v1.CreateAgentRuntimeResponse
-	208, // 309: v1.AgentService.DeleteAgentRuntime:output_type -> v1.DeleteAgentRuntimeResponse
-	210, // 310: v1.AgentService.UpdateAgentRunSettings:output_type -> v1.UpdateAgentRunSettingsResponse
-	212, // 311: v1.AgentService.SetAgentRuntimeProxy:output_type -> v1.SetAgentRuntimeProxyResponse
-	214, // 312: v1.AgentService.TestAgentProxy:output_type -> v1.TestAgentProxyResponse
-	216, // 313: v1.AgentService.UpdateAgentSandbox:output_type -> v1.UpdateAgentSandboxResponse
-	220, // 314: v1.AgentService.GetAgentNotify:output_type -> v1.GetAgentNotifyResponse
-	222, // 315: v1.AgentService.UpdateAgentNotifyEvents:output_type -> v1.UpdateAgentNotifyEventsResponse
-	224, // 316: v1.AgentService.SaveAgentNotifyChannel:output_type -> v1.SaveAgentNotifyChannelResponse
-	226, // 317: v1.AgentService.SetAgentNotifyChannelEnabled:output_type -> v1.SetAgentNotifyChannelEnabledResponse
-	228, // 318: v1.AgentService.DeleteAgentNotifyChannel:output_type -> v1.DeleteAgentNotifyChannelResponse
-	231, // 319: v1.AgentService.ListAgentNotify:output_type -> v1.ListAgentNotifyResponse
-	233, // 320: v1.AgentService.TestAgentNotifyChannel:output_type -> v1.TestAgentNotifyChannelResponse
-	235, // 321: v1.AgentPublic.PublicAgentApproval:output_type -> v1.PublicAgentApprovalResponse
-	237, // 322: v1.AgentPublic.PublicResolveAgentApproval:output_type -> v1.PublicResolveAgentApprovalResponse
-	225, // [225:323] is the sub-list for method output_type
-	127, // [127:225] is the sub-list for method input_type
-	127, // [127:127] is the sub-list for extension type_name
-	127, // [127:127] is the sub-list for extension extendee
-	0,   // [0:127] is the sub-list for field type_name
+	99,  // 0: v1.AgentThread.adapter:type_name -> v1.AgentAdapter
+	100, // 1: v1.AgentThread.account:type_name -> v1.AgentAccountRef
+	101, // 2: v1.AgentThread.options:type_name -> v1.AgentOptions
+	0,   // 3: v1.AgentThread.status:type_name -> v1.AgentRunStatus
+	102, // 4: v1.AgentThread.create_time:type_name -> google.protobuf.Timestamp
+	102, // 5: v1.AgentThread.update_time:type_name -> google.protobuf.Timestamp
+	7,   // 6: v1.AgentThread.waiting:type_name -> v1.AgentRequestKind
+	17,  // 7: v1.ListAgentThreadsResponse.threads:type_name -> v1.AgentThread
+	100, // 8: v1.CreateAgentThreadRequest.account:type_name -> v1.AgentAccountRef
+	101, // 9: v1.CreateAgentThreadRequest.options:type_name -> v1.AgentOptions
+	22,  // 10: v1.CreateAgentThreadRequest.attachments:type_name -> v1.AgentAttachment
+	22,  // 11: v1.SendAgentMessageRequest.attachments:type_name -> v1.AgentAttachment
+	22,  // 12: v1.SteerAgentThreadRequest.attachments:type_name -> v1.AgentAttachment
+	100, // 13: v1.UpdateAgentThreadOptionsRequest.account:type_name -> v1.AgentAccountRef
+	101, // 14: v1.UpdateAgentThreadOptionsRequest.options:type_name -> v1.AgentOptions
+	22,  // 15: v1.RewindAgentThreadRequest.attachments:type_name -> v1.AgentAttachment
+	1,   // 16: v1.ReviewAgentThreadRequest.target:type_name -> v1.AgentReviewTarget
+	55,  // 17: v1.AgentContextUsage.categories:type_name -> v1.AgentContextCategory
+	56,  // 18: v1.AgentContextUsage.memory_files:type_name -> v1.AgentContextFile
+	57,  // 19: v1.AgentContextUsage.servers:type_name -> v1.AgentContextServer
+	2,   // 20: v1.AgentGoal.status:type_name -> v1.AgentGoalStatus
+	71,  // 21: v1.AgentThreadHistory.events:type_name -> v1.AgentEvent
+	69,  // 22: v1.SyncAgentThreadsResponse.failures:type_name -> v1.AgentSyncFailure
+	102, // 23: v1.AgentEvent.time:type_name -> google.protobuf.Timestamp
+	72,  // 24: v1.AgentEvent.user:type_name -> v1.AgentUserMessage
+	74,  // 25: v1.AgentEvent.text:type_name -> v1.AgentText
+	74,  // 26: v1.AgentEvent.thought:type_name -> v1.AgentText
+	76,  // 27: v1.AgentEvent.tool:type_name -> v1.AgentToolCall
+	78,  // 28: v1.AgentEvent.plan:type_name -> v1.AgentPlan
+	82,  // 29: v1.AgentEvent.request:type_name -> v1.AgentRequest
+	84,  // 30: v1.AgentEvent.request_update:type_name -> v1.AgentRequestUpdate
+	87,  // 31: v1.AgentEvent.subagent:type_name -> v1.AgentSubagentRun
+	88,  // 32: v1.AgentEvent.relay:type_name -> v1.AgentRelay
+	89,  // 33: v1.AgentEvent.hook:type_name -> v1.AgentHookRun
+	91,  // 34: v1.AgentEvent.turn:type_name -> v1.AgentTurn
+	92,  // 35: v1.AgentEvent.notice:type_name -> v1.AgentNotice
+	93,  // 36: v1.AgentEvent.review:type_name -> v1.AgentReview
+	60,  // 37: v1.AgentEvent.goal:type_name -> v1.AgentGoal
+	73,  // 38: v1.AgentUserMessage.attachments:type_name -> v1.AgentMessageAttachment
+	3,   // 39: v1.AgentToolCall.kind:type_name -> v1.AgentToolKind
+	4,   // 40: v1.AgentToolCall.status:type_name -> v1.AgentToolStatus
+	5,   // 41: v1.AgentToolCall.web_action:type_name -> v1.AgentWebAction
+	75,  // 42: v1.AgentToolCall.actions:type_name -> v1.AgentCommandAction
+	6,   // 43: v1.AgentPlanStep.status:type_name -> v1.AgentPlanStepStatus
+	77,  // 44: v1.AgentPlan.steps:type_name -> v1.AgentPlanStep
+	9,   // 45: v1.AgentPermission.kind:type_name -> v1.AgentPermissionKind
+	80,  // 46: v1.AgentQuestion.options:type_name -> v1.AgentQuestionOption
+	7,   // 47: v1.AgentRequest.kind:type_name -> v1.AgentRequestKind
+	8,   // 48: v1.AgentRequest.decisions:type_name -> v1.AgentDecision
+	81,  // 49: v1.AgentRequest.questions:type_name -> v1.AgentQuestion
+	79,  // 50: v1.AgentRequest.permissions:type_name -> v1.AgentPermission
+	11,  // 51: v1.AgentRequestUpdate.outcome:type_name -> v1.AgentRequestOutcome
+	8,   // 52: v1.AgentRequestUpdate.decision:type_name -> v1.AgentDecision
+	83,  // 53: v1.AgentRequestUpdate.answers:type_name -> v1.AgentAnswer
+	79,  // 54: v1.AgentRequestUpdate.granted:type_name -> v1.AgentPermission
+	10,  // 55: v1.AgentRequestUpdate.scope:type_name -> v1.AgentPermissionScope
+	8,   // 56: v1.RespondAgentRequestRequest.decision:type_name -> v1.AgentDecision
+	83,  // 57: v1.RespondAgentRequestRequest.answers:type_name -> v1.AgentAnswer
+	79,  // 58: v1.RespondAgentRequestRequest.granted:type_name -> v1.AgentPermission
+	10,  // 59: v1.RespondAgentRequestRequest.scope:type_name -> v1.AgentPermissionScope
+	12,  // 60: v1.AgentSubagentRun.status:type_name -> v1.AgentSubagentStatus
+	103, // 61: v1.AgentHookRun.event:type_name -> v1.AgentHookEvent
+	13,  // 62: v1.AgentHookRun.status:type_name -> v1.AgentHookStatus
+	14,  // 63: v1.AgentTurn.status:type_name -> v1.AgentTurnStatus
+	90,  // 64: v1.AgentTurn.usage:type_name -> v1.AgentUsage
+	15,  // 65: v1.AgentNotice.kind:type_name -> v1.AgentNoticeKind
+	1,   // 66: v1.AgentReview.target:type_name -> v1.AgentReviewTarget
+	16,  // 67: v1.AgentDelta.kind:type_name -> v1.AgentDeltaKind
+	0,   // 68: v1.AgentLiveState.status:type_name -> v1.AgentRunStatus
+	95,  // 69: v1.AgentLiveState.queue:type_name -> v1.AgentQueuedMessage
+	104, // 70: v1.AgentLiveState.commands:type_name -> v1.AgentCommand
+	105, // 71: v1.AgentLiveState.models:type_name -> v1.AgentModel
+	106, // 72: v1.AgentLiveState.modes:type_name -> v1.AgentMode
+	58,  // 73: v1.AgentLiveState.context:type_name -> v1.AgentContextLevel
+	60,  // 74: v1.AgentLiveState.goal:type_name -> v1.AgentGoal
+	71,  // 75: v1.AgentLiveState.requests:type_name -> v1.AgentEvent
+	90,  // 76: v1.AgentLiveState.usage:type_name -> v1.AgentUsage
+	71,  // 77: v1.AgentStreamMessage.event:type_name -> v1.AgentEvent
+	94,  // 78: v1.AgentStreamMessage.delta:type_name -> v1.AgentDelta
+	96,  // 79: v1.AgentStreamMessage.state:type_name -> v1.AgentLiveState
+	98,  // 80: v1.AgentStreamMessage.limits_changed:type_name -> v1.AgentLimitsChanged
+	107, // 81: v1.AgentLimitsChanged.limits:type_name -> v1.AgentLimits
+	18,  // 82: v1.AgentService.ListAgentThreads:input_type -> v1.ListAgentThreadsRequest
+	20,  // 83: v1.AgentService.GetAgentThread:input_type -> v1.GetAgentThreadRequest
+	65,  // 84: v1.AgentService.GetAgentThreadHistory:input_type -> v1.GetAgentThreadHistoryRequest
+	66,  // 85: v1.AgentService.GetAgentSubagentHistory:input_type -> v1.GetAgentSubagentHistoryRequest
+	68,  // 86: v1.AgentService.SyncAgentThreads:input_type -> v1.SyncAgentThreadsRequest
+	21,  // 87: v1.AgentService.GetAgentLiveState:input_type -> v1.GetAgentLiveStateRequest
+	23,  // 88: v1.AgentService.CreateAgentThread:input_type -> v1.CreateAgentThreadRequest
+	24,  // 89: v1.AgentService.SendAgentMessage:input_type -> v1.SendAgentMessageRequest
+	26,  // 90: v1.AgentService.SteerAgentThread:input_type -> v1.SteerAgentThreadRequest
+	28,  // 91: v1.AgentService.WithdrawAgentMessage:input_type -> v1.WithdrawAgentMessageRequest
+	30,  // 92: v1.AgentService.SendQueuedAgentMessage:input_type -> v1.SendQueuedAgentMessageRequest
+	32,  // 93: v1.AgentService.InterruptAgentThread:input_type -> v1.InterruptAgentThreadRequest
+	85,  // 94: v1.AgentService.RespondAgentRequest:input_type -> v1.RespondAgentRequestRequest
+	34,  // 95: v1.AgentService.StopAgentTask:input_type -> v1.StopAgentTaskRequest
+	36,  // 96: v1.AgentService.UpdateAgentThreadOptions:input_type -> v1.UpdateAgentThreadOptionsRequest
+	37,  // 97: v1.AgentService.RenameAgentThread:input_type -> v1.RenameAgentThreadRequest
+	39,  // 98: v1.AgentService.PinAgentThread:input_type -> v1.PinAgentThreadRequest
+	41,  // 99: v1.AgentService.ArchiveAgentThreads:input_type -> v1.ArchiveAgentThreadsRequest
+	43,  // 100: v1.AgentService.DeleteAgentThreads:input_type -> v1.DeleteAgentThreadsRequest
+	45,  // 101: v1.AgentService.ForkAgentThread:input_type -> v1.ForkAgentThreadRequest
+	46,  // 102: v1.AgentService.PreviewAgentRewind:input_type -> v1.PreviewAgentRewindRequest
+	48,  // 103: v1.AgentService.RewindAgentThread:input_type -> v1.RewindAgentThreadRequest
+	50,  // 104: v1.AgentService.ReviewAgentThread:input_type -> v1.ReviewAgentThreadRequest
+	52,  // 105: v1.AgentService.CompactAgentThread:input_type -> v1.CompactAgentThreadRequest
+	54,  // 106: v1.AgentService.GetAgentContextUsage:input_type -> v1.GetAgentContextUsageRequest
+	61,  // 107: v1.AgentService.SetAgentGoal:input_type -> v1.SetAgentGoalRequest
+	62,  // 108: v1.AgentService.ClearAgentGoal:input_type -> v1.ClearAgentGoalRequest
+	64,  // 109: v1.AgentService.RefreshAgentThreadLimits:input_type -> v1.RefreshAgentThreadLimitsRequest
+	19,  // 110: v1.AgentService.ListAgentThreads:output_type -> v1.ListAgentThreadsResponse
+	17,  // 111: v1.AgentService.GetAgentThread:output_type -> v1.AgentThread
+	67,  // 112: v1.AgentService.GetAgentThreadHistory:output_type -> v1.AgentThreadHistory
+	67,  // 113: v1.AgentService.GetAgentSubagentHistory:output_type -> v1.AgentThreadHistory
+	70,  // 114: v1.AgentService.SyncAgentThreads:output_type -> v1.SyncAgentThreadsResponse
+	96,  // 115: v1.AgentService.GetAgentLiveState:output_type -> v1.AgentLiveState
+	17,  // 116: v1.AgentService.CreateAgentThread:output_type -> v1.AgentThread
+	25,  // 117: v1.AgentService.SendAgentMessage:output_type -> v1.SendAgentMessageResponse
+	27,  // 118: v1.AgentService.SteerAgentThread:output_type -> v1.SteerAgentThreadResponse
+	29,  // 119: v1.AgentService.WithdrawAgentMessage:output_type -> v1.WithdrawAgentMessageResponse
+	31,  // 120: v1.AgentService.SendQueuedAgentMessage:output_type -> v1.SendQueuedAgentMessageResponse
+	33,  // 121: v1.AgentService.InterruptAgentThread:output_type -> v1.InterruptAgentThreadResponse
+	86,  // 122: v1.AgentService.RespondAgentRequest:output_type -> v1.RespondAgentRequestResponse
+	35,  // 123: v1.AgentService.StopAgentTask:output_type -> v1.StopAgentTaskResponse
+	17,  // 124: v1.AgentService.UpdateAgentThreadOptions:output_type -> v1.AgentThread
+	38,  // 125: v1.AgentService.RenameAgentThread:output_type -> v1.RenameAgentThreadResponse
+	40,  // 126: v1.AgentService.PinAgentThread:output_type -> v1.PinAgentThreadResponse
+	42,  // 127: v1.AgentService.ArchiveAgentThreads:output_type -> v1.ArchiveAgentThreadsResponse
+	44,  // 128: v1.AgentService.DeleteAgentThreads:output_type -> v1.DeleteAgentThreadsResponse
+	17,  // 129: v1.AgentService.ForkAgentThread:output_type -> v1.AgentThread
+	47,  // 130: v1.AgentService.PreviewAgentRewind:output_type -> v1.PreviewAgentRewindResponse
+	49,  // 131: v1.AgentService.RewindAgentThread:output_type -> v1.RewindAgentThreadResponse
+	51,  // 132: v1.AgentService.ReviewAgentThread:output_type -> v1.ReviewAgentThreadResponse
+	53,  // 133: v1.AgentService.CompactAgentThread:output_type -> v1.CompactAgentThreadResponse
+	59,  // 134: v1.AgentService.GetAgentContextUsage:output_type -> v1.AgentContextUsage
+	60,  // 135: v1.AgentService.SetAgentGoal:output_type -> v1.AgentGoal
+	63,  // 136: v1.AgentService.ClearAgentGoal:output_type -> v1.ClearAgentGoalResponse
+	107, // 137: v1.AgentService.RefreshAgentThreadLimits:output_type -> v1.AgentLimits
+	110, // [110:138] is the sub-list for method output_type
+	82,  // [82:110] is the sub-list for method input_type
+	82,  // [82:82] is the sub-list for extension type_name
+	82,  // [82:82] is the sub-list for extension extendee
+	0,   // [0:82] is the sub-list for field type_name
 }
 
 func init() { file_v1_agent_proto_init() }
@@ -16534,19 +7353,44 @@ func file_v1_agent_proto_init() {
 	if File_v1_agent_proto != nil {
 		return
 	}
-	file_v1_file_proto_init()
+	file_v1_agent_setting_proto_init()
+	file_v1_agent_proto_msgTypes[54].OneofWrappers = []any{
+		(*AgentEvent_User)(nil),
+		(*AgentEvent_Text)(nil),
+		(*AgentEvent_Thought)(nil),
+		(*AgentEvent_Tool)(nil),
+		(*AgentEvent_Plan)(nil),
+		(*AgentEvent_Request)(nil),
+		(*AgentEvent_RequestUpdate)(nil),
+		(*AgentEvent_Subagent)(nil),
+		(*AgentEvent_Relay)(nil),
+		(*AgentEvent_Hook)(nil),
+		(*AgentEvent_Turn)(nil),
+		(*AgentEvent_Notice)(nil),
+		(*AgentEvent_Review)(nil),
+		(*AgentEvent_Goal)(nil),
+	}
+	file_v1_agent_proto_msgTypes[80].OneofWrappers = []any{
+		(*AgentStreamMessage_Event)(nil),
+		(*AgentStreamMessage_Delta)(nil),
+		(*AgentStreamMessage_State)(nil),
+		(*AgentStreamMessage_ThreadsChanged)(nil),
+		(*AgentStreamMessage_Reload)(nil),
+		(*AgentStreamMessage_LimitsChanged)(nil),
+	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_v1_agent_proto_rawDesc), len(file_v1_agent_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   242,
+			NumEnums:      17,
+			NumMessages:   82,
 			NumExtensions: 0,
-			NumServices:   2,
+			NumServices:   1,
 		},
 		GoTypes:           file_v1_agent_proto_goTypes,
 		DependencyIndexes: file_v1_agent_proto_depIdxs,
+		EnumInfos:         file_v1_agent_proto_enumTypes,
 		MessageInfos:      file_v1_agent_proto_msgTypes,
 	}.Build()
 	File_v1_agent_proto = out.File

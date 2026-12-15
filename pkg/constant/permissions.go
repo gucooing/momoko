@@ -122,14 +122,11 @@ const (
 )
 
 const (
-	// AgentUse 允许使用 Code：在服务器上启动 Agent、开会话写代码（等同于能在服务器上执行命令），
-	// 并管理自己的会话、工作区、第三方接口、MCP、技能和通知（每个人只看得到自己的）。
+	// AgentUse 允许使用 Agent 工作区：开会话、让 Agent 在服务器上改代码和执行命令（等同于能在服务器上执行命令），
+	// 用 Git 面板和文件。有这个权限的人看到的是同一份会话和项目。
 	AgentUse Permissions = "agent:use"
-	// AgentManage 允许管理大家共用的运行时和官方账户（服务器上的登录：检查、给模型设上下文和输出上限）。
+	// AgentManage 允许改 Agent 设置：本机 Agent、模型供应商、项目、MCP、技能、子智能体、钩子、通知和运行设置。
 	AgentManage Permissions = "agent:manage"
-	// AgentAdmin 允许在「Agent 管理」页查看和清理所有人的会话、工作区、第三方接口、MCP、技能和通知，
-	// 添加共享的第三方接口、MCP 和技能（默认只有超级管理员有）；那一页的运行时和官方账户还要 AgentManage。
-	AgentAdmin Permissions = "agent:admin"
 )
 
 const (

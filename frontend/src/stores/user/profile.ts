@@ -55,11 +55,6 @@ const MESSAGE_KINDS = [
   'login_failed',
   'password_changed',
   'password_reset',
-  // Agent 会话：等待批准、有问题要问、一轮结束、出错（参数 sessionId / title / detail）
-  'agent_ask',
-  'agent_question',
-  'agent_done',
-  'agent_error',
 ]
 const MESSAGE_POLL_MS = 60_000
 const MESSAGE_PAGE_SIZE = 50
@@ -84,8 +79,6 @@ const resolveMessage = (msg: UserMessage): UserMessageItem => {
     ip: params.ip || '—',
     scope: ipScopeLabel(params.ip_scope),
     method: params.method === 'email_code' ? translate('profile.method.emailCode') : translate('profile.method.password'),
-    // Agent 会话还没有标题时用「新会话」
-    title: params.title || translate('agent.common.newSession'),
   }
   const known = MESSAGE_KINDS.includes(msg.kind)
   const isNotice = msg.kind === 'notice'

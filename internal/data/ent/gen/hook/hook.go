@@ -8,112 +8,88 @@ import (
 	"momoko/internal/data/ent/gen"
 )
 
-// The AgentEventFunc type is an adapter to allow the use of ordinary
-// function as AgentEvent mutator.
-type AgentEventFunc func(context.Context, *gen.AgentEventMutation) (gen.Value, error)
+// The AgentFunc type is an adapter to allow the use of ordinary
+// function as Agent mutator.
+type AgentFunc func(context.Context, *gen.AgentMutation) (gen.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f AgentEventFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.AgentEventMutation); ok {
+func (f AgentFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.AgentMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentEventMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentMutation", m)
 }
 
-// The AgentMcpServerFunc type is an adapter to allow the use of ordinary
-// function as AgentMcpServer mutator.
-type AgentMcpServerFunc func(context.Context, *gen.AgentMcpServerMutation) (gen.Value, error)
+// The AgentAccountFunc type is an adapter to allow the use of ordinary
+// function as AgentAccount mutator.
+type AgentAccountFunc func(context.Context, *gen.AgentAccountMutation) (gen.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f AgentMcpServerFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.AgentMcpServerMutation); ok {
+func (f AgentAccountFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.AgentAccountMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentMcpServerMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentAccountMutation", m)
 }
 
-// The AgentNotifyFunc type is an adapter to allow the use of ordinary
-// function as AgentNotify mutator.
-type AgentNotifyFunc func(context.Context, *gen.AgentNotifyMutation) (gen.Value, error)
+// The AgentHookFunc type is an adapter to allow the use of ordinary
+// function as AgentHook mutator.
+type AgentHookFunc func(context.Context, *gen.AgentHookMutation) (gen.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f AgentNotifyFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.AgentNotifyMutation); ok {
+func (f AgentHookFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.AgentHookMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentNotifyMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentHookMutation", m)
 }
 
-// The AgentProviderFunc type is an adapter to allow the use of ordinary
-// function as AgentProvider mutator.
-type AgentProviderFunc func(context.Context, *gen.AgentProviderMutation) (gen.Value, error)
+// The AgentProjectFunc type is an adapter to allow the use of ordinary
+// function as AgentProject mutator.
+type AgentProjectFunc func(context.Context, *gen.AgentProjectMutation) (gen.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f AgentProviderFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.AgentProviderMutation); ok {
+func (f AgentProjectFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.AgentProjectMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentProviderMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentProjectMutation", m)
 }
 
-// The AgentRuntimeFunc type is an adapter to allow the use of ordinary
-// function as AgentRuntime mutator.
-type AgentRuntimeFunc func(context.Context, *gen.AgentRuntimeMutation) (gen.Value, error)
+// The AgentServerFunc type is an adapter to allow the use of ordinary
+// function as AgentServer mutator.
+type AgentServerFunc func(context.Context, *gen.AgentServerMutation) (gen.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f AgentRuntimeFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.AgentRuntimeMutation); ok {
+func (f AgentServerFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.AgentServerMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentRuntimeMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentServerMutation", m)
 }
 
-// The AgentRuntimeModelFunc type is an adapter to allow the use of ordinary
-// function as AgentRuntimeModel mutator.
-type AgentRuntimeModelFunc func(context.Context, *gen.AgentRuntimeModelMutation) (gen.Value, error)
+// The AgentSkillPackFunc type is an adapter to allow the use of ordinary
+// function as AgentSkillPack mutator.
+type AgentSkillPackFunc func(context.Context, *gen.AgentSkillPackMutation) (gen.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f AgentRuntimeModelFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.AgentRuntimeModelMutation); ok {
+func (f AgentSkillPackFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.AgentSkillPackMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentRuntimeModelMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentSkillPackMutation", m)
 }
 
-// The AgentSessionFunc type is an adapter to allow the use of ordinary
-// function as AgentSession mutator.
-type AgentSessionFunc func(context.Context, *gen.AgentSessionMutation) (gen.Value, error)
+// The AgentThreadFunc type is an adapter to allow the use of ordinary
+// function as AgentThread mutator.
+type AgentThreadFunc func(context.Context, *gen.AgentThreadMutation) (gen.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f AgentSessionFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.AgentSessionMutation); ok {
+func (f AgentThreadFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
+	if mv, ok := m.(*gen.AgentThreadMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentSessionMutation", m)
-}
-
-// The AgentSkillFunc type is an adapter to allow the use of ordinary
-// function as AgentSkill mutator.
-type AgentSkillFunc func(context.Context, *gen.AgentSkillMutation) (gen.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AgentSkillFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.AgentSkillMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentSkillMutation", m)
-}
-
-// The AgentWorkspaceFunc type is an adapter to allow the use of ordinary
-// function as AgentWorkspace mutator.
-type AgentWorkspaceFunc func(context.Context, *gen.AgentWorkspaceMutation) (gen.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AgentWorkspaceFunc) Mutate(ctx context.Context, m gen.Mutation) (gen.Value, error) {
-	if mv, ok := m.(*gen.AgentWorkspaceMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentWorkspaceMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *gen.AgentThreadMutation", m)
 }
 
 // The ClientHookFunc type is an adapter to allow the use of ordinary

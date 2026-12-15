@@ -1,6 +1,6 @@
 <!-- 外壳组装：侧栏 + 主列（顶栏 + 标签 + 内容）。手机端(<992)侧栏收成抽屉：顶栏左侧的菜单按钮从左边滑出，
      抽屉里就是电脑端的侧栏（节点、完整菜单、账号），两端找功能的路径一样。切换页面、按 Esc、点遮罩时收起。
-     悬浮终端（TermDock）挂在这里：切换页面不卸载，连接不断。 -->
+     悬浮终端（TermDock）挂在这里：开着且没最小化时挂上；终端会话在节点上，最小化只断开视图。 -->
 <template>
   <div class="app-shell">
     <AppSidebar v-if="!menuStore.isMobile" :collapsed="menuStore.isCollapse" />
@@ -18,7 +18,7 @@
     </Transition>
 
     <!-- 悬浮终端带 xterm：第一次打开时才下载 -->
-    <TermDock v-if="dock.open" />
+    <TermDock v-if="dock.open && !dock.minimized" />
   </div>
 </template>
 

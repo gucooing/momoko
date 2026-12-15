@@ -32,9 +32,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, passport *conf.Passpo
 	systemUsecase := biz.NewSystemUsecase(systemRepo, userRepo, configRepo)
 	apiKeyRepo := data.NewAPIKeyRepo(dataData)
 	nodeAgentUsecase := biz.NewNodeAgentUsecase(apiKeyRepo, userRepo, systemUsecase)
-	mcpRepo := data.NewMcpRepo(dataData)
-	mcpUsecase := biz.NewMcpUsecase(mcpRepo, apiKeyRepo, userRepo, nodeAgentUsecase)
-	authorization := server.NewAuthorization(authRepo, systemUsecase, nodeAgentUsecase, mcpUsecase)
+	authorization := server.NewAuthorization(authRepo, systemUsecase, nodeAgentUsecase)
 	operationLogRepo := data.NewOperationLogRepo(dataData)
 	store := data.NewTaskRepo(dataData)
 	manager, cleanup2 := biz.NewTaskManager(store)
@@ -77,10 +75,20 @@ func wireApp(confServer *conf.Server, confData *conf.Data, passport *conf.Passpo
 	openSSHRepo := data.NewOpenSSHRepo(dataData)
 	openSSHUsecase := biz.NewOpenSSHUsecase(openSSHRepo)
 	openSSHService := service.NewOpenSSHService(openSSHUsecase)
+	terminalUsecase, cleanup5, err := biz.NewTerminalUsecase(configRepo, openSSHUsecase)
+	if err != nil {
+		cleanup4()
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
+	terminalService := service.NewTerminalService(terminalUsecase)
 	nodeService := service.NewNodeService(nodeUsecase)
 	networkRepo := data.NewNetworkRepo(dataData)
-	networkUsecase, cleanup5, err := biz.NewNetworkUsecase(networkRepo)
+	networkUsecase, cleanup6, err := biz.NewNetworkUsecase(networkRepo)
 	if err != nil {
+		cleanup5()
 		cleanup4()
 		cleanup3()
 		cleanup2()
@@ -89,8 +97,9 @@ func wireApp(confServer *conf.Server, confData *conf.Data, passport *conf.Passpo
 	}
 	networkService := service.NewNetworkService(networkUsecase)
 	tunnelRepo := data.NewTunnelRepo(dataData)
-	tunnelUsecase, cleanup6, err := biz.NewTunnelUsecase(tunnelRepo, configRepo)
+	tunnelUsecase, cleanup7, err := biz.NewTunnelUsecase(tunnelRepo, configRepo)
 	if err != nil {
+		cleanup6()
 		cleanup5()
 		cleanup4()
 		cleanup3()
@@ -101,6 +110,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, passport *conf.Passpo
 	tunnelService := service.NewTunnelService(tunnelUsecase)
 	dockerUsecase, err := biz.NewDockerUsecase(configRepo, manager)
 	if err != nil {
+		cleanup7()
 		cleanup6()
 		cleanup5()
 		cleanup4()
@@ -119,7 +129,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, passport *conf.Passpo
 	taskUsecase := biz.NewTaskUsecase(manager, userRepo)
 	taskService := service.NewTaskService(taskUsecase)
 	monitorRepo := data.NewMonitorRepo(dataData)
-	monitorUsecase, cleanup7 := biz.NewMonitorUsecase(monitorRepo, configRepo, instanceUsecase, manager)
+	monitorUsecase, cleanup8 := biz.NewMonitorUsecase(monitorRepo, configRepo, instanceUsecase, manager)
 	monitorService := service.NewMonitorService(monitorUsecase)
 	themeService := service.NewThemeService(themeUsecase)
 	gameServerRepo := data.NewGameServerRepo(dataData)
@@ -148,11 +158,8 @@ func wireApp(confServer *conf.Server, confData *conf.Data, passport *conf.Passpo
 	sponsorRepo := data.NewSponsorRepo(dataData)
 	sponsorAdminUsecase := biz.NewSponsorAdminUsecase(sponsorRepo)
 	sponsorAdminService := service.NewSponsorAdminService(sponsorAdminUsecase)
-	agentRepo := data.NewAgentRepo(dataData)
-	agentUsecase, cleanup8 := biz.NewAgentUsecase(agentRepo, configRepo, authRepo, fileUsecase, downloads, systemUsecase, logger)
-	agentService := service.NewAgentService(agentUsecase)
-	mcpService := service.NewMcpService(mcpUsecase, agentUsecase)
-	httpServer, err := server.NewHTTPServer(confServer, authorization, nodeProxy, operationLogMiddleware, authService, fileService, userService, systemService, initializeService, instanceService, openSSHService, nodeService, networkService, tunnelService, dockerService, iqCheckService, oidcService, taskService, monitorService, themeassetManager, themeService, gameServerService, gameGMService, gakumasGMService, azurPromiliaGMService, overfieldGMService, passportAdminService, payAdminService, clientHookAdminService, sponsorAdminService, agentService, mcpService)
+	agentSettingRepo := data.NewAgentSettingRepo(dataData)
+	agentSettingUsecase, err := biz.NewAgentSettingUsecase(agentSettingRepo, configRepo, fileUsecase, terminalUsecase, logger)
 	if err != nil {
 		cleanup8()
 		cleanup7()
@@ -164,9 +171,42 @@ func wireApp(confServer *conf.Server, confData *conf.Data, passport *conf.Passpo
 		cleanup()
 		return nil, nil, err
 	}
-	nodeAgentService := service.NewNodeAgentService(nodeAgentUsecase)
-	grpcServer, err := server.NewGRPCServer(confServer, authorization, operationLogMiddleware, httpServer, nodeAgentUsecase, nodeAgentService, systemService, fileService, instanceService, dockerService, networkService, tunnelService, taskService, openSSHService, monitorService, iqCheckService, gameServerService, gameGMService, gakumasGMService, passportAdminService, agentService)
+	agentSettingService := service.NewAgentSettingService(agentSettingUsecase)
+	agentRepo := data.NewAgentRepo(dataData)
+	agentUsecase, cleanup9, err := biz.NewAgentUsecase(agentRepo, agentSettingUsecase, fileUsecase, logger)
 	if err != nil {
+		cleanup8()
+		cleanup7()
+		cleanup6()
+		cleanup5()
+		cleanup4()
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
+	agentService := service.NewAgentService(agentUsecase)
+	agentGitUsecase := biz.NewAgentGitUsecase(agentUsecase)
+	agentGitService := service.NewAgentGitService(agentGitUsecase)
+	agentFileUsecase := biz.NewAgentFileUsecase(agentUsecase, fileUsecase, downloads)
+	agentFileService := service.NewAgentFileService(agentFileUsecase)
+	httpServer, err := server.NewHTTPServer(confServer, authorization, nodeProxy, operationLogMiddleware, authService, fileService, userService, systemService, initializeService, instanceService, openSSHService, terminalService, nodeService, networkService, tunnelService, dockerService, iqCheckService, oidcService, taskService, monitorService, themeassetManager, themeService, gameServerService, gameGMService, gakumasGMService, azurPromiliaGMService, overfieldGMService, passportAdminService, payAdminService, clientHookAdminService, sponsorAdminService, agentSettingService, agentService, agentGitService, agentFileService)
+	if err != nil {
+		cleanup9()
+		cleanup8()
+		cleanup7()
+		cleanup6()
+		cleanup5()
+		cleanup4()
+		cleanup3()
+		cleanup2()
+		cleanup()
+		return nil, nil, err
+	}
+	nodeAgentService := service.NewNodeAgentService(nodeAgentUsecase)
+	grpcServer, err := server.NewGRPCServer(confServer, authorization, operationLogMiddleware, httpServer, nodeAgentUsecase, nodeAgentService, systemService, fileService, instanceService, dockerService, networkService, tunnelService, taskService, openSSHService, terminalService, monitorService, iqCheckService, gameServerService, gameGMService, gakumasGMService, passportAdminService, agentSettingService, agentService, agentGitService, agentFileService)
+	if err != nil {
+		cleanup9()
 		cleanup8()
 		cleanup7()
 		cleanup6()
@@ -192,6 +232,7 @@ func wireApp(confServer *conf.Server, confData *conf.Data, passport *conf.Passpo
 	passportServer := server.NewPassportServer(passport, passportService, gakumasPassportService, azurPromiliaPassportService, overfieldPassportService, payUserService, payMerchantService, clientHookService, sponsorService, payUsecase, themeassetManager)
 	app := newApp(logger, grpcServer, httpServer, passportServer)
 	return app, func() {
+		cleanup9()
 		cleanup8()
 		cleanup7()
 		cleanup6()

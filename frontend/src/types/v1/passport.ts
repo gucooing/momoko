@@ -5,8 +5,9 @@
 // source: v1/passport.proto
 
 /* eslint-disable */
-import type { GameReward, GameServerBrief } from "./game_common";
-import type { SiteTheme } from "./theme";
+import { Timestamp } from "../google/protobuf/timestamp";
+import { GameReward, GameServerBrief } from "./game_common";
+import { SiteTheme } from "./theme";
 
 export const protobufPackage = "v1";
 
@@ -271,7 +272,10 @@ export interface SetupPassportTotpResponse {
 }
 
 export interface EnablePassportTotpRequest {
+  /** 身份验证器显示的 6 位验证码 */
   code: string;
+  /** 当前密码：开启两步验证要先确认是本人 */
+  password: string;
 }
 
 export interface DisablePassportTotpRequest {
@@ -680,4 +684,2477 @@ export interface UploadPassportClientLogRequest {
 export interface PassportClientLogReceipt {
   id: string;
   createdAt: Date | undefined;
+}
+
+export const PassportEmpty: MessageFns<PassportEmpty> = {
+  fromJSON(_: any): PassportEmpty {
+    return {};
+  },
+
+  toJSON(_: PassportEmpty): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetPassportConfigRequest: MessageFns<GetPassportConfigRequest> = {
+  fromJSON(_: any): GetPassportConfigRequest {
+    return {};
+  },
+
+  toJSON(_: GetPassportConfigRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetPassportConfigResponse: MessageFns<GetPassportConfigResponse> = {
+  fromJSON(object: any): GetPassportConfigResponse {
+    return {
+      siteName: isSet(object.siteName)
+        ? globalThis.String(object.siteName)
+        : isSet(object.site_name)
+        ? globalThis.String(object.site_name)
+        : "",
+      registerMode: isSet(object.registerMode)
+        ? globalThis.String(object.registerMode)
+        : isSet(object.register_mode)
+        ? globalThis.String(object.register_mode)
+        : "",
+      emailLoginEnabled: isSet(object.emailLoginEnabled)
+        ? globalThis.Boolean(object.emailLoginEnabled)
+        : isSet(object.email_login_enabled)
+        ? globalThis.Boolean(object.email_login_enabled)
+        : false,
+      registerEmailVerification: isSet(object.registerEmailVerification)
+        ? globalThis.Boolean(object.registerEmailVerification)
+        : isSet(object.register_email_verification)
+        ? globalThis.Boolean(object.register_email_verification)
+        : false,
+      emailEnabled: isSet(object.emailEnabled)
+        ? globalThis.Boolean(object.emailEnabled)
+        : isSet(object.email_enabled)
+        ? globalThis.Boolean(object.email_enabled)
+        : false,
+      deletionGraceDays: isSet(object.deletionGraceDays)
+        ? globalThis.Number(object.deletionGraceDays)
+        : isSet(object.deletion_grace_days)
+        ? globalThis.Number(object.deletion_grace_days)
+        : 0,
+      gameAssetUrl: isSet(object.gameAssetUrl)
+        ? globalThis.String(object.gameAssetUrl)
+        : isSet(object.game_asset_url)
+        ? globalThis.String(object.game_asset_url)
+        : "",
+      siteTheme: isSet(object.siteTheme)
+        ? SiteTheme.fromJSON(object.siteTheme)
+        : isSet(object.site_theme)
+        ? SiteTheme.fromJSON(object.site_theme)
+        : undefined,
+    };
+  },
+
+  toJSON(message: GetPassportConfigResponse): unknown {
+    const obj: any = {};
+    if (message.siteName !== "") {
+      obj.siteName = message.siteName;
+    }
+    if (message.registerMode !== "") {
+      obj.registerMode = message.registerMode;
+    }
+    if (message.emailLoginEnabled !== false) {
+      obj.emailLoginEnabled = message.emailLoginEnabled;
+    }
+    if (message.registerEmailVerification !== false) {
+      obj.registerEmailVerification = message.registerEmailVerification;
+    }
+    if (message.emailEnabled !== false) {
+      obj.emailEnabled = message.emailEnabled;
+    }
+    if (message.deletionGraceDays !== 0) {
+      obj.deletionGraceDays = Math.round(message.deletionGraceDays);
+    }
+    if (message.gameAssetUrl !== "") {
+      obj.gameAssetUrl = message.gameAssetUrl;
+    }
+    if (message.siteTheme !== undefined) {
+      obj.siteTheme = SiteTheme.toJSON(message.siteTheme);
+    }
+    return obj;
+  },
+};
+
+export const SendPassportEmailCodeRequest: MessageFns<SendPassportEmailCodeRequest> = {
+  fromJSON(object: any): SendPassportEmailCodeRequest {
+    return { email: isSet(object.email) ? globalThis.String(object.email) : "" };
+  },
+
+  toJSON(message: SendPassportEmailCodeRequest): unknown {
+    const obj: any = {};
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+};
+
+export const SendPassportEmailCodeResponse: MessageFns<SendPassportEmailCodeResponse> = {
+  fromJSON(object: any): SendPassportEmailCodeResponse {
+    return {
+      expiresInSeconds: isSet(object.expiresInSeconds)
+        ? globalThis.Number(object.expiresInSeconds)
+        : isSet(object.expires_in_seconds)
+        ? globalThis.Number(object.expires_in_seconds)
+        : 0,
+      resendAfterSeconds: isSet(object.resendAfterSeconds)
+        ? globalThis.Number(object.resendAfterSeconds)
+        : isSet(object.resend_after_seconds)
+        ? globalThis.Number(object.resend_after_seconds)
+        : 0,
+    };
+  },
+
+  toJSON(message: SendPassportEmailCodeResponse): unknown {
+    const obj: any = {};
+    if (message.expiresInSeconds !== 0) {
+      obj.expiresInSeconds = Math.round(message.expiresInSeconds);
+    }
+    if (message.resendAfterSeconds !== 0) {
+      obj.resendAfterSeconds = Math.round(message.resendAfterSeconds);
+    }
+    return obj;
+  },
+};
+
+export const PassportRegisterRequest: MessageFns<PassportRegisterRequest> = {
+  fromJSON(object: any): PassportRegisterRequest {
+    return {
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      inviteCode: isSet(object.inviteCode)
+        ? globalThis.String(object.inviteCode)
+        : isSet(object.invite_code)
+        ? globalThis.String(object.invite_code)
+        : "",
+      deviceId: isSet(object.deviceId)
+        ? globalThis.String(object.deviceId)
+        : isSet(object.device_id)
+        ? globalThis.String(object.device_id)
+        : "",
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      language: isSet(object.language) ? globalThis.String(object.language) : "",
+    };
+  },
+
+  toJSON(message: PassportRegisterRequest): unknown {
+    const obj: any = {};
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.inviteCode !== "") {
+      obj.inviteCode = message.inviteCode;
+    }
+    if (message.deviceId !== "") {
+      obj.deviceId = message.deviceId;
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.language !== "") {
+      obj.language = message.language;
+    }
+    return obj;
+  },
+};
+
+export const PassportLoginRequest: MessageFns<PassportLoginRequest> = {
+  fromJSON(object: any): PassportLoginRequest {
+    return {
+      account: isSet(object.account) ? globalThis.String(object.account) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      deviceId: isSet(object.deviceId)
+        ? globalThis.String(object.deviceId)
+        : isSet(object.device_id)
+        ? globalThis.String(object.device_id)
+        : "",
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      remember: isSet(object.remember) ? globalThis.Boolean(object.remember) : false,
+    };
+  },
+
+  toJSON(message: PassportLoginRequest): unknown {
+    const obj: any = {};
+    if (message.account !== "") {
+      obj.account = message.account;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.deviceId !== "") {
+      obj.deviceId = message.deviceId;
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.remember !== false) {
+      obj.remember = message.remember;
+    }
+    return obj;
+  },
+};
+
+export const PassportLoginMfaRequest: MessageFns<PassportLoginMfaRequest> = {
+  fromJSON(object: any): PassportLoginMfaRequest {
+    return {
+      mfaToken: isSet(object.mfaToken)
+        ? globalThis.String(object.mfaToken)
+        : isSet(object.mfa_token)
+        ? globalThis.String(object.mfa_token)
+        : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      recoveryCode: isSet(object.recoveryCode)
+        ? globalThis.String(object.recoveryCode)
+        : isSet(object.recovery_code)
+        ? globalThis.String(object.recovery_code)
+        : "",
+    };
+  },
+
+  toJSON(message: PassportLoginMfaRequest): unknown {
+    const obj: any = {};
+    if (message.mfaToken !== "") {
+      obj.mfaToken = message.mfaToken;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.recoveryCode !== "") {
+      obj.recoveryCode = message.recoveryCode;
+    }
+    return obj;
+  },
+};
+
+export const PassportRefreshRequest: MessageFns<PassportRefreshRequest> = {
+  fromJSON(object: any): PassportRefreshRequest {
+    return {
+      refreshToken: isSet(object.refreshToken)
+        ? globalThis.String(object.refreshToken)
+        : isSet(object.refresh_token)
+        ? globalThis.String(object.refresh_token)
+        : "",
+    };
+  },
+
+  toJSON(message: PassportRefreshRequest): unknown {
+    const obj: any = {};
+    if (message.refreshToken !== "") {
+      obj.refreshToken = message.refreshToken;
+    }
+    return obj;
+  },
+};
+
+export const PassportLoginResponse: MessageFns<PassportLoginResponse> = {
+  fromJSON(object: any): PassportLoginResponse {
+    return {
+      accessToken: isSet(object.accessToken)
+        ? globalThis.String(object.accessToken)
+        : isSet(object.access_token)
+        ? globalThis.String(object.access_token)
+        : "",
+      refreshToken: isSet(object.refreshToken)
+        ? globalThis.String(object.refreshToken)
+        : isSet(object.refresh_token)
+        ? globalThis.String(object.refresh_token)
+        : "",
+      expiresIn: isSet(object.expiresIn)
+        ? globalThis.Number(object.expiresIn)
+        : isSet(object.expires_in)
+        ? globalThis.Number(object.expires_in)
+        : 0,
+      mfaRequired: isSet(object.mfaRequired)
+        ? globalThis.Boolean(object.mfaRequired)
+        : isSet(object.mfa_required)
+        ? globalThis.Boolean(object.mfa_required)
+        : false,
+      mfaToken: isSet(object.mfaToken)
+        ? globalThis.String(object.mfaToken)
+        : isSet(object.mfa_token)
+        ? globalThis.String(object.mfa_token)
+        : "",
+    };
+  },
+
+  toJSON(message: PassportLoginResponse): unknown {
+    const obj: any = {};
+    if (message.accessToken !== "") {
+      obj.accessToken = message.accessToken;
+    }
+    if (message.refreshToken !== "") {
+      obj.refreshToken = message.refreshToken;
+    }
+    if (message.expiresIn !== 0) {
+      obj.expiresIn = Math.round(message.expiresIn);
+    }
+    if (message.mfaRequired !== false) {
+      obj.mfaRequired = message.mfaRequired;
+    }
+    if (message.mfaToken !== "") {
+      obj.mfaToken = message.mfaToken;
+    }
+    return obj;
+  },
+};
+
+export const PassportResetPasswordRequest: MessageFns<PassportResetPasswordRequest> = {
+  fromJSON(object: any): PassportResetPasswordRequest {
+    return {
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+    };
+  },
+
+  toJSON(message: PassportResetPasswordRequest): unknown {
+    const obj: any = {};
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    return obj;
+  },
+};
+
+export const StartPassportClientAuthRequest: MessageFns<StartPassportClientAuthRequest> = {
+  fromJSON(object: any): StartPassportClientAuthRequest {
+    return {
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      deviceId: isSet(object.deviceId)
+        ? globalThis.String(object.deviceId)
+        : isSet(object.device_id)
+        ? globalThis.String(object.device_id)
+        : "",
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      verifyCode: isSet(object.verifyCode)
+        ? globalThis.Boolean(object.verifyCode)
+        : isSet(object.verify_code)
+        ? globalThis.Boolean(object.verify_code)
+        : false,
+    };
+  },
+
+  toJSON(message: StartPassportClientAuthRequest): unknown {
+    const obj: any = {};
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.deviceId !== "") {
+      obj.deviceId = message.deviceId;
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.verifyCode !== false) {
+      obj.verifyCode = message.verifyCode;
+    }
+    return obj;
+  },
+};
+
+export const StartPassportClientAuthResponse: MessageFns<StartPassportClientAuthResponse> = {
+  fromJSON(object: any): StartPassportClientAuthResponse {
+    return {
+      deviceCode: isSet(object.deviceCode)
+        ? globalThis.String(object.deviceCode)
+        : isSet(object.device_code)
+        ? globalThis.String(object.device_code)
+        : "",
+      userCode: isSet(object.userCode)
+        ? globalThis.String(object.userCode)
+        : isSet(object.user_code)
+        ? globalThis.String(object.user_code)
+        : "",
+      interval: isSet(object.interval) ? globalThis.Number(object.interval) : 0,
+      expiresIn: isSet(object.expiresIn)
+        ? globalThis.Number(object.expiresIn)
+        : isSet(object.expires_in)
+        ? globalThis.Number(object.expires_in)
+        : 0,
+    };
+  },
+
+  toJSON(message: StartPassportClientAuthResponse): unknown {
+    const obj: any = {};
+    if (message.deviceCode !== "") {
+      obj.deviceCode = message.deviceCode;
+    }
+    if (message.userCode !== "") {
+      obj.userCode = message.userCode;
+    }
+    if (message.interval !== 0) {
+      obj.interval = Math.round(message.interval);
+    }
+    if (message.expiresIn !== 0) {
+      obj.expiresIn = Math.round(message.expiresIn);
+    }
+    return obj;
+  },
+};
+
+export const ClaimPassportClientAuthRequest: MessageFns<ClaimPassportClientAuthRequest> = {
+  fromJSON(object: any): ClaimPassportClientAuthRequest {
+    return {
+      deviceCode: isSet(object.deviceCode)
+        ? globalThis.String(object.deviceCode)
+        : isSet(object.device_code)
+        ? globalThis.String(object.device_code)
+        : "",
+    };
+  },
+
+  toJSON(message: ClaimPassportClientAuthRequest): unknown {
+    const obj: any = {};
+    if (message.deviceCode !== "") {
+      obj.deviceCode = message.deviceCode;
+    }
+    return obj;
+  },
+};
+
+export const PassportClientToken: MessageFns<PassportClientToken> = {
+  fromJSON(object: any): PassportClientToken {
+    return {
+      accessToken: isSet(object.accessToken)
+        ? globalThis.String(object.accessToken)
+        : isSet(object.access_token)
+        ? globalThis.String(object.access_token)
+        : "",
+      refreshToken: isSet(object.refreshToken)
+        ? globalThis.String(object.refreshToken)
+        : isSet(object.refresh_token)
+        ? globalThis.String(object.refresh_token)
+        : "",
+      expiresIn: isSet(object.expiresIn)
+        ? globalThis.Number(object.expiresIn)
+        : isSet(object.expires_in)
+        ? globalThis.Number(object.expires_in)
+        : 0,
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: PassportClientToken): unknown {
+    const obj: any = {};
+    if (message.accessToken !== "") {
+      obj.accessToken = message.accessToken;
+    }
+    if (message.refreshToken !== "") {
+      obj.refreshToken = message.refreshToken;
+    }
+    if (message.expiresIn !== 0) {
+      obj.expiresIn = Math.round(message.expiresIn);
+    }
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const PassportClientAuthCodeRequest: MessageFns<PassportClientAuthCodeRequest> = {
+  fromJSON(object: any): PassportClientAuthCodeRequest {
+    return {
+      userCode: isSet(object.userCode)
+        ? globalThis.String(object.userCode)
+        : isSet(object.user_code)
+        ? globalThis.String(object.user_code)
+        : "",
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: PassportClientAuthCodeRequest): unknown {
+    const obj: any = {};
+    if (message.userCode !== "") {
+      obj.userCode = message.userCode;
+    }
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const PassportClientAuth: MessageFns<PassportClientAuth> = {
+  fromJSON(object: any): PassportClientAuth {
+    return {
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      userCode: isSet(object.userCode)
+        ? globalThis.String(object.userCode)
+        : isSet(object.user_code)
+        ? globalThis.String(object.user_code)
+        : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      expireTime: isSet(object.expireTime)
+        ? fromJsonTimestamp(object.expireTime)
+        : isSet(object.expire_time)
+        ? fromJsonTimestamp(object.expire_time)
+        : undefined,
+      server: isSet(object.server) ? GameServerBrief.fromJSON(object.server) : undefined,
+      verifyCode: isSet(object.verifyCode)
+        ? globalThis.Boolean(object.verifyCode)
+        : isSet(object.verify_code)
+        ? globalThis.Boolean(object.verify_code)
+        : false,
+      choices: globalThis.Array.isArray(object?.choices)
+        ? object.choices.map((e: any) => PassportLaunchServer.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PassportClientAuth): unknown {
+    const obj: any = {};
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.userCode !== "") {
+      obj.userCode = message.userCode;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
+    }
+    if (message.server !== undefined) {
+      obj.server = GameServerBrief.toJSON(message.server);
+    }
+    if (message.verifyCode !== false) {
+      obj.verifyCode = message.verifyCode;
+    }
+    if (message.choices?.length) {
+      obj.choices = message.choices.map((e) => PassportLaunchServer.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const PassportMe: MessageFns<PassportMe> = {
+  fromJSON(object: any): PassportMe {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      emailVerified: isSet(object.emailVerified)
+        ? globalThis.Boolean(object.emailVerified)
+        : isSet(object.email_verified)
+        ? globalThis.Boolean(object.email_verified)
+        : false,
+      bio: isSet(object.bio) ? globalThis.String(object.bio) : "",
+      avatar: isSet(object.avatar) ? globalThis.String(object.avatar) : "",
+      avatarAsset: isSet(object.avatarAsset)
+        ? globalThis.String(object.avatarAsset)
+        : isSet(object.avatar_asset)
+        ? globalThis.String(object.avatar_asset)
+        : "",
+      language: isSet(object.language) ? globalThis.String(object.language) : "",
+      timezone: isSet(object.timezone) ? globalThis.String(object.timezone) : "",
+      emailCodeLogin: isSet(object.emailCodeLogin)
+        ? globalThis.Boolean(object.emailCodeLogin)
+        : isSet(object.email_code_login)
+        ? globalThis.Boolean(object.email_code_login)
+        : false,
+      totpEnabled: isSet(object.totpEnabled)
+        ? globalThis.Boolean(object.totpEnabled)
+        : isSet(object.totp_enabled)
+        ? globalThis.Boolean(object.totp_enabled)
+        : false,
+      recoveryCodesLeft: isSet(object.recoveryCodesLeft)
+        ? globalThis.Number(object.recoveryCodesLeft)
+        : isSet(object.recovery_codes_left)
+        ? globalThis.Number(object.recovery_codes_left)
+        : 0,
+      passwordUpdatedAt: isSet(object.passwordUpdatedAt)
+        ? fromJsonTimestamp(object.passwordUpdatedAt)
+        : isSet(object.password_updated_at)
+        ? fromJsonTimestamp(object.password_updated_at)
+        : undefined,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      deletionScheduledAt: isSet(object.deletionScheduledAt)
+        ? fromJsonTimestamp(object.deletionScheduledAt)
+        : isSet(object.deletion_scheduled_at)
+        ? fromJsonTimestamp(object.deletion_scheduled_at)
+        : undefined,
+      deviceCount: isSet(object.deviceCount)
+        ? globalThis.Number(object.deviceCount)
+        : isSet(object.device_count)
+        ? globalThis.Number(object.device_count)
+        : 0,
+      gameCount: isSet(object.gameCount)
+        ? globalThis.Number(object.gameCount)
+        : isSet(object.game_count)
+        ? globalThis.Number(object.game_count)
+        : 0,
+      unreadMessages: isSet(object.unreadMessages)
+        ? globalThis.Number(object.unreadMessages)
+        : isSet(object.unread_messages)
+        ? globalThis.Number(object.unread_messages)
+        : 0,
+      avatarUploadEnabled: isSet(object.avatarUploadEnabled)
+        ? globalThis.Boolean(object.avatarUploadEnabled)
+        : isSet(object.avatar_upload_enabled)
+        ? globalThis.Boolean(object.avatar_upload_enabled)
+        : false,
+      avatarMaxSize: isSet(object.avatarMaxSize)
+        ? globalThis.Number(object.avatarMaxSize)
+        : isSet(object.avatar_max_size)
+        ? globalThis.Number(object.avatar_max_size)
+        : 0,
+      balance: isSet(object.balance) ? globalThis.Number(object.balance) : 0,
+    };
+  },
+
+  toJSON(message: PassportMe): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.emailVerified !== false) {
+      obj.emailVerified = message.emailVerified;
+    }
+    if (message.bio !== "") {
+      obj.bio = message.bio;
+    }
+    if (message.avatar !== "") {
+      obj.avatar = message.avatar;
+    }
+    if (message.avatarAsset !== "") {
+      obj.avatarAsset = message.avatarAsset;
+    }
+    if (message.language !== "") {
+      obj.language = message.language;
+    }
+    if (message.timezone !== "") {
+      obj.timezone = message.timezone;
+    }
+    if (message.emailCodeLogin !== false) {
+      obj.emailCodeLogin = message.emailCodeLogin;
+    }
+    if (message.totpEnabled !== false) {
+      obj.totpEnabled = message.totpEnabled;
+    }
+    if (message.recoveryCodesLeft !== 0) {
+      obj.recoveryCodesLeft = Math.round(message.recoveryCodesLeft);
+    }
+    if (message.passwordUpdatedAt !== undefined) {
+      obj.passwordUpdatedAt = message.passwordUpdatedAt.toISOString();
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.deletionScheduledAt !== undefined) {
+      obj.deletionScheduledAt = message.deletionScheduledAt.toISOString();
+    }
+    if (message.deviceCount !== 0) {
+      obj.deviceCount = Math.round(message.deviceCount);
+    }
+    if (message.gameCount !== 0) {
+      obj.gameCount = Math.round(message.gameCount);
+    }
+    if (message.unreadMessages !== 0) {
+      obj.unreadMessages = Math.round(message.unreadMessages);
+    }
+    if (message.avatarUploadEnabled !== false) {
+      obj.avatarUploadEnabled = message.avatarUploadEnabled;
+    }
+    if (message.avatarMaxSize !== 0) {
+      obj.avatarMaxSize = Math.round(message.avatarMaxSize);
+    }
+    if (message.balance !== 0) {
+      obj.balance = Math.round(message.balance);
+    }
+    return obj;
+  },
+};
+
+export const UpdatePassportProfileRequest: MessageFns<UpdatePassportProfileRequest> = {
+  fromJSON(object: any): UpdatePassportProfileRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      bio: isSet(object.bio) ? globalThis.String(object.bio) : "",
+      language: isSet(object.language) ? globalThis.String(object.language) : "",
+      timezone: isSet(object.timezone) ? globalThis.String(object.timezone) : "",
+      avatarAsset: isSet(object.avatarAsset)
+        ? globalThis.String(object.avatarAsset)
+        : isSet(object.avatar_asset)
+        ? globalThis.String(object.avatar_asset)
+        : "",
+      clearAvatar: isSet(object.clearAvatar)
+        ? globalThis.Boolean(object.clearAvatar)
+        : isSet(object.clear_avatar)
+        ? globalThis.Boolean(object.clear_avatar)
+        : false,
+    };
+  },
+
+  toJSON(message: UpdatePassportProfileRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.bio !== "") {
+      obj.bio = message.bio;
+    }
+    if (message.language !== "") {
+      obj.language = message.language;
+    }
+    if (message.timezone !== "") {
+      obj.timezone = message.timezone;
+    }
+    if (message.avatarAsset !== "") {
+      obj.avatarAsset = message.avatarAsset;
+    }
+    if (message.clearAvatar !== false) {
+      obj.clearAvatar = message.clearAvatar;
+    }
+    return obj;
+  },
+};
+
+export const PresignPassportAvatarRequest: MessageFns<PresignPassportAvatarRequest> = {
+  fromJSON(object: any): PresignPassportAvatarRequest {
+    return {
+      contentType: isSet(object.contentType)
+        ? globalThis.String(object.contentType)
+        : isSet(object.content_type)
+        ? globalThis.String(object.content_type)
+        : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+    };
+  },
+
+  toJSON(message: PresignPassportAvatarRequest): unknown {
+    const obj: any = {};
+    if (message.contentType !== "") {
+      obj.contentType = message.contentType;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    return obj;
+  },
+};
+
+export const PresignPassportAvatarResponse: MessageFns<PresignPassportAvatarResponse> = {
+  fromJSON(object: any): PresignPassportAvatarResponse {
+    return {
+      uploadUrl: isSet(object.uploadUrl)
+        ? globalThis.String(object.uploadUrl)
+        : isSet(object.upload_url)
+        ? globalThis.String(object.upload_url)
+        : "",
+      token: isSet(object.token) ? globalThis.String(object.token) : "",
+      uploadHeaders: isObject(object.uploadHeaders)
+        ? (globalThis.Object.entries(object.uploadHeaders) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.upload_headers)
+        ? (globalThis.Object.entries(object.upload_headers) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: PresignPassportAvatarResponse): unknown {
+    const obj: any = {};
+    if (message.uploadUrl !== "") {
+      obj.uploadUrl = message.uploadUrl;
+    }
+    if (message.token !== "") {
+      obj.token = message.token;
+    }
+    if (message.uploadHeaders) {
+      const entries = globalThis.Object.entries(message.uploadHeaders) as [string, string][];
+      if (entries.length > 0) {
+        obj.uploadHeaders = {};
+        entries.forEach(([k, v]) => {
+          obj.uploadHeaders[k] = v;
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const PresignPassportAvatarResponse_UploadHeadersEntry: MessageFns<
+  PresignPassportAvatarResponse_UploadHeadersEntry
+> = {
+  fromJSON(object: any): PresignPassportAvatarResponse_UploadHeadersEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: PresignPassportAvatarResponse_UploadHeadersEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const CompletePassportAvatarRequest: MessageFns<CompletePassportAvatarRequest> = {
+  fromJSON(object: any): CompletePassportAvatarRequest {
+    return { token: isSet(object.token) ? globalThis.String(object.token) : "" };
+  },
+
+  toJSON(message: CompletePassportAvatarRequest): unknown {
+    const obj: any = {};
+    if (message.token !== "") {
+      obj.token = message.token;
+    }
+    return obj;
+  },
+};
+
+export const ChangePassportPasswordRequest: MessageFns<ChangePassportPasswordRequest> = {
+  fromJSON(object: any): ChangePassportPasswordRequest {
+    return {
+      oldPassword: isSet(object.oldPassword)
+        ? globalThis.String(object.oldPassword)
+        : isSet(object.old_password)
+        ? globalThis.String(object.old_password)
+        : "",
+      newPassword: isSet(object.newPassword)
+        ? globalThis.String(object.newPassword)
+        : isSet(object.new_password)
+        ? globalThis.String(object.new_password)
+        : "",
+    };
+  },
+
+  toJSON(message: ChangePassportPasswordRequest): unknown {
+    const obj: any = {};
+    if (message.oldPassword !== "") {
+      obj.oldPassword = message.oldPassword;
+    }
+    if (message.newPassword !== "") {
+      obj.newPassword = message.newPassword;
+    }
+    return obj;
+  },
+};
+
+export const ChangePassportEmailRequest: MessageFns<ChangePassportEmailRequest> = {
+  fromJSON(object: any): ChangePassportEmailRequest {
+    return {
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+    };
+  },
+
+  toJSON(message: ChangePassportEmailRequest): unknown {
+    const obj: any = {};
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    return obj;
+  },
+};
+
+export const SetPassportEmailLoginRequest: MessageFns<SetPassportEmailLoginRequest> = {
+  fromJSON(object: any): SetPassportEmailLoginRequest {
+    return { enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false };
+  },
+
+  toJSON(message: SetPassportEmailLoginRequest): unknown {
+    const obj: any = {};
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    return obj;
+  },
+};
+
+export const SetupPassportTotpResponse: MessageFns<SetupPassportTotpResponse> = {
+  fromJSON(object: any): SetupPassportTotpResponse {
+    return {
+      secret: isSet(object.secret) ? globalThis.String(object.secret) : "",
+      uri: isSet(object.uri) ? globalThis.String(object.uri) : "",
+      qrCode: isSet(object.qrCode)
+        ? globalThis.String(object.qrCode)
+        : isSet(object.qr_code)
+        ? globalThis.String(object.qr_code)
+        : "",
+    };
+  },
+
+  toJSON(message: SetupPassportTotpResponse): unknown {
+    const obj: any = {};
+    if (message.secret !== "") {
+      obj.secret = message.secret;
+    }
+    if (message.uri !== "") {
+      obj.uri = message.uri;
+    }
+    if (message.qrCode !== "") {
+      obj.qrCode = message.qrCode;
+    }
+    return obj;
+  },
+};
+
+export const EnablePassportTotpRequest: MessageFns<EnablePassportTotpRequest> = {
+  fromJSON(object: any): EnablePassportTotpRequest {
+    return {
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+    };
+  },
+
+  toJSON(message: EnablePassportTotpRequest): unknown {
+    const obj: any = {};
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    return obj;
+  },
+};
+
+export const DisablePassportTotpRequest: MessageFns<DisablePassportTotpRequest> = {
+  fromJSON(object: any): DisablePassportTotpRequest {
+    return {
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+    };
+  },
+
+  toJSON(message: DisablePassportTotpRequest): unknown {
+    const obj: any = {};
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    return obj;
+  },
+};
+
+export const PassportTotpCodeRequest: MessageFns<PassportTotpCodeRequest> = {
+  fromJSON(object: any): PassportTotpCodeRequest {
+    return { code: isSet(object.code) ? globalThis.String(object.code) : "" };
+  },
+
+  toJSON(message: PassportTotpCodeRequest): unknown {
+    const obj: any = {};
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    return obj;
+  },
+};
+
+export const PassportRecoveryCodes: MessageFns<PassportRecoveryCodes> = {
+  fromJSON(object: any): PassportRecoveryCodes {
+    return { codes: globalThis.Array.isArray(object?.codes) ? object.codes.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: PassportRecoveryCodes): unknown {
+    const obj: any = {};
+    if (message.codes?.length) {
+      obj.codes = message.codes;
+    }
+    return obj;
+  },
+};
+
+export const PassportDevice: MessageFns<PassportDevice> = {
+  fromJSON(object: any): PassportDevice {
+    return {
+      sessionId: isSet(object.sessionId)
+        ? globalThis.String(object.sessionId)
+        : isSet(object.session_id)
+        ? globalThis.String(object.session_id)
+        : "",
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      deviceType: isSet(object.deviceType)
+        ? globalThis.String(object.deviceType)
+        : isSet(object.device_type)
+        ? globalThis.String(object.device_type)
+        : "",
+      userAgent: isSet(object.userAgent)
+        ? globalThis.String(object.userAgent)
+        : isSet(object.user_agent)
+        ? globalThis.String(object.user_agent)
+        : "",
+      ip: isSet(object.ip) ? globalThis.String(object.ip) : "",
+      lastIp: isSet(object.lastIp)
+        ? globalThis.String(object.lastIp)
+        : isSet(object.last_ip)
+        ? globalThis.String(object.last_ip)
+        : "",
+      ipScope: isSet(object.ipScope)
+        ? globalThis.String(object.ipScope)
+        : isSet(object.ip_scope)
+        ? globalThis.String(object.ip_scope)
+        : "",
+      loginMethod: isSet(object.loginMethod)
+        ? globalThis.String(object.loginMethod)
+        : isSet(object.login_method)
+        ? globalThis.String(object.login_method)
+        : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      lastActiveTime: isSet(object.lastActiveTime)
+        ? fromJsonTimestamp(object.lastActiveTime)
+        : isSet(object.last_active_time)
+        ? fromJsonTimestamp(object.last_active_time)
+        : undefined,
+      expireTime: isSet(object.expireTime)
+        ? fromJsonTimestamp(object.expireTime)
+        : isSet(object.expire_time)
+        ? fromJsonTimestamp(object.expire_time)
+        : undefined,
+      current: isSet(object.current) ? globalThis.Boolean(object.current) : false,
+    };
+  },
+
+  toJSON(message: PassportDevice): unknown {
+    const obj: any = {};
+    if (message.sessionId !== "") {
+      obj.sessionId = message.sessionId;
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.deviceType !== "") {
+      obj.deviceType = message.deviceType;
+    }
+    if (message.userAgent !== "") {
+      obj.userAgent = message.userAgent;
+    }
+    if (message.ip !== "") {
+      obj.ip = message.ip;
+    }
+    if (message.lastIp !== "") {
+      obj.lastIp = message.lastIp;
+    }
+    if (message.ipScope !== "") {
+      obj.ipScope = message.ipScope;
+    }
+    if (message.loginMethod !== "") {
+      obj.loginMethod = message.loginMethod;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.lastActiveTime !== undefined) {
+      obj.lastActiveTime = message.lastActiveTime.toISOString();
+    }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
+    }
+    if (message.current !== false) {
+      obj.current = message.current;
+    }
+    return obj;
+  },
+};
+
+export const ListPassportDevicesResponse: MessageFns<ListPassportDevicesResponse> = {
+  fromJSON(object: any): ListPassportDevicesResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => PassportDevice.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListPassportDevicesResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PassportDevice.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const RevokePassportDeviceRequest: MessageFns<RevokePassportDeviceRequest> = {
+  fromJSON(object: any): RevokePassportDeviceRequest {
+    return {
+      sessionId: isSet(object.sessionId)
+        ? globalThis.String(object.sessionId)
+        : isSet(object.session_id)
+        ? globalThis.String(object.session_id)
+        : "",
+    };
+  },
+
+  toJSON(message: RevokePassportDeviceRequest): unknown {
+    const obj: any = {};
+    if (message.sessionId !== "") {
+      obj.sessionId = message.sessionId;
+    }
+    return obj;
+  },
+};
+
+export const RequestPassportDeletionRequest: MessageFns<RequestPassportDeletionRequest> = {
+  fromJSON(object: any): RequestPassportDeletionRequest {
+    return { password: isSet(object.password) ? globalThis.String(object.password) : "" };
+  },
+
+  toJSON(message: RequestPassportDeletionRequest): unknown {
+    const obj: any = {};
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    return obj;
+  },
+};
+
+export const PassportMessage: MessageFns<PassportMessage> = {
+  fromJSON(object: any): PassportMessage {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      params: isObject(object.params)
+        ? (globalThis.Object.entries(object.params) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      server: isSet(object.server) ? GameServerBrief.fromJSON(object.server) : undefined,
+      read: isSet(object.read) ? globalThis.Boolean(object.read) : false,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PassportMessage): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.params) {
+      const entries = globalThis.Object.entries(message.params) as [string, string][];
+      if (entries.length > 0) {
+        obj.params = {};
+        entries.forEach(([k, v]) => {
+          obj.params[k] = v;
+        });
+      }
+    }
+    if (message.server !== undefined) {
+      obj.server = GameServerBrief.toJSON(message.server);
+    }
+    if (message.read !== false) {
+      obj.read = message.read;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const PassportMessage_ParamsEntry: MessageFns<PassportMessage_ParamsEntry> = {
+  fromJSON(object: any): PassportMessage_ParamsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: PassportMessage_ParamsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ListPassportMessagesRequest: MessageFns<ListPassportMessagesRequest> = {
+  fromJSON(object: any): ListPassportMessagesRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      unreadOnly: isSet(object.unreadOnly)
+        ? globalThis.Boolean(object.unreadOnly)
+        : isSet(object.unread_only)
+        ? globalThis.Boolean(object.unread_only)
+        : false,
+    };
+  },
+
+  toJSON(message: ListPassportMessagesRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.unreadOnly !== false) {
+      obj.unreadOnly = message.unreadOnly;
+    }
+    return obj;
+  },
+};
+
+export const ListPassportMessagesResponse: MessageFns<ListPassportMessagesResponse> = {
+  fromJSON(object: any): ListPassportMessagesResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => PassportMessage.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      unread: isSet(object.unread) ? globalThis.Number(object.unread) : 0,
+    };
+  },
+
+  toJSON(message: ListPassportMessagesResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PassportMessage.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.unread !== 0) {
+      obj.unread = Math.round(message.unread);
+    }
+    return obj;
+  },
+};
+
+export const ReadPassportMessagesRequest: MessageFns<ReadPassportMessagesRequest> = {
+  fromJSON(object: any): ReadPassportMessagesRequest {
+    return {
+      ids: globalThis.Array.isArray(object?.ids)
+        ? object.ids.map((e: any) => globalThis.String(e))
+        : [],
+      all: isSet(object.all) ? globalThis.Boolean(object.all) : false,
+    };
+  },
+
+  toJSON(message: ReadPassportMessagesRequest): unknown {
+    const obj: any = {};
+    if (message.ids?.length) {
+      obj.ids = message.ids;
+    }
+    if (message.all !== false) {
+      obj.all = message.all;
+    }
+    return obj;
+  },
+};
+
+export const ReadPassportMessagesResponse: MessageFns<ReadPassportMessagesResponse> = {
+  fromJSON(object: any): ReadPassportMessagesResponse {
+    return { unread: isSet(object.unread) ? globalThis.Number(object.unread) : 0 };
+  },
+
+  toJSON(message: ReadPassportMessagesResponse): unknown {
+    const obj: any = {};
+    if (message.unread !== 0) {
+      obj.unread = Math.round(message.unread);
+    }
+    return obj;
+  },
+};
+
+export const PassportActivity: MessageFns<PassportActivity> = {
+  fromJSON(object: any): PassportActivity {
+    return {
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      server: isSet(object.server) ? GameServerBrief.fromJSON(object.server) : undefined,
+      params: isObject(object.params)
+        ? (globalThis.Object.entries(object.params) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: PassportActivity): unknown {
+    const obj: any = {};
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.server !== undefined) {
+      obj.server = GameServerBrief.toJSON(message.server);
+    }
+    if (message.params) {
+      const entries = globalThis.Object.entries(message.params) as [string, string][];
+      if (entries.length > 0) {
+        obj.params = {};
+        entries.forEach(([k, v]) => {
+          obj.params[k] = v;
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const PassportActivity_ParamsEntry: MessageFns<PassportActivity_ParamsEntry> = {
+  fromJSON(object: any): PassportActivity_ParamsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: PassportActivity_ParamsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ListPassportActivityRequest: MessageFns<ListPassportActivityRequest> = {
+  fromJSON(object: any): ListPassportActivityRequest {
+    return { limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0 };
+  },
+
+  toJSON(message: ListPassportActivityRequest): unknown {
+    const obj: any = {};
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const ListPassportActivityResponse: MessageFns<ListPassportActivityResponse> = {
+  fromJSON(object: any): ListPassportActivityResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => PassportActivity.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListPassportActivityResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PassportActivity.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const PassportGameAccount: MessageFns<PassportGameAccount> = {
+  fromJSON(object: any): PassportGameAccount {
+    return {
+      playerId: isSet(object.playerId)
+        ? globalThis.String(object.playerId)
+        : isSet(object.player_id)
+        ? globalThis.String(object.player_id)
+        : "",
+      displayId: isSet(object.displayId)
+        ? globalThis.String(object.displayId)
+        : isSet(object.display_id)
+        ? globalThis.String(object.display_id)
+        : "",
+      account: isSet(object.account) ? globalThis.String(object.account) : "",
+      nickname: isSet(object.nickname) ? globalThis.String(object.nickname) : "",
+      level: isSet(object.level) ? globalThis.Number(object.level) : 0,
+      avatarAsset: isSet(object.avatarAsset)
+        ? globalThis.String(object.avatarAsset)
+        : isSet(object.avatar_asset)
+        ? globalThis.String(object.avatar_asset)
+        : "",
+    };
+  },
+
+  toJSON(message: PassportGameAccount): unknown {
+    const obj: any = {};
+    if (message.playerId !== "") {
+      obj.playerId = message.playerId;
+    }
+    if (message.displayId !== "") {
+      obj.displayId = message.displayId;
+    }
+    if (message.account !== "") {
+      obj.account = message.account;
+    }
+    if (message.nickname !== "") {
+      obj.nickname = message.nickname;
+    }
+    if (message.level !== 0) {
+      obj.level = Math.round(message.level);
+    }
+    if (message.avatarAsset !== "") {
+      obj.avatarAsset = message.avatarAsset;
+    }
+    return obj;
+  },
+};
+
+export const PassportBan: MessageFns<PassportBan> = {
+  fromJSON(object: any): PassportBan {
+    return {
+      until: isSet(object.until) ? fromJsonTimestamp(object.until) : undefined,
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+    };
+  },
+
+  toJSON(message: PassportBan): unknown {
+    const obj: any = {};
+    if (message.until !== undefined) {
+      obj.until = message.until.toISOString();
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    return obj;
+  },
+};
+
+export const PassportGame: MessageFns<PassportGame> = {
+  fromJSON(object: any): PassportGame {
+    return {
+      server: isSet(object.server) ? GameServerBrief.fromJSON(object.server) : undefined,
+      account: isSet(object.account) ? PassportGameAccount.fromJSON(object.account) : undefined,
+      access: isSet(object.access) ? globalThis.String(object.access) : "",
+      firstLaunchAt: isSet(object.firstLaunchAt)
+        ? fromJsonTimestamp(object.firstLaunchAt)
+        : isSet(object.first_launch_at)
+        ? fromJsonTimestamp(object.first_launch_at)
+        : undefined,
+      lastLaunchAt: isSet(object.lastLaunchAt)
+        ? fromJsonTimestamp(object.lastLaunchAt)
+        : isSet(object.last_launch_at)
+        ? fromJsonTimestamp(object.last_launch_at)
+        : undefined,
+      selfService: isSet(object.selfService)
+        ? globalThis.Number(object.selfService)
+        : isSet(object.self_service)
+        ? globalThis.Number(object.self_service)
+        : 0,
+      ban: isSet(object.ban) ? PassportBan.fromJSON(object.ban) : undefined,
+    };
+  },
+
+  toJSON(message: PassportGame): unknown {
+    const obj: any = {};
+    if (message.server !== undefined) {
+      obj.server = GameServerBrief.toJSON(message.server);
+    }
+    if (message.account !== undefined) {
+      obj.account = PassportGameAccount.toJSON(message.account);
+    }
+    if (message.access !== "") {
+      obj.access = message.access;
+    }
+    if (message.firstLaunchAt !== undefined) {
+      obj.firstLaunchAt = message.firstLaunchAt.toISOString();
+    }
+    if (message.lastLaunchAt !== undefined) {
+      obj.lastLaunchAt = message.lastLaunchAt.toISOString();
+    }
+    if (message.selfService !== 0) {
+      obj.selfService = Math.round(message.selfService);
+    }
+    if (message.ban !== undefined) {
+      obj.ban = PassportBan.toJSON(message.ban);
+    }
+    return obj;
+  },
+};
+
+export const PassportGameKind: MessageFns<PassportGameKind> = {
+  fromJSON(object: any): PassportGameKind {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      servers: isSet(object.servers) ? globalThis.Number(object.servers) : 0,
+    };
+  },
+
+  toJSON(message: PassportGameKind): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.servers !== 0) {
+      obj.servers = Math.round(message.servers);
+    }
+    return obj;
+  },
+};
+
+export const ListPassportGamesRequest: MessageFns<ListPassportGamesRequest> = {
+  fromJSON(object: any): ListPassportGamesRequest {
+    return {
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      played: isSet(object.played) ? globalThis.Boolean(object.played) : false,
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListPassportGamesRequest): unknown {
+    const obj: any = {};
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.played !== false) {
+      obj.played = message.played;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const ListPassportGamesResponse: MessageFns<ListPassportGamesResponse> = {
+  fromJSON(object: any): ListPassportGamesResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => PassportGame.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      games: globalThis.Array.isArray(object?.games) ? object.games.map((e: any) => PassportGameKind.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: ListPassportGamesResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PassportGame.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.games?.length) {
+      obj.games = message.games.map((e) => PassportGameKind.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const PassportInviteCodeRequest: MessageFns<PassportInviteCodeRequest> = {
+  fromJSON(object: any): PassportInviteCodeRequest {
+    return { code: isSet(object.code) ? globalThis.String(object.code) : "" };
+  },
+
+  toJSON(message: PassportInviteCodeRequest): unknown {
+    const obj: any = {};
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    return obj;
+  },
+};
+
+export const PassportInviteInfo: MessageFns<PassportInviteInfo> = {
+  fromJSON(object: any): PassportInviteInfo {
+    return {
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      server: isSet(object.server) ? GameServerBrief.fromJSON(object.server) : undefined,
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+    };
+  },
+
+  toJSON(message: PassportInviteInfo): unknown {
+    const obj: any = {};
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.server !== undefined) {
+      obj.server = GameServerBrief.toJSON(message.server);
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    return obj;
+  },
+};
+
+export const PassportGameRequest: MessageFns<PassportGameRequest> = {
+  fromJSON(object: any): PassportGameRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: PassportGameRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const PassportGameResponse: MessageFns<PassportGameResponse> = {
+  fromJSON(object: any): PassportGameResponse {
+    return {
+      game: isSet(object.game) ? PassportGame.fromJSON(object.game) : undefined,
+      timezone: isSet(object.timezone) ? globalThis.String(object.timezone) : "",
+      playerError: isSet(object.playerError)
+        ? globalThis.String(object.playerError)
+        : isSet(object.player_error)
+        ? globalThis.String(object.player_error)
+        : "",
+      others: globalThis.Array.isArray(object?.others)
+        ? object.others.map((e: any) => PassportGame.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PassportGameResponse): unknown {
+    const obj: any = {};
+    if (message.game !== undefined) {
+      obj.game = PassportGame.toJSON(message.game);
+    }
+    if (message.timezone !== "") {
+      obj.timezone = message.timezone;
+    }
+    if (message.playerError !== "") {
+      obj.playerError = message.playerError;
+    }
+    if (message.others?.length) {
+      obj.others = message.others.map((e) => PassportGame.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const PassportSelfService: MessageFns<PassportSelfService> = {
+  fromJSON(object: any): PassportSelfService {
+    return {
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      group: isSet(object.group) ? globalThis.String(object.group) : "",
+      risk: isSet(object.risk) ? globalThis.String(object.risk) : "",
+      target: isSet(object.target) ? globalThis.String(object.target) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+      periodDays: isSet(object.periodDays)
+        ? globalThis.Number(object.periodDays)
+        : isSet(object.period_days)
+        ? globalThis.Number(object.period_days)
+        : 0,
+      needApproval: isSet(object.needApproval)
+        ? globalThis.Boolean(object.needApproval)
+        : isSet(object.need_approval)
+        ? globalThis.Boolean(object.need_approval)
+        : false,
+      playerNote: isSet(object.playerNote)
+        ? globalThis.String(object.playerNote)
+        : isSet(object.player_note)
+        ? globalThis.String(object.player_note)
+        : "",
+      used: isSet(object.used) ? globalThis.Number(object.used) : 0,
+      remaining: isSet(object.remaining) ? globalThis.Number(object.remaining) : 0,
+      resetsAt: isSet(object.resetsAt)
+        ? fromJsonTimestamp(object.resetsAt)
+        : isSet(object.resets_at)
+        ? fromJsonTimestamp(object.resets_at)
+        : undefined,
+      lastUsedAt: isSet(object.lastUsedAt)
+        ? fromJsonTimestamp(object.lastUsedAt)
+        : isSet(object.last_used_at)
+        ? fromJsonTimestamp(object.last_used_at)
+        : undefined,
+      lastStatus: isSet(object.lastStatus)
+        ? globalThis.String(object.lastStatus)
+        : isSet(object.last_status)
+        ? globalThis.String(object.last_status)
+        : "",
+      hasPending: isSet(object.hasPending)
+        ? globalThis.Boolean(object.hasPending)
+        : isSet(object.has_pending)
+        ? globalThis.Boolean(object.has_pending)
+        : false,
+      needTotp: isSet(object.needTotp)
+        ? globalThis.Boolean(object.needTotp)
+        : isSet(object.need_totp)
+        ? globalThis.Boolean(object.need_totp)
+        : false,
+    };
+  },
+
+  toJSON(message: PassportSelfService): unknown {
+    const obj: any = {};
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.group !== "") {
+      obj.group = message.group;
+    }
+    if (message.risk !== "") {
+      obj.risk = message.risk;
+    }
+    if (message.target !== "") {
+      obj.target = message.target;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    if (message.periodDays !== 0) {
+      obj.periodDays = Math.round(message.periodDays);
+    }
+    if (message.needApproval !== false) {
+      obj.needApproval = message.needApproval;
+    }
+    if (message.playerNote !== "") {
+      obj.playerNote = message.playerNote;
+    }
+    if (message.used !== 0) {
+      obj.used = Math.round(message.used);
+    }
+    if (message.remaining !== 0) {
+      obj.remaining = Math.round(message.remaining);
+    }
+    if (message.resetsAt !== undefined) {
+      obj.resetsAt = message.resetsAt.toISOString();
+    }
+    if (message.lastUsedAt !== undefined) {
+      obj.lastUsedAt = message.lastUsedAt.toISOString();
+    }
+    if (message.lastStatus !== "") {
+      obj.lastStatus = message.lastStatus;
+    }
+    if (message.hasPending !== false) {
+      obj.hasPending = message.hasPending;
+    }
+    if (message.needTotp !== false) {
+      obj.needTotp = message.needTotp;
+    }
+    return obj;
+  },
+};
+
+export const ListPassportSelfServiceResponse: MessageFns<ListPassportSelfServiceResponse> = {
+  fromJSON(object: any): ListPassportSelfServiceResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => PassportSelfService.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListPassportSelfServiceResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PassportSelfService.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const RunPassportSelfServiceRequest: MessageFns<RunPassportSelfServiceRequest> = {
+  fromJSON(object: any): RunPassportSelfServiceRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      params: isObject(object.params) ? object.params : undefined,
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+      totpCode: isSet(object.totpCode)
+        ? globalThis.String(object.totpCode)
+        : isSet(object.totp_code)
+        ? globalThis.String(object.totp_code)
+        : "",
+    };
+  },
+
+  toJSON(message: RunPassportSelfServiceRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.params !== undefined) {
+      obj.params = message.params;
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    if (message.totpCode !== "") {
+      obj.totpCode = message.totpCode;
+    }
+    return obj;
+  },
+};
+
+export const RunPassportSelfServiceResponse: MessageFns<RunPassportSelfServiceResponse> = {
+  fromJSON(object: any): RunPassportSelfServiceResponse {
+    return {
+      recordId: isSet(object.recordId)
+        ? globalThis.String(object.recordId)
+        : isSet(object.record_id)
+        ? globalThis.String(object.record_id)
+        : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      errorCode: isSet(object.errorCode)
+        ? globalThis.String(object.errorCode)
+        : isSet(object.error_code)
+        ? globalThis.String(object.error_code)
+        : "",
+      errorMessage: isSet(object.errorMessage)
+        ? globalThis.String(object.errorMessage)
+        : isSet(object.error_message)
+        ? globalThis.String(object.error_message)
+        : "",
+      data: isSet(object.data) ? globalThis.String(object.data) : "",
+    };
+  },
+
+  toJSON(message: RunPassportSelfServiceResponse): unknown {
+    const obj: any = {};
+    if (message.recordId !== "") {
+      obj.recordId = message.recordId;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.errorCode !== "") {
+      obj.errorCode = message.errorCode;
+    }
+    if (message.errorMessage !== "") {
+      obj.errorMessage = message.errorMessage;
+    }
+    if (message.data !== "") {
+      obj.data = message.data;
+    }
+    return obj;
+  },
+};
+
+export const ListPassportGameRecordsRequest: MessageFns<ListPassportGameRecordsRequest> = {
+  fromJSON(object: any): ListPassportGameRecordsRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListPassportGameRecordsRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const PassportGameRecord: MessageFns<PassportGameRecord> = {
+  fromJSON(object: any): PassportGameRecord {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      commandTitle: isSet(object.commandTitle)
+        ? globalThis.String(object.commandTitle)
+        : isSet(object.command_title)
+        ? globalThis.String(object.command_title)
+        : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+      reviewNote: isSet(object.reviewNote)
+        ? globalThis.String(object.reviewNote)
+        : isSet(object.review_note)
+        ? globalThis.String(object.review_note)
+        : "",
+      reviewedAt: isSet(object.reviewedAt)
+        ? fromJsonTimestamp(object.reviewedAt)
+        : isSet(object.reviewed_at)
+        ? fromJsonTimestamp(object.reviewed_at)
+        : undefined,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      finishedAt: isSet(object.finishedAt)
+        ? fromJsonTimestamp(object.finishedAt)
+        : isSet(object.finished_at)
+        ? fromJsonTimestamp(object.finished_at)
+        : undefined,
+      data: isSet(object.data) ? globalThis.String(object.data) : "",
+      errorCode: isSet(object.errorCode)
+        ? globalThis.String(object.errorCode)
+        : isSet(object.error_code)
+        ? globalThis.String(object.error_code)
+        : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      rewards: globalThis.Array.isArray(object?.rewards)
+        ? object.rewards.map((e: any) => GameReward.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PassportGameRecord): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.commandTitle !== "") {
+      obj.commandTitle = message.commandTitle;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    if (message.reviewNote !== "") {
+      obj.reviewNote = message.reviewNote;
+    }
+    if (message.reviewedAt !== undefined) {
+      obj.reviewedAt = message.reviewedAt.toISOString();
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.finishedAt !== undefined) {
+      obj.finishedAt = message.finishedAt.toISOString();
+    }
+    if (message.data !== "") {
+      obj.data = message.data;
+    }
+    if (message.errorCode !== "") {
+      obj.errorCode = message.errorCode;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.rewards?.length) {
+      obj.rewards = message.rewards.map((e) => GameReward.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const ListPassportGameRecordsResponse: MessageFns<ListPassportGameRecordsResponse> = {
+  fromJSON(object: any): ListPassportGameRecordsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => PassportGameRecord.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListPassportGameRecordsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PassportGameRecord.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const RedeemPassportGiftCodeRequest: MessageFns<RedeemPassportGiftCodeRequest> = {
+  fromJSON(object: any): RedeemPassportGiftCodeRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+    };
+  },
+
+  toJSON(message: RedeemPassportGiftCodeRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    return obj;
+  },
+};
+
+export const RedeemPassportGiftCodeResponse: MessageFns<RedeemPassportGiftCodeResponse> = {
+  fromJSON(object: any): RedeemPassportGiftCodeResponse {
+    return {
+      result: isSet(object.result) ? globalThis.String(object.result) : "",
+      rewards: globalThis.Array.isArray(object?.rewards)
+        ? object.rewards.map((e: any) => GameReward.fromJSON(e))
+        : [],
+      executionId: isSet(object.executionId)
+        ? globalThis.String(object.executionId)
+        : isSet(object.execution_id)
+        ? globalThis.String(object.execution_id)
+        : "",
+    };
+  },
+
+  toJSON(message: RedeemPassportGiftCodeResponse): unknown {
+    const obj: any = {};
+    if (message.result !== "") {
+      obj.result = message.result;
+    }
+    if (message.rewards?.length) {
+      obj.rewards = message.rewards.map((e) => GameReward.toJSON(e));
+    }
+    if (message.executionId !== "") {
+      obj.executionId = message.executionId;
+    }
+    return obj;
+  },
+};
+
+export const PassportLaunchEndpoints: MessageFns<PassportLaunchEndpoints> = {
+  fromJSON(object: any): PassportLaunchEndpoints {
+    return {
+      sdk: isSet(object.sdk) ? globalThis.String(object.sdk) : "",
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      resource: isSet(object.resource) ? globalThis.String(object.resource) : "",
+    };
+  },
+
+  toJSON(message: PassportLaunchEndpoints): unknown {
+    const obj: any = {};
+    if (message.sdk !== "") {
+      obj.sdk = message.sdk;
+    }
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.resource !== "") {
+      obj.resource = message.resource;
+    }
+    return obj;
+  },
+};
+
+export const PassportLaunchServer: MessageFns<PassportLaunchServer> = {
+  fromJSON(object: any): PassportLaunchServer {
+    return {
+      server: isSet(object.server) ? GameServerBrief.fromJSON(object.server) : undefined,
+      endpoints: isSet(object.endpoints) ? PassportLaunchEndpoints.fromJSON(object.endpoints) : undefined,
+      account: isSet(object.account) ? PassportGameAccount.fromJSON(object.account) : undefined,
+      access: isSet(object.access) ? globalThis.String(object.access) : "",
+      ready: isSet(object.ready) ? globalThis.Boolean(object.ready) : false,
+      lastLaunchAt: isSet(object.lastLaunchAt)
+        ? fromJsonTimestamp(object.lastLaunchAt)
+        : isSet(object.last_launch_at)
+        ? fromJsonTimestamp(object.last_launch_at)
+        : undefined,
+      ban: isSet(object.ban) ? PassportBan.fromJSON(object.ban) : undefined,
+    };
+  },
+
+  toJSON(message: PassportLaunchServer): unknown {
+    const obj: any = {};
+    if (message.server !== undefined) {
+      obj.server = GameServerBrief.toJSON(message.server);
+    }
+    if (message.endpoints !== undefined) {
+      obj.endpoints = PassportLaunchEndpoints.toJSON(message.endpoints);
+    }
+    if (message.account !== undefined) {
+      obj.account = PassportGameAccount.toJSON(message.account);
+    }
+    if (message.access !== "") {
+      obj.access = message.access;
+    }
+    if (message.ready !== false) {
+      obj.ready = message.ready;
+    }
+    if (message.lastLaunchAt !== undefined) {
+      obj.lastLaunchAt = message.lastLaunchAt.toISOString();
+    }
+    if (message.ban !== undefined) {
+      obj.ban = PassportBan.toJSON(message.ban);
+    }
+    return obj;
+  },
+};
+
+export const ListPassportLaunchServersResponse: MessageFns<ListPassportLaunchServersResponse> = {
+  fromJSON(object: any): ListPassportLaunchServersResponse {
+    return {
+      servers: globalThis.Array.isArray(object?.servers)
+        ? object.servers.map((e: any) => PassportLaunchServer.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListPassportLaunchServersResponse): unknown {
+    const obj: any = {};
+    if (message.servers?.length) {
+      obj.servers = message.servers.map((e) => PassportLaunchServer.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const PassportLaunchServerRequest: MessageFns<PassportLaunchServerRequest> = {
+  fromJSON(object: any): PassportLaunchServerRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: PassportLaunchServerRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const PassportLaunchTicket: MessageFns<PassportLaunchTicket> = {
+  fromJSON(object: any): PassportLaunchTicket {
+    return {
+      ticket: isSet(object.ticket) ? globalThis.String(object.ticket) : "",
+      expiresIn: isSet(object.expiresIn)
+        ? globalThis.Number(object.expiresIn)
+        : isSet(object.expires_in)
+        ? globalThis.Number(object.expires_in)
+        : 0,
+    };
+  },
+
+  toJSON(message: PassportLaunchTicket): unknown {
+    const obj: any = {};
+    if (message.ticket !== "") {
+      obj.ticket = message.ticket;
+    }
+    if (message.expiresIn !== 0) {
+      obj.expiresIn = Math.round(message.expiresIn);
+    }
+    return obj;
+  },
+};
+
+export const UploadPassportClientLogRequest: MessageFns<UploadPassportClientLogRequest> = {
+  fromJSON(object: any): UploadPassportClientLogRequest {
+    return {
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+      summary: isSet(object.summary) ? globalThis.String(object.summary) : "",
+      note: isSet(object.note) ? globalThis.String(object.note) : "",
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      clientVersion: isSet(object.clientVersion)
+        ? globalThis.String(object.clientVersion)
+        : isSet(object.client_version)
+        ? globalThis.String(object.client_version)
+        : "",
+      occurredAt: isSet(object.occurredAt)
+        ? globalThis.Number(object.occurredAt)
+        : isSet(object.occurred_at)
+        ? globalThis.Number(object.occurred_at)
+        : 0,
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+    };
+  },
+
+  toJSON(message: UploadPassportClientLogRequest): unknown {
+    const obj: any = {};
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    if (message.summary !== "") {
+      obj.summary = message.summary;
+    }
+    if (message.note !== "") {
+      obj.note = message.note;
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.clientVersion !== "") {
+      obj.clientVersion = message.clientVersion;
+    }
+    if (message.occurredAt !== 0) {
+      obj.occurredAt = Math.round(message.occurredAt);
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    return obj;
+  },
+};
+
+export const PassportClientLogReceipt: MessageFns<PassportClientLogReceipt> = {
+  fromJSON(object: any): PassportClientLogReceipt {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      createdAt: isSet(object.createdAt)
+        ? fromJsonTimestamp(object.createdAt)
+        : isSet(object.created_at)
+        ? fromJsonTimestamp(object.created_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PassportClientLogReceipt): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.createdAt !== undefined) {
+      obj.createdAt = message.createdAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

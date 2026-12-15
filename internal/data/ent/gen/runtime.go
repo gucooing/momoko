@@ -3,15 +3,13 @@
 package gen
 
 import (
-	"momoko/internal/data/ent/gen/agentevent"
-	"momoko/internal/data/ent/gen/agentmcpserver"
-	"momoko/internal/data/ent/gen/agentnotify"
-	"momoko/internal/data/ent/gen/agentprovider"
-	"momoko/internal/data/ent/gen/agentruntime"
-	"momoko/internal/data/ent/gen/agentruntimemodel"
-	"momoko/internal/data/ent/gen/agentsession"
-	"momoko/internal/data/ent/gen/agentskill"
-	"momoko/internal/data/ent/gen/agentworkspace"
+	"momoko/internal/data/ent/gen/agent"
+	"momoko/internal/data/ent/gen/agentaccount"
+	"momoko/internal/data/ent/gen/agenthook"
+	"momoko/internal/data/ent/gen/agentproject"
+	"momoko/internal/data/ent/gen/agentserver"
+	"momoko/internal/data/ent/gen/agentskillpack"
+	"momoko/internal/data/ent/gen/agentthread"
 	"momoko/internal/data/ent/gen/clienthook"
 	"momoko/internal/data/ent/gen/clienthookaccess"
 	"momoko/internal/data/ent/gen/clientlog"
@@ -74,560 +72,437 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
-	agenteventFields := schema.AgentEvent{}.Fields()
-	_ = agenteventFields
-	// agenteventDescSessionID is the schema descriptor for session_id field.
-	agenteventDescSessionID := agenteventFields[0].Descriptor()
-	// agentevent.SessionIDValidator is a validator for the "session_id" field. It is called by the builders before save.
-	agentevent.SessionIDValidator = agenteventDescSessionID.Validators[0].(func(string) error)
-	// agenteventDescType is the schema descriptor for type field.
-	agenteventDescType := agenteventFields[3].Descriptor()
-	// agentevent.TypeValidator is a validator for the "type" field. It is called by the builders before save.
-	agentevent.TypeValidator = agenteventDescType.Validators[0].(func(string) error)
-	// agenteventDescSub is the schema descriptor for sub field.
-	agenteventDescSub := agenteventFields[4].Descriptor()
-	// agentevent.DefaultSub holds the default value on creation for the sub field.
-	agentevent.DefaultSub = agenteventDescSub.Default.(string)
-	// agenteventDescPayload is the schema descriptor for payload field.
-	agenteventDescPayload := agenteventFields[5].Descriptor()
-	// agentevent.DefaultPayload holds the default value on creation for the payload field.
-	agentevent.DefaultPayload = agenteventDescPayload.Default.(string)
-	// agenteventDescCreateTime is the schema descriptor for create_time field.
-	agenteventDescCreateTime := agenteventFields[6].Descriptor()
-	// agentevent.DefaultCreateTime holds the default value on creation for the create_time field.
-	agentevent.DefaultCreateTime = agenteventDescCreateTime.Default.(func() time.Time)
-	agentmcpserverMixin := schema.AgentMcpServer{}.Mixin()
-	agentmcpserverMixinFields0 := agentmcpserverMixin[0].Fields()
-	_ = agentmcpserverMixinFields0
-	agentmcpserverFields := schema.AgentMcpServer{}.Fields()
-	_ = agentmcpserverFields
-	// agentmcpserverDescCreateTime is the schema descriptor for create_time field.
-	agentmcpserverDescCreateTime := agentmcpserverMixinFields0[0].Descriptor()
-	// agentmcpserver.DefaultCreateTime holds the default value on creation for the create_time field.
-	agentmcpserver.DefaultCreateTime = agentmcpserverDescCreateTime.Default.(func() time.Time)
-	// agentmcpserverDescUpdateTime is the schema descriptor for update_time field.
-	agentmcpserverDescUpdateTime := agentmcpserverMixinFields0[1].Descriptor()
-	// agentmcpserver.DefaultUpdateTime holds the default value on creation for the update_time field.
-	agentmcpserver.DefaultUpdateTime = agentmcpserverDescUpdateTime.Default.(func() time.Time)
-	// agentmcpserver.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	agentmcpserver.UpdateDefaultUpdateTime = agentmcpserverDescUpdateTime.UpdateDefault.(func() time.Time)
-	// agentmcpserverDescUserID is the schema descriptor for user_id field.
-	agentmcpserverDescUserID := agentmcpserverFields[1].Descriptor()
-	// agentmcpserver.DefaultUserID holds the default value on creation for the user_id field.
-	agentmcpserver.DefaultUserID = agentmcpserverDescUserID.Default.(string)
-	// agentmcpserverDescName is the schema descriptor for name field.
-	agentmcpserverDescName := agentmcpserverFields[2].Descriptor()
-	// agentmcpserver.NameValidator is a validator for the "name" field. It is called by the builders before save.
-	agentmcpserver.NameValidator = agentmcpserverDescName.Validators[0].(func(string) error)
-	// agentmcpserverDescDescription is the schema descriptor for description field.
-	agentmcpserverDescDescription := agentmcpserverFields[3].Descriptor()
-	// agentmcpserver.DefaultDescription holds the default value on creation for the description field.
-	agentmcpserver.DefaultDescription = agentmcpserverDescDescription.Default.(string)
-	// agentmcpserverDescCommand is the schema descriptor for command field.
-	agentmcpserverDescCommand := agentmcpserverFields[5].Descriptor()
-	// agentmcpserver.DefaultCommand holds the default value on creation for the command field.
-	agentmcpserver.DefaultCommand = agentmcpserverDescCommand.Default.(string)
-	// agentmcpserverDescEnv is the schema descriptor for env field.
-	agentmcpserverDescEnv := agentmcpserverFields[7].Descriptor()
-	// agentmcpserver.DefaultEnv holds the default value on creation for the env field.
-	agentmcpserver.DefaultEnv = agentmcpserverDescEnv.Default.(string)
-	// agentmcpserverDescURL is the schema descriptor for url field.
-	agentmcpserverDescURL := agentmcpserverFields[8].Descriptor()
-	// agentmcpserver.DefaultURL holds the default value on creation for the url field.
-	agentmcpserver.DefaultURL = agentmcpserverDescURL.Default.(string)
-	// agentmcpserverDescHeaders is the schema descriptor for headers field.
-	agentmcpserverDescHeaders := agentmcpserverFields[9].Descriptor()
-	// agentmcpserver.DefaultHeaders holds the default value on creation for the headers field.
-	agentmcpserver.DefaultHeaders = agentmcpserverDescHeaders.Default.(string)
-	// agentmcpserverDescDefaultOn is the schema descriptor for default_on field.
-	agentmcpserverDescDefaultOn := agentmcpserverFields[10].Descriptor()
-	// agentmcpserver.DefaultDefaultOn holds the default value on creation for the default_on field.
-	agentmcpserver.DefaultDefaultOn = agentmcpserverDescDefaultOn.Default.(bool)
-	// agentmcpserverDescStatus is the schema descriptor for status field.
-	agentmcpserverDescStatus := agentmcpserverFields[11].Descriptor()
-	// agentmcpserver.DefaultStatus holds the default value on creation for the status field.
-	agentmcpserver.DefaultStatus = agentmcpserverDescStatus.Default.(string)
-	// agentmcpserverDescStatusText is the schema descriptor for status_text field.
-	agentmcpserverDescStatusText := agentmcpserverFields[12].Descriptor()
-	// agentmcpserver.DefaultStatusText holds the default value on creation for the status_text field.
-	agentmcpserver.DefaultStatusText = agentmcpserverDescStatusText.Default.(string)
-	// agentmcpserverDescToolCount is the schema descriptor for tool_count field.
-	agentmcpserverDescToolCount := agentmcpserverFields[13].Descriptor()
-	// agentmcpserver.DefaultToolCount holds the default value on creation for the tool_count field.
-	agentmcpserver.DefaultToolCount = agentmcpserverDescToolCount.Default.(int)
-	// agentmcpserverDescShare is the schema descriptor for share field.
-	agentmcpserverDescShare := agentmcpserverFields[15].Descriptor()
-	// agentmcpserver.DefaultShare holds the default value on creation for the share field.
-	agentmcpserver.DefaultShare = agentmcpserverDescShare.Default.(string)
-	// agentmcpserverDescID is the schema descriptor for id field.
-	agentmcpserverDescID := agentmcpserverFields[0].Descriptor()
-	// agentmcpserver.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	agentmcpserver.IDValidator = agentmcpserverDescID.Validators[0].(func(string) error)
-	agentnotifyMixin := schema.AgentNotify{}.Mixin()
-	agentnotifyMixinFields0 := agentnotifyMixin[0].Fields()
-	_ = agentnotifyMixinFields0
-	agentnotifyFields := schema.AgentNotify{}.Fields()
-	_ = agentnotifyFields
-	// agentnotifyDescCreateTime is the schema descriptor for create_time field.
-	agentnotifyDescCreateTime := agentnotifyMixinFields0[0].Descriptor()
-	// agentnotify.DefaultCreateTime holds the default value on creation for the create_time field.
-	agentnotify.DefaultCreateTime = agentnotifyDescCreateTime.Default.(func() time.Time)
-	// agentnotifyDescUpdateTime is the schema descriptor for update_time field.
-	agentnotifyDescUpdateTime := agentnotifyMixinFields0[1].Descriptor()
-	// agentnotify.DefaultUpdateTime holds the default value on creation for the update_time field.
-	agentnotify.DefaultUpdateTime = agentnotifyDescUpdateTime.Default.(func() time.Time)
-	// agentnotify.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	agentnotify.UpdateDefaultUpdateTime = agentnotifyDescUpdateTime.UpdateDefault.(func() time.Time)
-	// agentnotifyDescOnAsk is the schema descriptor for on_ask field.
-	agentnotifyDescOnAsk := agentnotifyFields[1].Descriptor()
-	// agentnotify.DefaultOnAsk holds the default value on creation for the on_ask field.
-	agentnotify.DefaultOnAsk = agentnotifyDescOnAsk.Default.(bool)
-	// agentnotifyDescOnDone is the schema descriptor for on_done field.
-	agentnotifyDescOnDone := agentnotifyFields[2].Descriptor()
-	// agentnotify.DefaultOnDone holds the default value on creation for the on_done field.
-	agentnotify.DefaultOnDone = agentnotifyDescOnDone.Default.(bool)
-	// agentnotifyDescOnError is the schema descriptor for on_error field.
-	agentnotifyDescOnError := agentnotifyFields[3].Descriptor()
-	// agentnotify.DefaultOnError holds the default value on creation for the on_error field.
-	agentnotify.DefaultOnError = agentnotifyDescOnError.Default.(bool)
-	// agentnotifyDescID is the schema descriptor for id field.
-	agentnotifyDescID := agentnotifyFields[0].Descriptor()
-	// agentnotify.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	agentnotify.IDValidator = agentnotifyDescID.Validators[0].(func(string) error)
-	agentproviderMixin := schema.AgentProvider{}.Mixin()
-	agentproviderMixinFields0 := agentproviderMixin[0].Fields()
-	_ = agentproviderMixinFields0
-	agentproviderFields := schema.AgentProvider{}.Fields()
-	_ = agentproviderFields
-	// agentproviderDescCreateTime is the schema descriptor for create_time field.
-	agentproviderDescCreateTime := agentproviderMixinFields0[0].Descriptor()
-	// agentprovider.DefaultCreateTime holds the default value on creation for the create_time field.
-	agentprovider.DefaultCreateTime = agentproviderDescCreateTime.Default.(func() time.Time)
-	// agentproviderDescUpdateTime is the schema descriptor for update_time field.
-	agentproviderDescUpdateTime := agentproviderMixinFields0[1].Descriptor()
-	// agentprovider.DefaultUpdateTime holds the default value on creation for the update_time field.
-	agentprovider.DefaultUpdateTime = agentproviderDescUpdateTime.Default.(func() time.Time)
-	// agentprovider.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	agentprovider.UpdateDefaultUpdateTime = agentproviderDescUpdateTime.UpdateDefault.(func() time.Time)
-	// agentproviderDescUserID is the schema descriptor for user_id field.
-	agentproviderDescUserID := agentproviderFields[1].Descriptor()
-	// agentprovider.DefaultUserID holds the default value on creation for the user_id field.
-	agentprovider.DefaultUserID = agentproviderDescUserID.Default.(string)
-	// agentproviderDescVendor is the schema descriptor for vendor field.
-	agentproviderDescVendor := agentproviderFields[2].Descriptor()
-	// agentprovider.VendorValidator is a validator for the "vendor" field. It is called by the builders before save.
-	agentprovider.VendorValidator = agentproviderDescVendor.Validators[0].(func(string) error)
-	// agentproviderDescName is the schema descriptor for name field.
-	agentproviderDescName := agentproviderFields[3].Descriptor()
-	// agentprovider.NameValidator is a validator for the "name" field. It is called by the builders before save.
-	agentprovider.NameValidator = agentproviderDescName.Validators[0].(func(string) error)
-	// agentproviderDescStatus is the schema descriptor for status field.
-	agentproviderDescStatus := agentproviderFields[4].Descriptor()
-	// agentprovider.DefaultStatus holds the default value on creation for the status field.
-	agentprovider.DefaultStatus = agentproviderDescStatus.Default.(string)
-	// agentproviderDescStatusText is the schema descriptor for status_text field.
-	agentproviderDescStatusText := agentproviderFields[5].Descriptor()
-	// agentprovider.DefaultStatusText holds the default value on creation for the status_text field.
-	agentprovider.DefaultStatusText = agentproviderDescStatusText.Default.(string)
-	// agentproviderDescBaseURL is the schema descriptor for base_url field.
-	agentproviderDescBaseURL := agentproviderFields[6].Descriptor()
-	// agentprovider.DefaultBaseURL holds the default value on creation for the base_url field.
-	agentprovider.DefaultBaseURL = agentproviderDescBaseURL.Default.(string)
-	// agentproviderDescAPIKey is the schema descriptor for api_key field.
-	agentproviderDescAPIKey := agentproviderFields[7].Descriptor()
-	// agentprovider.DefaultAPIKey holds the default value on creation for the api_key field.
-	agentprovider.DefaultAPIKey = agentproviderDescAPIKey.Default.(string)
-	// agentproviderDescMainModel is the schema descriptor for main_model field.
-	agentproviderDescMainModel := agentproviderFields[9].Descriptor()
-	// agentprovider.DefaultMainModel holds the default value on creation for the main_model field.
-	agentprovider.DefaultMainModel = agentproviderDescMainModel.Default.(string)
-	// agentproviderDescFastModel is the schema descriptor for fast_model field.
-	agentproviderDescFastModel := agentproviderFields[10].Descriptor()
-	// agentprovider.DefaultFastModel holds the default value on creation for the fast_model field.
-	agentprovider.DefaultFastModel = agentproviderDescFastModel.Default.(string)
-	// agentproviderDescTestLatencyMs is the schema descriptor for test_latency_ms field.
-	agentproviderDescTestLatencyMs := agentproviderFields[12].Descriptor()
-	// agentprovider.DefaultTestLatencyMs holds the default value on creation for the test_latency_ms field.
-	agentprovider.DefaultTestLatencyMs = agentproviderDescTestLatencyMs.Default.(int64)
-	// agentproviderDescShare is the schema descriptor for share field.
-	agentproviderDescShare := agentproviderFields[14].Descriptor()
-	// agentprovider.DefaultShare holds the default value on creation for the share field.
-	agentprovider.DefaultShare = agentproviderDescShare.Default.(string)
-	// agentproviderDescProxy is the schema descriptor for proxy field.
-	agentproviderDescProxy := agentproviderFields[16].Descriptor()
-	// agentprovider.DefaultProxy holds the default value on creation for the proxy field.
-	agentprovider.DefaultProxy = agentproviderDescProxy.Default.(string)
-	// agentproviderDescID is the schema descriptor for id field.
-	agentproviderDescID := agentproviderFields[0].Descriptor()
-	// agentprovider.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	agentprovider.IDValidator = agentproviderDescID.Validators[0].(func(string) error)
-	agentruntimeMixin := schema.AgentRuntime{}.Mixin()
-	agentruntimeMixinFields0 := agentruntimeMixin[0].Fields()
-	_ = agentruntimeMixinFields0
-	agentruntimeFields := schema.AgentRuntime{}.Fields()
-	_ = agentruntimeFields
-	// agentruntimeDescCreateTime is the schema descriptor for create_time field.
-	agentruntimeDescCreateTime := agentruntimeMixinFields0[0].Descriptor()
-	// agentruntime.DefaultCreateTime holds the default value on creation for the create_time field.
-	agentruntime.DefaultCreateTime = agentruntimeDescCreateTime.Default.(func() time.Time)
-	// agentruntimeDescUpdateTime is the schema descriptor for update_time field.
-	agentruntimeDescUpdateTime := agentruntimeMixinFields0[1].Descriptor()
-	// agentruntime.DefaultUpdateTime holds the default value on creation for the update_time field.
-	agentruntime.DefaultUpdateTime = agentruntimeDescUpdateTime.Default.(func() time.Time)
-	// agentruntime.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	agentruntime.UpdateDefaultUpdateTime = agentruntimeDescUpdateTime.UpdateDefault.(func() time.Time)
-	// agentruntimeDescName is the schema descriptor for name field.
-	agentruntimeDescName := agentruntimeFields[1].Descriptor()
-	// agentruntime.NameValidator is a validator for the "name" field. It is called by the builders before save.
-	agentruntime.NameValidator = agentruntimeDescName.Validators[0].(func(string) error)
-	// agentruntimeDescManaged is the schema descriptor for managed field.
-	agentruntimeDescManaged := agentruntimeFields[3].Descriptor()
-	// agentruntime.DefaultManaged holds the default value on creation for the managed field.
-	agentruntime.DefaultManaged = agentruntimeDescManaged.Default.(bool)
-	// agentruntimeDescCommand is the schema descriptor for command field.
-	agentruntimeDescCommand := agentruntimeFields[4].Descriptor()
-	// agentruntime.DefaultCommand holds the default value on creation for the command field.
-	agentruntime.DefaultCommand = agentruntimeDescCommand.Default.(string)
-	// agentruntimeDescVersion is the schema descriptor for version field.
-	agentruntimeDescVersion := agentruntimeFields[5].Descriptor()
-	// agentruntime.DefaultVersion holds the default value on creation for the version field.
-	agentruntime.DefaultVersion = agentruntimeDescVersion.Default.(string)
-	// agentruntimeDescReady is the schema descriptor for ready field.
-	agentruntimeDescReady := agentruntimeFields[6].Descriptor()
-	// agentruntime.DefaultReady holds the default value on creation for the ready field.
-	agentruntime.DefaultReady = agentruntimeDescReady.Default.(bool)
-	// agentruntimeDescAgentName is the schema descriptor for agent_name field.
-	agentruntimeDescAgentName := agentruntimeFields[7].Descriptor()
-	// agentruntime.DefaultAgentName holds the default value on creation for the agent_name field.
-	agentruntime.DefaultAgentName = agentruntimeDescAgentName.Default.(string)
-	// agentruntimeDescAgentVersion is the schema descriptor for agent_version field.
-	agentruntimeDescAgentVersion := agentruntimeFields[8].Descriptor()
-	// agentruntime.DefaultAgentVersion holds the default value on creation for the agent_version field.
-	agentruntime.DefaultAgentVersion = agentruntimeDescAgentVersion.Default.(string)
-	// agentruntimeDescError is the schema descriptor for error field.
-	agentruntimeDescError := agentruntimeFields[9].Descriptor()
-	// agentruntime.DefaultError holds the default value on creation for the error field.
-	agentruntime.DefaultError = agentruntimeDescError.Default.(string)
-	// agentruntimeDescCaps is the schema descriptor for caps field.
-	agentruntimeDescCaps := agentruntimeFields[11].Descriptor()
-	// agentruntime.DefaultCaps holds the default value on creation for the caps field.
-	agentruntime.DefaultCaps = agentruntimeDescCaps.Default.(string)
-	// agentruntimeDescAuthLabel is the schema descriptor for auth_label field.
-	agentruntimeDescAuthLabel := agentruntimeFields[12].Descriptor()
-	// agentruntime.DefaultAuthLabel holds the default value on creation for the auth_label field.
-	agentruntime.DefaultAuthLabel = agentruntimeDescAuthLabel.Default.(string)
-	// agentruntimeDescAuthDetail is the schema descriptor for auth_detail field.
-	agentruntimeDescAuthDetail := agentruntimeFields[13].Descriptor()
-	// agentruntime.DefaultAuthDetail holds the default value on creation for the auth_detail field.
-	agentruntime.DefaultAuthDetail = agentruntimeDescAuthDetail.Default.(string)
-	// agentruntimeDescLoggedIn is the schema descriptor for logged_in field.
-	agentruntimeDescLoggedIn := agentruntimeFields[14].Descriptor()
-	// agentruntime.DefaultLoggedIn holds the default value on creation for the logged_in field.
-	agentruntime.DefaultLoggedIn = agentruntimeDescLoggedIn.Default.(bool)
-	// agentruntimeDescCatalog is the schema descriptor for catalog field.
-	agentruntimeDescCatalog := agentruntimeFields[15].Descriptor()
-	// agentruntime.DefaultCatalog holds the default value on creation for the catalog field.
-	agentruntime.DefaultCatalog = agentruntimeDescCatalog.Default.(string)
-	// agentruntimeDescSort is the schema descriptor for sort field.
-	agentruntimeDescSort := agentruntimeFields[16].Descriptor()
-	// agentruntime.DefaultSort holds the default value on creation for the sort field.
-	agentruntime.DefaultSort = agentruntimeDescSort.Default.(int)
-	// agentruntimeDescProxy is the schema descriptor for proxy field.
-	agentruntimeDescProxy := agentruntimeFields[17].Descriptor()
-	// agentruntime.DefaultProxy holds the default value on creation for the proxy field.
-	agentruntime.DefaultProxy = agentruntimeDescProxy.Default.(string)
-	// agentruntimeDescID is the schema descriptor for id field.
-	agentruntimeDescID := agentruntimeFields[0].Descriptor()
-	// agentruntime.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	agentruntime.IDValidator = agentruntimeDescID.Validators[0].(func(string) error)
-	agentruntimemodelMixin := schema.AgentRuntimeModel{}.Mixin()
-	agentruntimemodelMixinFields0 := agentruntimemodelMixin[0].Fields()
-	_ = agentruntimemodelMixinFields0
-	agentruntimemodelFields := schema.AgentRuntimeModel{}.Fields()
-	_ = agentruntimemodelFields
-	// agentruntimemodelDescCreateTime is the schema descriptor for create_time field.
-	agentruntimemodelDescCreateTime := agentruntimemodelMixinFields0[0].Descriptor()
-	// agentruntimemodel.DefaultCreateTime holds the default value on creation for the create_time field.
-	agentruntimemodel.DefaultCreateTime = agentruntimemodelDescCreateTime.Default.(func() time.Time)
-	// agentruntimemodelDescUpdateTime is the schema descriptor for update_time field.
-	agentruntimemodelDescUpdateTime := agentruntimemodelMixinFields0[1].Descriptor()
-	// agentruntimemodel.DefaultUpdateTime holds the default value on creation for the update_time field.
-	agentruntimemodel.DefaultUpdateTime = agentruntimemodelDescUpdateTime.Default.(func() time.Time)
-	// agentruntimemodel.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	agentruntimemodel.UpdateDefaultUpdateTime = agentruntimemodelDescUpdateTime.UpdateDefault.(func() time.Time)
-	// agentruntimemodelDescRuntimeID is the schema descriptor for runtime_id field.
-	agentruntimemodelDescRuntimeID := agentruntimemodelFields[0].Descriptor()
-	// agentruntimemodel.RuntimeIDValidator is a validator for the "runtime_id" field. It is called by the builders before save.
-	agentruntimemodel.RuntimeIDValidator = agentruntimemodelDescRuntimeID.Validators[0].(func(string) error)
-	// agentruntimemodelDescModel is the schema descriptor for model field.
-	agentruntimemodelDescModel := agentruntimemodelFields[1].Descriptor()
-	// agentruntimemodel.ModelValidator is a validator for the "model" field. It is called by the builders before save.
-	agentruntimemodel.ModelValidator = agentruntimemodelDescModel.Validators[0].(func(string) error)
-	// agentruntimemodelDescName is the schema descriptor for name field.
-	agentruntimemodelDescName := agentruntimemodelFields[2].Descriptor()
-	// agentruntimemodel.DefaultName holds the default value on creation for the name field.
-	agentruntimemodel.DefaultName = agentruntimemodelDescName.Default.(string)
-	// agentruntimemodelDescDefaultEffort is the schema descriptor for default_effort field.
-	agentruntimemodelDescDefaultEffort := agentruntimemodelFields[4].Descriptor()
-	// agentruntimemodel.DefaultDefaultEffort holds the default value on creation for the default_effort field.
-	agentruntimemodel.DefaultDefaultEffort = agentruntimemodelDescDefaultEffort.Default.(string)
-	// agentruntimemodelDescContextWindow is the schema descriptor for context_window field.
-	agentruntimemodelDescContextWindow := agentruntimemodelFields[5].Descriptor()
-	// agentruntimemodel.DefaultContextWindow holds the default value on creation for the context_window field.
-	agentruntimemodel.DefaultContextWindow = agentruntimemodelDescContextWindow.Default.(int64)
-	// agentruntimemodelDescMaxOutput is the schema descriptor for max_output field.
-	agentruntimemodelDescMaxOutput := agentruntimemodelFields[6].Descriptor()
-	// agentruntimemodel.DefaultMaxOutput holds the default value on creation for the max_output field.
-	agentruntimemodel.DefaultMaxOutput = agentruntimemodelDescMaxOutput.Default.(int64)
-	// agentruntimemodelDescSort is the schema descriptor for sort field.
-	agentruntimemodelDescSort := agentruntimemodelFields[7].Descriptor()
-	// agentruntimemodel.DefaultSort holds the default value on creation for the sort field.
-	agentruntimemodel.DefaultSort = agentruntimemodelDescSort.Default.(int)
-	agentsessionMixin := schema.AgentSession{}.Mixin()
-	agentsessionMixinFields0 := agentsessionMixin[0].Fields()
-	_ = agentsessionMixinFields0
-	agentsessionFields := schema.AgentSession{}.Fields()
-	_ = agentsessionFields
-	// agentsessionDescCreateTime is the schema descriptor for create_time field.
-	agentsessionDescCreateTime := agentsessionMixinFields0[0].Descriptor()
-	// agentsession.DefaultCreateTime holds the default value on creation for the create_time field.
-	agentsession.DefaultCreateTime = agentsessionDescCreateTime.Default.(func() time.Time)
-	// agentsessionDescUpdateTime is the schema descriptor for update_time field.
-	agentsessionDescUpdateTime := agentsessionMixinFields0[1].Descriptor()
-	// agentsession.DefaultUpdateTime holds the default value on creation for the update_time field.
-	agentsession.DefaultUpdateTime = agentsessionDescUpdateTime.Default.(func() time.Time)
-	// agentsession.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	agentsession.UpdateDefaultUpdateTime = agentsessionDescUpdateTime.UpdateDefault.(func() time.Time)
-	// agentsessionDescUserID is the schema descriptor for user_id field.
-	agentsessionDescUserID := agentsessionFields[1].Descriptor()
-	// agentsession.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
-	agentsession.UserIDValidator = agentsessionDescUserID.Validators[0].(func(string) error)
-	// agentsessionDescTitle is the schema descriptor for title field.
-	agentsessionDescTitle := agentsessionFields[2].Descriptor()
-	// agentsession.DefaultTitle holds the default value on creation for the title field.
-	agentsession.DefaultTitle = agentsessionDescTitle.Default.(string)
-	// agentsessionDescTitleCustom is the schema descriptor for title_custom field.
-	agentsessionDescTitleCustom := agentsessionFields[3].Descriptor()
-	// agentsession.DefaultTitleCustom holds the default value on creation for the title_custom field.
-	agentsession.DefaultTitleCustom = agentsessionDescTitleCustom.Default.(bool)
-	// agentsessionDescRuntimeID is the schema descriptor for runtime_id field.
-	agentsessionDescRuntimeID := agentsessionFields[4].Descriptor()
-	// agentsession.RuntimeIDValidator is a validator for the "runtime_id" field. It is called by the builders before save.
-	agentsession.RuntimeIDValidator = agentsessionDescRuntimeID.Validators[0].(func(string) error)
-	// agentsessionDescWorkspaceID is the schema descriptor for workspace_id field.
-	agentsessionDescWorkspaceID := agentsessionFields[5].Descriptor()
-	// agentsession.DefaultWorkspaceID holds the default value on creation for the workspace_id field.
-	agentsession.DefaultWorkspaceID = agentsessionDescWorkspaceID.Default.(string)
-	// agentsessionDescCwd is the schema descriptor for cwd field.
-	agentsessionDescCwd := agentsessionFields[6].Descriptor()
-	// agentsession.DefaultCwd holds the default value on creation for the cwd field.
-	agentsession.DefaultCwd = agentsessionDescCwd.Default.(string)
-	// agentsessionDescWorktree is the schema descriptor for worktree field.
-	agentsessionDescWorktree := agentsessionFields[8].Descriptor()
-	// agentsession.DefaultWorktree holds the default value on creation for the worktree field.
-	agentsession.DefaultWorktree = agentsessionDescWorktree.Default.(string)
-	// agentsessionDescProviderID is the schema descriptor for provider_id field.
-	agentsessionDescProviderID := agentsessionFields[9].Descriptor()
-	// agentsession.DefaultProviderID holds the default value on creation for the provider_id field.
-	agentsession.DefaultProviderID = agentsessionDescProviderID.Default.(string)
-	// agentsessionDescModel is the schema descriptor for model field.
-	agentsessionDescModel := agentsessionFields[10].Descriptor()
-	// agentsession.DefaultModel holds the default value on creation for the model field.
-	agentsession.DefaultModel = agentsessionDescModel.Default.(string)
-	// agentsessionDescEffort is the schema descriptor for effort field.
-	agentsessionDescEffort := agentsessionFields[11].Descriptor()
-	// agentsession.DefaultEffort holds the default value on creation for the effort field.
-	agentsession.DefaultEffort = agentsessionDescEffort.Default.(string)
-	// agentsessionDescMode is the schema descriptor for mode field.
-	agentsessionDescMode := agentsessionFields[12].Descriptor()
-	// agentsession.DefaultMode holds the default value on creation for the mode field.
-	agentsession.DefaultMode = agentsessionDescMode.Default.(string)
-	// agentsessionDescUnrestricted is the schema descriptor for unrestricted field.
-	agentsessionDescUnrestricted := agentsessionFields[13].Descriptor()
-	// agentsession.DefaultUnrestricted holds the default value on creation for the unrestricted field.
-	agentsession.DefaultUnrestricted = agentsessionDescUnrestricted.Default.(bool)
-	// agentsessionDescError is the schema descriptor for error field.
-	agentsessionDescError := agentsessionFields[15].Descriptor()
-	// agentsession.DefaultError holds the default value on creation for the error field.
-	agentsession.DefaultError = agentsessionDescError.Default.(string)
-	// agentsessionDescAcpSessionID is the schema descriptor for acp_session_id field.
-	agentsessionDescAcpSessionID := agentsessionFields[16].Descriptor()
-	// agentsession.DefaultAcpSessionID holds the default value on creation for the acp_session_id field.
-	agentsession.DefaultAcpSessionID = agentsessionDescAcpSessionID.Default.(string)
-	// agentsessionDescParentID is the schema descriptor for parent_id field.
-	agentsessionDescParentID := agentsessionFields[17].Descriptor()
-	// agentsession.DefaultParentID holds the default value on creation for the parent_id field.
-	agentsession.DefaultParentID = agentsessionDescParentID.Default.(string)
-	// agentsessionDescDetached is the schema descriptor for detached field.
-	agentsessionDescDetached := agentsessionFields[18].Descriptor()
-	// agentsession.DefaultDetached holds the default value on creation for the detached field.
-	agentsession.DefaultDetached = agentsessionDescDetached.Default.(bool)
-	// agentsessionDescActiveAt is the schema descriptor for active_at field.
-	agentsessionDescActiveAt := agentsessionFields[19].Descriptor()
-	// agentsession.DefaultActiveAt holds the default value on creation for the active_at field.
-	agentsession.DefaultActiveAt = agentsessionDescActiveAt.Default.(func() time.Time)
-	// agentsessionDescTurns is the schema descriptor for turns field.
-	agentsessionDescTurns := agentsessionFields[20].Descriptor()
-	// agentsession.DefaultTurns holds the default value on creation for the turns field.
-	agentsession.DefaultTurns = agentsessionDescTurns.Default.(int)
-	// agentsessionDescUsageTotal is the schema descriptor for usage_total field.
-	agentsessionDescUsageTotal := agentsessionFields[21].Descriptor()
-	// agentsession.DefaultUsageTotal holds the default value on creation for the usage_total field.
-	agentsession.DefaultUsageTotal = agentsessionDescUsageTotal.Default.(int64)
-	// agentsessionDescUsageInput is the schema descriptor for usage_input field.
-	agentsessionDescUsageInput := agentsessionFields[22].Descriptor()
-	// agentsession.DefaultUsageInput holds the default value on creation for the usage_input field.
-	agentsession.DefaultUsageInput = agentsessionDescUsageInput.Default.(int64)
-	// agentsessionDescUsageOutput is the schema descriptor for usage_output field.
-	agentsessionDescUsageOutput := agentsessionFields[23].Descriptor()
-	// agentsession.DefaultUsageOutput holds the default value on creation for the usage_output field.
-	agentsession.DefaultUsageOutput = agentsessionDescUsageOutput.Default.(int64)
-	// agentsessionDescUsageCacheRead is the schema descriptor for usage_cache_read field.
-	agentsessionDescUsageCacheRead := agentsessionFields[24].Descriptor()
-	// agentsession.DefaultUsageCacheRead holds the default value on creation for the usage_cache_read field.
-	agentsession.DefaultUsageCacheRead = agentsessionDescUsageCacheRead.Default.(int64)
-	// agentsessionDescUsageCacheWrite is the schema descriptor for usage_cache_write field.
-	agentsessionDescUsageCacheWrite := agentsessionFields[25].Descriptor()
-	// agentsession.DefaultUsageCacheWrite holds the default value on creation for the usage_cache_write field.
-	agentsession.DefaultUsageCacheWrite = agentsessionDescUsageCacheWrite.Default.(int64)
-	// agentsessionDescUsageThought is the schema descriptor for usage_thought field.
-	agentsessionDescUsageThought := agentsessionFields[26].Descriptor()
-	// agentsession.DefaultUsageThought holds the default value on creation for the usage_thought field.
-	agentsession.DefaultUsageThought = agentsessionDescUsageThought.Default.(int64)
-	// agentsessionDescLastUsage is the schema descriptor for last_usage field.
-	agentsessionDescLastUsage := agentsessionFields[27].Descriptor()
-	// agentsession.DefaultLastUsage holds the default value on creation for the last_usage field.
-	agentsession.DefaultLastUsage = agentsessionDescLastUsage.Default.(string)
-	// agentsessionDescContextUsed is the schema descriptor for context_used field.
-	agentsessionDescContextUsed := agentsessionFields[28].Descriptor()
-	// agentsession.DefaultContextUsed holds the default value on creation for the context_used field.
-	agentsession.DefaultContextUsed = agentsessionDescContextUsed.Default.(int64)
-	// agentsessionDescContextSize is the schema descriptor for context_size field.
-	agentsessionDescContextSize := agentsessionFields[29].Descriptor()
-	// agentsession.DefaultContextSize holds the default value on creation for the context_size field.
-	agentsession.DefaultContextSize = agentsessionDescContextSize.Default.(int64)
-	// agentsessionDescState is the schema descriptor for state field.
-	agentsessionDescState := agentsessionFields[31].Descriptor()
-	// agentsession.DefaultState holds the default value on creation for the state field.
-	agentsession.DefaultState = agentsessionDescState.Default.(string)
-	// agentsessionDescOrigin is the schema descriptor for origin field.
-	agentsessionDescOrigin := agentsessionFields[32].Descriptor()
-	// agentsession.DefaultOrigin holds the default value on creation for the origin field.
-	agentsession.DefaultOrigin = agentsessionDescOrigin.Default.(string)
-	// agentsessionDescID is the schema descriptor for id field.
-	agentsessionDescID := agentsessionFields[0].Descriptor()
-	// agentsession.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	agentsession.IDValidator = agentsessionDescID.Validators[0].(func(string) error)
-	agentskillMixin := schema.AgentSkill{}.Mixin()
-	agentskillMixinFields0 := agentskillMixin[0].Fields()
-	_ = agentskillMixinFields0
-	agentskillFields := schema.AgentSkill{}.Fields()
-	_ = agentskillFields
-	// agentskillDescCreateTime is the schema descriptor for create_time field.
-	agentskillDescCreateTime := agentskillMixinFields0[0].Descriptor()
-	// agentskill.DefaultCreateTime holds the default value on creation for the create_time field.
-	agentskill.DefaultCreateTime = agentskillDescCreateTime.Default.(func() time.Time)
-	// agentskillDescUpdateTime is the schema descriptor for update_time field.
-	agentskillDescUpdateTime := agentskillMixinFields0[1].Descriptor()
-	// agentskill.DefaultUpdateTime holds the default value on creation for the update_time field.
-	agentskill.DefaultUpdateTime = agentskillDescUpdateTime.Default.(func() time.Time)
-	// agentskill.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	agentskill.UpdateDefaultUpdateTime = agentskillDescUpdateTime.UpdateDefault.(func() time.Time)
-	// agentskillDescUserID is the schema descriptor for user_id field.
-	agentskillDescUserID := agentskillFields[1].Descriptor()
-	// agentskill.DefaultUserID holds the default value on creation for the user_id field.
-	agentskill.DefaultUserID = agentskillDescUserID.Default.(string)
-	// agentskillDescName is the schema descriptor for name field.
-	agentskillDescName := agentskillFields[2].Descriptor()
-	// agentskill.NameValidator is a validator for the "name" field. It is called by the builders before save.
-	agentskill.NameValidator = agentskillDescName.Validators[0].(func(string) error)
-	// agentskillDescDescription is the schema descriptor for description field.
-	agentskillDescDescription := agentskillFields[3].Descriptor()
-	// agentskill.DefaultDescription holds the default value on creation for the description field.
-	agentskill.DefaultDescription = agentskillDescDescription.Default.(string)
-	// agentskillDescLocation is the schema descriptor for location field.
-	agentskillDescLocation := agentskillFields[5].Descriptor()
-	// agentskill.DefaultLocation holds the default value on creation for the location field.
-	agentskill.DefaultLocation = agentskillDescLocation.Default.(string)
-	// agentskillDescEnabled is the schema descriptor for enabled field.
-	agentskillDescEnabled := agentskillFields[6].Descriptor()
-	// agentskill.DefaultEnabled holds the default value on creation for the enabled field.
-	agentskill.DefaultEnabled = agentskillDescEnabled.Default.(bool)
-	// agentskillDescFileCount is the schema descriptor for file_count field.
-	agentskillDescFileCount := agentskillFields[7].Descriptor()
-	// agentskill.DefaultFileCount holds the default value on creation for the file_count field.
-	agentskill.DefaultFileCount = agentskillDescFileCount.Default.(int)
-	// agentskillDescShare is the schema descriptor for share field.
-	agentskillDescShare := agentskillFields[8].Descriptor()
-	// agentskill.DefaultShare holds the default value on creation for the share field.
-	agentskill.DefaultShare = agentskillDescShare.Default.(string)
-	// agentskillDescID is the schema descriptor for id field.
-	agentskillDescID := agentskillFields[0].Descriptor()
-	// agentskill.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	agentskill.IDValidator = agentskillDescID.Validators[0].(func(string) error)
-	agentworkspaceMixin := schema.AgentWorkspace{}.Mixin()
-	agentworkspaceMixinFields0 := agentworkspaceMixin[0].Fields()
-	_ = agentworkspaceMixinFields0
-	agentworkspaceFields := schema.AgentWorkspace{}.Fields()
-	_ = agentworkspaceFields
-	// agentworkspaceDescCreateTime is the schema descriptor for create_time field.
-	agentworkspaceDescCreateTime := agentworkspaceMixinFields0[0].Descriptor()
-	// agentworkspace.DefaultCreateTime holds the default value on creation for the create_time field.
-	agentworkspace.DefaultCreateTime = agentworkspaceDescCreateTime.Default.(func() time.Time)
-	// agentworkspaceDescUpdateTime is the schema descriptor for update_time field.
-	agentworkspaceDescUpdateTime := agentworkspaceMixinFields0[1].Descriptor()
-	// agentworkspace.DefaultUpdateTime holds the default value on creation for the update_time field.
-	agentworkspace.DefaultUpdateTime = agentworkspaceDescUpdateTime.Default.(func() time.Time)
-	// agentworkspace.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
-	agentworkspace.UpdateDefaultUpdateTime = agentworkspaceDescUpdateTime.UpdateDefault.(func() time.Time)
-	// agentworkspaceDescUserID is the schema descriptor for user_id field.
-	agentworkspaceDescUserID := agentworkspaceFields[1].Descriptor()
-	// agentworkspace.UserIDValidator is a validator for the "user_id" field. It is called by the builders before save.
-	agentworkspace.UserIDValidator = agentworkspaceDescUserID.Validators[0].(func(string) error)
-	// agentworkspaceDescName is the schema descriptor for name field.
-	agentworkspaceDescName := agentworkspaceFields[2].Descriptor()
-	// agentworkspace.NameValidator is a validator for the "name" field. It is called by the builders before save.
-	agentworkspace.NameValidator = agentworkspaceDescName.Validators[0].(func(string) error)
-	// agentworkspaceDescPath is the schema descriptor for path field.
-	agentworkspaceDescPath := agentworkspaceFields[3].Descriptor()
-	// agentworkspace.PathValidator is a validator for the "path" field. It is called by the builders before save.
-	agentworkspace.PathValidator = agentworkspaceDescPath.Validators[0].(func(string) error)
-	// agentworkspaceDescGitURL is the schema descriptor for git_url field.
-	agentworkspaceDescGitURL := agentworkspaceFields[4].Descriptor()
-	// agentworkspace.DefaultGitURL holds the default value on creation for the git_url field.
-	agentworkspace.DefaultGitURL = agentworkspaceDescGitURL.Default.(string)
-	// agentworkspaceDescCloneStatus is the schema descriptor for clone_status field.
-	agentworkspaceDescCloneStatus := agentworkspaceFields[5].Descriptor()
-	// agentworkspace.DefaultCloneStatus holds the default value on creation for the clone_status field.
-	agentworkspace.DefaultCloneStatus = agentworkspaceDescCloneStatus.Default.(string)
-	// agentworkspaceDescCloneError is the schema descriptor for clone_error field.
-	agentworkspaceDescCloneError := agentworkspaceFields[6].Descriptor()
-	// agentworkspace.DefaultCloneError holds the default value on creation for the clone_error field.
-	agentworkspace.DefaultCloneError = agentworkspaceDescCloneError.Default.(string)
-	// agentworkspaceDescRuntimeID is the schema descriptor for runtime_id field.
-	agentworkspaceDescRuntimeID := agentworkspaceFields[7].Descriptor()
-	// agentworkspace.DefaultRuntimeID holds the default value on creation for the runtime_id field.
-	agentworkspace.DefaultRuntimeID = agentworkspaceDescRuntimeID.Default.(string)
-	// agentworkspaceDescProviderID is the schema descriptor for provider_id field.
-	agentworkspaceDescProviderID := agentworkspaceFields[8].Descriptor()
-	// agentworkspace.DefaultProviderID holds the default value on creation for the provider_id field.
-	agentworkspace.DefaultProviderID = agentworkspaceDescProviderID.Default.(string)
-	// agentworkspaceDescModel is the schema descriptor for model field.
-	agentworkspaceDescModel := agentworkspaceFields[9].Descriptor()
-	// agentworkspace.DefaultModel holds the default value on creation for the model field.
-	agentworkspace.DefaultModel = agentworkspaceDescModel.Default.(string)
-	// agentworkspaceDescEffort is the schema descriptor for effort field.
-	agentworkspaceDescEffort := agentworkspaceFields[10].Descriptor()
-	// agentworkspace.DefaultEffort holds the default value on creation for the effort field.
-	agentworkspace.DefaultEffort = agentworkspaceDescEffort.Default.(string)
-	// agentworkspaceDescMode is the schema descriptor for mode field.
-	agentworkspaceDescMode := agentworkspaceFields[11].Descriptor()
-	// agentworkspace.DefaultMode holds the default value on creation for the mode field.
-	agentworkspace.DefaultMode = agentworkspaceDescMode.Default.(string)
-	// agentworkspaceDescID is the schema descriptor for id field.
-	agentworkspaceDescID := agentworkspaceFields[0].Descriptor()
-	// agentworkspace.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	agentworkspace.IDValidator = agentworkspaceDescID.Validators[0].(func(string) error)
+	agentMixin := schema.Agent{}.Mixin()
+	agentMixinFields0 := agentMixin[0].Fields()
+	_ = agentMixinFields0
+	agentMixinFields1 := agentMixin[1].Fields()
+	_ = agentMixinFields1
+	agentFields := schema.Agent{}.Fields()
+	_ = agentFields
+	// agentDescCreateTime is the schema descriptor for create_time field.
+	agentDescCreateTime := agentMixinFields0[0].Descriptor()
+	// agent.DefaultCreateTime holds the default value on creation for the create_time field.
+	agent.DefaultCreateTime = agentDescCreateTime.Default.(func() time.Time)
+	// agentDescUpdateTime is the schema descriptor for update_time field.
+	agentDescUpdateTime := agentMixinFields0[1].Descriptor()
+	// agent.DefaultUpdateTime holds the default value on creation for the update_time field.
+	agent.DefaultUpdateTime = agentDescUpdateTime.Default.(func() time.Time)
+	// agent.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	agent.UpdateDefaultUpdateTime = agentDescUpdateTime.UpdateDefault.(func() time.Time)
+	// agentDescModel is the schema descriptor for model field.
+	agentDescModel := agentMixinFields1[0].Descriptor()
+	// agent.DefaultModel holds the default value on creation for the model field.
+	agent.DefaultModel = agentDescModel.Default.(string)
+	// agentDescEffort is the schema descriptor for effort field.
+	agentDescEffort := agentMixinFields1[1].Descriptor()
+	// agent.DefaultEffort holds the default value on creation for the effort field.
+	agent.DefaultEffort = agentDescEffort.Default.(string)
+	// agentDescPermissionMode is the schema descriptor for permission_mode field.
+	agentDescPermissionMode := agentMixinFields1[2].Descriptor()
+	// agent.DefaultPermissionMode holds the default value on creation for the permission_mode field.
+	agent.DefaultPermissionMode = agentDescPermissionMode.Default.(int32)
+	// agentDescSandbox is the schema descriptor for sandbox field.
+	agentDescSandbox := agentMixinFields1[3].Descriptor()
+	// agent.DefaultSandbox holds the default value on creation for the sandbox field.
+	agent.DefaultSandbox = agentDescSandbox.Default.(int32)
+	// agentDescApproval is the schema descriptor for approval field.
+	agentDescApproval := agentMixinFields1[4].Descriptor()
+	// agent.DefaultApproval holds the default value on creation for the approval field.
+	agent.DefaultApproval = agentDescApproval.Default.(int32)
+	// agentDescAcpMode is the schema descriptor for acp_mode field.
+	agentDescAcpMode := agentMixinFields1[5].Descriptor()
+	// agent.DefaultAcpMode holds the default value on creation for the acp_mode field.
+	agent.DefaultAcpMode = agentDescAcpMode.Default.(string)
+	// agentDescOutputStyle is the schema descriptor for output_style field.
+	agentDescOutputStyle := agentMixinFields1[6].Descriptor()
+	// agent.DefaultOutputStyle holds the default value on creation for the output_style field.
+	agent.DefaultOutputStyle = agentDescOutputStyle.Default.(string)
+	// agentDescServiceTier is the schema descriptor for service_tier field.
+	agentDescServiceTier := agentMixinFields1[7].Descriptor()
+	// agent.DefaultServiceTier holds the default value on creation for the service_tier field.
+	agent.DefaultServiceTier = agentDescServiceTier.Default.(string)
+	// agentDescApprovalsReviewer is the schema descriptor for approvals_reviewer field.
+	agentDescApprovalsReviewer := agentMixinFields1[8].Descriptor()
+	// agent.DefaultApprovalsReviewer holds the default value on creation for the approvals_reviewer field.
+	agent.DefaultApprovalsReviewer = agentDescApprovalsReviewer.Default.(int32)
+	// agentDescName is the schema descriptor for name field.
+	agentDescName := agentFields[1].Descriptor()
+	// agent.DefaultName holds the default value on creation for the name field.
+	agent.DefaultName = agentDescName.Default.(string)
+	// agentDescCommand is the schema descriptor for command field.
+	agentDescCommand := agentFields[3].Descriptor()
+	// agent.DefaultCommand holds the default value on creation for the command field.
+	agent.DefaultCommand = agentDescCommand.Default.(string)
+	// agentDescProxyNode is the schema descriptor for proxy_node field.
+	agentDescProxyNode := agentFields[4].Descriptor()
+	// agent.DefaultProxyNode holds the default value on creation for the proxy_node field.
+	agent.DefaultProxyNode = agentDescProxyNode.Default.(string)
+	// agentDescProxyTimezone is the schema descriptor for proxy_timezone field.
+	agentDescProxyTimezone := agentFields[5].Descriptor()
+	// agent.DefaultProxyTimezone holds the default value on creation for the proxy_timezone field.
+	agent.DefaultProxyTimezone = agentDescProxyTimezone.Default.(string)
+	// agentDescProxyLocale is the schema descriptor for proxy_locale field.
+	agentDescProxyLocale := agentFields[6].Descriptor()
+	// agent.DefaultProxyLocale holds the default value on creation for the proxy_locale field.
+	agent.DefaultProxyLocale = agentDescProxyLocale.Default.(string)
+	// agentDescLastAccountID is the schema descriptor for last_account_id field.
+	agentDescLastAccountID := agentFields[7].Descriptor()
+	// agent.DefaultLastAccountID holds the default value on creation for the last_account_id field.
+	agent.DefaultLastAccountID = agentDescLastAccountID.Default.(string)
+	// agentDescID is the schema descriptor for id field.
+	agentDescID := agentFields[0].Descriptor()
+	// agent.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	agent.IDValidator = agentDescID.Validators[0].(func(string) error)
+	agentaccountMixin := schema.AgentAccount{}.Mixin()
+	agentaccountMixinFields0 := agentaccountMixin[0].Fields()
+	_ = agentaccountMixinFields0
+	agentaccountFields := schema.AgentAccount{}.Fields()
+	_ = agentaccountFields
+	// agentaccountDescCreateTime is the schema descriptor for create_time field.
+	agentaccountDescCreateTime := agentaccountMixinFields0[0].Descriptor()
+	// agentaccount.DefaultCreateTime holds the default value on creation for the create_time field.
+	agentaccount.DefaultCreateTime = agentaccountDescCreateTime.Default.(func() time.Time)
+	// agentaccountDescUpdateTime is the schema descriptor for update_time field.
+	agentaccountDescUpdateTime := agentaccountMixinFields0[1].Descriptor()
+	// agentaccount.DefaultUpdateTime holds the default value on creation for the update_time field.
+	agentaccount.DefaultUpdateTime = agentaccountDescUpdateTime.Default.(func() time.Time)
+	// agentaccount.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	agentaccount.UpdateDefaultUpdateTime = agentaccountDescUpdateTime.UpdateDefault.(func() time.Time)
+	// agentaccountDescName is the schema descriptor for name field.
+	agentaccountDescName := agentaccountFields[1].Descriptor()
+	// agentaccount.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	agentaccount.NameValidator = agentaccountDescName.Validators[0].(func(string) error)
+	// agentaccountDescBaseURL is the schema descriptor for base_url field.
+	agentaccountDescBaseURL := agentaccountFields[3].Descriptor()
+	// agentaccount.DefaultBaseURL holds the default value on creation for the base_url field.
+	agentaccount.DefaultBaseURL = agentaccountDescBaseURL.Default.(string)
+	// agentaccountDescModel is the schema descriptor for model field.
+	agentaccountDescModel := agentaccountFields[6].Descriptor()
+	// agentaccount.DefaultModel holds the default value on creation for the model field.
+	agentaccount.DefaultModel = agentaccountDescModel.Default.(string)
+	// agentaccountDescFastModel is the schema descriptor for fast_model field.
+	agentaccountDescFastModel := agentaccountFields[7].Descriptor()
+	// agentaccount.DefaultFastModel holds the default value on creation for the fast_model field.
+	agentaccount.DefaultFastModel = agentaccountDescFastModel.Default.(string)
+	// agentaccountDescProxyNode is the schema descriptor for proxy_node field.
+	agentaccountDescProxyNode := agentaccountFields[8].Descriptor()
+	// agentaccount.DefaultProxyNode holds the default value on creation for the proxy_node field.
+	agentaccount.DefaultProxyNode = agentaccountDescProxyNode.Default.(string)
+	// agentaccountDescProxyTimezone is the schema descriptor for proxy_timezone field.
+	agentaccountDescProxyTimezone := agentaccountFields[9].Descriptor()
+	// agentaccount.DefaultProxyTimezone holds the default value on creation for the proxy_timezone field.
+	agentaccount.DefaultProxyTimezone = agentaccountDescProxyTimezone.Default.(string)
+	// agentaccountDescProxyLocale is the schema descriptor for proxy_locale field.
+	agentaccountDescProxyLocale := agentaccountFields[10].Descriptor()
+	// agentaccount.DefaultProxyLocale holds the default value on creation for the proxy_locale field.
+	agentaccount.DefaultProxyLocale = agentaccountDescProxyLocale.Default.(string)
+	// agentaccountDescTestError is the schema descriptor for test_error field.
+	agentaccountDescTestError := agentaccountFields[12].Descriptor()
+	// agentaccount.DefaultTestError holds the default value on creation for the test_error field.
+	agentaccount.DefaultTestError = agentaccountDescTestError.Default.(string)
+	// agentaccountDescLatencyMs is the schema descriptor for latency_ms field.
+	agentaccountDescLatencyMs := agentaccountFields[13].Descriptor()
+	// agentaccount.DefaultLatencyMs holds the default value on creation for the latency_ms field.
+	agentaccount.DefaultLatencyMs = agentaccountDescLatencyMs.Default.(int64)
+	// agentaccountDescBalance is the schema descriptor for balance field.
+	agentaccountDescBalance := agentaccountFields[14].Descriptor()
+	// agentaccount.DefaultBalance holds the default value on creation for the balance field.
+	agentaccount.DefaultBalance = agentaccountDescBalance.Default.(string)
+	// agentaccountDescID is the schema descriptor for id field.
+	agentaccountDescID := agentaccountFields[0].Descriptor()
+	// agentaccount.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	agentaccount.IDValidator = agentaccountDescID.Validators[0].(func(string) error)
+	agenthookMixin := schema.AgentHook{}.Mixin()
+	agenthookMixinFields0 := agenthookMixin[0].Fields()
+	_ = agenthookMixinFields0
+	agenthookFields := schema.AgentHook{}.Fields()
+	_ = agenthookFields
+	// agenthookDescCreateTime is the schema descriptor for create_time field.
+	agenthookDescCreateTime := agenthookMixinFields0[0].Descriptor()
+	// agenthook.DefaultCreateTime holds the default value on creation for the create_time field.
+	agenthook.DefaultCreateTime = agenthookDescCreateTime.Default.(func() time.Time)
+	// agenthookDescUpdateTime is the schema descriptor for update_time field.
+	agenthookDescUpdateTime := agenthookMixinFields0[1].Descriptor()
+	// agenthook.DefaultUpdateTime holds the default value on creation for the update_time field.
+	agenthook.DefaultUpdateTime = agenthookDescUpdateTime.Default.(func() time.Time)
+	// agenthook.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	agenthook.UpdateDefaultUpdateTime = agenthookDescUpdateTime.UpdateDefault.(func() time.Time)
+	// agenthookDescMatcher is the schema descriptor for matcher field.
+	agenthookDescMatcher := agenthookFields[2].Descriptor()
+	// agenthook.DefaultMatcher holds the default value on creation for the matcher field.
+	agenthook.DefaultMatcher = agenthookDescMatcher.Default.(string)
+	// agenthookDescTimeout is the schema descriptor for timeout field.
+	agenthookDescTimeout := agenthookFields[4].Descriptor()
+	// agenthook.DefaultTimeout holds the default value on creation for the timeout field.
+	agenthook.DefaultTimeout = agenthookDescTimeout.Default.(int32)
+	// agenthookDescEnabled is the schema descriptor for enabled field.
+	agenthookDescEnabled := agenthookFields[5].Descriptor()
+	// agenthook.DefaultEnabled holds the default value on creation for the enabled field.
+	agenthook.DefaultEnabled = agenthookDescEnabled.Default.(bool)
+	// agenthookDescID is the schema descriptor for id field.
+	agenthookDescID := agenthookFields[0].Descriptor()
+	// agenthook.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	agenthook.IDValidator = agenthookDescID.Validators[0].(func(string) error)
+	agentprojectMixin := schema.AgentProject{}.Mixin()
+	agentprojectMixinFields0 := agentprojectMixin[0].Fields()
+	_ = agentprojectMixinFields0
+	agentprojectMixinFields1 := agentprojectMixin[1].Fields()
+	_ = agentprojectMixinFields1
+	agentprojectFields := schema.AgentProject{}.Fields()
+	_ = agentprojectFields
+	// agentprojectDescCreateTime is the schema descriptor for create_time field.
+	agentprojectDescCreateTime := agentprojectMixinFields0[0].Descriptor()
+	// agentproject.DefaultCreateTime holds the default value on creation for the create_time field.
+	agentproject.DefaultCreateTime = agentprojectDescCreateTime.Default.(func() time.Time)
+	// agentprojectDescUpdateTime is the schema descriptor for update_time field.
+	agentprojectDescUpdateTime := agentprojectMixinFields0[1].Descriptor()
+	// agentproject.DefaultUpdateTime holds the default value on creation for the update_time field.
+	agentproject.DefaultUpdateTime = agentprojectDescUpdateTime.Default.(func() time.Time)
+	// agentproject.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	agentproject.UpdateDefaultUpdateTime = agentprojectDescUpdateTime.UpdateDefault.(func() time.Time)
+	// agentprojectDescModel is the schema descriptor for model field.
+	agentprojectDescModel := agentprojectMixinFields1[0].Descriptor()
+	// agentproject.DefaultModel holds the default value on creation for the model field.
+	agentproject.DefaultModel = agentprojectDescModel.Default.(string)
+	// agentprojectDescEffort is the schema descriptor for effort field.
+	agentprojectDescEffort := agentprojectMixinFields1[1].Descriptor()
+	// agentproject.DefaultEffort holds the default value on creation for the effort field.
+	agentproject.DefaultEffort = agentprojectDescEffort.Default.(string)
+	// agentprojectDescPermissionMode is the schema descriptor for permission_mode field.
+	agentprojectDescPermissionMode := agentprojectMixinFields1[2].Descriptor()
+	// agentproject.DefaultPermissionMode holds the default value on creation for the permission_mode field.
+	agentproject.DefaultPermissionMode = agentprojectDescPermissionMode.Default.(int32)
+	// agentprojectDescSandbox is the schema descriptor for sandbox field.
+	agentprojectDescSandbox := agentprojectMixinFields1[3].Descriptor()
+	// agentproject.DefaultSandbox holds the default value on creation for the sandbox field.
+	agentproject.DefaultSandbox = agentprojectDescSandbox.Default.(int32)
+	// agentprojectDescApproval is the schema descriptor for approval field.
+	agentprojectDescApproval := agentprojectMixinFields1[4].Descriptor()
+	// agentproject.DefaultApproval holds the default value on creation for the approval field.
+	agentproject.DefaultApproval = agentprojectDescApproval.Default.(int32)
+	// agentprojectDescAcpMode is the schema descriptor for acp_mode field.
+	agentprojectDescAcpMode := agentprojectMixinFields1[5].Descriptor()
+	// agentproject.DefaultAcpMode holds the default value on creation for the acp_mode field.
+	agentproject.DefaultAcpMode = agentprojectDescAcpMode.Default.(string)
+	// agentprojectDescOutputStyle is the schema descriptor for output_style field.
+	agentprojectDescOutputStyle := agentprojectMixinFields1[6].Descriptor()
+	// agentproject.DefaultOutputStyle holds the default value on creation for the output_style field.
+	agentproject.DefaultOutputStyle = agentprojectDescOutputStyle.Default.(string)
+	// agentprojectDescServiceTier is the schema descriptor for service_tier field.
+	agentprojectDescServiceTier := agentprojectMixinFields1[7].Descriptor()
+	// agentproject.DefaultServiceTier holds the default value on creation for the service_tier field.
+	agentproject.DefaultServiceTier = agentprojectDescServiceTier.Default.(string)
+	// agentprojectDescApprovalsReviewer is the schema descriptor for approvals_reviewer field.
+	agentprojectDescApprovalsReviewer := agentprojectMixinFields1[8].Descriptor()
+	// agentproject.DefaultApprovalsReviewer holds the default value on creation for the approvals_reviewer field.
+	agentproject.DefaultApprovalsReviewer = agentprojectDescApprovalsReviewer.Default.(int32)
+	// agentprojectDescName is the schema descriptor for name field.
+	agentprojectDescName := agentprojectFields[1].Descriptor()
+	// agentproject.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	agentproject.NameValidator = agentprojectDescName.Validators[0].(func(string) error)
+	// agentprojectDescPath is the schema descriptor for path field.
+	agentprojectDescPath := agentprojectFields[2].Descriptor()
+	// agentproject.PathValidator is a validator for the "path" field. It is called by the builders before save.
+	agentproject.PathValidator = agentprojectDescPath.Validators[0].(func(string) error)
+	// agentprojectDescError is the schema descriptor for error field.
+	agentprojectDescError := agentprojectFields[4].Descriptor()
+	// agentproject.DefaultError holds the default value on creation for the error field.
+	agentproject.DefaultError = agentprojectDescError.Default.(string)
+	// agentprojectDescDefaultAgentID is the schema descriptor for default_agent_id field.
+	agentprojectDescDefaultAgentID := agentprojectFields[5].Descriptor()
+	// agentproject.DefaultDefaultAgentID holds the default value on creation for the default_agent_id field.
+	agentproject.DefaultDefaultAgentID = agentprojectDescDefaultAgentID.Default.(string)
+	// agentprojectDescDefaultAccountID is the schema descriptor for default_account_id field.
+	agentprojectDescDefaultAccountID := agentprojectFields[6].Descriptor()
+	// agentproject.DefaultDefaultAccountID holds the default value on creation for the default_account_id field.
+	agentproject.DefaultDefaultAccountID = agentprojectDescDefaultAccountID.Default.(string)
+	// agentprojectDescID is the schema descriptor for id field.
+	agentprojectDescID := agentprojectFields[0].Descriptor()
+	// agentproject.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	agentproject.IDValidator = agentprojectDescID.Validators[0].(func(string) error)
+	agentserverMixin := schema.AgentServer{}.Mixin()
+	agentserverMixinFields0 := agentserverMixin[0].Fields()
+	_ = agentserverMixinFields0
+	agentserverFields := schema.AgentServer{}.Fields()
+	_ = agentserverFields
+	// agentserverDescCreateTime is the schema descriptor for create_time field.
+	agentserverDescCreateTime := agentserverMixinFields0[0].Descriptor()
+	// agentserver.DefaultCreateTime holds the default value on creation for the create_time field.
+	agentserver.DefaultCreateTime = agentserverDescCreateTime.Default.(func() time.Time)
+	// agentserverDescUpdateTime is the schema descriptor for update_time field.
+	agentserverDescUpdateTime := agentserverMixinFields0[1].Descriptor()
+	// agentserver.DefaultUpdateTime holds the default value on creation for the update_time field.
+	agentserver.DefaultUpdateTime = agentserverDescUpdateTime.Default.(func() time.Time)
+	// agentserver.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	agentserver.UpdateDefaultUpdateTime = agentserverDescUpdateTime.UpdateDefault.(func() time.Time)
+	// agentserverDescName is the schema descriptor for name field.
+	agentserverDescName := agentserverFields[1].Descriptor()
+	// agentserver.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	agentserver.NameValidator = agentserverDescName.Validators[0].(func(string) error)
+	// agentserverDescDescription is the schema descriptor for description field.
+	agentserverDescDescription := agentserverFields[2].Descriptor()
+	// agentserver.DefaultDescription holds the default value on creation for the description field.
+	agentserver.DefaultDescription = agentserverDescDescription.Default.(string)
+	// agentserverDescCommand is the schema descriptor for command field.
+	agentserverDescCommand := agentserverFields[4].Descriptor()
+	// agentserver.DefaultCommand holds the default value on creation for the command field.
+	agentserver.DefaultCommand = agentserverDescCommand.Default.(string)
+	// agentserverDescURL is the schema descriptor for url field.
+	agentserverDescURL := agentserverFields[6].Descriptor()
+	// agentserver.DefaultURL holds the default value on creation for the url field.
+	agentserver.DefaultURL = agentserverDescURL.Default.(string)
+	// agentserverDescEnv is the schema descriptor for env field.
+	agentserverDescEnv := agentserverFields[7].Descriptor()
+	// agentserver.DefaultEnv holds the default value on creation for the env field.
+	agentserver.DefaultEnv = agentserverDescEnv.Default.(string)
+	// agentserverDescHeaders is the schema descriptor for headers field.
+	agentserverDescHeaders := agentserverFields[8].Descriptor()
+	// agentserver.DefaultHeaders holds the default value on creation for the headers field.
+	agentserver.DefaultHeaders = agentserverDescHeaders.Default.(string)
+	// agentserverDescDefaultOn is the schema descriptor for default_on field.
+	agentserverDescDefaultOn := agentserverFields[9].Descriptor()
+	// agentserver.DefaultDefaultOn holds the default value on creation for the default_on field.
+	agentserver.DefaultDefaultOn = agentserverDescDefaultOn.Default.(bool)
+	// agentserverDescID is the schema descriptor for id field.
+	agentserverDescID := agentserverFields[0].Descriptor()
+	// agentserver.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	agentserver.IDValidator = agentserverDescID.Validators[0].(func(string) error)
+	agentskillpackMixin := schema.AgentSkillPack{}.Mixin()
+	agentskillpackMixinFields0 := agentskillpackMixin[0].Fields()
+	_ = agentskillpackMixinFields0
+	agentskillpackFields := schema.AgentSkillPack{}.Fields()
+	_ = agentskillpackFields
+	// agentskillpackDescCreateTime is the schema descriptor for create_time field.
+	agentskillpackDescCreateTime := agentskillpackMixinFields0[0].Descriptor()
+	// agentskillpack.DefaultCreateTime holds the default value on creation for the create_time field.
+	agentskillpack.DefaultCreateTime = agentskillpackDescCreateTime.Default.(func() time.Time)
+	// agentskillpackDescUpdateTime is the schema descriptor for update_time field.
+	agentskillpackDescUpdateTime := agentskillpackMixinFields0[1].Descriptor()
+	// agentskillpack.DefaultUpdateTime holds the default value on creation for the update_time field.
+	agentskillpack.DefaultUpdateTime = agentskillpackDescUpdateTime.Default.(func() time.Time)
+	// agentskillpack.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	agentskillpack.UpdateDefaultUpdateTime = agentskillpackDescUpdateTime.UpdateDefault.(func() time.Time)
+	// agentskillpackDescName is the schema descriptor for name field.
+	agentskillpackDescName := agentskillpackFields[1].Descriptor()
+	// agentskillpack.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	agentskillpack.NameValidator = agentskillpackDescName.Validators[0].(func(string) error)
+	// agentskillpackDescEnabled is the schema descriptor for enabled field.
+	agentskillpackDescEnabled := agentskillpackFields[3].Descriptor()
+	// agentskillpack.DefaultEnabled holds the default value on creation for the enabled field.
+	agentskillpack.DefaultEnabled = agentskillpackDescEnabled.Default.(bool)
+	// agentskillpackDescID is the schema descriptor for id field.
+	agentskillpackDescID := agentskillpackFields[0].Descriptor()
+	// agentskillpack.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	agentskillpack.IDValidator = agentskillpackDescID.Validators[0].(func(string) error)
+	agentthreadMixin := schema.AgentThread{}.Mixin()
+	agentthreadMixinFields0 := agentthreadMixin[0].Fields()
+	_ = agentthreadMixinFields0
+	agentthreadMixinFields1 := agentthreadMixin[1].Fields()
+	_ = agentthreadMixinFields1
+	agentthreadFields := schema.AgentThread{}.Fields()
+	_ = agentthreadFields
+	// agentthreadDescCreateTime is the schema descriptor for create_time field.
+	agentthreadDescCreateTime := agentthreadMixinFields0[0].Descriptor()
+	// agentthread.DefaultCreateTime holds the default value on creation for the create_time field.
+	agentthread.DefaultCreateTime = agentthreadDescCreateTime.Default.(func() time.Time)
+	// agentthreadDescUpdateTime is the schema descriptor for update_time field.
+	agentthreadDescUpdateTime := agentthreadMixinFields0[1].Descriptor()
+	// agentthread.DefaultUpdateTime holds the default value on creation for the update_time field.
+	agentthread.DefaultUpdateTime = agentthreadDescUpdateTime.Default.(func() time.Time)
+	// agentthread.UpdateDefaultUpdateTime holds the default value on update for the update_time field.
+	agentthread.UpdateDefaultUpdateTime = agentthreadDescUpdateTime.UpdateDefault.(func() time.Time)
+	// agentthreadDescModel is the schema descriptor for model field.
+	agentthreadDescModel := agentthreadMixinFields1[0].Descriptor()
+	// agentthread.DefaultModel holds the default value on creation for the model field.
+	agentthread.DefaultModel = agentthreadDescModel.Default.(string)
+	// agentthreadDescEffort is the schema descriptor for effort field.
+	agentthreadDescEffort := agentthreadMixinFields1[1].Descriptor()
+	// agentthread.DefaultEffort holds the default value on creation for the effort field.
+	agentthread.DefaultEffort = agentthreadDescEffort.Default.(string)
+	// agentthreadDescPermissionMode is the schema descriptor for permission_mode field.
+	agentthreadDescPermissionMode := agentthreadMixinFields1[2].Descriptor()
+	// agentthread.DefaultPermissionMode holds the default value on creation for the permission_mode field.
+	agentthread.DefaultPermissionMode = agentthreadDescPermissionMode.Default.(int32)
+	// agentthreadDescSandbox is the schema descriptor for sandbox field.
+	agentthreadDescSandbox := agentthreadMixinFields1[3].Descriptor()
+	// agentthread.DefaultSandbox holds the default value on creation for the sandbox field.
+	agentthread.DefaultSandbox = agentthreadDescSandbox.Default.(int32)
+	// agentthreadDescApproval is the schema descriptor for approval field.
+	agentthreadDescApproval := agentthreadMixinFields1[4].Descriptor()
+	// agentthread.DefaultApproval holds the default value on creation for the approval field.
+	agentthread.DefaultApproval = agentthreadDescApproval.Default.(int32)
+	// agentthreadDescAcpMode is the schema descriptor for acp_mode field.
+	agentthreadDescAcpMode := agentthreadMixinFields1[5].Descriptor()
+	// agentthread.DefaultAcpMode holds the default value on creation for the acp_mode field.
+	agentthread.DefaultAcpMode = agentthreadDescAcpMode.Default.(string)
+	// agentthreadDescOutputStyle is the schema descriptor for output_style field.
+	agentthreadDescOutputStyle := agentthreadMixinFields1[6].Descriptor()
+	// agentthread.DefaultOutputStyle holds the default value on creation for the output_style field.
+	agentthread.DefaultOutputStyle = agentthreadDescOutputStyle.Default.(string)
+	// agentthreadDescServiceTier is the schema descriptor for service_tier field.
+	agentthreadDescServiceTier := agentthreadMixinFields1[7].Descriptor()
+	// agentthread.DefaultServiceTier holds the default value on creation for the service_tier field.
+	agentthread.DefaultServiceTier = agentthreadDescServiceTier.Default.(string)
+	// agentthreadDescApprovalsReviewer is the schema descriptor for approvals_reviewer field.
+	agentthreadDescApprovalsReviewer := agentthreadMixinFields1[8].Descriptor()
+	// agentthread.DefaultApprovalsReviewer holds the default value on creation for the approvals_reviewer field.
+	agentthread.DefaultApprovalsReviewer = agentthreadDescApprovalsReviewer.Default.(int32)
+	// agentthreadDescTitle is the schema descriptor for title field.
+	agentthreadDescTitle := agentthreadFields[1].Descriptor()
+	// agentthread.TitleValidator is a validator for the "title" field. It is called by the builders before save.
+	agentthread.TitleValidator = agentthreadDescTitle.Validators[0].(func(string) error)
+	// agentthreadDescAgentID is the schema descriptor for agent_id field.
+	agentthreadDescAgentID := agentthreadFields[2].Descriptor()
+	// agentthread.AgentIDValidator is a validator for the "agent_id" field. It is called by the builders before save.
+	agentthread.AgentIDValidator = agentthreadDescAgentID.Validators[0].(func(string) error)
+	// agentthreadDescRemoteID is the schema descriptor for remote_id field.
+	agentthreadDescRemoteID := agentthreadFields[3].Descriptor()
+	// agentthread.DefaultRemoteID holds the default value on creation for the remote_id field.
+	agentthread.DefaultRemoteID = agentthreadDescRemoteID.Default.(string)
+	// agentthreadDescProjectID is the schema descriptor for project_id field.
+	agentthreadDescProjectID := agentthreadFields[4].Descriptor()
+	// agentthread.DefaultProjectID holds the default value on creation for the project_id field.
+	agentthread.DefaultProjectID = agentthreadDescProjectID.Default.(string)
+	// agentthreadDescCwd is the schema descriptor for cwd field.
+	agentthreadDescCwd := agentthreadFields[5].Descriptor()
+	// agentthread.CwdValidator is a validator for the "cwd" field. It is called by the builders before save.
+	agentthread.CwdValidator = agentthreadDescCwd.Validators[0].(func(string) error)
+	// agentthreadDescAccountID is the schema descriptor for account_id field.
+	agentthreadDescAccountID := agentthreadFields[6].Descriptor()
+	// agentthread.DefaultAccountID holds the default value on creation for the account_id field.
+	agentthread.DefaultAccountID = agentthreadDescAccountID.Default.(string)
+	// agentthreadDescBudgetUsd is the schema descriptor for budget_usd field.
+	agentthreadDescBudgetUsd := agentthreadFields[8].Descriptor()
+	// agentthread.DefaultBudgetUsd holds the default value on creation for the budget_usd field.
+	agentthread.DefaultBudgetUsd = agentthreadDescBudgetUsd.Default.(float64)
+	// agentthreadDescForkFrom is the schema descriptor for fork_from field.
+	agentthreadDescForkFrom := agentthreadFields[9].Descriptor()
+	// agentthread.DefaultForkFrom holds the default value on creation for the fork_from field.
+	agentthread.DefaultForkFrom = agentthreadDescForkFrom.Default.(string)
+	// agentthreadDescCutAt is the schema descriptor for cut_at field.
+	agentthreadDescCutAt := agentthreadFields[10].Descriptor()
+	// agentthread.DefaultCutAt holds the default value on creation for the cut_at field.
+	agentthread.DefaultCutAt = agentthreadDescCutAt.Default.(string)
+	// agentthreadDescResumeAt is the schema descriptor for resume_at field.
+	agentthreadDescResumeAt := agentthreadFields[11].Descriptor()
+	// agentthread.DefaultResumeAt holds the default value on creation for the resume_at field.
+	agentthread.DefaultResumeAt = agentthreadDescResumeAt.Default.(string)
+	// agentthreadDescForkedFrom is the schema descriptor for forked_from field.
+	agentthreadDescForkedFrom := agentthreadFields[12].Descriptor()
+	// agentthread.DefaultForkedFrom holds the default value on creation for the forked_from field.
+	agentthread.DefaultForkedFrom = agentthreadDescForkedFrom.Default.(string)
+	// agentthreadDescPinned is the schema descriptor for pinned field.
+	agentthreadDescPinned := agentthreadFields[13].Descriptor()
+	// agentthread.DefaultPinned holds the default value on creation for the pinned field.
+	agentthread.DefaultPinned = agentthreadDescPinned.Default.(bool)
+	// agentthreadDescArchived is the schema descriptor for archived field.
+	agentthreadDescArchived := agentthreadFields[14].Descriptor()
+	// agentthread.DefaultArchived holds the default value on creation for the archived field.
+	agentthread.DefaultArchived = agentthreadDescArchived.Default.(bool)
+	// agentthreadDescID is the schema descriptor for id field.
+	agentthreadDescID := agentthreadFields[0].Descriptor()
+	// agentthread.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	agentthread.IDValidator = agentthreadDescID.Validators[0].(func(string) error)
 	clienthookMixin := schema.ClientHook{}.Mixin()
 	clienthookMixinFields0 := clienthookMixin[0].Fields()
 	_ = clienthookMixinFields0

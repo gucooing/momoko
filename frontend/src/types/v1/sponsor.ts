@@ -33,3 +33,99 @@ export interface SponsorPage {
   /** 每月合计（分） */
   total: number;
 }
+
+export const SponsorPageRequest: MessageFns<SponsorPageRequest> = {
+  fromJSON(_: any): SponsorPageRequest {
+    return {};
+  },
+
+  toJSON(_: SponsorPageRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const SponsorPageChannel: MessageFns<SponsorPageChannel> = {
+  fromJSON(object: any): SponsorPageChannel {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+    };
+  },
+
+  toJSON(message: SponsorPageChannel): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    return obj;
+  },
+};
+
+export const SponsorPageCost: MessageFns<SponsorPageCost> = {
+  fromJSON(object: any): SponsorPageCost {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+    };
+  },
+
+  toJSON(message: SponsorPageCost): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    return obj;
+  },
+};
+
+export const SponsorPage: MessageFns<SponsorPage> = {
+  fromJSON(object: any): SponsorPage {
+    return {
+      channels: globalThis.Array.isArray(object?.channels)
+        ? object.channels.map((e: any) => SponsorPageChannel.fromJSON(e))
+        : [],
+      costs: globalThis.Array.isArray(object?.costs)
+        ? object.costs.map((e: any) => SponsorPageCost.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: SponsorPage): unknown {
+    const obj: any = {};
+    if (message.channels?.length) {
+      obj.channels = message.channels.map((e) => SponsorPageChannel.toJSON(e));
+    }
+    if (message.costs?.length) {
+      obj.costs = message.costs.map((e) => SponsorPageCost.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
+}

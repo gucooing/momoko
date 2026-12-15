@@ -1,45 +1,29 @@
-// Package shellcore 在本机伪终端里启动默认 shell，经 WebSocket 收发（协议见 pkg/termws，与 SSH 终端一致）。
-// 连接断开即结束 shell（Unix 下连同它的进程组）；shell 自己退出则关闭连接。
+// Package shellcore 在本机伪终端里启动命令：本机能开的几种终端（shell）每次按现在的环境找，装了新的不用重启 Momoko；
+// 起进程用的环境变量也是现在的（见 pkg/sysenv）。
 package shellcore
 
 import (
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sync"
 	"time"
 
 	pty "github.com/aymanbagabas/go-pty"
-	"golang.org/x/net/websocket"
 
 	"momoko/pkg/agentsandbox"
 	"momoko/pkg/sysenv"
-	"momoko/pkg/termws"
 )
 
 const (
-	defaultCols    = 120
-	defaultRows    = 32
-	wsPingInterval = 20 * time.Second
-	// killGrace 断开后给 shell 收尾的时间，过了还在就强制结束。
+	defaultCols = 120
+	defaultRows = 32
+	// killGrace 结束时给 shell 收尾的时间，过了还在就强制结束。
 	killGrace = 2 * time.Second
 )
-
-// ServeWebSocket 在本机启动一个 shell 并把它接到 conn 上，直到任一端结束。
-// dir 是起始目录：空的用主目录；给了就必须是存在的目录的绝对路径，否则在终端里说明原因、不启动 shell。
-func ServeWebSocket(conn *websocket.Conn, dir string) error {
-	cwd, err := resolveDir(dir)
-	if err != nil {
-		_ = websocket.Message.Send(conn, fmt.Sprintf("[system] %v\r\n", err))
-		return err
-	}
-	name, args, env := shellCommand()
-	// 用注册表现在的环境变量（Momoko 启动后装的工具也找得到），不是 Momoko 启动那一刻的
-	return serve(conn, Spec{Path: name, Args: args, Dir: cwd, Env: append(sysenv.Environ(), env...)}, "")
-}
 
 // Spec 在伪终端里跑的一条命令。
 type Spec struct {
@@ -54,135 +38,106 @@ type Spec struct {
 	Sandbox *agentsandbox.Config
 }
 
-// TermEnv 终端里跑的程序都该有的环境（KEY=VALUE）：Unix 上是真彩色的 xterm、长输出不分页。
-func TermEnv() []string {
-	_, _, env := shellCommand()
-	return env
+// Profile 本机能开的一种终端。
+type Profile struct {
+	// ID 选它时用的名字（同一台机器上不变）
+	ID string
+	// Name 显示的名字（Windows PowerShell、Git Bash、Ubuntu (WSL)、zsh……）
+	Name string
+	Path string
+	Args []string
+	// Env 这种终端另外要的环境变量（KEY=VALUE）
+	Env []string
+	// Default 没指定时开的那一种
+	Default bool
 }
 
-// ServeCommand 在本机的伪终端里跑一条命令，接到 conn 上，直到命令退出或连接断开；命令退出时先把 farewell（可为空）写到终端里。
-func ServeCommand(conn *websocket.Conn, spec Spec, farewell string) error {
-	return serve(conn, spec, farewell)
+// Profiles 本机现在能开的终端，默认的在最前。每次调用都重新找。
+func Profiles() []Profile {
+	list := detect()
+	if len(list) > 0 {
+		list[0].Default = true
+	}
+	return list
 }
 
-// serve 起 spec 这条命令并把伪终端接到 conn 上。
-func serve(conn *websocket.Conn, spec Spec, farewell string) error {
+// Shell 在 dir 里启动 id 这种终端（空为默认的那种）；dir 为空时用主目录，不为空时必须是存在的目录的绝对路径。
+// 环境变量用现在的（Momoko 启动后装的工具、改的变量都在），不是 Momoko 启动那一刻的。
+func Shell(dir, id string) (Spec, Profile, error) {
+	cwd, err := resolveDir(dir)
+	if err != nil {
+		return Spec{}, Profile{}, err
+	}
+	list := Profiles()
+	for _, p := range list {
+		if p.ID == id || (id == "" && p.Default) {
+			env := append(append(sysenv.Environ(), termEnv()...), p.Env...)
+			return Spec{Path: p.Path, Args: p.Args, Dir: cwd, Env: env}, p, nil
+		}
+	}
+	if id == "" {
+		return Spec{}, Profile{}, errors.New("这台机器上没有找到能用的终端")
+	}
+	return Spec{}, Profile{}, fmt.Errorf("这台机器上没有找到终端 %s", id)
+}
+
+// lookup 在新起进程用的 PATH（现在的，见 pkg/sysenv）里找一个命令。
+func lookup(name string) (string, bool) {
+	for _, dir := range sysenv.Path() {
+		if path, err := exec.LookPath(filepath.Join(dir, name)); err == nil {
+			return path, true
+		}
+	}
+	return "", false
+}
+
+// Process 伪终端里正在运行的命令。
+type Process struct {
+	ptmx  pty.Pty
+	proc  *os.Process
+	done  chan struct{}
+	close sync.Once
+	// 伪终端只能关一次：Windows 上第二次 ClosePseudoConsole 会因句柄无效直接让进程崩溃
+	closePty sync.Once
+}
+
+// Start 在新的伪终端里启动 spec。
+func Start(spec Spec) (*Process, error) {
 	ptmx, err := pty.New()
 	if err != nil {
-		_ = websocket.Message.Send(conn, fmt.Sprintf("[system] 创建伪终端失败: %v\r\n", err))
-		return err
+		return nil, fmt.Errorf("创建伪终端失败: %w", err)
 	}
 	proc, wait, err := start(ptmx, spec)
 	if err != nil {
 		_ = ptmx.Close()
-		_ = websocket.Message.Send(conn, fmt.Sprintf("[system] 启动 %s 失败: %v\r\n", filepath.Base(spec.Path), err))
-		return err
+		return nil, fmt.Errorf("启动 %s 失败: %w", filepath.Base(spec.Path), err)
 	}
 	_ = ptmx.Resize(defaultCols, defaultRows)
-
-	exited := make(chan struct{})
+	p := &Process{ptmx: ptmx, proc: proc, done: make(chan struct{})}
 	go func() {
 		_ = wait()
-		close(exited)
+		close(p.done)
+		// 程序退了，伪终端的读端随之结束
+		p.shutPty()
 	}()
+	return p, nil
+}
 
-	var sendMu sync.Mutex
-	sendText := func(text string) error {
-		sendMu.Lock()
-		defer sendMu.Unlock()
-		return websocket.Message.Send(conn, text)
-	}
-	sendPing := func() error {
-		sendMu.Lock()
-		defer sendMu.Unlock()
-		payloadType := conn.PayloadType
-		conn.PayloadType = websocket.PingFrame
-		defer func() { conn.PayloadType = payloadType }()
-		_, err := conn.Write(nil)
-		return err
-	}
+func (p *Process) Read(b []byte) (int, error)  { return p.ptmx.Read(b) }
+func (p *Process) Write(b []byte) (int, error) { return p.ptmx.Write(b) }
+func (p *Process) Resize(cols, rows int) error { return p.ptmx.Resize(cols, rows) }
+func (p *Process) Done() <-chan struct{}       { return p.done }
 
-	done := make(chan struct{})
-	var doneOnce sync.Once
-	closeDone := func() {
-		doneOnce.Do(func() {
-			close(done)
-			_ = conn.Close()
-			go terminate(proc, exited)
-			_ = ptmx.Close()
-		})
-	}
-	defer closeDone()
+// Close 结束命令（Unix 下连同它的进程组），关闭伪终端。
+func (p *Process) Close() {
+	p.close.Do(func() {
+		terminate(p.proc, p.done)
+		p.shutPty()
+	})
+}
 
-	// 终端输出 → 文本帧（被缓冲区截断的多字节字符留到下一次一起发送）
-	go func() {
-		buf := make([]byte, 8192)
-		pending := 0
-		for {
-			n, err := ptmx.Read(buf[pending:])
-			n += pending
-			if n > 0 {
-				cut := termws.UTF8Boundary(buf[:n])
-				if err != nil {
-					cut = n
-				}
-				if cut > 0 {
-					if sendErr := sendText(string(buf[:cut])); sendErr != nil {
-						closeDone()
-						return
-					}
-				}
-				pending = copy(buf, buf[cut:n])
-			}
-			if err != nil {
-				closeDone()
-				return
-			}
-		}
-	}()
-
-	go func() {
-		select {
-		case <-exited:
-			if farewell != "" {
-				// 让最后几行输出先到
-				time.Sleep(200 * time.Millisecond)
-				_ = sendText(farewell)
-			}
-			closeDone()
-		case <-done:
-		}
-	}()
-
-	go func() {
-		ticker := time.NewTicker(wsPingInterval)
-		defer ticker.Stop()
-		for {
-			select {
-			case <-done:
-				return
-			case <-ticker.C:
-				if err := sendPing(); err != nil {
-					closeDone()
-					return
-				}
-			}
-		}
-	}()
-
-	for {
-		var input string
-		if err := websocket.Message.Receive(conn, &input); err != nil {
-			return nil
-		}
-		if resize, ok := termws.ParseResize(input); ok {
-			_ = ptmx.Resize(resize.Cols, resize.Rows)
-			continue
-		}
-		if _, err := io.WriteString(ptmx, input); err != nil {
-			return nil
-		}
-	}
+func (p *Process) shutPty() {
+	p.closePty.Do(func() { _ = p.ptmx.Close() })
 }
 
 // start 起命令：要进沙箱的交给 startSandboxed（只有 Linux），别的用 go-pty 起。
@@ -200,10 +155,10 @@ func start(ptmx pty.Pty, spec Spec) (*os.Process, func() error, error) {
 	return cmd.Process, cmd.Wait, nil
 }
 
-// resolveDir 指定的起始目录：要绝对路径、要存在、要是目录；不满足就报错，不悄悄换成主目录。没指定就用 workDir。
+// resolveDir 指定的起始目录要是存在的目录的绝对路径；没指定就用主目录。
 func resolveDir(dir string) (string, error) {
 	if dir == "" {
-		return workDir(), nil
+		return os.UserHomeDir()
 	}
 	if !filepath.IsAbs(dir) {
 		return "", fmt.Errorf("打不开目录 %s：不是绝对路径", dir)
@@ -214,22 +169,9 @@ func resolveDir(dir string) (string, error) {
 	case errors.Is(err, fs.ErrNotExist):
 		return "", fmt.Errorf("打不开目录 %s：目录不存在", dir)
 	case err != nil:
-		return "", fmt.Errorf("打不开目录 %s：%v", dir, err)
+		return "", fmt.Errorf("打不开目录 %s：%w", dir, err)
 	case !info.IsDir():
 		return "", fmt.Errorf("打不开目录 %s：不是目录", dir)
 	}
 	return dir, nil
-}
-
-// workDir shell 的默认起始目录：运行 Momoko 的用户的主目录，取不到就用当前目录。
-func workDir() string {
-	if home, err := os.UserHomeDir(); err == nil {
-		if info, err := os.Stat(home); err == nil && info.IsDir() {
-			return home
-		}
-	}
-	if wd, err := os.Getwd(); err == nil {
-		return wd
-	}
-	return ""
 }

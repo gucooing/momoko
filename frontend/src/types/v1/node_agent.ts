@@ -5,7 +5,7 @@
 // source: v1/node_agent.proto
 
 /* eslint-disable */
-import type { NodeRemoteInfo } from "./node";
+import { NodeRemoteInfo } from "./node";
 
 export const protobufPackage = "v1";
 
@@ -22,4 +22,77 @@ export interface AgentInfoResponse {
 export interface TunnelPacket {
   /** 原始字节 */
   data: Uint8Array;
+}
+
+export const AgentInfoRequest: MessageFns<AgentInfoRequest> = {
+  fromJSON(_: any): AgentInfoRequest {
+    return {};
+  },
+
+  toJSON(_: AgentInfoRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const AgentInfoResponse: MessageFns<AgentInfoResponse> = {
+  fromJSON(object: any): AgentInfoResponse {
+    return { info: isSet(object.info) ? NodeRemoteInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: AgentInfoResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = NodeRemoteInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const TunnelPacket: MessageFns<TunnelPacket> = {
+  fromJSON(object: any): TunnelPacket {
+    return { data: isSet(object.data) ? bytesFromBase64(object.data) : new Uint8Array(0) };
+  },
+
+  toJSON(message: TunnelPacket): unknown {
+    const obj: any = {};
+    if (message.data.length !== 0) {
+      obj.data = base64FromBytes(message.data);
+    }
+    return obj;
+  },
+};
+
+function bytesFromBase64(b64: string): Uint8Array {
+  if ((globalThis as any).Buffer) {
+    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
+  } else {
+    const bin = globalThis.atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; ++i) {
+      arr[i] = bin.charCodeAt(i);
+    }
+    return arr;
+  }
+}
+
+function base64FromBytes(arr: Uint8Array): string {
+  if ((globalThis as any).Buffer) {
+    return (globalThis as any).Buffer.from(arr).toString("base64");
+  } else {
+    const bin: string[] = [];
+    arr.forEach((byte) => {
+      bin.push(globalThis.String.fromCharCode(byte));
+    });
+    return globalThis.btoa(bin.join(""));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

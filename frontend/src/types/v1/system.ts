@@ -5,6 +5,7 @@
 // source: v1/system.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -27,6 +28,53 @@ export enum UpdateState {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function updateStateFromJSON(object: any): UpdateState {
+  switch (object) {
+    case 0:
+    case "UpdateState_Idle":
+      return UpdateState.UpdateState_Idle;
+    case 1:
+    case "UpdateState_Downloading":
+      return UpdateState.UpdateState_Downloading;
+    case 2:
+    case "UpdateState_Ready":
+      return UpdateState.UpdateState_Ready;
+    case 3:
+    case "UpdateState_Installing":
+      return UpdateState.UpdateState_Installing;
+    case 4:
+    case "UpdateState_Restarting":
+      return UpdateState.UpdateState_Restarting;
+    case 5:
+    case "UpdateState_Failed":
+      return UpdateState.UpdateState_Failed;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return UpdateState.UNRECOGNIZED;
+  }
+}
+
+export function updateStateToJSON(object: UpdateState): string {
+  switch (object) {
+    case UpdateState.UpdateState_Idle:
+      return "UpdateState_Idle";
+    case UpdateState.UpdateState_Downloading:
+      return "UpdateState_Downloading";
+    case UpdateState.UpdateState_Ready:
+      return "UpdateState_Ready";
+    case UpdateState.UpdateState_Installing:
+      return "UpdateState_Installing";
+    case UpdateState.UpdateState_Restarting:
+      return "UpdateState_Restarting";
+    case UpdateState.UpdateState_Failed:
+      return "UpdateState_Failed";
+    case UpdateState.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 更新包从哪来 */
 export enum UpdateSource {
   /** UpdateSource_Github - GitHub 发行版 */
@@ -34,6 +82,33 @@ export enum UpdateSource {
   /** UpdateSource_Upload - 上传的文件 */
   UpdateSource_Upload = "UpdateSource_Upload",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function updateSourceFromJSON(object: any): UpdateSource {
+  switch (object) {
+    case 0:
+    case "UpdateSource_Github":
+      return UpdateSource.UpdateSource_Github;
+    case 1:
+    case "UpdateSource_Upload":
+      return UpdateSource.UpdateSource_Upload;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return UpdateSource.UNRECOGNIZED;
+  }
+}
+
+export function updateSourceToJSON(object: UpdateSource): string {
+  switch (object) {
+    case UpdateSource.UpdateSource_Github:
+      return "UpdateSource_Github";
+    case UpdateSource.UpdateSource_Upload:
+      return "UpdateSource_Upload";
+    case UpdateSource.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 下载的状态 */
@@ -53,6 +128,53 @@ export enum DownloadState {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function downloadStateFromJSON(object: any): DownloadState {
+  switch (object) {
+    case 0:
+    case "DownloadState_Downloading":
+      return DownloadState.DownloadState_Downloading;
+    case 1:
+    case "DownloadState_Paused":
+      return DownloadState.DownloadState_Paused;
+    case 2:
+    case "DownloadState_Retrying":
+      return DownloadState.DownloadState_Retrying;
+    case 3:
+    case "DownloadState_Completed":
+      return DownloadState.DownloadState_Completed;
+    case 4:
+    case "DownloadState_Failed":
+      return DownloadState.DownloadState_Failed;
+    case 5:
+    case "DownloadState_Canceled":
+      return DownloadState.DownloadState_Canceled;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return DownloadState.UNRECOGNIZED;
+  }
+}
+
+export function downloadStateToJSON(object: DownloadState): string {
+  switch (object) {
+    case DownloadState.DownloadState_Downloading:
+      return "DownloadState_Downloading";
+    case DownloadState.DownloadState_Paused:
+      return "DownloadState_Paused";
+    case DownloadState.DownloadState_Retrying:
+      return "DownloadState_Retrying";
+    case DownloadState.DownloadState_Completed:
+      return "DownloadState_Completed";
+    case DownloadState.DownloadState_Failed:
+      return "DownloadState_Failed";
+    case DownloadState.DownloadState_Canceled:
+      return "DownloadState_Canceled";
+    case DownloadState.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 菜单状态 */
 export enum MenuStatus {
   /** MenuStatus_InActive - 禁用 */
@@ -60,6 +182,33 @@ export enum MenuStatus {
   /** MenuStatus_Active - 启用 */
   MenuStatus_Active = "MenuStatus_Active",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function menuStatusFromJSON(object: any): MenuStatus {
+  switch (object) {
+    case 0:
+    case "MenuStatus_InActive":
+      return MenuStatus.MenuStatus_InActive;
+    case 1:
+    case "MenuStatus_Active":
+      return MenuStatus.MenuStatus_Active;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return MenuStatus.UNRECOGNIZED;
+  }
+}
+
+export function menuStatusToJSON(object: MenuStatus): string {
+  switch (object) {
+    case MenuStatus.MenuStatus_InActive:
+      return "MenuStatus_InActive";
+    case MenuStatus.MenuStatus_Active:
+      return "MenuStatus_Active";
+    case MenuStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 菜单类型 */
@@ -73,12 +222,71 @@ export enum MenuType {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function menuTypeFromJSON(object: any): MenuType {
+  switch (object) {
+    case 0:
+    case "MenuType_Directory":
+      return MenuType.MenuType_Directory;
+    case 1:
+    case "MenuType_Menu":
+      return MenuType.MenuType_Menu;
+    case 2:
+    case "MenuType_Button":
+      return MenuType.MenuType_Button;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return MenuType.UNRECOGNIZED;
+  }
+}
+
+export function menuTypeToJSON(object: MenuType): string {
+  switch (object) {
+    case MenuType.MenuType_Directory:
+      return "MenuType_Directory";
+    case MenuType.MenuType_Menu:
+      return "MenuType_Menu";
+    case MenuType.MenuType_Button:
+      return "MenuType_Button";
+    case MenuType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 export enum RoleStatus {
   /** RoleStatus_InActive - 停用 */
   RoleStatus_InActive = "RoleStatus_InActive",
   /** RoleStatus_Active - 启用 */
   RoleStatus_Active = "RoleStatus_Active",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function roleStatusFromJSON(object: any): RoleStatus {
+  switch (object) {
+    case 0:
+    case "RoleStatus_InActive":
+      return RoleStatus.RoleStatus_InActive;
+    case 1:
+    case "RoleStatus_Active":
+      return RoleStatus.RoleStatus_Active;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return RoleStatus.UNRECOGNIZED;
+  }
+}
+
+export function roleStatusToJSON(object: RoleStatus): string {
+  switch (object) {
+    case RoleStatus.RoleStatus_InActive:
+      return "RoleStatus_InActive";
+    case RoleStatus.RoleStatus_Active:
+      return "RoleStatus_Active";
+    case RoleStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 更新通道 */
@@ -90,6 +298,33 @@ export enum UpdateChannel {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function updateChannelFromJSON(object: any): UpdateChannel {
+  switch (object) {
+    case 0:
+    case "UpdateChannel_Stable":
+      return UpdateChannel.UpdateChannel_Stable;
+    case 1:
+    case "UpdateChannel_Beta":
+      return UpdateChannel.UpdateChannel_Beta;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return UpdateChannel.UNRECOGNIZED;
+  }
+}
+
+export function updateChannelToJSON(object: UpdateChannel): string {
+  switch (object) {
+    case UpdateChannel.UpdateChannel_Stable:
+      return "UpdateChannel_Stable";
+    case UpdateChannel.UpdateChannel_Beta:
+      return "UpdateChannel_Beta";
+    case UpdateChannel.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** SMTP 加密方式 */
 export enum EmailEncryption {
   /** EmailEncryption_SSL - 隐式 TLS（SSL，一般 465 端口） */
@@ -99,6 +334,38 @@ export enum EmailEncryption {
   /** EmailEncryption_NONE - 不加密（一般 25 端口） */
   EmailEncryption_NONE = "EmailEncryption_NONE",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function emailEncryptionFromJSON(object: any): EmailEncryption {
+  switch (object) {
+    case 0:
+    case "EmailEncryption_SSL":
+      return EmailEncryption.EmailEncryption_SSL;
+    case 1:
+    case "EmailEncryption_STARTTLS":
+      return EmailEncryption.EmailEncryption_STARTTLS;
+    case 2:
+    case "EmailEncryption_NONE":
+      return EmailEncryption.EmailEncryption_NONE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return EmailEncryption.UNRECOGNIZED;
+  }
+}
+
+export function emailEncryptionToJSON(object: EmailEncryption): string {
+  switch (object) {
+    case EmailEncryption.EmailEncryption_SSL:
+      return "EmailEncryption_SSL";
+    case EmailEncryption.EmailEncryption_STARTTLS:
+      return "EmailEncryption_STARTTLS";
+    case EmailEncryption.EmailEncryption_NONE:
+      return "EmailEncryption_NONE";
+    case EmailEncryption.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 邮件模板类型：Momoko 后台和用户通行证各用各的，分开设置 */
@@ -120,6 +387,63 @@ export enum EmailTemplateType {
   /** EmailTemplateType_PassportGameInvite - 通行证：游戏邀请（指定人邀请发给被邀请的人） */
   EmailTemplateType_PassportGameInvite = "EmailTemplateType_PassportGameInvite",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function emailTemplateTypeFromJSON(object: any): EmailTemplateType {
+  switch (object) {
+    case 0:
+    case "EmailTemplateType_Register":
+      return EmailTemplateType.EmailTemplateType_Register;
+    case 1:
+    case "EmailTemplateType_Login":
+      return EmailTemplateType.EmailTemplateType_Login;
+    case 2:
+    case "EmailTemplateType_ResetPassword":
+      return EmailTemplateType.EmailTemplateType_ResetPassword;
+    case 3:
+    case "EmailTemplateType_PassportRegister":
+      return EmailTemplateType.EmailTemplateType_PassportRegister;
+    case 4:
+    case "EmailTemplateType_PassportLogin":
+      return EmailTemplateType.EmailTemplateType_PassportLogin;
+    case 5:
+    case "EmailTemplateType_PassportResetPassword":
+      return EmailTemplateType.EmailTemplateType_PassportResetPassword;
+    case 6:
+    case "EmailTemplateType_PassportChangeEmail":
+      return EmailTemplateType.EmailTemplateType_PassportChangeEmail;
+    case 7:
+    case "EmailTemplateType_PassportGameInvite":
+      return EmailTemplateType.EmailTemplateType_PassportGameInvite;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return EmailTemplateType.UNRECOGNIZED;
+  }
+}
+
+export function emailTemplateTypeToJSON(object: EmailTemplateType): string {
+  switch (object) {
+    case EmailTemplateType.EmailTemplateType_Register:
+      return "EmailTemplateType_Register";
+    case EmailTemplateType.EmailTemplateType_Login:
+      return "EmailTemplateType_Login";
+    case EmailTemplateType.EmailTemplateType_ResetPassword:
+      return "EmailTemplateType_ResetPassword";
+    case EmailTemplateType.EmailTemplateType_PassportRegister:
+      return "EmailTemplateType_PassportRegister";
+    case EmailTemplateType.EmailTemplateType_PassportLogin:
+      return "EmailTemplateType_PassportLogin";
+    case EmailTemplateType.EmailTemplateType_PassportResetPassword:
+      return "EmailTemplateType_PassportResetPassword";
+    case EmailTemplateType.EmailTemplateType_PassportChangeEmail:
+      return "EmailTemplateType_PassportChangeEmail";
+    case EmailTemplateType.EmailTemplateType_PassportGameInvite:
+      return "EmailTemplateType_PassportGameInvite";
+    case EmailTemplateType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 操作日志类型 */
@@ -371,6 +695,683 @@ export enum OperationType {
   OperationTypeSponsorCostUpdate = "OperationTypeSponsorCostUpdate",
   OperationTypeSponsorCostDelete = "OperationTypeSponsorCostDelete",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function operationTypeFromJSON(object: any): OperationType {
+  switch (object) {
+    case 0:
+    case "OperationTypeUncategorized":
+      return OperationType.OperationTypeUncategorized;
+    case 1:
+    case "OperationTypeAuthLogin":
+      return OperationType.OperationTypeAuthLogin;
+    case 2:
+    case "OperationTypeAuthLogout":
+      return OperationType.OperationTypeAuthLogout;
+    case 3:
+    case "OperationTypeAuthUpdatePassword":
+      return OperationType.OperationTypeAuthUpdatePassword;
+    case 5:
+    case "OperationTypeUserUpdateMe":
+      return OperationType.OperationTypeUserUpdateMe;
+    case 6:
+    case "OperationTypeUserCreate":
+      return OperationType.OperationTypeUserCreate;
+    case 7:
+    case "OperationTypeUserUpdate":
+      return OperationType.OperationTypeUserUpdate;
+    case 8:
+    case "OperationTypeUserDelete":
+      return OperationType.OperationTypeUserDelete;
+    case 9:
+    case "OperationTypeSystemPermissionCreate":
+      return OperationType.OperationTypeSystemPermissionCreate;
+    case 10:
+    case "OperationTypeSystemPermissionUpdate":
+      return OperationType.OperationTypeSystemPermissionUpdate;
+    case 11:
+    case "OperationTypeSystemPermissionDelete":
+      return OperationType.OperationTypeSystemPermissionDelete;
+    case 12:
+    case "OperationTypeSystemRoleCreate":
+      return OperationType.OperationTypeSystemRoleCreate;
+    case 13:
+    case "OperationTypeSystemRoleUpdate":
+      return OperationType.OperationTypeSystemRoleUpdate;
+    case 14:
+    case "OperationTypeSystemRoleDelete":
+      return OperationType.OperationTypeSystemRoleDelete;
+    case 15:
+    case "OperationTypeSystemLoginConfigUpdate":
+      return OperationType.OperationTypeSystemLoginConfigUpdate;
+    case 16:
+    case "OperationTypeFileCreate":
+      return OperationType.OperationTypeFileCreate;
+    case 17:
+    case "OperationTypeFileRename":
+      return OperationType.OperationTypeFileRename;
+    case 18:
+    case "OperationTypeFileCopy":
+      return OperationType.OperationTypeFileCopy;
+    case 19:
+    case "OperationTypeFileMove":
+      return OperationType.OperationTypeFileMove;
+    case 20:
+    case "OperationTypeFileDelete":
+      return OperationType.OperationTypeFileDelete;
+    case 21:
+    case "OperationTypeFileCompress":
+      return OperationType.OperationTypeFileCompress;
+    case 22:
+    case "OperationTypeFileDecompress":
+      return OperationType.OperationTypeFileDecompress;
+    case 23:
+    case "OperationTypeFileUploadComplete":
+      return OperationType.OperationTypeFileUploadComplete;
+    case 24:
+    case "OperationTypeFileUploadCancel":
+      return OperationType.OperationTypeFileUploadCancel;
+    case 62:
+    case "OperationTypeFileEdit":
+      return OperationType.OperationTypeFileEdit;
+    case 25:
+    case "OperationTypeInstanceTypeCreate":
+      return OperationType.OperationTypeInstanceTypeCreate;
+    case 26:
+    case "OperationTypeInstanceTypeUpdate":
+      return OperationType.OperationTypeInstanceTypeUpdate;
+    case 27:
+    case "OperationTypeInstanceTypeDelete":
+      return OperationType.OperationTypeInstanceTypeDelete;
+    case 31:
+    case "OperationTypeInstanceCreate":
+      return OperationType.OperationTypeInstanceCreate;
+    case 32:
+    case "OperationTypeInstanceStart":
+      return OperationType.OperationTypeInstanceStart;
+    case 33:
+    case "OperationTypeInstanceStop":
+      return OperationType.OperationTypeInstanceStop;
+    case 34:
+    case "OperationTypeInstanceRestart":
+      return OperationType.OperationTypeInstanceRestart;
+    case 35:
+    case "OperationTypeInstanceDelete":
+      return OperationType.OperationTypeInstanceDelete;
+    case 36:
+    case "OperationTypeInstanceUpdate":
+      return OperationType.OperationTypeInstanceUpdate;
+    case 37:
+    case "OperationTypeInstanceLogDelete":
+      return OperationType.OperationTypeInstanceLogDelete;
+    case 38:
+    case "OperationTypeInstanceFileCreate":
+      return OperationType.OperationTypeInstanceFileCreate;
+    case 39:
+    case "OperationTypeInstanceFileRename":
+      return OperationType.OperationTypeInstanceFileRename;
+    case 40:
+    case "OperationTypeInstanceFileCopy":
+      return OperationType.OperationTypeInstanceFileCopy;
+    case 41:
+    case "OperationTypeInstanceFileMove":
+      return OperationType.OperationTypeInstanceFileMove;
+    case 42:
+    case "OperationTypeInstanceFileDelete":
+      return OperationType.OperationTypeInstanceFileDelete;
+    case 43:
+    case "OperationTypeInstanceFileCompress":
+      return OperationType.OperationTypeInstanceFileCompress;
+    case 44:
+    case "OperationTypeInstanceFileDecompress":
+      return OperationType.OperationTypeInstanceFileDecompress;
+    case 45:
+    case "OperationTypeInstanceFileUpload":
+      return OperationType.OperationTypeInstanceFileUpload;
+    case 63:
+    case "OperationTypeInstanceFileEdit":
+      return OperationType.OperationTypeInstanceFileEdit;
+    case 46:
+    case "OperationTypeSSHHostCreate":
+      return OperationType.OperationTypeSSHHostCreate;
+    case 47:
+    case "OperationTypeSSHHostUpdate":
+      return OperationType.OperationTypeSSHHostUpdate;
+    case 48:
+    case "OperationTypeSSHHostDelete":
+      return OperationType.OperationTypeSSHHostDelete;
+    case 49:
+    case "OperationTypeSSHHostShare":
+      return OperationType.OperationTypeSSHHostShare;
+    case 50:
+    case "OperationTypeSSHHostTest":
+      return OperationType.OperationTypeSSHHostTest;
+    case 51:
+    case "OperationTypeSSHHostBatchTest":
+      return OperationType.OperationTypeSSHHostBatchTest;
+    case 52:
+    case "OperationTypeSystemEmailConfigUpdate":
+      return OperationType.OperationTypeSystemEmailConfigUpdate;
+    case 53:
+    case "OperationTypeSystemEmailConfigTest":
+      return OperationType.OperationTypeSystemEmailConfigTest;
+    case 54:
+    case "OperationTypeSystemEmailTemplateUpdate":
+      return OperationType.OperationTypeSystemEmailTemplateUpdate;
+    case 55:
+    case "OperationTypeAuthRegisterEmailCode":
+      return OperationType.OperationTypeAuthRegisterEmailCode;
+    case 56:
+    case "OperationTypeAuthLoginEmailCode":
+      return OperationType.OperationTypeAuthLoginEmailCode;
+    case 57:
+    case "OperationTypeAuthRegister":
+      return OperationType.OperationTypeAuthRegister;
+    case 58:
+    case "OperationTypeNodeAPIKeyCreate":
+      return OperationType.OperationTypeNodeAPIKeyCreate;
+    case 59:
+    case "OperationTypeNodeAPIKeyCopy":
+      return OperationType.OperationTypeNodeAPIKeyCopy;
+    case 60:
+    case "OperationTypeNodeAPIKeyUpdate":
+      return OperationType.OperationTypeNodeAPIKeyUpdate;
+    case 61:
+    case "OperationTypeNodeAPIKeyRefresh":
+      return OperationType.OperationTypeNodeAPIKeyRefresh;
+    case 64:
+    case "OperationTypeDockerConfigUpdate":
+      return OperationType.OperationTypeDockerConfigUpdate;
+    case 65:
+    case "OperationTypeDockerContainerCreate":
+      return OperationType.OperationTypeDockerContainerCreate;
+    case 66:
+    case "OperationTypeDockerContainerUpdate":
+      return OperationType.OperationTypeDockerContainerUpdate;
+    case 67:
+    case "OperationTypeDockerContainerDelete":
+      return OperationType.OperationTypeDockerContainerDelete;
+    case 68:
+    case "OperationTypeDockerContainerStart":
+      return OperationType.OperationTypeDockerContainerStart;
+    case 69:
+    case "OperationTypeDockerContainerStop":
+      return OperationType.OperationTypeDockerContainerStop;
+    case 70:
+    case "OperationTypeDockerContainerRestart":
+      return OperationType.OperationTypeDockerContainerRestart;
+    case 71:
+    case "OperationTypeDockerContainerKill":
+      return OperationType.OperationTypeDockerContainerKill;
+    case 72:
+    case "OperationTypeDockerContainerPause":
+      return OperationType.OperationTypeDockerContainerPause;
+    case 73:
+    case "OperationTypeDockerContainerUnpause":
+      return OperationType.OperationTypeDockerContainerUnpause;
+    case 74:
+    case "OperationTypeDockerContainerRename":
+      return OperationType.OperationTypeDockerContainerRename;
+    case 75:
+    case "OperationTypeDockerContainerRecreate":
+      return OperationType.OperationTypeDockerContainerRecreate;
+    case 76:
+    case "OperationTypeDockerImagePull":
+      return OperationType.OperationTypeDockerImagePull;
+    case 78:
+    case "OperationTypeDockerImageTagsUpdate":
+      return OperationType.OperationTypeDockerImageTagsUpdate;
+    case 79:
+    case "OperationTypeDockerImageTag":
+      return OperationType.OperationTypeDockerImageTag;
+    case 80:
+    case "OperationTypeDockerImageDelete":
+      return OperationType.OperationTypeDockerImageDelete;
+    case 82:
+    case "OperationTypeDockerNetworkCreate":
+      return OperationType.OperationTypeDockerNetworkCreate;
+    case 83:
+    case "OperationTypeDockerNetworkUpdate":
+      return OperationType.OperationTypeDockerNetworkUpdate;
+    case 84:
+    case "OperationTypeDockerNetworkRecreate":
+      return OperationType.OperationTypeDockerNetworkRecreate;
+    case 85:
+    case "OperationTypeDockerNetworkDelete":
+      return OperationType.OperationTypeDockerNetworkDelete;
+    case 86:
+    case "OperationTypeDockerNetworkConnect":
+      return OperationType.OperationTypeDockerNetworkConnect;
+    case 87:
+    case "OperationTypeDockerNetworkDisconnect":
+      return OperationType.OperationTypeDockerNetworkDisconnect;
+    case 88:
+    case "OperationTypeDockerNetworkPrune":
+      return OperationType.OperationTypeDockerNetworkPrune;
+    case 89:
+    case "OperationTypeDockerVolumeCreate":
+      return OperationType.OperationTypeDockerVolumeCreate;
+    case 90:
+    case "OperationTypeDockerVolumeUpdate":
+      return OperationType.OperationTypeDockerVolumeUpdate;
+    case 91:
+    case "OperationTypeDockerVolumeRecreate":
+      return OperationType.OperationTypeDockerVolumeRecreate;
+    case 92:
+    case "OperationTypeDockerVolumeDelete":
+      return OperationType.OperationTypeDockerVolumeDelete;
+    case 93:
+    case "OperationTypeDockerVolumePrune":
+      return OperationType.OperationTypeDockerVolumePrune;
+    case 94:
+    case "OperationTypeDockerVolumeExport":
+      return OperationType.OperationTypeDockerVolumeExport;
+    case 95:
+    case "OperationTypeDockerVolumeRestore":
+      return OperationType.OperationTypeDockerVolumeRestore;
+    case 96:
+    case "OperationTypeDockerConfigTest":
+      return OperationType.OperationTypeDockerConfigTest;
+    case 97:
+    case "OperationTypeOIDCConfigUpdate":
+      return OperationType.OperationTypeOIDCConfigUpdate;
+    case 98:
+    case "OperationTypeOIDCClientCreate":
+      return OperationType.OperationTypeOIDCClientCreate;
+    case 99:
+    case "OperationTypeOIDCClientUpdate":
+      return OperationType.OperationTypeOIDCClientUpdate;
+    case 100:
+    case "OperationTypeOIDCClientDelete":
+      return OperationType.OperationTypeOIDCClientDelete;
+    case 101:
+    case "OperationTypeOIDCClientSecretRefresh":
+      return OperationType.OperationTypeOIDCClientSecretRefresh;
+    case 102:
+    case "OperationTypeOIDCAuthorizationCodeCreate":
+      return OperationType.OperationTypeOIDCAuthorizationCodeCreate;
+    case 103:
+    case "OperationTypeNodeAPIKeyDelete":
+      return OperationType.OperationTypeNodeAPIKeyDelete;
+    case 104:
+    case "OperationTypeNodeCreate":
+      return OperationType.OperationTypeNodeCreate;
+    case 105:
+    case "OperationTypeNodeUpdate":
+      return OperationType.OperationTypeNodeUpdate;
+    case 106:
+    case "OperationTypeNodeDelete":
+      return OperationType.OperationTypeNodeDelete;
+    case 107:
+    case "OperationTypeNodeTest":
+      return OperationType.OperationTypeNodeTest;
+    case 108:
+    case "OperationTypeOIDCSigningKeyRotate":
+      return OperationType.OperationTypeOIDCSigningKeyRotate;
+    case 109:
+    case "OperationTypeTaskCancel":
+      return OperationType.OperationTypeTaskCancel;
+    case 110:
+    case "OperationTypeTaskRetry":
+      return OperationType.OperationTypeTaskRetry;
+    case 111:
+    case "OperationTypeTaskDelete":
+      return OperationType.OperationTypeTaskDelete;
+    case 112:
+    case "OperationTypeTaskClear":
+      return OperationType.OperationTypeTaskClear;
+    case 120:
+    case "OperationTypeSystemSiteConfigUpdate":
+      return OperationType.OperationTypeSystemSiteConfigUpdate;
+    case 121:
+    case "OperationTypeDockerRegistryAuthTest":
+      return OperationType.OperationTypeDockerRegistryAuthTest;
+    case 160:
+    case "OperationTypeSystemOperationLogRetentionUpdate":
+      return OperationType.OperationTypeSystemOperationLogRetentionUpdate;
+    case 161:
+    case "OperationTypeSystemStorageConfigUpdate":
+      return OperationType.OperationTypeSystemStorageConfigUpdate;
+    case 162:
+    case "OperationTypeSystemUpdateStart":
+      return OperationType.OperationTypeSystemUpdateStart;
+    case 163:
+    case "OperationTypeSystemUpdateApply":
+      return OperationType.OperationTypeSystemUpdateApply;
+    case 164:
+    case "OperationTypeSystemUpdateCancel":
+      return OperationType.OperationTypeSystemUpdateCancel;
+    case 170:
+    case "OperationTypePayWalletAdjust":
+      return OperationType.OperationTypePayWalletAdjust;
+    case 171:
+    case "OperationTypePayOrderRefund":
+      return OperationType.OperationTypePayOrderRefund;
+    case 172:
+    case "OperationTypePayOrderClose":
+      return OperationType.OperationTypePayOrderClose;
+    case 173:
+    case "OperationTypePayOrderNotify":
+      return OperationType.OperationTypePayOrderNotify;
+    case 174:
+    case "OperationTypePayMerchantCreate":
+      return OperationType.OperationTypePayMerchantCreate;
+    case 175:
+    case "OperationTypePayMerchantUpdate":
+      return OperationType.OperationTypePayMerchantUpdate;
+    case 176:
+    case "OperationTypePayMerchantKeyReset":
+      return OperationType.OperationTypePayMerchantKeyReset;
+    case 177:
+    case "OperationTypeGameServerPayConnect":
+      return OperationType.OperationTypeGameServerPayConnect;
+    case 178:
+    case "OperationTypePayOrderNotifyUndelivered":
+      return OperationType.OperationTypePayOrderNotifyUndelivered;
+    case 179:
+    case "OperationTypePayOrderMarkPaid":
+      return OperationType.OperationTypePayOrderMarkPaid;
+    case 180:
+    case "OperationTypeClientHookSave":
+      return OperationType.OperationTypeClientHookSave;
+    case 181:
+    case "OperationTypeClientHookDelete":
+      return OperationType.OperationTypeClientHookDelete;
+    case 182:
+    case "OperationTypeSponsorChannelCreate":
+      return OperationType.OperationTypeSponsorChannelCreate;
+    case 183:
+    case "OperationTypeSponsorChannelUpdate":
+      return OperationType.OperationTypeSponsorChannelUpdate;
+    case 184:
+    case "OperationTypeSponsorChannelDelete":
+      return OperationType.OperationTypeSponsorChannelDelete;
+    case 185:
+    case "OperationTypeSponsorCostCreate":
+      return OperationType.OperationTypeSponsorCostCreate;
+    case 186:
+    case "OperationTypeSponsorCostUpdate":
+      return OperationType.OperationTypeSponsorCostUpdate;
+    case 187:
+    case "OperationTypeSponsorCostDelete":
+      return OperationType.OperationTypeSponsorCostDelete;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return OperationType.UNRECOGNIZED;
+  }
+}
+
+export function operationTypeToJSON(object: OperationType): string {
+  switch (object) {
+    case OperationType.OperationTypeUncategorized:
+      return "OperationTypeUncategorized";
+    case OperationType.OperationTypeAuthLogin:
+      return "OperationTypeAuthLogin";
+    case OperationType.OperationTypeAuthLogout:
+      return "OperationTypeAuthLogout";
+    case OperationType.OperationTypeAuthUpdatePassword:
+      return "OperationTypeAuthUpdatePassword";
+    case OperationType.OperationTypeUserUpdateMe:
+      return "OperationTypeUserUpdateMe";
+    case OperationType.OperationTypeUserCreate:
+      return "OperationTypeUserCreate";
+    case OperationType.OperationTypeUserUpdate:
+      return "OperationTypeUserUpdate";
+    case OperationType.OperationTypeUserDelete:
+      return "OperationTypeUserDelete";
+    case OperationType.OperationTypeSystemPermissionCreate:
+      return "OperationTypeSystemPermissionCreate";
+    case OperationType.OperationTypeSystemPermissionUpdate:
+      return "OperationTypeSystemPermissionUpdate";
+    case OperationType.OperationTypeSystemPermissionDelete:
+      return "OperationTypeSystemPermissionDelete";
+    case OperationType.OperationTypeSystemRoleCreate:
+      return "OperationTypeSystemRoleCreate";
+    case OperationType.OperationTypeSystemRoleUpdate:
+      return "OperationTypeSystemRoleUpdate";
+    case OperationType.OperationTypeSystemRoleDelete:
+      return "OperationTypeSystemRoleDelete";
+    case OperationType.OperationTypeSystemLoginConfigUpdate:
+      return "OperationTypeSystemLoginConfigUpdate";
+    case OperationType.OperationTypeFileCreate:
+      return "OperationTypeFileCreate";
+    case OperationType.OperationTypeFileRename:
+      return "OperationTypeFileRename";
+    case OperationType.OperationTypeFileCopy:
+      return "OperationTypeFileCopy";
+    case OperationType.OperationTypeFileMove:
+      return "OperationTypeFileMove";
+    case OperationType.OperationTypeFileDelete:
+      return "OperationTypeFileDelete";
+    case OperationType.OperationTypeFileCompress:
+      return "OperationTypeFileCompress";
+    case OperationType.OperationTypeFileDecompress:
+      return "OperationTypeFileDecompress";
+    case OperationType.OperationTypeFileUploadComplete:
+      return "OperationTypeFileUploadComplete";
+    case OperationType.OperationTypeFileUploadCancel:
+      return "OperationTypeFileUploadCancel";
+    case OperationType.OperationTypeFileEdit:
+      return "OperationTypeFileEdit";
+    case OperationType.OperationTypeInstanceTypeCreate:
+      return "OperationTypeInstanceTypeCreate";
+    case OperationType.OperationTypeInstanceTypeUpdate:
+      return "OperationTypeInstanceTypeUpdate";
+    case OperationType.OperationTypeInstanceTypeDelete:
+      return "OperationTypeInstanceTypeDelete";
+    case OperationType.OperationTypeInstanceCreate:
+      return "OperationTypeInstanceCreate";
+    case OperationType.OperationTypeInstanceStart:
+      return "OperationTypeInstanceStart";
+    case OperationType.OperationTypeInstanceStop:
+      return "OperationTypeInstanceStop";
+    case OperationType.OperationTypeInstanceRestart:
+      return "OperationTypeInstanceRestart";
+    case OperationType.OperationTypeInstanceDelete:
+      return "OperationTypeInstanceDelete";
+    case OperationType.OperationTypeInstanceUpdate:
+      return "OperationTypeInstanceUpdate";
+    case OperationType.OperationTypeInstanceLogDelete:
+      return "OperationTypeInstanceLogDelete";
+    case OperationType.OperationTypeInstanceFileCreate:
+      return "OperationTypeInstanceFileCreate";
+    case OperationType.OperationTypeInstanceFileRename:
+      return "OperationTypeInstanceFileRename";
+    case OperationType.OperationTypeInstanceFileCopy:
+      return "OperationTypeInstanceFileCopy";
+    case OperationType.OperationTypeInstanceFileMove:
+      return "OperationTypeInstanceFileMove";
+    case OperationType.OperationTypeInstanceFileDelete:
+      return "OperationTypeInstanceFileDelete";
+    case OperationType.OperationTypeInstanceFileCompress:
+      return "OperationTypeInstanceFileCompress";
+    case OperationType.OperationTypeInstanceFileDecompress:
+      return "OperationTypeInstanceFileDecompress";
+    case OperationType.OperationTypeInstanceFileUpload:
+      return "OperationTypeInstanceFileUpload";
+    case OperationType.OperationTypeInstanceFileEdit:
+      return "OperationTypeInstanceFileEdit";
+    case OperationType.OperationTypeSSHHostCreate:
+      return "OperationTypeSSHHostCreate";
+    case OperationType.OperationTypeSSHHostUpdate:
+      return "OperationTypeSSHHostUpdate";
+    case OperationType.OperationTypeSSHHostDelete:
+      return "OperationTypeSSHHostDelete";
+    case OperationType.OperationTypeSSHHostShare:
+      return "OperationTypeSSHHostShare";
+    case OperationType.OperationTypeSSHHostTest:
+      return "OperationTypeSSHHostTest";
+    case OperationType.OperationTypeSSHHostBatchTest:
+      return "OperationTypeSSHHostBatchTest";
+    case OperationType.OperationTypeSystemEmailConfigUpdate:
+      return "OperationTypeSystemEmailConfigUpdate";
+    case OperationType.OperationTypeSystemEmailConfigTest:
+      return "OperationTypeSystemEmailConfigTest";
+    case OperationType.OperationTypeSystemEmailTemplateUpdate:
+      return "OperationTypeSystemEmailTemplateUpdate";
+    case OperationType.OperationTypeAuthRegisterEmailCode:
+      return "OperationTypeAuthRegisterEmailCode";
+    case OperationType.OperationTypeAuthLoginEmailCode:
+      return "OperationTypeAuthLoginEmailCode";
+    case OperationType.OperationTypeAuthRegister:
+      return "OperationTypeAuthRegister";
+    case OperationType.OperationTypeNodeAPIKeyCreate:
+      return "OperationTypeNodeAPIKeyCreate";
+    case OperationType.OperationTypeNodeAPIKeyCopy:
+      return "OperationTypeNodeAPIKeyCopy";
+    case OperationType.OperationTypeNodeAPIKeyUpdate:
+      return "OperationTypeNodeAPIKeyUpdate";
+    case OperationType.OperationTypeNodeAPIKeyRefresh:
+      return "OperationTypeNodeAPIKeyRefresh";
+    case OperationType.OperationTypeDockerConfigUpdate:
+      return "OperationTypeDockerConfigUpdate";
+    case OperationType.OperationTypeDockerContainerCreate:
+      return "OperationTypeDockerContainerCreate";
+    case OperationType.OperationTypeDockerContainerUpdate:
+      return "OperationTypeDockerContainerUpdate";
+    case OperationType.OperationTypeDockerContainerDelete:
+      return "OperationTypeDockerContainerDelete";
+    case OperationType.OperationTypeDockerContainerStart:
+      return "OperationTypeDockerContainerStart";
+    case OperationType.OperationTypeDockerContainerStop:
+      return "OperationTypeDockerContainerStop";
+    case OperationType.OperationTypeDockerContainerRestart:
+      return "OperationTypeDockerContainerRestart";
+    case OperationType.OperationTypeDockerContainerKill:
+      return "OperationTypeDockerContainerKill";
+    case OperationType.OperationTypeDockerContainerPause:
+      return "OperationTypeDockerContainerPause";
+    case OperationType.OperationTypeDockerContainerUnpause:
+      return "OperationTypeDockerContainerUnpause";
+    case OperationType.OperationTypeDockerContainerRename:
+      return "OperationTypeDockerContainerRename";
+    case OperationType.OperationTypeDockerContainerRecreate:
+      return "OperationTypeDockerContainerRecreate";
+    case OperationType.OperationTypeDockerImagePull:
+      return "OperationTypeDockerImagePull";
+    case OperationType.OperationTypeDockerImageTagsUpdate:
+      return "OperationTypeDockerImageTagsUpdate";
+    case OperationType.OperationTypeDockerImageTag:
+      return "OperationTypeDockerImageTag";
+    case OperationType.OperationTypeDockerImageDelete:
+      return "OperationTypeDockerImageDelete";
+    case OperationType.OperationTypeDockerNetworkCreate:
+      return "OperationTypeDockerNetworkCreate";
+    case OperationType.OperationTypeDockerNetworkUpdate:
+      return "OperationTypeDockerNetworkUpdate";
+    case OperationType.OperationTypeDockerNetworkRecreate:
+      return "OperationTypeDockerNetworkRecreate";
+    case OperationType.OperationTypeDockerNetworkDelete:
+      return "OperationTypeDockerNetworkDelete";
+    case OperationType.OperationTypeDockerNetworkConnect:
+      return "OperationTypeDockerNetworkConnect";
+    case OperationType.OperationTypeDockerNetworkDisconnect:
+      return "OperationTypeDockerNetworkDisconnect";
+    case OperationType.OperationTypeDockerNetworkPrune:
+      return "OperationTypeDockerNetworkPrune";
+    case OperationType.OperationTypeDockerVolumeCreate:
+      return "OperationTypeDockerVolumeCreate";
+    case OperationType.OperationTypeDockerVolumeUpdate:
+      return "OperationTypeDockerVolumeUpdate";
+    case OperationType.OperationTypeDockerVolumeRecreate:
+      return "OperationTypeDockerVolumeRecreate";
+    case OperationType.OperationTypeDockerVolumeDelete:
+      return "OperationTypeDockerVolumeDelete";
+    case OperationType.OperationTypeDockerVolumePrune:
+      return "OperationTypeDockerVolumePrune";
+    case OperationType.OperationTypeDockerVolumeExport:
+      return "OperationTypeDockerVolumeExport";
+    case OperationType.OperationTypeDockerVolumeRestore:
+      return "OperationTypeDockerVolumeRestore";
+    case OperationType.OperationTypeDockerConfigTest:
+      return "OperationTypeDockerConfigTest";
+    case OperationType.OperationTypeOIDCConfigUpdate:
+      return "OperationTypeOIDCConfigUpdate";
+    case OperationType.OperationTypeOIDCClientCreate:
+      return "OperationTypeOIDCClientCreate";
+    case OperationType.OperationTypeOIDCClientUpdate:
+      return "OperationTypeOIDCClientUpdate";
+    case OperationType.OperationTypeOIDCClientDelete:
+      return "OperationTypeOIDCClientDelete";
+    case OperationType.OperationTypeOIDCClientSecretRefresh:
+      return "OperationTypeOIDCClientSecretRefresh";
+    case OperationType.OperationTypeOIDCAuthorizationCodeCreate:
+      return "OperationTypeOIDCAuthorizationCodeCreate";
+    case OperationType.OperationTypeNodeAPIKeyDelete:
+      return "OperationTypeNodeAPIKeyDelete";
+    case OperationType.OperationTypeNodeCreate:
+      return "OperationTypeNodeCreate";
+    case OperationType.OperationTypeNodeUpdate:
+      return "OperationTypeNodeUpdate";
+    case OperationType.OperationTypeNodeDelete:
+      return "OperationTypeNodeDelete";
+    case OperationType.OperationTypeNodeTest:
+      return "OperationTypeNodeTest";
+    case OperationType.OperationTypeOIDCSigningKeyRotate:
+      return "OperationTypeOIDCSigningKeyRotate";
+    case OperationType.OperationTypeTaskCancel:
+      return "OperationTypeTaskCancel";
+    case OperationType.OperationTypeTaskRetry:
+      return "OperationTypeTaskRetry";
+    case OperationType.OperationTypeTaskDelete:
+      return "OperationTypeTaskDelete";
+    case OperationType.OperationTypeTaskClear:
+      return "OperationTypeTaskClear";
+    case OperationType.OperationTypeSystemSiteConfigUpdate:
+      return "OperationTypeSystemSiteConfigUpdate";
+    case OperationType.OperationTypeDockerRegistryAuthTest:
+      return "OperationTypeDockerRegistryAuthTest";
+    case OperationType.OperationTypeSystemOperationLogRetentionUpdate:
+      return "OperationTypeSystemOperationLogRetentionUpdate";
+    case OperationType.OperationTypeSystemStorageConfigUpdate:
+      return "OperationTypeSystemStorageConfigUpdate";
+    case OperationType.OperationTypeSystemUpdateStart:
+      return "OperationTypeSystemUpdateStart";
+    case OperationType.OperationTypeSystemUpdateApply:
+      return "OperationTypeSystemUpdateApply";
+    case OperationType.OperationTypeSystemUpdateCancel:
+      return "OperationTypeSystemUpdateCancel";
+    case OperationType.OperationTypePayWalletAdjust:
+      return "OperationTypePayWalletAdjust";
+    case OperationType.OperationTypePayOrderRefund:
+      return "OperationTypePayOrderRefund";
+    case OperationType.OperationTypePayOrderClose:
+      return "OperationTypePayOrderClose";
+    case OperationType.OperationTypePayOrderNotify:
+      return "OperationTypePayOrderNotify";
+    case OperationType.OperationTypePayMerchantCreate:
+      return "OperationTypePayMerchantCreate";
+    case OperationType.OperationTypePayMerchantUpdate:
+      return "OperationTypePayMerchantUpdate";
+    case OperationType.OperationTypePayMerchantKeyReset:
+      return "OperationTypePayMerchantKeyReset";
+    case OperationType.OperationTypeGameServerPayConnect:
+      return "OperationTypeGameServerPayConnect";
+    case OperationType.OperationTypePayOrderNotifyUndelivered:
+      return "OperationTypePayOrderNotifyUndelivered";
+    case OperationType.OperationTypePayOrderMarkPaid:
+      return "OperationTypePayOrderMarkPaid";
+    case OperationType.OperationTypeClientHookSave:
+      return "OperationTypeClientHookSave";
+    case OperationType.OperationTypeClientHookDelete:
+      return "OperationTypeClientHookDelete";
+    case OperationType.OperationTypeSponsorChannelCreate:
+      return "OperationTypeSponsorChannelCreate";
+    case OperationType.OperationTypeSponsorChannelUpdate:
+      return "OperationTypeSponsorChannelUpdate";
+    case OperationType.OperationTypeSponsorChannelDelete:
+      return "OperationTypeSponsorChannelDelete";
+    case OperationType.OperationTypeSponsorCostCreate:
+      return "OperationTypeSponsorCostCreate";
+    case OperationType.OperationTypeSponsorCostUpdate:
+      return "OperationTypeSponsorCostUpdate";
+    case OperationType.OperationTypeSponsorCostDelete:
+      return "OperationTypeSponsorCostDelete";
+    case OperationType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 获取当前角色的全部权限请求 */
@@ -1690,4 +2691,3820 @@ export interface OperationLogInfo {
   ipScope: string;
   /** 响应状态码（HTTP 语义：成功 200，失败取错误码） */
   statusCode: number;
+}
+
+export const MePermissionsRequest: MessageFns<MePermissionsRequest> = {
+  fromJSON(_: any): MePermissionsRequest {
+    return {};
+  },
+
+  toJSON(_: MePermissionsRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const MePermissionsResponse: MessageFns<MePermissionsResponse> = {
+  fromJSON(object: any): MePermissionsResponse {
+    return {
+      permissions: globalThis.Array.isArray(object?.permissions)
+        ? object.permissions.map((e: any) => globalThis.String(e))
+        : [],
+      menus: globalThis.Array.isArray(object?.menus)
+        ? object.menus.map((e: any) => MenuInfo.fromJSON(e))
+        : [],
+      currentVersion: isSet(object.currentVersion)
+        ? globalThis.String(object.currentVersion)
+        : isSet(object.current_version)
+        ? globalThis.String(object.current_version)
+        : "",
+    };
+  },
+
+  toJSON(message: MePermissionsResponse): unknown {
+    const obj: any = {};
+    if (message.permissions?.length) {
+      obj.permissions = message.permissions;
+    }
+    if (message.menus?.length) {
+      obj.menus = message.menus.map((e) => MenuInfo.toJSON(e));
+    }
+    if (message.currentVersion !== "") {
+      obj.currentVersion = message.currentVersion;
+    }
+    return obj;
+  },
+};
+
+export const CheckUpdateRequest: MessageFns<CheckUpdateRequest> = {
+  fromJSON(_: any): CheckUpdateRequest {
+    return {};
+  },
+
+  toJSON(_: CheckUpdateRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const CheckUpdateResponse: MessageFns<CheckUpdateResponse> = {
+  fromJSON(object: any): CheckUpdateResponse {
+    return {
+      currentVersion: isSet(object.currentVersion)
+        ? globalThis.String(object.currentVersion)
+        : isSet(object.current_version)
+        ? globalThis.String(object.current_version)
+        : "",
+      latestVersion: isSet(object.latestVersion)
+        ? globalThis.String(object.latestVersion)
+        : isSet(object.latest_version)
+        ? globalThis.String(object.latest_version)
+        : "",
+      hasUpdate: isSet(object.hasUpdate)
+        ? globalThis.Boolean(object.hasUpdate)
+        : isSet(object.has_update)
+        ? globalThis.Boolean(object.has_update)
+        : false,
+      releaseUrl: isSet(object.releaseUrl)
+        ? globalThis.String(object.releaseUrl)
+        : isSet(object.release_url)
+        ? globalThis.String(object.release_url)
+        : "",
+      releaseName: isSet(object.releaseName)
+        ? globalThis.String(object.releaseName)
+        : isSet(object.release_name)
+        ? globalThis.String(object.release_name)
+        : "",
+      publishedAt: isSet(object.publishedAt)
+        ? fromJsonTimestamp(object.publishedAt)
+        : isSet(object.published_at)
+        ? fromJsonTimestamp(object.published_at)
+        : undefined,
+      releaseBody: isSet(object.releaseBody)
+        ? globalThis.String(object.releaseBody)
+        : isSet(object.release_body)
+        ? globalThis.String(object.release_body)
+        : "",
+      checkedAt: isSet(object.checkedAt)
+        ? fromJsonTimestamp(object.checkedAt)
+        : isSet(object.checked_at)
+        ? fromJsonTimestamp(object.checked_at)
+        : undefined,
+      channel: isSet(object.channel) ? updateChannelFromJSON(object.channel) : UpdateChannel.UpdateChannel_Stable,
+      canAutoUpdate: isSet(object.canAutoUpdate)
+        ? globalThis.Boolean(object.canAutoUpdate)
+        : isSet(object.can_auto_update)
+        ? globalThis.Boolean(object.can_auto_update)
+        : false,
+    };
+  },
+
+  toJSON(message: CheckUpdateResponse): unknown {
+    const obj: any = {};
+    if (message.currentVersion !== "") {
+      obj.currentVersion = message.currentVersion;
+    }
+    if (message.latestVersion !== "") {
+      obj.latestVersion = message.latestVersion;
+    }
+    if (message.hasUpdate !== false) {
+      obj.hasUpdate = message.hasUpdate;
+    }
+    if (message.releaseUrl !== "") {
+      obj.releaseUrl = message.releaseUrl;
+    }
+    if (message.releaseName !== "") {
+      obj.releaseName = message.releaseName;
+    }
+    if (message.publishedAt !== undefined) {
+      obj.publishedAt = message.publishedAt.toISOString();
+    }
+    if (message.releaseBody !== "") {
+      obj.releaseBody = message.releaseBody;
+    }
+    if (message.checkedAt !== undefined) {
+      obj.checkedAt = message.checkedAt.toISOString();
+    }
+    if (message.channel !== UpdateChannel.UpdateChannel_Stable) {
+      obj.channel = updateChannelToJSON(message.channel);
+    }
+    if (message.canAutoUpdate !== false) {
+      obj.canAutoUpdate = message.canAutoUpdate;
+    }
+    return obj;
+  },
+};
+
+export const UpdatePackageInfo: MessageFns<UpdatePackageInfo> = {
+  fromJSON(object: any): UpdatePackageInfo {
+    return {
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      goos: isSet(object.goos) ? globalThis.String(object.goos) : "",
+      goarch: isSet(object.goarch) ? globalThis.String(object.goarch) : "",
+      revision: isSet(object.revision) ? globalThis.String(object.revision) : "",
+      commitTime: isSet(object.commitTime)
+        ? fromJsonTimestamp(object.commitTime)
+        : isSet(object.commit_time)
+        ? fromJsonTimestamp(object.commit_time)
+        : undefined,
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      sha256: isSet(object.sha256) ? globalThis.String(object.sha256) : "",
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+      downgrade: isSet(object.downgrade) ? globalThis.Boolean(object.downgrade) : false,
+      sameVersion: isSet(object.sameVersion)
+        ? globalThis.Boolean(object.sameVersion)
+        : isSet(object.same_version)
+        ? globalThis.Boolean(object.same_version)
+        : false,
+    };
+  },
+
+  toJSON(message: UpdatePackageInfo): unknown {
+    const obj: any = {};
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.goos !== "") {
+      obj.goos = message.goos;
+    }
+    if (message.goarch !== "") {
+      obj.goarch = message.goarch;
+    }
+    if (message.revision !== "") {
+      obj.revision = message.revision;
+    }
+    if (message.commitTime !== undefined) {
+      obj.commitTime = message.commitTime.toISOString();
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.sha256 !== "") {
+      obj.sha256 = message.sha256;
+    }
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    if (message.downgrade !== false) {
+      obj.downgrade = message.downgrade;
+    }
+    if (message.sameVersion !== false) {
+      obj.sameVersion = message.sameVersion;
+    }
+    return obj;
+  },
+};
+
+export const UpdateStatus: MessageFns<UpdateStatus> = {
+  fromJSON(object: any): UpdateStatus {
+    return {
+      state: isSet(object.state) ? updateStateFromJSON(object.state) : UpdateState.UpdateState_Idle,
+      source: isSet(object.source) ? updateSourceFromJSON(object.source) : UpdateSource.UpdateSource_Github,
+      targetVersion: isSet(object.targetVersion)
+        ? globalThis.String(object.targetVersion)
+        : isSet(object.target_version)
+        ? globalThis.String(object.target_version)
+        : "",
+      downloaded: isSet(object.downloaded) ? globalThis.Number(object.downloaded) : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      package: isSet(object.package) ? UpdatePackageInfo.fromJSON(object.package) : undefined,
+      startedAt: isSet(object.startedAt)
+        ? fromJsonTimestamp(object.startedAt)
+        : isSet(object.started_at)
+        ? fromJsonTimestamp(object.started_at)
+        : undefined,
+      operator: isSet(object.operator) ? globalThis.String(object.operator) : "",
+      currentVersion: isSet(object.currentVersion)
+        ? globalThis.String(object.currentVersion)
+        : isSet(object.current_version)
+        ? globalThis.String(object.current_version)
+        : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      executable: isSet(object.executable) ? globalThis.String(object.executable) : "",
+      supported: isSet(object.supported) ? globalThis.Boolean(object.supported) : false,
+      unsupportedReason: isSet(object.unsupportedReason)
+        ? globalThis.String(object.unsupportedReason)
+        : isSet(object.unsupported_reason)
+        ? globalThis.String(object.unsupported_reason)
+        : "",
+      bootId: isSet(object.bootId)
+        ? globalThis.String(object.bootId)
+        : isSet(object.boot_id)
+        ? globalThis.String(object.boot_id)
+        : "",
+      backup: isSet(object.backup) ? globalThis.String(object.backup) : "",
+      download: isSet(object.download) ? DownloadInfo.fromJSON(object.download) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateStatus): unknown {
+    const obj: any = {};
+    if (message.state !== UpdateState.UpdateState_Idle) {
+      obj.state = updateStateToJSON(message.state);
+    }
+    if (message.source !== UpdateSource.UpdateSource_Github) {
+      obj.source = updateSourceToJSON(message.source);
+    }
+    if (message.targetVersion !== "") {
+      obj.targetVersion = message.targetVersion;
+    }
+    if (message.downloaded !== 0) {
+      obj.downloaded = Math.round(message.downloaded);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.package !== undefined) {
+      obj.package = UpdatePackageInfo.toJSON(message.package);
+    }
+    if (message.startedAt !== undefined) {
+      obj.startedAt = message.startedAt.toISOString();
+    }
+    if (message.operator !== "") {
+      obj.operator = message.operator;
+    }
+    if (message.currentVersion !== "") {
+      obj.currentVersion = message.currentVersion;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.executable !== "") {
+      obj.executable = message.executable;
+    }
+    if (message.supported !== false) {
+      obj.supported = message.supported;
+    }
+    if (message.unsupportedReason !== "") {
+      obj.unsupportedReason = message.unsupportedReason;
+    }
+    if (message.bootId !== "") {
+      obj.bootId = message.bootId;
+    }
+    if (message.backup !== "") {
+      obj.backup = message.backup;
+    }
+    if (message.download !== undefined) {
+      obj.download = DownloadInfo.toJSON(message.download);
+    }
+    return obj;
+  },
+};
+
+export const DownloadInfo: MessageFns<DownloadInfo> = {
+  fromJSON(object: any): DownloadInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      source: isSet(object.source) ? globalThis.String(object.source) : "",
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+      state: isSet(object.state) ? downloadStateFromJSON(object.state) : DownloadState.DownloadState_Downloading,
+      downloaded: isSet(object.downloaded) ? globalThis.Number(object.downloaded) : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      speed: isSet(object.speed) ? globalThis.Number(object.speed) : 0,
+      resumable: isSet(object.resumable) ? globalThis.Boolean(object.resumable) : false,
+      retries: isSet(object.retries) ? globalThis.Number(object.retries) : 0,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      operator: isSet(object.operator) ? globalThis.String(object.operator) : "",
+      createdAt: isSet(object.createdAt)
+        ? fromJsonTimestamp(object.createdAt)
+        : isSet(object.created_at)
+        ? fromJsonTimestamp(object.created_at)
+        : undefined,
+      finishedAt: isSet(object.finishedAt)
+        ? fromJsonTimestamp(object.finishedAt)
+        : isSet(object.finished_at)
+        ? fromJsonTimestamp(object.finished_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: DownloadInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.source !== "") {
+      obj.source = message.source;
+    }
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    if (message.state !== DownloadState.DownloadState_Downloading) {
+      obj.state = downloadStateToJSON(message.state);
+    }
+    if (message.downloaded !== 0) {
+      obj.downloaded = Math.round(message.downloaded);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.speed !== 0) {
+      obj.speed = Math.round(message.speed);
+    }
+    if (message.resumable !== false) {
+      obj.resumable = message.resumable;
+    }
+    if (message.retries !== 0) {
+      obj.retries = Math.round(message.retries);
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.operator !== "") {
+      obj.operator = message.operator;
+    }
+    if (message.createdAt !== undefined) {
+      obj.createdAt = message.createdAt.toISOString();
+    }
+    if (message.finishedAt !== undefined) {
+      obj.finishedAt = message.finishedAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListDownloadsRequest: MessageFns<ListDownloadsRequest> = {
+  fromJSON(_: any): ListDownloadsRequest {
+    return {};
+  },
+
+  toJSON(_: ListDownloadsRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ListDownloadsResponse: MessageFns<ListDownloadsResponse> = {
+  fromJSON(object: any): ListDownloadsResponse {
+    return {
+      downloads: globalThis.Array.isArray(object?.downloads)
+        ? object.downloads.map((e: any) => DownloadInfo.fromJSON(e))
+        : [],
+      active: isSet(object.active) ? globalThis.Number(object.active) : 0,
+    };
+  },
+
+  toJSON(message: ListDownloadsResponse): unknown {
+    const obj: any = {};
+    if (message.downloads?.length) {
+      obj.downloads = message.downloads.map((e) => DownloadInfo.toJSON(e));
+    }
+    if (message.active !== 0) {
+      obj.active = Math.round(message.active);
+    }
+    return obj;
+  },
+};
+
+export const DownloadActionRequest: MessageFns<DownloadActionRequest> = {
+  fromJSON(object: any): DownloadActionRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DownloadActionRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DownloadActionResponse: MessageFns<DownloadActionResponse> = {
+  fromJSON(object: any): DownloadActionResponse {
+    return { download: isSet(object.download) ? DownloadInfo.fromJSON(object.download) : undefined };
+  },
+
+  toJSON(message: DownloadActionResponse): unknown {
+    const obj: any = {};
+    if (message.download !== undefined) {
+      obj.download = DownloadInfo.toJSON(message.download);
+    }
+    return obj;
+  },
+};
+
+export const RemoveDownloadResponse: MessageFns<RemoveDownloadResponse> = {
+  fromJSON(_: any): RemoveDownloadResponse {
+    return {};
+  },
+
+  toJSON(_: RemoveDownloadResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ClearDownloadsRequest: MessageFns<ClearDownloadsRequest> = {
+  fromJSON(_: any): ClearDownloadsRequest {
+    return {};
+  },
+
+  toJSON(_: ClearDownloadsRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ClearDownloadsResponse: MessageFns<ClearDownloadsResponse> = {
+  fromJSON(object: any): ClearDownloadsResponse {
+    return { removed: isSet(object.removed) ? globalThis.Number(object.removed) : 0 };
+  },
+
+  toJSON(message: ClearDownloadsResponse): unknown {
+    const obj: any = {};
+    if (message.removed !== 0) {
+      obj.removed = Math.round(message.removed);
+    }
+    return obj;
+  },
+};
+
+export const UpdateStatusRequest: MessageFns<UpdateStatusRequest> = {
+  fromJSON(_: any): UpdateStatusRequest {
+    return {};
+  },
+
+  toJSON(_: UpdateStatusRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const UpdateStatusResponse: MessageFns<UpdateStatusResponse> = {
+  fromJSON(object: any): UpdateStatusResponse {
+    return { status: isSet(object.status) ? UpdateStatus.fromJSON(object.status) : undefined };
+  },
+
+  toJSON(message: UpdateStatusResponse): unknown {
+    const obj: any = {};
+    if (message.status !== undefined) {
+      obj.status = UpdateStatus.toJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const StartUpdateRequest: MessageFns<StartUpdateRequest> = {
+  fromJSON(_: any): StartUpdateRequest {
+    return {};
+  },
+
+  toJSON(_: StartUpdateRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const StartUpdateResponse: MessageFns<StartUpdateResponse> = {
+  fromJSON(object: any): StartUpdateResponse {
+    return { status: isSet(object.status) ? UpdateStatus.fromJSON(object.status) : undefined };
+  },
+
+  toJSON(message: StartUpdateResponse): unknown {
+    const obj: any = {};
+    if (message.status !== undefined) {
+      obj.status = UpdateStatus.toJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const ApplyUpdateRequest: MessageFns<ApplyUpdateRequest> = {
+  fromJSON(_: any): ApplyUpdateRequest {
+    return {};
+  },
+
+  toJSON(_: ApplyUpdateRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ApplyUpdateResponse: MessageFns<ApplyUpdateResponse> = {
+  fromJSON(object: any): ApplyUpdateResponse {
+    return { status: isSet(object.status) ? UpdateStatus.fromJSON(object.status) : undefined };
+  },
+
+  toJSON(message: ApplyUpdateResponse): unknown {
+    const obj: any = {};
+    if (message.status !== undefined) {
+      obj.status = UpdateStatus.toJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const CancelUpdateRequest: MessageFns<CancelUpdateRequest> = {
+  fromJSON(_: any): CancelUpdateRequest {
+    return {};
+  },
+
+  toJSON(_: CancelUpdateRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const CancelUpdateResponse: MessageFns<CancelUpdateResponse> = {
+  fromJSON(object: any): CancelUpdateResponse {
+    return { status: isSet(object.status) ? UpdateStatus.fromJSON(object.status) : undefined };
+  },
+
+  toJSON(message: CancelUpdateResponse): unknown {
+    const obj: any = {};
+    if (message.status !== undefined) {
+      obj.status = UpdateStatus.toJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const MenuInfo: MessageFns<MenuInfo> = {
+  fromJSON(object: any): MenuInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      icon: isSet(object.icon) ? globalThis.String(object.icon) : "",
+      isSystem: isSet(object.isSystem)
+        ? globalThis.Boolean(object.isSystem)
+        : isSet(object.is_system)
+        ? globalThis.Boolean(object.is_system)
+        : false,
+      order: isSet(object.order) ? globalThis.Number(object.order) : 0,
+      parentId: isSet(object.parentId)
+        ? globalThis.String(object.parentId)
+        : isSet(object.parent_id)
+        ? globalThis.String(object.parent_id)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      status: isSet(object.status) ? menuStatusFromJSON(object.status) : MenuStatus.MenuStatus_InActive,
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      type: isSet(object.type) ? menuTypeFromJSON(object.type) : MenuType.MenuType_Directory,
+      permissions: isSet(object.permissions) ? globalThis.String(object.permissions) : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      children: globalThis.Array.isArray(object?.children)
+        ? object.children.map((e: any) => MenuInfo.fromJSON(e))
+        : [],
+      hidden: isSet(object.hidden) ? globalThis.Boolean(object.hidden) : false,
+    };
+  },
+
+  toJSON(message: MenuInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.icon !== "") {
+      obj.icon = message.icon;
+    }
+    if (message.isSystem !== false) {
+      obj.isSystem = message.isSystem;
+    }
+    if (message.order !== 0) {
+      obj.order = Math.round(message.order);
+    }
+    if (message.parentId !== "") {
+      obj.parentId = message.parentId;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.status !== MenuStatus.MenuStatus_InActive) {
+      obj.status = menuStatusToJSON(message.status);
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.type !== MenuType.MenuType_Directory) {
+      obj.type = menuTypeToJSON(message.type);
+    }
+    if (message.permissions !== "") {
+      obj.permissions = message.permissions;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.children?.length) {
+      obj.children = message.children.map((e) => MenuInfo.toJSON(e));
+    }
+    if (message.hidden !== false) {
+      obj.hidden = message.hidden;
+    }
+    return obj;
+  },
+};
+
+export const AdminPermissionsRequest: MessageFns<AdminPermissionsRequest> = {
+  fromJSON(_: any): AdminPermissionsRequest {
+    return {};
+  },
+
+  toJSON(_: AdminPermissionsRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const AdminPermissionsResponse: MessageFns<AdminPermissionsResponse> = {
+  fromJSON(object: any): AdminPermissionsResponse {
+    return { menus: globalThis.Array.isArray(object?.menus) ? object.menus.map((e: any) => MenuInfo.fromJSON(e)) : [] };
+  },
+
+  toJSON(message: AdminPermissionsResponse): unknown {
+    const obj: any = {};
+    if (message.menus?.length) {
+      obj.menus = message.menus.map((e) => MenuInfo.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const AdminPermissionsInfoRequest: MessageFns<AdminPermissionsInfoRequest> = {
+  fromJSON(object: any): AdminPermissionsInfoRequest {
+    return {
+      menuId: isSet(object.menuId)
+        ? globalThis.String(object.menuId)
+        : isSet(object.menu_id)
+        ? globalThis.String(object.menu_id)
+        : "",
+    };
+  },
+
+  toJSON(message: AdminPermissionsInfoRequest): unknown {
+    const obj: any = {};
+    if (message.menuId !== "") {
+      obj.menuId = message.menuId;
+    }
+    return obj;
+  },
+};
+
+export const AdminPermissionsInfoResponse: MessageFns<AdminPermissionsInfoResponse> = {
+  fromJSON(object: any): AdminPermissionsInfoResponse {
+    return { menu: isSet(object.menu) ? MenuInfo.fromJSON(object.menu) : undefined };
+  },
+
+  toJSON(message: AdminPermissionsInfoResponse): unknown {
+    const obj: any = {};
+    if (message.menu !== undefined) {
+      obj.menu = MenuInfo.toJSON(message.menu);
+    }
+    return obj;
+  },
+};
+
+export const AdminAddPermissionsRequest: MessageFns<AdminAddPermissionsRequest> = {
+  fromJSON(object: any): AdminAddPermissionsRequest {
+    return {
+      type: isSet(object.type) ? menuTypeFromJSON(object.type) : MenuType.MenuType_Directory,
+      parentId: isSet(object.parentId)
+        ? globalThis.String(object.parentId)
+        : isSet(object.parent_id)
+        ? globalThis.String(object.parent_id)
+        : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      icon: isSet(object.icon) ? globalThis.String(object.icon) : "",
+      order: isSet(object.order) ? globalThis.Number(object.order) : 0,
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      status: isSet(object.status) ? menuStatusFromJSON(object.status) : MenuStatus.MenuStatus_InActive,
+      permissions: isSet(object.permissions) ? globalThis.String(object.permissions) : "",
+      hidden: isSet(object.hidden) ? globalThis.Boolean(object.hidden) : false,
+    };
+  },
+
+  toJSON(message: AdminAddPermissionsRequest): unknown {
+    const obj: any = {};
+    if (message.type !== MenuType.MenuType_Directory) {
+      obj.type = menuTypeToJSON(message.type);
+    }
+    if (message.parentId !== "") {
+      obj.parentId = message.parentId;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.icon !== "") {
+      obj.icon = message.icon;
+    }
+    if (message.order !== 0) {
+      obj.order = Math.round(message.order);
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.status !== MenuStatus.MenuStatus_InActive) {
+      obj.status = menuStatusToJSON(message.status);
+    }
+    if (message.permissions !== "") {
+      obj.permissions = message.permissions;
+    }
+    if (message.hidden !== false) {
+      obj.hidden = message.hidden;
+    }
+    return obj;
+  },
+};
+
+export const AdminAddPermissionsResponse: MessageFns<AdminAddPermissionsResponse> = {
+  fromJSON(_: any): AdminAddPermissionsResponse {
+    return {};
+  },
+
+  toJSON(_: AdminAddPermissionsResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const AdminEditPermissionsRequest: MessageFns<AdminEditPermissionsRequest> = {
+  fromJSON(object: any): AdminEditPermissionsRequest {
+    return {
+      menuId: isSet(object.menuId)
+        ? globalThis.String(object.menuId)
+        : isSet(object.menu_id)
+        ? globalThis.String(object.menu_id)
+        : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      icon: isSet(object.icon) ? globalThis.String(object.icon) : "",
+      order: isSet(object.order) ? globalThis.Number(object.order) : 0,
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      status: isSet(object.status) ? menuStatusFromJSON(object.status) : MenuStatus.MenuStatus_InActive,
+      permissions: isSet(object.permissions) ? globalThis.String(object.permissions) : "",
+      hidden: isSet(object.hidden) ? globalThis.Boolean(object.hidden) : false,
+    };
+  },
+
+  toJSON(message: AdminEditPermissionsRequest): unknown {
+    const obj: any = {};
+    if (message.menuId !== "") {
+      obj.menuId = message.menuId;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.icon !== "") {
+      obj.icon = message.icon;
+    }
+    if (message.order !== 0) {
+      obj.order = Math.round(message.order);
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.status !== MenuStatus.MenuStatus_InActive) {
+      obj.status = menuStatusToJSON(message.status);
+    }
+    if (message.permissions !== "") {
+      obj.permissions = message.permissions;
+    }
+    if (message.hidden !== false) {
+      obj.hidden = message.hidden;
+    }
+    return obj;
+  },
+};
+
+export const AdminEditPermissionsResponse: MessageFns<AdminEditPermissionsResponse> = {
+  fromJSON(_: any): AdminEditPermissionsResponse {
+    return {};
+  },
+
+  toJSON(_: AdminEditPermissionsResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const AdminDeletePermissionsRequest: MessageFns<AdminDeletePermissionsRequest> = {
+  fromJSON(object: any): AdminDeletePermissionsRequest {
+    return {
+      menuId: isSet(object.menuId)
+        ? globalThis.String(object.menuId)
+        : isSet(object.menu_id)
+        ? globalThis.String(object.menu_id)
+        : "",
+    };
+  },
+
+  toJSON(message: AdminDeletePermissionsRequest): unknown {
+    const obj: any = {};
+    if (message.menuId !== "") {
+      obj.menuId = message.menuId;
+    }
+    return obj;
+  },
+};
+
+export const AdminDeletePermissionsResponse: MessageFns<AdminDeletePermissionsResponse> = {
+  fromJSON(_: any): AdminDeletePermissionsResponse {
+    return {};
+  },
+
+  toJSON(_: AdminDeletePermissionsResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const AdminRolesRequest: MessageFns<AdminRolesRequest> = {
+  fromJSON(object: any): AdminRolesRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      status: isSet(object.status) ? roleStatusFromJSON(object.status) : undefined,
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+    };
+  },
+
+  toJSON(message: AdminRolesRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.status !== undefined) {
+      obj.status = roleStatusToJSON(message.status);
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+};
+
+export const AdminRolesResponse: MessageFns<AdminRolesResponse> = {
+  fromJSON(object: any): AdminRolesResponse {
+    return {
+      roles: globalThis.Array.isArray(object?.roles) ? object.roles.map((e: any) => RoleInfo.fromJSON(e)) : [],
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: AdminRolesResponse): unknown {
+    const obj: any = {};
+    if (message.roles?.length) {
+      obj.roles = message.roles.map((e) => RoleInfo.toJSON(e));
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const RoleInfo: MessageFns<RoleInfo> = {
+  fromJSON(object: any): RoleInfo {
+    return {
+      roleId: isSet(object.roleId)
+        ? globalThis.String(object.roleId)
+        : isSet(object.role_id)
+        ? globalThis.String(object.role_id)
+        : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      isBuiltin: isSet(object.isBuiltin)
+        ? globalThis.Boolean(object.isBuiltin)
+        : isSet(object.is_builtin)
+        ? globalThis.Boolean(object.is_builtin)
+        : false,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      status: isSet(object.status) ? roleStatusFromJSON(object.status) : RoleStatus.RoleStatus_InActive,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      menuIds: globalThis.Array.isArray(object?.menuIds)
+        ? object.menuIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.menu_ids)
+        ? object.menu_ids.map((e: any) => globalThis.String(e))
+        : [],
+      userCount: isSet(object.userCount)
+        ? globalThis.Number(object.userCount)
+        : isSet(object.user_count)
+        ? globalThis.Number(object.user_count)
+        : 0,
+      members: globalThis.Array.isArray(object?.members)
+        ? object.members.map((e: any) => RoleMember.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: RoleInfo): unknown {
+    const obj: any = {};
+    if (message.roleId !== "") {
+      obj.roleId = message.roleId;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.isBuiltin !== false) {
+      obj.isBuiltin = message.isBuiltin;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.status !== RoleStatus.RoleStatus_InActive) {
+      obj.status = roleStatusToJSON(message.status);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.menuIds?.length) {
+      obj.menuIds = message.menuIds;
+    }
+    if (message.userCount !== 0) {
+      obj.userCount = Math.round(message.userCount);
+    }
+    if (message.members?.length) {
+      obj.members = message.members.map((e) => RoleMember.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const RoleMember: MessageFns<RoleMember> = {
+  fromJSON(object: any): RoleMember {
+    return {
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      avatar: isSet(object.avatar) ? globalThis.String(object.avatar) : "",
+    };
+  },
+
+  toJSON(message: RoleMember): unknown {
+    const obj: any = {};
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.avatar !== "") {
+      obj.avatar = message.avatar;
+    }
+    return obj;
+  },
+};
+
+export const AdminRoleRequest: MessageFns<AdminRoleRequest> = {
+  fromJSON(object: any): AdminRoleRequest {
+    return {
+      roleId: isSet(object.roleId)
+        ? globalThis.String(object.roleId)
+        : isSet(object.role_id)
+        ? globalThis.String(object.role_id)
+        : "",
+    };
+  },
+
+  toJSON(message: AdminRoleRequest): unknown {
+    const obj: any = {};
+    if (message.roleId !== "") {
+      obj.roleId = message.roleId;
+    }
+    return obj;
+  },
+};
+
+export const AdminRoleResponse: MessageFns<AdminRoleResponse> = {
+  fromJSON(object: any): AdminRoleResponse {
+    return { role: isSet(object.role) ? RoleInfo.fromJSON(object.role) : undefined };
+  },
+
+  toJSON(message: AdminRoleResponse): unknown {
+    const obj: any = {};
+    if (message.role !== undefined) {
+      obj.role = RoleInfo.toJSON(message.role);
+    }
+    return obj;
+  },
+};
+
+export const AdminAddRoleRequest: MessageFns<AdminAddRoleRequest> = {
+  fromJSON(object: any): AdminAddRoleRequest {
+    return {
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      status: isSet(object.status) ? roleStatusFromJSON(object.status) : RoleStatus.RoleStatus_InActive,
+      menuIds: globalThis.Array.isArray(object?.menuIds)
+        ? object.menuIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.menu_ids)
+        ? object.menu_ids.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: AdminAddRoleRequest): unknown {
+    const obj: any = {};
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.status !== RoleStatus.RoleStatus_InActive) {
+      obj.status = roleStatusToJSON(message.status);
+    }
+    if (message.menuIds?.length) {
+      obj.menuIds = message.menuIds;
+    }
+    return obj;
+  },
+};
+
+export const AdminAddRoleResponse: MessageFns<AdminAddRoleResponse> = {
+  fromJSON(object: any): AdminAddRoleResponse {
+    return { role: isSet(object.role) ? RoleInfo.fromJSON(object.role) : undefined };
+  },
+
+  toJSON(message: AdminAddRoleResponse): unknown {
+    const obj: any = {};
+    if (message.role !== undefined) {
+      obj.role = RoleInfo.toJSON(message.role);
+    }
+    return obj;
+  },
+};
+
+export const AdminEditRoleRequest: MessageFns<AdminEditRoleRequest> = {
+  fromJSON(object: any): AdminEditRoleRequest {
+    return {
+      roleId: isSet(object.roleId)
+        ? globalThis.String(object.roleId)
+        : isSet(object.role_id)
+        ? globalThis.String(object.role_id)
+        : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      status: isSet(object.status) ? roleStatusFromJSON(object.status) : RoleStatus.RoleStatus_InActive,
+      menuIds: globalThis.Array.isArray(object?.menuIds)
+        ? object.menuIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.menu_ids)
+        ? object.menu_ids.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: AdminEditRoleRequest): unknown {
+    const obj: any = {};
+    if (message.roleId !== "") {
+      obj.roleId = message.roleId;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.status !== RoleStatus.RoleStatus_InActive) {
+      obj.status = roleStatusToJSON(message.status);
+    }
+    if (message.menuIds?.length) {
+      obj.menuIds = message.menuIds;
+    }
+    return obj;
+  },
+};
+
+export const AdminEditRoleResponse: MessageFns<AdminEditRoleResponse> = {
+  fromJSON(object: any): AdminEditRoleResponse {
+    return { role: isSet(object.role) ? RoleInfo.fromJSON(object.role) : undefined };
+  },
+
+  toJSON(message: AdminEditRoleResponse): unknown {
+    const obj: any = {};
+    if (message.role !== undefined) {
+      obj.role = RoleInfo.toJSON(message.role);
+    }
+    return obj;
+  },
+};
+
+export const AdminDeleteRoleRequest: MessageFns<AdminDeleteRoleRequest> = {
+  fromJSON(object: any): AdminDeleteRoleRequest {
+    return {
+      roleIds: globalThis.Array.isArray(object?.roleIds)
+        ? object.roleIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.role_ids)
+        ? object.role_ids.map((e: any) =>
+          globalThis.String(e)
+        )
+        : [],
+    };
+  },
+
+  toJSON(message: AdminDeleteRoleRequest): unknown {
+    const obj: any = {};
+    if (message.roleIds?.length) {
+      obj.roleIds = message.roleIds;
+    }
+    return obj;
+  },
+};
+
+export const AdminDeleteRoleResponse: MessageFns<AdminDeleteRoleResponse> = {
+  fromJSON(_: any): AdminDeleteRoleResponse {
+    return {};
+  },
+
+  toJSON(_: AdminDeleteRoleResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const LoginConfig: MessageFns<LoginConfig> = {
+  fromJSON(object: any): LoginConfig {
+    return {
+      registerEnabled: isSet(object.registerEnabled)
+        ? globalThis.Boolean(object.registerEnabled)
+        : isSet(object.register_enabled)
+        ? globalThis.Boolean(object.register_enabled)
+        : false,
+      usernameLoginEnabled: isSet(object.usernameLoginEnabled)
+        ? globalThis.Boolean(object.usernameLoginEnabled)
+        : isSet(object.username_login_enabled)
+        ? globalThis.Boolean(object.username_login_enabled)
+        : false,
+      emailLoginEnabled: isSet(object.emailLoginEnabled)
+        ? globalThis.Boolean(object.emailLoginEnabled)
+        : isSet(object.email_login_enabled)
+        ? globalThis.Boolean(object.email_login_enabled)
+        : false,
+      registerEmailVerificationRequired: isSet(object.registerEmailVerificationRequired)
+        ? globalThis.Boolean(object.registerEmailVerificationRequired)
+        : isSet(object.register_email_verification_required)
+        ? globalThis.Boolean(object.register_email_verification_required)
+        : false,
+      accessTokenTtlMinutes: isSet(object.accessTokenTtlMinutes)
+        ? globalThis.Number(object.accessTokenTtlMinutes)
+        : isSet(object.access_token_ttl_minutes)
+        ? globalThis.Number(object.access_token_ttl_minutes)
+        : 0,
+      refreshTokenTtlDays: isSet(object.refreshTokenTtlDays)
+        ? globalThis.Number(object.refreshTokenTtlDays)
+        : isSet(object.refresh_token_ttl_days)
+        ? globalThis.Number(object.refresh_token_ttl_days)
+        : 0,
+      lockoutThreshold: isSet(object.lockoutThreshold)
+        ? globalThis.Number(object.lockoutThreshold)
+        : isSet(object.lockout_threshold)
+        ? globalThis.Number(object.lockout_threshold)
+        : 0,
+      lockoutMinutes: isSet(object.lockoutMinutes)
+        ? globalThis.Number(object.lockoutMinutes)
+        : isSet(object.lockout_minutes)
+        ? globalThis.Number(object.lockout_minutes)
+        : 0,
+    };
+  },
+
+  toJSON(message: LoginConfig): unknown {
+    const obj: any = {};
+    if (message.registerEnabled !== false) {
+      obj.registerEnabled = message.registerEnabled;
+    }
+    if (message.usernameLoginEnabled !== false) {
+      obj.usernameLoginEnabled = message.usernameLoginEnabled;
+    }
+    if (message.emailLoginEnabled !== false) {
+      obj.emailLoginEnabled = message.emailLoginEnabled;
+    }
+    if (message.registerEmailVerificationRequired !== false) {
+      obj.registerEmailVerificationRequired = message.registerEmailVerificationRequired;
+    }
+    if (message.accessTokenTtlMinutes !== 0) {
+      obj.accessTokenTtlMinutes = Math.round(message.accessTokenTtlMinutes);
+    }
+    if (message.refreshTokenTtlDays !== 0) {
+      obj.refreshTokenTtlDays = Math.round(message.refreshTokenTtlDays);
+    }
+    if (message.lockoutThreshold !== 0) {
+      obj.lockoutThreshold = Math.round(message.lockoutThreshold);
+    }
+    if (message.lockoutMinutes !== 0) {
+      obj.lockoutMinutes = Math.round(message.lockoutMinutes);
+    }
+    return obj;
+  },
+};
+
+export const LoginConfigRequest: MessageFns<LoginConfigRequest> = {
+  fromJSON(_: any): LoginConfigRequest {
+    return {};
+  },
+
+  toJSON(_: LoginConfigRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const LoginConfigResponse: MessageFns<LoginConfigResponse> = {
+  fromJSON(object: any): LoginConfigResponse {
+    return {
+      config: isSet(object.config) ? LoginConfig.fromJSON(object.config) : undefined,
+      siteName: isSet(object.siteName)
+        ? globalThis.String(object.siteName)
+        : isSet(object.site_name)
+        ? globalThis.String(object.site_name)
+        : "",
+      defaultLanguage: isSet(object.defaultLanguage)
+        ? globalThis.String(object.defaultLanguage)
+        : isSet(object.default_language)
+        ? globalThis.String(object.default_language)
+        : "",
+      mailEnabled: isSet(object.mailEnabled)
+        ? globalThis.Boolean(object.mailEnabled)
+        : isSet(object.mail_enabled)
+        ? globalThis.Boolean(object.mail_enabled)
+        : false,
+      gameAssetUrl: isSet(object.gameAssetUrl)
+        ? globalThis.String(object.gameAssetUrl)
+        : isSet(object.game_asset_url)
+        ? globalThis.String(object.game_asset_url)
+        : "",
+      externalUrl: isSet(object.externalUrl)
+        ? globalThis.String(object.externalUrl)
+        : isSet(object.external_url)
+        ? globalThis.String(object.external_url)
+        : "",
+    };
+  },
+
+  toJSON(message: LoginConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = LoginConfig.toJSON(message.config);
+    }
+    if (message.siteName !== "") {
+      obj.siteName = message.siteName;
+    }
+    if (message.defaultLanguage !== "") {
+      obj.defaultLanguage = message.defaultLanguage;
+    }
+    if (message.mailEnabled !== false) {
+      obj.mailEnabled = message.mailEnabled;
+    }
+    if (message.gameAssetUrl !== "") {
+      obj.gameAssetUrl = message.gameAssetUrl;
+    }
+    if (message.externalUrl !== "") {
+      obj.externalUrl = message.externalUrl;
+    }
+    return obj;
+  },
+};
+
+export const UpdateLoginConfigRequest: MessageFns<UpdateLoginConfigRequest> = {
+  fromJSON(object: any): UpdateLoginConfigRequest {
+    return {
+      registerEnabled: isSet(object.registerEnabled)
+        ? globalThis.Boolean(object.registerEnabled)
+        : isSet(object.register_enabled)
+        ? globalThis.Boolean(object.register_enabled)
+        : false,
+      usernameLoginEnabled: isSet(object.usernameLoginEnabled)
+        ? globalThis.Boolean(object.usernameLoginEnabled)
+        : isSet(object.username_login_enabled)
+        ? globalThis.Boolean(object.username_login_enabled)
+        : false,
+      emailLoginEnabled: isSet(object.emailLoginEnabled)
+        ? globalThis.Boolean(object.emailLoginEnabled)
+        : isSet(object.email_login_enabled)
+        ? globalThis.Boolean(object.email_login_enabled)
+        : false,
+      registerEmailVerificationRequired: isSet(object.registerEmailVerificationRequired)
+        ? globalThis.Boolean(object.registerEmailVerificationRequired)
+        : isSet(object.register_email_verification_required)
+        ? globalThis.Boolean(object.register_email_verification_required)
+        : false,
+      accessTokenTtlMinutes: isSet(object.accessTokenTtlMinutes)
+        ? globalThis.Number(object.accessTokenTtlMinutes)
+        : isSet(object.access_token_ttl_minutes)
+        ? globalThis.Number(object.access_token_ttl_minutes)
+        : 0,
+      refreshTokenTtlDays: isSet(object.refreshTokenTtlDays)
+        ? globalThis.Number(object.refreshTokenTtlDays)
+        : isSet(object.refresh_token_ttl_days)
+        ? globalThis.Number(object.refresh_token_ttl_days)
+        : 0,
+      lockoutThreshold: isSet(object.lockoutThreshold)
+        ? globalThis.Number(object.lockoutThreshold)
+        : isSet(object.lockout_threshold)
+        ? globalThis.Number(object.lockout_threshold)
+        : 0,
+      lockoutMinutes: isSet(object.lockoutMinutes)
+        ? globalThis.Number(object.lockoutMinutes)
+        : isSet(object.lockout_minutes)
+        ? globalThis.Number(object.lockout_minutes)
+        : 0,
+    };
+  },
+
+  toJSON(message: UpdateLoginConfigRequest): unknown {
+    const obj: any = {};
+    if (message.registerEnabled !== false) {
+      obj.registerEnabled = message.registerEnabled;
+    }
+    if (message.usernameLoginEnabled !== false) {
+      obj.usernameLoginEnabled = message.usernameLoginEnabled;
+    }
+    if (message.emailLoginEnabled !== false) {
+      obj.emailLoginEnabled = message.emailLoginEnabled;
+    }
+    if (message.registerEmailVerificationRequired !== false) {
+      obj.registerEmailVerificationRequired = message.registerEmailVerificationRequired;
+    }
+    if (message.accessTokenTtlMinutes !== 0) {
+      obj.accessTokenTtlMinutes = Math.round(message.accessTokenTtlMinutes);
+    }
+    if (message.refreshTokenTtlDays !== 0) {
+      obj.refreshTokenTtlDays = Math.round(message.refreshTokenTtlDays);
+    }
+    if (message.lockoutThreshold !== 0) {
+      obj.lockoutThreshold = Math.round(message.lockoutThreshold);
+    }
+    if (message.lockoutMinutes !== 0) {
+      obj.lockoutMinutes = Math.round(message.lockoutMinutes);
+    }
+    return obj;
+  },
+};
+
+export const UpdateLoginConfigResponse: MessageFns<UpdateLoginConfigResponse> = {
+  fromJSON(object: any): UpdateLoginConfigResponse {
+    return { config: isSet(object.config) ? LoginConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: UpdateLoginConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = LoginConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateCheckResult: MessageFns<UpdateCheckResult> = {
+  fromJSON(object: any): UpdateCheckResult {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      latestVersion: isSet(object.latestVersion)
+        ? globalThis.String(object.latestVersion)
+        : isSet(object.latest_version)
+        ? globalThis.String(object.latest_version)
+        : "",
+      hasUpdate: isSet(object.hasUpdate)
+        ? globalThis.Boolean(object.hasUpdate)
+        : isSet(object.has_update)
+        ? globalThis.Boolean(object.has_update)
+        : false,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      releaseUrl: isSet(object.releaseUrl)
+        ? globalThis.String(object.releaseUrl)
+        : isSet(object.release_url)
+        ? globalThis.String(object.release_url)
+        : "",
+      auto: isSet(object.auto) ? globalThis.Boolean(object.auto) : false,
+    };
+  },
+
+  toJSON(message: UpdateCheckResult): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.latestVersion !== "") {
+      obj.latestVersion = message.latestVersion;
+    }
+    if (message.hasUpdate !== false) {
+      obj.hasUpdate = message.hasUpdate;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.releaseUrl !== "") {
+      obj.releaseUrl = message.releaseUrl;
+    }
+    if (message.auto !== false) {
+      obj.auto = message.auto;
+    }
+    return obj;
+  },
+};
+
+export const SettingsAudit: MessageFns<SettingsAudit> = {
+  fromJSON(object: any): SettingsAudit {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      userName: isSet(object.userName)
+        ? globalThis.String(object.userName)
+        : isSet(object.user_name)
+        ? globalThis.String(object.user_name)
+        : "",
+    };
+  },
+
+  toJSON(message: SettingsAudit): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.userName !== "") {
+      obj.userName = message.userName;
+    }
+    return obj;
+  },
+};
+
+export const SiteConfig: MessageFns<SiteConfig> = {
+  fromJSON(object: any): SiteConfig {
+    return {
+      siteName: isSet(object.siteName)
+        ? globalThis.String(object.siteName)
+        : isSet(object.site_name)
+        ? globalThis.String(object.site_name)
+        : "",
+      externalUrl: isSet(object.externalUrl)
+        ? globalThis.String(object.externalUrl)
+        : isSet(object.external_url)
+        ? globalThis.String(object.external_url)
+        : "",
+      defaultLanguage: isSet(object.defaultLanguage)
+        ? globalThis.String(object.defaultLanguage)
+        : isSet(object.default_language)
+        ? globalThis.String(object.default_language)
+        : "",
+      autoCheckUpdate: isSet(object.autoCheckUpdate)
+        ? globalThis.Boolean(object.autoCheckUpdate)
+        : isSet(object.auto_check_update)
+        ? globalThis.Boolean(object.auto_check_update)
+        : false,
+      updateChannel: isSet(object.updateChannel)
+        ? updateChannelFromJSON(object.updateChannel)
+        : isSet(object.update_channel)
+        ? updateChannelFromJSON(object.update_channel)
+        : UpdateChannel.UpdateChannel_Stable,
+      lastUpdateCheck: isSet(object.lastUpdateCheck)
+        ? UpdateCheckResult.fromJSON(object.lastUpdateCheck)
+        : isSet(object.last_update_check)
+        ? UpdateCheckResult.fromJSON(object.last_update_check)
+        : undefined,
+      lastModified: isSet(object.lastModified)
+        ? SettingsAudit.fromJSON(object.lastModified)
+        : isSet(object.last_modified)
+        ? SettingsAudit.fromJSON(object.last_modified)
+        : undefined,
+      autoInstallUpdate: isSet(object.autoInstallUpdate)
+        ? globalThis.Boolean(object.autoInstallUpdate)
+        : isSet(object.auto_install_update)
+        ? globalThis.Boolean(object.auto_install_update)
+        : false,
+      passportUrl: isSet(object.passportUrl)
+        ? globalThis.String(object.passportUrl)
+        : isSet(object.passport_url)
+        ? globalThis.String(object.passport_url)
+        : "",
+    };
+  },
+
+  toJSON(message: SiteConfig): unknown {
+    const obj: any = {};
+    if (message.siteName !== "") {
+      obj.siteName = message.siteName;
+    }
+    if (message.externalUrl !== "") {
+      obj.externalUrl = message.externalUrl;
+    }
+    if (message.defaultLanguage !== "") {
+      obj.defaultLanguage = message.defaultLanguage;
+    }
+    if (message.autoCheckUpdate !== false) {
+      obj.autoCheckUpdate = message.autoCheckUpdate;
+    }
+    if (message.updateChannel !== UpdateChannel.UpdateChannel_Stable) {
+      obj.updateChannel = updateChannelToJSON(message.updateChannel);
+    }
+    if (message.lastUpdateCheck !== undefined) {
+      obj.lastUpdateCheck = UpdateCheckResult.toJSON(message.lastUpdateCheck);
+    }
+    if (message.lastModified !== undefined) {
+      obj.lastModified = SettingsAudit.toJSON(message.lastModified);
+    }
+    if (message.autoInstallUpdate !== false) {
+      obj.autoInstallUpdate = message.autoInstallUpdate;
+    }
+    if (message.passportUrl !== "") {
+      obj.passportUrl = message.passportUrl;
+    }
+    return obj;
+  },
+};
+
+export const SiteConfigRequest: MessageFns<SiteConfigRequest> = {
+  fromJSON(_: any): SiteConfigRequest {
+    return {};
+  },
+
+  toJSON(_: SiteConfigRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const SiteConfigResponse: MessageFns<SiteConfigResponse> = {
+  fromJSON(object: any): SiteConfigResponse {
+    return { config: isSet(object.config) ? SiteConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: SiteConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = SiteConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateSiteConfigRequest: MessageFns<UpdateSiteConfigRequest> = {
+  fromJSON(object: any): UpdateSiteConfigRequest {
+    return {
+      siteName: isSet(object.siteName)
+        ? globalThis.String(object.siteName)
+        : isSet(object.site_name)
+        ? globalThis.String(object.site_name)
+        : "",
+      externalUrl: isSet(object.externalUrl)
+        ? globalThis.String(object.externalUrl)
+        : isSet(object.external_url)
+        ? globalThis.String(object.external_url)
+        : "",
+      defaultLanguage: isSet(object.defaultLanguage)
+        ? globalThis.String(object.defaultLanguage)
+        : isSet(object.default_language)
+        ? globalThis.String(object.default_language)
+        : "",
+      autoCheckUpdate: isSet(object.autoCheckUpdate)
+        ? globalThis.Boolean(object.autoCheckUpdate)
+        : isSet(object.auto_check_update)
+        ? globalThis.Boolean(object.auto_check_update)
+        : false,
+      updateChannel: isSet(object.updateChannel)
+        ? updateChannelFromJSON(object.updateChannel)
+        : isSet(object.update_channel)
+        ? updateChannelFromJSON(object.update_channel)
+        : UpdateChannel.UpdateChannel_Stable,
+      autoInstallUpdate: isSet(object.autoInstallUpdate)
+        ? globalThis.Boolean(object.autoInstallUpdate)
+        : isSet(object.auto_install_update)
+        ? globalThis.Boolean(object.auto_install_update)
+        : false,
+      passportUrl: isSet(object.passportUrl)
+        ? globalThis.String(object.passportUrl)
+        : isSet(object.passport_url)
+        ? globalThis.String(object.passport_url)
+        : "",
+    };
+  },
+
+  toJSON(message: UpdateSiteConfigRequest): unknown {
+    const obj: any = {};
+    if (message.siteName !== "") {
+      obj.siteName = message.siteName;
+    }
+    if (message.externalUrl !== "") {
+      obj.externalUrl = message.externalUrl;
+    }
+    if (message.defaultLanguage !== "") {
+      obj.defaultLanguage = message.defaultLanguage;
+    }
+    if (message.autoCheckUpdate !== false) {
+      obj.autoCheckUpdate = message.autoCheckUpdate;
+    }
+    if (message.updateChannel !== UpdateChannel.UpdateChannel_Stable) {
+      obj.updateChannel = updateChannelToJSON(message.updateChannel);
+    }
+    if (message.autoInstallUpdate !== false) {
+      obj.autoInstallUpdate = message.autoInstallUpdate;
+    }
+    if (message.passportUrl !== "") {
+      obj.passportUrl = message.passportUrl;
+    }
+    return obj;
+  },
+};
+
+export const UpdateSiteConfigResponse: MessageFns<UpdateSiteConfigResponse> = {
+  fromJSON(object: any): UpdateSiteConfigResponse {
+    return { config: isSet(object.config) ? SiteConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: UpdateSiteConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = SiteConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const EmailConfig: MessageFns<EmailConfig> = {
+  fromJSON(object: any): EmailConfig {
+    return {
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      host: isSet(object.host) ? globalThis.String(object.host) : "",
+      port: isSet(object.port) ? globalThis.Number(object.port) : 0,
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      from: isSet(object.from) ? globalThis.String(object.from) : "",
+      fromName: isSet(object.fromName)
+        ? globalThis.String(object.fromName)
+        : isSet(object.from_name)
+        ? globalThis.String(object.from_name)
+        : "",
+      encryption: isSet(object.encryption)
+        ? emailEncryptionFromJSON(object.encryption)
+        : EmailEncryption.EmailEncryption_SSL,
+      timeoutSeconds: isSet(object.timeoutSeconds)
+        ? globalThis.Number(object.timeoutSeconds)
+        : isSet(object.timeout_seconds)
+        ? globalThis.Number(object.timeout_seconds)
+        : 0,
+      ccsN: isSet(object.ccsN)
+        ? globalThis.Number(object.ccsN)
+        : isSet(object.ccs_n)
+        ? globalThis.Number(object.ccs_n)
+        : 0,
+      lastTest: isSet(object.lastTest)
+        ? EmailTestResult.fromJSON(object.lastTest)
+        : isSet(object.last_test)
+        ? EmailTestResult.fromJSON(object.last_test)
+        : undefined,
+    };
+  },
+
+  toJSON(message: EmailConfig): unknown {
+    const obj: any = {};
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.host !== "") {
+      obj.host = message.host;
+    }
+    if (message.port !== 0) {
+      obj.port = Math.round(message.port);
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.from !== "") {
+      obj.from = message.from;
+    }
+    if (message.fromName !== "") {
+      obj.fromName = message.fromName;
+    }
+    if (message.encryption !== EmailEncryption.EmailEncryption_SSL) {
+      obj.encryption = emailEncryptionToJSON(message.encryption);
+    }
+    if (message.timeoutSeconds !== 0) {
+      obj.timeoutSeconds = Math.round(message.timeoutSeconds);
+    }
+    if (message.ccsN !== 0) {
+      obj.ccsN = Math.round(message.ccsN);
+    }
+    if (message.lastTest !== undefined) {
+      obj.lastTest = EmailTestResult.toJSON(message.lastTest);
+    }
+    return obj;
+  },
+};
+
+export const EmailTestResult: MessageFns<EmailTestResult> = {
+  fromJSON(object: any): EmailTestResult {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : "",
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : false,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      durationMs: isSet(object.durationMs)
+        ? globalThis.Number(object.durationMs)
+        : isSet(object.duration_ms)
+        ? globalThis.Number(object.duration_ms)
+        : 0,
+    };
+  },
+
+  toJSON(message: EmailTestResult): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.recipient !== "") {
+      obj.recipient = message.recipient;
+    }
+    if (message.success !== false) {
+      obj.success = message.success;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.durationMs !== 0) {
+      obj.durationMs = Math.round(message.durationMs);
+    }
+    return obj;
+  },
+};
+
+export const EmailTemplate: MessageFns<EmailTemplate> = {
+  fromJSON(object: any): EmailTemplate {
+    return {
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : "",
+      template: isSet(object.template) ? globalThis.String(object.template) : "",
+      type: isSet(object.type) ? emailTemplateTypeFromJSON(object.type) : EmailTemplateType.EmailTemplateType_Register,
+      customized: isSet(object.customized) ? globalThis.Boolean(object.customized) : false,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: EmailTemplate): unknown {
+    const obj: any = {};
+    if (message.subject !== "") {
+      obj.subject = message.subject;
+    }
+    if (message.template !== "") {
+      obj.template = message.template;
+    }
+    if (message.type !== EmailTemplateType.EmailTemplateType_Register) {
+      obj.type = emailTemplateTypeToJSON(message.type);
+    }
+    if (message.customized !== false) {
+      obj.customized = message.customized;
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListEmailTemplatesRequest: MessageFns<ListEmailTemplatesRequest> = {
+  fromJSON(_: any): ListEmailTemplatesRequest {
+    return {};
+  },
+
+  toJSON(_: ListEmailTemplatesRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ListEmailTemplatesResponse: MessageFns<ListEmailTemplatesResponse> = {
+  fromJSON(object: any): ListEmailTemplatesResponse {
+    return {
+      templates: globalThis.Array.isArray(object?.templates)
+        ? object.templates.map((e: any) => EmailTemplate.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListEmailTemplatesResponse): unknown {
+    const obj: any = {};
+    if (message.templates?.length) {
+      obj.templates = message.templates.map((e) => EmailTemplate.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const EmailConfigRequest: MessageFns<EmailConfigRequest> = {
+  fromJSON(_: any): EmailConfigRequest {
+    return {};
+  },
+
+  toJSON(_: EmailConfigRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const EmailConfigResponse: MessageFns<EmailConfigResponse> = {
+  fromJSON(object: any): EmailConfigResponse {
+    return { config: isSet(object.config) ? EmailConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: EmailConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = EmailConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateEmailConfigRequest: MessageFns<UpdateEmailConfigRequest> = {
+  fromJSON(object: any): UpdateEmailConfigRequest {
+    return {
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      host: isSet(object.host) ? globalThis.String(object.host) : "",
+      port: isSet(object.port) ? globalThis.Number(object.port) : 0,
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      from: isSet(object.from) ? globalThis.String(object.from) : "",
+      fromName: isSet(object.fromName)
+        ? globalThis.String(object.fromName)
+        : isSet(object.from_name)
+        ? globalThis.String(object.from_name)
+        : "",
+      encryption: isSet(object.encryption)
+        ? emailEncryptionFromJSON(object.encryption)
+        : EmailEncryption.EmailEncryption_SSL,
+      timeoutSeconds: isSet(object.timeoutSeconds)
+        ? globalThis.Number(object.timeoutSeconds)
+        : isSet(object.timeout_seconds)
+        ? globalThis.Number(object.timeout_seconds)
+        : 0,
+      ccsN: isSet(object.ccsN)
+        ? globalThis.Number(object.ccsN)
+        : isSet(object.ccs_n)
+        ? globalThis.Number(object.ccs_n)
+        : 0,
+    };
+  },
+
+  toJSON(message: UpdateEmailConfigRequest): unknown {
+    const obj: any = {};
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.host !== "") {
+      obj.host = message.host;
+    }
+    if (message.port !== 0) {
+      obj.port = Math.round(message.port);
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.from !== "") {
+      obj.from = message.from;
+    }
+    if (message.fromName !== "") {
+      obj.fromName = message.fromName;
+    }
+    if (message.encryption !== EmailEncryption.EmailEncryption_SSL) {
+      obj.encryption = emailEncryptionToJSON(message.encryption);
+    }
+    if (message.timeoutSeconds !== 0) {
+      obj.timeoutSeconds = Math.round(message.timeoutSeconds);
+    }
+    if (message.ccsN !== 0) {
+      obj.ccsN = Math.round(message.ccsN);
+    }
+    return obj;
+  },
+};
+
+export const UpdateEmailConfigResponse: MessageFns<UpdateEmailConfigResponse> = {
+  fromJSON(object: any): UpdateEmailConfigResponse {
+    return { config: isSet(object.config) ? EmailConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: UpdateEmailConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = EmailConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateEmailTemplateRequest: MessageFns<UpdateEmailTemplateRequest> = {
+  fromJSON(object: any): UpdateEmailTemplateRequest {
+    return {
+      type: isSet(object.type) ? emailTemplateTypeFromJSON(object.type) : EmailTemplateType.EmailTemplateType_Register,
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : "",
+      template: isSet(object.template) ? globalThis.String(object.template) : "",
+    };
+  },
+
+  toJSON(message: UpdateEmailTemplateRequest): unknown {
+    const obj: any = {};
+    if (message.type !== EmailTemplateType.EmailTemplateType_Register) {
+      obj.type = emailTemplateTypeToJSON(message.type);
+    }
+    if (message.subject !== "") {
+      obj.subject = message.subject;
+    }
+    if (message.template !== "") {
+      obj.template = message.template;
+    }
+    return obj;
+  },
+};
+
+export const UpdateEmailTemplateResponse: MessageFns<UpdateEmailTemplateResponse> = {
+  fromJSON(object: any): UpdateEmailTemplateResponse {
+    return { template: isSet(object.template) ? EmailTemplate.fromJSON(object.template) : undefined };
+  },
+
+  toJSON(message: UpdateEmailTemplateResponse): unknown {
+    const obj: any = {};
+    if (message.template !== undefined) {
+      obj.template = EmailTemplate.toJSON(message.template);
+    }
+    return obj;
+  },
+};
+
+export const EmailTemplateRequest: MessageFns<EmailTemplateRequest> = {
+  fromJSON(object: any): EmailTemplateRequest {
+    return {
+      type: isSet(object.type) ? emailTemplateTypeFromJSON(object.type) : EmailTemplateType.EmailTemplateType_Register,
+    };
+  },
+
+  toJSON(message: EmailTemplateRequest): unknown {
+    const obj: any = {};
+    if (message.type !== EmailTemplateType.EmailTemplateType_Register) {
+      obj.type = emailTemplateTypeToJSON(message.type);
+    }
+    return obj;
+  },
+};
+
+export const EmailTemplateResponse: MessageFns<EmailTemplateResponse> = {
+  fromJSON(object: any): EmailTemplateResponse {
+    return { template: isSet(object.template) ? EmailTemplate.fromJSON(object.template) : undefined };
+  },
+
+  toJSON(message: EmailTemplateResponse): unknown {
+    const obj: any = {};
+    if (message.template !== undefined) {
+      obj.template = EmailTemplate.toJSON(message.template);
+    }
+    return obj;
+  },
+};
+
+export const TestEmailConfigRequest: MessageFns<TestEmailConfigRequest> = {
+  fromJSON(object: any): TestEmailConfigRequest {
+    return {
+      recipient: isSet(object.recipient) ? globalThis.String(object.recipient) : "",
+      config: isSet(object.config) ? EmailConfig.fromJSON(object.config) : undefined,
+      messages: isSet(object.messages) ? EmailTemplate.fromJSON(object.messages) : undefined,
+      Data: isObject(object.Data)
+        ? (globalThis.Object.entries(object.Data) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: TestEmailConfigRequest): unknown {
+    const obj: any = {};
+    if (message.recipient !== "") {
+      obj.recipient = message.recipient;
+    }
+    if (message.config !== undefined) {
+      obj.config = EmailConfig.toJSON(message.config);
+    }
+    if (message.messages !== undefined) {
+      obj.messages = EmailTemplate.toJSON(message.messages);
+    }
+    if (message.Data) {
+      const entries = globalThis.Object.entries(message.Data) as [string, string][];
+      if (entries.length > 0) {
+        obj.Data = {};
+        entries.forEach(([k, v]) => {
+          obj.Data[k] = v;
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const TestEmailConfigRequest_DataEntry: MessageFns<TestEmailConfigRequest_DataEntry> = {
+  fromJSON(object: any): TestEmailConfigRequest_DataEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: TestEmailConfigRequest_DataEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const TestEmailConfigResponse: MessageFns<TestEmailConfigResponse> = {
+  fromJSON(_: any): TestEmailConfigResponse {
+    return {};
+  },
+
+  toJSON(_: TestEmailConfigResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const StorageConfig: MessageFns<StorageConfig> = {
+  fromJSON(object: any): StorageConfig {
+    return {
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+      sources: globalThis.Array.isArray(object?.sources)
+        ? object.sources.map((e: any) => StorageSource.fromJSON(e))
+        : [],
+      gameAssetUrl: isSet(object.gameAssetUrl)
+        ? globalThis.String(object.gameAssetUrl)
+        : isSet(object.game_asset_url)
+        ? globalThis.String(object.game_asset_url)
+        : "",
+    };
+  },
+
+  toJSON(message: StorageConfig): unknown {
+    const obj: any = {};
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    if (message.sources?.length) {
+      obj.sources = message.sources.map((e) => StorageSource.toJSON(e));
+    }
+    if (message.gameAssetUrl !== "") {
+      obj.gameAssetUrl = message.gameAssetUrl;
+    }
+    return obj;
+  },
+};
+
+export const StorageSource: MessageFns<StorageSource> = {
+  fromJSON(object: any): StorageSource {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: StorageSource): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+};
+
+export const StorageConfigRequest: MessageFns<StorageConfigRequest> = {
+  fromJSON(_: any): StorageConfigRequest {
+    return {};
+  },
+
+  toJSON(_: StorageConfigRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const StorageConfigResponse: MessageFns<StorageConfigResponse> = {
+  fromJSON(object: any): StorageConfigResponse {
+    return { config: isSet(object.config) ? StorageConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: StorageConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = StorageConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateStorageConfigRequest: MessageFns<UpdateStorageConfigRequest> = {
+  fromJSON(object: any): UpdateStorageConfigRequest {
+    return {
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+      gameAssetUrl: isSet(object.gameAssetUrl)
+        ? globalThis.String(object.gameAssetUrl)
+        : isSet(object.game_asset_url)
+        ? globalThis.String(object.game_asset_url)
+        : "",
+    };
+  },
+
+  toJSON(message: UpdateStorageConfigRequest): unknown {
+    const obj: any = {};
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    if (message.gameAssetUrl !== "") {
+      obj.gameAssetUrl = message.gameAssetUrl;
+    }
+    return obj;
+  },
+};
+
+export const UpdateStorageConfigResponse: MessageFns<UpdateStorageConfigResponse> = {
+  fromJSON(object: any): UpdateStorageConfigResponse {
+    return { config: isSet(object.config) ? StorageConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: UpdateStorageConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = StorageConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const SystemOverviewRequest: MessageFns<SystemOverviewRequest> = {
+  fromJSON(_: any): SystemOverviewRequest {
+    return {};
+  },
+
+  toJSON(_: SystemOverviewRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const SystemOverviewResponse: MessageFns<SystemOverviewResponse> = {
+  fromJSON(object: any): SystemOverviewResponse {
+    return {
+      version: isSet(object.version) ? SystemVersionInfo.fromJSON(object.version) : undefined,
+      bootTime: isSet(object.bootTime)
+        ? fromJsonTimestamp(object.bootTime)
+        : isSet(object.boot_time)
+        ? fromJsonTimestamp(object.boot_time)
+        : undefined,
+      uptimeSeconds: isSet(object.uptimeSeconds)
+        ? globalThis.Number(object.uptimeSeconds)
+        : isSet(object.uptime_seconds)
+        ? globalThis.Number(object.uptime_seconds)
+        : 0,
+      cpu: isSet(object.cpu) ? CpuOverview.fromJSON(object.cpu) : undefined,
+      memory: isSet(object.memory) ? MemoryOverview.fromJSON(object.memory) : undefined,
+      networkInterfaces: globalThis.Array.isArray(object?.networkInterfaces)
+        ? object.networkInterfaces.map((e: any) => NetworkInterfaceOverview.fromJSON(e))
+        : globalThis.Array.isArray(object?.network_interfaces)
+        ? object.network_interfaces.map((e: any) => NetworkInterfaceOverview.fromJSON(e))
+        : [],
+      diskPartitions: globalThis.Array.isArray(object?.diskPartitions)
+        ? object.diskPartitions.map((e: any) => DiskPartitionOverview.fromJSON(e))
+        : globalThis.Array.isArray(object?.disk_partitions)
+        ? object.disk_partitions.map((e: any) => DiskPartitionOverview.fromJSON(e))
+        : [],
+      diskIos: globalThis.Array.isArray(object?.diskIos)
+        ? object.diskIos.map((e: any) => DiskIOOverview.fromJSON(e))
+        : globalThis.Array.isArray(object?.disk_ios)
+        ? object.disk_ios.map((e: any) =>
+          DiskIOOverview.fromJSON(e)
+        )
+        : [],
+      sampleTime: isSet(object.sampleTime)
+        ? fromJsonTimestamp(object.sampleTime)
+        : isSet(object.sample_time)
+        ? fromJsonTimestamp(object.sample_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: SystemOverviewResponse): unknown {
+    const obj: any = {};
+    if (message.version !== undefined) {
+      obj.version = SystemVersionInfo.toJSON(message.version);
+    }
+    if (message.bootTime !== undefined) {
+      obj.bootTime = message.bootTime.toISOString();
+    }
+    if (message.uptimeSeconds !== 0) {
+      obj.uptimeSeconds = Math.round(message.uptimeSeconds);
+    }
+    if (message.cpu !== undefined) {
+      obj.cpu = CpuOverview.toJSON(message.cpu);
+    }
+    if (message.memory !== undefined) {
+      obj.memory = MemoryOverview.toJSON(message.memory);
+    }
+    if (message.networkInterfaces?.length) {
+      obj.networkInterfaces = message.networkInterfaces.map((e) => NetworkInterfaceOverview.toJSON(e));
+    }
+    if (message.diskPartitions?.length) {
+      obj.diskPartitions = message.diskPartitions.map((e) => DiskPartitionOverview.toJSON(e));
+    }
+    if (message.diskIos?.length) {
+      obj.diskIos = message.diskIos.map((e) => DiskIOOverview.toJSON(e));
+    }
+    if (message.sampleTime !== undefined) {
+      obj.sampleTime = message.sampleTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const SystemStatusRequest: MessageFns<SystemStatusRequest> = {
+  fromJSON(object: any): SystemStatusRequest {
+    return {
+      interfaceName: isSet(object.interfaceName)
+        ? globalThis.String(object.interfaceName)
+        : isSet(object.interface_name)
+        ? globalThis.String(object.interface_name)
+        : undefined,
+      diskName: isSet(object.diskName)
+        ? globalThis.String(object.diskName)
+        : isSet(object.disk_name)
+        ? globalThis.String(object.disk_name)
+        : undefined,
+      mountpoint: isSet(object.mountpoint) ? globalThis.String(object.mountpoint) : undefined,
+    };
+  },
+
+  toJSON(message: SystemStatusRequest): unknown {
+    const obj: any = {};
+    if (message.interfaceName !== undefined) {
+      obj.interfaceName = message.interfaceName;
+    }
+    if (message.diskName !== undefined) {
+      obj.diskName = message.diskName;
+    }
+    if (message.mountpoint !== undefined) {
+      obj.mountpoint = message.mountpoint;
+    }
+    return obj;
+  },
+};
+
+export const SystemStatusResponse: MessageFns<SystemStatusResponse> = {
+  fromJSON(object: any): SystemStatusResponse {
+    return {
+      cpu: isSet(object.cpu) ? CpuStatus.fromJSON(object.cpu) : undefined,
+      memory: isSet(object.memory) ? MemoryStatus.fromJSON(object.memory) : undefined,
+      network: isSet(object.network) ? NetworkStatus.fromJSON(object.network) : undefined,
+      disk: isSet(object.disk) ? DiskStatus.fromJSON(object.disk) : undefined,
+      sampleTime: isSet(object.sampleTime)
+        ? fromJsonTimestamp(object.sampleTime)
+        : isSet(object.sample_time)
+        ? fromJsonTimestamp(object.sample_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: SystemStatusResponse): unknown {
+    const obj: any = {};
+    if (message.cpu !== undefined) {
+      obj.cpu = CpuStatus.toJSON(message.cpu);
+    }
+    if (message.memory !== undefined) {
+      obj.memory = MemoryStatus.toJSON(message.memory);
+    }
+    if (message.network !== undefined) {
+      obj.network = NetworkStatus.toJSON(message.network);
+    }
+    if (message.disk !== undefined) {
+      obj.disk = DiskStatus.toJSON(message.disk);
+    }
+    if (message.sampleTime !== undefined) {
+      obj.sampleTime = message.sampleTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const SystemVersionInfo: MessageFns<SystemVersionInfo> = {
+  fromJSON(object: any): SystemVersionInfo {
+    return {
+      hostname: isSet(object.hostname) ? globalThis.String(object.hostname) : "",
+      os: isSet(object.os) ? globalThis.String(object.os) : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      platformFamily: isSet(object.platformFamily)
+        ? globalThis.String(object.platformFamily)
+        : isSet(object.platform_family)
+        ? globalThis.String(object.platform_family)
+        : "",
+      platformVersion: isSet(object.platformVersion)
+        ? globalThis.String(object.platformVersion)
+        : isSet(object.platform_version)
+        ? globalThis.String(object.platform_version)
+        : "",
+      kernelVersion: isSet(object.kernelVersion)
+        ? globalThis.String(object.kernelVersion)
+        : isSet(object.kernel_version)
+        ? globalThis.String(object.kernel_version)
+        : "",
+      kernelArch: isSet(object.kernelArch)
+        ? globalThis.String(object.kernelArch)
+        : isSet(object.kernel_arch)
+        ? globalThis.String(object.kernel_arch)
+        : "",
+    };
+  },
+
+  toJSON(message: SystemVersionInfo): unknown {
+    const obj: any = {};
+    if (message.hostname !== "") {
+      obj.hostname = message.hostname;
+    }
+    if (message.os !== "") {
+      obj.os = message.os;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.platformFamily !== "") {
+      obj.platformFamily = message.platformFamily;
+    }
+    if (message.platformVersion !== "") {
+      obj.platformVersion = message.platformVersion;
+    }
+    if (message.kernelVersion !== "") {
+      obj.kernelVersion = message.kernelVersion;
+    }
+    if (message.kernelArch !== "") {
+      obj.kernelArch = message.kernelArch;
+    }
+    return obj;
+  },
+};
+
+export const CpuOverview: MessageFns<CpuOverview> = {
+  fromJSON(object: any): CpuOverview {
+    return {
+      logicalCount: isSet(object.logicalCount)
+        ? globalThis.Number(object.logicalCount)
+        : isSet(object.logical_count)
+        ? globalThis.Number(object.logical_count)
+        : 0,
+      physicalCount: isSet(object.physicalCount)
+        ? globalThis.Number(object.physicalCount)
+        : isSet(object.physical_count)
+        ? globalThis.Number(object.physical_count)
+        : 0,
+      modelName: isSet(object.modelName)
+        ? globalThis.String(object.modelName)
+        : isSet(object.model_name)
+        ? globalThis.String(object.model_name)
+        : "",
+    };
+  },
+
+  toJSON(message: CpuOverview): unknown {
+    const obj: any = {};
+    if (message.logicalCount !== 0) {
+      obj.logicalCount = Math.round(message.logicalCount);
+    }
+    if (message.physicalCount !== 0) {
+      obj.physicalCount = Math.round(message.physicalCount);
+    }
+    if (message.modelName !== "") {
+      obj.modelName = message.modelName;
+    }
+    return obj;
+  },
+};
+
+export const CpuStatus: MessageFns<CpuStatus> = {
+  fromJSON(object: any): CpuStatus {
+    return {
+      totalPercent: isSet(object.totalPercent)
+        ? globalThis.Number(object.totalPercent)
+        : isSet(object.total_percent)
+        ? globalThis.Number(object.total_percent)
+        : 0,
+      cores: globalThis.Array.isArray(object?.cores)
+        ? object.cores.map((e: any) => CpuCoreStatus.fromJSON(e))
+        : [],
+      logicalCount: isSet(object.logicalCount)
+        ? globalThis.Number(object.logicalCount)
+        : isSet(object.logical_count)
+        ? globalThis.Number(object.logical_count)
+        : 0,
+      physicalCount: isSet(object.physicalCount)
+        ? globalThis.Number(object.physicalCount)
+        : isSet(object.physical_count)
+        ? globalThis.Number(object.physical_count)
+        : 0,
+    };
+  },
+
+  toJSON(message: CpuStatus): unknown {
+    const obj: any = {};
+    if (message.totalPercent !== 0) {
+      obj.totalPercent = floatToJson(message.totalPercent);
+    }
+    if (message.cores?.length) {
+      obj.cores = message.cores.map((e) => CpuCoreStatus.toJSON(e));
+    }
+    if (message.logicalCount !== 0) {
+      obj.logicalCount = Math.round(message.logicalCount);
+    }
+    if (message.physicalCount !== 0) {
+      obj.physicalCount = Math.round(message.physicalCount);
+    }
+    return obj;
+  },
+};
+
+export const CpuCoreStatus: MessageFns<CpuCoreStatus> = {
+  fromJSON(object: any): CpuCoreStatus {
+    return {
+      coreId: isSet(object.coreId)
+        ? globalThis.Number(object.coreId)
+        : isSet(object.core_id)
+        ? globalThis.Number(object.core_id)
+        : 0,
+      percent: isSet(object.percent) ? globalThis.Number(object.percent) : 0,
+    };
+  },
+
+  toJSON(message: CpuCoreStatus): unknown {
+    const obj: any = {};
+    if (message.coreId !== 0) {
+      obj.coreId = Math.round(message.coreId);
+    }
+    if (message.percent !== 0) {
+      obj.percent = floatToJson(message.percent);
+    }
+    return obj;
+  },
+};
+
+export const MemoryOverview: MessageFns<MemoryOverview> = {
+  fromJSON(object: any): MemoryOverview {
+    return {
+      physicalMemory: isSet(object.physicalMemory)
+        ? PhysicalMemoryOverview.fromJSON(object.physicalMemory)
+        : isSet(object.physical_memory)
+        ? PhysicalMemoryOverview.fromJSON(object.physical_memory)
+        : undefined,
+      virtualMemory: isSet(object.virtualMemory)
+        ? VirtualMemoryOverview.fromJSON(object.virtualMemory)
+        : isSet(object.virtual_memory)
+        ? VirtualMemoryOverview.fromJSON(object.virtual_memory)
+        : undefined,
+    };
+  },
+
+  toJSON(message: MemoryOverview): unknown {
+    const obj: any = {};
+    if (message.physicalMemory !== undefined) {
+      obj.physicalMemory = PhysicalMemoryOverview.toJSON(message.physicalMemory);
+    }
+    if (message.virtualMemory !== undefined) {
+      obj.virtualMemory = VirtualMemoryOverview.toJSON(message.virtualMemory);
+    }
+    return obj;
+  },
+};
+
+export const MemoryStatus: MessageFns<MemoryStatus> = {
+  fromJSON(object: any): MemoryStatus {
+    return {
+      physicalMemory: isSet(object.physicalMemory)
+        ? PhysicalMemoryStatus.fromJSON(object.physicalMemory)
+        : isSet(object.physical_memory)
+        ? PhysicalMemoryStatus.fromJSON(object.physical_memory)
+        : undefined,
+      virtualMemory: isSet(object.virtualMemory)
+        ? VirtualMemoryStatus.fromJSON(object.virtualMemory)
+        : isSet(object.virtual_memory)
+        ? VirtualMemoryStatus.fromJSON(object.virtual_memory)
+        : undefined,
+    };
+  },
+
+  toJSON(message: MemoryStatus): unknown {
+    const obj: any = {};
+    if (message.physicalMemory !== undefined) {
+      obj.physicalMemory = PhysicalMemoryStatus.toJSON(message.physicalMemory);
+    }
+    if (message.virtualMemory !== undefined) {
+      obj.virtualMemory = VirtualMemoryStatus.toJSON(message.virtualMemory);
+    }
+    return obj;
+  },
+};
+
+export const PhysicalMemoryOverview: MessageFns<PhysicalMemoryOverview> = {
+  fromJSON(object: any): PhysicalMemoryOverview {
+    return {
+      totalBytes: isSet(object.totalBytes)
+        ? globalThis.Number(object.totalBytes)
+        : isSet(object.total_bytes)
+        ? globalThis.Number(object.total_bytes)
+        : 0,
+    };
+  },
+
+  toJSON(message: PhysicalMemoryOverview): unknown {
+    const obj: any = {};
+    if (message.totalBytes !== 0) {
+      obj.totalBytes = Math.round(message.totalBytes);
+    }
+    return obj;
+  },
+};
+
+export const PhysicalMemoryStatus: MessageFns<PhysicalMemoryStatus> = {
+  fromJSON(object: any): PhysicalMemoryStatus {
+    return {
+      totalBytes: isSet(object.totalBytes)
+        ? globalThis.Number(object.totalBytes)
+        : isSet(object.total_bytes)
+        ? globalThis.Number(object.total_bytes)
+        : 0,
+      availableBytes: isSet(object.availableBytes)
+        ? globalThis.Number(object.availableBytes)
+        : isSet(object.available_bytes)
+        ? globalThis.Number(object.available_bytes)
+        : 0,
+      usedBytes: isSet(object.usedBytes)
+        ? globalThis.Number(object.usedBytes)
+        : isSet(object.used_bytes)
+        ? globalThis.Number(object.used_bytes)
+        : 0,
+      freeBytes: isSet(object.freeBytes)
+        ? globalThis.Number(object.freeBytes)
+        : isSet(object.free_bytes)
+        ? globalThis.Number(object.free_bytes)
+        : 0,
+      usedPercent: isSet(object.usedPercent)
+        ? globalThis.Number(object.usedPercent)
+        : isSet(object.used_percent)
+        ? globalThis.Number(object.used_percent)
+        : 0,
+    };
+  },
+
+  toJSON(message: PhysicalMemoryStatus): unknown {
+    const obj: any = {};
+    if (message.totalBytes !== 0) {
+      obj.totalBytes = Math.round(message.totalBytes);
+    }
+    if (message.availableBytes !== 0) {
+      obj.availableBytes = Math.round(message.availableBytes);
+    }
+    if (message.usedBytes !== 0) {
+      obj.usedBytes = Math.round(message.usedBytes);
+    }
+    if (message.freeBytes !== 0) {
+      obj.freeBytes = Math.round(message.freeBytes);
+    }
+    if (message.usedPercent !== 0) {
+      obj.usedPercent = floatToJson(message.usedPercent);
+    }
+    return obj;
+  },
+};
+
+export const VirtualMemoryOverview: MessageFns<VirtualMemoryOverview> = {
+  fromJSON(object: any): VirtualMemoryOverview {
+    return {
+      totalBytes: isSet(object.totalBytes)
+        ? globalThis.Number(object.totalBytes)
+        : isSet(object.total_bytes)
+        ? globalThis.Number(object.total_bytes)
+        : 0,
+    };
+  },
+
+  toJSON(message: VirtualMemoryOverview): unknown {
+    const obj: any = {};
+    if (message.totalBytes !== 0) {
+      obj.totalBytes = Math.round(message.totalBytes);
+    }
+    return obj;
+  },
+};
+
+export const VirtualMemoryStatus: MessageFns<VirtualMemoryStatus> = {
+  fromJSON(object: any): VirtualMemoryStatus {
+    return {
+      totalBytes: isSet(object.totalBytes)
+        ? globalThis.Number(object.totalBytes)
+        : isSet(object.total_bytes)
+        ? globalThis.Number(object.total_bytes)
+        : 0,
+      usedBytes: isSet(object.usedBytes)
+        ? globalThis.Number(object.usedBytes)
+        : isSet(object.used_bytes)
+        ? globalThis.Number(object.used_bytes)
+        : 0,
+      freeBytes: isSet(object.freeBytes)
+        ? globalThis.Number(object.freeBytes)
+        : isSet(object.free_bytes)
+        ? globalThis.Number(object.free_bytes)
+        : 0,
+      usedPercent: isSet(object.usedPercent)
+        ? globalThis.Number(object.usedPercent)
+        : isSet(object.used_percent)
+        ? globalThis.Number(object.used_percent)
+        : 0,
+      swapInBytes: isSet(object.swapInBytes)
+        ? globalThis.Number(object.swapInBytes)
+        : isSet(object.swap_in_bytes)
+        ? globalThis.Number(object.swap_in_bytes)
+        : 0,
+      swapOutBytes: isSet(object.swapOutBytes)
+        ? globalThis.Number(object.swapOutBytes)
+        : isSet(object.swap_out_bytes)
+        ? globalThis.Number(object.swap_out_bytes)
+        : 0,
+      pageInCount: isSet(object.pageInCount)
+        ? globalThis.Number(object.pageInCount)
+        : isSet(object.page_in_count)
+        ? globalThis.Number(object.page_in_count)
+        : 0,
+      pageOutCount: isSet(object.pageOutCount)
+        ? globalThis.Number(object.pageOutCount)
+        : isSet(object.page_out_count)
+        ? globalThis.Number(object.page_out_count)
+        : 0,
+      pageFaultCount: isSet(object.pageFaultCount)
+        ? globalThis.Number(object.pageFaultCount)
+        : isSet(object.page_fault_count)
+        ? globalThis.Number(object.page_fault_count)
+        : 0,
+      pageMajFaultCount: isSet(object.pageMajFaultCount)
+        ? globalThis.Number(object.pageMajFaultCount)
+        : isSet(object.page_maj_fault_count)
+        ? globalThis.Number(object.page_maj_fault_count)
+        : 0,
+    };
+  },
+
+  toJSON(message: VirtualMemoryStatus): unknown {
+    const obj: any = {};
+    if (message.totalBytes !== 0) {
+      obj.totalBytes = Math.round(message.totalBytes);
+    }
+    if (message.usedBytes !== 0) {
+      obj.usedBytes = Math.round(message.usedBytes);
+    }
+    if (message.freeBytes !== 0) {
+      obj.freeBytes = Math.round(message.freeBytes);
+    }
+    if (message.usedPercent !== 0) {
+      obj.usedPercent = floatToJson(message.usedPercent);
+    }
+    if (message.swapInBytes !== 0) {
+      obj.swapInBytes = Math.round(message.swapInBytes);
+    }
+    if (message.swapOutBytes !== 0) {
+      obj.swapOutBytes = Math.round(message.swapOutBytes);
+    }
+    if (message.pageInCount !== 0) {
+      obj.pageInCount = Math.round(message.pageInCount);
+    }
+    if (message.pageOutCount !== 0) {
+      obj.pageOutCount = Math.round(message.pageOutCount);
+    }
+    if (message.pageFaultCount !== 0) {
+      obj.pageFaultCount = Math.round(message.pageFaultCount);
+    }
+    if (message.pageMajFaultCount !== 0) {
+      obj.pageMajFaultCount = Math.round(message.pageMajFaultCount);
+    }
+    return obj;
+  },
+};
+
+export const NetworkInterfaceOverview: MessageFns<NetworkInterfaceOverview> = {
+  fromJSON(object: any): NetworkInterfaceOverview {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      hardwareAddr: isSet(object.hardwareAddr)
+        ? globalThis.String(object.hardwareAddr)
+        : isSet(object.hardware_addr)
+        ? globalThis.String(object.hardware_addr)
+        : "",
+      mtu: isSet(object.mtu) ? globalThis.Number(object.mtu) : 0,
+      flags: globalThis.Array.isArray(object?.flags)
+        ? object.flags.map((e: any) => globalThis.String(e))
+        : [],
+      addrs: globalThis.Array.isArray(object?.addrs)
+        ? object.addrs.map((e: any) => globalThis.String(e))
+        : [],
+      isUp: isSet(object.isUp)
+        ? globalThis.Boolean(object.isUp)
+        : isSet(object.is_up)
+        ? globalThis.Boolean(object.is_up)
+        : false,
+      isLoopback: isSet(object.isLoopback)
+        ? globalThis.Boolean(object.isLoopback)
+        : isSet(object.is_loopback)
+        ? globalThis.Boolean(object.is_loopback)
+        : false,
+    };
+  },
+
+  toJSON(message: NetworkInterfaceOverview): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.hardwareAddr !== "") {
+      obj.hardwareAddr = message.hardwareAddr;
+    }
+    if (message.mtu !== 0) {
+      obj.mtu = Math.round(message.mtu);
+    }
+    if (message.flags?.length) {
+      obj.flags = message.flags;
+    }
+    if (message.addrs?.length) {
+      obj.addrs = message.addrs;
+    }
+    if (message.isUp !== false) {
+      obj.isUp = message.isUp;
+    }
+    if (message.isLoopback !== false) {
+      obj.isLoopback = message.isLoopback;
+    }
+    return obj;
+  },
+};
+
+export const NetworkStatus: MessageFns<NetworkStatus> = {
+  fromJSON(object: any): NetworkStatus {
+    return {
+      total: isSet(object.total) ? NetworkInterfaceStatus.fromJSON(object.total) : undefined,
+      interfaces: globalThis.Array.isArray(object?.interfaces)
+        ? object.interfaces.map((e: any) => NetworkInterfaceStatus.fromJSON(e))
+        : [],
+      selectedInterface: isSet(object.selectedInterface)
+        ? NetworkInterfaceStatus.fromJSON(object.selectedInterface)
+        : isSet(object.selected_interface)
+        ? NetworkInterfaceStatus.fromJSON(object.selected_interface)
+        : undefined,
+      connections: isSet(object.connections) ? NetworkConnectionStatus.fromJSON(object.connections) : undefined,
+    };
+  },
+
+  toJSON(message: NetworkStatus): unknown {
+    const obj: any = {};
+    if (message.total !== undefined) {
+      obj.total = NetworkInterfaceStatus.toJSON(message.total);
+    }
+    if (message.interfaces?.length) {
+      obj.interfaces = message.interfaces.map((e) => NetworkInterfaceStatus.toJSON(e));
+    }
+    if (message.selectedInterface !== undefined) {
+      obj.selectedInterface = NetworkInterfaceStatus.toJSON(message.selectedInterface);
+    }
+    if (message.connections !== undefined) {
+      obj.connections = NetworkConnectionStatus.toJSON(message.connections);
+    }
+    return obj;
+  },
+};
+
+export const NetworkInterfaceStatus: MessageFns<NetworkInterfaceStatus> = {
+  fromJSON(object: any): NetworkInterfaceStatus {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      hardwareAddr: isSet(object.hardwareAddr)
+        ? globalThis.String(object.hardwareAddr)
+        : isSet(object.hardware_addr)
+        ? globalThis.String(object.hardware_addr)
+        : "",
+      mtu: isSet(object.mtu) ? globalThis.Number(object.mtu) : 0,
+      flags: globalThis.Array.isArray(object?.flags)
+        ? object.flags.map((e: any) => globalThis.String(e))
+        : [],
+      addrs: globalThis.Array.isArray(object?.addrs)
+        ? object.addrs.map((e: any) => globalThis.String(e))
+        : [],
+      isUp: isSet(object.isUp)
+        ? globalThis.Boolean(object.isUp)
+        : isSet(object.is_up)
+        ? globalThis.Boolean(object.is_up)
+        : false,
+      isLoopback: isSet(object.isLoopback)
+        ? globalThis.Boolean(object.isLoopback)
+        : isSet(object.is_loopback)
+        ? globalThis.Boolean(object.is_loopback)
+        : false,
+      bytesSent: isSet(object.bytesSent)
+        ? globalThis.Number(object.bytesSent)
+        : isSet(object.bytes_sent)
+        ? globalThis.Number(object.bytes_sent)
+        : 0,
+      bytesRecv: isSet(object.bytesRecv)
+        ? globalThis.Number(object.bytesRecv)
+        : isSet(object.bytes_recv)
+        ? globalThis.Number(object.bytes_recv)
+        : 0,
+      packetsSent: isSet(object.packetsSent)
+        ? globalThis.Number(object.packetsSent)
+        : isSet(object.packets_sent)
+        ? globalThis.Number(object.packets_sent)
+        : 0,
+      packetsRecv: isSet(object.packetsRecv)
+        ? globalThis.Number(object.packetsRecv)
+        : isSet(object.packets_recv)
+        ? globalThis.Number(object.packets_recv)
+        : 0,
+      errIn: isSet(object.errIn)
+        ? globalThis.Number(object.errIn)
+        : isSet(object.err_in)
+        ? globalThis.Number(object.err_in)
+        : 0,
+      errOut: isSet(object.errOut)
+        ? globalThis.Number(object.errOut)
+        : isSet(object.err_out)
+        ? globalThis.Number(object.err_out)
+        : 0,
+      dropIn: isSet(object.dropIn)
+        ? globalThis.Number(object.dropIn)
+        : isSet(object.drop_in)
+        ? globalThis.Number(object.drop_in)
+        : 0,
+      dropOut: isSet(object.dropOut)
+        ? globalThis.Number(object.dropOut)
+        : isSet(object.drop_out)
+        ? globalThis.Number(object.drop_out)
+        : 0,
+      uploadRateBytesPerSecond: isSet(object.uploadRateBytesPerSecond)
+        ? globalThis.Number(object.uploadRateBytesPerSecond)
+        : isSet(object.upload_rate_bytes_per_second)
+        ? globalThis.Number(object.upload_rate_bytes_per_second)
+        : 0,
+      downloadRateBytesPerSecond: isSet(object.downloadRateBytesPerSecond)
+        ? globalThis.Number(object.downloadRateBytesPerSecond)
+        : isSet(object.download_rate_bytes_per_second)
+        ? globalThis.Number(object.download_rate_bytes_per_second)
+        : 0,
+    };
+  },
+
+  toJSON(message: NetworkInterfaceStatus): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.hardwareAddr !== "") {
+      obj.hardwareAddr = message.hardwareAddr;
+    }
+    if (message.mtu !== 0) {
+      obj.mtu = Math.round(message.mtu);
+    }
+    if (message.flags?.length) {
+      obj.flags = message.flags;
+    }
+    if (message.addrs?.length) {
+      obj.addrs = message.addrs;
+    }
+    if (message.isUp !== false) {
+      obj.isUp = message.isUp;
+    }
+    if (message.isLoopback !== false) {
+      obj.isLoopback = message.isLoopback;
+    }
+    if (message.bytesSent !== 0) {
+      obj.bytesSent = Math.round(message.bytesSent);
+    }
+    if (message.bytesRecv !== 0) {
+      obj.bytesRecv = Math.round(message.bytesRecv);
+    }
+    if (message.packetsSent !== 0) {
+      obj.packetsSent = Math.round(message.packetsSent);
+    }
+    if (message.packetsRecv !== 0) {
+      obj.packetsRecv = Math.round(message.packetsRecv);
+    }
+    if (message.errIn !== 0) {
+      obj.errIn = Math.round(message.errIn);
+    }
+    if (message.errOut !== 0) {
+      obj.errOut = Math.round(message.errOut);
+    }
+    if (message.dropIn !== 0) {
+      obj.dropIn = Math.round(message.dropIn);
+    }
+    if (message.dropOut !== 0) {
+      obj.dropOut = Math.round(message.dropOut);
+    }
+    if (message.uploadRateBytesPerSecond !== 0) {
+      obj.uploadRateBytesPerSecond = floatToJson(message.uploadRateBytesPerSecond);
+    }
+    if (message.downloadRateBytesPerSecond !== 0) {
+      obj.downloadRateBytesPerSecond = floatToJson(message.downloadRateBytesPerSecond);
+    }
+    return obj;
+  },
+};
+
+export const NetworkConnectionStatus: MessageFns<NetworkConnectionStatus> = {
+  fromJSON(object: any): NetworkConnectionStatus {
+    return {
+      supported: isSet(object.supported) ? globalThis.Boolean(object.supported) : false,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      tcpCount: isSet(object.tcpCount)
+        ? globalThis.Number(object.tcpCount)
+        : isSet(object.tcp_count)
+        ? globalThis.Number(object.tcp_count)
+        : 0,
+      udpCount: isSet(object.udpCount)
+        ? globalThis.Number(object.udpCount)
+        : isSet(object.udp_count)
+        ? globalThis.Number(object.udp_count)
+        : 0,
+      totalCount: isSet(object.totalCount)
+        ? globalThis.Number(object.totalCount)
+        : isSet(object.total_count)
+        ? globalThis.Number(object.total_count)
+        : 0,
+      tcpStatuses: isObject(object.tcpStatuses)
+        ? (globalThis.Object.entries(object.tcpStatuses) as [string, any][]).reduce(
+          (acc: { [key: string]: number }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.Number(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.tcp_statuses)
+        ? (globalThis.Object.entries(object.tcp_statuses) as [string, any][]).reduce(
+          (acc: { [key: string]: number }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.Number(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: NetworkConnectionStatus): unknown {
+    const obj: any = {};
+    if (message.supported !== false) {
+      obj.supported = message.supported;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.tcpCount !== 0) {
+      obj.tcpCount = Math.round(message.tcpCount);
+    }
+    if (message.udpCount !== 0) {
+      obj.udpCount = Math.round(message.udpCount);
+    }
+    if (message.totalCount !== 0) {
+      obj.totalCount = Math.round(message.totalCount);
+    }
+    if (message.tcpStatuses) {
+      const entries = globalThis.Object.entries(message.tcpStatuses) as [string, number][];
+      if (entries.length > 0) {
+        obj.tcpStatuses = {};
+        entries.forEach(([k, v]) => {
+          obj.tcpStatuses[k] = Math.round(v);
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const NetworkConnectionStatus_TcpStatusesEntry: MessageFns<NetworkConnectionStatus_TcpStatusesEntry> = {
+  fromJSON(object: any): NetworkConnectionStatus_TcpStatusesEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.Number(object.value) : 0,
+    };
+  },
+
+  toJSON(message: NetworkConnectionStatus_TcpStatusesEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== 0) {
+      obj.value = Math.round(message.value);
+    }
+    return obj;
+  },
+};
+
+export const DiskPartitionOverview: MessageFns<DiskPartitionOverview> = {
+  fromJSON(object: any): DiskPartitionOverview {
+    return {
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      mountpoint: isSet(object.mountpoint) ? globalThis.String(object.mountpoint) : "",
+      fstype: isSet(object.fstype) ? globalThis.String(object.fstype) : "",
+      opts: globalThis.Array.isArray(object?.opts) ? object.opts.map((e: any) => globalThis.String(e)) : [],
+    };
+  },
+
+  toJSON(message: DiskPartitionOverview): unknown {
+    const obj: any = {};
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.mountpoint !== "") {
+      obj.mountpoint = message.mountpoint;
+    }
+    if (message.fstype !== "") {
+      obj.fstype = message.fstype;
+    }
+    if (message.opts?.length) {
+      obj.opts = message.opts;
+    }
+    return obj;
+  },
+};
+
+export const DiskIOOverview: MessageFns<DiskIOOverview> = {
+  fromJSON(object: any): DiskIOOverview {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      serialNumber: isSet(object.serialNumber)
+        ? globalThis.String(object.serialNumber)
+        : isSet(object.serial_number)
+        ? globalThis.String(object.serial_number)
+        : "",
+      label: isSet(object.label) ? globalThis.String(object.label) : "",
+    };
+  },
+
+  toJSON(message: DiskIOOverview): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.serialNumber !== "") {
+      obj.serialNumber = message.serialNumber;
+    }
+    if (message.label !== "") {
+      obj.label = message.label;
+    }
+    return obj;
+  },
+};
+
+export const DiskStatus: MessageFns<DiskStatus> = {
+  fromJSON(object: any): DiskStatus {
+    return {
+      total: isSet(object.total) ? DiskPartitionStatus.fromJSON(object.total) : undefined,
+      partitions: globalThis.Array.isArray(object?.partitions)
+        ? object.partitions.map((e: any) => DiskPartitionStatus.fromJSON(e))
+        : [],
+      selectedPartition: isSet(object.selectedPartition)
+        ? DiskPartitionStatus.fromJSON(object.selectedPartition)
+        : isSet(object.selected_partition)
+        ? DiskPartitionStatus.fromJSON(object.selected_partition)
+        : undefined,
+      totalIo: isSet(object.totalIo)
+        ? DiskIOStatus.fromJSON(object.totalIo)
+        : isSet(object.total_io)
+        ? DiskIOStatus.fromJSON(object.total_io)
+        : undefined,
+      ios: globalThis.Array.isArray(object?.ios)
+        ? object.ios.map((e: any) => DiskIOStatus.fromJSON(e))
+        : [],
+      selectedIo: isSet(object.selectedIo)
+        ? DiskIOStatus.fromJSON(object.selectedIo)
+        : isSet(object.selected_io)
+        ? DiskIOStatus.fromJSON(object.selected_io)
+        : undefined,
+      ioSupported: isSet(object.ioSupported)
+        ? globalThis.Boolean(object.ioSupported)
+        : isSet(object.io_supported)
+        ? globalThis.Boolean(object.io_supported)
+        : false,
+      ioError: isSet(object.ioError)
+        ? globalThis.String(object.ioError)
+        : isSet(object.io_error)
+        ? globalThis.String(object.io_error)
+        : "",
+    };
+  },
+
+  toJSON(message: DiskStatus): unknown {
+    const obj: any = {};
+    if (message.total !== undefined) {
+      obj.total = DiskPartitionStatus.toJSON(message.total);
+    }
+    if (message.partitions?.length) {
+      obj.partitions = message.partitions.map((e) => DiskPartitionStatus.toJSON(e));
+    }
+    if (message.selectedPartition !== undefined) {
+      obj.selectedPartition = DiskPartitionStatus.toJSON(message.selectedPartition);
+    }
+    if (message.totalIo !== undefined) {
+      obj.totalIo = DiskIOStatus.toJSON(message.totalIo);
+    }
+    if (message.ios?.length) {
+      obj.ios = message.ios.map((e) => DiskIOStatus.toJSON(e));
+    }
+    if (message.selectedIo !== undefined) {
+      obj.selectedIo = DiskIOStatus.toJSON(message.selectedIo);
+    }
+    if (message.ioSupported !== false) {
+      obj.ioSupported = message.ioSupported;
+    }
+    if (message.ioError !== "") {
+      obj.ioError = message.ioError;
+    }
+    return obj;
+  },
+};
+
+export const DiskPartitionStatus: MessageFns<DiskPartitionStatus> = {
+  fromJSON(object: any): DiskPartitionStatus {
+    return {
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      mountpoint: isSet(object.mountpoint) ? globalThis.String(object.mountpoint) : "",
+      fstype: isSet(object.fstype) ? globalThis.String(object.fstype) : "",
+      supported: isSet(object.supported) ? globalThis.Boolean(object.supported) : false,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      totalBytes: isSet(object.totalBytes)
+        ? globalThis.Number(object.totalBytes)
+        : isSet(object.total_bytes)
+        ? globalThis.Number(object.total_bytes)
+        : 0,
+      freeBytes: isSet(object.freeBytes)
+        ? globalThis.Number(object.freeBytes)
+        : isSet(object.free_bytes)
+        ? globalThis.Number(object.free_bytes)
+        : 0,
+      usedBytes: isSet(object.usedBytes)
+        ? globalThis.Number(object.usedBytes)
+        : isSet(object.used_bytes)
+        ? globalThis.Number(object.used_bytes)
+        : 0,
+      usedPercent: isSet(object.usedPercent)
+        ? globalThis.Number(object.usedPercent)
+        : isSet(object.used_percent)
+        ? globalThis.Number(object.used_percent)
+        : 0,
+      inodesTotal: isSet(object.inodesTotal)
+        ? globalThis.Number(object.inodesTotal)
+        : isSet(object.inodes_total)
+        ? globalThis.Number(object.inodes_total)
+        : 0,
+      inodesUsed: isSet(object.inodesUsed)
+        ? globalThis.Number(object.inodesUsed)
+        : isSet(object.inodes_used)
+        ? globalThis.Number(object.inodes_used)
+        : 0,
+      inodesFree: isSet(object.inodesFree)
+        ? globalThis.Number(object.inodesFree)
+        : isSet(object.inodes_free)
+        ? globalThis.Number(object.inodes_free)
+        : 0,
+      inodesUsedPercent: isSet(object.inodesUsedPercent)
+        ? globalThis.Number(object.inodesUsedPercent)
+        : isSet(object.inodes_used_percent)
+        ? globalThis.Number(object.inodes_used_percent)
+        : 0,
+    };
+  },
+
+  toJSON(message: DiskPartitionStatus): unknown {
+    const obj: any = {};
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.mountpoint !== "") {
+      obj.mountpoint = message.mountpoint;
+    }
+    if (message.fstype !== "") {
+      obj.fstype = message.fstype;
+    }
+    if (message.supported !== false) {
+      obj.supported = message.supported;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.totalBytes !== 0) {
+      obj.totalBytes = Math.round(message.totalBytes);
+    }
+    if (message.freeBytes !== 0) {
+      obj.freeBytes = Math.round(message.freeBytes);
+    }
+    if (message.usedBytes !== 0) {
+      obj.usedBytes = Math.round(message.usedBytes);
+    }
+    if (message.usedPercent !== 0) {
+      obj.usedPercent = floatToJson(message.usedPercent);
+    }
+    if (message.inodesTotal !== 0) {
+      obj.inodesTotal = Math.round(message.inodesTotal);
+    }
+    if (message.inodesUsed !== 0) {
+      obj.inodesUsed = Math.round(message.inodesUsed);
+    }
+    if (message.inodesFree !== 0) {
+      obj.inodesFree = Math.round(message.inodesFree);
+    }
+    if (message.inodesUsedPercent !== 0) {
+      obj.inodesUsedPercent = floatToJson(message.inodesUsedPercent);
+    }
+    return obj;
+  },
+};
+
+export const DiskIOStatus: MessageFns<DiskIOStatus> = {
+  fromJSON(object: any): DiskIOStatus {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      serialNumber: isSet(object.serialNumber)
+        ? globalThis.String(object.serialNumber)
+        : isSet(object.serial_number)
+        ? globalThis.String(object.serial_number)
+        : "",
+      label: isSet(object.label) ? globalThis.String(object.label) : "",
+      readCount: isSet(object.readCount)
+        ? globalThis.Number(object.readCount)
+        : isSet(object.read_count)
+        ? globalThis.Number(object.read_count)
+        : 0,
+      writeCount: isSet(object.writeCount)
+        ? globalThis.Number(object.writeCount)
+        : isSet(object.write_count)
+        ? globalThis.Number(object.write_count)
+        : 0,
+      readBytes: isSet(object.readBytes)
+        ? globalThis.Number(object.readBytes)
+        : isSet(object.read_bytes)
+        ? globalThis.Number(object.read_bytes)
+        : 0,
+      writeBytes: isSet(object.writeBytes)
+        ? globalThis.Number(object.writeBytes)
+        : isSet(object.write_bytes)
+        ? globalThis.Number(object.write_bytes)
+        : 0,
+      readRateBytesPerSecond: isSet(object.readRateBytesPerSecond)
+        ? globalThis.Number(object.readRateBytesPerSecond)
+        : isSet(object.read_rate_bytes_per_second)
+        ? globalThis.Number(object.read_rate_bytes_per_second)
+        : 0,
+      writeRateBytesPerSecond: isSet(object.writeRateBytesPerSecond)
+        ? globalThis.Number(object.writeRateBytesPerSecond)
+        : isSet(object.write_rate_bytes_per_second)
+        ? globalThis.Number(object.write_rate_bytes_per_second)
+        : 0,
+      iopsInProgress: isSet(object.iopsInProgress)
+        ? globalThis.Number(object.iopsInProgress)
+        : isSet(object.iops_in_progress)
+        ? globalThis.Number(object.iops_in_progress)
+        : 0,
+      ioTime: isSet(object.ioTime)
+        ? globalThis.Number(object.ioTime)
+        : isSet(object.io_time)
+        ? globalThis.Number(object.io_time)
+        : 0,
+    };
+  },
+
+  toJSON(message: DiskIOStatus): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.serialNumber !== "") {
+      obj.serialNumber = message.serialNumber;
+    }
+    if (message.label !== "") {
+      obj.label = message.label;
+    }
+    if (message.readCount !== 0) {
+      obj.readCount = Math.round(message.readCount);
+    }
+    if (message.writeCount !== 0) {
+      obj.writeCount = Math.round(message.writeCount);
+    }
+    if (message.readBytes !== 0) {
+      obj.readBytes = Math.round(message.readBytes);
+    }
+    if (message.writeBytes !== 0) {
+      obj.writeBytes = Math.round(message.writeBytes);
+    }
+    if (message.readRateBytesPerSecond !== 0) {
+      obj.readRateBytesPerSecond = floatToJson(message.readRateBytesPerSecond);
+    }
+    if (message.writeRateBytesPerSecond !== 0) {
+      obj.writeRateBytesPerSecond = floatToJson(message.writeRateBytesPerSecond);
+    }
+    if (message.iopsInProgress !== 0) {
+      obj.iopsInProgress = Math.round(message.iopsInProgress);
+    }
+    if (message.ioTime !== 0) {
+      obj.ioTime = Math.round(message.ioTime);
+    }
+    return obj;
+  },
+};
+
+export const ListOperationLogsRequest: MessageFns<ListOperationLogsRequest> = {
+  fromJSON(object: any): ListOperationLogsRequest {
+    return {
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : undefined,
+      operationType: isSet(object.operationType)
+        ? operationTypeFromJSON(object.operationType)
+        : isSet(object.operation_type)
+        ? operationTypeFromJSON(object.operation_type)
+        : undefined,
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : undefined,
+      path: isSet(object.path) ? globalThis.String(object.path) : undefined,
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      endTime: isSet(object.endTime)
+        ? fromJsonTimestamp(object.endTime)
+        : isSet(object.end_time)
+        ? fromJsonTimestamp(object.end_time)
+        : undefined,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      module: isSet(object.module) ? globalThis.String(object.module) : undefined,
+    };
+  },
+
+  toJSON(message: ListOperationLogsRequest): unknown {
+    const obj: any = {};
+    if (message.userId !== undefined) {
+      obj.userId = message.userId;
+    }
+    if (message.operationType !== undefined) {
+      obj.operationType = operationTypeToJSON(message.operationType);
+    }
+    if (message.success !== undefined) {
+      obj.success = message.success;
+    }
+    if (message.path !== undefined) {
+      obj.path = message.path;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.endTime !== undefined) {
+      obj.endTime = message.endTime.toISOString();
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.module !== undefined) {
+      obj.module = message.module;
+    }
+    return obj;
+  },
+};
+
+export const ListOperationLogsResponse: MessageFns<ListOperationLogsResponse> = {
+  fromJSON(object: any): ListOperationLogsResponse {
+    return {
+      logs: globalThis.Array.isArray(object?.logs)
+        ? object.logs.map((e: any) => OperationLogInfo.fromJSON(e))
+        : [],
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      successCount: isSet(object.successCount)
+        ? globalThis.Number(object.successCount)
+        : isSet(object.success_count)
+        ? globalThis.Number(object.success_count)
+        : 0,
+      failedCount: isSet(object.failedCount)
+        ? globalThis.Number(object.failedCount)
+        : isSet(object.failed_count)
+        ? globalThis.Number(object.failed_count)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListOperationLogsResponse): unknown {
+    const obj: any = {};
+    if (message.logs?.length) {
+      obj.logs = message.logs.map((e) => OperationLogInfo.toJSON(e));
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.successCount !== 0) {
+      obj.successCount = Math.round(message.successCount);
+    }
+    if (message.failedCount !== 0) {
+      obj.failedCount = Math.round(message.failedCount);
+    }
+    return obj;
+  },
+};
+
+export const OperationLogStatsRequest: MessageFns<OperationLogStatsRequest> = {
+  fromJSON(_: any): OperationLogStatsRequest {
+    return {};
+  },
+
+  toJSON(_: OperationLogStatsRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const OperationLogStatsResponse: MessageFns<OperationLogStatsResponse> = {
+  fromJSON(object: any): OperationLogStatsResponse {
+    return {
+      todayTotal: isSet(object.todayTotal)
+        ? globalThis.Number(object.todayTotal)
+        : isSet(object.today_total)
+        ? globalThis.Number(object.today_total)
+        : 0,
+      todayFailed: isSet(object.todayFailed)
+        ? globalThis.Number(object.todayFailed)
+        : isSet(object.today_failed)
+        ? globalThis.Number(object.today_failed)
+        : 0,
+      todayActiveUsers: isSet(object.todayActiveUsers)
+        ? globalThis.Number(object.todayActiveUsers)
+        : isSet(object.today_active_users)
+        ? globalThis.Number(object.today_active_users)
+        : 0,
+      todayForwarded: isSet(object.todayForwarded)
+        ? globalThis.Number(object.todayForwarded)
+        : isSet(object.today_forwarded)
+        ? globalThis.Number(object.today_forwarded)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      earliestTime: isSet(object.earliestTime)
+        ? fromJsonTimestamp(object.earliestTime)
+        : isSet(object.earliest_time)
+        ? fromJsonTimestamp(object.earliest_time)
+        : undefined,
+      retentionDays: isSet(object.retentionDays)
+        ? globalThis.Number(object.retentionDays)
+        : isSet(object.retention_days)
+        ? globalThis.Number(object.retention_days)
+        : 0,
+    };
+  },
+
+  toJSON(message: OperationLogStatsResponse): unknown {
+    const obj: any = {};
+    if (message.todayTotal !== 0) {
+      obj.todayTotal = Math.round(message.todayTotal);
+    }
+    if (message.todayFailed !== 0) {
+      obj.todayFailed = Math.round(message.todayFailed);
+    }
+    if (message.todayActiveUsers !== 0) {
+      obj.todayActiveUsers = Math.round(message.todayActiveUsers);
+    }
+    if (message.todayForwarded !== 0) {
+      obj.todayForwarded = Math.round(message.todayForwarded);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.earliestTime !== undefined) {
+      obj.earliestTime = message.earliestTime.toISOString();
+    }
+    if (message.retentionDays !== 0) {
+      obj.retentionDays = Math.round(message.retentionDays);
+    }
+    return obj;
+  },
+};
+
+export const UpdateOperationLogRetentionRequest: MessageFns<UpdateOperationLogRetentionRequest> = {
+  fromJSON(object: any): UpdateOperationLogRetentionRequest {
+    return {
+      retentionDays: isSet(object.retentionDays)
+        ? globalThis.Number(object.retentionDays)
+        : isSet(object.retention_days)
+        ? globalThis.Number(object.retention_days)
+        : 0,
+    };
+  },
+
+  toJSON(message: UpdateOperationLogRetentionRequest): unknown {
+    const obj: any = {};
+    if (message.retentionDays !== 0) {
+      obj.retentionDays = Math.round(message.retentionDays);
+    }
+    return obj;
+  },
+};
+
+export const UpdateOperationLogRetentionResponse: MessageFns<UpdateOperationLogRetentionResponse> = {
+  fromJSON(object: any): UpdateOperationLogRetentionResponse {
+    return {
+      retentionDays: isSet(object.retentionDays)
+        ? globalThis.Number(object.retentionDays)
+        : isSet(object.retention_days)
+        ? globalThis.Number(object.retention_days)
+        : 0,
+      deleted: isSet(object.deleted) ? globalThis.Number(object.deleted) : 0,
+    };
+  },
+
+  toJSON(message: UpdateOperationLogRetentionResponse): unknown {
+    const obj: any = {};
+    if (message.retentionDays !== 0) {
+      obj.retentionDays = Math.round(message.retentionDays);
+    }
+    if (message.deleted !== 0) {
+      obj.deleted = Math.round(message.deleted);
+    }
+    return obj;
+  },
+};
+
+export const OperationLogInfo: MessageFns<OperationLogInfo> = {
+  fromJSON(object: any): OperationLogInfo {
+    return {
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : undefined,
+      operationType: isSet(object.operationType)
+        ? operationTypeFromJSON(object.operationType)
+        : isSet(object.operation_type)
+        ? operationTypeFromJSON(object.operation_type)
+        : OperationType.OperationTypeUncategorized,
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : false,
+      detail: isSet(object.detail) ? globalThis.String(object.detail) : "",
+      ip: isSet(object.ip) ? globalThis.String(object.ip) : "",
+      userAgent: isSet(object.userAgent)
+        ? globalThis.String(object.userAgent)
+        : isSet(object.user_agent)
+        ? globalThis.String(object.user_agent)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      durationMs: isSet(object.durationMs)
+        ? globalThis.Number(object.durationMs)
+        : isSet(object.duration_ms)
+        ? globalThis.Number(object.duration_ms)
+        : 0,
+      operationTime: isSet(object.operationTime)
+        ? fromJsonTimestamp(object.operationTime)
+        : isSet(object.operation_time)
+        ? fromJsonTimestamp(object.operation_time)
+        : undefined,
+      id: isSet(object.id) ? globalThis.Number(object.id) : 0,
+      ipScope: isSet(object.ipScope)
+        ? globalThis.String(object.ipScope)
+        : isSet(object.ip_scope)
+        ? globalThis.String(object.ip_scope)
+        : "",
+      statusCode: isSet(object.statusCode)
+        ? globalThis.Number(object.statusCode)
+        : isSet(object.status_code)
+        ? globalThis.Number(object.status_code)
+        : 0,
+    };
+  },
+
+  toJSON(message: OperationLogInfo): unknown {
+    const obj: any = {};
+    if (message.userId !== undefined) {
+      obj.userId = message.userId;
+    }
+    if (message.operationType !== OperationType.OperationTypeUncategorized) {
+      obj.operationType = operationTypeToJSON(message.operationType);
+    }
+    if (message.success !== false) {
+      obj.success = message.success;
+    }
+    if (message.detail !== "") {
+      obj.detail = message.detail;
+    }
+    if (message.ip !== "") {
+      obj.ip = message.ip;
+    }
+    if (message.userAgent !== "") {
+      obj.userAgent = message.userAgent;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.durationMs !== 0) {
+      obj.durationMs = Math.round(message.durationMs);
+    }
+    if (message.operationTime !== undefined) {
+      obj.operationTime = message.operationTime.toISOString();
+    }
+    if (message.id !== 0) {
+      obj.id = Math.round(message.id);
+    }
+    if (message.ipScope !== "") {
+      obj.ipScope = message.ipScope;
+    }
+    if (message.statusCode !== 0) {
+      obj.statusCode = Math.round(message.statusCode);
+    }
+    return obj;
+  },
+};
+
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

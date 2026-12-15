@@ -18,7 +18,7 @@
       :label="t('termDock.title')"
       :box="44"
       :active="dock.open && !dock.minimized"
-      :badge="dock.tabs.length || undefined"
+      :badge="terminals?.sessions.value.length || undefined"
       @click="toggleDock()"
     />
     <AppIconButton
@@ -40,7 +40,8 @@ import ThemeQuickMenu from './ThemeQuickMenu.vue'
 import DownloadMenu from './downloads/DownloadMenu.vue'
 import CreateMenu from '@/layouts/app/CreateMenu.vue'
 import { dock, toggleDock } from './termDock/state'
-import { SHELL_PERMISSION } from '@/api/shell'
+import { useDockSessions } from './termDock/useDockSessions'
+import { PERM } from '@/config/permission'
 import { useI18n } from 'vue-i18n'
 
 const route = useRoute()
@@ -50,8 +51,10 @@ const { t } = useI18n()
 
 const onDashboard = computed(() => route.path === '/dashboard/home')
 const canTerm = computed(
-  () => menuStore.hasButtonPermission(SHELL_PERMISSION) || menuStore.hasButtonPermission('ssh:manage'),
+  () => menuStore.hasButtonPermission(PERM.SHELL_USE) || menuStore.hasButtonPermission(PERM.SSH_MANAGE),
 )
+// 有几个终端（能用终端的人才读）
+const terminals = canTerm.value ? useDockSessions() : null
 </script>
 
 <style scoped lang="scss">

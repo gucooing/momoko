@@ -19,291 +19,93 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	AgentService_GetAgentOptions_FullMethodName              = "/v1.AgentService/GetAgentOptions"
-	AgentService_GetAgentOverview_FullMethodName             = "/v1.AgentService/GetAgentOverview"
-	AgentService_GetAgentSidebar_FullMethodName              = "/v1.AgentService/GetAgentSidebar"
-	AgentService_ListAgentSessions_FullMethodName            = "/v1.AgentService/ListAgentSessions"
-	AgentService_CreateAgentSession_FullMethodName           = "/v1.AgentService/CreateAgentSession"
-	AgentService_GetAgentSession_FullMethodName              = "/v1.AgentService/GetAgentSession"
-	AgentService_GetAgentSessionProcess_FullMethodName       = "/v1.AgentService/GetAgentSessionProcess"
-	AgentService_PromptAgentSession_FullMethodName           = "/v1.AgentService/PromptAgentSession"
-	AgentService_CancelAgentSession_FullMethodName           = "/v1.AgentService/CancelAgentSession"
-	AgentService_DeleteAgentQueuedPrompt_FullMethodName      = "/v1.AgentService/DeleteAgentQueuedPrompt"
-	AgentService_SendAgentQueuedPrompt_FullMethodName        = "/v1.AgentService/SendAgentQueuedPrompt"
-	AgentService_StopAgentSessionItem_FullMethodName         = "/v1.AgentService/StopAgentSessionItem"
-	AgentService_ResolveAgentPermission_FullMethodName       = "/v1.AgentService/ResolveAgentPermission"
-	AgentService_SetAgentSessionOption_FullMethodName        = "/v1.AgentService/SetAgentSessionOption"
-	AgentService_RenameAgentSession_FullMethodName           = "/v1.AgentService/RenameAgentSession"
-	AgentService_ForkAgentSession_FullMethodName             = "/v1.AgentService/ForkAgentSession"
-	AgentService_DetachAgentSession_FullMethodName           = "/v1.AgentService/DetachAgentSession"
-	AgentService_ArchiveAgentSessions_FullMethodName         = "/v1.AgentService/ArchiveAgentSessions"
-	AgentService_DeleteAgentSessions_FullMethodName          = "/v1.AgentService/DeleteAgentSessions"
-	AgentService_PurgeAgentSessions_FullMethodName           = "/v1.AgentService/PurgeAgentSessions"
-	AgentService_ExportAgentSessions_FullMethodName          = "/v1.AgentService/ExportAgentSessions"
-	AgentService_GetAgentGitStatus_FullMethodName            = "/v1.AgentService/GetAgentGitStatus"
-	AgentService_GetAgentGitDiff_FullMethodName              = "/v1.AgentService/GetAgentGitDiff"
-	AgentService_UpdateAgentGitFiles_FullMethodName          = "/v1.AgentService/UpdateAgentGitFiles"
-	AgentService_ApplyAgentGitLines_FullMethodName           = "/v1.AgentService/ApplyAgentGitLines"
-	AgentService_CommitAgentGit_FullMethodName               = "/v1.AgentService/CommitAgentGit"
-	AgentService_GenerateAgentGitMessage_FullMethodName      = "/v1.AgentService/GenerateAgentGitMessage"
-	AgentService_ResetAgentGit_FullMethodName                = "/v1.AgentService/ResetAgentGit"
-	AgentService_ListAgentGitRefs_FullMethodName             = "/v1.AgentService/ListAgentGitRefs"
-	AgentService_UpdateAgentGitRef_FullMethodName            = "/v1.AgentService/UpdateAgentGitRef"
-	AgentService_SyncAgentGit_FullMethodName                 = "/v1.AgentService/SyncAgentGit"
-	AgentService_UpdateAgentGitRemote_FullMethodName         = "/v1.AgentService/UpdateAgentGitRemote"
-	AgentService_ListAgentGitStashes_FullMethodName          = "/v1.AgentService/ListAgentGitStashes"
-	AgentService_UpdateAgentGitStash_FullMethodName          = "/v1.AgentService/UpdateAgentGitStash"
-	AgentService_RunAgentGitOperation_FullMethodName         = "/v1.AgentService/RunAgentGitOperation"
-	AgentService_ListAgentGitLog_FullMethodName              = "/v1.AgentService/ListAgentGitLog"
-	AgentService_GetAgentGitCommit_FullMethodName            = "/v1.AgentService/GetAgentGitCommit"
-	AgentService_InitAgentGitRepo_FullMethodName             = "/v1.AgentService/InitAgentGitRepo"
-	AgentService_ListAgentSessionFiles_FullMethodName        = "/v1.AgentService/ListAgentSessionFiles"
-	AgentService_ReadAgentSessionFile_FullMethodName         = "/v1.AgentService/ReadAgentSessionFile"
-	AgentService_CreateAgentFileDownloads_FullMethodName     = "/v1.AgentService/CreateAgentFileDownloads"
-	AgentService_CreateAgentUpload_FullMethodName            = "/v1.AgentService/CreateAgentUpload"
-	AgentService_SearchAgentFiles_FullMethodName             = "/v1.AgentService/SearchAgentFiles"
-	AgentService_SaveAgentFile_FullMethodName                = "/v1.AgentService/SaveAgentFile"
-	AgentService_CreateAgentDir_FullMethodName               = "/v1.AgentService/CreateAgentDir"
-	AgentService_MoveAgentFile_FullMethodName                = "/v1.AgentService/MoveAgentFile"
-	AgentService_DeleteAgentFiles_FullMethodName             = "/v1.AgentService/DeleteAgentFiles"
-	AgentService_GetAgentPreviewToken_FullMethodName         = "/v1.AgentService/GetAgentPreviewToken"
-	AgentService_ListAgentWorkspaces_FullMethodName          = "/v1.AgentService/ListAgentWorkspaces"
-	AgentService_CreateAgentWorkspace_FullMethodName         = "/v1.AgentService/CreateAgentWorkspace"
-	AgentService_UpdateAgentWorkspace_FullMethodName         = "/v1.AgentService/UpdateAgentWorkspace"
-	AgentService_DeleteAgentWorkspace_FullMethodName         = "/v1.AgentService/DeleteAgentWorkspace"
-	AgentService_ListAgentDirs_FullMethodName                = "/v1.AgentService/ListAgentDirs"
-	AgentService_BrowseAgentWorkspace_FullMethodName         = "/v1.AgentService/BrowseAgentWorkspace"
-	AgentService_ReadAgentWorkspaceFile_FullMethodName       = "/v1.AgentService/ReadAgentWorkspaceFile"
-	AgentService_GetAgentDocs_FullMethodName                 = "/v1.AgentService/GetAgentDocs"
-	AgentService_ListAgentProviders_FullMethodName           = "/v1.AgentService/ListAgentProviders"
-	AgentService_CreateAgentProvider_FullMethodName          = "/v1.AgentService/CreateAgentProvider"
-	AgentService_UpdateAgentProvider_FullMethodName          = "/v1.AgentService/UpdateAgentProvider"
-	AgentService_DeleteAgentProvider_FullMethodName          = "/v1.AgentService/DeleteAgentProvider"
-	AgentService_TestAgentProvider_FullMethodName            = "/v1.AgentService/TestAgentProvider"
-	AgentService_FetchAgentProviderModels_FullMethodName     = "/v1.AgentService/FetchAgentProviderModels"
-	AgentService_GetAgentProviderBalance_FullMethodName      = "/v1.AgentService/GetAgentProviderBalance"
-	AgentService_ListAgentMcpServers_FullMethodName          = "/v1.AgentService/ListAgentMcpServers"
-	AgentService_CreateAgentMcpServer_FullMethodName         = "/v1.AgentService/CreateAgentMcpServer"
-	AgentService_UpdateAgentMcpServer_FullMethodName         = "/v1.AgentService/UpdateAgentMcpServer"
-	AgentService_DeleteAgentMcpServer_FullMethodName         = "/v1.AgentService/DeleteAgentMcpServer"
-	AgentService_SetAgentMcpDefault_FullMethodName           = "/v1.AgentService/SetAgentMcpDefault"
-	AgentService_ImportAgentMcpServers_FullMethodName        = "/v1.AgentService/ImportAgentMcpServers"
-	AgentService_ListAgentSkills_FullMethodName              = "/v1.AgentService/ListAgentSkills"
-	AgentService_GetAgentSkill_FullMethodName                = "/v1.AgentService/GetAgentSkill"
-	AgentService_CreateAgentSkill_FullMethodName             = "/v1.AgentService/CreateAgentSkill"
-	AgentService_UpdateAgentSkill_FullMethodName             = "/v1.AgentService/UpdateAgentSkill"
-	AgentService_DeleteAgentSkill_FullMethodName             = "/v1.AgentService/DeleteAgentSkill"
-	AgentService_SetAgentSkillEnabled_FullMethodName         = "/v1.AgentService/SetAgentSkillEnabled"
-	AgentService_ImportAgentSkill_FullMethodName             = "/v1.AgentService/ImportAgentSkill"
-	AgentService_ListAgentUsers_FullMethodName               = "/v1.AgentService/ListAgentUsers"
-	AgentService_ListAgentRuntimes_FullMethodName            = "/v1.AgentService/ListAgentRuntimes"
-	AgentService_SetAgentRuntimeMode_FullMethodName          = "/v1.AgentService/SetAgentRuntimeMode"
-	AgentService_DetectAgentRuntime_FullMethodName           = "/v1.AgentService/DetectAgentRuntime"
-	AgentService_SetAgentRuntimeModels_FullMethodName        = "/v1.AgentService/SetAgentRuntimeModels"
-	AgentService_GetAgentRuntimeModelLevels_FullMethodName   = "/v1.AgentService/GetAgentRuntimeModelLevels"
-	AgentService_UpdateAgentRuntime_FullMethodName           = "/v1.AgentService/UpdateAgentRuntime"
-	AgentService_CreateAgentRuntime_FullMethodName           = "/v1.AgentService/CreateAgentRuntime"
-	AgentService_DeleteAgentRuntime_FullMethodName           = "/v1.AgentService/DeleteAgentRuntime"
-	AgentService_UpdateAgentRunSettings_FullMethodName       = "/v1.AgentService/UpdateAgentRunSettings"
-	AgentService_SetAgentRuntimeProxy_FullMethodName         = "/v1.AgentService/SetAgentRuntimeProxy"
-	AgentService_TestAgentProxy_FullMethodName               = "/v1.AgentService/TestAgentProxy"
-	AgentService_UpdateAgentSandbox_FullMethodName           = "/v1.AgentService/UpdateAgentSandbox"
-	AgentService_GetAgentNotify_FullMethodName               = "/v1.AgentService/GetAgentNotify"
-	AgentService_UpdateAgentNotifyEvents_FullMethodName      = "/v1.AgentService/UpdateAgentNotifyEvents"
-	AgentService_SaveAgentNotifyChannel_FullMethodName       = "/v1.AgentService/SaveAgentNotifyChannel"
-	AgentService_SetAgentNotifyChannelEnabled_FullMethodName = "/v1.AgentService/SetAgentNotifyChannelEnabled"
-	AgentService_DeleteAgentNotifyChannel_FullMethodName     = "/v1.AgentService/DeleteAgentNotifyChannel"
-	AgentService_ListAgentNotify_FullMethodName              = "/v1.AgentService/ListAgentNotify"
-	AgentService_TestAgentNotifyChannel_FullMethodName       = "/v1.AgentService/TestAgentNotifyChannel"
+	AgentService_ListAgentThreads_FullMethodName         = "/v1.AgentService/ListAgentThreads"
+	AgentService_GetAgentThread_FullMethodName           = "/v1.AgentService/GetAgentThread"
+	AgentService_GetAgentThreadHistory_FullMethodName    = "/v1.AgentService/GetAgentThreadHistory"
+	AgentService_GetAgentSubagentHistory_FullMethodName  = "/v1.AgentService/GetAgentSubagentHistory"
+	AgentService_SyncAgentThreads_FullMethodName         = "/v1.AgentService/SyncAgentThreads"
+	AgentService_GetAgentLiveState_FullMethodName        = "/v1.AgentService/GetAgentLiveState"
+	AgentService_CreateAgentThread_FullMethodName        = "/v1.AgentService/CreateAgentThread"
+	AgentService_SendAgentMessage_FullMethodName         = "/v1.AgentService/SendAgentMessage"
+	AgentService_SteerAgentThread_FullMethodName         = "/v1.AgentService/SteerAgentThread"
+	AgentService_WithdrawAgentMessage_FullMethodName     = "/v1.AgentService/WithdrawAgentMessage"
+	AgentService_SendQueuedAgentMessage_FullMethodName   = "/v1.AgentService/SendQueuedAgentMessage"
+	AgentService_InterruptAgentThread_FullMethodName     = "/v1.AgentService/InterruptAgentThread"
+	AgentService_RespondAgentRequest_FullMethodName      = "/v1.AgentService/RespondAgentRequest"
+	AgentService_StopAgentTask_FullMethodName            = "/v1.AgentService/StopAgentTask"
+	AgentService_UpdateAgentThreadOptions_FullMethodName = "/v1.AgentService/UpdateAgentThreadOptions"
+	AgentService_RenameAgentThread_FullMethodName        = "/v1.AgentService/RenameAgentThread"
+	AgentService_PinAgentThread_FullMethodName           = "/v1.AgentService/PinAgentThread"
+	AgentService_ArchiveAgentThreads_FullMethodName      = "/v1.AgentService/ArchiveAgentThreads"
+	AgentService_DeleteAgentThreads_FullMethodName       = "/v1.AgentService/DeleteAgentThreads"
+	AgentService_ForkAgentThread_FullMethodName          = "/v1.AgentService/ForkAgentThread"
+	AgentService_PreviewAgentRewind_FullMethodName       = "/v1.AgentService/PreviewAgentRewind"
+	AgentService_RewindAgentThread_FullMethodName        = "/v1.AgentService/RewindAgentThread"
+	AgentService_ReviewAgentThread_FullMethodName        = "/v1.AgentService/ReviewAgentThread"
+	AgentService_CompactAgentThread_FullMethodName       = "/v1.AgentService/CompactAgentThread"
+	AgentService_GetAgentContextUsage_FullMethodName     = "/v1.AgentService/GetAgentContextUsage"
+	AgentService_SetAgentGoal_FullMethodName             = "/v1.AgentService/SetAgentGoal"
+	AgentService_ClearAgentGoal_FullMethodName           = "/v1.AgentService/ClearAgentGoal"
+	AgentService_RefreshAgentThreadLimits_FullMethodName = "/v1.AgentService/RefreshAgentThreadLimits"
 )
 
 // AgentServiceClient is the client API for AgentService service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// Agent：Momoko 作为 ACP（Agent Client Protocol）客户端，在服务器上启动并控制 Claude Code、Codex 等 Agent。
-// 会话里的对话事件走 WebSocket（/api/v1/agent/ws），这里只有一元接口；发起一轮的接口立刻返回。
+// Agent 会话：会话就是 Agent 自己的会话，Momoko 只存会话的快照（索引和状态），内容只在 Agent 自己那里。
+// 打开哪个会话才读这一个会话的记录；正在跑的会话，新内容经 WebSocket /api/v1/agent/stream?thread=<会话 id>
+// 推送 AgentStreamMessage（省略 thread 只收列表变化），不落库。
 type AgentServiceClient interface {
-	// —— 选择器 ——
-	// 新会话 / 会话里 / 工作区默认值用的选项：每个 Agent 的供应商、模型、推理强度和权限模式
-	GetAgentOptions(ctx context.Context, in *GetAgentOptionsRequest, opts ...grpc.CallOption) (*GetAgentOptionsResponse, error)
-	// 各管理标签的数量：自己的会话、工作区、MCP、技能，加上大家共用的供应商、运行时、通知
-	GetAgentOverview(ctx context.Context, in *GetAgentOverviewRequest, opts ...grpc.CallOption) (*GetAgentOverviewResponse, error)
-	// —— 会话 ——
-	// 会话栏：我的未归档会话，按工作区分层
-	GetAgentSidebar(ctx context.Context, in *GetAgentSidebarRequest, opts ...grpc.CallOption) (*GetAgentSidebarResponse, error)
-	// 会话列表（管理页）：状态筛选、标题搜索、分页，都在 SQL 里完成；只有自己的，all 为 true 时是所有人的（Agent 管理页）
-	ListAgentSessions(ctx context.Context, in *ListAgentSessionsRequest, opts ...grpc.CallOption) (*ListAgentSessionsResponse, error)
+	// 会话列表（不含已归档的，除非指定）
+	ListAgentThreads(ctx context.Context, in *ListAgentThreadsRequest, opts ...grpc.CallOption) (*ListAgentThreadsResponse, error)
+	GetAgentThread(ctx context.Context, in *GetAgentThreadRequest, opts ...grpc.CallOption) (*AgentThread, error)
+	// 会话的记录：从 Agent 自己那里读这一个会话（Claude Code 读它的会话文件，Codex thread/read，ACP session/load）
+	GetAgentThreadHistory(ctx context.Context, in *GetAgentThreadHistoryRequest, opts ...grpc.CallOption) (*AgentThreadHistory, error)
+	// 会话里一个子 Agent 自己的对话（打开它的时候读；Agent 不单独记的返回空，看推过来的就行）
+	GetAgentSubagentHistory(ctx context.Context, in *GetAgentSubagentHistoryRequest, opts ...grpc.CallOption) (*AgentThreadHistory, error)
+	// 同步：列一次工作区（不给为主目录）里各个 Agent 自己的会话，新的加进来，在别处聊过的更新标题和时间
+	SyncAgentThreads(ctx context.Context, in *SyncAgentThreadsRequest, opts ...grpc.CallOption) (*SyncAgentThreadsResponse, error)
+	// 进程在跑时会话现在的状态（排队的消息、建议、命令、限额……）
+	GetAgentLiveState(ctx context.Context, in *GetAgentLiveStateRequest, opts ...grpc.CallOption) (*AgentLiveState, error)
 	// 新建会话并发出第一条消息
-	CreateAgentSession(ctx context.Context, in *CreateAgentSessionRequest, opts ...grpc.CallOption) (*CreateAgentSessionResponse, error)
-	GetAgentSession(ctx context.Context, in *GetAgentSessionRequest, opts ...grpc.CallOption) (*GetAgentSessionResponse, error)
-	// 会话的 Agent 进程（命令、进程号、内存、已运行），展开看时才读
-	GetAgentSessionProcess(ctx context.Context, in *GetAgentSessionProcessRequest, opts ...grpc.CallOption) (*GetAgentSessionProcessResponse, error)
-	// 发一条消息，开始新的一轮；立刻返回，后续靠 WebSocket
-	PromptAgentSession(ctx context.Context, in *PromptAgentSessionRequest, opts ...grpc.CallOption) (*PromptAgentSessionResponse, error)
-	// 停止当前这一轮
-	CancelAgentSession(ctx context.Context, in *CancelAgentSessionRequest, opts ...grpc.CallOption) (*CancelAgentSessionResponse, error)
-	// 撤回一条排着队的消息（还没发出去的）
-	DeleteAgentQueuedPrompt(ctx context.Context, in *DeleteAgentQueuedPromptRequest, opts ...grpc.CallOption) (*DeleteAgentQueuedPromptResponse, error)
-	// 排着队的一条马上发：能插进正在跑的一轮就插进去（ACP v2）；插不进去的停下这一轮，让它作为下一轮发出
-	SendAgentQueuedPrompt(ctx context.Context, in *SendAgentQueuedPromptRequest, opts ...grpc.CallOption) (*SendAgentQueuedPromptResponse, error)
-	// 只停一项（ACP v2，它声明了能单独停时）：一个工具调用，或者一个子 Agent
-	StopAgentSessionItem(ctx context.Context, in *StopAgentSessionItemRequest, opts ...grpc.CallOption) (*StopAgentSessionItemResponse, error)
-	// 回答批准卡片
-	ResolveAgentPermission(ctx context.Context, in *ResolveAgentPermissionRequest, opts ...grpc.CallOption) (*ResolveAgentPermissionResponse, error)
-	// 切换权限模式 / 模型 / 推理强度
-	SetAgentSessionOption(ctx context.Context, in *SetAgentSessionOptionRequest, opts ...grpc.CallOption) (*SetAgentSessionOptionResponse, error)
-	RenameAgentSession(ctx context.Context, in *RenameAgentSessionRequest, opts ...grpc.CallOption) (*RenameAgentSessionResponse, error)
-	// 复刻对话；worktree 为 true 时放到自动命名的新工作树里
-	ForkAgentSession(ctx context.Context, in *ForkAgentSessionRequest, opts ...grpc.CallOption) (*ForkAgentSessionResponse, error)
-	// 把复刻出来的会话移到外层
-	DetachAgentSession(ctx context.Context, in *DetachAgentSessionRequest, opts ...grpc.CallOption) (*DetachAgentSessionResponse, error)
-	// 归档 / 取消归档（还在运行或等待批准的不能归档）
-	ArchiveAgentSessions(ctx context.Context, in *ArchiveAgentSessionsRequest, opts ...grpc.CallOption) (*ArchiveAgentSessionsResponse, error)
-	DeleteAgentSessions(ctx context.Context, in *DeleteAgentSessionsRequest, opts ...grpc.CallOption) (*DeleteAgentSessionsResponse, error)
-	// 删除全部归档会话
-	PurgeAgentSessions(ctx context.Context, in *PurgeAgentSessionsRequest, opts ...grpc.CallOption) (*PurgeAgentSessionsResponse, error)
-	// 导出记录：返回会话的全部事件，由页面排版成 Markdown 下载
-	ExportAgentSessions(ctx context.Context, in *ExportAgentSessionsRequest, opts ...grpc.CallOption) (*ExportAgentSessionsResponse, error)
-	// —— 右侧「Git」：会话目录本身是仓库，或者它下面几层里的几个仓库 ——
-	// repo 是仓库相对会话目录的路径（会话目录本身为空），文件路径都相对仓库。
-	// 每个仓库的状态：分支、上游和领先落后、进行中的合并 / 变基、暂存的 / 没暂存的 / 冲突的文件
-	GetAgentGitStatus(ctx context.Context, in *GetAgentGitStatusRequest, opts ...grpc.CallOption) (*GetAgentGitStatusResponse, error)
-	// 一个文件的 diff：工作区的、暂存区的、冲突的、某次提交里的、某个储藏里的；head 是整个仓库相对 HEAD 的补丁（复制用）
-	GetAgentGitDiff(ctx context.Context, in *GetAgentGitDiffRequest, opts ...grpc.CallOption) (*GetAgentGitDiffResponse, error)
-	// 文件：暂存、取消暂存、撤销工作区的改动、冲突里采用当前 / 传入、标记已解决、加进 .gitignore
-	UpdateAgentGitFiles(ctx context.Context, in *UpdateAgentGitFilesRequest, opts ...grpc.CallOption) (*UpdateAgentGitFilesResponse, error)
-	// 按行（或整段）暂存、取消暂存、撤销
-	ApplyAgentGitLines(ctx context.Context, in *ApplyAgentGitLinesRequest, opts ...grpc.CallOption) (*ApplyAgentGitLinesResponse, error)
-	// 提交
-	CommitAgentGit(ctx context.Context, in *CommitAgentGitRequest, opts ...grpc.CallOption) (*CommitAgentGitResponse, error)
-	// 让会话的 Agent 写提交说明：在同一个 Agent 进程里另开一个一次性会话，不进对话
-	GenerateAgentGitMessage(ctx context.Context, in *GenerateAgentGitMessageRequest, opts ...grpc.CallOption) (*GenerateAgentGitMessageResponse, error)
-	// 当前分支重置到某个提交（撤销上一次提交是软重置到 HEAD~1）
-	ResetAgentGit(ctx context.Context, in *ResetAgentGitRequest, opts ...grpc.CallOption) (*ResetAgentGitResponse, error)
-	// 分支、远程分支、标签、远程仓库
-	ListAgentGitRefs(ctx context.Context, in *ListAgentGitRefsRequest, opts ...grpc.CallOption) (*ListAgentGitRefsResponse, error)
-	// 分支和标签：切换、新建、改名、删除（本地 / 远程）、合并到当前、把当前变基到；新建、删除、推送标签
-	UpdateAgentGitRef(ctx context.Context, in *UpdateAgentGitRefRequest, opts ...grpc.CallOption) (*UpdateAgentGitRefResponse, error)
-	// 获取、拉取、推送
-	SyncAgentGit(ctx context.Context, in *SyncAgentGitRequest, opts ...grpc.CallOption) (*SyncAgentGitResponse, error)
-	// 远程仓库：添加、改地址、改名、删除
-	UpdateAgentGitRemote(ctx context.Context, in *UpdateAgentGitRemoteRequest, opts ...grpc.CallOption) (*UpdateAgentGitRemoteResponse, error)
-	ListAgentGitStashes(ctx context.Context, in *ListAgentGitStashesRequest, opts ...grpc.CallOption) (*ListAgentGitStashesResponse, error)
-	// 储藏：存、应用、弹出、删除
-	UpdateAgentGitStash(ctx context.Context, in *UpdateAgentGitStashRequest, opts ...grpc.CallOption) (*UpdateAgentGitStashResponse, error)
-	// 拣选、还原一个提交；进行中的合并 / 变基 / 拣选 / 还原：继续、跳过、中止
-	RunAgentGitOperation(ctx context.Context, in *RunAgentGitOperationRequest, opts ...grpc.CallOption) (*RunAgentGitOperationResponse, error)
-	// 提交历史（分页、搜说明、只看某个文件）
-	ListAgentGitLog(ctx context.Context, in *ListAgentGitLogRequest, opts ...grpc.CallOption) (*ListAgentGitLogResponse, error)
-	// 一个提交（或储藏）的详情：完整说明、作者、改了哪些文件
-	GetAgentGitCommit(ctx context.Context, in *GetAgentGitCommitRequest, opts ...grpc.CallOption) (*GetAgentGitCommitResponse, error)
-	// 在会话目录（或它下面的某个目录）初始化仓库
-	InitAgentGitRepo(ctx context.Context, in *InitAgentGitRepoRequest, opts ...grpc.CallOption) (*InitAgentGitRepoResponse, error)
-	// 右侧「文件」：按目录懒加载
-	ListAgentSessionFiles(ctx context.Context, in *ListAgentSessionFilesRequest, opts ...grpc.CallOption) (*ListAgentSessionFilesResponse, error)
-	// 打开文件（只读）
-	ReadAgentSessionFile(ctx context.Context, in *ReadAgentSessionFileRequest, opts ...grpc.CallOption) (*ReadAgentSessionFileResponse, error)
-	// 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
-	// 回复里引用的本机图片、文件页预览的文件都从这里取
-	CreateAgentFileDownloads(ctx context.Context, in *AgentFileDownloadsRequest, opts ...grpc.CallOption) (*AgentFileDownloads, error)
-	// 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-	CreateAgentUpload(ctx context.Context, in *AgentUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error)
-	// @ 引用文件：按文件名搜索会话目录（新会话还没有会话时按工作区搜）
-	SearchAgentFiles(ctx context.Context, in *SearchAgentFilesRequest, opts ...grpc.CallOption) (*SearchAgentFilesResponse, error)
-	// —— 文件树里的编辑：有会话按会话目录，新会话页还没有会话时按工作区（和 @ 搜索一样给 session_id 或 workspace_id）——
-	// 保存文本文件：编辑后保存，或者新建一个文件
-	SaveAgentFile(ctx context.Context, in *SaveAgentFileRequest, opts ...grpc.CallOption) (*SaveAgentFileResponse, error)
-	// 新建文件夹
-	CreateAgentDir(ctx context.Context, in *CreateAgentDirRequest, opts ...grpc.CallOption) (*CreateAgentDirResponse, error)
-	// 改名或挪到另一个文件夹
-	MoveAgentFile(ctx context.Context, in *MoveAgentFileRequest, opts ...grpc.CallOption) (*MoveAgentFileResponse, error)
-	// 删除文件或文件夹（整个删掉，不进回收站）
-	DeleteAgentFiles(ctx context.Context, in *DeleteAgentFilesRequest, opts ...grpc.CallOption) (*DeleteAgentFilesResponse, error)
-	// HTML 预览的签名：iframe 按 /api/v1/public/agent/preview/{节点}/{签名}/{相对路径} 把目录当静态站点加载
-	GetAgentPreviewToken(ctx context.Context, in *GetAgentPreviewTokenRequest, opts ...grpc.CallOption) (*GetAgentPreviewTokenResponse, error)
-	// —— 工作区 ——
-	ListAgentWorkspaces(ctx context.Context, in *ListAgentWorkspacesRequest, opts ...grpc.CallOption) (*ListAgentWorkspacesResponse, error)
-	CreateAgentWorkspace(ctx context.Context, in *CreateAgentWorkspaceRequest, opts ...grpc.CallOption) (*CreateAgentWorkspaceResponse, error)
-	UpdateAgentWorkspace(ctx context.Context, in *UpdateAgentWorkspaceRequest, opts ...grpc.CallOption) (*UpdateAgentWorkspaceResponse, error)
-	// 移除工作区：只删记录，目录里的文件不动
-	DeleteAgentWorkspace(ctx context.Context, in *DeleteAgentWorkspaceRequest, opts ...grpc.CallOption) (*DeleteAgentWorkspaceResponse, error)
-	// 「浏览」：列出服务器上某个目录下的子目录
-	ListAgentDirs(ctx context.Context, in *ListAgentDirsRequest, opts ...grpc.CallOption) (*ListAgentDirsResponse, error)
-	// 「查看文件」：只读地列出工作区里的目录和文件
-	BrowseAgentWorkspace(ctx context.Context, in *BrowseAgentWorkspaceRequest, opts ...grpc.CallOption) (*BrowseAgentWorkspaceResponse, error)
-	// 新会话页里打开工作区的文件（只读，和会话里打开文件一样的返回）
-	ReadAgentWorkspaceFile(ctx context.Context, in *ReadAgentWorkspaceFileRequest, opts ...grpc.CallOption) (*ReadAgentSessionFileResponse, error)
-	// 项目指令文件（AGENTS.md / CLAUDE.md）；按目录读，新建工作区时目录还没有记录
-	GetAgentDocs(ctx context.Context, in *GetAgentDocsRequest, opts ...grpc.CallOption) (*GetAgentDocsResponse, error)
-	// —— 模型供应商（第三方接口）：每个人自己的，加上管理员共享给他的 ——
-	ListAgentProviders(ctx context.Context, in *ListAgentProvidersRequest, opts ...grpc.CallOption) (*ListAgentProvidersResponse, error)
-	// 第三方接口
-	CreateAgentProvider(ctx context.Context, in *CreateAgentProviderRequest, opts ...grpc.CallOption) (*CreateAgentProviderResponse, error)
-	UpdateAgentProvider(ctx context.Context, in *UpdateAgentProviderRequest, opts ...grpc.CallOption) (*UpdateAgentProviderResponse, error)
-	DeleteAgentProvider(ctx context.Context, in *DeleteAgentProviderRequest, opts ...grpc.CallOption) (*DeleteAgentProviderResponse, error)
-	// 测试：用主模型发一条消息，供应商给的每种协议各发一次。有草稿测草稿（地址、密钥留空且有 id 时用已保存的），否则测已保存的
-	TestAgentProvider(ctx context.Context, in *TestAgentProviderRequest, opts ...grpc.CallOption) (*TestAgentProviderResponse, error)
-	// 获取可用模型
-	FetchAgentProviderModels(ctx context.Context, in *FetchAgentProviderModelsRequest, opts ...grpc.CallOption) (*FetchAgentProviderModelsResponse, error)
-	// 账户余额：只有能查余额的供应商类型（AgentVendor.balance）才有
-	GetAgentProviderBalance(ctx context.Context, in *GetAgentProviderBalanceRequest, opts ...grpc.CallOption) (*GetAgentProviderBalanceResponse, error)
-	// —— MCP ——
-	ListAgentMcpServers(ctx context.Context, in *ListAgentMcpServersRequest, opts ...grpc.CallOption) (*ListAgentMcpServersResponse, error)
-	CreateAgentMcpServer(ctx context.Context, in *CreateAgentMcpServerRequest, opts ...grpc.CallOption) (*CreateAgentMcpServerResponse, error)
-	UpdateAgentMcpServer(ctx context.Context, in *UpdateAgentMcpServerRequest, opts ...grpc.CallOption) (*UpdateAgentMcpServerResponse, error)
-	DeleteAgentMcpServer(ctx context.Context, in *DeleteAgentMcpServerRequest, opts ...grpc.CallOption) (*DeleteAgentMcpServerResponse, error)
-	// 新会话默认开启的开关
-	SetAgentMcpDefault(ctx context.Context, in *SetAgentMcpDefaultRequest, opts ...grpc.CallOption) (*SetAgentMcpDefaultResponse, error)
-	// 粘贴 mcpServers JSON 导入
-	ImportAgentMcpServers(ctx context.Context, in *ImportAgentMcpServersRequest, opts ...grpc.CallOption) (*ImportAgentMcpServersResponse, error)
-	// —— 技能 ——
-	ListAgentSkills(ctx context.Context, in *ListAgentSkillsRequest, opts ...grpc.CallOption) (*ListAgentSkillsResponse, error)
-	GetAgentSkill(ctx context.Context, in *GetAgentSkillRequest, opts ...grpc.CallOption) (*GetAgentSkillResponse, error)
-	CreateAgentSkill(ctx context.Context, in *CreateAgentSkillRequest, opts ...grpc.CallOption) (*CreateAgentSkillResponse, error)
-	UpdateAgentSkill(ctx context.Context, in *UpdateAgentSkillRequest, opts ...grpc.CallOption) (*UpdateAgentSkillResponse, error)
-	DeleteAgentSkill(ctx context.Context, in *DeleteAgentSkillRequest, opts ...grpc.CallOption) (*DeleteAgentSkillResponse, error)
-	SetAgentSkillEnabled(ctx context.Context, in *SetAgentSkillEnabledRequest, opts ...grpc.CallOption) (*SetAgentSkillEnabledResponse, error)
-	// 导入：上传的压缩包、压缩包链接、Git 地址、服务器上已有的目录
-	ImportAgentSkill(ctx context.Context, in *ImportAgentSkillRequest, opts ...grpc.CallOption) (*ImportAgentSkillResponse, error)
-	// Agent 管理页给共享的 MCP、技能选人用：所有用户的名称（要有 agent:admin）
-	ListAgentUsers(ctx context.Context, in *ListAgentUsersRequest, opts ...grpc.CallOption) (*ListAgentUsersResponse, error)
-	// —— 运行时 ——
-	ListAgentRuntimes(ctx context.Context, in *ListAgentRuntimesRequest, opts ...grpc.CallOption) (*ListAgentRuntimesResponse, error)
-	// 安装方式：Momoko 下载并更新 / 用服务器上已有的命令
-	SetAgentRuntimeMode(ctx context.Context, in *SetAgentRuntimeModeRequest, opts ...grpc.CallOption) (*SetAgentRuntimeModeResponse, error)
-	// 重新检测
-	DetectAgentRuntime(ctx context.Context, in *DetectAgentRuntimeRequest, opts ...grpc.CallOption) (*DetectAgentRuntimeResponse, error)
-	// 服务器上的登录：给检查时读到的模型设推理等级、最长上下文和最长输出
-	SetAgentRuntimeModels(ctx context.Context, in *SetAgentRuntimeModelsRequest, opts ...grpc.CallOption) (*SetAgentRuntimeModelsResponse, error)
-	// 服务器上的登录：开一个会话切到这个模型，读 Agent 给它的推理等级（不保存，页面填进表单）
-	GetAgentRuntimeModelLevels(ctx context.Context, in *GetAgentRuntimeModelLevelsRequest, opts ...grpc.CallOption) (*GetAgentRuntimeModelLevelsResponse, error)
-	// 检查更新；由 Momoko 下载的会直接更新到最新版本
-	UpdateAgentRuntime(ctx context.Context, in *UpdateAgentRuntimeRequest, opts ...grpc.CallOption) (*UpdateAgentRuntimeResponse, error)
-	// 添加其它 ACP Agent
-	CreateAgentRuntime(ctx context.Context, in *CreateAgentRuntimeRequest, opts ...grpc.CallOption) (*CreateAgentRuntimeResponse, error)
-	DeleteAgentRuntime(ctx context.Context, in *DeleteAgentRuntimeRequest, opts ...grpc.CallOption) (*DeleteAgentRuntimeResponse, error)
-	// 同时运行的进程上限、空闲后结束进程
-	UpdateAgentRunSettings(ctx context.Context, in *UpdateAgentRunSettingsRequest, opts ...grpc.CallOption) (*UpdateAgentRunSettingsResponse, error)
-	// 服务器上的登录走的代理（只有 Linux 能配）：检查、会话、登录终端、下载和更新都经它，别的路都断掉
-	SetAgentRuntimeProxy(ctx context.Context, in *SetAgentRuntimeProxyRequest, opts ...grpc.CallOption) (*SetAgentRuntimeProxyResponse, error)
-	// 试一下代理：在沙箱里经它请求要用的那一家（官方账户是 Agent 的官方地址，第三方接口是接口地址）
-	TestAgentProxy(ctx context.Context, in *TestAgentProxyRequest, opts ...grpc.CallOption) (*TestAgentProxyResponse, error)
-	// 沙箱用的 sing-box：没下载时下载最新版本，下载过时更新到最新版本（只有 Linux）
-	UpdateAgentSandbox(ctx context.Context, in *UpdateAgentSandboxRequest, opts ...grpc.CallOption) (*UpdateAgentSandboxResponse, error)
-	// —— 通知：每个人自己的 ——
-	GetAgentNotify(ctx context.Context, in *GetAgentNotifyRequest, opts ...grpc.CallOption) (*GetAgentNotifyResponse, error)
-	// 三个时机开关
-	UpdateAgentNotifyEvents(ctx context.Context, in *UpdateAgentNotifyEventsRequest, opts ...grpc.CallOption) (*UpdateAgentNotifyEventsResponse, error)
-	// 保存某种通知方式的配置，保存后自动启用
-	SaveAgentNotifyChannel(ctx context.Context, in *SaveAgentNotifyChannelRequest, opts ...grpc.CallOption) (*SaveAgentNotifyChannelResponse, error)
-	SetAgentNotifyChannelEnabled(ctx context.Context, in *SetAgentNotifyChannelEnabledRequest, opts ...grpc.CallOption) (*SetAgentNotifyChannelEnabledResponse, error)
-	// 移除某种通知方式的配置
-	DeleteAgentNotifyChannel(ctx context.Context, in *DeleteAgentNotifyChannelRequest, opts ...grpc.CallOption) (*DeleteAgentNotifyChannelResponse, error)
-	// 所有人的通知设置（Agent 管理页，要有 agent:admin）：只列设置过通知方式的人，密钥只给脱敏值
-	ListAgentNotify(ctx context.Context, in *ListAgentNotifyRequest, opts ...grpc.CallOption) (*ListAgentNotifyResponse, error)
-	// 发一条测试；fields 为空时用已保存的配置
-	TestAgentNotifyChannel(ctx context.Context, in *TestAgentNotifyChannelRequest, opts ...grpc.CallOption) (*TestAgentNotifyChannelResponse, error)
+	CreateAgentThread(ctx context.Context, in *CreateAgentThreadRequest, opts ...grpc.CallOption) (*AgentThread, error)
+	// 发消息：没在跑时开始一轮，在跑时排队
+	SendAgentMessage(ctx context.Context, in *SendAgentMessageRequest, opts ...grpc.CallOption) (*SendAgentMessageResponse, error)
+	// 插进正在进行的这一轮
+	SteerAgentThread(ctx context.Context, in *SteerAgentThreadRequest, opts ...grpc.CallOption) (*SteerAgentThreadResponse, error)
+	// 撤回排队的消息
+	WithdrawAgentMessage(ctx context.Context, in *WithdrawAgentMessageRequest, opts ...grpc.CallOption) (*WithdrawAgentMessageResponse, error)
+	// 排队的消息马上发：能插话的插进这一轮，不能的停下这一轮再发
+	SendQueuedAgentMessage(ctx context.Context, in *SendQueuedAgentMessageRequest, opts ...grpc.CallOption) (*SendQueuedAgentMessageResponse, error)
+	InterruptAgentThread(ctx context.Context, in *InterruptAgentThreadRequest, opts ...grpc.CallOption) (*InterruptAgentThreadResponse, error)
+	// 回应批准、计划确认、提问、权限申请
+	RespondAgentRequest(ctx context.Context, in *RespondAgentRequestRequest, opts ...grpc.CallOption) (*RespondAgentRequestResponse, error)
+	// 停一个后台任务或子 Agent
+	StopAgentTask(ctx context.Context, in *StopAgentTaskRequest, opts ...grpc.CallOption) (*StopAgentTaskResponse, error)
+	// 换账户、模型、推理强度、权限模式
+	UpdateAgentThreadOptions(ctx context.Context, in *UpdateAgentThreadOptionsRequest, opts ...grpc.CallOption) (*AgentThread, error)
+	RenameAgentThread(ctx context.Context, in *RenameAgentThreadRequest, opts ...grpc.CallOption) (*RenameAgentThreadResponse, error)
+	PinAgentThread(ctx context.Context, in *PinAgentThreadRequest, opts ...grpc.CallOption) (*PinAgentThreadResponse, error)
+	// 归档或取消归档；在跑的不能归档
+	ArchiveAgentThreads(ctx context.Context, in *ArchiveAgentThreadsRequest, opts ...grpc.CallOption) (*ArchiveAgentThreadsResponse, error)
+	// 删除会话：Agent 自己的会话、Momoko 的快照、附件、临时目录、独立工作树一起删；在跑的不删
+	DeleteAgentThreads(ctx context.Context, in *DeleteAgentThreadsRequest, opts ...grpc.CallOption) (*DeleteAgentThreadsResponse, error)
+	// 复刻：到某条用户消息为止（不给就是整段）
+	ForkAgentThread(ctx context.Context, in *ForkAgentThreadRequest, opts ...grpc.CallOption) (*AgentThread, error)
+	// 退回到某一轮开始前会还原哪些文件（Agent 自己能按消息还原文件时）
+	PreviewAgentRewind(ctx context.Context, in *PreviewAgentRewindRequest, opts ...grpc.CallOption) (*PreviewAgentRewindResponse, error)
+	// 退回到某一轮开始前：对话、文件，按 Agent 自己能做的；退回对话时给了 text 就把它作为新消息发出（改旧消息再发）
+	RewindAgentThread(ctx context.Context, in *RewindAgentThreadRequest, opts ...grpc.CallOption) (*RewindAgentThreadResponse, error)
+	// 让 Agent 审查
+	ReviewAgentThread(ctx context.Context, in *ReviewAgentThreadRequest, opts ...grpc.CallOption) (*ReviewAgentThreadResponse, error)
+	CompactAgentThread(ctx context.Context, in *CompactAgentThreadRequest, opts ...grpc.CallOption) (*CompactAgentThreadResponse, error)
+	// 上下文明细（只在打开上下文面板和每轮结束时读）
+	GetAgentContextUsage(ctx context.Context, in *GetAgentContextUsageRequest, opts ...grpc.CallOption) (*AgentContextUsage, error)
+	SetAgentGoal(ctx context.Context, in *SetAgentGoalRequest, opts ...grpc.CallOption) (*AgentGoal, error)
+	ClearAgentGoal(ctx context.Context, in *ClearAgentGoalRequest, opts ...grpc.CallOption) (*ClearAgentGoalResponse, error)
+	// 刷新会话用的官方账号的用量限额（用户点了才读）：Momoko 直接读 Agent 登录的账户，存进 Agent 的那一份；用第三方接口的会话没有
+	RefreshAgentThreadLimits(ctx context.Context, in *RefreshAgentThreadLimitsRequest, opts ...grpc.CallOption) (*AgentLimits, error)
 }
 
 type agentServiceClient struct {
@@ -314,960 +116,280 @@ func NewAgentServiceClient(cc grpc.ClientConnInterface) AgentServiceClient {
 	return &agentServiceClient{cc}
 }
 
-func (c *agentServiceClient) GetAgentOptions(ctx context.Context, in *GetAgentOptionsRequest, opts ...grpc.CallOption) (*GetAgentOptionsResponse, error) {
+func (c *agentServiceClient) ListAgentThreads(ctx context.Context, in *ListAgentThreadsRequest, opts ...grpc.CallOption) (*ListAgentThreadsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentOptionsResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentOptions_FullMethodName, in, out, cOpts...)
+	out := new(ListAgentThreadsResponse)
+	err := c.cc.Invoke(ctx, AgentService_ListAgentThreads_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) GetAgentOverview(ctx context.Context, in *GetAgentOverviewRequest, opts ...grpc.CallOption) (*GetAgentOverviewResponse, error) {
+func (c *agentServiceClient) GetAgentThread(ctx context.Context, in *GetAgentThreadRequest, opts ...grpc.CallOption) (*AgentThread, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentOverviewResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentOverview_FullMethodName, in, out, cOpts...)
+	out := new(AgentThread)
+	err := c.cc.Invoke(ctx, AgentService_GetAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) GetAgentSidebar(ctx context.Context, in *GetAgentSidebarRequest, opts ...grpc.CallOption) (*GetAgentSidebarResponse, error) {
+func (c *agentServiceClient) GetAgentThreadHistory(ctx context.Context, in *GetAgentThreadHistoryRequest, opts ...grpc.CallOption) (*AgentThreadHistory, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentSidebarResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentSidebar_FullMethodName, in, out, cOpts...)
+	out := new(AgentThreadHistory)
+	err := c.cc.Invoke(ctx, AgentService_GetAgentThreadHistory_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) ListAgentSessions(ctx context.Context, in *ListAgentSessionsRequest, opts ...grpc.CallOption) (*ListAgentSessionsResponse, error) {
+func (c *agentServiceClient) GetAgentSubagentHistory(ctx context.Context, in *GetAgentSubagentHistoryRequest, opts ...grpc.CallOption) (*AgentThreadHistory, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentSessionsResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentSessions_FullMethodName, in, out, cOpts...)
+	out := new(AgentThreadHistory)
+	err := c.cc.Invoke(ctx, AgentService_GetAgentSubagentHistory_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) CreateAgentSession(ctx context.Context, in *CreateAgentSessionRequest, opts ...grpc.CallOption) (*CreateAgentSessionResponse, error) {
+func (c *agentServiceClient) SyncAgentThreads(ctx context.Context, in *SyncAgentThreadsRequest, opts ...grpc.CallOption) (*SyncAgentThreadsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateAgentSessionResponse)
-	err := c.cc.Invoke(ctx, AgentService_CreateAgentSession_FullMethodName, in, out, cOpts...)
+	out := new(SyncAgentThreadsResponse)
+	err := c.cc.Invoke(ctx, AgentService_SyncAgentThreads_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) GetAgentSession(ctx context.Context, in *GetAgentSessionRequest, opts ...grpc.CallOption) (*GetAgentSessionResponse, error) {
+func (c *agentServiceClient) GetAgentLiveState(ctx context.Context, in *GetAgentLiveStateRequest, opts ...grpc.CallOption) (*AgentLiveState, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentSessionResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentSession_FullMethodName, in, out, cOpts...)
+	out := new(AgentLiveState)
+	err := c.cc.Invoke(ctx, AgentService_GetAgentLiveState_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) GetAgentSessionProcess(ctx context.Context, in *GetAgentSessionProcessRequest, opts ...grpc.CallOption) (*GetAgentSessionProcessResponse, error) {
+func (c *agentServiceClient) CreateAgentThread(ctx context.Context, in *CreateAgentThreadRequest, opts ...grpc.CallOption) (*AgentThread, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentSessionProcessResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentSessionProcess_FullMethodName, in, out, cOpts...)
+	out := new(AgentThread)
+	err := c.cc.Invoke(ctx, AgentService_CreateAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) PromptAgentSession(ctx context.Context, in *PromptAgentSessionRequest, opts ...grpc.CallOption) (*PromptAgentSessionResponse, error) {
+func (c *agentServiceClient) SendAgentMessage(ctx context.Context, in *SendAgentMessageRequest, opts ...grpc.CallOption) (*SendAgentMessageResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PromptAgentSessionResponse)
-	err := c.cc.Invoke(ctx, AgentService_PromptAgentSession_FullMethodName, in, out, cOpts...)
+	out := new(SendAgentMessageResponse)
+	err := c.cc.Invoke(ctx, AgentService_SendAgentMessage_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) CancelAgentSession(ctx context.Context, in *CancelAgentSessionRequest, opts ...grpc.CallOption) (*CancelAgentSessionResponse, error) {
+func (c *agentServiceClient) SteerAgentThread(ctx context.Context, in *SteerAgentThreadRequest, opts ...grpc.CallOption) (*SteerAgentThreadResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CancelAgentSessionResponse)
-	err := c.cc.Invoke(ctx, AgentService_CancelAgentSession_FullMethodName, in, out, cOpts...)
+	out := new(SteerAgentThreadResponse)
+	err := c.cc.Invoke(ctx, AgentService_SteerAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) DeleteAgentQueuedPrompt(ctx context.Context, in *DeleteAgentQueuedPromptRequest, opts ...grpc.CallOption) (*DeleteAgentQueuedPromptResponse, error) {
+func (c *agentServiceClient) WithdrawAgentMessage(ctx context.Context, in *WithdrawAgentMessageRequest, opts ...grpc.CallOption) (*WithdrawAgentMessageResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteAgentQueuedPromptResponse)
-	err := c.cc.Invoke(ctx, AgentService_DeleteAgentQueuedPrompt_FullMethodName, in, out, cOpts...)
+	out := new(WithdrawAgentMessageResponse)
+	err := c.cc.Invoke(ctx, AgentService_WithdrawAgentMessage_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) SendAgentQueuedPrompt(ctx context.Context, in *SendAgentQueuedPromptRequest, opts ...grpc.CallOption) (*SendAgentQueuedPromptResponse, error) {
+func (c *agentServiceClient) SendQueuedAgentMessage(ctx context.Context, in *SendQueuedAgentMessageRequest, opts ...grpc.CallOption) (*SendQueuedAgentMessageResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SendAgentQueuedPromptResponse)
-	err := c.cc.Invoke(ctx, AgentService_SendAgentQueuedPrompt_FullMethodName, in, out, cOpts...)
+	out := new(SendQueuedAgentMessageResponse)
+	err := c.cc.Invoke(ctx, AgentService_SendQueuedAgentMessage_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) StopAgentSessionItem(ctx context.Context, in *StopAgentSessionItemRequest, opts ...grpc.CallOption) (*StopAgentSessionItemResponse, error) {
+func (c *agentServiceClient) InterruptAgentThread(ctx context.Context, in *InterruptAgentThreadRequest, opts ...grpc.CallOption) (*InterruptAgentThreadResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(StopAgentSessionItemResponse)
-	err := c.cc.Invoke(ctx, AgentService_StopAgentSessionItem_FullMethodName, in, out, cOpts...)
+	out := new(InterruptAgentThreadResponse)
+	err := c.cc.Invoke(ctx, AgentService_InterruptAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) ResolveAgentPermission(ctx context.Context, in *ResolveAgentPermissionRequest, opts ...grpc.CallOption) (*ResolveAgentPermissionResponse, error) {
+func (c *agentServiceClient) RespondAgentRequest(ctx context.Context, in *RespondAgentRequestRequest, opts ...grpc.CallOption) (*RespondAgentRequestResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ResolveAgentPermissionResponse)
-	err := c.cc.Invoke(ctx, AgentService_ResolveAgentPermission_FullMethodName, in, out, cOpts...)
+	out := new(RespondAgentRequestResponse)
+	err := c.cc.Invoke(ctx, AgentService_RespondAgentRequest_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) SetAgentSessionOption(ctx context.Context, in *SetAgentSessionOptionRequest, opts ...grpc.CallOption) (*SetAgentSessionOptionResponse, error) {
+func (c *agentServiceClient) StopAgentTask(ctx context.Context, in *StopAgentTaskRequest, opts ...grpc.CallOption) (*StopAgentTaskResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SetAgentSessionOptionResponse)
-	err := c.cc.Invoke(ctx, AgentService_SetAgentSessionOption_FullMethodName, in, out, cOpts...)
+	out := new(StopAgentTaskResponse)
+	err := c.cc.Invoke(ctx, AgentService_StopAgentTask_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) RenameAgentSession(ctx context.Context, in *RenameAgentSessionRequest, opts ...grpc.CallOption) (*RenameAgentSessionResponse, error) {
+func (c *agentServiceClient) UpdateAgentThreadOptions(ctx context.Context, in *UpdateAgentThreadOptionsRequest, opts ...grpc.CallOption) (*AgentThread, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(RenameAgentSessionResponse)
-	err := c.cc.Invoke(ctx, AgentService_RenameAgentSession_FullMethodName, in, out, cOpts...)
+	out := new(AgentThread)
+	err := c.cc.Invoke(ctx, AgentService_UpdateAgentThreadOptions_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) ForkAgentSession(ctx context.Context, in *ForkAgentSessionRequest, opts ...grpc.CallOption) (*ForkAgentSessionResponse, error) {
+func (c *agentServiceClient) RenameAgentThread(ctx context.Context, in *RenameAgentThreadRequest, opts ...grpc.CallOption) (*RenameAgentThreadResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ForkAgentSessionResponse)
-	err := c.cc.Invoke(ctx, AgentService_ForkAgentSession_FullMethodName, in, out, cOpts...)
+	out := new(RenameAgentThreadResponse)
+	err := c.cc.Invoke(ctx, AgentService_RenameAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) DetachAgentSession(ctx context.Context, in *DetachAgentSessionRequest, opts ...grpc.CallOption) (*DetachAgentSessionResponse, error) {
+func (c *agentServiceClient) PinAgentThread(ctx context.Context, in *PinAgentThreadRequest, opts ...grpc.CallOption) (*PinAgentThreadResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DetachAgentSessionResponse)
-	err := c.cc.Invoke(ctx, AgentService_DetachAgentSession_FullMethodName, in, out, cOpts...)
+	out := new(PinAgentThreadResponse)
+	err := c.cc.Invoke(ctx, AgentService_PinAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) ArchiveAgentSessions(ctx context.Context, in *ArchiveAgentSessionsRequest, opts ...grpc.CallOption) (*ArchiveAgentSessionsResponse, error) {
+func (c *agentServiceClient) ArchiveAgentThreads(ctx context.Context, in *ArchiveAgentThreadsRequest, opts ...grpc.CallOption) (*ArchiveAgentThreadsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ArchiveAgentSessionsResponse)
-	err := c.cc.Invoke(ctx, AgentService_ArchiveAgentSessions_FullMethodName, in, out, cOpts...)
+	out := new(ArchiveAgentThreadsResponse)
+	err := c.cc.Invoke(ctx, AgentService_ArchiveAgentThreads_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) DeleteAgentSessions(ctx context.Context, in *DeleteAgentSessionsRequest, opts ...grpc.CallOption) (*DeleteAgentSessionsResponse, error) {
+func (c *agentServiceClient) DeleteAgentThreads(ctx context.Context, in *DeleteAgentThreadsRequest, opts ...grpc.CallOption) (*DeleteAgentThreadsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteAgentSessionsResponse)
-	err := c.cc.Invoke(ctx, AgentService_DeleteAgentSessions_FullMethodName, in, out, cOpts...)
+	out := new(DeleteAgentThreadsResponse)
+	err := c.cc.Invoke(ctx, AgentService_DeleteAgentThreads_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) PurgeAgentSessions(ctx context.Context, in *PurgeAgentSessionsRequest, opts ...grpc.CallOption) (*PurgeAgentSessionsResponse, error) {
+func (c *agentServiceClient) ForkAgentThread(ctx context.Context, in *ForkAgentThreadRequest, opts ...grpc.CallOption) (*AgentThread, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PurgeAgentSessionsResponse)
-	err := c.cc.Invoke(ctx, AgentService_PurgeAgentSessions_FullMethodName, in, out, cOpts...)
+	out := new(AgentThread)
+	err := c.cc.Invoke(ctx, AgentService_ForkAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) ExportAgentSessions(ctx context.Context, in *ExportAgentSessionsRequest, opts ...grpc.CallOption) (*ExportAgentSessionsResponse, error) {
+func (c *agentServiceClient) PreviewAgentRewind(ctx context.Context, in *PreviewAgentRewindRequest, opts ...grpc.CallOption) (*PreviewAgentRewindResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ExportAgentSessionsResponse)
-	err := c.cc.Invoke(ctx, AgentService_ExportAgentSessions_FullMethodName, in, out, cOpts...)
+	out := new(PreviewAgentRewindResponse)
+	err := c.cc.Invoke(ctx, AgentService_PreviewAgentRewind_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) GetAgentGitStatus(ctx context.Context, in *GetAgentGitStatusRequest, opts ...grpc.CallOption) (*GetAgentGitStatusResponse, error) {
+func (c *agentServiceClient) RewindAgentThread(ctx context.Context, in *RewindAgentThreadRequest, opts ...grpc.CallOption) (*RewindAgentThreadResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentGitStatusResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentGitStatus_FullMethodName, in, out, cOpts...)
+	out := new(RewindAgentThreadResponse)
+	err := c.cc.Invoke(ctx, AgentService_RewindAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) GetAgentGitDiff(ctx context.Context, in *GetAgentGitDiffRequest, opts ...grpc.CallOption) (*GetAgentGitDiffResponse, error) {
+func (c *agentServiceClient) ReviewAgentThread(ctx context.Context, in *ReviewAgentThreadRequest, opts ...grpc.CallOption) (*ReviewAgentThreadResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentGitDiffResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentGitDiff_FullMethodName, in, out, cOpts...)
+	out := new(ReviewAgentThreadResponse)
+	err := c.cc.Invoke(ctx, AgentService_ReviewAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) UpdateAgentGitFiles(ctx context.Context, in *UpdateAgentGitFilesRequest, opts ...grpc.CallOption) (*UpdateAgentGitFilesResponse, error) {
+func (c *agentServiceClient) CompactAgentThread(ctx context.Context, in *CompactAgentThreadRequest, opts ...grpc.CallOption) (*CompactAgentThreadResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentGitFilesResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentGitFiles_FullMethodName, in, out, cOpts...)
+	out := new(CompactAgentThreadResponse)
+	err := c.cc.Invoke(ctx, AgentService_CompactAgentThread_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) ApplyAgentGitLines(ctx context.Context, in *ApplyAgentGitLinesRequest, opts ...grpc.CallOption) (*ApplyAgentGitLinesResponse, error) {
+func (c *agentServiceClient) GetAgentContextUsage(ctx context.Context, in *GetAgentContextUsageRequest, opts ...grpc.CallOption) (*AgentContextUsage, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ApplyAgentGitLinesResponse)
-	err := c.cc.Invoke(ctx, AgentService_ApplyAgentGitLines_FullMethodName, in, out, cOpts...)
+	out := new(AgentContextUsage)
+	err := c.cc.Invoke(ctx, AgentService_GetAgentContextUsage_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) CommitAgentGit(ctx context.Context, in *CommitAgentGitRequest, opts ...grpc.CallOption) (*CommitAgentGitResponse, error) {
+func (c *agentServiceClient) SetAgentGoal(ctx context.Context, in *SetAgentGoalRequest, opts ...grpc.CallOption) (*AgentGoal, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CommitAgentGitResponse)
-	err := c.cc.Invoke(ctx, AgentService_CommitAgentGit_FullMethodName, in, out, cOpts...)
+	out := new(AgentGoal)
+	err := c.cc.Invoke(ctx, AgentService_SetAgentGoal_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) GenerateAgentGitMessage(ctx context.Context, in *GenerateAgentGitMessageRequest, opts ...grpc.CallOption) (*GenerateAgentGitMessageResponse, error) {
+func (c *agentServiceClient) ClearAgentGoal(ctx context.Context, in *ClearAgentGoalRequest, opts ...grpc.CallOption) (*ClearAgentGoalResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GenerateAgentGitMessageResponse)
-	err := c.cc.Invoke(ctx, AgentService_GenerateAgentGitMessage_FullMethodName, in, out, cOpts...)
+	out := new(ClearAgentGoalResponse)
+	err := c.cc.Invoke(ctx, AgentService_ClearAgentGoal_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *agentServiceClient) ResetAgentGit(ctx context.Context, in *ResetAgentGitRequest, opts ...grpc.CallOption) (*ResetAgentGitResponse, error) {
+func (c *agentServiceClient) RefreshAgentThreadLimits(ctx context.Context, in *RefreshAgentThreadLimitsRequest, opts ...grpc.CallOption) (*AgentLimits, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ResetAgentGitResponse)
-	err := c.cc.Invoke(ctx, AgentService_ResetAgentGit_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentGitRefs(ctx context.Context, in *ListAgentGitRefsRequest, opts ...grpc.CallOption) (*ListAgentGitRefsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentGitRefsResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentGitRefs_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentGitRef(ctx context.Context, in *UpdateAgentGitRefRequest, opts ...grpc.CallOption) (*UpdateAgentGitRefResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentGitRefResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentGitRef_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SyncAgentGit(ctx context.Context, in *SyncAgentGitRequest, opts ...grpc.CallOption) (*SyncAgentGitResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SyncAgentGitResponse)
-	err := c.cc.Invoke(ctx, AgentService_SyncAgentGit_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentGitRemote(ctx context.Context, in *UpdateAgentGitRemoteRequest, opts ...grpc.CallOption) (*UpdateAgentGitRemoteResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentGitRemoteResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentGitRemote_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentGitStashes(ctx context.Context, in *ListAgentGitStashesRequest, opts ...grpc.CallOption) (*ListAgentGitStashesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentGitStashesResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentGitStashes_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentGitStash(ctx context.Context, in *UpdateAgentGitStashRequest, opts ...grpc.CallOption) (*UpdateAgentGitStashResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentGitStashResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentGitStash_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) RunAgentGitOperation(ctx context.Context, in *RunAgentGitOperationRequest, opts ...grpc.CallOption) (*RunAgentGitOperationResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(RunAgentGitOperationResponse)
-	err := c.cc.Invoke(ctx, AgentService_RunAgentGitOperation_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentGitLog(ctx context.Context, in *ListAgentGitLogRequest, opts ...grpc.CallOption) (*ListAgentGitLogResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentGitLogResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentGitLog_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) GetAgentGitCommit(ctx context.Context, in *GetAgentGitCommitRequest, opts ...grpc.CallOption) (*GetAgentGitCommitResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentGitCommitResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentGitCommit_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) InitAgentGitRepo(ctx context.Context, in *InitAgentGitRepoRequest, opts ...grpc.CallOption) (*InitAgentGitRepoResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(InitAgentGitRepoResponse)
-	err := c.cc.Invoke(ctx, AgentService_InitAgentGitRepo_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentSessionFiles(ctx context.Context, in *ListAgentSessionFilesRequest, opts ...grpc.CallOption) (*ListAgentSessionFilesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentSessionFilesResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentSessionFiles_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ReadAgentSessionFile(ctx context.Context, in *ReadAgentSessionFileRequest, opts ...grpc.CallOption) (*ReadAgentSessionFileResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ReadAgentSessionFileResponse)
-	err := c.cc.Invoke(ctx, AgentService_ReadAgentSessionFile_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) CreateAgentFileDownloads(ctx context.Context, in *AgentFileDownloadsRequest, opts ...grpc.CallOption) (*AgentFileDownloads, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(AgentFileDownloads)
-	err := c.cc.Invoke(ctx, AgentService_CreateAgentFileDownloads_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) CreateAgentUpload(ctx context.Context, in *AgentUploadRequest, opts ...grpc.CallOption) (*UploadInfo, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UploadInfo)
-	err := c.cc.Invoke(ctx, AgentService_CreateAgentUpload_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SearchAgentFiles(ctx context.Context, in *SearchAgentFilesRequest, opts ...grpc.CallOption) (*SearchAgentFilesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SearchAgentFilesResponse)
-	err := c.cc.Invoke(ctx, AgentService_SearchAgentFiles_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SaveAgentFile(ctx context.Context, in *SaveAgentFileRequest, opts ...grpc.CallOption) (*SaveAgentFileResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SaveAgentFileResponse)
-	err := c.cc.Invoke(ctx, AgentService_SaveAgentFile_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) CreateAgentDir(ctx context.Context, in *CreateAgentDirRequest, opts ...grpc.CallOption) (*CreateAgentDirResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateAgentDirResponse)
-	err := c.cc.Invoke(ctx, AgentService_CreateAgentDir_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) MoveAgentFile(ctx context.Context, in *MoveAgentFileRequest, opts ...grpc.CallOption) (*MoveAgentFileResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(MoveAgentFileResponse)
-	err := c.cc.Invoke(ctx, AgentService_MoveAgentFile_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) DeleteAgentFiles(ctx context.Context, in *DeleteAgentFilesRequest, opts ...grpc.CallOption) (*DeleteAgentFilesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteAgentFilesResponse)
-	err := c.cc.Invoke(ctx, AgentService_DeleteAgentFiles_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) GetAgentPreviewToken(ctx context.Context, in *GetAgentPreviewTokenRequest, opts ...grpc.CallOption) (*GetAgentPreviewTokenResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentPreviewTokenResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentPreviewToken_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentWorkspaces(ctx context.Context, in *ListAgentWorkspacesRequest, opts ...grpc.CallOption) (*ListAgentWorkspacesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentWorkspacesResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentWorkspaces_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) CreateAgentWorkspace(ctx context.Context, in *CreateAgentWorkspaceRequest, opts ...grpc.CallOption) (*CreateAgentWorkspaceResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateAgentWorkspaceResponse)
-	err := c.cc.Invoke(ctx, AgentService_CreateAgentWorkspace_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentWorkspace(ctx context.Context, in *UpdateAgentWorkspaceRequest, opts ...grpc.CallOption) (*UpdateAgentWorkspaceResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentWorkspaceResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentWorkspace_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) DeleteAgentWorkspace(ctx context.Context, in *DeleteAgentWorkspaceRequest, opts ...grpc.CallOption) (*DeleteAgentWorkspaceResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteAgentWorkspaceResponse)
-	err := c.cc.Invoke(ctx, AgentService_DeleteAgentWorkspace_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentDirs(ctx context.Context, in *ListAgentDirsRequest, opts ...grpc.CallOption) (*ListAgentDirsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentDirsResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentDirs_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) BrowseAgentWorkspace(ctx context.Context, in *BrowseAgentWorkspaceRequest, opts ...grpc.CallOption) (*BrowseAgentWorkspaceResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(BrowseAgentWorkspaceResponse)
-	err := c.cc.Invoke(ctx, AgentService_BrowseAgentWorkspace_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ReadAgentWorkspaceFile(ctx context.Context, in *ReadAgentWorkspaceFileRequest, opts ...grpc.CallOption) (*ReadAgentSessionFileResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ReadAgentSessionFileResponse)
-	err := c.cc.Invoke(ctx, AgentService_ReadAgentWorkspaceFile_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) GetAgentDocs(ctx context.Context, in *GetAgentDocsRequest, opts ...grpc.CallOption) (*GetAgentDocsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentDocsResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentDocs_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentProviders(ctx context.Context, in *ListAgentProvidersRequest, opts ...grpc.CallOption) (*ListAgentProvidersResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentProvidersResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentProviders_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) CreateAgentProvider(ctx context.Context, in *CreateAgentProviderRequest, opts ...grpc.CallOption) (*CreateAgentProviderResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateAgentProviderResponse)
-	err := c.cc.Invoke(ctx, AgentService_CreateAgentProvider_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentProvider(ctx context.Context, in *UpdateAgentProviderRequest, opts ...grpc.CallOption) (*UpdateAgentProviderResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentProviderResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentProvider_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) DeleteAgentProvider(ctx context.Context, in *DeleteAgentProviderRequest, opts ...grpc.CallOption) (*DeleteAgentProviderResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteAgentProviderResponse)
-	err := c.cc.Invoke(ctx, AgentService_DeleteAgentProvider_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) TestAgentProvider(ctx context.Context, in *TestAgentProviderRequest, opts ...grpc.CallOption) (*TestAgentProviderResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(TestAgentProviderResponse)
-	err := c.cc.Invoke(ctx, AgentService_TestAgentProvider_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) FetchAgentProviderModels(ctx context.Context, in *FetchAgentProviderModelsRequest, opts ...grpc.CallOption) (*FetchAgentProviderModelsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(FetchAgentProviderModelsResponse)
-	err := c.cc.Invoke(ctx, AgentService_FetchAgentProviderModels_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) GetAgentProviderBalance(ctx context.Context, in *GetAgentProviderBalanceRequest, opts ...grpc.CallOption) (*GetAgentProviderBalanceResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentProviderBalanceResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentProviderBalance_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentMcpServers(ctx context.Context, in *ListAgentMcpServersRequest, opts ...grpc.CallOption) (*ListAgentMcpServersResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentMcpServersResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentMcpServers_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) CreateAgentMcpServer(ctx context.Context, in *CreateAgentMcpServerRequest, opts ...grpc.CallOption) (*CreateAgentMcpServerResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateAgentMcpServerResponse)
-	err := c.cc.Invoke(ctx, AgentService_CreateAgentMcpServer_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentMcpServer(ctx context.Context, in *UpdateAgentMcpServerRequest, opts ...grpc.CallOption) (*UpdateAgentMcpServerResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentMcpServerResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentMcpServer_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) DeleteAgentMcpServer(ctx context.Context, in *DeleteAgentMcpServerRequest, opts ...grpc.CallOption) (*DeleteAgentMcpServerResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteAgentMcpServerResponse)
-	err := c.cc.Invoke(ctx, AgentService_DeleteAgentMcpServer_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SetAgentMcpDefault(ctx context.Context, in *SetAgentMcpDefaultRequest, opts ...grpc.CallOption) (*SetAgentMcpDefaultResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SetAgentMcpDefaultResponse)
-	err := c.cc.Invoke(ctx, AgentService_SetAgentMcpDefault_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ImportAgentMcpServers(ctx context.Context, in *ImportAgentMcpServersRequest, opts ...grpc.CallOption) (*ImportAgentMcpServersResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ImportAgentMcpServersResponse)
-	err := c.cc.Invoke(ctx, AgentService_ImportAgentMcpServers_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentSkills(ctx context.Context, in *ListAgentSkillsRequest, opts ...grpc.CallOption) (*ListAgentSkillsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentSkillsResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentSkills_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) GetAgentSkill(ctx context.Context, in *GetAgentSkillRequest, opts ...grpc.CallOption) (*GetAgentSkillResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentSkillResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentSkill_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) CreateAgentSkill(ctx context.Context, in *CreateAgentSkillRequest, opts ...grpc.CallOption) (*CreateAgentSkillResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateAgentSkillResponse)
-	err := c.cc.Invoke(ctx, AgentService_CreateAgentSkill_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentSkill(ctx context.Context, in *UpdateAgentSkillRequest, opts ...grpc.CallOption) (*UpdateAgentSkillResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentSkillResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentSkill_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) DeleteAgentSkill(ctx context.Context, in *DeleteAgentSkillRequest, opts ...grpc.CallOption) (*DeleteAgentSkillResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteAgentSkillResponse)
-	err := c.cc.Invoke(ctx, AgentService_DeleteAgentSkill_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SetAgentSkillEnabled(ctx context.Context, in *SetAgentSkillEnabledRequest, opts ...grpc.CallOption) (*SetAgentSkillEnabledResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SetAgentSkillEnabledResponse)
-	err := c.cc.Invoke(ctx, AgentService_SetAgentSkillEnabled_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ImportAgentSkill(ctx context.Context, in *ImportAgentSkillRequest, opts ...grpc.CallOption) (*ImportAgentSkillResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ImportAgentSkillResponse)
-	err := c.cc.Invoke(ctx, AgentService_ImportAgentSkill_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentUsers(ctx context.Context, in *ListAgentUsersRequest, opts ...grpc.CallOption) (*ListAgentUsersResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentUsersResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentUsers_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentRuntimes(ctx context.Context, in *ListAgentRuntimesRequest, opts ...grpc.CallOption) (*ListAgentRuntimesResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentRuntimesResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentRuntimes_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SetAgentRuntimeMode(ctx context.Context, in *SetAgentRuntimeModeRequest, opts ...grpc.CallOption) (*SetAgentRuntimeModeResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SetAgentRuntimeModeResponse)
-	err := c.cc.Invoke(ctx, AgentService_SetAgentRuntimeMode_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) DetectAgentRuntime(ctx context.Context, in *DetectAgentRuntimeRequest, opts ...grpc.CallOption) (*DetectAgentRuntimeResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DetectAgentRuntimeResponse)
-	err := c.cc.Invoke(ctx, AgentService_DetectAgentRuntime_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SetAgentRuntimeModels(ctx context.Context, in *SetAgentRuntimeModelsRequest, opts ...grpc.CallOption) (*SetAgentRuntimeModelsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SetAgentRuntimeModelsResponse)
-	err := c.cc.Invoke(ctx, AgentService_SetAgentRuntimeModels_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) GetAgentRuntimeModelLevels(ctx context.Context, in *GetAgentRuntimeModelLevelsRequest, opts ...grpc.CallOption) (*GetAgentRuntimeModelLevelsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentRuntimeModelLevelsResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentRuntimeModelLevels_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentRuntime(ctx context.Context, in *UpdateAgentRuntimeRequest, opts ...grpc.CallOption) (*UpdateAgentRuntimeResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentRuntimeResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentRuntime_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) CreateAgentRuntime(ctx context.Context, in *CreateAgentRuntimeRequest, opts ...grpc.CallOption) (*CreateAgentRuntimeResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CreateAgentRuntimeResponse)
-	err := c.cc.Invoke(ctx, AgentService_CreateAgentRuntime_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) DeleteAgentRuntime(ctx context.Context, in *DeleteAgentRuntimeRequest, opts ...grpc.CallOption) (*DeleteAgentRuntimeResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteAgentRuntimeResponse)
-	err := c.cc.Invoke(ctx, AgentService_DeleteAgentRuntime_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentRunSettings(ctx context.Context, in *UpdateAgentRunSettingsRequest, opts ...grpc.CallOption) (*UpdateAgentRunSettingsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentRunSettingsResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentRunSettings_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SetAgentRuntimeProxy(ctx context.Context, in *SetAgentRuntimeProxyRequest, opts ...grpc.CallOption) (*SetAgentRuntimeProxyResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SetAgentRuntimeProxyResponse)
-	err := c.cc.Invoke(ctx, AgentService_SetAgentRuntimeProxy_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) TestAgentProxy(ctx context.Context, in *TestAgentProxyRequest, opts ...grpc.CallOption) (*TestAgentProxyResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(TestAgentProxyResponse)
-	err := c.cc.Invoke(ctx, AgentService_TestAgentProxy_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentSandbox(ctx context.Context, in *UpdateAgentSandboxRequest, opts ...grpc.CallOption) (*UpdateAgentSandboxResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentSandboxResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentSandbox_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) GetAgentNotify(ctx context.Context, in *GetAgentNotifyRequest, opts ...grpc.CallOption) (*GetAgentNotifyResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GetAgentNotifyResponse)
-	err := c.cc.Invoke(ctx, AgentService_GetAgentNotify_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) UpdateAgentNotifyEvents(ctx context.Context, in *UpdateAgentNotifyEventsRequest, opts ...grpc.CallOption) (*UpdateAgentNotifyEventsResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(UpdateAgentNotifyEventsResponse)
-	err := c.cc.Invoke(ctx, AgentService_UpdateAgentNotifyEvents_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SaveAgentNotifyChannel(ctx context.Context, in *SaveAgentNotifyChannelRequest, opts ...grpc.CallOption) (*SaveAgentNotifyChannelResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SaveAgentNotifyChannelResponse)
-	err := c.cc.Invoke(ctx, AgentService_SaveAgentNotifyChannel_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) SetAgentNotifyChannelEnabled(ctx context.Context, in *SetAgentNotifyChannelEnabledRequest, opts ...grpc.CallOption) (*SetAgentNotifyChannelEnabledResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(SetAgentNotifyChannelEnabledResponse)
-	err := c.cc.Invoke(ctx, AgentService_SetAgentNotifyChannelEnabled_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) DeleteAgentNotifyChannel(ctx context.Context, in *DeleteAgentNotifyChannelRequest, opts ...grpc.CallOption) (*DeleteAgentNotifyChannelResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(DeleteAgentNotifyChannelResponse)
-	err := c.cc.Invoke(ctx, AgentService_DeleteAgentNotifyChannel_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) ListAgentNotify(ctx context.Context, in *ListAgentNotifyRequest, opts ...grpc.CallOption) (*ListAgentNotifyResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ListAgentNotifyResponse)
-	err := c.cc.Invoke(ctx, AgentService_ListAgentNotify_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentServiceClient) TestAgentNotifyChannel(ctx context.Context, in *TestAgentNotifyChannelRequest, opts ...grpc.CallOption) (*TestAgentNotifyChannelResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(TestAgentNotifyChannelResponse)
-	err := c.cc.Invoke(ctx, AgentService_TestAgentNotifyChannel_FullMethodName, in, out, cOpts...)
+	out := new(AgentLimits)
+	err := c.cc.Invoke(ctx, AgentService_RefreshAgentThreadLimits_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1278,189 +400,59 @@ func (c *agentServiceClient) TestAgentNotifyChannel(ctx context.Context, in *Tes
 // All implementations must embed UnimplementedAgentServiceServer
 // for forward compatibility.
 //
-// Agent：Momoko 作为 ACP（Agent Client Protocol）客户端，在服务器上启动并控制 Claude Code、Codex 等 Agent。
-// 会话里的对话事件走 WebSocket（/api/v1/agent/ws），这里只有一元接口；发起一轮的接口立刻返回。
+// Agent 会话：会话就是 Agent 自己的会话，Momoko 只存会话的快照（索引和状态），内容只在 Agent 自己那里。
+// 打开哪个会话才读这一个会话的记录；正在跑的会话，新内容经 WebSocket /api/v1/agent/stream?thread=<会话 id>
+// 推送 AgentStreamMessage（省略 thread 只收列表变化），不落库。
 type AgentServiceServer interface {
-	// —— 选择器 ——
-	// 新会话 / 会话里 / 工作区默认值用的选项：每个 Agent 的供应商、模型、推理强度和权限模式
-	GetAgentOptions(context.Context, *GetAgentOptionsRequest) (*GetAgentOptionsResponse, error)
-	// 各管理标签的数量：自己的会话、工作区、MCP、技能，加上大家共用的供应商、运行时、通知
-	GetAgentOverview(context.Context, *GetAgentOverviewRequest) (*GetAgentOverviewResponse, error)
-	// —— 会话 ——
-	// 会话栏：我的未归档会话，按工作区分层
-	GetAgentSidebar(context.Context, *GetAgentSidebarRequest) (*GetAgentSidebarResponse, error)
-	// 会话列表（管理页）：状态筛选、标题搜索、分页，都在 SQL 里完成；只有自己的，all 为 true 时是所有人的（Agent 管理页）
-	ListAgentSessions(context.Context, *ListAgentSessionsRequest) (*ListAgentSessionsResponse, error)
+	// 会话列表（不含已归档的，除非指定）
+	ListAgentThreads(context.Context, *ListAgentThreadsRequest) (*ListAgentThreadsResponse, error)
+	GetAgentThread(context.Context, *GetAgentThreadRequest) (*AgentThread, error)
+	// 会话的记录：从 Agent 自己那里读这一个会话（Claude Code 读它的会话文件，Codex thread/read，ACP session/load）
+	GetAgentThreadHistory(context.Context, *GetAgentThreadHistoryRequest) (*AgentThreadHistory, error)
+	// 会话里一个子 Agent 自己的对话（打开它的时候读；Agent 不单独记的返回空，看推过来的就行）
+	GetAgentSubagentHistory(context.Context, *GetAgentSubagentHistoryRequest) (*AgentThreadHistory, error)
+	// 同步：列一次工作区（不给为主目录）里各个 Agent 自己的会话，新的加进来，在别处聊过的更新标题和时间
+	SyncAgentThreads(context.Context, *SyncAgentThreadsRequest) (*SyncAgentThreadsResponse, error)
+	// 进程在跑时会话现在的状态（排队的消息、建议、命令、限额……）
+	GetAgentLiveState(context.Context, *GetAgentLiveStateRequest) (*AgentLiveState, error)
 	// 新建会话并发出第一条消息
-	CreateAgentSession(context.Context, *CreateAgentSessionRequest) (*CreateAgentSessionResponse, error)
-	GetAgentSession(context.Context, *GetAgentSessionRequest) (*GetAgentSessionResponse, error)
-	// 会话的 Agent 进程（命令、进程号、内存、已运行），展开看时才读
-	GetAgentSessionProcess(context.Context, *GetAgentSessionProcessRequest) (*GetAgentSessionProcessResponse, error)
-	// 发一条消息，开始新的一轮；立刻返回，后续靠 WebSocket
-	PromptAgentSession(context.Context, *PromptAgentSessionRequest) (*PromptAgentSessionResponse, error)
-	// 停止当前这一轮
-	CancelAgentSession(context.Context, *CancelAgentSessionRequest) (*CancelAgentSessionResponse, error)
-	// 撤回一条排着队的消息（还没发出去的）
-	DeleteAgentQueuedPrompt(context.Context, *DeleteAgentQueuedPromptRequest) (*DeleteAgentQueuedPromptResponse, error)
-	// 排着队的一条马上发：能插进正在跑的一轮就插进去（ACP v2）；插不进去的停下这一轮，让它作为下一轮发出
-	SendAgentQueuedPrompt(context.Context, *SendAgentQueuedPromptRequest) (*SendAgentQueuedPromptResponse, error)
-	// 只停一项（ACP v2，它声明了能单独停时）：一个工具调用，或者一个子 Agent
-	StopAgentSessionItem(context.Context, *StopAgentSessionItemRequest) (*StopAgentSessionItemResponse, error)
-	// 回答批准卡片
-	ResolveAgentPermission(context.Context, *ResolveAgentPermissionRequest) (*ResolveAgentPermissionResponse, error)
-	// 切换权限模式 / 模型 / 推理强度
-	SetAgentSessionOption(context.Context, *SetAgentSessionOptionRequest) (*SetAgentSessionOptionResponse, error)
-	RenameAgentSession(context.Context, *RenameAgentSessionRequest) (*RenameAgentSessionResponse, error)
-	// 复刻对话；worktree 为 true 时放到自动命名的新工作树里
-	ForkAgentSession(context.Context, *ForkAgentSessionRequest) (*ForkAgentSessionResponse, error)
-	// 把复刻出来的会话移到外层
-	DetachAgentSession(context.Context, *DetachAgentSessionRequest) (*DetachAgentSessionResponse, error)
-	// 归档 / 取消归档（还在运行或等待批准的不能归档）
-	ArchiveAgentSessions(context.Context, *ArchiveAgentSessionsRequest) (*ArchiveAgentSessionsResponse, error)
-	DeleteAgentSessions(context.Context, *DeleteAgentSessionsRequest) (*DeleteAgentSessionsResponse, error)
-	// 删除全部归档会话
-	PurgeAgentSessions(context.Context, *PurgeAgentSessionsRequest) (*PurgeAgentSessionsResponse, error)
-	// 导出记录：返回会话的全部事件，由页面排版成 Markdown 下载
-	ExportAgentSessions(context.Context, *ExportAgentSessionsRequest) (*ExportAgentSessionsResponse, error)
-	// —— 右侧「Git」：会话目录本身是仓库，或者它下面几层里的几个仓库 ——
-	// repo 是仓库相对会话目录的路径（会话目录本身为空），文件路径都相对仓库。
-	// 每个仓库的状态：分支、上游和领先落后、进行中的合并 / 变基、暂存的 / 没暂存的 / 冲突的文件
-	GetAgentGitStatus(context.Context, *GetAgentGitStatusRequest) (*GetAgentGitStatusResponse, error)
-	// 一个文件的 diff：工作区的、暂存区的、冲突的、某次提交里的、某个储藏里的；head 是整个仓库相对 HEAD 的补丁（复制用）
-	GetAgentGitDiff(context.Context, *GetAgentGitDiffRequest) (*GetAgentGitDiffResponse, error)
-	// 文件：暂存、取消暂存、撤销工作区的改动、冲突里采用当前 / 传入、标记已解决、加进 .gitignore
-	UpdateAgentGitFiles(context.Context, *UpdateAgentGitFilesRequest) (*UpdateAgentGitFilesResponse, error)
-	// 按行（或整段）暂存、取消暂存、撤销
-	ApplyAgentGitLines(context.Context, *ApplyAgentGitLinesRequest) (*ApplyAgentGitLinesResponse, error)
-	// 提交
-	CommitAgentGit(context.Context, *CommitAgentGitRequest) (*CommitAgentGitResponse, error)
-	// 让会话的 Agent 写提交说明：在同一个 Agent 进程里另开一个一次性会话，不进对话
-	GenerateAgentGitMessage(context.Context, *GenerateAgentGitMessageRequest) (*GenerateAgentGitMessageResponse, error)
-	// 当前分支重置到某个提交（撤销上一次提交是软重置到 HEAD~1）
-	ResetAgentGit(context.Context, *ResetAgentGitRequest) (*ResetAgentGitResponse, error)
-	// 分支、远程分支、标签、远程仓库
-	ListAgentGitRefs(context.Context, *ListAgentGitRefsRequest) (*ListAgentGitRefsResponse, error)
-	// 分支和标签：切换、新建、改名、删除（本地 / 远程）、合并到当前、把当前变基到；新建、删除、推送标签
-	UpdateAgentGitRef(context.Context, *UpdateAgentGitRefRequest) (*UpdateAgentGitRefResponse, error)
-	// 获取、拉取、推送
-	SyncAgentGit(context.Context, *SyncAgentGitRequest) (*SyncAgentGitResponse, error)
-	// 远程仓库：添加、改地址、改名、删除
-	UpdateAgentGitRemote(context.Context, *UpdateAgentGitRemoteRequest) (*UpdateAgentGitRemoteResponse, error)
-	ListAgentGitStashes(context.Context, *ListAgentGitStashesRequest) (*ListAgentGitStashesResponse, error)
-	// 储藏：存、应用、弹出、删除
-	UpdateAgentGitStash(context.Context, *UpdateAgentGitStashRequest) (*UpdateAgentGitStashResponse, error)
-	// 拣选、还原一个提交；进行中的合并 / 变基 / 拣选 / 还原：继续、跳过、中止
-	RunAgentGitOperation(context.Context, *RunAgentGitOperationRequest) (*RunAgentGitOperationResponse, error)
-	// 提交历史（分页、搜说明、只看某个文件）
-	ListAgentGitLog(context.Context, *ListAgentGitLogRequest) (*ListAgentGitLogResponse, error)
-	// 一个提交（或储藏）的详情：完整说明、作者、改了哪些文件
-	GetAgentGitCommit(context.Context, *GetAgentGitCommitRequest) (*GetAgentGitCommitResponse, error)
-	// 在会话目录（或它下面的某个目录）初始化仓库
-	InitAgentGitRepo(context.Context, *InitAgentGitRepoRequest) (*InitAgentGitRepoResponse, error)
-	// 右侧「文件」：按目录懒加载
-	ListAgentSessionFiles(context.Context, *ListAgentSessionFilesRequest) (*ListAgentSessionFilesResponse, error)
-	// 打开文件（只读）
-	ReadAgentSessionFile(context.Context, *ReadAgentSessionFileRequest) (*ReadAgentSessionFileResponse, error)
-	// 会话或工作区里文件的下载地址（/api/v1/downloads/{凭证}，原样字节）：消息附件、工具调用产出的图片、
-	// 回复里引用的本机图片、文件页预览的文件都从这里取
-	CreateAgentFileDownloads(context.Context, *AgentFileDownloadsRequest) (*AgentFileDownloads, error)
-	// 上传文件（消息附件、技能压缩包）：标准的分片上传，先传到自己的暂存目录，用的时候按 upload_id 取走
-	CreateAgentUpload(context.Context, *AgentUploadRequest) (*UploadInfo, error)
-	// @ 引用文件：按文件名搜索会话目录（新会话还没有会话时按工作区搜）
-	SearchAgentFiles(context.Context, *SearchAgentFilesRequest) (*SearchAgentFilesResponse, error)
-	// —— 文件树里的编辑：有会话按会话目录，新会话页还没有会话时按工作区（和 @ 搜索一样给 session_id 或 workspace_id）——
-	// 保存文本文件：编辑后保存，或者新建一个文件
-	SaveAgentFile(context.Context, *SaveAgentFileRequest) (*SaveAgentFileResponse, error)
-	// 新建文件夹
-	CreateAgentDir(context.Context, *CreateAgentDirRequest) (*CreateAgentDirResponse, error)
-	// 改名或挪到另一个文件夹
-	MoveAgentFile(context.Context, *MoveAgentFileRequest) (*MoveAgentFileResponse, error)
-	// 删除文件或文件夹（整个删掉，不进回收站）
-	DeleteAgentFiles(context.Context, *DeleteAgentFilesRequest) (*DeleteAgentFilesResponse, error)
-	// HTML 预览的签名：iframe 按 /api/v1/public/agent/preview/{节点}/{签名}/{相对路径} 把目录当静态站点加载
-	GetAgentPreviewToken(context.Context, *GetAgentPreviewTokenRequest) (*GetAgentPreviewTokenResponse, error)
-	// —— 工作区 ——
-	ListAgentWorkspaces(context.Context, *ListAgentWorkspacesRequest) (*ListAgentWorkspacesResponse, error)
-	CreateAgentWorkspace(context.Context, *CreateAgentWorkspaceRequest) (*CreateAgentWorkspaceResponse, error)
-	UpdateAgentWorkspace(context.Context, *UpdateAgentWorkspaceRequest) (*UpdateAgentWorkspaceResponse, error)
-	// 移除工作区：只删记录，目录里的文件不动
-	DeleteAgentWorkspace(context.Context, *DeleteAgentWorkspaceRequest) (*DeleteAgentWorkspaceResponse, error)
-	// 「浏览」：列出服务器上某个目录下的子目录
-	ListAgentDirs(context.Context, *ListAgentDirsRequest) (*ListAgentDirsResponse, error)
-	// 「查看文件」：只读地列出工作区里的目录和文件
-	BrowseAgentWorkspace(context.Context, *BrowseAgentWorkspaceRequest) (*BrowseAgentWorkspaceResponse, error)
-	// 新会话页里打开工作区的文件（只读，和会话里打开文件一样的返回）
-	ReadAgentWorkspaceFile(context.Context, *ReadAgentWorkspaceFileRequest) (*ReadAgentSessionFileResponse, error)
-	// 项目指令文件（AGENTS.md / CLAUDE.md）；按目录读，新建工作区时目录还没有记录
-	GetAgentDocs(context.Context, *GetAgentDocsRequest) (*GetAgentDocsResponse, error)
-	// —— 模型供应商（第三方接口）：每个人自己的，加上管理员共享给他的 ——
-	ListAgentProviders(context.Context, *ListAgentProvidersRequest) (*ListAgentProvidersResponse, error)
-	// 第三方接口
-	CreateAgentProvider(context.Context, *CreateAgentProviderRequest) (*CreateAgentProviderResponse, error)
-	UpdateAgentProvider(context.Context, *UpdateAgentProviderRequest) (*UpdateAgentProviderResponse, error)
-	DeleteAgentProvider(context.Context, *DeleteAgentProviderRequest) (*DeleteAgentProviderResponse, error)
-	// 测试：用主模型发一条消息，供应商给的每种协议各发一次。有草稿测草稿（地址、密钥留空且有 id 时用已保存的），否则测已保存的
-	TestAgentProvider(context.Context, *TestAgentProviderRequest) (*TestAgentProviderResponse, error)
-	// 获取可用模型
-	FetchAgentProviderModels(context.Context, *FetchAgentProviderModelsRequest) (*FetchAgentProviderModelsResponse, error)
-	// 账户余额：只有能查余额的供应商类型（AgentVendor.balance）才有
-	GetAgentProviderBalance(context.Context, *GetAgentProviderBalanceRequest) (*GetAgentProviderBalanceResponse, error)
-	// —— MCP ——
-	ListAgentMcpServers(context.Context, *ListAgentMcpServersRequest) (*ListAgentMcpServersResponse, error)
-	CreateAgentMcpServer(context.Context, *CreateAgentMcpServerRequest) (*CreateAgentMcpServerResponse, error)
-	UpdateAgentMcpServer(context.Context, *UpdateAgentMcpServerRequest) (*UpdateAgentMcpServerResponse, error)
-	DeleteAgentMcpServer(context.Context, *DeleteAgentMcpServerRequest) (*DeleteAgentMcpServerResponse, error)
-	// 新会话默认开启的开关
-	SetAgentMcpDefault(context.Context, *SetAgentMcpDefaultRequest) (*SetAgentMcpDefaultResponse, error)
-	// 粘贴 mcpServers JSON 导入
-	ImportAgentMcpServers(context.Context, *ImportAgentMcpServersRequest) (*ImportAgentMcpServersResponse, error)
-	// —— 技能 ——
-	ListAgentSkills(context.Context, *ListAgentSkillsRequest) (*ListAgentSkillsResponse, error)
-	GetAgentSkill(context.Context, *GetAgentSkillRequest) (*GetAgentSkillResponse, error)
-	CreateAgentSkill(context.Context, *CreateAgentSkillRequest) (*CreateAgentSkillResponse, error)
-	UpdateAgentSkill(context.Context, *UpdateAgentSkillRequest) (*UpdateAgentSkillResponse, error)
-	DeleteAgentSkill(context.Context, *DeleteAgentSkillRequest) (*DeleteAgentSkillResponse, error)
-	SetAgentSkillEnabled(context.Context, *SetAgentSkillEnabledRequest) (*SetAgentSkillEnabledResponse, error)
-	// 导入：上传的压缩包、压缩包链接、Git 地址、服务器上已有的目录
-	ImportAgentSkill(context.Context, *ImportAgentSkillRequest) (*ImportAgentSkillResponse, error)
-	// Agent 管理页给共享的 MCP、技能选人用：所有用户的名称（要有 agent:admin）
-	ListAgentUsers(context.Context, *ListAgentUsersRequest) (*ListAgentUsersResponse, error)
-	// —— 运行时 ——
-	ListAgentRuntimes(context.Context, *ListAgentRuntimesRequest) (*ListAgentRuntimesResponse, error)
-	// 安装方式：Momoko 下载并更新 / 用服务器上已有的命令
-	SetAgentRuntimeMode(context.Context, *SetAgentRuntimeModeRequest) (*SetAgentRuntimeModeResponse, error)
-	// 重新检测
-	DetectAgentRuntime(context.Context, *DetectAgentRuntimeRequest) (*DetectAgentRuntimeResponse, error)
-	// 服务器上的登录：给检查时读到的模型设推理等级、最长上下文和最长输出
-	SetAgentRuntimeModels(context.Context, *SetAgentRuntimeModelsRequest) (*SetAgentRuntimeModelsResponse, error)
-	// 服务器上的登录：开一个会话切到这个模型，读 Agent 给它的推理等级（不保存，页面填进表单）
-	GetAgentRuntimeModelLevels(context.Context, *GetAgentRuntimeModelLevelsRequest) (*GetAgentRuntimeModelLevelsResponse, error)
-	// 检查更新；由 Momoko 下载的会直接更新到最新版本
-	UpdateAgentRuntime(context.Context, *UpdateAgentRuntimeRequest) (*UpdateAgentRuntimeResponse, error)
-	// 添加其它 ACP Agent
-	CreateAgentRuntime(context.Context, *CreateAgentRuntimeRequest) (*CreateAgentRuntimeResponse, error)
-	DeleteAgentRuntime(context.Context, *DeleteAgentRuntimeRequest) (*DeleteAgentRuntimeResponse, error)
-	// 同时运行的进程上限、空闲后结束进程
-	UpdateAgentRunSettings(context.Context, *UpdateAgentRunSettingsRequest) (*UpdateAgentRunSettingsResponse, error)
-	// 服务器上的登录走的代理（只有 Linux 能配）：检查、会话、登录终端、下载和更新都经它，别的路都断掉
-	SetAgentRuntimeProxy(context.Context, *SetAgentRuntimeProxyRequest) (*SetAgentRuntimeProxyResponse, error)
-	// 试一下代理：在沙箱里经它请求要用的那一家（官方账户是 Agent 的官方地址，第三方接口是接口地址）
-	TestAgentProxy(context.Context, *TestAgentProxyRequest) (*TestAgentProxyResponse, error)
-	// 沙箱用的 sing-box：没下载时下载最新版本，下载过时更新到最新版本（只有 Linux）
-	UpdateAgentSandbox(context.Context, *UpdateAgentSandboxRequest) (*UpdateAgentSandboxResponse, error)
-	// —— 通知：每个人自己的 ——
-	GetAgentNotify(context.Context, *GetAgentNotifyRequest) (*GetAgentNotifyResponse, error)
-	// 三个时机开关
-	UpdateAgentNotifyEvents(context.Context, *UpdateAgentNotifyEventsRequest) (*UpdateAgentNotifyEventsResponse, error)
-	// 保存某种通知方式的配置，保存后自动启用
-	SaveAgentNotifyChannel(context.Context, *SaveAgentNotifyChannelRequest) (*SaveAgentNotifyChannelResponse, error)
-	SetAgentNotifyChannelEnabled(context.Context, *SetAgentNotifyChannelEnabledRequest) (*SetAgentNotifyChannelEnabledResponse, error)
-	// 移除某种通知方式的配置
-	DeleteAgentNotifyChannel(context.Context, *DeleteAgentNotifyChannelRequest) (*DeleteAgentNotifyChannelResponse, error)
-	// 所有人的通知设置（Agent 管理页，要有 agent:admin）：只列设置过通知方式的人，密钥只给脱敏值
-	ListAgentNotify(context.Context, *ListAgentNotifyRequest) (*ListAgentNotifyResponse, error)
-	// 发一条测试；fields 为空时用已保存的配置
-	TestAgentNotifyChannel(context.Context, *TestAgentNotifyChannelRequest) (*TestAgentNotifyChannelResponse, error)
+	CreateAgentThread(context.Context, *CreateAgentThreadRequest) (*AgentThread, error)
+	// 发消息：没在跑时开始一轮，在跑时排队
+	SendAgentMessage(context.Context, *SendAgentMessageRequest) (*SendAgentMessageResponse, error)
+	// 插进正在进行的这一轮
+	SteerAgentThread(context.Context, *SteerAgentThreadRequest) (*SteerAgentThreadResponse, error)
+	// 撤回排队的消息
+	WithdrawAgentMessage(context.Context, *WithdrawAgentMessageRequest) (*WithdrawAgentMessageResponse, error)
+	// 排队的消息马上发：能插话的插进这一轮，不能的停下这一轮再发
+	SendQueuedAgentMessage(context.Context, *SendQueuedAgentMessageRequest) (*SendQueuedAgentMessageResponse, error)
+	InterruptAgentThread(context.Context, *InterruptAgentThreadRequest) (*InterruptAgentThreadResponse, error)
+	// 回应批准、计划确认、提问、权限申请
+	RespondAgentRequest(context.Context, *RespondAgentRequestRequest) (*RespondAgentRequestResponse, error)
+	// 停一个后台任务或子 Agent
+	StopAgentTask(context.Context, *StopAgentTaskRequest) (*StopAgentTaskResponse, error)
+	// 换账户、模型、推理强度、权限模式
+	UpdateAgentThreadOptions(context.Context, *UpdateAgentThreadOptionsRequest) (*AgentThread, error)
+	RenameAgentThread(context.Context, *RenameAgentThreadRequest) (*RenameAgentThreadResponse, error)
+	PinAgentThread(context.Context, *PinAgentThreadRequest) (*PinAgentThreadResponse, error)
+	// 归档或取消归档；在跑的不能归档
+	ArchiveAgentThreads(context.Context, *ArchiveAgentThreadsRequest) (*ArchiveAgentThreadsResponse, error)
+	// 删除会话：Agent 自己的会话、Momoko 的快照、附件、临时目录、独立工作树一起删；在跑的不删
+	DeleteAgentThreads(context.Context, *DeleteAgentThreadsRequest) (*DeleteAgentThreadsResponse, error)
+	// 复刻：到某条用户消息为止（不给就是整段）
+	ForkAgentThread(context.Context, *ForkAgentThreadRequest) (*AgentThread, error)
+	// 退回到某一轮开始前会还原哪些文件（Agent 自己能按消息还原文件时）
+	PreviewAgentRewind(context.Context, *PreviewAgentRewindRequest) (*PreviewAgentRewindResponse, error)
+	// 退回到某一轮开始前：对话、文件，按 Agent 自己能做的；退回对话时给了 text 就把它作为新消息发出（改旧消息再发）
+	RewindAgentThread(context.Context, *RewindAgentThreadRequest) (*RewindAgentThreadResponse, error)
+	// 让 Agent 审查
+	ReviewAgentThread(context.Context, *ReviewAgentThreadRequest) (*ReviewAgentThreadResponse, error)
+	CompactAgentThread(context.Context, *CompactAgentThreadRequest) (*CompactAgentThreadResponse, error)
+	// 上下文明细（只在打开上下文面板和每轮结束时读）
+	GetAgentContextUsage(context.Context, *GetAgentContextUsageRequest) (*AgentContextUsage, error)
+	SetAgentGoal(context.Context, *SetAgentGoalRequest) (*AgentGoal, error)
+	ClearAgentGoal(context.Context, *ClearAgentGoalRequest) (*ClearAgentGoalResponse, error)
+	// 刷新会话用的官方账号的用量限额（用户点了才读）：Momoko 直接读 Agent 登录的账户，存进 Agent 的那一份；用第三方接口的会话没有
+	RefreshAgentThreadLimits(context.Context, *RefreshAgentThreadLimitsRequest) (*AgentLimits, error)
 	mustEmbedUnimplementedAgentServiceServer()
 }
 
@@ -1471,293 +463,89 @@ type AgentServiceServer interface {
 // pointer dereference when methods are called.
 type UnimplementedAgentServiceServer struct{}
 
-func (UnimplementedAgentServiceServer) GetAgentOptions(context.Context, *GetAgentOptionsRequest) (*GetAgentOptionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentOptions not implemented")
+func (UnimplementedAgentServiceServer) ListAgentThreads(context.Context, *ListAgentThreadsRequest) (*ListAgentThreadsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListAgentThreads not implemented")
 }
-func (UnimplementedAgentServiceServer) GetAgentOverview(context.Context, *GetAgentOverviewRequest) (*GetAgentOverviewResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentOverview not implemented")
+func (UnimplementedAgentServiceServer) GetAgentThread(context.Context, *GetAgentThreadRequest) (*AgentThread, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) GetAgentSidebar(context.Context, *GetAgentSidebarRequest) (*GetAgentSidebarResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentSidebar not implemented")
+func (UnimplementedAgentServiceServer) GetAgentThreadHistory(context.Context, *GetAgentThreadHistoryRequest) (*AgentThreadHistory, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAgentThreadHistory not implemented")
 }
-func (UnimplementedAgentServiceServer) ListAgentSessions(context.Context, *ListAgentSessionsRequest) (*ListAgentSessionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentSessions not implemented")
+func (UnimplementedAgentServiceServer) GetAgentSubagentHistory(context.Context, *GetAgentSubagentHistoryRequest) (*AgentThreadHistory, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAgentSubagentHistory not implemented")
 }
-func (UnimplementedAgentServiceServer) CreateAgentSession(context.Context, *CreateAgentSessionRequest) (*CreateAgentSessionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateAgentSession not implemented")
+func (UnimplementedAgentServiceServer) SyncAgentThreads(context.Context, *SyncAgentThreadsRequest) (*SyncAgentThreadsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SyncAgentThreads not implemented")
 }
-func (UnimplementedAgentServiceServer) GetAgentSession(context.Context, *GetAgentSessionRequest) (*GetAgentSessionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentSession not implemented")
+func (UnimplementedAgentServiceServer) GetAgentLiveState(context.Context, *GetAgentLiveStateRequest) (*AgentLiveState, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAgentLiveState not implemented")
 }
-func (UnimplementedAgentServiceServer) GetAgentSessionProcess(context.Context, *GetAgentSessionProcessRequest) (*GetAgentSessionProcessResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentSessionProcess not implemented")
+func (UnimplementedAgentServiceServer) CreateAgentThread(context.Context, *CreateAgentThreadRequest) (*AgentThread, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) PromptAgentSession(context.Context, *PromptAgentSessionRequest) (*PromptAgentSessionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method PromptAgentSession not implemented")
+func (UnimplementedAgentServiceServer) SendAgentMessage(context.Context, *SendAgentMessageRequest) (*SendAgentMessageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SendAgentMessage not implemented")
 }
-func (UnimplementedAgentServiceServer) CancelAgentSession(context.Context, *CancelAgentSessionRequest) (*CancelAgentSessionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CancelAgentSession not implemented")
+func (UnimplementedAgentServiceServer) SteerAgentThread(context.Context, *SteerAgentThreadRequest) (*SteerAgentThreadResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SteerAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) DeleteAgentQueuedPrompt(context.Context, *DeleteAgentQueuedPromptRequest) (*DeleteAgentQueuedPromptResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteAgentQueuedPrompt not implemented")
+func (UnimplementedAgentServiceServer) WithdrawAgentMessage(context.Context, *WithdrawAgentMessageRequest) (*WithdrawAgentMessageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method WithdrawAgentMessage not implemented")
 }
-func (UnimplementedAgentServiceServer) SendAgentQueuedPrompt(context.Context, *SendAgentQueuedPromptRequest) (*SendAgentQueuedPromptResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SendAgentQueuedPrompt not implemented")
+func (UnimplementedAgentServiceServer) SendQueuedAgentMessage(context.Context, *SendQueuedAgentMessageRequest) (*SendQueuedAgentMessageResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method SendQueuedAgentMessage not implemented")
 }
-func (UnimplementedAgentServiceServer) StopAgentSessionItem(context.Context, *StopAgentSessionItemRequest) (*StopAgentSessionItemResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method StopAgentSessionItem not implemented")
+func (UnimplementedAgentServiceServer) InterruptAgentThread(context.Context, *InterruptAgentThreadRequest) (*InterruptAgentThreadResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method InterruptAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) ResolveAgentPermission(context.Context, *ResolveAgentPermissionRequest) (*ResolveAgentPermissionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ResolveAgentPermission not implemented")
+func (UnimplementedAgentServiceServer) RespondAgentRequest(context.Context, *RespondAgentRequestRequest) (*RespondAgentRequestResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RespondAgentRequest not implemented")
 }
-func (UnimplementedAgentServiceServer) SetAgentSessionOption(context.Context, *SetAgentSessionOptionRequest) (*SetAgentSessionOptionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SetAgentSessionOption not implemented")
+func (UnimplementedAgentServiceServer) StopAgentTask(context.Context, *StopAgentTaskRequest) (*StopAgentTaskResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method StopAgentTask not implemented")
 }
-func (UnimplementedAgentServiceServer) RenameAgentSession(context.Context, *RenameAgentSessionRequest) (*RenameAgentSessionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method RenameAgentSession not implemented")
+func (UnimplementedAgentServiceServer) UpdateAgentThreadOptions(context.Context, *UpdateAgentThreadOptionsRequest) (*AgentThread, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateAgentThreadOptions not implemented")
 }
-func (UnimplementedAgentServiceServer) ForkAgentSession(context.Context, *ForkAgentSessionRequest) (*ForkAgentSessionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ForkAgentSession not implemented")
+func (UnimplementedAgentServiceServer) RenameAgentThread(context.Context, *RenameAgentThreadRequest) (*RenameAgentThreadResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RenameAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) DetachAgentSession(context.Context, *DetachAgentSessionRequest) (*DetachAgentSessionResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DetachAgentSession not implemented")
+func (UnimplementedAgentServiceServer) PinAgentThread(context.Context, *PinAgentThreadRequest) (*PinAgentThreadResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PinAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) ArchiveAgentSessions(context.Context, *ArchiveAgentSessionsRequest) (*ArchiveAgentSessionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ArchiveAgentSessions not implemented")
+func (UnimplementedAgentServiceServer) ArchiveAgentThreads(context.Context, *ArchiveAgentThreadsRequest) (*ArchiveAgentThreadsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ArchiveAgentThreads not implemented")
 }
-func (UnimplementedAgentServiceServer) DeleteAgentSessions(context.Context, *DeleteAgentSessionsRequest) (*DeleteAgentSessionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteAgentSessions not implemented")
+func (UnimplementedAgentServiceServer) DeleteAgentThreads(context.Context, *DeleteAgentThreadsRequest) (*DeleteAgentThreadsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteAgentThreads not implemented")
 }
-func (UnimplementedAgentServiceServer) PurgeAgentSessions(context.Context, *PurgeAgentSessionsRequest) (*PurgeAgentSessionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method PurgeAgentSessions not implemented")
+func (UnimplementedAgentServiceServer) ForkAgentThread(context.Context, *ForkAgentThreadRequest) (*AgentThread, error) {
+	return nil, status.Error(codes.Unimplemented, "method ForkAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) ExportAgentSessions(context.Context, *ExportAgentSessionsRequest) (*ExportAgentSessionsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ExportAgentSessions not implemented")
+func (UnimplementedAgentServiceServer) PreviewAgentRewind(context.Context, *PreviewAgentRewindRequest) (*PreviewAgentRewindResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewAgentRewind not implemented")
 }
-func (UnimplementedAgentServiceServer) GetAgentGitStatus(context.Context, *GetAgentGitStatusRequest) (*GetAgentGitStatusResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentGitStatus not implemented")
+func (UnimplementedAgentServiceServer) RewindAgentThread(context.Context, *RewindAgentThreadRequest) (*RewindAgentThreadResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method RewindAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) GetAgentGitDiff(context.Context, *GetAgentGitDiffRequest) (*GetAgentGitDiffResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentGitDiff not implemented")
+func (UnimplementedAgentServiceServer) ReviewAgentThread(context.Context, *ReviewAgentThreadRequest) (*ReviewAgentThreadResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReviewAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) UpdateAgentGitFiles(context.Context, *UpdateAgentGitFilesRequest) (*UpdateAgentGitFilesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentGitFiles not implemented")
+func (UnimplementedAgentServiceServer) CompactAgentThread(context.Context, *CompactAgentThreadRequest) (*CompactAgentThreadResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CompactAgentThread not implemented")
 }
-func (UnimplementedAgentServiceServer) ApplyAgentGitLines(context.Context, *ApplyAgentGitLinesRequest) (*ApplyAgentGitLinesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ApplyAgentGitLines not implemented")
+func (UnimplementedAgentServiceServer) GetAgentContextUsage(context.Context, *GetAgentContextUsageRequest) (*AgentContextUsage, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAgentContextUsage not implemented")
 }
-func (UnimplementedAgentServiceServer) CommitAgentGit(context.Context, *CommitAgentGitRequest) (*CommitAgentGitResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CommitAgentGit not implemented")
+func (UnimplementedAgentServiceServer) SetAgentGoal(context.Context, *SetAgentGoalRequest) (*AgentGoal, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetAgentGoal not implemented")
 }
-func (UnimplementedAgentServiceServer) GenerateAgentGitMessage(context.Context, *GenerateAgentGitMessageRequest) (*GenerateAgentGitMessageResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GenerateAgentGitMessage not implemented")
+func (UnimplementedAgentServiceServer) ClearAgentGoal(context.Context, *ClearAgentGoalRequest) (*ClearAgentGoalResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ClearAgentGoal not implemented")
 }
-func (UnimplementedAgentServiceServer) ResetAgentGit(context.Context, *ResetAgentGitRequest) (*ResetAgentGitResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ResetAgentGit not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentGitRefs(context.Context, *ListAgentGitRefsRequest) (*ListAgentGitRefsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentGitRefs not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentGitRef(context.Context, *UpdateAgentGitRefRequest) (*UpdateAgentGitRefResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentGitRef not implemented")
-}
-func (UnimplementedAgentServiceServer) SyncAgentGit(context.Context, *SyncAgentGitRequest) (*SyncAgentGitResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SyncAgentGit not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentGitRemote(context.Context, *UpdateAgentGitRemoteRequest) (*UpdateAgentGitRemoteResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentGitRemote not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentGitStashes(context.Context, *ListAgentGitStashesRequest) (*ListAgentGitStashesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentGitStashes not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentGitStash(context.Context, *UpdateAgentGitStashRequest) (*UpdateAgentGitStashResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentGitStash not implemented")
-}
-func (UnimplementedAgentServiceServer) RunAgentGitOperation(context.Context, *RunAgentGitOperationRequest) (*RunAgentGitOperationResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method RunAgentGitOperation not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentGitLog(context.Context, *ListAgentGitLogRequest) (*ListAgentGitLogResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentGitLog not implemented")
-}
-func (UnimplementedAgentServiceServer) GetAgentGitCommit(context.Context, *GetAgentGitCommitRequest) (*GetAgentGitCommitResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentGitCommit not implemented")
-}
-func (UnimplementedAgentServiceServer) InitAgentGitRepo(context.Context, *InitAgentGitRepoRequest) (*InitAgentGitRepoResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method InitAgentGitRepo not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentSessionFiles(context.Context, *ListAgentSessionFilesRequest) (*ListAgentSessionFilesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentSessionFiles not implemented")
-}
-func (UnimplementedAgentServiceServer) ReadAgentSessionFile(context.Context, *ReadAgentSessionFileRequest) (*ReadAgentSessionFileResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReadAgentSessionFile not implemented")
-}
-func (UnimplementedAgentServiceServer) CreateAgentFileDownloads(context.Context, *AgentFileDownloadsRequest) (*AgentFileDownloads, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateAgentFileDownloads not implemented")
-}
-func (UnimplementedAgentServiceServer) CreateAgentUpload(context.Context, *AgentUploadRequest) (*UploadInfo, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateAgentUpload not implemented")
-}
-func (UnimplementedAgentServiceServer) SearchAgentFiles(context.Context, *SearchAgentFilesRequest) (*SearchAgentFilesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SearchAgentFiles not implemented")
-}
-func (UnimplementedAgentServiceServer) SaveAgentFile(context.Context, *SaveAgentFileRequest) (*SaveAgentFileResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SaveAgentFile not implemented")
-}
-func (UnimplementedAgentServiceServer) CreateAgentDir(context.Context, *CreateAgentDirRequest) (*CreateAgentDirResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateAgentDir not implemented")
-}
-func (UnimplementedAgentServiceServer) MoveAgentFile(context.Context, *MoveAgentFileRequest) (*MoveAgentFileResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method MoveAgentFile not implemented")
-}
-func (UnimplementedAgentServiceServer) DeleteAgentFiles(context.Context, *DeleteAgentFilesRequest) (*DeleteAgentFilesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteAgentFiles not implemented")
-}
-func (UnimplementedAgentServiceServer) GetAgentPreviewToken(context.Context, *GetAgentPreviewTokenRequest) (*GetAgentPreviewTokenResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentPreviewToken not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentWorkspaces(context.Context, *ListAgentWorkspacesRequest) (*ListAgentWorkspacesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentWorkspaces not implemented")
-}
-func (UnimplementedAgentServiceServer) CreateAgentWorkspace(context.Context, *CreateAgentWorkspaceRequest) (*CreateAgentWorkspaceResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateAgentWorkspace not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentWorkspace(context.Context, *UpdateAgentWorkspaceRequest) (*UpdateAgentWorkspaceResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentWorkspace not implemented")
-}
-func (UnimplementedAgentServiceServer) DeleteAgentWorkspace(context.Context, *DeleteAgentWorkspaceRequest) (*DeleteAgentWorkspaceResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteAgentWorkspace not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentDirs(context.Context, *ListAgentDirsRequest) (*ListAgentDirsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentDirs not implemented")
-}
-func (UnimplementedAgentServiceServer) BrowseAgentWorkspace(context.Context, *BrowseAgentWorkspaceRequest) (*BrowseAgentWorkspaceResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method BrowseAgentWorkspace not implemented")
-}
-func (UnimplementedAgentServiceServer) ReadAgentWorkspaceFile(context.Context, *ReadAgentWorkspaceFileRequest) (*ReadAgentSessionFileResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReadAgentWorkspaceFile not implemented")
-}
-func (UnimplementedAgentServiceServer) GetAgentDocs(context.Context, *GetAgentDocsRequest) (*GetAgentDocsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentDocs not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentProviders(context.Context, *ListAgentProvidersRequest) (*ListAgentProvidersResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentProviders not implemented")
-}
-func (UnimplementedAgentServiceServer) CreateAgentProvider(context.Context, *CreateAgentProviderRequest) (*CreateAgentProviderResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateAgentProvider not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentProvider(context.Context, *UpdateAgentProviderRequest) (*UpdateAgentProviderResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentProvider not implemented")
-}
-func (UnimplementedAgentServiceServer) DeleteAgentProvider(context.Context, *DeleteAgentProviderRequest) (*DeleteAgentProviderResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteAgentProvider not implemented")
-}
-func (UnimplementedAgentServiceServer) TestAgentProvider(context.Context, *TestAgentProviderRequest) (*TestAgentProviderResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method TestAgentProvider not implemented")
-}
-func (UnimplementedAgentServiceServer) FetchAgentProviderModels(context.Context, *FetchAgentProviderModelsRequest) (*FetchAgentProviderModelsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method FetchAgentProviderModels not implemented")
-}
-func (UnimplementedAgentServiceServer) GetAgentProviderBalance(context.Context, *GetAgentProviderBalanceRequest) (*GetAgentProviderBalanceResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentProviderBalance not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentMcpServers(context.Context, *ListAgentMcpServersRequest) (*ListAgentMcpServersResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentMcpServers not implemented")
-}
-func (UnimplementedAgentServiceServer) CreateAgentMcpServer(context.Context, *CreateAgentMcpServerRequest) (*CreateAgentMcpServerResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateAgentMcpServer not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentMcpServer(context.Context, *UpdateAgentMcpServerRequest) (*UpdateAgentMcpServerResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentMcpServer not implemented")
-}
-func (UnimplementedAgentServiceServer) DeleteAgentMcpServer(context.Context, *DeleteAgentMcpServerRequest) (*DeleteAgentMcpServerResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteAgentMcpServer not implemented")
-}
-func (UnimplementedAgentServiceServer) SetAgentMcpDefault(context.Context, *SetAgentMcpDefaultRequest) (*SetAgentMcpDefaultResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SetAgentMcpDefault not implemented")
-}
-func (UnimplementedAgentServiceServer) ImportAgentMcpServers(context.Context, *ImportAgentMcpServersRequest) (*ImportAgentMcpServersResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ImportAgentMcpServers not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentSkills(context.Context, *ListAgentSkillsRequest) (*ListAgentSkillsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentSkills not implemented")
-}
-func (UnimplementedAgentServiceServer) GetAgentSkill(context.Context, *GetAgentSkillRequest) (*GetAgentSkillResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentSkill not implemented")
-}
-func (UnimplementedAgentServiceServer) CreateAgentSkill(context.Context, *CreateAgentSkillRequest) (*CreateAgentSkillResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateAgentSkill not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentSkill(context.Context, *UpdateAgentSkillRequest) (*UpdateAgentSkillResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentSkill not implemented")
-}
-func (UnimplementedAgentServiceServer) DeleteAgentSkill(context.Context, *DeleteAgentSkillRequest) (*DeleteAgentSkillResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteAgentSkill not implemented")
-}
-func (UnimplementedAgentServiceServer) SetAgentSkillEnabled(context.Context, *SetAgentSkillEnabledRequest) (*SetAgentSkillEnabledResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SetAgentSkillEnabled not implemented")
-}
-func (UnimplementedAgentServiceServer) ImportAgentSkill(context.Context, *ImportAgentSkillRequest) (*ImportAgentSkillResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ImportAgentSkill not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentUsers(context.Context, *ListAgentUsersRequest) (*ListAgentUsersResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentUsers not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentRuntimes(context.Context, *ListAgentRuntimesRequest) (*ListAgentRuntimesResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentRuntimes not implemented")
-}
-func (UnimplementedAgentServiceServer) SetAgentRuntimeMode(context.Context, *SetAgentRuntimeModeRequest) (*SetAgentRuntimeModeResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SetAgentRuntimeMode not implemented")
-}
-func (UnimplementedAgentServiceServer) DetectAgentRuntime(context.Context, *DetectAgentRuntimeRequest) (*DetectAgentRuntimeResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DetectAgentRuntime not implemented")
-}
-func (UnimplementedAgentServiceServer) SetAgentRuntimeModels(context.Context, *SetAgentRuntimeModelsRequest) (*SetAgentRuntimeModelsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SetAgentRuntimeModels not implemented")
-}
-func (UnimplementedAgentServiceServer) GetAgentRuntimeModelLevels(context.Context, *GetAgentRuntimeModelLevelsRequest) (*GetAgentRuntimeModelLevelsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentRuntimeModelLevels not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentRuntime(context.Context, *UpdateAgentRuntimeRequest) (*UpdateAgentRuntimeResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentRuntime not implemented")
-}
-func (UnimplementedAgentServiceServer) CreateAgentRuntime(context.Context, *CreateAgentRuntimeRequest) (*CreateAgentRuntimeResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateAgentRuntime not implemented")
-}
-func (UnimplementedAgentServiceServer) DeleteAgentRuntime(context.Context, *DeleteAgentRuntimeRequest) (*DeleteAgentRuntimeResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteAgentRuntime not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentRunSettings(context.Context, *UpdateAgentRunSettingsRequest) (*UpdateAgentRunSettingsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentRunSettings not implemented")
-}
-func (UnimplementedAgentServiceServer) SetAgentRuntimeProxy(context.Context, *SetAgentRuntimeProxyRequest) (*SetAgentRuntimeProxyResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SetAgentRuntimeProxy not implemented")
-}
-func (UnimplementedAgentServiceServer) TestAgentProxy(context.Context, *TestAgentProxyRequest) (*TestAgentProxyResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method TestAgentProxy not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentSandbox(context.Context, *UpdateAgentSandboxRequest) (*UpdateAgentSandboxResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentSandbox not implemented")
-}
-func (UnimplementedAgentServiceServer) GetAgentNotify(context.Context, *GetAgentNotifyRequest) (*GetAgentNotifyResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method GetAgentNotify not implemented")
-}
-func (UnimplementedAgentServiceServer) UpdateAgentNotifyEvents(context.Context, *UpdateAgentNotifyEventsRequest) (*UpdateAgentNotifyEventsResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method UpdateAgentNotifyEvents not implemented")
-}
-func (UnimplementedAgentServiceServer) SaveAgentNotifyChannel(context.Context, *SaveAgentNotifyChannelRequest) (*SaveAgentNotifyChannelResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SaveAgentNotifyChannel not implemented")
-}
-func (UnimplementedAgentServiceServer) SetAgentNotifyChannelEnabled(context.Context, *SetAgentNotifyChannelEnabledRequest) (*SetAgentNotifyChannelEnabledResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method SetAgentNotifyChannelEnabled not implemented")
-}
-func (UnimplementedAgentServiceServer) DeleteAgentNotifyChannel(context.Context, *DeleteAgentNotifyChannelRequest) (*DeleteAgentNotifyChannelResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method DeleteAgentNotifyChannel not implemented")
-}
-func (UnimplementedAgentServiceServer) ListAgentNotify(context.Context, *ListAgentNotifyRequest) (*ListAgentNotifyResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ListAgentNotify not implemented")
-}
-func (UnimplementedAgentServiceServer) TestAgentNotifyChannel(context.Context, *TestAgentNotifyChannelRequest) (*TestAgentNotifyChannelResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method TestAgentNotifyChannel not implemented")
+func (UnimplementedAgentServiceServer) RefreshAgentThreadLimits(context.Context, *RefreshAgentThreadLimitsRequest) (*AgentLimits, error) {
+	return nil, status.Error(codes.Unimplemented, "method RefreshAgentThreadLimits not implemented")
 }
 func (UnimplementedAgentServiceServer) mustEmbedUnimplementedAgentServiceServer() {}
 func (UnimplementedAgentServiceServer) testEmbeddedByValue()                      {}
@@ -1780,1730 +568,506 @@ func RegisterAgentServiceServer(s grpc.ServiceRegistrar, srv AgentServiceServer)
 	s.RegisterService(&AgentService_ServiceDesc, srv)
 }
 
-func _AgentService_GetAgentOptions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentOptionsRequest)
+func _AgentService_ListAgentThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListAgentThreadsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentOptions(ctx, in)
+		return srv.(AgentServiceServer).ListAgentThreads(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_GetAgentOptions_FullMethodName,
+		FullMethod: AgentService_ListAgentThreads_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentOptions(ctx, req.(*GetAgentOptionsRequest))
+		return srv.(AgentServiceServer).ListAgentThreads(ctx, req.(*ListAgentThreadsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_GetAgentOverview_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentOverviewRequest)
+func _AgentService_GetAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentOverview(ctx, in)
+		return srv.(AgentServiceServer).GetAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_GetAgentOverview_FullMethodName,
+		FullMethod: AgentService_GetAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentOverview(ctx, req.(*GetAgentOverviewRequest))
+		return srv.(AgentServiceServer).GetAgentThread(ctx, req.(*GetAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_GetAgentSidebar_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentSidebarRequest)
+func _AgentService_GetAgentThreadHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAgentThreadHistoryRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentSidebar(ctx, in)
+		return srv.(AgentServiceServer).GetAgentThreadHistory(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_GetAgentSidebar_FullMethodName,
+		FullMethod: AgentService_GetAgentThreadHistory_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentSidebar(ctx, req.(*GetAgentSidebarRequest))
+		return srv.(AgentServiceServer).GetAgentThreadHistory(ctx, req.(*GetAgentThreadHistoryRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_ListAgentSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentSessionsRequest)
+func _AgentService_GetAgentSubagentHistory_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAgentSubagentHistoryRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentSessions(ctx, in)
+		return srv.(AgentServiceServer).GetAgentSubagentHistory(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_ListAgentSessions_FullMethodName,
+		FullMethod: AgentService_GetAgentSubagentHistory_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentSessions(ctx, req.(*ListAgentSessionsRequest))
+		return srv.(AgentServiceServer).GetAgentSubagentHistory(ctx, req.(*GetAgentSubagentHistoryRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_CreateAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateAgentSessionRequest)
+func _AgentService_SyncAgentThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SyncAgentThreadsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).CreateAgentSession(ctx, in)
+		return srv.(AgentServiceServer).SyncAgentThreads(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_CreateAgentSession_FullMethodName,
+		FullMethod: AgentService_SyncAgentThreads_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CreateAgentSession(ctx, req.(*CreateAgentSessionRequest))
+		return srv.(AgentServiceServer).SyncAgentThreads(ctx, req.(*SyncAgentThreadsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_GetAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentSessionRequest)
+func _AgentService_GetAgentLiveState_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAgentLiveStateRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentSession(ctx, in)
+		return srv.(AgentServiceServer).GetAgentLiveState(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_GetAgentSession_FullMethodName,
+		FullMethod: AgentService_GetAgentLiveState_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentSession(ctx, req.(*GetAgentSessionRequest))
+		return srv.(AgentServiceServer).GetAgentLiveState(ctx, req.(*GetAgentLiveStateRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_GetAgentSessionProcess_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentSessionProcessRequest)
+func _AgentService_CreateAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentSessionProcess(ctx, in)
+		return srv.(AgentServiceServer).CreateAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_GetAgentSessionProcess_FullMethodName,
+		FullMethod: AgentService_CreateAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentSessionProcess(ctx, req.(*GetAgentSessionProcessRequest))
+		return srv.(AgentServiceServer).CreateAgentThread(ctx, req.(*CreateAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_PromptAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PromptAgentSessionRequest)
+func _AgentService_SendAgentMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SendAgentMessageRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).PromptAgentSession(ctx, in)
+		return srv.(AgentServiceServer).SendAgentMessage(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_PromptAgentSession_FullMethodName,
+		FullMethod: AgentService_SendAgentMessage_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).PromptAgentSession(ctx, req.(*PromptAgentSessionRequest))
+		return srv.(AgentServiceServer).SendAgentMessage(ctx, req.(*SendAgentMessageRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_CancelAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CancelAgentSessionRequest)
+func _AgentService_SteerAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SteerAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).CancelAgentSession(ctx, in)
+		return srv.(AgentServiceServer).SteerAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_CancelAgentSession_FullMethodName,
+		FullMethod: AgentService_SteerAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CancelAgentSession(ctx, req.(*CancelAgentSessionRequest))
+		return srv.(AgentServiceServer).SteerAgentThread(ctx, req.(*SteerAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_DeleteAgentQueuedPrompt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteAgentQueuedPromptRequest)
+func _AgentService_WithdrawAgentMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WithdrawAgentMessageRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).DeleteAgentQueuedPrompt(ctx, in)
+		return srv.(AgentServiceServer).WithdrawAgentMessage(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_DeleteAgentQueuedPrompt_FullMethodName,
+		FullMethod: AgentService_WithdrawAgentMessage_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DeleteAgentQueuedPrompt(ctx, req.(*DeleteAgentQueuedPromptRequest))
+		return srv.(AgentServiceServer).WithdrawAgentMessage(ctx, req.(*WithdrawAgentMessageRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_SendAgentQueuedPrompt_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SendAgentQueuedPromptRequest)
+func _AgentService_SendQueuedAgentMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SendQueuedAgentMessageRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).SendAgentQueuedPrompt(ctx, in)
+		return srv.(AgentServiceServer).SendQueuedAgentMessage(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_SendAgentQueuedPrompt_FullMethodName,
+		FullMethod: AgentService_SendQueuedAgentMessage_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SendAgentQueuedPrompt(ctx, req.(*SendAgentQueuedPromptRequest))
+		return srv.(AgentServiceServer).SendQueuedAgentMessage(ctx, req.(*SendQueuedAgentMessageRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_StopAgentSessionItem_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(StopAgentSessionItemRequest)
+func _AgentService_InterruptAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(InterruptAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).StopAgentSessionItem(ctx, in)
+		return srv.(AgentServiceServer).InterruptAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_StopAgentSessionItem_FullMethodName,
+		FullMethod: AgentService_InterruptAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).StopAgentSessionItem(ctx, req.(*StopAgentSessionItemRequest))
+		return srv.(AgentServiceServer).InterruptAgentThread(ctx, req.(*InterruptAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_ResolveAgentPermission_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ResolveAgentPermissionRequest)
+func _AgentService_RespondAgentRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RespondAgentRequestRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).ResolveAgentPermission(ctx, in)
+		return srv.(AgentServiceServer).RespondAgentRequest(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_ResolveAgentPermission_FullMethodName,
+		FullMethod: AgentService_RespondAgentRequest_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ResolveAgentPermission(ctx, req.(*ResolveAgentPermissionRequest))
+		return srv.(AgentServiceServer).RespondAgentRequest(ctx, req.(*RespondAgentRequestRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_SetAgentSessionOption_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetAgentSessionOptionRequest)
+func _AgentService_StopAgentTask_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StopAgentTaskRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).SetAgentSessionOption(ctx, in)
+		return srv.(AgentServiceServer).StopAgentTask(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_SetAgentSessionOption_FullMethodName,
+		FullMethod: AgentService_StopAgentTask_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SetAgentSessionOption(ctx, req.(*SetAgentSessionOptionRequest))
+		return srv.(AgentServiceServer).StopAgentTask(ctx, req.(*StopAgentTaskRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_RenameAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RenameAgentSessionRequest)
+func _AgentService_UpdateAgentThreadOptions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateAgentThreadOptionsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).RenameAgentSession(ctx, in)
+		return srv.(AgentServiceServer).UpdateAgentThreadOptions(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_RenameAgentSession_FullMethodName,
+		FullMethod: AgentService_UpdateAgentThreadOptions_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).RenameAgentSession(ctx, req.(*RenameAgentSessionRequest))
+		return srv.(AgentServiceServer).UpdateAgentThreadOptions(ctx, req.(*UpdateAgentThreadOptionsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_ForkAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ForkAgentSessionRequest)
+func _AgentService_RenameAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RenameAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).ForkAgentSession(ctx, in)
+		return srv.(AgentServiceServer).RenameAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_ForkAgentSession_FullMethodName,
+		FullMethod: AgentService_RenameAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ForkAgentSession(ctx, req.(*ForkAgentSessionRequest))
+		return srv.(AgentServiceServer).RenameAgentThread(ctx, req.(*RenameAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_DetachAgentSession_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DetachAgentSessionRequest)
+func _AgentService_PinAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PinAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).DetachAgentSession(ctx, in)
+		return srv.(AgentServiceServer).PinAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_DetachAgentSession_FullMethodName,
+		FullMethod: AgentService_PinAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DetachAgentSession(ctx, req.(*DetachAgentSessionRequest))
+		return srv.(AgentServiceServer).PinAgentThread(ctx, req.(*PinAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_ArchiveAgentSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ArchiveAgentSessionsRequest)
+func _AgentService_ArchiveAgentThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ArchiveAgentThreadsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).ArchiveAgentSessions(ctx, in)
+		return srv.(AgentServiceServer).ArchiveAgentThreads(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_ArchiveAgentSessions_FullMethodName,
+		FullMethod: AgentService_ArchiveAgentThreads_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ArchiveAgentSessions(ctx, req.(*ArchiveAgentSessionsRequest))
+		return srv.(AgentServiceServer).ArchiveAgentThreads(ctx, req.(*ArchiveAgentThreadsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_DeleteAgentSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteAgentSessionsRequest)
+func _AgentService_DeleteAgentThreads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteAgentThreadsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).DeleteAgentSessions(ctx, in)
+		return srv.(AgentServiceServer).DeleteAgentThreads(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_DeleteAgentSessions_FullMethodName,
+		FullMethod: AgentService_DeleteAgentThreads_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DeleteAgentSessions(ctx, req.(*DeleteAgentSessionsRequest))
+		return srv.(AgentServiceServer).DeleteAgentThreads(ctx, req.(*DeleteAgentThreadsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_PurgeAgentSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PurgeAgentSessionsRequest)
+func _AgentService_ForkAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ForkAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).PurgeAgentSessions(ctx, in)
+		return srv.(AgentServiceServer).ForkAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_PurgeAgentSessions_FullMethodName,
+		FullMethod: AgentService_ForkAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).PurgeAgentSessions(ctx, req.(*PurgeAgentSessionsRequest))
+		return srv.(AgentServiceServer).ForkAgentThread(ctx, req.(*ForkAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_ExportAgentSessions_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ExportAgentSessionsRequest)
+func _AgentService_PreviewAgentRewind_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewAgentRewindRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).ExportAgentSessions(ctx, in)
+		return srv.(AgentServiceServer).PreviewAgentRewind(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_ExportAgentSessions_FullMethodName,
+		FullMethod: AgentService_PreviewAgentRewind_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ExportAgentSessions(ctx, req.(*ExportAgentSessionsRequest))
+		return srv.(AgentServiceServer).PreviewAgentRewind(ctx, req.(*PreviewAgentRewindRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_GetAgentGitStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentGitStatusRequest)
+func _AgentService_RewindAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RewindAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentGitStatus(ctx, in)
+		return srv.(AgentServiceServer).RewindAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_GetAgentGitStatus_FullMethodName,
+		FullMethod: AgentService_RewindAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentGitStatus(ctx, req.(*GetAgentGitStatusRequest))
+		return srv.(AgentServiceServer).RewindAgentThread(ctx, req.(*RewindAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_GetAgentGitDiff_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentGitDiffRequest)
+func _AgentService_ReviewAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReviewAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentGitDiff(ctx, in)
+		return srv.(AgentServiceServer).ReviewAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_GetAgentGitDiff_FullMethodName,
+		FullMethod: AgentService_ReviewAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentGitDiff(ctx, req.(*GetAgentGitDiffRequest))
+		return srv.(AgentServiceServer).ReviewAgentThread(ctx, req.(*ReviewAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_UpdateAgentGitFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentGitFilesRequest)
+func _AgentService_CompactAgentThread_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CompactAgentThreadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentGitFiles(ctx, in)
+		return srv.(AgentServiceServer).CompactAgentThread(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_UpdateAgentGitFiles_FullMethodName,
+		FullMethod: AgentService_CompactAgentThread_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentGitFiles(ctx, req.(*UpdateAgentGitFilesRequest))
+		return srv.(AgentServiceServer).CompactAgentThread(ctx, req.(*CompactAgentThreadRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_ApplyAgentGitLines_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ApplyAgentGitLinesRequest)
+func _AgentService_GetAgentContextUsage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAgentContextUsageRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).ApplyAgentGitLines(ctx, in)
+		return srv.(AgentServiceServer).GetAgentContextUsage(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_ApplyAgentGitLines_FullMethodName,
+		FullMethod: AgentService_GetAgentContextUsage_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ApplyAgentGitLines(ctx, req.(*ApplyAgentGitLinesRequest))
+		return srv.(AgentServiceServer).GetAgentContextUsage(ctx, req.(*GetAgentContextUsageRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_CommitAgentGit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CommitAgentGitRequest)
+func _AgentService_SetAgentGoal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetAgentGoalRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).CommitAgentGit(ctx, in)
+		return srv.(AgentServiceServer).SetAgentGoal(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_CommitAgentGit_FullMethodName,
+		FullMethod: AgentService_SetAgentGoal_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CommitAgentGit(ctx, req.(*CommitAgentGitRequest))
+		return srv.(AgentServiceServer).SetAgentGoal(ctx, req.(*SetAgentGoalRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_GenerateAgentGitMessage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GenerateAgentGitMessageRequest)
+func _AgentService_ClearAgentGoal_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClearAgentGoalRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).GenerateAgentGitMessage(ctx, in)
+		return srv.(AgentServiceServer).ClearAgentGoal(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_GenerateAgentGitMessage_FullMethodName,
+		FullMethod: AgentService_ClearAgentGoal_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GenerateAgentGitMessage(ctx, req.(*GenerateAgentGitMessageRequest))
+		return srv.(AgentServiceServer).ClearAgentGoal(ctx, req.(*ClearAgentGoalRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _AgentService_ResetAgentGit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ResetAgentGitRequest)
+func _AgentService_RefreshAgentThreadLimits_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RefreshAgentThreadLimitsRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(AgentServiceServer).ResetAgentGit(ctx, in)
+		return srv.(AgentServiceServer).RefreshAgentThreadLimits(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: AgentService_ResetAgentGit_FullMethodName,
+		FullMethod: AgentService_RefreshAgentThreadLimits_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ResetAgentGit(ctx, req.(*ResetAgentGitRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentGitRefs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentGitRefsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentGitRefs(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentGitRefs_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentGitRefs(ctx, req.(*ListAgentGitRefsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentGitRef_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentGitRefRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentGitRef(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentGitRef_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentGitRef(ctx, req.(*UpdateAgentGitRefRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SyncAgentGit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SyncAgentGitRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SyncAgentGit(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SyncAgentGit_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SyncAgentGit(ctx, req.(*SyncAgentGitRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentGitRemote_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentGitRemoteRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentGitRemote(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentGitRemote_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentGitRemote(ctx, req.(*UpdateAgentGitRemoteRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentGitStashes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentGitStashesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentGitStashes(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentGitStashes_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentGitStashes(ctx, req.(*ListAgentGitStashesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentGitStash_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentGitStashRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentGitStash(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentGitStash_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentGitStash(ctx, req.(*UpdateAgentGitStashRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_RunAgentGitOperation_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(RunAgentGitOperationRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).RunAgentGitOperation(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_RunAgentGitOperation_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).RunAgentGitOperation(ctx, req.(*RunAgentGitOperationRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentGitLog_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentGitLogRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentGitLog(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentGitLog_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentGitLog(ctx, req.(*ListAgentGitLogRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_GetAgentGitCommit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentGitCommitRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentGitCommit(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_GetAgentGitCommit_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentGitCommit(ctx, req.(*GetAgentGitCommitRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_InitAgentGitRepo_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(InitAgentGitRepoRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).InitAgentGitRepo(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_InitAgentGitRepo_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).InitAgentGitRepo(ctx, req.(*InitAgentGitRepoRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentSessionFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentSessionFilesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentSessionFiles(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentSessionFiles_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentSessionFiles(ctx, req.(*ListAgentSessionFilesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ReadAgentSessionFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReadAgentSessionFileRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ReadAgentSessionFile(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ReadAgentSessionFile_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ReadAgentSessionFile(ctx, req.(*ReadAgentSessionFileRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_CreateAgentFileDownloads_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AgentFileDownloadsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).CreateAgentFileDownloads(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_CreateAgentFileDownloads_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CreateAgentFileDownloads(ctx, req.(*AgentFileDownloadsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_CreateAgentUpload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AgentUploadRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).CreateAgentUpload(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_CreateAgentUpload_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CreateAgentUpload(ctx, req.(*AgentUploadRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SearchAgentFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SearchAgentFilesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SearchAgentFiles(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SearchAgentFiles_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SearchAgentFiles(ctx, req.(*SearchAgentFilesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SaveAgentFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SaveAgentFileRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SaveAgentFile(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SaveAgentFile_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SaveAgentFile(ctx, req.(*SaveAgentFileRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_CreateAgentDir_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateAgentDirRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).CreateAgentDir(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_CreateAgentDir_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CreateAgentDir(ctx, req.(*CreateAgentDirRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_MoveAgentFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(MoveAgentFileRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).MoveAgentFile(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_MoveAgentFile_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).MoveAgentFile(ctx, req.(*MoveAgentFileRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_DeleteAgentFiles_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteAgentFilesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).DeleteAgentFiles(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_DeleteAgentFiles_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DeleteAgentFiles(ctx, req.(*DeleteAgentFilesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_GetAgentPreviewToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentPreviewTokenRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentPreviewToken(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_GetAgentPreviewToken_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentPreviewToken(ctx, req.(*GetAgentPreviewTokenRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentWorkspaces_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentWorkspacesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentWorkspaces(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentWorkspaces_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentWorkspaces(ctx, req.(*ListAgentWorkspacesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_CreateAgentWorkspace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateAgentWorkspaceRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).CreateAgentWorkspace(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_CreateAgentWorkspace_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CreateAgentWorkspace(ctx, req.(*CreateAgentWorkspaceRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentWorkspace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentWorkspaceRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentWorkspace(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentWorkspace_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentWorkspace(ctx, req.(*UpdateAgentWorkspaceRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_DeleteAgentWorkspace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteAgentWorkspaceRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).DeleteAgentWorkspace(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_DeleteAgentWorkspace_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DeleteAgentWorkspace(ctx, req.(*DeleteAgentWorkspaceRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentDirs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentDirsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentDirs(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentDirs_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentDirs(ctx, req.(*ListAgentDirsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_BrowseAgentWorkspace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(BrowseAgentWorkspaceRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).BrowseAgentWorkspace(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_BrowseAgentWorkspace_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).BrowseAgentWorkspace(ctx, req.(*BrowseAgentWorkspaceRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ReadAgentWorkspaceFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReadAgentWorkspaceFileRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ReadAgentWorkspaceFile(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ReadAgentWorkspaceFile_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ReadAgentWorkspaceFile(ctx, req.(*ReadAgentWorkspaceFileRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_GetAgentDocs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentDocsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentDocs(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_GetAgentDocs_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentDocs(ctx, req.(*GetAgentDocsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentProviders_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentProvidersRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentProviders(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentProviders_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentProviders(ctx, req.(*ListAgentProvidersRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_CreateAgentProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateAgentProviderRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).CreateAgentProvider(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_CreateAgentProvider_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CreateAgentProvider(ctx, req.(*CreateAgentProviderRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentProviderRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentProvider(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentProvider_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentProvider(ctx, req.(*UpdateAgentProviderRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_DeleteAgentProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteAgentProviderRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).DeleteAgentProvider(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_DeleteAgentProvider_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DeleteAgentProvider(ctx, req.(*DeleteAgentProviderRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_TestAgentProvider_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(TestAgentProviderRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).TestAgentProvider(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_TestAgentProvider_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).TestAgentProvider(ctx, req.(*TestAgentProviderRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_FetchAgentProviderModels_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(FetchAgentProviderModelsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).FetchAgentProviderModels(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_FetchAgentProviderModels_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).FetchAgentProviderModels(ctx, req.(*FetchAgentProviderModelsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_GetAgentProviderBalance_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentProviderBalanceRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentProviderBalance(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_GetAgentProviderBalance_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentProviderBalance(ctx, req.(*GetAgentProviderBalanceRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentMcpServers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentMcpServersRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentMcpServers(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentMcpServers_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentMcpServers(ctx, req.(*ListAgentMcpServersRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_CreateAgentMcpServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateAgentMcpServerRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).CreateAgentMcpServer(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_CreateAgentMcpServer_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CreateAgentMcpServer(ctx, req.(*CreateAgentMcpServerRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentMcpServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentMcpServerRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentMcpServer(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentMcpServer_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentMcpServer(ctx, req.(*UpdateAgentMcpServerRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_DeleteAgentMcpServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteAgentMcpServerRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).DeleteAgentMcpServer(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_DeleteAgentMcpServer_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DeleteAgentMcpServer(ctx, req.(*DeleteAgentMcpServerRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SetAgentMcpDefault_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetAgentMcpDefaultRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SetAgentMcpDefault(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SetAgentMcpDefault_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SetAgentMcpDefault(ctx, req.(*SetAgentMcpDefaultRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ImportAgentMcpServers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ImportAgentMcpServersRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ImportAgentMcpServers(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ImportAgentMcpServers_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ImportAgentMcpServers(ctx, req.(*ImportAgentMcpServersRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentSkills_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentSkillsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentSkills(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentSkills_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentSkills(ctx, req.(*ListAgentSkillsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_GetAgentSkill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentSkillRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentSkill(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_GetAgentSkill_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentSkill(ctx, req.(*GetAgentSkillRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_CreateAgentSkill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateAgentSkillRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).CreateAgentSkill(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_CreateAgentSkill_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CreateAgentSkill(ctx, req.(*CreateAgentSkillRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentSkill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentSkillRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentSkill(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentSkill_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentSkill(ctx, req.(*UpdateAgentSkillRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_DeleteAgentSkill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteAgentSkillRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).DeleteAgentSkill(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_DeleteAgentSkill_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DeleteAgentSkill(ctx, req.(*DeleteAgentSkillRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SetAgentSkillEnabled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetAgentSkillEnabledRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SetAgentSkillEnabled(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SetAgentSkillEnabled_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SetAgentSkillEnabled(ctx, req.(*SetAgentSkillEnabledRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ImportAgentSkill_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ImportAgentSkillRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ImportAgentSkill(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ImportAgentSkill_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ImportAgentSkill(ctx, req.(*ImportAgentSkillRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentUsersRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentUsers(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentUsers_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentUsers(ctx, req.(*ListAgentUsersRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentRuntimes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentRuntimesRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentRuntimes(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentRuntimes_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentRuntimes(ctx, req.(*ListAgentRuntimesRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SetAgentRuntimeMode_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetAgentRuntimeModeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SetAgentRuntimeMode(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SetAgentRuntimeMode_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SetAgentRuntimeMode(ctx, req.(*SetAgentRuntimeModeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_DetectAgentRuntime_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DetectAgentRuntimeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).DetectAgentRuntime(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_DetectAgentRuntime_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DetectAgentRuntime(ctx, req.(*DetectAgentRuntimeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SetAgentRuntimeModels_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetAgentRuntimeModelsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SetAgentRuntimeModels(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SetAgentRuntimeModels_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SetAgentRuntimeModels(ctx, req.(*SetAgentRuntimeModelsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_GetAgentRuntimeModelLevels_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentRuntimeModelLevelsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentRuntimeModelLevels(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_GetAgentRuntimeModelLevels_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentRuntimeModelLevels(ctx, req.(*GetAgentRuntimeModelLevelsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentRuntime_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentRuntimeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentRuntime(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentRuntime_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentRuntime(ctx, req.(*UpdateAgentRuntimeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_CreateAgentRuntime_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CreateAgentRuntimeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).CreateAgentRuntime(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_CreateAgentRuntime_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).CreateAgentRuntime(ctx, req.(*CreateAgentRuntimeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_DeleteAgentRuntime_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteAgentRuntimeRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).DeleteAgentRuntime(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_DeleteAgentRuntime_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DeleteAgentRuntime(ctx, req.(*DeleteAgentRuntimeRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentRunSettings_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentRunSettingsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentRunSettings(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentRunSettings_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentRunSettings(ctx, req.(*UpdateAgentRunSettingsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SetAgentRuntimeProxy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetAgentRuntimeProxyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SetAgentRuntimeProxy(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SetAgentRuntimeProxy_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SetAgentRuntimeProxy(ctx, req.(*SetAgentRuntimeProxyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_TestAgentProxy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(TestAgentProxyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).TestAgentProxy(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_TestAgentProxy_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).TestAgentProxy(ctx, req.(*TestAgentProxyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentSandbox_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentSandboxRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentSandbox(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentSandbox_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentSandbox(ctx, req.(*UpdateAgentSandboxRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_GetAgentNotify_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GetAgentNotifyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).GetAgentNotify(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_GetAgentNotify_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).GetAgentNotify(ctx, req.(*GetAgentNotifyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_UpdateAgentNotifyEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(UpdateAgentNotifyEventsRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).UpdateAgentNotifyEvents(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_UpdateAgentNotifyEvents_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).UpdateAgentNotifyEvents(ctx, req.(*UpdateAgentNotifyEventsRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SaveAgentNotifyChannel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SaveAgentNotifyChannelRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SaveAgentNotifyChannel(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SaveAgentNotifyChannel_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SaveAgentNotifyChannel(ctx, req.(*SaveAgentNotifyChannelRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_SetAgentNotifyChannelEnabled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(SetAgentNotifyChannelEnabledRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).SetAgentNotifyChannelEnabled(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_SetAgentNotifyChannelEnabled_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).SetAgentNotifyChannelEnabled(ctx, req.(*SetAgentNotifyChannelEnabledRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_DeleteAgentNotifyChannel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(DeleteAgentNotifyChannelRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).DeleteAgentNotifyChannel(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_DeleteAgentNotifyChannel_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).DeleteAgentNotifyChannel(ctx, req.(*DeleteAgentNotifyChannelRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_ListAgentNotify_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ListAgentNotifyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).ListAgentNotify(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_ListAgentNotify_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).ListAgentNotify(ctx, req.(*ListAgentNotifyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentService_TestAgentNotifyChannel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(TestAgentNotifyChannelRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentServiceServer).TestAgentNotifyChannel(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentService_TestAgentNotifyChannel_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentServiceServer).TestAgentNotifyChannel(ctx, req.(*TestAgentNotifyChannelRequest))
+		return srv.(AgentServiceServer).RefreshAgentThreadLimits(ctx, req.(*RefreshAgentThreadLimitsRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -3516,532 +1080,116 @@ var AgentService_ServiceDesc = grpc.ServiceDesc{
 	HandlerType: (*AgentServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "GetAgentOptions",
-			Handler:    _AgentService_GetAgentOptions_Handler,
+			MethodName: "ListAgentThreads",
+			Handler:    _AgentService_ListAgentThreads_Handler,
 		},
 		{
-			MethodName: "GetAgentOverview",
-			Handler:    _AgentService_GetAgentOverview_Handler,
+			MethodName: "GetAgentThread",
+			Handler:    _AgentService_GetAgentThread_Handler,
 		},
 		{
-			MethodName: "GetAgentSidebar",
-			Handler:    _AgentService_GetAgentSidebar_Handler,
+			MethodName: "GetAgentThreadHistory",
+			Handler:    _AgentService_GetAgentThreadHistory_Handler,
 		},
 		{
-			MethodName: "ListAgentSessions",
-			Handler:    _AgentService_ListAgentSessions_Handler,
+			MethodName: "GetAgentSubagentHistory",
+			Handler:    _AgentService_GetAgentSubagentHistory_Handler,
 		},
 		{
-			MethodName: "CreateAgentSession",
-			Handler:    _AgentService_CreateAgentSession_Handler,
+			MethodName: "SyncAgentThreads",
+			Handler:    _AgentService_SyncAgentThreads_Handler,
 		},
 		{
-			MethodName: "GetAgentSession",
-			Handler:    _AgentService_GetAgentSession_Handler,
+			MethodName: "GetAgentLiveState",
+			Handler:    _AgentService_GetAgentLiveState_Handler,
 		},
 		{
-			MethodName: "GetAgentSessionProcess",
-			Handler:    _AgentService_GetAgentSessionProcess_Handler,
+			MethodName: "CreateAgentThread",
+			Handler:    _AgentService_CreateAgentThread_Handler,
 		},
 		{
-			MethodName: "PromptAgentSession",
-			Handler:    _AgentService_PromptAgentSession_Handler,
+			MethodName: "SendAgentMessage",
+			Handler:    _AgentService_SendAgentMessage_Handler,
 		},
 		{
-			MethodName: "CancelAgentSession",
-			Handler:    _AgentService_CancelAgentSession_Handler,
+			MethodName: "SteerAgentThread",
+			Handler:    _AgentService_SteerAgentThread_Handler,
 		},
 		{
-			MethodName: "DeleteAgentQueuedPrompt",
-			Handler:    _AgentService_DeleteAgentQueuedPrompt_Handler,
+			MethodName: "WithdrawAgentMessage",
+			Handler:    _AgentService_WithdrawAgentMessage_Handler,
 		},
 		{
-			MethodName: "SendAgentQueuedPrompt",
-			Handler:    _AgentService_SendAgentQueuedPrompt_Handler,
+			MethodName: "SendQueuedAgentMessage",
+			Handler:    _AgentService_SendQueuedAgentMessage_Handler,
 		},
 		{
-			MethodName: "StopAgentSessionItem",
-			Handler:    _AgentService_StopAgentSessionItem_Handler,
+			MethodName: "InterruptAgentThread",
+			Handler:    _AgentService_InterruptAgentThread_Handler,
 		},
 		{
-			MethodName: "ResolveAgentPermission",
-			Handler:    _AgentService_ResolveAgentPermission_Handler,
+			MethodName: "RespondAgentRequest",
+			Handler:    _AgentService_RespondAgentRequest_Handler,
 		},
 		{
-			MethodName: "SetAgentSessionOption",
-			Handler:    _AgentService_SetAgentSessionOption_Handler,
+			MethodName: "StopAgentTask",
+			Handler:    _AgentService_StopAgentTask_Handler,
 		},
 		{
-			MethodName: "RenameAgentSession",
-			Handler:    _AgentService_RenameAgentSession_Handler,
+			MethodName: "UpdateAgentThreadOptions",
+			Handler:    _AgentService_UpdateAgentThreadOptions_Handler,
 		},
 		{
-			MethodName: "ForkAgentSession",
-			Handler:    _AgentService_ForkAgentSession_Handler,
+			MethodName: "RenameAgentThread",
+			Handler:    _AgentService_RenameAgentThread_Handler,
 		},
 		{
-			MethodName: "DetachAgentSession",
-			Handler:    _AgentService_DetachAgentSession_Handler,
+			MethodName: "PinAgentThread",
+			Handler:    _AgentService_PinAgentThread_Handler,
 		},
 		{
-			MethodName: "ArchiveAgentSessions",
-			Handler:    _AgentService_ArchiveAgentSessions_Handler,
+			MethodName: "ArchiveAgentThreads",
+			Handler:    _AgentService_ArchiveAgentThreads_Handler,
 		},
 		{
-			MethodName: "DeleteAgentSessions",
-			Handler:    _AgentService_DeleteAgentSessions_Handler,
+			MethodName: "DeleteAgentThreads",
+			Handler:    _AgentService_DeleteAgentThreads_Handler,
 		},
 		{
-			MethodName: "PurgeAgentSessions",
-			Handler:    _AgentService_PurgeAgentSessions_Handler,
+			MethodName: "ForkAgentThread",
+			Handler:    _AgentService_ForkAgentThread_Handler,
 		},
 		{
-			MethodName: "ExportAgentSessions",
-			Handler:    _AgentService_ExportAgentSessions_Handler,
+			MethodName: "PreviewAgentRewind",
+			Handler:    _AgentService_PreviewAgentRewind_Handler,
 		},
 		{
-			MethodName: "GetAgentGitStatus",
-			Handler:    _AgentService_GetAgentGitStatus_Handler,
+			MethodName: "RewindAgentThread",
+			Handler:    _AgentService_RewindAgentThread_Handler,
 		},
 		{
-			MethodName: "GetAgentGitDiff",
-			Handler:    _AgentService_GetAgentGitDiff_Handler,
+			MethodName: "ReviewAgentThread",
+			Handler:    _AgentService_ReviewAgentThread_Handler,
 		},
 		{
-			MethodName: "UpdateAgentGitFiles",
-			Handler:    _AgentService_UpdateAgentGitFiles_Handler,
+			MethodName: "CompactAgentThread",
+			Handler:    _AgentService_CompactAgentThread_Handler,
 		},
 		{
-			MethodName: "ApplyAgentGitLines",
-			Handler:    _AgentService_ApplyAgentGitLines_Handler,
+			MethodName: "GetAgentContextUsage",
+			Handler:    _AgentService_GetAgentContextUsage_Handler,
 		},
 		{
-			MethodName: "CommitAgentGit",
-			Handler:    _AgentService_CommitAgentGit_Handler,
+			MethodName: "SetAgentGoal",
+			Handler:    _AgentService_SetAgentGoal_Handler,
 		},
 		{
-			MethodName: "GenerateAgentGitMessage",
-			Handler:    _AgentService_GenerateAgentGitMessage_Handler,
+			MethodName: "ClearAgentGoal",
+			Handler:    _AgentService_ClearAgentGoal_Handler,
 		},
 		{
-			MethodName: "ResetAgentGit",
-			Handler:    _AgentService_ResetAgentGit_Handler,
-		},
-		{
-			MethodName: "ListAgentGitRefs",
-			Handler:    _AgentService_ListAgentGitRefs_Handler,
-		},
-		{
-			MethodName: "UpdateAgentGitRef",
-			Handler:    _AgentService_UpdateAgentGitRef_Handler,
-		},
-		{
-			MethodName: "SyncAgentGit",
-			Handler:    _AgentService_SyncAgentGit_Handler,
-		},
-		{
-			MethodName: "UpdateAgentGitRemote",
-			Handler:    _AgentService_UpdateAgentGitRemote_Handler,
-		},
-		{
-			MethodName: "ListAgentGitStashes",
-			Handler:    _AgentService_ListAgentGitStashes_Handler,
-		},
-		{
-			MethodName: "UpdateAgentGitStash",
-			Handler:    _AgentService_UpdateAgentGitStash_Handler,
-		},
-		{
-			MethodName: "RunAgentGitOperation",
-			Handler:    _AgentService_RunAgentGitOperation_Handler,
-		},
-		{
-			MethodName: "ListAgentGitLog",
-			Handler:    _AgentService_ListAgentGitLog_Handler,
-		},
-		{
-			MethodName: "GetAgentGitCommit",
-			Handler:    _AgentService_GetAgentGitCommit_Handler,
-		},
-		{
-			MethodName: "InitAgentGitRepo",
-			Handler:    _AgentService_InitAgentGitRepo_Handler,
-		},
-		{
-			MethodName: "ListAgentSessionFiles",
-			Handler:    _AgentService_ListAgentSessionFiles_Handler,
-		},
-		{
-			MethodName: "ReadAgentSessionFile",
-			Handler:    _AgentService_ReadAgentSessionFile_Handler,
-		},
-		{
-			MethodName: "CreateAgentFileDownloads",
-			Handler:    _AgentService_CreateAgentFileDownloads_Handler,
-		},
-		{
-			MethodName: "CreateAgentUpload",
-			Handler:    _AgentService_CreateAgentUpload_Handler,
-		},
-		{
-			MethodName: "SearchAgentFiles",
-			Handler:    _AgentService_SearchAgentFiles_Handler,
-		},
-		{
-			MethodName: "SaveAgentFile",
-			Handler:    _AgentService_SaveAgentFile_Handler,
-		},
-		{
-			MethodName: "CreateAgentDir",
-			Handler:    _AgentService_CreateAgentDir_Handler,
-		},
-		{
-			MethodName: "MoveAgentFile",
-			Handler:    _AgentService_MoveAgentFile_Handler,
-		},
-		{
-			MethodName: "DeleteAgentFiles",
-			Handler:    _AgentService_DeleteAgentFiles_Handler,
-		},
-		{
-			MethodName: "GetAgentPreviewToken",
-			Handler:    _AgentService_GetAgentPreviewToken_Handler,
-		},
-		{
-			MethodName: "ListAgentWorkspaces",
-			Handler:    _AgentService_ListAgentWorkspaces_Handler,
-		},
-		{
-			MethodName: "CreateAgentWorkspace",
-			Handler:    _AgentService_CreateAgentWorkspace_Handler,
-		},
-		{
-			MethodName: "UpdateAgentWorkspace",
-			Handler:    _AgentService_UpdateAgentWorkspace_Handler,
-		},
-		{
-			MethodName: "DeleteAgentWorkspace",
-			Handler:    _AgentService_DeleteAgentWorkspace_Handler,
-		},
-		{
-			MethodName: "ListAgentDirs",
-			Handler:    _AgentService_ListAgentDirs_Handler,
-		},
-		{
-			MethodName: "BrowseAgentWorkspace",
-			Handler:    _AgentService_BrowseAgentWorkspace_Handler,
-		},
-		{
-			MethodName: "ReadAgentWorkspaceFile",
-			Handler:    _AgentService_ReadAgentWorkspaceFile_Handler,
-		},
-		{
-			MethodName: "GetAgentDocs",
-			Handler:    _AgentService_GetAgentDocs_Handler,
-		},
-		{
-			MethodName: "ListAgentProviders",
-			Handler:    _AgentService_ListAgentProviders_Handler,
-		},
-		{
-			MethodName: "CreateAgentProvider",
-			Handler:    _AgentService_CreateAgentProvider_Handler,
-		},
-		{
-			MethodName: "UpdateAgentProvider",
-			Handler:    _AgentService_UpdateAgentProvider_Handler,
-		},
-		{
-			MethodName: "DeleteAgentProvider",
-			Handler:    _AgentService_DeleteAgentProvider_Handler,
-		},
-		{
-			MethodName: "TestAgentProvider",
-			Handler:    _AgentService_TestAgentProvider_Handler,
-		},
-		{
-			MethodName: "FetchAgentProviderModels",
-			Handler:    _AgentService_FetchAgentProviderModels_Handler,
-		},
-		{
-			MethodName: "GetAgentProviderBalance",
-			Handler:    _AgentService_GetAgentProviderBalance_Handler,
-		},
-		{
-			MethodName: "ListAgentMcpServers",
-			Handler:    _AgentService_ListAgentMcpServers_Handler,
-		},
-		{
-			MethodName: "CreateAgentMcpServer",
-			Handler:    _AgentService_CreateAgentMcpServer_Handler,
-		},
-		{
-			MethodName: "UpdateAgentMcpServer",
-			Handler:    _AgentService_UpdateAgentMcpServer_Handler,
-		},
-		{
-			MethodName: "DeleteAgentMcpServer",
-			Handler:    _AgentService_DeleteAgentMcpServer_Handler,
-		},
-		{
-			MethodName: "SetAgentMcpDefault",
-			Handler:    _AgentService_SetAgentMcpDefault_Handler,
-		},
-		{
-			MethodName: "ImportAgentMcpServers",
-			Handler:    _AgentService_ImportAgentMcpServers_Handler,
-		},
-		{
-			MethodName: "ListAgentSkills",
-			Handler:    _AgentService_ListAgentSkills_Handler,
-		},
-		{
-			MethodName: "GetAgentSkill",
-			Handler:    _AgentService_GetAgentSkill_Handler,
-		},
-		{
-			MethodName: "CreateAgentSkill",
-			Handler:    _AgentService_CreateAgentSkill_Handler,
-		},
-		{
-			MethodName: "UpdateAgentSkill",
-			Handler:    _AgentService_UpdateAgentSkill_Handler,
-		},
-		{
-			MethodName: "DeleteAgentSkill",
-			Handler:    _AgentService_DeleteAgentSkill_Handler,
-		},
-		{
-			MethodName: "SetAgentSkillEnabled",
-			Handler:    _AgentService_SetAgentSkillEnabled_Handler,
-		},
-		{
-			MethodName: "ImportAgentSkill",
-			Handler:    _AgentService_ImportAgentSkill_Handler,
-		},
-		{
-			MethodName: "ListAgentUsers",
-			Handler:    _AgentService_ListAgentUsers_Handler,
-		},
-		{
-			MethodName: "ListAgentRuntimes",
-			Handler:    _AgentService_ListAgentRuntimes_Handler,
-		},
-		{
-			MethodName: "SetAgentRuntimeMode",
-			Handler:    _AgentService_SetAgentRuntimeMode_Handler,
-		},
-		{
-			MethodName: "DetectAgentRuntime",
-			Handler:    _AgentService_DetectAgentRuntime_Handler,
-		},
-		{
-			MethodName: "SetAgentRuntimeModels",
-			Handler:    _AgentService_SetAgentRuntimeModels_Handler,
-		},
-		{
-			MethodName: "GetAgentRuntimeModelLevels",
-			Handler:    _AgentService_GetAgentRuntimeModelLevels_Handler,
-		},
-		{
-			MethodName: "UpdateAgentRuntime",
-			Handler:    _AgentService_UpdateAgentRuntime_Handler,
-		},
-		{
-			MethodName: "CreateAgentRuntime",
-			Handler:    _AgentService_CreateAgentRuntime_Handler,
-		},
-		{
-			MethodName: "DeleteAgentRuntime",
-			Handler:    _AgentService_DeleteAgentRuntime_Handler,
-		},
-		{
-			MethodName: "UpdateAgentRunSettings",
-			Handler:    _AgentService_UpdateAgentRunSettings_Handler,
-		},
-		{
-			MethodName: "SetAgentRuntimeProxy",
-			Handler:    _AgentService_SetAgentRuntimeProxy_Handler,
-		},
-		{
-			MethodName: "TestAgentProxy",
-			Handler:    _AgentService_TestAgentProxy_Handler,
-		},
-		{
-			MethodName: "UpdateAgentSandbox",
-			Handler:    _AgentService_UpdateAgentSandbox_Handler,
-		},
-		{
-			MethodName: "GetAgentNotify",
-			Handler:    _AgentService_GetAgentNotify_Handler,
-		},
-		{
-			MethodName: "UpdateAgentNotifyEvents",
-			Handler:    _AgentService_UpdateAgentNotifyEvents_Handler,
-		},
-		{
-			MethodName: "SaveAgentNotifyChannel",
-			Handler:    _AgentService_SaveAgentNotifyChannel_Handler,
-		},
-		{
-			MethodName: "SetAgentNotifyChannelEnabled",
-			Handler:    _AgentService_SetAgentNotifyChannelEnabled_Handler,
-		},
-		{
-			MethodName: "DeleteAgentNotifyChannel",
-			Handler:    _AgentService_DeleteAgentNotifyChannel_Handler,
-		},
-		{
-			MethodName: "ListAgentNotify",
-			Handler:    _AgentService_ListAgentNotify_Handler,
-		},
-		{
-			MethodName: "TestAgentNotifyChannel",
-			Handler:    _AgentService_TestAgentNotifyChannel_Handler,
-		},
-	},
-	Streams:  []grpc.StreamDesc{},
-	Metadata: "v1/agent.proto",
-}
-
-const (
-	AgentPublic_PublicAgentApproval_FullMethodName        = "/v1.AgentPublic/PublicAgentApproval"
-	AgentPublic_PublicResolveAgentApproval_FullMethodName = "/v1.AgentPublic/PublicResolveAgentApproval"
-)
-
-// AgentPublicClient is the client API for AgentPublic service.
-//
-// For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-//
-// 通知消息里的批准链接打开的公开页：凭一次性令牌查看和回答，不需要登录
-type AgentPublicClient interface {
-	PublicAgentApproval(ctx context.Context, in *PublicAgentApprovalRequest, opts ...grpc.CallOption) (*PublicAgentApprovalResponse, error)
-	PublicResolveAgentApproval(ctx context.Context, in *PublicResolveAgentApprovalRequest, opts ...grpc.CallOption) (*PublicResolveAgentApprovalResponse, error)
-}
-
-type agentPublicClient struct {
-	cc grpc.ClientConnInterface
-}
-
-func NewAgentPublicClient(cc grpc.ClientConnInterface) AgentPublicClient {
-	return &agentPublicClient{cc}
-}
-
-func (c *agentPublicClient) PublicAgentApproval(ctx context.Context, in *PublicAgentApprovalRequest, opts ...grpc.CallOption) (*PublicAgentApprovalResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PublicAgentApprovalResponse)
-	err := c.cc.Invoke(ctx, AgentPublic_PublicAgentApproval_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *agentPublicClient) PublicResolveAgentApproval(ctx context.Context, in *PublicResolveAgentApprovalRequest, opts ...grpc.CallOption) (*PublicResolveAgentApprovalResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(PublicResolveAgentApprovalResponse)
-	err := c.cc.Invoke(ctx, AgentPublic_PublicResolveAgentApproval_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// AgentPublicServer is the server API for AgentPublic service.
-// All implementations must embed UnimplementedAgentPublicServer
-// for forward compatibility.
-//
-// 通知消息里的批准链接打开的公开页：凭一次性令牌查看和回答，不需要登录
-type AgentPublicServer interface {
-	PublicAgentApproval(context.Context, *PublicAgentApprovalRequest) (*PublicAgentApprovalResponse, error)
-	PublicResolveAgentApproval(context.Context, *PublicResolveAgentApprovalRequest) (*PublicResolveAgentApprovalResponse, error)
-	mustEmbedUnimplementedAgentPublicServer()
-}
-
-// UnimplementedAgentPublicServer must be embedded to have
-// forward compatible implementations.
-//
-// NOTE: this should be embedded by value instead of pointer to avoid a nil
-// pointer dereference when methods are called.
-type UnimplementedAgentPublicServer struct{}
-
-func (UnimplementedAgentPublicServer) PublicAgentApproval(context.Context, *PublicAgentApprovalRequest) (*PublicAgentApprovalResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method PublicAgentApproval not implemented")
-}
-func (UnimplementedAgentPublicServer) PublicResolveAgentApproval(context.Context, *PublicResolveAgentApprovalRequest) (*PublicResolveAgentApprovalResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method PublicResolveAgentApproval not implemented")
-}
-func (UnimplementedAgentPublicServer) mustEmbedUnimplementedAgentPublicServer() {}
-func (UnimplementedAgentPublicServer) testEmbeddedByValue()                     {}
-
-// UnsafeAgentPublicServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to AgentPublicServer will
-// result in compilation errors.
-type UnsafeAgentPublicServer interface {
-	mustEmbedUnimplementedAgentPublicServer()
-}
-
-func RegisterAgentPublicServer(s grpc.ServiceRegistrar, srv AgentPublicServer) {
-	// If the following call panics, it indicates UnimplementedAgentPublicServer was
-	// embedded by pointer and is nil.  This will cause panics if an
-	// unimplemented method is ever invoked, so we test this at initialization
-	// time to prevent it from happening at runtime later due to I/O.
-	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
-		t.testEmbeddedByValue()
-	}
-	s.RegisterService(&AgentPublic_ServiceDesc, srv)
-}
-
-func _AgentPublic_PublicAgentApproval_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PublicAgentApprovalRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentPublicServer).PublicAgentApproval(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentPublic_PublicAgentApproval_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentPublicServer).PublicAgentApproval(ctx, req.(*PublicAgentApprovalRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _AgentPublic_PublicResolveAgentApproval_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(PublicResolveAgentApprovalRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(AgentPublicServer).PublicResolveAgentApproval(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: AgentPublic_PublicResolveAgentApproval_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(AgentPublicServer).PublicResolveAgentApproval(ctx, req.(*PublicResolveAgentApprovalRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-// AgentPublic_ServiceDesc is the grpc.ServiceDesc for AgentPublic service.
-// It's only intended for direct use with grpc.RegisterService,
-// and not to be introspected or modified (even as a copy)
-var AgentPublic_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "v1.AgentPublic",
-	HandlerType: (*AgentPublicServer)(nil),
-	Methods: []grpc.MethodDesc{
-		{
-			MethodName: "PublicAgentApproval",
-			Handler:    _AgentPublic_PublicAgentApproval_Handler,
-		},
-		{
-			MethodName: "PublicResolveAgentApproval",
-			Handler:    _AgentPublic_PublicResolveAgentApproval_Handler,
+			MethodName: "RefreshAgentThreadLimits",
+			Handler:    _AgentService_RefreshAgentThreadLimits_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

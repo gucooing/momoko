@@ -5,6 +5,7 @@
 // source: v1/oidc.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -290,4 +291,860 @@ export interface CreateOIDCAuthorizationCodeRequest {
 export interface CreateOIDCAuthorizationCodeResponse {
   /** 携带 code 和 state 的第三方客户端回调地址 */
   redirectUrl: string;
+}
+
+export const OIDCConfig: MessageFns<OIDCConfig> = {
+  fromJSON(object: any): OIDCConfig {
+    return {
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      issuerUrl: isSet(object.issuerUrl)
+        ? globalThis.String(object.issuerUrl)
+        : isSet(object.issuer_url)
+        ? globalThis.String(object.issuer_url)
+        : "",
+      accessTokenTtlSeconds: isSet(object.accessTokenTtlSeconds)
+        ? globalThis.Number(object.accessTokenTtlSeconds)
+        : isSet(object.access_token_ttl_seconds)
+        ? globalThis.Number(object.access_token_ttl_seconds)
+        : 0,
+      idTokenTtlSeconds: isSet(object.idTokenTtlSeconds)
+        ? globalThis.Number(object.idTokenTtlSeconds)
+        : isSet(object.id_token_ttl_seconds)
+        ? globalThis.Number(object.id_token_ttl_seconds)
+        : 0,
+      authorizationCodeTtlSeconds: isSet(object.authorizationCodeTtlSeconds)
+        ? globalThis.Number(object.authorizationCodeTtlSeconds)
+        : isSet(object.authorization_code_ttl_seconds)
+        ? globalThis.Number(object.authorization_code_ttl_seconds)
+        : 0,
+      endpoints: isSet(object.endpoints) ? OIDCEndpoints.fromJSON(object.endpoints) : undefined,
+      signingKey: isSet(object.signingKey)
+        ? OIDCSigningKey.fromJSON(object.signingKey)
+        : isSet(object.signing_key)
+        ? OIDCSigningKey.fromJSON(object.signing_key)
+        : undefined,
+    };
+  },
+
+  toJSON(message: OIDCConfig): unknown {
+    const obj: any = {};
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.issuerUrl !== "") {
+      obj.issuerUrl = message.issuerUrl;
+    }
+    if (message.accessTokenTtlSeconds !== 0) {
+      obj.accessTokenTtlSeconds = Math.round(message.accessTokenTtlSeconds);
+    }
+    if (message.idTokenTtlSeconds !== 0) {
+      obj.idTokenTtlSeconds = Math.round(message.idTokenTtlSeconds);
+    }
+    if (message.authorizationCodeTtlSeconds !== 0) {
+      obj.authorizationCodeTtlSeconds = Math.round(message.authorizationCodeTtlSeconds);
+    }
+    if (message.endpoints !== undefined) {
+      obj.endpoints = OIDCEndpoints.toJSON(message.endpoints);
+    }
+    if (message.signingKey !== undefined) {
+      obj.signingKey = OIDCSigningKey.toJSON(message.signingKey);
+    }
+    return obj;
+  },
+};
+
+export const OIDCSigningKey: MessageFns<OIDCSigningKey> = {
+  fromJSON(object: any): OIDCSigningKey {
+    return {
+      algorithm: isSet(object.algorithm) ? globalThis.String(object.algorithm) : "",
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      rotatedAt: isSet(object.rotatedAt)
+        ? fromJsonTimestamp(object.rotatedAt)
+        : isSet(object.rotated_at)
+        ? fromJsonTimestamp(object.rotated_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: OIDCSigningKey): unknown {
+    const obj: any = {};
+    if (message.algorithm !== "") {
+      obj.algorithm = message.algorithm;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.rotatedAt !== undefined) {
+      obj.rotatedAt = message.rotatedAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const OIDCEndpoints: MessageFns<OIDCEndpoints> = {
+  fromJSON(object: any): OIDCEndpoints {
+    return {
+      providerName: isSet(object.providerName)
+        ? globalThis.String(object.providerName)
+        : isSet(object.provider_name)
+        ? globalThis.String(object.provider_name)
+        : "",
+      issuerUrl: isSet(object.issuerUrl)
+        ? globalThis.String(object.issuerUrl)
+        : isSet(object.issuer_url)
+        ? globalThis.String(object.issuer_url)
+        : "",
+      discoveryUrl: isSet(object.discoveryUrl)
+        ? globalThis.String(object.discoveryUrl)
+        : isSet(object.discovery_url)
+        ? globalThis.String(object.discovery_url)
+        : "",
+      authorizeUrl: isSet(object.authorizeUrl)
+        ? globalThis.String(object.authorizeUrl)
+        : isSet(object.authorize_url)
+        ? globalThis.String(object.authorize_url)
+        : "",
+      tokenUrl: isSet(object.tokenUrl)
+        ? globalThis.String(object.tokenUrl)
+        : isSet(object.token_url)
+        ? globalThis.String(object.token_url)
+        : "",
+      userinfoUrl: isSet(object.userinfoUrl)
+        ? globalThis.String(object.userinfoUrl)
+        : isSet(object.userinfo_url)
+        ? globalThis.String(object.userinfo_url)
+        : "",
+      jwksUrl: isSet(object.jwksUrl)
+        ? globalThis.String(object.jwksUrl)
+        : isSet(object.jwks_url)
+        ? globalThis.String(object.jwks_url)
+        : "",
+      scopes: isSet(object.scopes) ? globalThis.String(object.scopes) : "",
+      frontendCallbackPath: isSet(object.frontendCallbackPath)
+        ? globalThis.String(object.frontendCallbackPath)
+        : isSet(object.frontend_callback_path)
+        ? globalThis.String(object.frontend_callback_path)
+        : "",
+      tokenEndpointAuthMethod: isSet(object.tokenEndpointAuthMethod)
+        ? globalThis.String(object.tokenEndpointAuthMethod)
+        : isSet(object.token_endpoint_auth_method)
+        ? globalThis.String(object.token_endpoint_auth_method)
+        : "",
+      clockSkewSeconds: isSet(object.clockSkewSeconds)
+        ? globalThis.Number(object.clockSkewSeconds)
+        : isSet(object.clock_skew_seconds)
+        ? globalThis.Number(object.clock_skew_seconds)
+        : 0,
+      allowedIdTokenSigningAlgs: isSet(object.allowedIdTokenSigningAlgs)
+        ? globalThis.String(object.allowedIdTokenSigningAlgs)
+        : isSet(object.allowed_id_token_signing_algs)
+        ? globalThis.String(object.allowed_id_token_signing_algs)
+        : "",
+    };
+  },
+
+  toJSON(message: OIDCEndpoints): unknown {
+    const obj: any = {};
+    if (message.providerName !== "") {
+      obj.providerName = message.providerName;
+    }
+    if (message.issuerUrl !== "") {
+      obj.issuerUrl = message.issuerUrl;
+    }
+    if (message.discoveryUrl !== "") {
+      obj.discoveryUrl = message.discoveryUrl;
+    }
+    if (message.authorizeUrl !== "") {
+      obj.authorizeUrl = message.authorizeUrl;
+    }
+    if (message.tokenUrl !== "") {
+      obj.tokenUrl = message.tokenUrl;
+    }
+    if (message.userinfoUrl !== "") {
+      obj.userinfoUrl = message.userinfoUrl;
+    }
+    if (message.jwksUrl !== "") {
+      obj.jwksUrl = message.jwksUrl;
+    }
+    if (message.scopes !== "") {
+      obj.scopes = message.scopes;
+    }
+    if (message.frontendCallbackPath !== "") {
+      obj.frontendCallbackPath = message.frontendCallbackPath;
+    }
+    if (message.tokenEndpointAuthMethod !== "") {
+      obj.tokenEndpointAuthMethod = message.tokenEndpointAuthMethod;
+    }
+    if (message.clockSkewSeconds !== 0) {
+      obj.clockSkewSeconds = Math.round(message.clockSkewSeconds);
+    }
+    if (message.allowedIdTokenSigningAlgs !== "") {
+      obj.allowedIdTokenSigningAlgs = message.allowedIdTokenSigningAlgs;
+    }
+    return obj;
+  },
+};
+
+export const OIDCConfigRequest: MessageFns<OIDCConfigRequest> = {
+  fromJSON(_: any): OIDCConfigRequest {
+    return {};
+  },
+
+  toJSON(_: OIDCConfigRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const OIDCConfigResponse: MessageFns<OIDCConfigResponse> = {
+  fromJSON(object: any): OIDCConfigResponse {
+    return { config: isSet(object.config) ? OIDCConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: OIDCConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = OIDCConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateOIDCConfigRequest: MessageFns<UpdateOIDCConfigRequest> = {
+  fromJSON(object: any): UpdateOIDCConfigRequest {
+    return {
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      issuerUrl: isSet(object.issuerUrl)
+        ? globalThis.String(object.issuerUrl)
+        : isSet(object.issuer_url)
+        ? globalThis.String(object.issuer_url)
+        : "",
+      accessTokenTtlSeconds: isSet(object.accessTokenTtlSeconds)
+        ? globalThis.Number(object.accessTokenTtlSeconds)
+        : isSet(object.access_token_ttl_seconds)
+        ? globalThis.Number(object.access_token_ttl_seconds)
+        : 0,
+      idTokenTtlSeconds: isSet(object.idTokenTtlSeconds)
+        ? globalThis.Number(object.idTokenTtlSeconds)
+        : isSet(object.id_token_ttl_seconds)
+        ? globalThis.Number(object.id_token_ttl_seconds)
+        : 0,
+      authorizationCodeTtlSeconds: isSet(object.authorizationCodeTtlSeconds)
+        ? globalThis.Number(object.authorizationCodeTtlSeconds)
+        : isSet(object.authorization_code_ttl_seconds)
+        ? globalThis.Number(object.authorization_code_ttl_seconds)
+        : 0,
+    };
+  },
+
+  toJSON(message: UpdateOIDCConfigRequest): unknown {
+    const obj: any = {};
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.issuerUrl !== "") {
+      obj.issuerUrl = message.issuerUrl;
+    }
+    if (message.accessTokenTtlSeconds !== 0) {
+      obj.accessTokenTtlSeconds = Math.round(message.accessTokenTtlSeconds);
+    }
+    if (message.idTokenTtlSeconds !== 0) {
+      obj.idTokenTtlSeconds = Math.round(message.idTokenTtlSeconds);
+    }
+    if (message.authorizationCodeTtlSeconds !== 0) {
+      obj.authorizationCodeTtlSeconds = Math.round(message.authorizationCodeTtlSeconds);
+    }
+    return obj;
+  },
+};
+
+export const UpdateOIDCConfigResponse: MessageFns<UpdateOIDCConfigResponse> = {
+  fromJSON(object: any): UpdateOIDCConfigResponse {
+    return { config: isSet(object.config) ? OIDCConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: UpdateOIDCConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = OIDCConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const OIDCClientInfo: MessageFns<OIDCClientInfo> = {
+  fromJSON(object: any): OIDCClientInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      clientId: isSet(object.clientId)
+        ? globalThis.String(object.clientId)
+        : isSet(object.client_id)
+        ? globalThis.String(object.client_id)
+        : "",
+      clientSecret: isSet(object.clientSecret)
+        ? globalThis.String(object.clientSecret)
+        : isSet(object.client_secret)
+        ? globalThis.String(object.client_secret)
+        : "",
+      redirectUris: globalThis.Array.isArray(object?.redirectUris)
+        ? object.redirectUris.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.redirect_uris)
+        ? object.redirect_uris.map((e: any) => globalThis.String(e))
+        : [],
+      scopes: globalThis.Array.isArray(object?.scopes) ? object.scopes.map((e: any) => globalThis.String(e)) : [],
+      active: isSet(object.active) ? globalThis.Boolean(object.active) : false,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      lastUsedTime: isSet(object.lastUsedTime)
+        ? fromJsonTimestamp(object.lastUsedTime)
+        : isSet(object.last_used_time)
+        ? fromJsonTimestamp(object.last_used_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: OIDCClientInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.clientId !== "") {
+      obj.clientId = message.clientId;
+    }
+    if (message.clientSecret !== "") {
+      obj.clientSecret = message.clientSecret;
+    }
+    if (message.redirectUris?.length) {
+      obj.redirectUris = message.redirectUris;
+    }
+    if (message.scopes?.length) {
+      obj.scopes = message.scopes;
+    }
+    if (message.active !== false) {
+      obj.active = message.active;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.lastUsedTime !== undefined) {
+      obj.lastUsedTime = message.lastUsedTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListOIDCClientsRequest: MessageFns<ListOIDCClientsRequest> = {
+  fromJSON(object: any): ListOIDCClientsRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      active: isSet(object.active) ? globalThis.Boolean(object.active) : undefined,
+    };
+  },
+
+  toJSON(message: ListOIDCClientsRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.active !== undefined) {
+      obj.active = message.active;
+    }
+    return obj;
+  },
+};
+
+export const ListOIDCClientsResponse: MessageFns<ListOIDCClientsResponse> = {
+  fromJSON(object: any): ListOIDCClientsResponse {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      clients: globalThis.Array.isArray(object?.clients)
+        ? object.clients.map((e: any) => OIDCClientInfo.fromJSON(e))
+        : [],
+      allCount: isSet(object.allCount)
+        ? globalThis.Number(object.allCount)
+        : isSet(object.all_count)
+        ? globalThis.Number(object.all_count)
+        : 0,
+      activeCount: isSet(object.activeCount)
+        ? globalThis.Number(object.activeCount)
+        : isSet(object.active_count)
+        ? globalThis.Number(object.active_count)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListOIDCClientsResponse): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.clients?.length) {
+      obj.clients = message.clients.map((e) => OIDCClientInfo.toJSON(e));
+    }
+    if (message.allCount !== 0) {
+      obj.allCount = Math.round(message.allCount);
+    }
+    if (message.activeCount !== 0) {
+      obj.activeCount = Math.round(message.activeCount);
+    }
+    return obj;
+  },
+};
+
+export const CreateOIDCClientRequest: MessageFns<CreateOIDCClientRequest> = {
+  fromJSON(object: any): CreateOIDCClientRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      redirectUris: globalThis.Array.isArray(object?.redirectUris)
+        ? object.redirectUris.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.redirect_uris)
+        ? object.redirect_uris.map((e: any) =>
+          globalThis.String(e)
+        )
+        : [],
+      scopes: globalThis.Array.isArray(object?.scopes) ? object.scopes.map((e: any) => globalThis.String(e)) : [],
+      active: isSet(object.active) ? globalThis.Boolean(object.active) : false,
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+    };
+  },
+
+  toJSON(message: CreateOIDCClientRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.redirectUris?.length) {
+      obj.redirectUris = message.redirectUris;
+    }
+    if (message.scopes?.length) {
+      obj.scopes = message.scopes;
+    }
+    if (message.active !== false) {
+      obj.active = message.active;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    return obj;
+  },
+};
+
+export const CreateOIDCClientResponse: MessageFns<CreateOIDCClientResponse> = {
+  fromJSON(object: any): CreateOIDCClientResponse {
+    return { client: isSet(object.client) ? OIDCClientInfo.fromJSON(object.client) : undefined };
+  },
+
+  toJSON(message: CreateOIDCClientResponse): unknown {
+    const obj: any = {};
+    if (message.client !== undefined) {
+      obj.client = OIDCClientInfo.toJSON(message.client);
+    }
+    return obj;
+  },
+};
+
+export const UpdateOIDCClientRequest: MessageFns<UpdateOIDCClientRequest> = {
+  fromJSON(object: any): UpdateOIDCClientRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      redirectUris: globalThis.Array.isArray(object?.redirectUris)
+        ? object.redirectUris.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.redirect_uris)
+        ? object.redirect_uris.map((e: any) =>
+          globalThis.String(e)
+        )
+        : [],
+      scopes: globalThis.Array.isArray(object?.scopes) ? object.scopes.map((e: any) => globalThis.String(e)) : [],
+      active: isSet(object.active) ? globalThis.Boolean(object.active) : false,
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+    };
+  },
+
+  toJSON(message: UpdateOIDCClientRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.redirectUris?.length) {
+      obj.redirectUris = message.redirectUris;
+    }
+    if (message.scopes?.length) {
+      obj.scopes = message.scopes;
+    }
+    if (message.active !== false) {
+      obj.active = message.active;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    return obj;
+  },
+};
+
+export const UpdateOIDCClientResponse: MessageFns<UpdateOIDCClientResponse> = {
+  fromJSON(object: any): UpdateOIDCClientResponse {
+    return { client: isSet(object.client) ? OIDCClientInfo.fromJSON(object.client) : undefined };
+  },
+
+  toJSON(message: UpdateOIDCClientResponse): unknown {
+    const obj: any = {};
+    if (message.client !== undefined) {
+      obj.client = OIDCClientInfo.toJSON(message.client);
+    }
+    return obj;
+  },
+};
+
+export const DeleteOIDCClientRequest: MessageFns<DeleteOIDCClientRequest> = {
+  fromJSON(object: any): DeleteOIDCClientRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteOIDCClientRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteOIDCClientResponse: MessageFns<DeleteOIDCClientResponse> = {
+  fromJSON(_: any): DeleteOIDCClientResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteOIDCClientResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const RefreshOIDCClientSecretRequest: MessageFns<RefreshOIDCClientSecretRequest> = {
+  fromJSON(object: any): RefreshOIDCClientSecretRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: RefreshOIDCClientSecretRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const RefreshOIDCClientSecretResponse: MessageFns<RefreshOIDCClientSecretResponse> = {
+  fromJSON(object: any): RefreshOIDCClientSecretResponse {
+    return { client: isSet(object.client) ? OIDCClientInfo.fromJSON(object.client) : undefined };
+  },
+
+  toJSON(message: RefreshOIDCClientSecretResponse): unknown {
+    const obj: any = {};
+    if (message.client !== undefined) {
+      obj.client = OIDCClientInfo.toJSON(message.client);
+    }
+    return obj;
+  },
+};
+
+export const RotateOIDCSigningKeyRequest: MessageFns<RotateOIDCSigningKeyRequest> = {
+  fromJSON(_: any): RotateOIDCSigningKeyRequest {
+    return {};
+  },
+
+  toJSON(_: RotateOIDCSigningKeyRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const RotateOIDCSigningKeyResponse: MessageFns<RotateOIDCSigningKeyResponse> = {
+  fromJSON(object: any): RotateOIDCSigningKeyResponse {
+    return {
+      signingKey: isSet(object.signingKey)
+        ? OIDCSigningKey.fromJSON(object.signingKey)
+        : isSet(object.signing_key)
+        ? OIDCSigningKey.fromJSON(object.signing_key)
+        : undefined,
+    };
+  },
+
+  toJSON(message: RotateOIDCSigningKeyResponse): unknown {
+    const obj: any = {};
+    if (message.signingKey !== undefined) {
+      obj.signingKey = OIDCSigningKey.toJSON(message.signingKey);
+    }
+    return obj;
+  },
+};
+
+export const OIDCAuthorizationInfoRequest: MessageFns<OIDCAuthorizationInfoRequest> = {
+  fromJSON(object: any): OIDCAuthorizationInfoRequest {
+    return {
+      responseType: isSet(object.responseType)
+        ? globalThis.String(object.responseType)
+        : isSet(object.response_type)
+        ? globalThis.String(object.response_type)
+        : "",
+      clientId: isSet(object.clientId)
+        ? globalThis.String(object.clientId)
+        : isSet(object.client_id)
+        ? globalThis.String(object.client_id)
+        : "",
+      redirectUri: isSet(object.redirectUri)
+        ? globalThis.String(object.redirectUri)
+        : isSet(object.redirect_uri)
+        ? globalThis.String(object.redirect_uri)
+        : "",
+      scope: isSet(object.scope) ? globalThis.String(object.scope) : "",
+    };
+  },
+
+  toJSON(message: OIDCAuthorizationInfoRequest): unknown {
+    const obj: any = {};
+    if (message.responseType !== "") {
+      obj.responseType = message.responseType;
+    }
+    if (message.clientId !== "") {
+      obj.clientId = message.clientId;
+    }
+    if (message.redirectUri !== "") {
+      obj.redirectUri = message.redirectUri;
+    }
+    if (message.scope !== "") {
+      obj.scope = message.scope;
+    }
+    return obj;
+  },
+};
+
+export const OIDCAuthorizationInfo: MessageFns<OIDCAuthorizationInfo> = {
+  fromJSON(object: any): OIDCAuthorizationInfo {
+    return {
+      clientName: isSet(object.clientName)
+        ? globalThis.String(object.clientName)
+        : isSet(object.client_name)
+        ? globalThis.String(object.client_name)
+        : "",
+      clientId: isSet(object.clientId)
+        ? globalThis.String(object.clientId)
+        : isSet(object.client_id)
+        ? globalThis.String(object.client_id)
+        : "",
+      redirectUri: isSet(object.redirectUri)
+        ? globalThis.String(object.redirectUri)
+        : isSet(object.redirect_uri)
+        ? globalThis.String(object.redirect_uri)
+        : "",
+      scope: isSet(object.scope) ? globalThis.String(object.scope) : "",
+      clientDescription: isSet(object.clientDescription)
+        ? globalThis.String(object.clientDescription)
+        : isSet(object.client_description)
+        ? globalThis.String(object.client_description)
+        : "",
+      issuerUrl: isSet(object.issuerUrl)
+        ? globalThis.String(object.issuerUrl)
+        : isSet(object.issuer_url)
+        ? globalThis.String(object.issuer_url)
+        : "",
+    };
+  },
+
+  toJSON(message: OIDCAuthorizationInfo): unknown {
+    const obj: any = {};
+    if (message.clientName !== "") {
+      obj.clientName = message.clientName;
+    }
+    if (message.clientId !== "") {
+      obj.clientId = message.clientId;
+    }
+    if (message.redirectUri !== "") {
+      obj.redirectUri = message.redirectUri;
+    }
+    if (message.scope !== "") {
+      obj.scope = message.scope;
+    }
+    if (message.clientDescription !== "") {
+      obj.clientDescription = message.clientDescription;
+    }
+    if (message.issuerUrl !== "") {
+      obj.issuerUrl = message.issuerUrl;
+    }
+    return obj;
+  },
+};
+
+export const OIDCAuthorizationInfoResponse: MessageFns<OIDCAuthorizationInfoResponse> = {
+  fromJSON(object: any): OIDCAuthorizationInfoResponse {
+    return { info: isSet(object.info) ? OIDCAuthorizationInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: OIDCAuthorizationInfoResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = OIDCAuthorizationInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const CreateOIDCAuthorizationCodeRequest: MessageFns<CreateOIDCAuthorizationCodeRequest> = {
+  fromJSON(object: any): CreateOIDCAuthorizationCodeRequest {
+    return {
+      responseType: isSet(object.responseType)
+        ? globalThis.String(object.responseType)
+        : isSet(object.response_type)
+        ? globalThis.String(object.response_type)
+        : "",
+      clientId: isSet(object.clientId)
+        ? globalThis.String(object.clientId)
+        : isSet(object.client_id)
+        ? globalThis.String(object.client_id)
+        : "",
+      redirectUri: isSet(object.redirectUri)
+        ? globalThis.String(object.redirectUri)
+        : isSet(object.redirect_uri)
+        ? globalThis.String(object.redirect_uri)
+        : "",
+      scope: isSet(object.scope) ? globalThis.String(object.scope) : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      nonce: isSet(object.nonce) ? globalThis.String(object.nonce) : "",
+      codeChallenge: isSet(object.codeChallenge)
+        ? globalThis.String(object.codeChallenge)
+        : isSet(object.code_challenge)
+        ? globalThis.String(object.code_challenge)
+        : "",
+      codeChallengeMethod: isSet(object.codeChallengeMethod)
+        ? globalThis.String(object.codeChallengeMethod)
+        : isSet(object.code_challenge_method)
+        ? globalThis.String(object.code_challenge_method)
+        : "",
+    };
+  },
+
+  toJSON(message: CreateOIDCAuthorizationCodeRequest): unknown {
+    const obj: any = {};
+    if (message.responseType !== "") {
+      obj.responseType = message.responseType;
+    }
+    if (message.clientId !== "") {
+      obj.clientId = message.clientId;
+    }
+    if (message.redirectUri !== "") {
+      obj.redirectUri = message.redirectUri;
+    }
+    if (message.scope !== "") {
+      obj.scope = message.scope;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.nonce !== "") {
+      obj.nonce = message.nonce;
+    }
+    if (message.codeChallenge !== "") {
+      obj.codeChallenge = message.codeChallenge;
+    }
+    if (message.codeChallengeMethod !== "") {
+      obj.codeChallengeMethod = message.codeChallengeMethod;
+    }
+    return obj;
+  },
+};
+
+export const CreateOIDCAuthorizationCodeResponse: MessageFns<CreateOIDCAuthorizationCodeResponse> = {
+  fromJSON(object: any): CreateOIDCAuthorizationCodeResponse {
+    return {
+      redirectUrl: isSet(object.redirectUrl)
+        ? globalThis.String(object.redirectUrl)
+        : isSet(object.redirect_url)
+        ? globalThis.String(object.redirect_url)
+        : "",
+    };
+  },
+
+  toJSON(message: CreateOIDCAuthorizationCodeResponse): unknown {
+    const obj: any = {};
+    if (message.redirectUrl !== "") {
+      obj.redirectUrl = message.redirectUrl;
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

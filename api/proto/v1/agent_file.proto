@@ -1,0 +1,190 @@
+syntax = "proto3";
+
+package v1;
+
+option go_package = "momoko/api/gen/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
+import "v1/file.proto";
+
+// Agent 工作区的文件：会话的工作目录，或者还没有会话时选中的项目目录。
+service AgentFileService {
+  // 一层目录（文件树按层读）
+  rpc ListAgentFiles(ListAgentFilesRequest) returns (ListAgentFilesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {get: "/api/v1/agent/files"};
+  }
+  rpc ReadAgentFile(ReadAgentFileRequest) returns (ReadAgentFileResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {get: "/api/v1/agent/files/read"};
+  }
+  // 保存文本文件；打开之后又被改过时不保存，回 conflict
+  rpc SaveAgentFile(SaveAgentFileRequest) returns (SaveAgentFileResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {post: "/api/v1/agent/files/save" body: "*"};
+  }
+  rpc CreateAgentDir(CreateAgentDirRequest) returns (CreateAgentDirResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {post: "/api/v1/agent/files/mkdir" body: "*"};
+  }
+  // 改名或挪到另一个文件夹；已有同名的不覆盖
+  rpc MoveAgentFile(MoveAgentFileRequest) returns (MoveAgentFileResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {post: "/api/v1/agent/files/move" body: "*"};
+  }
+  // 删除文件或文件夹（不进回收站）
+  rpc DeleteAgentFiles(DeleteAgentFilesRequest) returns (DeleteAgentFilesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {post: "/api/v1/agent/files/delete" body: "*"};
+  }
+  // 按文件名找（@ 引用、命令面板）
+  rpc FindAgentFiles(FindAgentFilesRequest) returns (FindAgentFilesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {get: "/api/v1/agent/files/find"};
+  }
+  // 按内容搜（IDE 的搜索）
+  rpc SearchAgentFiles(SearchAgentFilesRequest) returns (SearchAgentFilesResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {get: "/api/v1/agent/files/search"};
+  }
+  // 给一个文件开下载：地址由文件管理的下载提供（分段、续传）；inline 时在页面里显示（图片、视频、音频）
+  rpc CreateAgentFileDownload(CreateAgentFileDownloadRequest) returns (FileDownload) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {post: "/api/v1/agent/files/download" body: "*"};
+  }
+  // 上传消息的附件：分片上传到暂存，发消息时按 upload_id 取走
+  rpc CreateAgentUpload(CreateAgentUploadRequest) returns (UploadInfo) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {post: "/api/v1/agent/uploads" body: "*"};
+  }
+}
+
+// 文件在哪个目录下：会话的工作目录、工作区目录，或者服务器用户的主目录（不用工作区时）
+message AgentFileRoot {
+  oneof target {
+    string thread_id = 1;
+    string project_id = 2;
+    bool home = 3;
+  }
+}
+
+// 文件在 Git 里的改动标记
+enum AgentFileChange {
+  AGENT_FILE_CHANGE_UNSPECIFIED = 0;
+  AGENT_FILE_CHANGE_MODIFIED = 1;
+  AGENT_FILE_CHANGE_ADDED = 2;
+  AGENT_FILE_CHANGE_DELETED = 3;
+  // 目录：里面有改动
+  AGENT_FILE_CHANGE_CONTAINS = 4;
+  AGENT_FILE_CHANGE_CONFLICTED = 5;
+}
+
+message AgentFileEntry {
+  string name = 1;
+  // 相对根目录
+  string path = 2;
+  bool is_dir = 3;
+  int64 size = 4;
+  google.protobuf.Timestamp mod_time = 5;
+  AgentFileChange change = 6;
+}
+message ListAgentFilesRequest {
+  AgentFileRoot root = 1;
+  // 相对根目录；空为根
+  string dir = 2;
+}
+message ListAgentFilesResponse {
+  repeated AgentFileEntry entries = 1;
+}
+
+message ReadAgentFileRequest {
+  AgentFileRoot root = 1;
+  // 相对根目录；绝对路径（消息、回复里提到的文件）直接读，不管根目录
+  string path = 2;
+}
+message ReadAgentFileResponse {
+  string path = 1;
+  string content = 2;
+  // 不是文本或太大时 content 为空
+  bool binary = 3;
+  bool too_large = 4;
+  int64 size = 5;
+  // 读到时的修改时间（Unix 纳秒），保存时带回来
+  int64 mod_time = 6;
+}
+
+message SaveAgentFileRequest {
+  AgentFileRoot root = 1;
+  string path = 2;
+  string content = 3;
+  // 新建：已经存在时不覆盖
+  bool create = 4;
+  // 打开时读到的修改时间；之后又被改过时不保存（force 时照样覆盖）
+  int64 base_mod_time = 5;
+  bool force = 6;
+}
+message SaveAgentFileResponse {
+  int64 mod_time = 1;
+  // 打开之后被改过了，没有保存
+  bool conflict = 2;
+}
+
+message CreateAgentDirRequest {
+  AgentFileRoot root = 1;
+  string path = 2;
+}
+message CreateAgentDirResponse {}
+
+message MoveAgentFileRequest {
+  AgentFileRoot root = 1;
+  string from = 2;
+  string to = 3;
+}
+message MoveAgentFileResponse {}
+
+message DeleteAgentFilesRequest {
+  AgentFileRoot root = 1;
+  repeated string paths = 2;
+}
+message DeleteAgentFilesResponse {}
+
+message FindAgentFilesRequest {
+  AgentFileRoot root = 1;
+  string keyword = 2;
+}
+message FindAgentFilesResponse {
+  repeated string paths = 1;
+  // 文件太多，只看了一部分
+  bool truncated = 2;
+}
+
+message SearchAgentFilesRequest {
+  AgentFileRoot root = 1;
+  string query = 2;
+  bool case_sensitive = 3;
+}
+message AgentSearchHit {
+  string path = 1;
+  int32 line = 2;
+  string text = 3;
+}
+message SearchAgentFilesResponse {
+  repeated AgentSearchHit hits = 1;
+  bool truncated = 2;
+}
+
+message CreateAgentUploadRequest {
+  string file_name = 1;
+  int64 file_size = 2;
+  // 文件指纹（和文件管理的上传一样算）
+  string hash = 3;
+}
+
+message CreateAgentFileDownloadRequest {
+  AgentFileRoot root = 1;
+  // 相对根目录；绝对路径（消息、回复里提到的文件）直接给
+  string path = 2;
+  bool inline = 3;
+}

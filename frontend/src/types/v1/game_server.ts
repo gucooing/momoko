@@ -5,7 +5,8 @@
 // source: v1/game_server.proto
 
 /* eslint-disable */
-import type { GameServerBrief } from "./game_common";
+import { Timestamp } from "../google/protobuf/timestamp";
+import { GameServerBrief } from "./game_common";
 
 export const protobufPackage = "v1";
 
@@ -876,4 +877,3324 @@ export interface TailGameServerLogResponse {
   /** 继续向前翻页的位置（0 表示已到文件开头） */
   nextBefore: number;
   size: number;
+}
+
+export const GameAdapterCapability: MessageFns<GameAdapterCapability> = {
+  fromJSON(object: any): GameAdapterCapability {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+    };
+  },
+
+  toJSON(message: GameAdapterCapability): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    return obj;
+  },
+};
+
+export const GameAdapterRole: MessageFns<GameAdapterRole> = {
+  fromJSON(object: any): GameAdapterRole {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      executable: isSet(object.executable) ? globalThis.String(object.executable) : "",
+      optional: isSet(object.optional) ? globalThis.Boolean(object.optional) : false,
+      listens: globalThis.Array.isArray(object?.listens) ? object.listens.map((e: any) => globalThis.String(e)) : [],
+    };
+  },
+
+  toJSON(message: GameAdapterRole): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.executable !== "") {
+      obj.executable = message.executable;
+    }
+    if (message.optional !== false) {
+      obj.optional = message.optional;
+    }
+    if (message.listens?.length) {
+      obj.listens = message.listens;
+    }
+    return obj;
+  },
+};
+
+export const GameAdapterClientEndpoint: MessageFns<GameAdapterClientEndpoint> = {
+  fromJSON(object: any): GameAdapterClientEndpoint {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      required: isSet(object.required) ? globalThis.Boolean(object.required) : false,
+      listen: isSet(object.listen) ? globalThis.String(object.listen) : "",
+    };
+  },
+
+  toJSON(message: GameAdapterClientEndpoint): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.required !== false) {
+      obj.required = message.required;
+    }
+    if (message.listen !== "") {
+      obj.listen = message.listen;
+    }
+    return obj;
+  },
+};
+
+export const GameAdapter: MessageFns<GameAdapter> = {
+  fromJSON(object: any): GameAdapter {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      available: isSet(object.available) ? globalThis.Boolean(object.available) : false,
+      modes: globalThis.Array.isArray(object?.modes) ? object.modes.map((e: any) => globalThis.String(e)) : [],
+      gmDriver: isSet(object.gmDriver)
+        ? globalThis.String(object.gmDriver)
+        : isSet(object.gm_driver)
+        ? globalThis.String(object.gm_driver)
+        : "",
+      capabilities: globalThis.Array.isArray(object?.capabilities)
+        ? object.capabilities.map((e: any) => GameAdapterCapability.fromJSON(e))
+        : [],
+      roles: globalThis.Array.isArray(object?.roles) ? object.roles.map((e: any) => GameAdapterRole.fromJSON(e)) : [],
+      configFile: isSet(object.configFile)
+        ? globalThis.String(object.configFile)
+        : isSet(object.config_file)
+        ? globalThis.String(object.config_file)
+        : "",
+      logModules: globalThis.Array.isArray(object?.logModules)
+        ? object.logModules.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.log_modules)
+        ? object.log_modules.map((e: any) => globalThis.String(e))
+        : [],
+      clientEndpoints: globalThis.Array.isArray(object?.clientEndpoints)
+        ? object.clientEndpoints.map((e: any) => GameAdapterClientEndpoint.fromJSON(e))
+        : globalThis.Array.isArray(object?.client_endpoints)
+        ? object.client_endpoints.map((e: any) => GameAdapterClientEndpoint.fromJSON(e))
+        : [],
+      payNotifyPath: isSet(object.payNotifyPath)
+        ? globalThis.String(object.payNotifyPath)
+        : isSet(object.pay_notify_path)
+        ? globalThis.String(object.pay_notify_path)
+        : "",
+    };
+  },
+
+  toJSON(message: GameAdapter): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.available !== false) {
+      obj.available = message.available;
+    }
+    if (message.modes?.length) {
+      obj.modes = message.modes;
+    }
+    if (message.gmDriver !== "") {
+      obj.gmDriver = message.gmDriver;
+    }
+    if (message.capabilities?.length) {
+      obj.capabilities = message.capabilities.map((e) => GameAdapterCapability.toJSON(e));
+    }
+    if (message.roles?.length) {
+      obj.roles = message.roles.map((e) => GameAdapterRole.toJSON(e));
+    }
+    if (message.configFile !== "") {
+      obj.configFile = message.configFile;
+    }
+    if (message.logModules?.length) {
+      obj.logModules = message.logModules;
+    }
+    if (message.clientEndpoints?.length) {
+      obj.clientEndpoints = message.clientEndpoints.map((e) => GameAdapterClientEndpoint.toJSON(e));
+    }
+    if (message.payNotifyPath !== "") {
+      obj.payNotifyPath = message.payNotifyPath;
+    }
+    return obj;
+  },
+};
+
+export const ListGameAdaptersRequest: MessageFns<ListGameAdaptersRequest> = {
+  fromJSON(_: any): ListGameAdaptersRequest {
+    return {};
+  },
+
+  toJSON(_: ListGameAdaptersRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ListGameAdaptersResponse: MessageFns<ListGameAdaptersResponse> = {
+  fromJSON(object: any): ListGameAdaptersResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GameAdapter.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListGameAdaptersResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GameAdapter.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const GameServerHostingOptions: MessageFns<GameServerHostingOptions> = {
+  fromJSON(object: any): GameServerHostingOptions {
+    return {
+      configFile: isSet(object.configFile)
+        ? globalThis.String(object.configFile)
+        : isSet(object.config_file)
+        ? globalThis.String(object.config_file)
+        : "",
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : false,
+      autoRestart: isSet(object.autoRestart)
+        ? globalThis.Boolean(object.autoRestart)
+        : isSet(object.auto_restart)
+        ? globalThis.Boolean(object.auto_restart)
+        : false,
+      resourceServer: isSet(object.resourceServer)
+        ? globalThis.Boolean(object.resourceServer)
+        : isSet(object.resource_server)
+        ? globalThis.Boolean(object.resource_server)
+        : false,
+      resourceListen: isSet(object.resourceListen)
+        ? globalThis.String(object.resourceListen)
+        : isSet(object.resource_listen)
+        ? globalThis.String(object.resource_listen)
+        : "",
+      resourceOrigin: isSet(object.resourceOrigin)
+        ? globalThis.String(object.resourceOrigin)
+        : isSet(object.resource_origin)
+        ? globalThis.String(object.resource_origin)
+        : "",
+      resourceRoot: isSet(object.resourceRoot)
+        ? globalThis.String(object.resourceRoot)
+        : isSet(object.resource_root)
+        ? globalThis.String(object.resource_root)
+        : "",
+      stopTimeout: isSet(object.stopTimeout)
+        ? globalThis.Number(object.stopTimeout)
+        : isSet(object.stop_timeout)
+        ? globalThis.Number(object.stop_timeout)
+        : 0,
+    };
+  },
+
+  toJSON(message: GameServerHostingOptions): unknown {
+    const obj: any = {};
+    if (message.configFile !== "") {
+      obj.configFile = message.configFile;
+    }
+    if (message.autoStart !== false) {
+      obj.autoStart = message.autoStart;
+    }
+    if (message.autoRestart !== false) {
+      obj.autoRestart = message.autoRestart;
+    }
+    if (message.resourceServer !== false) {
+      obj.resourceServer = message.resourceServer;
+    }
+    if (message.resourceListen !== "") {
+      obj.resourceListen = message.resourceListen;
+    }
+    if (message.resourceOrigin !== "") {
+      obj.resourceOrigin = message.resourceOrigin;
+    }
+    if (message.resourceRoot !== "") {
+      obj.resourceRoot = message.resourceRoot;
+    }
+    if (message.stopTimeout !== 0) {
+      obj.stopTimeout = Math.round(message.stopTimeout);
+    }
+    return obj;
+  },
+};
+
+export const GameServerInfo: MessageFns<GameServerInfo> = {
+  fromJSON(object: any): GameServerInfo {
+    return {
+      brief: isSet(object.brief) ? GameServerBrief.fromJSON(object.brief) : undefined,
+      mgpEndpoint: isSet(object.mgpEndpoint)
+        ? globalThis.String(object.mgpEndpoint)
+        : isSet(object.mgp_endpoint)
+        ? globalThis.String(object.mgp_endpoint)
+        : "",
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      keyRotatedAt: isSet(object.keyRotatedAt)
+        ? fromJsonTimestamp(object.keyRotatedAt)
+        : isSet(object.key_rotated_at)
+        ? fromJsonTimestamp(object.key_rotated_at)
+        : undefined,
+      probeError: isSet(object.probeError)
+        ? globalThis.String(object.probeError)
+        : isSet(object.probe_error)
+        ? globalThis.String(object.probe_error)
+        : "",
+      probeAt: isSet(object.probeAt)
+        ? fromJsonTimestamp(object.probeAt)
+        : isSet(object.probe_at)
+        ? fromJsonTimestamp(object.probe_at)
+        : undefined,
+      lastOnlineAt: isSet(object.lastOnlineAt)
+        ? fromJsonTimestamp(object.lastOnlineAt)
+        : isSet(object.last_online_at)
+        ? fromJsonTimestamp(object.last_online_at)
+        : undefined,
+      protocol: isSet(object.protocol) ? globalThis.Number(object.protocol) : 0,
+      serverVersion: isSet(object.serverVersion)
+        ? globalThis.String(object.serverVersion)
+        : isSet(object.server_version)
+        ? globalThis.String(object.server_version)
+        : "",
+      status: isSet(object?.status) ? object.status : undefined,
+      statusAt: isSet(object.statusAt)
+        ? fromJsonTimestamp(object.statusAt)
+        : isSet(object.status_at)
+        ? fromJsonTimestamp(object.status_at)
+        : undefined,
+      installDir: isSet(object.installDir)
+        ? globalThis.String(object.installDir)
+        : isSet(object.install_dir)
+        ? globalThis.String(object.install_dir)
+        : "",
+      processes: globalThis.Array.isArray(object?.processes)
+        ? object.processes.map((e: any) => GameServerProcessInfo.fromJSON(e))
+        : [],
+      passportAccess: isSet(object.passportAccess)
+        ? globalThis.String(object.passportAccess)
+        : isSet(object.passport_access)
+        ? globalThis.String(object.passport_access)
+        : "",
+      timezone: isSet(object.timezone) ? globalThis.String(object.timezone) : "",
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      hosting: isSet(object.hosting) ? GameServerHostingOptions.fromJSON(object.hosting) : undefined,
+      hostName: isSet(object.hostName)
+        ? globalThis.String(object.hostName)
+        : isSet(object.host_name)
+        ? globalThis.String(object.host_name)
+        : "",
+      capabilities: globalThis.Array.isArray(object?.capabilities)
+        ? object.capabilities.map((e: any) => globalThis.String(e))
+        : [],
+      runningTasks: globalThis.Array.isArray(object?.runningTasks)
+        ? object.runningTasks.map((e: any) => GameServerTask.fromJSON(e))
+        : globalThis.Array.isArray(object?.running_tasks)
+        ? object.running_tasks.map((e: any) => GameServerTask.fromJSON(e))
+        : [],
+      clientSdkUrl: isSet(object.clientSdkUrl)
+        ? globalThis.String(object.clientSdkUrl)
+        : isSet(object.client_sdk_url)
+        ? globalThis.String(object.client_sdk_url)
+        : "",
+      clientGameUrl: isSet(object.clientGameUrl)
+        ? globalThis.String(object.clientGameUrl)
+        : isSet(object.client_game_url)
+        ? globalThis.String(object.client_game_url)
+        : "",
+      clientResourceUrl: isSet(object.clientResourceUrl)
+        ? globalThis.String(object.clientResourceUrl)
+        : isSet(object.client_resource_url)
+        ? globalThis.String(object.client_resource_url)
+        : "",
+      clientAppId: isSet(object.clientAppId)
+        ? globalThis.String(object.clientAppId)
+        : isSet(object.client_app_id)
+        ? globalThis.String(object.client_app_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GameServerInfo): unknown {
+    const obj: any = {};
+    if (message.brief !== undefined) {
+      obj.brief = GameServerBrief.toJSON(message.brief);
+    }
+    if (message.mgpEndpoint !== "") {
+      obj.mgpEndpoint = message.mgpEndpoint;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.keyRotatedAt !== undefined) {
+      obj.keyRotatedAt = message.keyRotatedAt.toISOString();
+    }
+    if (message.probeError !== "") {
+      obj.probeError = message.probeError;
+    }
+    if (message.probeAt !== undefined) {
+      obj.probeAt = message.probeAt.toISOString();
+    }
+    if (message.lastOnlineAt !== undefined) {
+      obj.lastOnlineAt = message.lastOnlineAt.toISOString();
+    }
+    if (message.protocol !== 0) {
+      obj.protocol = Math.round(message.protocol);
+    }
+    if (message.serverVersion !== "") {
+      obj.serverVersion = message.serverVersion;
+    }
+    if (message.status !== undefined) {
+      obj.status = message.status;
+    }
+    if (message.statusAt !== undefined) {
+      obj.statusAt = message.statusAt.toISOString();
+    }
+    if (message.installDir !== "") {
+      obj.installDir = message.installDir;
+    }
+    if (message.processes?.length) {
+      obj.processes = message.processes.map((e) => GameServerProcessInfo.toJSON(e));
+    }
+    if (message.passportAccess !== "") {
+      obj.passportAccess = message.passportAccess;
+    }
+    if (message.timezone !== "") {
+      obj.timezone = message.timezone;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.hosting !== undefined) {
+      obj.hosting = GameServerHostingOptions.toJSON(message.hosting);
+    }
+    if (message.hostName !== "") {
+      obj.hostName = message.hostName;
+    }
+    if (message.capabilities?.length) {
+      obj.capabilities = message.capabilities;
+    }
+    if (message.runningTasks?.length) {
+      obj.runningTasks = message.runningTasks.map((e) => GameServerTask.toJSON(e));
+    }
+    if (message.clientSdkUrl !== "") {
+      obj.clientSdkUrl = message.clientSdkUrl;
+    }
+    if (message.clientGameUrl !== "") {
+      obj.clientGameUrl = message.clientGameUrl;
+    }
+    if (message.clientResourceUrl !== "") {
+      obj.clientResourceUrl = message.clientResourceUrl;
+    }
+    if (message.clientAppId !== "") {
+      obj.clientAppId = message.clientAppId;
+    }
+    return obj;
+  },
+};
+
+export const GameServerProcessInfo: MessageFns<GameServerProcessInfo> = {
+  fromJSON(object: any): GameServerProcessInfo {
+    return {
+      role: isSet(object.role) ? globalThis.String(object.role) : "",
+      instanceId: isSet(object.instanceId)
+        ? globalThis.String(object.instanceId)
+        : isSet(object.instance_id)
+        ? globalThis.String(object.instance_id)
+        : "",
+      instanceName: isSet(object.instanceName)
+        ? globalThis.String(object.instanceName)
+        : isSet(object.instance_name)
+        ? globalThis.String(object.instance_name)
+        : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      pid: isSet(object.pid) ? globalThis.Number(object.pid) : 0,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : false,
+      autoRestart: isSet(object.autoRestart)
+        ? globalThis.Boolean(object.autoRestart)
+        : isSet(object.auto_restart)
+        ? globalThis.Boolean(object.auto_restart)
+        : false,
+      stopTimeout: isSet(object.stopTimeout)
+        ? globalThis.Number(object.stopTimeout)
+        : isSet(object.stop_timeout)
+        ? globalThis.Number(object.stop_timeout)
+        : 0,
+      ownerName: isSet(object.ownerName)
+        ? globalThis.String(object.ownerName)
+        : isSet(object.owner_name)
+        ? globalThis.String(object.owner_name)
+        : "",
+      listens: isObject(object.listens)
+        ? (globalThis.Object.entries(object.listens) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      stopTime: isSet(object.stopTime)
+        ? fromJsonTimestamp(object.stopTime)
+        : isSet(object.stop_time)
+        ? fromJsonTimestamp(object.stop_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: GameServerProcessInfo): unknown {
+    const obj: any = {};
+    if (message.role !== "") {
+      obj.role = message.role;
+    }
+    if (message.instanceId !== "") {
+      obj.instanceId = message.instanceId;
+    }
+    if (message.instanceName !== "") {
+      obj.instanceName = message.instanceName;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.pid !== 0) {
+      obj.pid = Math.round(message.pid);
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.autoStart !== false) {
+      obj.autoStart = message.autoStart;
+    }
+    if (message.autoRestart !== false) {
+      obj.autoRestart = message.autoRestart;
+    }
+    if (message.stopTimeout !== 0) {
+      obj.stopTimeout = Math.round(message.stopTimeout);
+    }
+    if (message.ownerName !== "") {
+      obj.ownerName = message.ownerName;
+    }
+    if (message.listens) {
+      const entries = globalThis.Object.entries(message.listens) as [string, string][];
+      if (entries.length > 0) {
+        obj.listens = {};
+        entries.forEach(([k, v]) => {
+          obj.listens[k] = v;
+        });
+      }
+    }
+    if (message.stopTime !== undefined) {
+      obj.stopTime = message.stopTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const GameServerProcessInfo_ListensEntry: MessageFns<GameServerProcessInfo_ListensEntry> = {
+  fromJSON(object: any): GameServerProcessInfo_ListensEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: GameServerProcessInfo_ListensEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ListGameServersRequest: MessageFns<ListGameServersRequest> = {
+  fromJSON(object: any): ListGameServersRequest {
+    return {
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      mode: isSet(object.mode) ? globalThis.String(object.mode) : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      tag: isSet(object.tag) ? globalThis.String(object.tag) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListGameServersRequest): unknown {
+    const obj: any = {};
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.mode !== "") {
+      obj.mode = message.mode;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.tag !== "") {
+      obj.tag = message.tag;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const GameServersSummary: MessageFns<GameServersSummary> = {
+  fromJSON(object: any): GameServersSummary {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      games: isSet(object.games) ? globalThis.Number(object.games) : 0,
+      running: isSet(object.running) ? globalThis.Number(object.running) : 0,
+      online: isSet(object.online) ? globalThis.Number(object.online) : 0,
+    };
+  },
+
+  toJSON(message: GameServersSummary): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.games !== 0) {
+      obj.games = Math.round(message.games);
+    }
+    if (message.running !== 0) {
+      obj.running = Math.round(message.running);
+    }
+    if (message.online !== 0) {
+      obj.online = Math.round(message.online);
+    }
+    return obj;
+  },
+};
+
+export const GameServerTagCount: MessageFns<GameServerTagCount> = {
+  fromJSON(object: any): GameServerTagCount {
+    return {
+      tag: isSet(object.tag) ? globalThis.String(object.tag) : "",
+      count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+    };
+  },
+
+  toJSON(message: GameServerTagCount): unknown {
+    const obj: any = {};
+    if (message.tag !== "") {
+      obj.tag = message.tag;
+    }
+    if (message.count !== 0) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+};
+
+export const ListGameServersResponse: MessageFns<ListGameServersResponse> = {
+  fromJSON(object: any): ListGameServersResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GameServerInfo.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      counts: isObject(object.counts)
+        ? (globalThis.Object.entries(object.counts) as [string, any][]).reduce(
+          (acc: { [key: string]: number }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.Number(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      tags: globalThis.Array.isArray(object?.tags)
+        ? object.tags.map((e: any) => GameServerTagCount.fromJSON(e))
+        : [],
+      summary: isSet(object.summary) ? GameServersSummary.fromJSON(object.summary) : undefined,
+    };
+  },
+
+  toJSON(message: ListGameServersResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GameServerInfo.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.counts) {
+      const entries = globalThis.Object.entries(message.counts) as [string, number][];
+      if (entries.length > 0) {
+        obj.counts = {};
+        entries.forEach(([k, v]) => {
+          obj.counts[k] = Math.round(v);
+        });
+      }
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags.map((e) => GameServerTagCount.toJSON(e));
+    }
+    if (message.summary !== undefined) {
+      obj.summary = GameServersSummary.toJSON(message.summary);
+    }
+    return obj;
+  },
+};
+
+export const ListGameServersResponse_CountsEntry: MessageFns<ListGameServersResponse_CountsEntry> = {
+  fromJSON(object: any): ListGameServersResponse_CountsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.Number(object.value) : 0,
+    };
+  },
+
+  toJSON(message: ListGameServersResponse_CountsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== 0) {
+      obj.value = Math.round(message.value);
+    }
+    return obj;
+  },
+};
+
+export const GetGameServerRequest: MessageFns<GetGameServerRequest> = {
+  fromJSON(object: any): GetGameServerRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetGameServerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GameServerHostedSpec: MessageFns<GameServerHostedSpec> = {
+  fromJSON(object: any): GameServerHostedSpec {
+    return {
+      installDir: isSet(object.installDir)
+        ? globalThis.String(object.installDir)
+        : isSet(object.install_dir)
+        ? globalThis.String(object.install_dir)
+        : "",
+      configFile: isSet(object.configFile)
+        ? globalThis.String(object.configFile)
+        : isSet(object.config_file)
+        ? globalThis.String(object.config_file)
+        : "",
+      configTemplate: isSet(object.configTemplate)
+        ? globalThis.String(object.configTemplate)
+        : isSet(object.config_template)
+        ? globalThis.String(object.config_template)
+        : "",
+      listens: isObject(object.listens)
+        ? (globalThis.Object.entries(object.listens) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      resourceServer: isSet(object.resourceServer)
+        ? globalThis.Boolean(object.resourceServer)
+        : isSet(object.resource_server)
+        ? globalThis.Boolean(object.resource_server)
+        : false,
+      resourceListen: isSet(object.resourceListen)
+        ? globalThis.String(object.resourceListen)
+        : isSet(object.resource_listen)
+        ? globalThis.String(object.resource_listen)
+        : "",
+      resourceOrigin: isSet(object.resourceOrigin)
+        ? globalThis.String(object.resourceOrigin)
+        : isSet(object.resource_origin)
+        ? globalThis.String(object.resource_origin)
+        : "",
+      resourceRoot: isSet(object.resourceRoot)
+        ? globalThis.String(object.resourceRoot)
+        : isSet(object.resource_root)
+        ? globalThis.String(object.resource_root)
+        : "",
+      generateKey: isSet(object.generateKey)
+        ? globalThis.Boolean(object.generateKey)
+        : isSet(object.generate_key)
+        ? globalThis.Boolean(object.generate_key)
+        : false,
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : false,
+      autoRestart: isSet(object.autoRestart)
+        ? globalThis.Boolean(object.autoRestart)
+        : isSet(object.auto_restart)
+        ? globalThis.Boolean(object.auto_restart)
+        : false,
+      start: isSet(object.start) ? globalThis.Boolean(object.start) : false,
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      secret: isSet(object.secret) ? globalThis.String(object.secret) : "",
+    };
+  },
+
+  toJSON(message: GameServerHostedSpec): unknown {
+    const obj: any = {};
+    if (message.installDir !== "") {
+      obj.installDir = message.installDir;
+    }
+    if (message.configFile !== "") {
+      obj.configFile = message.configFile;
+    }
+    if (message.configTemplate !== "") {
+      obj.configTemplate = message.configTemplate;
+    }
+    if (message.listens) {
+      const entries = globalThis.Object.entries(message.listens) as [string, string][];
+      if (entries.length > 0) {
+        obj.listens = {};
+        entries.forEach(([k, v]) => {
+          obj.listens[k] = v;
+        });
+      }
+    }
+    if (message.resourceServer !== false) {
+      obj.resourceServer = message.resourceServer;
+    }
+    if (message.resourceListen !== "") {
+      obj.resourceListen = message.resourceListen;
+    }
+    if (message.resourceOrigin !== "") {
+      obj.resourceOrigin = message.resourceOrigin;
+    }
+    if (message.resourceRoot !== "") {
+      obj.resourceRoot = message.resourceRoot;
+    }
+    if (message.generateKey !== false) {
+      obj.generateKey = message.generateKey;
+    }
+    if (message.autoStart !== false) {
+      obj.autoStart = message.autoStart;
+    }
+    if (message.autoRestart !== false) {
+      obj.autoRestart = message.autoRestart;
+    }
+    if (message.start !== false) {
+      obj.start = message.start;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.secret !== "") {
+      obj.secret = message.secret;
+    }
+    return obj;
+  },
+};
+
+export const GameServerHostedSpec_ListensEntry: MessageFns<GameServerHostedSpec_ListensEntry> = {
+  fromJSON(object: any): GameServerHostedSpec_ListensEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: GameServerHostedSpec_ListensEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const CreateGameServerRequest: MessageFns<CreateGameServerRequest> = {
+  fromJSON(object: any): CreateGameServerRequest {
+    return {
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      tags: globalThis.Array.isArray(object?.tags)
+        ? object.tags.map((e: any) => globalThis.String(e))
+        : [],
+      mode: isSet(object.mode) ? globalThis.String(object.mode) : "",
+      mgpEndpoint: isSet(object.mgpEndpoint)
+        ? globalThis.String(object.mgpEndpoint)
+        : isSet(object.mgp_endpoint)
+        ? globalThis.String(object.mgp_endpoint)
+        : "",
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      secret: isSet(object.secret) ? globalThis.String(object.secret) : "",
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      hosted: isSet(object.hosted) ? GameServerHostedSpec.fromJSON(object.hosted) : undefined,
+    };
+  },
+
+  toJSON(message: CreateGameServerRequest): unknown {
+    const obj: any = {};
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags;
+    }
+    if (message.mode !== "") {
+      obj.mode = message.mode;
+    }
+    if (message.mgpEndpoint !== "") {
+      obj.mgpEndpoint = message.mgpEndpoint;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.secret !== "") {
+      obj.secret = message.secret;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.hosted !== undefined) {
+      obj.hosted = GameServerHostedSpec.toJSON(message.hosted);
+    }
+    return obj;
+  },
+};
+
+export const UpdateGameServerRequest: MessageFns<UpdateGameServerRequest> = {
+  fromJSON(object: any): UpdateGameServerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      tags: globalThis.Array.isArray(object?.tags)
+        ? object.tags.map((e: any) => globalThis.String(e))
+        : [],
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      mgpEndpoint: isSet(object.mgpEndpoint)
+        ? globalThis.String(object.mgpEndpoint)
+        : isSet(object.mgp_endpoint)
+        ? globalThis.String(object.mgp_endpoint)
+        : "",
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      secret: isSet(object.secret) ? globalThis.String(object.secret) : "",
+      passportAccess: isSet(object.passportAccess)
+        ? globalThis.String(object.passportAccess)
+        : isSet(object.passport_access)
+        ? globalThis.String(object.passport_access)
+        : "",
+      timezone: isSet(object.timezone) ? globalThis.String(object.timezone) : "",
+      clientSdkUrl: isSet(object.clientSdkUrl)
+        ? globalThis.String(object.clientSdkUrl)
+        : isSet(object.client_sdk_url)
+        ? globalThis.String(object.client_sdk_url)
+        : "",
+      clientGameUrl: isSet(object.clientGameUrl)
+        ? globalThis.String(object.clientGameUrl)
+        : isSet(object.client_game_url)
+        ? globalThis.String(object.client_game_url)
+        : "",
+      clientResourceUrl: isSet(object.clientResourceUrl)
+        ? globalThis.String(object.clientResourceUrl)
+        : isSet(object.client_resource_url)
+        ? globalThis.String(object.client_resource_url)
+        : "",
+    };
+  },
+
+  toJSON(message: UpdateGameServerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.mgpEndpoint !== "") {
+      obj.mgpEndpoint = message.mgpEndpoint;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.secret !== "") {
+      obj.secret = message.secret;
+    }
+    if (message.passportAccess !== "") {
+      obj.passportAccess = message.passportAccess;
+    }
+    if (message.timezone !== "") {
+      obj.timezone = message.timezone;
+    }
+    if (message.clientSdkUrl !== "") {
+      obj.clientSdkUrl = message.clientSdkUrl;
+    }
+    if (message.clientGameUrl !== "") {
+      obj.clientGameUrl = message.clientGameUrl;
+    }
+    if (message.clientResourceUrl !== "") {
+      obj.clientResourceUrl = message.clientResourceUrl;
+    }
+    return obj;
+  },
+};
+
+export const DeleteGameServerRequest: MessageFns<DeleteGameServerRequest> = {
+  fromJSON(object: any): DeleteGameServerRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteGameServerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteGameServerResponse: MessageFns<DeleteGameServerResponse> = {
+  fromJSON(_: any): DeleteGameServerResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteGameServerResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const TestGameServerRequest: MessageFns<TestGameServerRequest> = {
+  fromJSON(object: any): TestGameServerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      mgpEndpoint: isSet(object.mgpEndpoint)
+        ? globalThis.String(object.mgpEndpoint)
+        : isSet(object.mgp_endpoint)
+        ? globalThis.String(object.mgp_endpoint)
+        : "",
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      secret: isSet(object.secret) ? globalThis.String(object.secret) : "",
+    };
+  },
+
+  toJSON(message: TestGameServerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.mgpEndpoint !== "") {
+      obj.mgpEndpoint = message.mgpEndpoint;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.secret !== "") {
+      obj.secret = message.secret;
+    }
+    return obj;
+  },
+};
+
+export const GameServerCheck: MessageFns<GameServerCheck> = {
+  fromJSON(object: any): GameServerCheck {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      params: isObject(object.params)
+        ? (globalThis.Object.entries(object.params) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      errorCode: isSet(object.errorCode)
+        ? globalThis.String(object.errorCode)
+        : isSet(object.error_code)
+        ? globalThis.String(object.error_code)
+        : "",
+      errorMessage: isSet(object.errorMessage)
+        ? globalThis.String(object.errorMessage)
+        : isSet(object.error_message)
+        ? globalThis.String(object.error_message)
+        : "",
+    };
+  },
+
+  toJSON(message: GameServerCheck): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.params) {
+      const entries = globalThis.Object.entries(message.params) as [string, string][];
+      if (entries.length > 0) {
+        obj.params = {};
+        entries.forEach(([k, v]) => {
+          obj.params[k] = v;
+        });
+      }
+    }
+    if (message.errorCode !== "") {
+      obj.errorCode = message.errorCode;
+    }
+    if (message.errorMessage !== "") {
+      obj.errorMessage = message.errorMessage;
+    }
+    return obj;
+  },
+};
+
+export const GameServerCheck_ParamsEntry: MessageFns<GameServerCheck_ParamsEntry> = {
+  fromJSON(object: any): GameServerCheck_ParamsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: GameServerCheck_ParamsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const TestGameServerResponse: MessageFns<TestGameServerResponse> = {
+  fromJSON(object: any): TestGameServerResponse {
+    return {
+      ok: isSet(object.ok) ? globalThis.Boolean(object.ok) : false,
+      checks: globalThis.Array.isArray(object?.checks)
+        ? object.checks.map((e: any) => GameServerCheck.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: TestGameServerResponse): unknown {
+    const obj: any = {};
+    if (message.ok !== false) {
+      obj.ok = message.ok;
+    }
+    if (message.checks?.length) {
+      obj.checks = message.checks.map((e) => GameServerCheck.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const RefreshGameServerRequest: MessageFns<RefreshGameServerRequest> = {
+  fromJSON(object: any): RefreshGameServerRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: RefreshGameServerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DetectGameServerDirRequest: MessageFns<DetectGameServerDirRequest> = {
+  fromJSON(object: any): DetectGameServerDirRequest {
+    return {
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      installDir: isSet(object.installDir)
+        ? globalThis.String(object.installDir)
+        : isSet(object.install_dir)
+        ? globalThis.String(object.install_dir)
+        : "",
+      configFile: isSet(object.configFile)
+        ? globalThis.String(object.configFile)
+        : isSet(object.config_file)
+        ? globalThis.String(object.config_file)
+        : "",
+      listens: isObject(object.listens)
+        ? (globalThis.Object.entries(object.listens) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: DetectGameServerDirRequest): unknown {
+    const obj: any = {};
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.installDir !== "") {
+      obj.installDir = message.installDir;
+    }
+    if (message.configFile !== "") {
+      obj.configFile = message.configFile;
+    }
+    if (message.listens) {
+      const entries = globalThis.Object.entries(message.listens) as [string, string][];
+      if (entries.length > 0) {
+        obj.listens = {};
+        entries.forEach(([k, v]) => {
+          obj.listens[k] = v;
+        });
+      }
+    }
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const DetectGameServerDirRequest_ListensEntry: MessageFns<DetectGameServerDirRequest_ListensEntry> = {
+  fromJSON(object: any): DetectGameServerDirRequest_ListensEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DetectGameServerDirRequest_ListensEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DetectGameServerDirResponse: MessageFns<DetectGameServerDirResponse> = {
+  fromJSON(object: any): DetectGameServerDirResponse {
+    return {
+      ok: isSet(object.ok) ? globalThis.Boolean(object.ok) : false,
+      installDir: isSet(object.installDir)
+        ? globalThis.String(object.installDir)
+        : isSet(object.install_dir)
+        ? globalThis.String(object.install_dir)
+        : "",
+      configFile: isSet(object.configFile)
+        ? globalThis.String(object.configFile)
+        : isSet(object.config_file)
+        ? globalThis.String(object.config_file)
+        : "",
+      configExists: isSet(object.configExists)
+        ? globalThis.Boolean(object.configExists)
+        : isSet(object.config_exists)
+        ? globalThis.Boolean(object.config_exists)
+        : false,
+      configTemplate: isSet(object.configTemplate)
+        ? globalThis.String(object.configTemplate)
+        : isSet(object.config_template)
+        ? globalThis.String(object.config_template)
+        : "",
+      checks: globalThis.Array.isArray(object?.checks)
+        ? object.checks.map((e: any) => GameServerCheck.fromJSON(e))
+        : [],
+      listens: isObject(object.listens)
+        ? (globalThis.Object.entries(object.listens) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      hasResourceServer: isSet(object.hasResourceServer)
+        ? globalThis.Boolean(object.hasResourceServer)
+        : isSet(object.has_resource_server)
+        ? globalThis.Boolean(object.has_resource_server)
+        : false,
+      resourceOrigin: isSet(object.resourceOrigin)
+        ? globalThis.String(object.resourceOrigin)
+        : isSet(object.resource_origin)
+        ? globalThis.String(object.resource_origin)
+        : "",
+      resourceRoot: isSet(object.resourceRoot)
+        ? globalThis.String(object.resourceRoot)
+        : isSet(object.resource_root)
+        ? globalThis.String(object.resource_root)
+        : "",
+      mgpKeyPresent: isSet(object.mgpKeyPresent)
+        ? globalThis.Boolean(object.mgpKeyPresent)
+        : isSet(object.mgp_key_present)
+        ? globalThis.Boolean(object.mgp_key_present)
+        : false,
+      mgpKeyId: isSet(object.mgpKeyId)
+        ? globalThis.String(object.mgpKeyId)
+        : isSet(object.mgp_key_id)
+        ? globalThis.String(object.mgp_key_id)
+        : "",
+      build: isSet(object.build) ? GameServerBuildInfo.fromJSON(object.build) : undefined,
+      hostName: isSet(object.hostName)
+        ? globalThis.String(object.hostName)
+        : isSet(object.host_name)
+        ? globalThis.String(object.host_name)
+        : "",
+    };
+  },
+
+  toJSON(message: DetectGameServerDirResponse): unknown {
+    const obj: any = {};
+    if (message.ok !== false) {
+      obj.ok = message.ok;
+    }
+    if (message.installDir !== "") {
+      obj.installDir = message.installDir;
+    }
+    if (message.configFile !== "") {
+      obj.configFile = message.configFile;
+    }
+    if (message.configExists !== false) {
+      obj.configExists = message.configExists;
+    }
+    if (message.configTemplate !== "") {
+      obj.configTemplate = message.configTemplate;
+    }
+    if (message.checks?.length) {
+      obj.checks = message.checks.map((e) => GameServerCheck.toJSON(e));
+    }
+    if (message.listens) {
+      const entries = globalThis.Object.entries(message.listens) as [string, string][];
+      if (entries.length > 0) {
+        obj.listens = {};
+        entries.forEach(([k, v]) => {
+          obj.listens[k] = v;
+        });
+      }
+    }
+    if (message.hasResourceServer !== false) {
+      obj.hasResourceServer = message.hasResourceServer;
+    }
+    if (message.resourceOrigin !== "") {
+      obj.resourceOrigin = message.resourceOrigin;
+    }
+    if (message.resourceRoot !== "") {
+      obj.resourceRoot = message.resourceRoot;
+    }
+    if (message.mgpKeyPresent !== false) {
+      obj.mgpKeyPresent = message.mgpKeyPresent;
+    }
+    if (message.mgpKeyId !== "") {
+      obj.mgpKeyId = message.mgpKeyId;
+    }
+    if (message.build !== undefined) {
+      obj.build = GameServerBuildInfo.toJSON(message.build);
+    }
+    if (message.hostName !== "") {
+      obj.hostName = message.hostName;
+    }
+    return obj;
+  },
+};
+
+export const DetectGameServerDirResponse_ListensEntry: MessageFns<DetectGameServerDirResponse_ListensEntry> = {
+  fromJSON(object: any): DetectGameServerDirResponse_ListensEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DetectGameServerDirResponse_ListensEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const SwitchGameServerModeRequest: MessageFns<SwitchGameServerModeRequest> = {
+  fromJSON(object: any): SwitchGameServerModeRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      mode: isSet(object.mode) ? globalThis.String(object.mode) : "",
+      hosted: isSet(object.hosted) ? GameServerHostedSpec.fromJSON(object.hosted) : undefined,
+      mgpEndpoint: isSet(object.mgpEndpoint)
+        ? globalThis.String(object.mgpEndpoint)
+        : isSet(object.mgp_endpoint)
+        ? globalThis.String(object.mgp_endpoint)
+        : "",
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      secret: isSet(object.secret) ? globalThis.String(object.secret) : "",
+    };
+  },
+
+  toJSON(message: SwitchGameServerModeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.mode !== "") {
+      obj.mode = message.mode;
+    }
+    if (message.hosted !== undefined) {
+      obj.hosted = GameServerHostedSpec.toJSON(message.hosted);
+    }
+    if (message.mgpEndpoint !== "") {
+      obj.mgpEndpoint = message.mgpEndpoint;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.secret !== "") {
+      obj.secret = message.secret;
+    }
+    return obj;
+  },
+};
+
+export const GenerateGameServerClientAppRequest: MessageFns<GenerateGameServerClientAppRequest> = {
+  fromJSON(object: any): GenerateGameServerClientAppRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      restart: isSet(object.restart) ? globalThis.Boolean(object.restart) : false,
+    };
+  },
+
+  toJSON(message: GenerateGameServerClientAppRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.restart !== false) {
+      obj.restart = message.restart;
+    }
+    return obj;
+  },
+};
+
+export const PresignGameServerAppMediaRequest: MessageFns<PresignGameServerAppMediaRequest> = {
+  fromJSON(object: any): PresignGameServerAppMediaRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      contentType: isSet(object.contentType)
+        ? globalThis.String(object.contentType)
+        : isSet(object.content_type)
+        ? globalThis.String(object.content_type)
+        : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+    };
+  },
+
+  toJSON(message: PresignGameServerAppMediaRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.contentType !== "") {
+      obj.contentType = message.contentType;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    return obj;
+  },
+};
+
+export const PresignGameServerAppMediaResponse: MessageFns<PresignGameServerAppMediaResponse> = {
+  fromJSON(object: any): PresignGameServerAppMediaResponse {
+    return {
+      uploadUrl: isSet(object.uploadUrl)
+        ? globalThis.String(object.uploadUrl)
+        : isSet(object.upload_url)
+        ? globalThis.String(object.upload_url)
+        : "",
+      token: isSet(object.token) ? globalThis.String(object.token) : "",
+      uploadHeaders: isObject(object.uploadHeaders)
+        ? (globalThis.Object.entries(object.uploadHeaders) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.upload_headers)
+        ? (globalThis.Object.entries(object.upload_headers) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: PresignGameServerAppMediaResponse): unknown {
+    const obj: any = {};
+    if (message.uploadUrl !== "") {
+      obj.uploadUrl = message.uploadUrl;
+    }
+    if (message.token !== "") {
+      obj.token = message.token;
+    }
+    if (message.uploadHeaders) {
+      const entries = globalThis.Object.entries(message.uploadHeaders) as [string, string][];
+      if (entries.length > 0) {
+        obj.uploadHeaders = {};
+        entries.forEach(([k, v]) => {
+          obj.uploadHeaders[k] = v;
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const PresignGameServerAppMediaResponse_UploadHeadersEntry: MessageFns<
+  PresignGameServerAppMediaResponse_UploadHeadersEntry
+> = {
+  fromJSON(object: any): PresignGameServerAppMediaResponse_UploadHeadersEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: PresignGameServerAppMediaResponse_UploadHeadersEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const CompleteGameServerAppMediaRequest: MessageFns<CompleteGameServerAppMediaRequest> = {
+  fromJSON(object: any): CompleteGameServerAppMediaRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      token: isSet(object.token) ? globalThis.String(object.token) : "",
+    };
+  },
+
+  toJSON(message: CompleteGameServerAppMediaRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.token !== "") {
+      obj.token = message.token;
+    }
+    return obj;
+  },
+};
+
+export const DeleteGameServerAppMediaRequest: MessageFns<DeleteGameServerAppMediaRequest> = {
+  fromJSON(object: any): DeleteGameServerAppMediaRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+    };
+  },
+
+  toJSON(message: DeleteGameServerAppMediaRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    return obj;
+  },
+};
+
+export const ResetGameServerClientAppSecretRequest: MessageFns<ResetGameServerClientAppSecretRequest> = {
+  fromJSON(object: any): ResetGameServerClientAppSecretRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      restart: isSet(object.restart) ? globalThis.Boolean(object.restart) : false,
+    };
+  },
+
+  toJSON(message: ResetGameServerClientAppSecretRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.restart !== false) {
+      obj.restart = message.restart;
+    }
+    return obj;
+  },
+};
+
+export const GameServerClientAppResponse: MessageFns<GameServerClientAppResponse> = {
+  fromJSON(object: any): GameServerClientAppResponse {
+    return {
+      info: isSet(object.info) ? GameServerInfo.fromJSON(object.info) : undefined,
+      appId: isSet(object.appId)
+        ? globalThis.String(object.appId)
+        : isSet(object.app_id)
+        ? globalThis.String(object.app_id)
+        : "",
+      appSecret: isSet(object.appSecret)
+        ? globalThis.String(object.appSecret)
+        : isSet(object.app_secret)
+        ? globalThis.String(object.app_secret)
+        : "",
+      restarted: isSet(object.restarted) ? globalThis.Boolean(object.restarted) : false,
+      pendingRestart: isSet(object.pendingRestart)
+        ? globalThis.Boolean(object.pendingRestart)
+        : isSet(object.pending_restart)
+        ? globalThis.Boolean(object.pending_restart)
+        : false,
+    };
+  },
+
+  toJSON(message: GameServerClientAppResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = GameServerInfo.toJSON(message.info);
+    }
+    if (message.appId !== "") {
+      obj.appId = message.appId;
+    }
+    if (message.appSecret !== "") {
+      obj.appSecret = message.appSecret;
+    }
+    if (message.restarted !== false) {
+      obj.restarted = message.restarted;
+    }
+    if (message.pendingRestart !== false) {
+      obj.pendingRestart = message.pendingRestart;
+    }
+    return obj;
+  },
+};
+
+export const ConnectGameServerPayRequest: MessageFns<ConnectGameServerPayRequest> = {
+  fromJSON(object: any): ConnectGameServerPayRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      restart: isSet(object.restart) ? globalThis.Boolean(object.restart) : false,
+      notifyUrl: isSet(object.notifyUrl)
+        ? globalThis.String(object.notifyUrl)
+        : isSet(object.notify_url)
+        ? globalThis.String(object.notify_url)
+        : "",
+    };
+  },
+
+  toJSON(message: ConnectGameServerPayRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.restart !== false) {
+      obj.restart = message.restart;
+    }
+    if (message.notifyUrl !== "") {
+      obj.notifyUrl = message.notifyUrl;
+    }
+    return obj;
+  },
+};
+
+export const GameServerPayResponse: MessageFns<GameServerPayResponse> = {
+  fromJSON(object: any): GameServerPayResponse {
+    return {
+      info: isSet(object.info) ? GameServerInfo.fromJSON(object.info) : undefined,
+      merchantPrivateKey: isSet(object.merchantPrivateKey)
+        ? globalThis.String(object.merchantPrivateKey)
+        : isSet(object.merchant_private_key)
+        ? globalThis.String(object.merchant_private_key)
+        : "",
+      platformPublicKey: isSet(object.platformPublicKey)
+        ? globalThis.String(object.platformPublicKey)
+        : isSet(object.platform_public_key)
+        ? globalThis.String(object.platform_public_key)
+        : "",
+      restarted: isSet(object.restarted) ? globalThis.Boolean(object.restarted) : false,
+      pendingRestart: isSet(object.pendingRestart)
+        ? globalThis.Boolean(object.pendingRestart)
+        : isSet(object.pending_restart)
+        ? globalThis.Boolean(object.pending_restart)
+        : false,
+    };
+  },
+
+  toJSON(message: GameServerPayResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = GameServerInfo.toJSON(message.info);
+    }
+    if (message.merchantPrivateKey !== "") {
+      obj.merchantPrivateKey = message.merchantPrivateKey;
+    }
+    if (message.platformPublicKey !== "") {
+      obj.platformPublicKey = message.platformPublicKey;
+    }
+    if (message.restarted !== false) {
+      obj.restarted = message.restarted;
+    }
+    if (message.pendingRestart !== false) {
+      obj.pendingRestart = message.pendingRestart;
+    }
+    return obj;
+  },
+};
+
+export const RotateGameServerKeyRequest: MessageFns<RotateGameServerKeyRequest> = {
+  fromJSON(object: any): RotateGameServerKeyRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      restart: isSet(object.restart) ? globalThis.Boolean(object.restart) : false,
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      secret: isSet(object.secret) ? globalThis.String(object.secret) : "",
+    };
+  },
+
+  toJSON(message: RotateGameServerKeyRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.restart !== false) {
+      obj.restart = message.restart;
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.secret !== "") {
+      obj.secret = message.secret;
+    }
+    return obj;
+  },
+};
+
+export const RotateGameServerKeyResponse: MessageFns<RotateGameServerKeyResponse> = {
+  fromJSON(object: any): RotateGameServerKeyResponse {
+    return {
+      info: isSet(object.info) ? GameServerInfo.fromJSON(object.info) : undefined,
+      keyId: isSet(object.keyId)
+        ? globalThis.String(object.keyId)
+        : isSet(object.key_id)
+        ? globalThis.String(object.key_id)
+        : "",
+      restarted: isSet(object.restarted) ? globalThis.Boolean(object.restarted) : false,
+      pendingRestart: isSet(object.pendingRestart)
+        ? globalThis.Boolean(object.pendingRestart)
+        : isSet(object.pending_restart)
+        ? globalThis.Boolean(object.pending_restart)
+        : false,
+    };
+  },
+
+  toJSON(message: RotateGameServerKeyResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = GameServerInfo.toJSON(message.info);
+    }
+    if (message.keyId !== "") {
+      obj.keyId = message.keyId;
+    }
+    if (message.restarted !== false) {
+      obj.restarted = message.restarted;
+    }
+    if (message.pendingRestart !== false) {
+      obj.pendingRestart = message.pendingRestart;
+    }
+    return obj;
+  },
+};
+
+export const ClearGameServerConsoleRequest: MessageFns<ClearGameServerConsoleRequest> = {
+  fromJSON(object: any): ClearGameServerConsoleRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      role: isSet(object.role) ? globalThis.String(object.role) : "",
+    };
+  },
+
+  toJSON(message: ClearGameServerConsoleRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.role !== "") {
+      obj.role = message.role;
+    }
+    return obj;
+  },
+};
+
+export const ClearGameServerConsoleResponse: MessageFns<ClearGameServerConsoleResponse> = {
+  fromJSON(_: any): ClearGameServerConsoleResponse {
+    return {};
+  },
+
+  toJSON(_: ClearGameServerConsoleResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ControlGameServerRequest: MessageFns<ControlGameServerRequest> = {
+  fromJSON(object: any): ControlGameServerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      action: isSet(object.action) ? globalThis.String(object.action) : "",
+      role: isSet(object.role) ? globalThis.String(object.role) : "",
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+    };
+  },
+
+  toJSON(message: ControlGameServerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.action !== "") {
+      obj.action = message.action;
+    }
+    if (message.role !== "") {
+      obj.role = message.role;
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    return obj;
+  },
+};
+
+export const UpdateGameServerHostingRequest: MessageFns<UpdateGameServerHostingRequest> = {
+  fromJSON(object: any): UpdateGameServerHostingRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : false,
+      autoRestart: isSet(object.autoRestart)
+        ? globalThis.Boolean(object.autoRestart)
+        : isSet(object.auto_restart)
+        ? globalThis.Boolean(object.auto_restart)
+        : false,
+      resourceServer: isSet(object.resourceServer)
+        ? globalThis.Boolean(object.resourceServer)
+        : isSet(object.resource_server)
+        ? globalThis.Boolean(object.resource_server)
+        : false,
+      resourceListen: isSet(object.resourceListen)
+        ? globalThis.String(object.resourceListen)
+        : isSet(object.resource_listen)
+        ? globalThis.String(object.resource_listen)
+        : "",
+      resourceOrigin: isSet(object.resourceOrigin)
+        ? globalThis.String(object.resourceOrigin)
+        : isSet(object.resource_origin)
+        ? globalThis.String(object.resource_origin)
+        : "",
+      resourceRoot: isSet(object.resourceRoot)
+        ? globalThis.String(object.resourceRoot)
+        : isSet(object.resource_root)
+        ? globalThis.String(object.resource_root)
+        : "",
+    };
+  },
+
+  toJSON(message: UpdateGameServerHostingRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.autoStart !== false) {
+      obj.autoStart = message.autoStart;
+    }
+    if (message.autoRestart !== false) {
+      obj.autoRestart = message.autoRestart;
+    }
+    if (message.resourceServer !== false) {
+      obj.resourceServer = message.resourceServer;
+    }
+    if (message.resourceListen !== "") {
+      obj.resourceListen = message.resourceListen;
+    }
+    if (message.resourceOrigin !== "") {
+      obj.resourceOrigin = message.resourceOrigin;
+    }
+    if (message.resourceRoot !== "") {
+      obj.resourceRoot = message.resourceRoot;
+    }
+    return obj;
+  },
+};
+
+export const GetGameServerOverviewRequest: MessageFns<GetGameServerOverviewRequest> = {
+  fromJSON(object: any): GetGameServerOverviewRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetGameServerOverviewRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GameServerProcessStats: MessageFns<GameServerProcessStats> = {
+  fromJSON(object: any): GameServerProcessStats {
+    return {
+      role: isSet(object.role) ? globalThis.String(object.role) : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      pid: isSet(object.pid) ? globalThis.Number(object.pid) : 0,
+      cpuPercent: isSet(object.cpuPercent)
+        ? globalThis.Number(object.cpuPercent)
+        : isSet(object.cpu_percent)
+        ? globalThis.Number(object.cpu_percent)
+        : 0,
+      memoryBytes: isSet(object.memoryBytes)
+        ? globalThis.Number(object.memoryBytes)
+        : isSet(object.memory_bytes)
+        ? globalThis.Number(object.memory_bytes)
+        : 0,
+      processCount: isSet(object.processCount)
+        ? globalThis.Number(object.processCount)
+        : isSet(object.process_count)
+        ? globalThis.Number(object.process_count)
+        : 0,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: GameServerProcessStats): unknown {
+    const obj: any = {};
+    if (message.role !== "") {
+      obj.role = message.role;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.pid !== 0) {
+      obj.pid = Math.round(message.pid);
+    }
+    if (message.cpuPercent !== 0) {
+      obj.cpuPercent = floatToJson(message.cpuPercent);
+    }
+    if (message.memoryBytes !== 0) {
+      obj.memoryBytes = Math.round(message.memoryBytes);
+    }
+    if (message.processCount !== 0) {
+      obj.processCount = Math.round(message.processCount);
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const GameServerProbe: MessageFns<GameServerProbe> = {
+  fromJSON(object: any): GameServerProbe {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      latencyMs: isSet(object.latencyMs)
+        ? globalThis.Number(object.latencyMs)
+        : isSet(object.latency_ms)
+        ? globalThis.Number(object.latency_ms)
+        : 0,
+      params: isObject(object.params)
+        ? (globalThis.Object.entries(object.params) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+    };
+  },
+
+  toJSON(message: GameServerProbe): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.latencyMs !== 0) {
+      obj.latencyMs = floatToJson(message.latencyMs);
+    }
+    if (message.params) {
+      const entries = globalThis.Object.entries(message.params) as [string, string][];
+      if (entries.length > 0) {
+        obj.params = {};
+        entries.forEach(([k, v]) => {
+          obj.params[k] = v;
+        });
+      }
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    return obj;
+  },
+};
+
+export const GameServerProbe_ParamsEntry: MessageFns<GameServerProbe_ParamsEntry> = {
+  fromJSON(object: any): GameServerProbe_ParamsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: GameServerProbe_ParamsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const GameServerOverview: MessageFns<GameServerOverview> = {
+  fromJSON(object: any): GameServerOverview {
+    return {
+      processes: globalThis.Array.isArray(object?.processes)
+        ? object.processes.map((e: any) => GameServerProcessStats.fromJSON(e))
+        : [],
+      cpuCores: isSet(object.cpuCores)
+        ? globalThis.Number(object.cpuCores)
+        : isSet(object.cpu_cores)
+        ? globalThis.Number(object.cpu_cores)
+        : 0,
+      memoryTotal: isSet(object.memoryTotal)
+        ? globalThis.Number(object.memoryTotal)
+        : isSet(object.memory_total)
+        ? globalThis.Number(object.memory_total)
+        : 0,
+      status: isSet(object?.status) ? object.status : undefined,
+      statusError: isSet(object.statusError)
+        ? globalThis.String(object.statusError)
+        : isSet(object.status_error)
+        ? globalThis.String(object.status_error)
+        : "",
+      probes: globalThis.Array.isArray(object?.probes)
+        ? object.probes.map((e: any) => GameServerProbe.fromJSON(e))
+        : [],
+      resourceHealth: isSet(object?.resourceHealth)
+        ? object.resourceHealth
+        : isSet(object?.resource_health)
+        ? object.resource_health
+        : undefined,
+    };
+  },
+
+  toJSON(message: GameServerOverview): unknown {
+    const obj: any = {};
+    if (message.processes?.length) {
+      obj.processes = message.processes.map((e) => GameServerProcessStats.toJSON(e));
+    }
+    if (message.cpuCores !== 0) {
+      obj.cpuCores = Math.round(message.cpuCores);
+    }
+    if (message.memoryTotal !== 0) {
+      obj.memoryTotal = Math.round(message.memoryTotal);
+    }
+    if (message.status !== undefined) {
+      obj.status = message.status;
+    }
+    if (message.statusError !== "") {
+      obj.statusError = message.statusError;
+    }
+    if (message.probes?.length) {
+      obj.probes = message.probes.map((e) => GameServerProbe.toJSON(e));
+    }
+    if (message.resourceHealth !== undefined) {
+      obj.resourceHealth = message.resourceHealth;
+    }
+    return obj;
+  },
+};
+
+export const GameSettingsField: MessageFns<GameSettingsField> = {
+  fromJSON(object: any): GameSettingsField {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      options: globalThis.Array.isArray(object?.options) ? object.options.map((e: any) => globalThis.String(e)) : [],
+      requiresRestart: isSet(object.requiresRestart)
+        ? globalThis.Boolean(object.requiresRestart)
+        : isSet(object.requires_restart)
+        ? globalThis.Boolean(object.requires_restart)
+        : false,
+      hasMin: isSet(object.hasMin)
+        ? globalThis.Boolean(object.hasMin)
+        : isSet(object.has_min)
+        ? globalThis.Boolean(object.has_min)
+        : false,
+      min: isSet(object.min) ? globalThis.Number(object.min) : 0,
+      hasMax: isSet(object.hasMax)
+        ? globalThis.Boolean(object.hasMax)
+        : isSet(object.has_max)
+        ? globalThis.Boolean(object.has_max)
+        : false,
+      max: isSet(object.max) ? globalThis.Number(object.max) : 0,
+      required: isSet(object.required) ? globalThis.Boolean(object.required) : false,
+    };
+  },
+
+  toJSON(message: GameSettingsField): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.options?.length) {
+      obj.options = message.options;
+    }
+    if (message.requiresRestart !== false) {
+      obj.requiresRestart = message.requiresRestart;
+    }
+    if (message.hasMin !== false) {
+      obj.hasMin = message.hasMin;
+    }
+    if (message.min !== 0) {
+      obj.min = Math.round(message.min);
+    }
+    if (message.hasMax !== false) {
+      obj.hasMax = message.hasMax;
+    }
+    if (message.max !== 0) {
+      obj.max = Math.round(message.max);
+    }
+    if (message.required !== false) {
+      obj.required = message.required;
+    }
+    return obj;
+  },
+};
+
+export const GameSettingsSection: MessageFns<GameSettingsSection> = {
+  fromJSON(object: any): GameSettingsSection {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      fields: globalThis.Array.isArray(object?.fields)
+        ? object.fields.map((e: any) => GameSettingsField.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GameSettingsSection): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.fields?.length) {
+      obj.fields = message.fields.map((e) => GameSettingsField.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const GetGameServerSettingsRequest: MessageFns<GetGameServerSettingsRequest> = {
+  fromJSON(object: any): GetGameServerSettingsRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetGameServerSettingsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GameServerSettings: MessageFns<GameServerSettings> = {
+  fromJSON(object: any): GameServerSettings {
+    return {
+      sections: globalThis.Array.isArray(object?.sections)
+        ? object.sections.map((e: any) => GameSettingsSection.fromJSON(e))
+        : [],
+      values: isSet(object?.values) ? object.values : undefined,
+      revision: isSet(object.revision) ? globalThis.String(object.revision) : "",
+      raw: isSet(object.raw) ? globalThis.String(object.raw) : "",
+      configFile: isSet(object.configFile)
+        ? globalThis.String(object.configFile)
+        : isSet(object.config_file)
+        ? globalThis.String(object.config_file)
+        : "",
+      modifiedAt: isSet(object.modifiedAt)
+        ? fromJsonTimestamp(object.modifiedAt)
+        : isSet(object.modified_at)
+        ? fromJsonTimestamp(object.modified_at)
+        : undefined,
+      running: isSet(object.running) ? globalThis.Boolean(object.running) : false,
+    };
+  },
+
+  toJSON(message: GameServerSettings): unknown {
+    const obj: any = {};
+    if (message.sections?.length) {
+      obj.sections = message.sections.map((e) => GameSettingsSection.toJSON(e));
+    }
+    if (message.values !== undefined) {
+      obj.values = message.values;
+    }
+    if (message.revision !== "") {
+      obj.revision = message.revision;
+    }
+    if (message.raw !== "") {
+      obj.raw = message.raw;
+    }
+    if (message.configFile !== "") {
+      obj.configFile = message.configFile;
+    }
+    if (message.modifiedAt !== undefined) {
+      obj.modifiedAt = message.modifiedAt.toISOString();
+    }
+    if (message.running !== false) {
+      obj.running = message.running;
+    }
+    return obj;
+  },
+};
+
+export const SaveGameServerSettingsRequest: MessageFns<SaveGameServerSettingsRequest> = {
+  fromJSON(object: any): SaveGameServerSettingsRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      revision: isSet(object.revision) ? globalThis.String(object.revision) : "",
+      values: isObject(object.values) ? object.values : undefined,
+      raw: isSet(object.raw) ? globalThis.String(object.raw) : "",
+      restart: isSet(object.restart) ? globalThis.Boolean(object.restart) : false,
+    };
+  },
+
+  toJSON(message: SaveGameServerSettingsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.revision !== "") {
+      obj.revision = message.revision;
+    }
+    if (message.values !== undefined) {
+      obj.values = message.values;
+    }
+    if (message.raw !== "") {
+      obj.raw = message.raw;
+    }
+    if (message.restart !== false) {
+      obj.restart = message.restart;
+    }
+    return obj;
+  },
+};
+
+export const SaveGameServerSettingsResponse: MessageFns<SaveGameServerSettingsResponse> = {
+  fromJSON(object: any): SaveGameServerSettingsResponse {
+    return {
+      revision: isSet(object.revision) ? globalThis.String(object.revision) : "",
+      changedKeys: globalThis.Array.isArray(object?.changedKeys)
+        ? object.changedKeys.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.changed_keys)
+        ? object.changed_keys.map((e: any) =>
+          globalThis.String(e)
+        )
+        : [],
+      restarted: isSet(object.restarted) ? globalThis.Boolean(object.restarted) : false,
+      pendingRestart: isSet(object.pendingRestart)
+        ? globalThis.Boolean(object.pendingRestart)
+        : isSet(object.pending_restart)
+        ? globalThis.Boolean(object.pending_restart)
+        : false,
+    };
+  },
+
+  toJSON(message: SaveGameServerSettingsResponse): unknown {
+    const obj: any = {};
+    if (message.revision !== "") {
+      obj.revision = message.revision;
+    }
+    if (message.changedKeys?.length) {
+      obj.changedKeys = message.changedKeys;
+    }
+    if (message.restarted !== false) {
+      obj.restarted = message.restarted;
+    }
+    if (message.pendingRestart !== false) {
+      obj.pendingRestart = message.pendingRestart;
+    }
+    return obj;
+  },
+};
+
+export const GameServerBuildInfo: MessageFns<GameServerBuildInfo> = {
+  fromJSON(object: any): GameServerBuildInfo {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      exists: isSet(object.exists) ? globalThis.Boolean(object.exists) : false,
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      modifiedAt: isSet(object.modifiedAt)
+        ? fromJsonTimestamp(object.modifiedAt)
+        : isSet(object.modified_at)
+        ? fromJsonTimestamp(object.modified_at)
+        : undefined,
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      goVersion: isSet(object.goVersion)
+        ? globalThis.String(object.goVersion)
+        : isSet(object.go_version)
+        ? globalThis.String(object.go_version)
+        : "",
+      module: isSet(object.module) ? globalThis.String(object.module) : "",
+      vcsRevision: isSet(object.vcsRevision)
+        ? globalThis.String(object.vcsRevision)
+        : isSet(object.vcs_revision)
+        ? globalThis.String(object.vcs_revision)
+        : "",
+      vcsTime: isSet(object.vcsTime)
+        ? fromJsonTimestamp(object.vcsTime)
+        : isSet(object.vcs_time)
+        ? fromJsonTimestamp(object.vcs_time)
+        : undefined,
+      valid: isSet(object.valid) ? globalThis.Boolean(object.valid) : false,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      sha256: isSet(object.sha256) ? globalThis.String(object.sha256) : "",
+    };
+  },
+
+  toJSON(message: GameServerBuildInfo): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.exists !== false) {
+      obj.exists = message.exists;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.modifiedAt !== undefined) {
+      obj.modifiedAt = message.modifiedAt.toISOString();
+    }
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.goVersion !== "") {
+      obj.goVersion = message.goVersion;
+    }
+    if (message.module !== "") {
+      obj.module = message.module;
+    }
+    if (message.vcsRevision !== "") {
+      obj.vcsRevision = message.vcsRevision;
+    }
+    if (message.vcsTime !== undefined) {
+      obj.vcsTime = message.vcsTime.toISOString();
+    }
+    if (message.valid !== false) {
+      obj.valid = message.valid;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.sha256 !== "") {
+      obj.sha256 = message.sha256;
+    }
+    return obj;
+  },
+};
+
+export const GameServerTaskStep: MessageFns<GameServerTaskStep> = {
+  fromJSON(object: any): GameServerTaskStep {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      detail: isSet(object.detail) ? globalThis.String(object.detail) : "",
+    };
+  },
+
+  toJSON(message: GameServerTaskStep): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.detail !== "") {
+      obj.detail = message.detail;
+    }
+    return obj;
+  },
+};
+
+export const GameServerTaskLog: MessageFns<GameServerTaskLog> = {
+  fromJSON(object: any): GameServerTaskLog {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      level: isSet(object.level) ? globalThis.String(object.level) : "",
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+    };
+  },
+
+  toJSON(message: GameServerTaskLog): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.level !== "") {
+      obj.level = message.level;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    return obj;
+  },
+};
+
+export const GameServerTask: MessageFns<GameServerTask> = {
+  fromJSON(object: any): GameServerTask {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      steps: globalThis.Array.isArray(object?.steps)
+        ? object.steps.map((e: any) => GameServerTaskStep.fromJSON(e))
+        : [],
+      logs: globalThis.Array.isArray(object?.logs) ? object.logs.map((e: any) => GameServerTaskLog.fromJSON(e)) : [],
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      finished: isSet(object.finished) ? globalThis.Number(object.finished) : 0,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      endTime: isSet(object.endTime)
+        ? fromJsonTimestamp(object.endTime)
+        : isSet(object.end_time)
+        ? fromJsonTimestamp(object.end_time)
+        : undefined,
+      userName: isSet(object.userName)
+        ? globalThis.String(object.userName)
+        : isSet(object.user_name)
+        ? globalThis.String(object.user_name)
+        : "",
+    };
+  },
+
+  toJSON(message: GameServerTask): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.steps?.length) {
+      obj.steps = message.steps.map((e) => GameServerTaskStep.toJSON(e));
+    }
+    if (message.logs?.length) {
+      obj.logs = message.logs.map((e) => GameServerTaskLog.toJSON(e));
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.finished !== 0) {
+      obj.finished = Math.round(message.finished);
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.endTime !== undefined) {
+      obj.endTime = message.endTime.toISOString();
+    }
+    if (message.userName !== "") {
+      obj.userName = message.userName;
+    }
+    return obj;
+  },
+};
+
+export const GameServerTaskResponse: MessageFns<GameServerTaskResponse> = {
+  fromJSON(object: any): GameServerTaskResponse {
+    return {
+      taskId: isSet(object.taskId)
+        ? globalThis.String(object.taskId)
+        : isSet(object.task_id)
+        ? globalThis.String(object.task_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GameServerTaskResponse): unknown {
+    const obj: any = {};
+    if (message.taskId !== "") {
+      obj.taskId = message.taskId;
+    }
+    return obj;
+  },
+};
+
+export const GetGameServerBuildRequest: MessageFns<GetGameServerBuildRequest> = {
+  fromJSON(object: any): GetGameServerBuildRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetGameServerBuildRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GameServerBuild: MessageFns<GameServerBuild> = {
+  fromJSON(object: any): GameServerBuild {
+    return {
+      current: isSet(object.current) ? GameServerBuildInfo.fromJSON(object.current) : undefined,
+      runningVersion: isSet(object.runningVersion)
+        ? globalThis.String(object.runningVersion)
+        : isSet(object.running_version)
+        ? globalThis.String(object.running_version)
+        : "",
+      migration: isSet(object.migration) ? globalThis.Number(object.migration) : 0,
+      uploadDir: isSet(object.uploadDir)
+        ? globalThis.String(object.uploadDir)
+        : isSet(object.upload_dir)
+        ? globalThis.String(object.upload_dir)
+        : "",
+      task: isSet(object.task) ? GameServerTask.fromJSON(object.task) : undefined,
+      lastUpdateTime: isSet(object.lastUpdateTime)
+        ? fromJsonTimestamp(object.lastUpdateTime)
+        : isSet(object.last_update_time)
+        ? fromJsonTimestamp(object.last_update_time)
+        : undefined,
+      uploads: globalThis.Array.isArray(object?.uploads)
+        ? object.uploads.map((e: any) => GameServerBuildInfo.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GameServerBuild): unknown {
+    const obj: any = {};
+    if (message.current !== undefined) {
+      obj.current = GameServerBuildInfo.toJSON(message.current);
+    }
+    if (message.runningVersion !== "") {
+      obj.runningVersion = message.runningVersion;
+    }
+    if (message.migration !== 0) {
+      obj.migration = Math.round(message.migration);
+    }
+    if (message.uploadDir !== "") {
+      obj.uploadDir = message.uploadDir;
+    }
+    if (message.task !== undefined) {
+      obj.task = GameServerTask.toJSON(message.task);
+    }
+    if (message.lastUpdateTime !== undefined) {
+      obj.lastUpdateTime = message.lastUpdateTime.toISOString();
+    }
+    if (message.uploads?.length) {
+      obj.uploads = message.uploads.map((e) => GameServerBuildInfo.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const CheckGameServerBuildRequest: MessageFns<CheckGameServerBuildRequest> = {
+  fromJSON(object: any): CheckGameServerBuildRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+    };
+  },
+
+  toJSON(message: CheckGameServerBuildRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    return obj;
+  },
+};
+
+export const UpdateGameServerBuildRequest: MessageFns<UpdateGameServerBuildRequest> = {
+  fromJSON(object: any): UpdateGameServerBuildRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      healthTimeoutSeconds: isSet(object.healthTimeoutSeconds)
+        ? globalThis.Number(object.healthTimeoutSeconds)
+        : isSet(object.health_timeout_seconds)
+        ? globalThis.Number(object.health_timeout_seconds)
+        : 0,
+    };
+  },
+
+  toJSON(message: UpdateGameServerBuildRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.healthTimeoutSeconds !== 0) {
+      obj.healthTimeoutSeconds = Math.round(message.healthTimeoutSeconds);
+    }
+    return obj;
+  },
+};
+
+export const GetGameServerResourceRequest: MessageFns<GetGameServerResourceRequest> = {
+  fromJSON(object: any): GetGameServerResourceRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetGameServerResourceRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GameServerResource: MessageFns<GameServerResource> = {
+  fromJSON(object: any): GameServerResource {
+    return {
+      hosted: isSet(object.hosted) ? globalThis.Boolean(object.hosted) : false,
+      root: isSet(object.root) ? globalThis.String(object.root) : "",
+      version: isSet(object.version) ? globalThis.Number(object.version) : 0,
+      revision: isSet(object.revision) ? globalThis.Number(object.revision) : 0,
+      objects: isSet(object.objects) ? globalThis.Number(object.objects) : 0,
+      bytes: isSet(object.bytes) ? globalThis.Number(object.bytes) : 0,
+      masters: isSet(object.masters) ? globalThis.Number(object.masters) : 0,
+      published: isSet(object.published) ? globalThis.Boolean(object.published) : false,
+      publishedVersion: isSet(object.publishedVersion)
+        ? globalThis.Number(object.publishedVersion)
+        : isSet(object.published_version)
+        ? globalThis.Number(object.published_version)
+        : 0,
+      publishedRevision: isSet(object.publishedRevision)
+        ? globalThis.Number(object.publishedRevision)
+        : isSet(object.published_revision)
+        ? globalThis.Number(object.published_revision)
+        : 0,
+      progress: isSet(object?.progress) ? object.progress : undefined,
+      health: isSet(object?.health) ? object.health : undefined,
+      healthError: isSet(object.healthError)
+        ? globalThis.String(object.healthError)
+        : isSet(object.health_error)
+        ? globalThis.String(object.health_error)
+        : "",
+      serverResource: isSet(object?.serverResource)
+        ? object.serverResource
+        : isSet(object?.server_resource)
+        ? object.server_resource
+        : undefined,
+      task: isSet(object.task) ? GameServerTask.fromJSON(object.task) : undefined,
+      executable: isSet(object.executable) ? globalThis.Boolean(object.executable) : false,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+    };
+  },
+
+  toJSON(message: GameServerResource): unknown {
+    const obj: any = {};
+    if (message.hosted !== false) {
+      obj.hosted = message.hosted;
+    }
+    if (message.root !== "") {
+      obj.root = message.root;
+    }
+    if (message.version !== 0) {
+      obj.version = Math.round(message.version);
+    }
+    if (message.revision !== 0) {
+      obj.revision = Math.round(message.revision);
+    }
+    if (message.objects !== 0) {
+      obj.objects = Math.round(message.objects);
+    }
+    if (message.bytes !== 0) {
+      obj.bytes = Math.round(message.bytes);
+    }
+    if (message.masters !== 0) {
+      obj.masters = Math.round(message.masters);
+    }
+    if (message.published !== false) {
+      obj.published = message.published;
+    }
+    if (message.publishedVersion !== 0) {
+      obj.publishedVersion = Math.round(message.publishedVersion);
+    }
+    if (message.publishedRevision !== 0) {
+      obj.publishedRevision = Math.round(message.publishedRevision);
+    }
+    if (message.progress !== undefined) {
+      obj.progress = message.progress;
+    }
+    if (message.health !== undefined) {
+      obj.health = message.health;
+    }
+    if (message.healthError !== "") {
+      obj.healthError = message.healthError;
+    }
+    if (message.serverResource !== undefined) {
+      obj.serverResource = message.serverResource;
+    }
+    if (message.task !== undefined) {
+      obj.task = GameServerTask.toJSON(message.task);
+    }
+    if (message.executable !== false) {
+      obj.executable = message.executable;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    return obj;
+  },
+};
+
+export const RunGameServerResourceTaskRequest: MessageFns<RunGameServerResourceTaskRequest> = {
+  fromJSON(object: any): RunGameServerResourceTaskRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      action: isSet(object.action) ? globalThis.String(object.action) : "",
+      masterMetadata: isSet(object.masterMetadata)
+        ? globalThis.String(object.masterMetadata)
+        : isSet(object.master_metadata)
+        ? globalThis.String(object.master_metadata)
+        : "",
+    };
+  },
+
+  toJSON(message: RunGameServerResourceTaskRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.action !== "") {
+      obj.action = message.action;
+    }
+    if (message.masterMetadata !== "") {
+      obj.masterMetadata = message.masterMetadata;
+    }
+    return obj;
+  },
+};
+
+export const GetGameServerTaskRequest: MessageFns<GetGameServerTaskRequest> = {
+  fromJSON(object: any): GetGameServerTaskRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      taskId: isSet(object.taskId)
+        ? globalThis.String(object.taskId)
+        : isSet(object.task_id)
+        ? globalThis.String(object.task_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GetGameServerTaskRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.taskId !== "") {
+      obj.taskId = message.taskId;
+    }
+    return obj;
+  },
+};
+
+export const CancelGameServerTaskRequest: MessageFns<CancelGameServerTaskRequest> = {
+  fromJSON(object: any): CancelGameServerTaskRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      taskId: isSet(object.taskId)
+        ? globalThis.String(object.taskId)
+        : isSet(object.task_id)
+        ? globalThis.String(object.task_id)
+        : "",
+    };
+  },
+
+  toJSON(message: CancelGameServerTaskRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.taskId !== "") {
+      obj.taskId = message.taskId;
+    }
+    return obj;
+  },
+};
+
+export const ListGameServerHistoryRequest: MessageFns<ListGameServerHistoryRequest> = {
+  fromJSON(object: any): ListGameServerHistoryRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListGameServerHistoryRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const GameServerHistoryEntry: MessageFns<GameServerHistoryEntry> = {
+  fromJSON(object: any): GameServerHistoryEntry {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      action: isSet(object.action) ? globalThis.String(object.action) : "",
+      params: isObject(object.params)
+        ? (globalThis.Object.entries(object.params) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      result: isSet(object.result) ? globalThis.String(object.result) : "",
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      operatorName: isSet(object.operatorName)
+        ? globalThis.String(object.operatorName)
+        : isSet(object.operator_name)
+        ? globalThis.String(object.operator_name)
+        : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: GameServerHistoryEntry): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.action !== "") {
+      obj.action = message.action;
+    }
+    if (message.params) {
+      const entries = globalThis.Object.entries(message.params) as [string, string][];
+      if (entries.length > 0) {
+        obj.params = {};
+        entries.forEach(([k, v]) => {
+          obj.params[k] = v;
+        });
+      }
+    }
+    if (message.result !== "") {
+      obj.result = message.result;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.operatorName !== "") {
+      obj.operatorName = message.operatorName;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const GameServerHistoryEntry_ParamsEntry: MessageFns<GameServerHistoryEntry_ParamsEntry> = {
+  fromJSON(object: any): GameServerHistoryEntry_ParamsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: GameServerHistoryEntry_ParamsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ListGameServerHistoryResponse: MessageFns<ListGameServerHistoryResponse> = {
+  fromJSON(object: any): ListGameServerHistoryResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GameServerHistoryEntry.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListGameServerHistoryResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GameServerHistoryEntry.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const GameServerLogModule: MessageFns<GameServerLogModule> = {
+  fromJSON(object: any): GameServerLogModule {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      file: isSet(object.file) ? globalThis.String(object.file) : "",
+      exists: isSet(object.exists) ? globalThis.Boolean(object.exists) : false,
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      modifiedAt: isSet(object.modifiedAt)
+        ? fromJsonTimestamp(object.modifiedAt)
+        : isSet(object.modified_at)
+        ? fromJsonTimestamp(object.modified_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: GameServerLogModule): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.file !== "") {
+      obj.file = message.file;
+    }
+    if (message.exists !== false) {
+      obj.exists = message.exists;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.modifiedAt !== undefined) {
+      obj.modifiedAt = message.modifiedAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListGameServerLogsRequest: MessageFns<ListGameServerLogsRequest> = {
+  fromJSON(object: any): ListGameServerLogsRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: ListGameServerLogsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const ListGameServerLogsResponse: MessageFns<ListGameServerLogsResponse> = {
+  fromJSON(object: any): ListGameServerLogsResponse {
+    return {
+      modules: globalThis.Array.isArray(object?.modules)
+        ? object.modules.map((e: any) => GameServerLogModule.fromJSON(e))
+        : [],
+      fileDisabled: isSet(object.fileDisabled)
+        ? globalThis.Boolean(object.fileDisabled)
+        : isSet(object.file_disabled)
+        ? globalThis.Boolean(object.file_disabled)
+        : false,
+      dir: isSet(object.dir) ? globalThis.String(object.dir) : "",
+    };
+  },
+
+  toJSON(message: ListGameServerLogsResponse): unknown {
+    const obj: any = {};
+    if (message.modules?.length) {
+      obj.modules = message.modules.map((e) => GameServerLogModule.toJSON(e));
+    }
+    if (message.fileDisabled !== false) {
+      obj.fileDisabled = message.fileDisabled;
+    }
+    if (message.dir !== "") {
+      obj.dir = message.dir;
+    }
+    return obj;
+  },
+};
+
+export const TailGameServerLogRequest: MessageFns<TailGameServerLogRequest> = {
+  fromJSON(object: any): TailGameServerLogRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      module: isSet(object.module) ? globalThis.String(object.module) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+      level: isSet(object.level) ? globalThis.String(object.level) : "",
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      before: isSet(object.before) ? globalThis.Number(object.before) : 0,
+    };
+  },
+
+  toJSON(message: TailGameServerLogRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.module !== "") {
+      obj.module = message.module;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    if (message.level !== "") {
+      obj.level = message.level;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.before !== 0) {
+      obj.before = Math.round(message.before);
+    }
+    return obj;
+  },
+};
+
+export const GameServerLogEntry: MessageFns<GameServerLogEntry> = {
+  fromJSON(object: any): GameServerLogEntry {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      level: isSet(object.level) ? globalThis.String(object.level) : "",
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      attrs: isObject(object.attrs) ? object.attrs : undefined,
+      raw: isSet(object.raw) ? globalThis.String(object.raw) : "",
+    };
+  },
+
+  toJSON(message: GameServerLogEntry): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.level !== "") {
+      obj.level = message.level;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.attrs !== undefined) {
+      obj.attrs = message.attrs;
+    }
+    if (message.raw !== "") {
+      obj.raw = message.raw;
+    }
+    return obj;
+  },
+};
+
+export const TailGameServerLogResponse: MessageFns<TailGameServerLogResponse> = {
+  fromJSON(object: any): TailGameServerLogResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GameServerLogEntry.fromJSON(e))
+        : [],
+      nextBefore: isSet(object.nextBefore)
+        ? globalThis.Number(object.nextBefore)
+        : isSet(object.next_before)
+        ? globalThis.Number(object.next_before)
+        : 0,
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+    };
+  },
+
+  toJSON(message: TailGameServerLogResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GameServerLogEntry.toJSON(e));
+    }
+    if (message.nextBefore !== 0) {
+      obj.nextBefore = Math.round(message.nextBefore);
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    return obj;
+  },
+};
+
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

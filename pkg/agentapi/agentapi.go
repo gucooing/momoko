@@ -12,16 +12,11 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"time"
-)
 
-// Agent 接第三方接口用的两种协议。
-const (
-	// ProtocolAnthropic Anthropic Messages 接口，给 Claude 系 Agent。
-	ProtocolAnthropic = "anthropic"
-	// ProtocolOpenAI OpenAI Responses 接口，给 Codex 系 Agent。
-	ProtocolOpenAI = "openai"
+	v1 "momoko/api/gen/v1"
 )
 
 // Conn 连到供应商用的地址、密钥和 HTTP 客户端。
@@ -68,18 +63,18 @@ type BalanceItem struct {
 
 // Vendor 一种模型供应商。
 type Vendor interface {
-	// ID 记在供应商上的类型：anthropic | openai | deepseek …
-	ID() string
-	// Protocols 能给哪些协议的 Agent 用（ProtocolAnthropic / ProtocolOpenAI）。
-	Protocols() []string
+	// ID 是哪个供应商。
+	ID() v1.AgentVendor
+	// Protocols 能给哪些协议的 Agent 用。
+	Protocols() []v1.AgentApiProtocol
 	// BaseURL 官方的接口地址；空表示由用户填。
 	BaseURL() string
 	// Endpoint 给某个协议的 Agent 用的接口地址：交给 Agent 的、测试时请求的都是它。
-	Endpoint(protocol string, c Conn) string
+	Endpoint(protocol v1.AgentApiProtocol, c Conn) string
 	// Models 拉可用模型。
 	Models(ctx context.Context, c Conn) ([]Model, error)
 	// Test 用某个协议发一条用户消息。
-	Test(ctx context.Context, protocol string, c Conn, model, message string) (Reply, error)
+	Test(ctx context.Context, protocol v1.AgentApiProtocol, c Conn, model, message string) (Reply, error)
 }
 
 // Balancer 能查余额的供应商。
@@ -88,16 +83,8 @@ type Balancer interface {
 }
 
 // Serves 这个供应商能不能给这个协议的 Agent 用。
-func Serves(v Vendor, protocol string) bool {
-	if protocol == "" {
-		return false
-	}
-	for _, p := range v.Protocols() {
-		if p == protocol {
-			return true
-		}
-	}
-	return false
+func Serves(v Vendor, protocol v1.AgentApiProtocol) bool {
+	return slices.Contains(v.Protocols(), protocol)
 }
 
 // TestMaxTokens 测试消息最多回多少 token：够推理模型想一想再回一段话。

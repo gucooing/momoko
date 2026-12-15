@@ -6,15 +6,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"momoko/internal/data/ent/gen/agentevent"
-	"momoko/internal/data/ent/gen/agentmcpserver"
-	"momoko/internal/data/ent/gen/agentnotify"
-	"momoko/internal/data/ent/gen/agentprovider"
-	"momoko/internal/data/ent/gen/agentruntime"
-	"momoko/internal/data/ent/gen/agentruntimemodel"
-	"momoko/internal/data/ent/gen/agentsession"
-	"momoko/internal/data/ent/gen/agentskill"
-	"momoko/internal/data/ent/gen/agentworkspace"
+	"momoko/internal/data/ent/gen/agent"
+	"momoko/internal/data/ent/gen/agentaccount"
+	"momoko/internal/data/ent/gen/agenthook"
+	"momoko/internal/data/ent/gen/agentproject"
+	"momoko/internal/data/ent/gen/agentserver"
+	"momoko/internal/data/ent/gen/agentskillpack"
+	"momoko/internal/data/ent/gen/agentthread"
 	"momoko/internal/data/ent/gen/clienthook"
 	"momoko/internal/data/ent/gen/clienthookaccess"
 	"momoko/internal/data/ent/gen/clientlog"
@@ -135,15 +133,13 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			agentevent.Table:         agentevent.ValidColumn,
-			agentmcpserver.Table:     agentmcpserver.ValidColumn,
-			agentnotify.Table:        agentnotify.ValidColumn,
-			agentprovider.Table:      agentprovider.ValidColumn,
-			agentruntime.Table:       agentruntime.ValidColumn,
-			agentruntimemodel.Table:  agentruntimemodel.ValidColumn,
-			agentsession.Table:       agentsession.ValidColumn,
-			agentskill.Table:         agentskill.ValidColumn,
-			agentworkspace.Table:     agentworkspace.ValidColumn,
+			agent.Table:              agent.ValidColumn,
+			agentaccount.Table:       agentaccount.ValidColumn,
+			agenthook.Table:          agenthook.ValidColumn,
+			agentproject.Table:       agentproject.ValidColumn,
+			agentserver.Table:        agentserver.ValidColumn,
+			agentskillpack.Table:     agentskillpack.ValidColumn,
+			agentthread.Table:        agentthread.ValidColumn,
 			clienthook.Table:         clienthook.ValidColumn,
 			clienthookaccess.Table:   clienthookaccess.ValidColumn,
 			clientlog.Table:          clientlog.ValidColumn,

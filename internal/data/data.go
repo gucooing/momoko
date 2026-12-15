@@ -48,8 +48,8 @@ var ProviderSet = wire.NewSet(
 	NewPayRepo,
 	NewClientHookRepo,
 	NewSponsorRepo,
+	NewAgentSettingRepo,
 	NewAgentRepo,
-	NewMcpRepo,
 )
 
 // Data is a struct that contains the database client.

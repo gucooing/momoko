@@ -35,7 +35,7 @@
             :key="message.id"
             type="button"
             class="notif__item"
-            @click="openMessage(message, close)"
+            @click="openMessage(message)"
           >
             <AppAvatar :src="message.avatar" :size="34" :name="message.title" />
             <div class="notif__content">
@@ -66,14 +66,8 @@ const { unreadCount, unreadMessages: unreadMessageList } = storeToRefs(userProfi
 const { t } = useI18n()
 
 
-// Agent 会话的消息点开直接进到那个会话
-const openMessage = (message: (typeof unreadMessageList.value)[number], close: () => void) => {
+const openMessage = (message: (typeof unreadMessageList.value)[number]) => {
   void userProfileStore.markAsRead(message.id)
-  const sessionId = message.kind.startsWith('agent_') ? message.params?.sessionId : ''
-  if (sessionId) {
-    router.push({ path: '/agent/code', query: { session: sessionId } })
-    close()
-  }
 }
 
 const goToProfile = (close: () => void) => {

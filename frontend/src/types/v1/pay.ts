@@ -5,7 +5,8 @@
 // source: v1/pay.proto
 
 /* eslint-disable */
-import type { PassportUserBrief } from "./passport_admin";
+import { Timestamp } from "../google/protobuf/timestamp";
+import { PassportUserBrief } from "./passport_admin";
 
 export const protobufPackage = "v1";
 
@@ -273,4 +274,1240 @@ export interface PayMerchantKey {
   merchantNo: string;
   merchantPrivateKey: string;
   platformPublicKey: string;
+}
+
+export const PayEmpty: MessageFns<PayEmpty> = {
+  fromJSON(_: any): PayEmpty {
+    return {};
+  },
+
+  toJSON(_: PayEmpty): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const PayOrderNoRequest: MessageFns<PayOrderNoRequest> = {
+  fromJSON(object: any): PayOrderNoRequest {
+    return {
+      orderNo: isSet(object.orderNo)
+        ? globalThis.String(object.orderNo)
+        : isSet(object.order_no)
+        ? globalThis.String(object.order_no)
+        : "",
+    };
+  },
+
+  toJSON(message: PayOrderNoRequest): unknown {
+    const obj: any = {};
+    if (message.orderNo !== "") {
+      obj.orderNo = message.orderNo;
+    }
+    return obj;
+  },
+};
+
+export const WalletTransaction: MessageFns<WalletTransaction> = {
+  fromJSON(object: any): WalletTransaction {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      balanceAfter: isSet(object.balanceAfter)
+        ? globalThis.Number(object.balanceAfter)
+        : isSet(object.balance_after)
+        ? globalThis.Number(object.balance_after)
+        : 0,
+      orderNo: isSet(object.orderNo)
+        ? globalThis.String(object.orderNo)
+        : isSet(object.order_no)
+        ? globalThis.String(object.order_no)
+        : "",
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : "",
+      note: isSet(object.note) ? globalThis.String(object.note) : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: WalletTransaction): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.balanceAfter !== 0) {
+      obj.balanceAfter = Math.round(message.balanceAfter);
+    }
+    if (message.orderNo !== "") {
+      obj.orderNo = message.orderNo;
+    }
+    if (message.subject !== "") {
+      obj.subject = message.subject;
+    }
+    if (message.note !== "") {
+      obj.note = message.note;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListWalletTransactionsRequest: MessageFns<ListWalletTransactionsRequest> = {
+  fromJSON(object: any): ListWalletTransactionsRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListWalletTransactionsRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const ListWalletTransactionsResponse: MessageFns<ListWalletTransactionsResponse> = {
+  fromJSON(object: any): ListWalletTransactionsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => WalletTransaction.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListWalletTransactionsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => WalletTransaction.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const CashierOrder: MessageFns<CashierOrder> = {
+  fromJSON(object: any): CashierOrder {
+    return {
+      orderNo: isSet(object.orderNo)
+        ? globalThis.String(object.orderNo)
+        : isSet(object.order_no)
+        ? globalThis.String(object.order_no)
+        : "",
+      merchantName: isSet(object.merchantName)
+        ? globalThis.String(object.merchantName)
+        : isSet(object.merchant_name)
+        ? globalThis.String(object.merchant_name)
+        : "",
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      expireTime: isSet(object.expireTime)
+        ? fromJsonTimestamp(object.expireTime)
+        : isSet(object.expire_time)
+        ? fromJsonTimestamp(object.expire_time)
+        : undefined,
+      paidTime: isSet(object.paidTime)
+        ? fromJsonTimestamp(object.paidTime)
+        : isSet(object.paid_time)
+        ? fromJsonTimestamp(object.paid_time)
+        : undefined,
+      markedPaid: isSet(object.markedPaid)
+        ? globalThis.Boolean(object.markedPaid)
+        : isSet(object.marked_paid)
+        ? globalThis.Boolean(object.marked_paid)
+        : false,
+    };
+  },
+
+  toJSON(message: CashierOrder): unknown {
+    const obj: any = {};
+    if (message.orderNo !== "") {
+      obj.orderNo = message.orderNo;
+    }
+    if (message.merchantName !== "") {
+      obj.merchantName = message.merchantName;
+    }
+    if (message.subject !== "") {
+      obj.subject = message.subject;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
+    }
+    if (message.paidTime !== undefined) {
+      obj.paidTime = message.paidTime.toISOString();
+    }
+    if (message.markedPaid !== false) {
+      obj.markedPaid = message.markedPaid;
+    }
+    return obj;
+  },
+};
+
+export const ListMyPayOrdersRequest: MessageFns<ListMyPayOrdersRequest> = {
+  fromJSON(object: any): ListMyPayOrdersRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListMyPayOrdersRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const ListMyPayOrdersResponse: MessageFns<ListMyPayOrdersResponse> = {
+  fromJSON(object: any): ListMyPayOrdersResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => CashierOrder.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListMyPayOrdersResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => CashierOrder.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const CreateMerchantPayOrderRequest: MessageFns<CreateMerchantPayOrderRequest> = {
+  fromJSON(object: any): CreateMerchantPayOrderRequest {
+    return {
+      merchantOrderNo: isSet(object.merchantOrderNo)
+        ? globalThis.String(object.merchantOrderNo)
+        : isSet(object.merchant_order_no)
+        ? globalThis.String(object.merchant_order_no)
+        : "",
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : "",
+      attach: isSet(object.attach) ? globalThis.String(object.attach) : "",
+      expireTime: isSet(object.expireTime)
+        ? fromJsonTimestamp(object.expireTime)
+        : isSet(object.expire_time)
+        ? fromJsonTimestamp(object.expire_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: CreateMerchantPayOrderRequest): unknown {
+    const obj: any = {};
+    if (message.merchantOrderNo !== "") {
+      obj.merchantOrderNo = message.merchantOrderNo;
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.subject !== "") {
+      obj.subject = message.subject;
+    }
+    if (message.attach !== "") {
+      obj.attach = message.attach;
+    }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const MerchantPayOrderRequest: MessageFns<MerchantPayOrderRequest> = {
+  fromJSON(object: any): MerchantPayOrderRequest {
+    return {
+      merchantOrderNo: isSet(object.merchantOrderNo)
+        ? globalThis.String(object.merchantOrderNo)
+        : isSet(object.merchant_order_no)
+        ? globalThis.String(object.merchant_order_no)
+        : "",
+    };
+  },
+
+  toJSON(message: MerchantPayOrderRequest): unknown {
+    const obj: any = {};
+    if (message.merchantOrderNo !== "") {
+      obj.merchantOrderNo = message.merchantOrderNo;
+    }
+    return obj;
+  },
+};
+
+export const MerchantPayOrder: MessageFns<MerchantPayOrder> = {
+  fromJSON(object: any): MerchantPayOrder {
+    return {
+      orderNo: isSet(object.orderNo)
+        ? globalThis.String(object.orderNo)
+        : isSet(object.order_no)
+        ? globalThis.String(object.order_no)
+        : "",
+      merchantId: isSet(object.merchantId)
+        ? globalThis.String(object.merchantId)
+        : isSet(object.merchant_id)
+        ? globalThis.String(object.merchant_id)
+        : "",
+      merchantOrderNo: isSet(object.merchantOrderNo)
+        ? globalThis.String(object.merchantOrderNo)
+        : isSet(object.merchant_order_no)
+        ? globalThis.String(object.merchant_order_no)
+        : "",
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : "",
+      attach: isSet(object.attach) ? globalThis.String(object.attach) : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      expireTime: isSet(object.expireTime)
+        ? fromJsonTimestamp(object.expireTime)
+        : isSet(object.expire_time)
+        ? fromJsonTimestamp(object.expire_time)
+        : undefined,
+      paidTime: isSet(object.paidTime)
+        ? fromJsonTimestamp(object.paidTime)
+        : isSet(object.paid_time)
+        ? fromJsonTimestamp(object.paid_time)
+        : undefined,
+      closedTime: isSet(object.closedTime)
+        ? fromJsonTimestamp(object.closedTime)
+        : isSet(object.closed_time)
+        ? fromJsonTimestamp(object.closed_time)
+        : undefined,
+      refundedTime: isSet(object.refundedTime)
+        ? fromJsonTimestamp(object.refundedTime)
+        : isSet(object.refunded_time)
+        ? fromJsonTimestamp(object.refunded_time)
+        : undefined,
+      payUrl: isSet(object.payUrl)
+        ? globalThis.String(object.payUrl)
+        : isSet(object.pay_url)
+        ? globalThis.String(object.pay_url)
+        : "",
+    };
+  },
+
+  toJSON(message: MerchantPayOrder): unknown {
+    const obj: any = {};
+    if (message.orderNo !== "") {
+      obj.orderNo = message.orderNo;
+    }
+    if (message.merchantId !== "") {
+      obj.merchantId = message.merchantId;
+    }
+    if (message.merchantOrderNo !== "") {
+      obj.merchantOrderNo = message.merchantOrderNo;
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.subject !== "") {
+      obj.subject = message.subject;
+    }
+    if (message.attach !== "") {
+      obj.attach = message.attach;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
+    }
+    if (message.paidTime !== undefined) {
+      obj.paidTime = message.paidTime.toISOString();
+    }
+    if (message.closedTime !== undefined) {
+      obj.closedTime = message.closedTime.toISOString();
+    }
+    if (message.refundedTime !== undefined) {
+      obj.refundedTime = message.refundedTime.toISOString();
+    }
+    if (message.payUrl !== "") {
+      obj.payUrl = message.payUrl;
+    }
+    return obj;
+  },
+};
+
+export const AdjustPayWalletsRequest: MessageFns<AdjustPayWalletsRequest> = {
+  fromJSON(object: any): AdjustPayWalletsRequest {
+    return {
+      userIds: globalThis.Array.isArray(object?.userIds)
+        ? object.userIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.user_ids)
+        ? object.user_ids.map((e: any) =>
+          globalThis.String(e)
+        )
+        : [],
+      all: isSet(object.all) ? globalThis.Boolean(object.all) : false,
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      note: isSet(object.note) ? globalThis.String(object.note) : "",
+    };
+  },
+
+  toJSON(message: AdjustPayWalletsRequest): unknown {
+    const obj: any = {};
+    if (message.userIds?.length) {
+      obj.userIds = message.userIds;
+    }
+    if (message.all !== false) {
+      obj.all = message.all;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.note !== "") {
+      obj.note = message.note;
+    }
+    return obj;
+  },
+};
+
+export const AdjustPayWalletsResponse: MessageFns<AdjustPayWalletsResponse> = {
+  fromJSON(object: any): AdjustPayWalletsResponse {
+    return { count: isSet(object.count) ? globalThis.Number(object.count) : 0 };
+  },
+
+  toJSON(message: AdjustPayWalletsResponse): unknown {
+    const obj: any = {};
+    if (message.count !== 0) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+};
+
+export const PayTransaction: MessageFns<PayTransaction> = {
+  fromJSON(object: any): PayTransaction {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      user: isSet(object.user) ? PassportUserBrief.fromJSON(object.user) : undefined,
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      balanceBefore: isSet(object.balanceBefore)
+        ? globalThis.Number(object.balanceBefore)
+        : isSet(object.balance_before)
+        ? globalThis.Number(object.balance_before)
+        : 0,
+      balanceAfter: isSet(object.balanceAfter)
+        ? globalThis.Number(object.balanceAfter)
+        : isSet(object.balance_after)
+        ? globalThis.Number(object.balance_after)
+        : 0,
+      orderNo: isSet(object.orderNo)
+        ? globalThis.String(object.orderNo)
+        : isSet(object.order_no)
+        ? globalThis.String(object.order_no)
+        : "",
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : "",
+      note: isSet(object.note) ? globalThis.String(object.note) : "",
+      operator: isSet(object.operator) ? globalThis.String(object.operator) : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PayTransaction): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.user !== undefined) {
+      obj.user = PassportUserBrief.toJSON(message.user);
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.balanceBefore !== 0) {
+      obj.balanceBefore = Math.round(message.balanceBefore);
+    }
+    if (message.balanceAfter !== 0) {
+      obj.balanceAfter = Math.round(message.balanceAfter);
+    }
+    if (message.orderNo !== "") {
+      obj.orderNo = message.orderNo;
+    }
+    if (message.subject !== "") {
+      obj.subject = message.subject;
+    }
+    if (message.note !== "") {
+      obj.note = message.note;
+    }
+    if (message.operator !== "") {
+      obj.operator = message.operator;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListPayWalletsRequest: MessageFns<ListPayWalletsRequest> = {
+  fromJSON(object: any): ListPayWalletsRequest {
+    return {
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListPayWalletsRequest): unknown {
+    const obj: any = {};
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const PayWalletRequest: MessageFns<PayWalletRequest> = {
+  fromJSON(object: any): PayWalletRequest {
+    return {
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+    };
+  },
+
+  toJSON(message: PayWalletRequest): unknown {
+    const obj: any = {};
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    return obj;
+  },
+};
+
+export const PayWallet: MessageFns<PayWallet> = {
+  fromJSON(object: any): PayWallet {
+    return {
+      user: isSet(object.user) ? PassportUserBrief.fromJSON(object.user) : undefined,
+      balance: isSet(object.balance) ? globalThis.Number(object.balance) : 0,
+    };
+  },
+
+  toJSON(message: PayWallet): unknown {
+    const obj: any = {};
+    if (message.user !== undefined) {
+      obj.user = PassportUserBrief.toJSON(message.user);
+    }
+    if (message.balance !== 0) {
+      obj.balance = Math.round(message.balance);
+    }
+    return obj;
+  },
+};
+
+export const ListPayWalletsResponse: MessageFns<ListPayWalletsResponse> = {
+  fromJSON(object: any): ListPayWalletsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => PayWallet.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListPayWalletsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PayWallet.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const ListPayTransactionsRequest: MessageFns<ListPayTransactionsRequest> = {
+  fromJSON(object: any): ListPayTransactionsRequest {
+    return {
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListPayTransactionsRequest): unknown {
+    const obj: any = {};
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const ListPayTransactionsResponse: MessageFns<ListPayTransactionsResponse> = {
+  fromJSON(object: any): ListPayTransactionsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => PayTransaction.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListPayTransactionsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PayTransaction.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const PayOrder: MessageFns<PayOrder> = {
+  fromJSON(object: any): PayOrder {
+    return {
+      orderNo: isSet(object.orderNo)
+        ? globalThis.String(object.orderNo)
+        : isSet(object.order_no)
+        ? globalThis.String(object.order_no)
+        : "",
+      merchantId: isSet(object.merchantId)
+        ? globalThis.String(object.merchantId)
+        : isSet(object.merchant_id)
+        ? globalThis.String(object.merchant_id)
+        : "",
+      merchantName: isSet(object.merchantName)
+        ? globalThis.String(object.merchantName)
+        : isSet(object.merchant_name)
+        ? globalThis.String(object.merchant_name)
+        : "",
+      merchantOrderNo: isSet(object.merchantOrderNo)
+        ? globalThis.String(object.merchantOrderNo)
+        : isSet(object.merchant_order_no)
+        ? globalThis.String(object.merchant_order_no)
+        : "",
+      user: isSet(object.user) ? PassportUserBrief.fromJSON(object.user) : undefined,
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      expireTime: isSet(object.expireTime)
+        ? fromJsonTimestamp(object.expireTime)
+        : isSet(object.expire_time)
+        ? fromJsonTimestamp(object.expire_time)
+        : undefined,
+      paidTime: isSet(object.paidTime)
+        ? fromJsonTimestamp(object.paidTime)
+        : isSet(object.paid_time)
+        ? fromJsonTimestamp(object.paid_time)
+        : undefined,
+      closedTime: isSet(object.closedTime)
+        ? fromJsonTimestamp(object.closedTime)
+        : isSet(object.closed_time)
+        ? fromJsonTimestamp(object.closed_time)
+        : undefined,
+      refundedTime: isSet(object.refundedTime)
+        ? fromJsonTimestamp(object.refundedTime)
+        : isSet(object.refunded_time)
+        ? fromJsonTimestamp(object.refunded_time)
+        : undefined,
+      refundReason: isSet(object.refundReason)
+        ? globalThis.String(object.refundReason)
+        : isSet(object.refund_reason)
+        ? globalThis.String(object.refund_reason)
+        : "",
+      notifyState: isSet(object.notifyState)
+        ? globalThis.String(object.notifyState)
+        : isSet(object.notify_state)
+        ? globalThis.String(object.notify_state)
+        : "",
+      notifyAttempts: isSet(object.notifyAttempts)
+        ? globalThis.Number(object.notifyAttempts)
+        : isSet(object.notify_attempts)
+        ? globalThis.Number(object.notify_attempts)
+        : 0,
+      notifyError: isSet(object.notifyError)
+        ? globalThis.String(object.notifyError)
+        : isSet(object.notify_error)
+        ? globalThis.String(object.notify_error)
+        : "",
+      paidBy: isSet(object.paidBy)
+        ? globalThis.String(object.paidBy)
+        : isSet(object.paid_by)
+        ? globalThis.String(object.paid_by)
+        : "",
+    };
+  },
+
+  toJSON(message: PayOrder): unknown {
+    const obj: any = {};
+    if (message.orderNo !== "") {
+      obj.orderNo = message.orderNo;
+    }
+    if (message.merchantId !== "") {
+      obj.merchantId = message.merchantId;
+    }
+    if (message.merchantName !== "") {
+      obj.merchantName = message.merchantName;
+    }
+    if (message.merchantOrderNo !== "") {
+      obj.merchantOrderNo = message.merchantOrderNo;
+    }
+    if (message.user !== undefined) {
+      obj.user = PassportUserBrief.toJSON(message.user);
+    }
+    if (message.subject !== "") {
+      obj.subject = message.subject;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
+    }
+    if (message.paidTime !== undefined) {
+      obj.paidTime = message.paidTime.toISOString();
+    }
+    if (message.closedTime !== undefined) {
+      obj.closedTime = message.closedTime.toISOString();
+    }
+    if (message.refundedTime !== undefined) {
+      obj.refundedTime = message.refundedTime.toISOString();
+    }
+    if (message.refundReason !== "") {
+      obj.refundReason = message.refundReason;
+    }
+    if (message.notifyState !== "") {
+      obj.notifyState = message.notifyState;
+    }
+    if (message.notifyAttempts !== 0) {
+      obj.notifyAttempts = Math.round(message.notifyAttempts);
+    }
+    if (message.notifyError !== "") {
+      obj.notifyError = message.notifyError;
+    }
+    if (message.paidBy !== "") {
+      obj.paidBy = message.paidBy;
+    }
+    return obj;
+  },
+};
+
+export const ListPayOrdersRequest: MessageFns<ListPayOrdersRequest> = {
+  fromJSON(object: any): ListPayOrdersRequest {
+    return {
+      merchantId: isSet(object.merchantId)
+        ? globalThis.String(object.merchantId)
+        : isSet(object.merchant_id)
+        ? globalThis.String(object.merchant_id)
+        : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+    };
+  },
+
+  toJSON(message: ListPayOrdersRequest): unknown {
+    const obj: any = {};
+    if (message.merchantId !== "") {
+      obj.merchantId = message.merchantId;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    return obj;
+  },
+};
+
+export const ListPayOrdersResponse: MessageFns<ListPayOrdersResponse> = {
+  fromJSON(object: any): ListPayOrdersResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => PayOrder.fromJSON(e)) : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListPayOrdersResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PayOrder.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const NotifyUndeliveredPayOrdersRequest: MessageFns<NotifyUndeliveredPayOrdersRequest> = {
+  fromJSON(object: any): NotifyUndeliveredPayOrdersRequest {
+    return {
+      merchantId: isSet(object.merchantId)
+        ? globalThis.String(object.merchantId)
+        : isSet(object.merchant_id)
+        ? globalThis.String(object.merchant_id)
+        : "",
+    };
+  },
+
+  toJSON(message: NotifyUndeliveredPayOrdersRequest): unknown {
+    const obj: any = {};
+    if (message.merchantId !== "") {
+      obj.merchantId = message.merchantId;
+    }
+    return obj;
+  },
+};
+
+export const NotifyUndeliveredPayOrdersResponse: MessageFns<NotifyUndeliveredPayOrdersResponse> = {
+  fromJSON(object: any): NotifyUndeliveredPayOrdersResponse {
+    return { count: isSet(object.count) ? globalThis.Number(object.count) : 0 };
+  },
+
+  toJSON(message: NotifyUndeliveredPayOrdersResponse): unknown {
+    const obj: any = {};
+    if (message.count !== 0) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+};
+
+export const RefundPayOrderRequest: MessageFns<RefundPayOrderRequest> = {
+  fromJSON(object: any): RefundPayOrderRequest {
+    return {
+      orderNo: isSet(object.orderNo)
+        ? globalThis.String(object.orderNo)
+        : isSet(object.order_no)
+        ? globalThis.String(object.order_no)
+        : "",
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+    };
+  },
+
+  toJSON(message: RefundPayOrderRequest): unknown {
+    const obj: any = {};
+    if (message.orderNo !== "") {
+      obj.orderNo = message.orderNo;
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    return obj;
+  },
+};
+
+export const PayMerchant: MessageFns<PayMerchant> = {
+  fromJSON(object: any): PayMerchant {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      merchantNo: isSet(object.merchantNo)
+        ? globalThis.String(object.merchantNo)
+        : isSet(object.merchant_no)
+        ? globalThis.String(object.merchant_no)
+        : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      notifyUrl: isSet(object.notifyUrl)
+        ? globalThis.String(object.notifyUrl)
+        : isSet(object.notify_url)
+        ? globalThis.String(object.notify_url)
+        : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PayMerchant): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.merchantNo !== "") {
+      obj.merchantNo = message.merchantNo;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.notifyUrl !== "") {
+      obj.notifyUrl = message.notifyUrl;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const GetPayMerchantResponse: MessageFns<GetPayMerchantResponse> = {
+  fromJSON(object: any): GetPayMerchantResponse {
+    return { merchant: isSet(object.merchant) ? PayMerchant.fromJSON(object.merchant) : undefined };
+  },
+
+  toJSON(message: GetPayMerchantResponse): unknown {
+    const obj: any = {};
+    if (message.merchant !== undefined) {
+      obj.merchant = PayMerchant.toJSON(message.merchant);
+    }
+    return obj;
+  },
+};
+
+export const ListPayMerchantsRequest: MessageFns<ListPayMerchantsRequest> = {
+  fromJSON(object: any): ListPayMerchantsRequest {
+    return {
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListPayMerchantsRequest): unknown {
+    const obj: any = {};
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const ListPayMerchantsResponse: MessageFns<ListPayMerchantsResponse> = {
+  fromJSON(object: any): ListPayMerchantsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => PayMerchant.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListPayMerchantsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => PayMerchant.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const CreatePayMerchantRequest: MessageFns<CreatePayMerchantRequest> = {
+  fromJSON(object: any): CreatePayMerchantRequest {
+    return {
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      gameServerId: isSet(object.gameServerId)
+        ? globalThis.String(object.gameServerId)
+        : isSet(object.game_server_id)
+        ? globalThis.String(object.game_server_id)
+        : "",
+      notifyUrl: isSet(object.notifyUrl)
+        ? globalThis.String(object.notifyUrl)
+        : isSet(object.notify_url)
+        ? globalThis.String(object.notify_url)
+        : "",
+    };
+  },
+
+  toJSON(message: CreatePayMerchantRequest): unknown {
+    const obj: any = {};
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.gameServerId !== "") {
+      obj.gameServerId = message.gameServerId;
+    }
+    if (message.notifyUrl !== "") {
+      obj.notifyUrl = message.notifyUrl;
+    }
+    return obj;
+  },
+};
+
+export const UpdatePayMerchantRequest: MessageFns<UpdatePayMerchantRequest> = {
+  fromJSON(object: any): UpdatePayMerchantRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      notifyUrl: isSet(object.notifyUrl)
+        ? globalThis.String(object.notifyUrl)
+        : isSet(object.notify_url)
+        ? globalThis.String(object.notify_url)
+        : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+    };
+  },
+
+  toJSON(message: UpdatePayMerchantRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.notifyUrl !== "") {
+      obj.notifyUrl = message.notifyUrl;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    return obj;
+  },
+};
+
+export const PayMerchantIdRequest: MessageFns<PayMerchantIdRequest> = {
+  fromJSON(object: any): PayMerchantIdRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: PayMerchantIdRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const PayMerchantKey: MessageFns<PayMerchantKey> = {
+  fromJSON(object: any): PayMerchantKey {
+    return {
+      merchantNo: isSet(object.merchantNo)
+        ? globalThis.String(object.merchantNo)
+        : isSet(object.merchant_no)
+        ? globalThis.String(object.merchant_no)
+        : "",
+      merchantPrivateKey: isSet(object.merchantPrivateKey)
+        ? globalThis.String(object.merchantPrivateKey)
+        : isSet(object.merchant_private_key)
+        ? globalThis.String(object.merchant_private_key)
+        : "",
+      platformPublicKey: isSet(object.platformPublicKey)
+        ? globalThis.String(object.platformPublicKey)
+        : isSet(object.platform_public_key)
+        ? globalThis.String(object.platform_public_key)
+        : "",
+    };
+  },
+
+  toJSON(message: PayMerchantKey): unknown {
+    const obj: any = {};
+    if (message.merchantNo !== "") {
+      obj.merchantNo = message.merchantNo;
+    }
+    if (message.merchantPrivateKey !== "") {
+      obj.merchantPrivateKey = message.merchantPrivateKey;
+    }
+    if (message.platformPublicKey !== "") {
+      obj.platformPublicKey = message.platformPublicKey;
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

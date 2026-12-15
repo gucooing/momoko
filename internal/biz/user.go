@@ -200,16 +200,23 @@ func (u *UserUsecase) EditUser(ctx context.Context, req *v1.EditUserRequest) (*v
 		}
 		req.RoleIds = currentRoles
 	}
+	status := u.toEntUserStatus(req.Status)
 	userInfo, err := u.user.UpdateUser(ctx, &gen.User{
 		ID:     req.UserId,
 		Email:  req.Email,
-		Status: u.toEntUserStatus(req.Status),
+		Status: status,
 		Bio:    req.Bio,
 		Name:   req.Name,
 		Tags:   req.Tags,
 	}, req.RoleIds)
 	if err != nil {
 		return nil, ErrSystem(err)
+	}
+	// 停用即下线：吊销全部会话，已签发的访问令牌随之失效
+	if status != user.StatusActive {
+		if err := u.auth.DeleteAuth(ctx, req.UserId, nil); err != nil {
+			return nil, ErrSystem(err)
+		}
 	}
 	return u.toUserInfo(userInfo), nil
 }

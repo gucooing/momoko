@@ -1,6 +1,6 @@
 <!-- SSH Web 终端（按原型）：页头（返回 SSH 主机 + 面包屑「SSH 主机 / 主机名」+ 标题「Web 终端」+ 快捷命令）+ 终端卡片。
      支持同一页同时开多个会话：顶栏左侧是会话标签（状态点 + user@名称 + 关闭），「+」从主机列表再开一个；
-     每个会话是一个 SshSession（独立 ws + xterm，v-show 切换，切走不断线）。路由 ?id= 为首个会话。
+     每个会话是一个 SshSession（节点上的一个 SSH 终端会话 + xterm，v-show 切换，切走不断线；离开页面时结束）。路由 ?id= 为首个会话。
      快捷命令按主机保存（主机编辑弹窗里维护），点一下整行发送到当前会话；主机所有者可直接在这里编辑。
      手机端：标签区换成 返回 + user@主机 + 「● 已连接 · 延迟 · 列×行」，快捷命令 / 会话切换为图标，工具收进「⋯」，最右「断开」。 -->
 <template>
@@ -68,13 +68,13 @@
       @info="(info) => onInfo(s.key, info)"
       @status="(st) => (s.status = st)"
     >
-      <template #lead="{ latency, cols, rows }">
-        <!-- 手机：返回 + 主机 + 状态（延迟 · 列×行）+ 快捷命令 / 会话切换 -->
+      <template #lead="{ cols, rows }">
+        <!-- 手机：返回 + 主机 + 状态（列×行）+ 快捷命令 / 会话切换 -->
         <template v-if="menuStore.isMobile">
           <AppIconButton icon="HOutline:ChevronLeftIcon" :label="t('ssh.term.back')" :box="36" @click="goBack" />
           <span class="ssh-term__mhost">
             <span class="ssh-term__mname m-mono">{{ s.label }}</span>
-            <span class="ssh-term__mstatus m-num" :class="`is-${toneOf(s.status)}`">● {{ mobileStatus(s.status, latency, cols, rows) }}</span>
+            <span class="ssh-term__mstatus m-num" :class="`is-${toneOf(s.status)}`">● {{ mobileStatus(s.status, cols, rows) }}</span>
           </span>
           <!-- 一个菜单：快捷命令 + 会话切换 / 新建（手机顶栏宽度有限） -->
           <AppDropdown v-if="mobileMenuVisible(s)" align="end" :width="280">
@@ -246,7 +246,7 @@ const addableHosts = computed(() => hostOptions.value.filter((h) => !sessions.va
 
 const loadHosts = async () => {
   try {
-    const { data } = await getSshHosts({ page: 1, pageSize: 50 })
+    const data = await getSshHosts({ page: 1, pageSize: 50 })
     hostOptions.value = data?.infos || []
   } catch {
     hostOptions.value = []
@@ -278,10 +278,9 @@ const onHostEdited = () => {
 const mobileMenuVisible = (s: SessionItem) =>
   !!s.info?.quickCommands?.length || isOwnerOf(s) || sessions.value.length > 1 || addableHosts.value.length > 0
 
-const mobileStatus = (st: ConsoleSocketStatus, latency: number, cols: number, rows: number) => {
+const mobileStatus = (st: ConsoleSocketStatus, cols: number, rows: number) => {
   if (st !== 'connected') return statusText(st)
   const parts = [statusText(st)]
-  if (latency) parts.push(t('ssh.term.latency', { ms: latency }))
   if (cols && rows) parts.push(`${cols}×${rows}`)
   return parts.join(' · ')
 }

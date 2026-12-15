@@ -327,8 +327,6 @@ message SSHHostInfo {
   repeated SSHHostSharedUser shared_users = 11;
   // 当前用户访问身份
   SSHHostAccessRole access_role = 12;
-  // WebSocket 路径
-  string ws_path = 13;
   // 创建时间
   google.protobuf.Timestamp create_time = 14;
   // 更新时间
