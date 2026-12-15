@@ -3,8 +3,15 @@
 import { reactive } from 'vue'
 import type { Item, ItemPage } from '@/types/v1/overfield/types'
 
-/** 查物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找。 */
-export type ItemQuery = (q: string, ids: number[], limit: number) => Promise<ItemPage>
+/** 查物品的条件：ids 不为空时只取这些物品，否则按名称的一部分或 ID（q）、种类（types，空为不限）查找，cursor 为上一页的 nextCursor。 */
+export interface ItemFilter {
+  q?: string
+  ids?: number[]
+  types?: string[]
+  cursor?: string
+  limit: number
+}
+export type ItemQuery = (filter: ItemFilter) => Promise<ItemPage>
 
 export interface ItemNames {
   /** 物品（响应式）：undefined 为还在查询，null 为查不到 */
@@ -13,6 +20,8 @@ export interface ItemNames {
   name: (id: number) => string
   /** 按名称的一部分或 ID 查找（结果也记下，之后显示名称不再查询） */
   search: (q: string, limit?: number) => Promise<Item[]>
+  /** 按条件取一页（结果同样记下） */
+  page: ItemQuery
 }
 
 // 服务端一次最多收 500 个 ID
@@ -28,7 +37,7 @@ export function createItemNames(query: ItemQuery): ItemNames {
     wanted = []
     for (let i = 0; i < ids.length; i += BATCH) {
       const part = ids.slice(i, i + BATCH)
-      query('', part, part.length)
+      query({ ids: part, limit: part.length })
         .then((page) => {
           const byId = new Map(page.items.map((it) => [it.id, it]))
           for (const id of part) known.set(id, byId.get(id) ?? null)
@@ -56,14 +65,16 @@ export function createItemNames(query: ItemQuery): ItemNames {
     return it?.name || `#${id}`
   }
 
-  const search = async (q: string, limit = 20) => {
-    const page = await query(q.trim(), [], limit)
-    for (const it of page.items) {
+  const page: ItemQuery = async (filter) => {
+    const res = await query(filter)
+    for (const it of res.items) {
       requested.add(it.id)
       known.set(it.id, it)
     }
-    return page.items
+    return res
   }
 
-  return { item, name, search }
+  const search = async (q: string, limit = 20) => (await page({ q: q.trim(), limit })).items
+
+  return { item, name, search, page }
 }

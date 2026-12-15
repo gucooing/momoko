@@ -486,8 +486,11 @@ func (x *Item) GetQuality() int32 {
 }
 
 type ItemPage struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Items         []*Item                `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Items      []*Item                `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	NextCursor string                 `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
+	// 符合条件的物品数
+	Total         int32 `protobuf:"varint,3,opt,name=total,proto3" json:"total,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -527,6 +530,20 @@ func (x *ItemPage) GetItems() []*Item {
 		return x.Items
 	}
 	return nil
+}
+
+func (x *ItemPage) GetNextCursor() string {
+	if x != nil {
+		return x.NextCursor
+	}
+	return ""
+}
+
+func (x *ItemPage) GetTotal() int32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
 }
 
 // 物品与数量（邮件附件、兑换码奖励、寄送的实物）。
@@ -2572,7 +2589,9 @@ type OperationData struct {
 	// 试运行
 	DryRun bool `protobuf:"varint,15,opt,name=dry_run,json=dryRun,proto3" json:"dry_run,omitempty"`
 	// player.kick：调用时玩家是否在线（不在线也成功，登录凭据照样作废）
-	Online        bool `protobuf:"varint,16,opt,name=online,proto3" json:"online,omitempty"`
+	Online bool `protobuf:"varint,16,opt,name=online,proto3" json:"online,omitempty"`
+	// player.items.*：获得的物品种数（按最大数量发放时不含已达最大的）
+	ItemKinds     *int32 `protobuf:"varint,17,opt,name=item_kinds,json=itemKinds,proto3,oneof" json:"item_kinds,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2719,6 +2738,13 @@ func (x *OperationData) GetOnline() bool {
 	return false
 }
 
+func (x *OperationData) GetItemKinds() int32 {
+	if x != nil && x.ItemKinds != nil {
+		return *x.ItemKinds
+	}
+	return 0
+}
+
 var File_v1_overfield_types_proto protoreflect.FileDescriptor
 
 const file_v1_overfield_types_proto_rawDesc = "" +
@@ -2759,9 +2785,12 @@ const file_v1_overfield_types_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
 	"\x04type\x18\x03 \x01(\tR\x04type\x12\x18\n" +
-	"\aquality\x18\x04 \x01(\x05R\aquality\"4\n" +
+	"\aquality\x18\x04 \x01(\x05R\aquality\"k\n" +
 	"\bItemPage\x12(\n" +
-	"\x05items\x18\x01 \x03(\v2\x12.v1.overfield.ItemR\x05items\"+\n" +
+	"\x05items\x18\x01 \x03(\v2\x12.v1.overfield.ItemR\x05items\x12\x1f\n" +
+	"\vnext_cursor\x18\x02 \x01(\tR\n" +
+	"nextCursor\x12\x14\n" +
+	"\x05total\x18\x03 \x01(\x05R\x05total\"+\n" +
 	"\aItemNum\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x10\n" +
 	"\x03num\x18\x02 \x01(\x01R\x03num\"\xbc\x02\n" +
@@ -2930,7 +2959,7 @@ const file_v1_overfield_types_proto_rawDesc = "" +
 	"\x05error\x18\x02 \x01(\tR\x05error\"1\n" +
 	"\tKoiWinner\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x10\n" +
-	"\x03pid\x18\x02 \x01(\tR\x03pid\"\xcd\x03\n" +
+	"\x03pid\x18\x02 \x01(\tR\x03pid\"\x80\x04\n" +
 	"\rOperationData\x12\x10\n" +
 	"\x03pid\x18\x01 \x01(\tR\x03pid\x12\x1b\n" +
 	"\tglobal_id\x18\x02 \x01(\x05R\bglobalId\x12\x12\n" +
@@ -2948,8 +2977,11 @@ const file_v1_overfield_types_proto_rawDesc = "" +
 	"\x04pass\x18\r \x01(\bH\x00R\x04pass\x88\x01\x01\x12\x1a\n" +
 	"\bprogress\x18\x0e \x01(\x01R\bprogress\x12\x17\n" +
 	"\adry_run\x18\x0f \x01(\bR\x06dryRun\x12\x16\n" +
-	"\x06online\x18\x10 \x01(\bR\x06onlineB\a\n" +
-	"\x05_passB)Z'momoko/api/gen/v1/overfield;overfieldv1b\x06proto3"
+	"\x06online\x18\x10 \x01(\bR\x06online\x12\"\n" +
+	"\n" +
+	"item_kinds\x18\x11 \x01(\x05H\x01R\titemKinds\x88\x01\x01B\a\n" +
+	"\x05_passB\r\n" +
+	"\v_item_kindsB)Z'momoko/api/gen/v1/overfield;overfieldv1b\x06proto3"
 
 var (
 	file_v1_overfield_types_proto_rawDescOnce sync.Once

@@ -125,7 +125,10 @@ type MyItemsRequest struct {
 	Q        string                 `protobuf:"bytes,2,opt,name=q,proto3" json:"q,omitempty"`
 	Ids      []int32                `protobuf:"varint,3,rep,packed,name=ids,proto3" json:"ids,omitempty"`
 	// 默认 20，最大 500
-	Limit         int32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	Limit int32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	// 物品种类（Item.type），为空不限
+	Types         []string `protobuf:"bytes,5,rep,name=types,proto3" json:"types,omitempty"`
+	Cursor        string   `protobuf:"bytes,6,opt,name=cursor,proto3" json:"cursor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -188,6 +191,20 @@ func (x *MyItemsRequest) GetLimit() int32 {
 	return 0
 }
 
+func (x *MyItemsRequest) GetTypes() []string {
+	if x != nil {
+		return x.Types
+	}
+	return nil
+}
+
+func (x *MyItemsRequest) GetCursor() string {
+	if x != nil {
+		return x.Cursor
+	}
+	return ""
+}
+
 var File_v1_overfield_passport_proto protoreflect.FileDescriptor
 
 const file_v1_overfield_passport_proto_rawDesc = "" +
@@ -197,12 +214,14 @@ const file_v1_overfield_passport_proto_rawDesc = "" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\"B\n" +
 	"\rMyPageRequest\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\x14\n" +
-	"\x05limit\x18\x02 \x01(\x05R\x05limit\"c\n" +
+	"\x05limit\x18\x02 \x01(\x05R\x05limit\"\x91\x01\n" +
 	"\x0eMyItemsRequest\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\f\n" +
 	"\x01q\x18\x02 \x01(\tR\x01q\x12\x10\n" +
 	"\x03ids\x18\x03 \x03(\x05R\x03ids\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\x05R\x05limit2\x9f\x03\n" +
+	"\x05limit\x18\x04 \x01(\x05R\x05limit\x12\x14\n" +
+	"\x05types\x18\x05 \x03(\tR\x05types\x12\x16\n" +
+	"\x06cursor\x18\x06 \x01(\tR\x06cursor2\x9f\x03\n" +
 	"\x18OverfieldPassportService\x12|\n" +
 	"\vGetMyPlayer\x12\x17.v1.overfield.MyRequest\x1a\x1a.v1.overfield.PlayerDetail\"8\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x02,\x12*/api/v1/overfield/games/{server_id}/player\x12\x88\x01\n" +
 	"\x0fListMyPayOrders\x12\x1b.v1.overfield.MyPageRequest\x1a\x1a.v1.overfield.PayOrderPage\"<\xca\xf3\x18\x02\x10\x01\x82\xd3\xe4\x93\x020\x12./api/v1/overfield/games/{server_id}/pay-orders\x12z\n" +

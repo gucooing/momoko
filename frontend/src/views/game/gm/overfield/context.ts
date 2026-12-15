@@ -35,7 +35,7 @@ export const ofPlayerRow = (p: Player, passport?: GmPlayerPassport): GmPlayerRow
 
 /** 创建并提供开放空间的上下文（服务器能用时调用）。 */
 export function provideOverfieldContext(gm: GmServer): OverfieldContext {
-  const items = createItemNames((q, ids, limit) => api.searchItems(gm.serverId.value, q, ids, limit))
+  const items = createItemNames((filter) => api.searchItems(gm.serverId.value, filter))
   const base = provideGmContext(gm, {
     operations: overfieldOperations,
     paramsForm: OverfieldParams,

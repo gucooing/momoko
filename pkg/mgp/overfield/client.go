@@ -107,21 +107,25 @@ func (g *Client) Status(ctx context.Context) (*of.Status, error) {
 	return get[of.Status](ctx, g.c, "/status", nil)
 }
 
-// Items 物品：ids 不为空时只取这些物品，否则 q 匹配名称的一部分或 ID。
-func (g *Client) Items(ctx context.Context, q string, ids []int32, limit int32) (*of.ItemPage, error) {
+// ItemFilter GET /items 的筛选：IDs 不为空时只取这些物品，否则 Q 匹配名称的一部分或 ID，Types 为物品种类（of.Item 的 type，为空不限）。
+type ItemFilter struct {
+	Q     string
+	IDs   []int32
+	Types []string
+}
+
+func (g *Client) Items(ctx context.Context, f ItemFilter, cursor string, limit int32) (*of.ItemPage, error) {
 	v := url.Values{}
-	if q = strings.TrimSpace(q); q != "" {
+	if q := strings.TrimSpace(f.Q); q != "" {
 		v.Set("q", q)
 	}
-	keep := make([]string, 0, len(ids))
-	for _, id := range ids {
-		keep = append(keep, strconv.Itoa(int(id)))
+	ids := make([]string, 0, len(f.IDs))
+	for _, id := range f.IDs {
+		ids = append(ids, strconv.Itoa(int(id)))
 	}
-	list(v, "ids", keep)
-	if limit > 0 {
-		v.Set("limit", strconv.Itoa(int(limit)))
-	}
-	return get[of.ItemPage](ctx, g.c, "/items", v)
+	list(v, "ids", ids)
+	list(v, "types", f.Types)
+	return get[of.ItemPage](ctx, g.c, "/items", page(v, cursor, limit))
 }
 
 // ---------------- 玩家 ----------------
@@ -228,6 +232,11 @@ func (g *Client) Freeze(ctx context.Context, pid string, opt mgp.OperationOption
 
 func (g *Client) Mail(ctx context.Context, pid string, m Mail, opt mgp.OperationOptions) (*of.OperationData, error) {
 	return g.operate(ctx, playerPath(pid)+"/mail", map[string]any{"mail": mailBody(m)}, opt)
+}
+
+// GrantItems 直接发放物品（不经邮件）：all 时把 types 种类的全部物品补到最大数量，否则发放 list（须属于这些种类）。
+func (g *Client) GrantItems(ctx context.Context, pid string, types []string, all bool, list []*of.ItemNum, opt mgp.OperationOptions) (*of.OperationData, error) {
+	return g.operate(ctx, playerPath(pid)+"/items", map[string]any{"types": types, "all": all, "items": items(list)}, opt)
 }
 
 func (g *Client) RecycleSpeech(ctx context.Context, pid string, opt mgp.OperationOptions) (*of.OperationData, error) {

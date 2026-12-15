@@ -52,7 +52,7 @@ func (s *OverfieldGMService) SearchItems(ctx context.Context, req *of.SearchItem
 	if err != nil {
 		return nil, err
 	}
-	return gameResult(g.Items(ctx, req.Q, req.Ids, req.Limit))
+	return gameResult(g.Items(ctx, overfield.ItemFilter{Q: req.Q, IDs: req.Ids, Types: req.Types}, req.Cursor, req.Limit))
 }
 
 // ListPlayers 玩家列表与本页玩家属于的通行证。

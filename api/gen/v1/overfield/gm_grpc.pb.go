@@ -46,7 +46,7 @@ const (
 type OverfieldGMServiceClient interface {
 	GetManifest(ctx context.Context, in *ServerRequest, opts ...grpc.CallOption) (*Manifest, error)
 	GetStatus(ctx context.Context, in *ServerRequest, opts ...grpc.CallOption) (*Status, error)
-	// 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找
+	// 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找
 	SearchItems(ctx context.Context, in *SearchItemsRequest, opts ...grpc.CallOption) (*ItemPage, error)
 	// ---------------- 玩家 ----------------
 	ListPlayers(ctx context.Context, in *ListPlayersRequest, opts ...grpc.CallOption) (*ListPlayersResponse, error)
@@ -243,7 +243,7 @@ func (c *overfieldGMServiceClient) GetPayOrder(ctx context.Context, in *PayOrder
 type OverfieldGMServiceServer interface {
 	GetManifest(context.Context, *ServerRequest) (*Manifest, error)
 	GetStatus(context.Context, *ServerRequest) (*Status, error)
-	// 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找
+	// 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找
 	SearchItems(context.Context, *SearchItemsRequest) (*ItemPage, error)
 	// ---------------- 玩家 ----------------
 	ListPlayers(context.Context, *ListPlayersRequest) (*ListPlayersResponse, error)

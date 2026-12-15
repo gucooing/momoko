@@ -1,4 +1,4 @@
-<!-- 开放空间 对玩家的操作的参数表单（GmGame.paramsForm）：邮件（含附件）、增益效果、限制与解除、玩家标签、时间偏移、
+<!-- 开放空间 对玩家的操作的参数表单（GmGame.paramsForm）：邮件（含附件）、获取物品（ItemGrantForm）、增益效果、限制与解除、玩家标签、时间偏移、
      上报任务与成就进度、记为已提交问卷；参数字段与服务端（pkg/mgp/overfield）的操作参数相同。没填好时给出原因（共用面板据此禁止执行）。
      预填的参数（玩家详情里点某一项限制的「解除」时的种类）不能再改。 -->
 <template>
@@ -21,6 +21,8 @@
         <UInput v-model.number="mail.days" type="number" :min="0" :max="3650" :disabled="disabled" />
       </GmField>
     </template>
+
+    <ItemGrantForm v-else-if="grantTypes.length" v-model="grant" :types="grantTypes" :disabled="disabled" />
 
     <template v-else-if="operation.id === 'player.buff'">
       <GmField :label="t('ofGm.form.buffSystem')" short>
@@ -104,10 +106,12 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { OperationDef } from '@/games/mgp'
+import { itemTypesOf } from '@/games/overfield/grant'
 import type { ItemNum } from '@/types/v1/overfield/types'
 import type { GmTargetRef } from '../operations/types'
 import GmField from '../ui/GmField.vue'
 import ItemEditor from './ItemEditor.vue'
+import ItemGrantForm from './ItemGrantForm.vue'
 import { FORBID_TYPES, forbidName, fromInput, parseIds } from './shared'
 
 const props = defineProps<{ operation: OperationDef; modelValue: Record<string, unknown>; targets: GmTargetRef[]; locked: string[]; disabled: boolean }>()
@@ -117,12 +121,14 @@ const { t } = useI18n()
 
 // 要求玩家在线的操作（游戏服务端规则）
 const ONLINE = ['player.buff', 'player.freeze', 'player.tags', 'player.timeOffset', 'player.conditions']
-const needOnline = computed(() => ONLINE.includes(props.operation.id))
+const grantTypes = itemTypesOf(props.operation.id)
+const needOnline = computed(() => grantTypes.length > 0 || ONLINE.includes(props.operation.id))
 
 const initial = props.modelValue
 const num = (v: unknown, fallback = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : fallback)
 
 const mail = reactive({ title: '', sender: '', content: '', items: [] as ItemNum[], days: 30 })
+const grant = ref<{ params: Record<string, unknown>; empty: boolean }>({ params: {}, empty: true })
 const buff = reactive({ system: 1, id: 0, minutes: 60 })
 const limit = reactive({ type: num(initial.type), permanent: false, until: '', reason: '' })
 const tags = ref('')
@@ -157,6 +163,7 @@ const onePlayer = computed(() => (props.operation.target === 'player' && props.t
 
 /** 参数与没填好的原因。 */
 const state = computed((): { params: Record<string, unknown>; invalid: string } => {
+  if (grantTypes.length) return { params: grant.value.params, invalid: grant.value.empty ? t('ofGm.grant.pickFirst') : '' }
   switch (props.operation.id) {
     case 'player.mail':
       return {

@@ -75,7 +75,10 @@ type SearchItemsRequest struct {
 	Q   string  `protobuf:"bytes,2,opt,name=q,proto3" json:"q,omitempty"`
 	Ids []int32 `protobuf:"varint,3,rep,packed,name=ids,proto3" json:"ids,omitempty"`
 	// 默认 20，最大 500
-	Limit         int32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	Limit int32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	// 物品种类（Item.type），为空不限
+	Types         []string `protobuf:"bytes,5,rep,name=types,proto3" json:"types,omitempty"`
+	Cursor        string   `protobuf:"bytes,6,opt,name=cursor,proto3" json:"cursor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -136,6 +139,20 @@ func (x *SearchItemsRequest) GetLimit() int32 {
 		return x.Limit
 	}
 	return 0
+}
+
+func (x *SearchItemsRequest) GetTypes() []string {
+	if x != nil {
+		return x.Types
+	}
+	return nil
+}
+
+func (x *SearchItemsRequest) GetCursor() string {
+	if x != nil {
+		return x.Cursor
+	}
+	return ""
 }
 
 type PlayerRequest struct {
@@ -800,12 +817,14 @@ const file_v1_overfield_gm_proto_rawDesc = "" +
 	"\n" +
 	"\x15v1/overfield/gm.proto\x12\fv1.overfield\x1a\x1cgoogle/api/annotations.proto\x1a\x10v1/game_gm.proto\x1a\x18v1/overfield/types.proto\x1a\x13momoko/access.proto\",\n" +
 	"\rServerRequest\x12\x1b\n" +
-	"\tserver_id\x18\x01 \x01(\tR\bserverId\"g\n" +
+	"\tserver_id\x18\x01 \x01(\tR\bserverId\"\x95\x01\n" +
 	"\x12SearchItemsRequest\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\f\n" +
 	"\x01q\x18\x02 \x01(\tR\x01q\x12\x10\n" +
 	"\x03ids\x18\x03 \x03(\x05R\x03ids\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\x05R\x05limit\">\n" +
+	"\x05limit\x18\x04 \x01(\x05R\x05limit\x12\x14\n" +
+	"\x05types\x18\x05 \x03(\tR\x05types\x12\x16\n" +
+	"\x06cursor\x18\x06 \x01(\tR\x06cursor\">\n" +
 	"\rPlayerRequest\x12\x1b\n" +
 	"\tserver_id\x18\x01 \x01(\tR\bserverId\x12\x10\n" +
 	"\x03pid\x18\x02 \x01(\tR\x03pid\"X\n" +

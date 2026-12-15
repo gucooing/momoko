@@ -55,7 +55,7 @@ type OverfieldGMServiceHTTPServer interface {
 	ListReports(context.Context, *PageRequest) (*ReportPage, error)
 	// ListRollNotices ---------------- 运营 ----------------
 	ListRollNotices(context.Context, *ServerRequest) (*RollNoticePage, error)
-	// SearchItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找
+	// SearchItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找
 	SearchItems(context.Context, *SearchItemsRequest) (*ItemPage, error)
 }
 
@@ -450,7 +450,7 @@ type OverfieldGMServiceHTTPClient interface {
 	ListReports(ctx context.Context, req *PageRequest, opts ...http.CallOption) (rsp *ReportPage, err error)
 	// ListRollNotices ---------------- 运营 ----------------
 	ListRollNotices(ctx context.Context, req *ServerRequest, opts ...http.CallOption) (rsp *RollNoticePage, err error)
-	// SearchItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找
+	// SearchItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找
 	SearchItems(ctx context.Context, req *SearchItemsRequest, opts ...http.CallOption) (rsp *ItemPage, err error)
 }
 
@@ -660,7 +660,7 @@ func (c *OverfieldGMServiceHTTPClientImpl) ListRollNotices(ctx context.Context, 
 	return &out, nil
 }
 
-// SearchItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找
+// SearchItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找
 func (c *OverfieldGMServiceHTTPClientImpl) SearchItems(ctx context.Context, in *SearchItemsRequest, opts ...http.CallOption) (*ItemPage, error) {
 	var out ItemPage
 	pattern := "/api/v1/overfield/gm/{server_id}/items"

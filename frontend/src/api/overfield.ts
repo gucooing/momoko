@@ -1,6 +1,7 @@
 // 开放空间 的管理端接口（OverfieldGMService，权限 game:gm）：数据查询，每个函数对应一个接口，筛选与分页由服务端完成。
 // 改动数据的 GM 操作（含邮件补偿、兑换码、公告、功能开关、订单与活动）经 src/api/gameGm.ts 的 runGmOperation 执行。
 import request from '@/utils/request'
+import type { ItemFilter } from '@/games/overfield/items'
 import type { GetPlayerResponse, ListCodesRequest, ListPlayersRequest, ListPlayersResponse } from '@/types/v1/overfield/gm'
 import type {
   ClosedModulePage,
@@ -39,9 +40,8 @@ const get = async <T>(url: string, params: Record<string, unknown> = {}, silent 
 
 // 实时状态由工作台自己显示读取失败，不弹全局提示
 export const getStatus = (serverId: string) => get<Status>(`${base(serverId)}/status`, {}, true)
-/** 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找。 */
-export const searchItems = (serverId: string, q: string, ids: number[], limit: number) =>
-  get<ItemPage>(`${base(serverId)}/items`, { q, ids, limit })
+/** 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找。 */
+export const searchItems = (serverId: string, filter: ItemFilter) => get<ItemPage>(`${base(serverId)}/items`, { ...filter })
 
 // ---------------- 玩家 ----------------
 

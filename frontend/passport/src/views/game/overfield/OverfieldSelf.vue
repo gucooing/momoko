@@ -46,12 +46,13 @@
 
     <PDialog :model-value="!!active" :title="active ? opTitle(active.command, active.title) : ''" :width="560" @update:model-value="(v) => !v && (active = null)">
       <form v-if="active" class="ofs__form" @submit.prevent="submit">
-        <p v-if="ONLINE.includes(active.command)" class="pp-hint">{{ t('game.of.form.needOnline') }}</p>
+        <p v-if="grantTypes.length || ONLINE.includes(active.command)" class="pp-hint">{{ t('game.of.form.needOnline') }}</p>
         <template v-if="active.command === 'player.mail'">
           <PField :label="t('game.of.form.title')"><input v-model="form.title" maxlength="64" /></PField>
           <PField :label="t('game.of.form.content')"><textarea v-model="form.content" rows="3" /></PField>
           <PField :label="t('game.of.form.items')"><OverfieldItemPicker v-model="form.items" :items="itemNames" /></PField>
         </template>
+        <OverfieldItemGrant v-else-if="grantTypes.length" v-model="grant" :types="grantTypes" :items="itemNames" />
         <template v-else-if="active.command === 'player.buff'">
           <PField :label="t('game.of.form.buffSystem')">
             <select v-model.number="form.buffSystem">
@@ -90,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PButton from '@passport/components/PButton.vue'
 import PDialog from '@passport/components/PDialog.vue'
@@ -100,9 +101,11 @@ import PPager from '@passport/components/PPager.vue'
 import { listGameRecords, listGameRequests, listSelfService, runSelfService } from '@passport/api/passport'
 import { useUiStore } from '@passport/stores/ui'
 import { errorText, fmtTime, toDate } from '@passport/utils/format'
+import { itemTypesOf } from '@/games/overfield/grant'
 import type { ItemNames } from '@/games/overfield/items'
 import type { ItemNum } from '@/types/v1/overfield/types'
 import type { PassportGameRecord, PassportSelfService } from '@/types/v1/passport'
+import OverfieldItemGrant from './OverfieldItemGrant.vue'
 import OverfieldItemPicker from './OverfieldItemPicker.vue'
 import { FORBID_TYPES } from './limits'
 
@@ -199,9 +202,13 @@ const newForm = () => ({
   totp: '',
 })
 const form = reactive(newForm())
+const grantTypes = computed(() => itemTypesOf(active.value?.command || ''))
+const newGrant = () => ({ params: {} as Record<string, unknown>, empty: true })
+const grant = ref(newGrant())
 
 const open = (f: PassportSelfService) => {
   Object.assign(form, newForm())
+  grant.value = newGrant()
   formError.value = ''
   active.value = f
 }
@@ -211,6 +218,7 @@ const untilOf = () => (form.permanent ? 0 : new Date(form.until).getTime() || 0)
 
 /** 操作参数（与服务端 pkg/mgp/overfield 的操作参数相同）；表单没填好时返回要显示的错误。 */
 const paramsOf = (f: PassportSelfService): Record<string, unknown> | string => {
+  if (itemTypesOf(f.command).length) return grant.value.empty ? t('game.of.grant.pickFirst') : grant.value.params
   switch (f.command) {
     case 'player.mail':
       if (!form.title.trim()) return required(t('game.of.form.title'))

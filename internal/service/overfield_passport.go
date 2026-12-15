@@ -54,5 +54,5 @@ func (s *OverfieldPassportService) ListItems(ctx context.Context, req *of.MyItem
 	if err != nil {
 		return nil, err
 	}
-	return gameResult(g.Items(ctx, req.Q, req.Ids, req.Limit))
+	return gameResult(g.Items(ctx, overfield.ItemFilter{Q: req.Q, IDs: req.Ids, Types: req.Types}, req.Cursor, req.Limit))
 }

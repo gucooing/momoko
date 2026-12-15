@@ -63,6 +63,9 @@ export interface Item {
 
 export interface ItemPage {
   items: Item[];
+  nextCursor: string;
+  /** 符合条件的物品数 */
+  total: number;
 }
 
 /** 物品与数量（邮件附件、兑换码奖励、寄送的实物）。 */
@@ -324,6 +327,8 @@ export interface OperationData {
   dryRun: boolean;
   /** player.kick：调用时玩家是否在线（不在线也成功，登录凭据照样作废） */
   online: boolean;
+  /** player.items.*：获得的物品种数（按最大数量发放时不含已达最大的） */
+  itemKinds?: number | undefined;
 }
 
 export const ManifestGame: MessageFns<ManifestGame> = {
@@ -528,13 +533,27 @@ export const Item: MessageFns<Item> = {
 
 export const ItemPage: MessageFns<ItemPage> = {
   fromJSON(object: any): ItemPage {
-    return { items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => Item.fromJSON(e)) : [] };
+    return {
+      items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => Item.fromJSON(e)) : [],
+      nextCursor: isSet(object.nextCursor)
+        ? globalThis.String(object.nextCursor)
+        : isSet(object.next_cursor)
+        ? globalThis.String(object.next_cursor)
+        : "",
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
   },
 
   toJSON(message: ItemPage): unknown {
     const obj: any = {};
     if (message.items?.length) {
       obj.items = message.items.map((e) => Item.toJSON(e));
+    }
+    if (message.nextCursor !== "") {
+      obj.nextCursor = message.nextCursor;
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
     }
     return obj;
   },
@@ -1581,6 +1600,11 @@ export const OperationData: MessageFns<OperationData> = {
         ? globalThis.Boolean(object.dry_run)
         : false,
       online: isSet(object.online) ? globalThis.Boolean(object.online) : false,
+      itemKinds: isSet(object.itemKinds)
+        ? globalThis.Number(object.itemKinds)
+        : isSet(object.item_kinds)
+        ? globalThis.Number(object.item_kinds)
+        : undefined,
     };
   },
 
@@ -1633,6 +1657,9 @@ export const OperationData: MessageFns<OperationData> = {
     }
     if (message.online !== false) {
       obj.online = message.online;
+    }
+    if (message.itemKinds !== undefined) {
+      obj.itemKinds = Math.round(message.itemKinds);
     }
     return obj;
   },

@@ -43,6 +43,7 @@ const resultDetail = (d: Partial<OperationData>): Record<string, unknown> | unde
   const out: Record<string, unknown> = {}
   const put = (key: string, value: unknown) => (out[t(`ofGm.result.${key}`)] = value)
   if (d.globalId) put('globalId', d.globalId)
+  if (d.itemKinds !== undefined) put('itemKinds', d.itemKinds || t('ofGm.result.itemKindsNone'))
   if (d.sent) put('sent', d.sent)
   if (d.failed?.length) put('failed', d.failed.map((f) => `${f.pid} ${f.error}`).join('；'))
   if (d.codes?.length) put('codes', d.codes.length > 10 ? `${d.codes.slice(0, 10).join(', ')} … (${d.codes.length})` : d.codes.join(', '))

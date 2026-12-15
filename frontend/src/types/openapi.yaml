@@ -11916,7 +11916,7 @@ paths:
         get:
             tags:
                 - OverfieldPassportService
-            description: 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找（显示订单里的物品、自助发邮件时选附件）
+            description: 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找（显示订单里的物品、自助发邮件与获取物品时选择）
             operationId: OverfieldPassportService_ListItems
             parameters:
                 - name: serverId
@@ -11941,6 +11941,17 @@ paths:
                   schema:
                     type: integer
                     format: int32
+                - name: types
+                  in: query
+                  description: 物品种类（Item.type），为空不限
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -12097,7 +12108,7 @@ paths:
         get:
             tags:
                 - OverfieldGMService
-            description: 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找
+            description: 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找
             operationId: OverfieldGMService_SearchItems
             parameters:
                 - name: serverId
@@ -12123,6 +12134,17 @@ paths:
                   schema:
                     type: integer
                     format: int32
+                - name: types
+                  in: query
+                  description: 物品种类（Item.type），为空不限
+                  schema:
+                    type: array
+                    items:
+                        type: string
+                - name: cursor
+                  in: query
+                  schema:
+                    type: string
             responses:
                 "200":
                     description: OK
@@ -34516,6 +34538,12 @@ components:
                     type: string
                 total:
                     type: number
+                nextCursor:
+                    type: string
+                total:
+                    type: integer
+                    description: 符合条件的物品数
+                    format: int32
                     format: double
                 summary:
                     $ref: '#/components/schemas/v1.overfield.PlayerCounts'

@@ -66,6 +66,9 @@ message Item {
 
 message ItemPage {
   repeated Item items = 1;
+  string next_cursor = 2;
+  // 符合条件的物品数
+  int32 total = 3;
 }
 
 // 物品与数量（邮件附件、兑换码奖励、寄送的实物）。
@@ -331,4 +334,6 @@ message OperationData {
   bool dry_run = 15;
   // player.kick：调用时玩家是否在线（不在线也成功，登录凭据照样作废）
   bool online = 16;
+  // player.items.*：获得的物品种数（按最大数量发放时不含已达最大的）
+  optional int32 item_kinds = 17;
 }

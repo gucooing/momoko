@@ -25,6 +25,9 @@ export interface MyItemsRequest {
   ids: number[];
   /** 默认 20，最大 500 */
   limit: number;
+  /** 物品种类（Item.type），为空不限 */
+  types: string[];
+  cursor: string;
 }
 
 export const MyRequest: MessageFns<MyRequest> = {
@@ -84,6 +87,8 @@ export const MyItemsRequest: MessageFns<MyItemsRequest> = {
         ? object.ids.map((e: any) => globalThis.Number(e))
         : [],
       limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+      types: globalThis.Array.isArray(object?.types) ? object.types.map((e: any) => globalThis.String(e)) : [],
+      cursor: isSet(object.cursor) ? globalThis.String(object.cursor) : "",
     };
   },
 
@@ -100,6 +105,12 @@ export const MyItemsRequest: MessageFns<MyItemsRequest> = {
     }
     if (message.limit !== 0) {
       obj.limit = Math.round(message.limit);
+    }
+    if (message.types?.length) {
+      obj.types = message.types;
+    }
+    if (message.cursor !== "") {
+      obj.cursor = message.cursor;
     }
     return obj;
   },

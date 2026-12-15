@@ -21,7 +21,7 @@ service OverfieldPassportService {
     option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/overfield/games/{server_id}/pay-orders"};
   }
-  // 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找（显示订单里的物品、自助发邮件时选附件）
+  // 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找（显示订单里的物品、自助发邮件与获取物品时选择）
   rpc ListItems(MyItemsRequest) returns (ItemPage) {
     option (momoko.access) = {login: true};
     option (google.api.http) = {get: "/api/v1/overfield/games/{server_id}/items"};
@@ -43,4 +43,7 @@ message MyItemsRequest {
   repeated int32 ids = 3;
   // 默认 20，最大 500
   int32 limit = 4;
+  // 物品种类（Item.type），为空不限
+  repeated string types = 5;
+  string cursor = 6;
 }

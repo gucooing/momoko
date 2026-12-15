@@ -3,6 +3,7 @@ package overfield
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -27,6 +28,17 @@ const (
 	OpPlayerUnforbid      = "player.unforbid"
 	OpPlayerFreeze        = "player.freeze"
 	OpPlayerSpeech        = "player.speech.recycle"
+	OpItemsCharacter      = "player.items.character"
+	OpItemsEquip          = "player.items.equip"
+	OpItemsOutfit         = "player.items.outfit"
+	OpItemsCurrency       = "player.items.currency"
+	OpItemsMaterial       = "player.items.material"
+	OpItemsLife           = "player.items.life"
+	OpItemsFurniture      = "player.items.furniture"
+	OpItemsCollection     = "player.items.collection"
+	OpItemsPet            = "player.items.pet"
+	OpItemsCard           = "player.items.card"
+	OpItemsUnlock         = "player.items.unlock"
 	OpPlayerBuff          = "player.buff"
 	OpPlayerTags          = "player.tags"
 	OpPlayerTimeOffset    = "player.timeOffset"
@@ -57,6 +69,17 @@ const (
 var operations = []mgp.Operation{
 	{ID: OpPlayerMail, Title: "发送邮件（含附件）", Group: "发放", Risk: mgp.RiskMedium, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerBuff, Title: "添加增益效果", Group: "发放", Risk: mgp.RiskMedium, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsCharacter, Title: "获取角色", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsEquip, Title: "获取装备", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsOutfit, Title: "获取时装与外观", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsCurrency, Title: "获取货币与经验", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsMaterial, Title: "获取材料与道具", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsLife, Title: "获取料理与配方", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsFurniture, Title: "获取家具", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsCollection, Title: "获取收集品", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsPet, Title: "获取宠物", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsCard, Title: "获取月卡与通行证卡", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
+	{ID: OpItemsUnlock, Title: "解锁功能与能力", Group: "获取物品", Risk: mgp.RiskHigh, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerKick, Title: "强制下线", Group: "账号", Risk: mgp.RiskLow, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerForbid, Title: "限制（禁言、加好友、上排行）", Group: "账号", Risk: mgp.RiskMedium, Target: mgp.TargetPlayers, SelfService: true},
 	{ID: OpPlayerUnforbid, Title: "解除限制", Group: "账号", Risk: mgp.RiskMedium, Target: mgp.TargetPlayers, SelfService: true},
@@ -89,10 +112,35 @@ var operations = []mgp.Operation{
 
 func (Game) Operations() []mgp.Operation { return operations }
 
+// itemTypes 各「获取物品」操作可以发放的物品种类（of.Item 的 type）。
+var itemTypes = map[string][]string{
+	OpItemsCharacter: {"Card", "Fragment", "CharacterBadge"},
+	OpItemsEquip:     {"Weapon", "Armor", "Poster", "Inscription"},
+	OpItemsOutfit:    {"Fashion", "Umbrella", "Badge", "Head", "AvatarFrame", "Pendant", "PhoneCase", "WallPaper", "Expression"},
+	OpItemsCurrency:  {"Currency", "PlayerExp"},
+	OpItemsMaterial: {
+		"Material", "StrengthStone", "ExpBook", "DyeStuff", "MoonStone", "Vitality", "Energy", "Agentia", "TeleportKey", "IntimacyGift", "Item", "Gift",
+	},
+	OpItemsLife:       {"Food", "Fish", "Recipe", "Baitbox"},
+	OpItemsFurniture:  {"Furniture"},
+	OpItemsCollection: {"Collection", "MusicNote", "TreasureMap"},
+	OpItemsPet:        {"Pet", "Catcher", "PetMmaterials", "PetGrid"},
+	OpItemsCard:       {"MonthlyCard", "BattlePassCard", "MonthlyGiftCard", "BattlePassGiftCard"},
+	OpItemsUnlock:     {"UnlockItem", "UnlockAbilityItem", "AbilityItem"},
+}
+
 // 操作参数（记入 GM 记录，审批时按它重放）。
 
 type MailParams struct {
 	Mail Mail `json:"mail"`
+}
+
+// ItemsParams 获取物品：Types 为其中要发放的种类（须属于这个操作，为空是它的全部种类）；All 时这些种类的全部物品都补到最大数量，
+// 否则发放 Items。
+type ItemsParams struct {
+	Types []string      `json:"types"`
+	All   bool          `json:"all"`
+	Items []*of.ItemNum `json:"items"`
 }
 
 // ForbidParams Type 为 of.Forbidden 的 type；Until 为 Unix 毫秒，0 为永久。
@@ -222,9 +270,31 @@ func server(do func(ctx context.Context, opt mgp.OperationOptions) (*of.Operatio
 	}
 }
 
+// prepareItems 获取物品：只能发放这个操作的种类。
+func prepareItems(g *Client, types []string, raw json.RawMessage) (call, error) {
+	return prepare(raw, func(p ItemsParams) bool {
+		for _, t := range p.Types {
+			if !slices.Contains(types, t) {
+				return false
+			}
+		}
+		return p.All == (len(p.Items) == 0) && validItems(p.Items)
+	}, func(p ItemsParams) call {
+		if len(p.Types) > 0 {
+			types = p.Types
+		}
+		return player(func(ctx context.Context, pid string, opt mgp.OperationOptions) (*of.OperationData, error) {
+			return g.GrantItems(ctx, pid, types, p.All, p.Items, opt)
+		})
+	})
+}
+
 // Prepare 按操作与参数选择调用的客户端函数。
 func (Game) Prepare(c *mgp.Client, op string, raw json.RawMessage) (mgp.OperationCall, error) {
 	g := New(c)
+	if types, ok := itemTypes[op]; ok {
+		return prepareItems(g, types, raw)
+	}
 	switch op {
 	case OpPlayerMail:
 		return prepare(raw, func(p MailParams) bool { return validMail(p.Mail) && validItems(p.Mail.Items) }, func(p MailParams) call {

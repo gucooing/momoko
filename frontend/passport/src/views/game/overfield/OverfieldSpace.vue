@@ -82,7 +82,7 @@ const tab = computed<Tab>(() => ((TABS as readonly string[]).includes(String(rou
 const setTab = (k: Tab) => void router.replace({ query: { tab: k } })
 
 // 物品名称：这台服务器的物品，随页面创建
-const itemNames = createItemNames((q, ids, limit) => of.listItems(props.serverId, q, ids, limit))
+const itemNames = createItemNames((filter) => of.listItems(props.serverId, filter))
 
 const player = computed(() => props.detail.player!)
 const overview = computed(() => props.detail.overview)

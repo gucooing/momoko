@@ -26,7 +26,7 @@ const OperationOverfieldPassportServiceListMyPayOrders = "/v1.overfield.Overfiel
 type OverfieldPassportServiceHTTPServer interface {
 	// GetMyPlayer 我的玩家条目、概览与各项限制
 	GetMyPlayer(context.Context, *MyRequest) (*PlayerDetail, error)
-	// ListItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找（显示订单里的物品、自助发邮件时选附件）
+	// ListItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找（显示订单里的物品、自助发邮件与获取物品时选择）
 	ListItems(context.Context, *MyItemsRequest) (*ItemPage, error)
 	// ListMyPayOrders 我的付费订单（按下单时间倒序）
 	ListMyPayOrders(context.Context, *MyPageRequest) (*PayOrderPage, error)
@@ -108,7 +108,7 @@ func _OverfieldPassportService_ListItems0_HTTP_Handler(srv OverfieldPassportServ
 type OverfieldPassportServiceHTTPClient interface {
 	// GetMyPlayer 我的玩家条目、概览与各项限制
 	GetMyPlayer(ctx context.Context, req *MyRequest, opts ...http.CallOption) (rsp *PlayerDetail, err error)
-	// ListItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找（显示订单里的物品、自助发邮件时选附件）
+	// ListItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找（显示订单里的物品、自助发邮件与获取物品时选择）
 	ListItems(ctx context.Context, req *MyItemsRequest, opts ...http.CallOption) (rsp *ItemPage, err error)
 	// ListMyPayOrders 我的付费订单（按下单时间倒序）
 	ListMyPayOrders(ctx context.Context, req *MyPageRequest, opts ...http.CallOption) (rsp *PayOrderPage, err error)
@@ -136,7 +136,7 @@ func (c *OverfieldPassportServiceHTTPClientImpl) GetMyPlayer(ctx context.Context
 	return &out, nil
 }
 
-// ListItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找（显示订单里的物品、自助发邮件时选附件）
+// ListItems 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找（显示订单里的物品、自助发邮件与获取物品时选择）
 func (c *OverfieldPassportServiceHTTPClientImpl) ListItems(ctx context.Context, in *MyItemsRequest, opts ...http.CallOption) (*ItemPage, error) {
 	var out ItemPage
 	pattern := "/api/v1/overfield/games/{server_id}/items"

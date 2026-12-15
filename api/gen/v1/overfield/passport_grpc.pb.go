@@ -35,7 +35,7 @@ type OverfieldPassportServiceClient interface {
 	GetMyPlayer(ctx context.Context, in *MyRequest, opts ...grpc.CallOption) (*PlayerDetail, error)
 	// 我的付费订单（按下单时间倒序）
 	ListMyPayOrders(ctx context.Context, in *MyPageRequest, opts ...grpc.CallOption) (*PayOrderPage, error)
-	// 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找（显示订单里的物品、自助发邮件时选附件）
+	// 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找（显示订单里的物品、自助发邮件与获取物品时选择）
 	ListItems(ctx context.Context, in *MyItemsRequest, opts ...grpc.CallOption) (*ItemPage, error)
 }
 
@@ -88,7 +88,7 @@ type OverfieldPassportServiceServer interface {
 	GetMyPlayer(context.Context, *MyRequest) (*PlayerDetail, error)
 	// 我的付费订单（按下单时间倒序）
 	ListMyPayOrders(context.Context, *MyPageRequest) (*PayOrderPage, error)
-	// 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID 查找（显示订单里的物品、自助发邮件时选附件）
+	// 物品：ids 不为空时只取这些物品，否则按名称的一部分或 ID、种类查找（显示订单里的物品、自助发邮件与获取物品时选择）
 	ListItems(context.Context, *MyItemsRequest) (*ItemPage, error)
 	mustEmbedUnimplementedOverfieldPassportServiceServer()
 }
