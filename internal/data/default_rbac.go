@@ -66,15 +66,11 @@ var (
 		newDefaultMenu("menu_2_1", entmenu.TypeMenu, "/instance/list", "应用列表", "HOutline:Squares2X2Icon", new("menu_2"), 0, constant.Instance, entmenu.StatusActive),
 		newDefaultMenu("menu_2_2", entmenu.TypeMenu, "/instance/type", "应用类型", "HOutline:RectangleStackIcon", new("menu_2"), 1, "", entmenu.StatusActive),
 
-		// Agent：Code（在服务器上用 Claude Code、Codex 写代码）、Agent 设置（会话 / 工作区 / 模型供应商 / MCP / 技能 / 通知）、
-		// Agent 管理（所有人的会话 / 工作区 / 模型供应商 / MCP / 技能 / 通知，加上运行时和官方账户）。
-		// 会话、工作区、第三方接口、MCP、技能、通知每个人只看得到自己的（加上管理员共享给他的）；运行时和官方账户是大家共用的，
-		// 谁都看得到，管理要「管理运行时和官方账户」按钮（这两个标签在 Agent 管理页里，按钮留在这里是为了不动已有角色的授权）。
+		// Agent：工作区（会话、IDE、Git）和设置（本机 Agent、模型供应商、工作区、MCP、技能、子智能体、钩子、通知、运行）；
+		// 有权限的人看到的是同一份数据。
 		newDefaultMenu("menu_14", entmenu.TypeDirectory, "", "Agent", "HOutline:CpuChipIcon", nil, 2, "", entmenu.StatusActive),
-		newDefaultMenu("menu_14_1", entmenu.TypeMenu, "/agent/code", "Code", "HOutline:CodeBracketIcon", new("menu_14"), 0, constant.AgentUse, entmenu.StatusActive),
-		newDefaultMenu("menu_14_2", entmenu.TypeMenu, "/agent/manage", "Agent 设置", "HOutline:AdjustmentsHorizontalIcon", new("menu_14"), 1, constant.AgentUse, entmenu.StatusActive),
-		newDefaultMenu("menu_14_2_button_0", entmenu.TypeButton, "", "管理运行时和官方账户", "", new("menu_14_2"), 0, constant.AgentManage, entmenu.StatusActive),
-		newDefaultMenu("menu_14_3", entmenu.TypeMenu, "/agent/admin", "Agent 管理", "HOutline:UsersIcon", new("menu_14"), 2, constant.AgentAdmin, entmenu.StatusActive),
+		newDefaultMenu("menu_14_1", entmenu.TypeMenu, "/agent/workspace", "Agent 工作区", "HOutline:CodeBracketIcon", new("menu_14"), 0, constant.AgentUse, entmenu.StatusActive),
+		newDefaultMenu("menu_14_2", entmenu.TypeMenu, "/agent/settings", "Agent 设置", "HOutline:AdjustmentsHorizontalIcon", new("menu_14"), 1, constant.AgentManage, entmenu.StatusActive),
 
 		// 游戏：游戏服务器（托管 / 仅 GM）、GM 运营（服务器切换 + 页内标签；游戏客户端错误日志按服务器放在 GM 操作里）、
 		// 用户通行证（玩家账号独立于 Momoko 用户）
@@ -154,8 +150,6 @@ var (
 		newDefaultMenu("menu_12_5_button_2", entmenu.TypeButton, "", "更新检查", "", new("menu_12_5"), 2, constant.SystemUpdate, entmenu.StatusActive),
 		newDefaultMenu("menu_12_5_button_3", entmenu.TypeButton, "", "查看 OIDC", "", new("menu_12_5"), 3, constant.OIDCView, entmenu.StatusActive),
 		newDefaultMenu("menu_12_5_button_4", entmenu.TypeButton, "", "编辑 OIDC", "", new("menu_12_5"), 4, constant.OIDCEdit, entmenu.StatusActive),
-		// Momoko MCP：对外的 MCP 服务器（让 Agent 等 MCP 客户端操作 Momoko），凭证用 API Key，工具要的权限由 API Key 决定
-		newDefaultMenu("menu_12_7", entmenu.TypeMenu, "/system/mcp", "Momoko MCP", "HOutline:LinkIcon", new("menu_12"), 4, "", entmenu.StatusActive),
 	}
 
 	builtinDefaultRoles = []defaultRole{

@@ -5,6 +5,7 @@
 // source: v1/task.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -21,6 +22,53 @@ export enum TaskStatus {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function taskStatusFromJSON(object: any): TaskStatus {
+  switch (object) {
+    case 0:
+    case "TASK_STATUS_UNKNOWN":
+      return TaskStatus.TASK_STATUS_UNKNOWN;
+    case 1:
+    case "TASK_STATUS_PENDING":
+      return TaskStatus.TASK_STATUS_PENDING;
+    case 2:
+    case "TASK_STATUS_RUNNING":
+      return TaskStatus.TASK_STATUS_RUNNING;
+    case 3:
+    case "TASK_STATUS_SUCCESS":
+      return TaskStatus.TASK_STATUS_SUCCESS;
+    case 4:
+    case "TASK_STATUS_FAILED":
+      return TaskStatus.TASK_STATUS_FAILED;
+    case 5:
+    case "TASK_STATUS_CANCELED":
+      return TaskStatus.TASK_STATUS_CANCELED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return TaskStatus.UNRECOGNIZED;
+  }
+}
+
+export function taskStatusToJSON(object: TaskStatus): string {
+  switch (object) {
+    case TaskStatus.TASK_STATUS_UNKNOWN:
+      return "TASK_STATUS_UNKNOWN";
+    case TaskStatus.TASK_STATUS_PENDING:
+      return "TASK_STATUS_PENDING";
+    case TaskStatus.TASK_STATUS_RUNNING:
+      return "TASK_STATUS_RUNNING";
+    case TaskStatus.TASK_STATUS_SUCCESS:
+      return "TASK_STATUS_SUCCESS";
+    case TaskStatus.TASK_STATUS_FAILED:
+      return "TASK_STATUS_FAILED";
+    case TaskStatus.TASK_STATUS_CANCELED:
+      return "TASK_STATUS_CANCELED";
+    case TaskStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 任务种类 */
 export enum TaskKind {
   TASK_KIND_UNKNOWN = "TASK_KIND_UNKNOWN",
@@ -31,6 +79,43 @@ export enum TaskKind {
   /** TASK_KIND_DAEMON - 常驻任务（开机启动、长期运行） */
   TASK_KIND_DAEMON = "TASK_KIND_DAEMON",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function taskKindFromJSON(object: any): TaskKind {
+  switch (object) {
+    case 0:
+    case "TASK_KIND_UNKNOWN":
+      return TaskKind.TASK_KIND_UNKNOWN;
+    case 1:
+    case "TASK_KIND_ONESHOT":
+      return TaskKind.TASK_KIND_ONESHOT;
+    case 2:
+    case "TASK_KIND_SCHEDULED":
+      return TaskKind.TASK_KIND_SCHEDULED;
+    case 3:
+    case "TASK_KIND_DAEMON":
+      return TaskKind.TASK_KIND_DAEMON;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return TaskKind.UNRECOGNIZED;
+  }
+}
+
+export function taskKindToJSON(object: TaskKind): string {
+  switch (object) {
+    case TaskKind.TASK_KIND_UNKNOWN:
+      return "TASK_KIND_UNKNOWN";
+    case TaskKind.TASK_KIND_ONESHOT:
+      return "TASK_KIND_ONESHOT";
+    case TaskKind.TASK_KIND_SCHEDULED:
+      return "TASK_KIND_SCHEDULED";
+    case TaskKind.TASK_KIND_DAEMON:
+      return "TASK_KIND_DAEMON";
+    case TaskKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 任务触发方式 */
@@ -47,6 +132,48 @@ export enum TaskTrigger {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function taskTriggerFromJSON(object: any): TaskTrigger {
+  switch (object) {
+    case 0:
+    case "TASK_TRIGGER_UNKNOWN":
+      return TaskTrigger.TASK_TRIGGER_UNKNOWN;
+    case 1:
+    case "TASK_TRIGGER_MANUAL":
+      return TaskTrigger.TASK_TRIGGER_MANUAL;
+    case 2:
+    case "TASK_TRIGGER_SCHEDULE":
+      return TaskTrigger.TASK_TRIGGER_SCHEDULE;
+    case 3:
+    case "TASK_TRIGGER_MASTER":
+      return TaskTrigger.TASK_TRIGGER_MASTER;
+    case 4:
+    case "TASK_TRIGGER_SYSTEM":
+      return TaskTrigger.TASK_TRIGGER_SYSTEM;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return TaskTrigger.UNRECOGNIZED;
+  }
+}
+
+export function taskTriggerToJSON(object: TaskTrigger): string {
+  switch (object) {
+    case TaskTrigger.TASK_TRIGGER_UNKNOWN:
+      return "TASK_TRIGGER_UNKNOWN";
+    case TaskTrigger.TASK_TRIGGER_MANUAL:
+      return "TASK_TRIGGER_MANUAL";
+    case TaskTrigger.TASK_TRIGGER_SCHEDULE:
+      return "TASK_TRIGGER_SCHEDULE";
+    case TaskTrigger.TASK_TRIGGER_MASTER:
+      return "TASK_TRIGGER_MASTER";
+    case TaskTrigger.TASK_TRIGGER_SYSTEM:
+      return "TASK_TRIGGER_SYSTEM";
+    case TaskTrigger.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 执行步骤状态 */
 export enum TaskStepState {
   TASK_STEP_STATE_UNKNOWN = "TASK_STEP_STATE_UNKNOWN",
@@ -58,6 +185,53 @@ export enum TaskStepState {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function taskStepStateFromJSON(object: any): TaskStepState {
+  switch (object) {
+    case 0:
+    case "TASK_STEP_STATE_UNKNOWN":
+      return TaskStepState.TASK_STEP_STATE_UNKNOWN;
+    case 1:
+    case "TASK_STEP_STATE_WAITING":
+      return TaskStepState.TASK_STEP_STATE_WAITING;
+    case 2:
+    case "TASK_STEP_STATE_RUNNING":
+      return TaskStepState.TASK_STEP_STATE_RUNNING;
+    case 3:
+    case "TASK_STEP_STATE_SUCCESS":
+      return TaskStepState.TASK_STEP_STATE_SUCCESS;
+    case 4:
+    case "TASK_STEP_STATE_FAILED":
+      return TaskStepState.TASK_STEP_STATE_FAILED;
+    case 5:
+    case "TASK_STEP_STATE_SKIPPED":
+      return TaskStepState.TASK_STEP_STATE_SKIPPED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return TaskStepState.UNRECOGNIZED;
+  }
+}
+
+export function taskStepStateToJSON(object: TaskStepState): string {
+  switch (object) {
+    case TaskStepState.TASK_STEP_STATE_UNKNOWN:
+      return "TASK_STEP_STATE_UNKNOWN";
+    case TaskStepState.TASK_STEP_STATE_WAITING:
+      return "TASK_STEP_STATE_WAITING";
+    case TaskStepState.TASK_STEP_STATE_RUNNING:
+      return "TASK_STEP_STATE_RUNNING";
+    case TaskStepState.TASK_STEP_STATE_SUCCESS:
+      return "TASK_STEP_STATE_SUCCESS";
+    case TaskStepState.TASK_STEP_STATE_FAILED:
+      return "TASK_STEP_STATE_FAILED";
+    case TaskStepState.TASK_STEP_STATE_SKIPPED:
+      return "TASK_STEP_STATE_SKIPPED";
+    case TaskStepState.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 日志级别 */
 export enum TaskLogLevel {
   TASK_LOG_LEVEL_INFO = "TASK_LOG_LEVEL_INFO",
@@ -65,6 +239,43 @@ export enum TaskLogLevel {
   TASK_LOG_LEVEL_WARN = "TASK_LOG_LEVEL_WARN",
   TASK_LOG_LEVEL_ERROR = "TASK_LOG_LEVEL_ERROR",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function taskLogLevelFromJSON(object: any): TaskLogLevel {
+  switch (object) {
+    case 0:
+    case "TASK_LOG_LEVEL_INFO":
+      return TaskLogLevel.TASK_LOG_LEVEL_INFO;
+    case 1:
+    case "TASK_LOG_LEVEL_SUCCESS":
+      return TaskLogLevel.TASK_LOG_LEVEL_SUCCESS;
+    case 2:
+    case "TASK_LOG_LEVEL_WARN":
+      return TaskLogLevel.TASK_LOG_LEVEL_WARN;
+    case 3:
+    case "TASK_LOG_LEVEL_ERROR":
+      return TaskLogLevel.TASK_LOG_LEVEL_ERROR;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return TaskLogLevel.UNRECOGNIZED;
+  }
+}
+
+export function taskLogLevelToJSON(object: TaskLogLevel): string {
+  switch (object) {
+    case TaskLogLevel.TASK_LOG_LEVEL_INFO:
+      return "TASK_LOG_LEVEL_INFO";
+    case TaskLogLevel.TASK_LOG_LEVEL_SUCCESS:
+      return "TASK_LOG_LEVEL_SUCCESS";
+    case TaskLogLevel.TASK_LOG_LEVEL_WARN:
+      return "TASK_LOG_LEVEL_WARN";
+    case TaskLogLevel.TASK_LOG_LEVEL_ERROR:
+      return "TASK_LOG_LEVEL_ERROR";
+    case TaskLogLevel.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 单项执行结果 */
@@ -250,4 +461,531 @@ export interface ClearTasksRequest {
 export interface ClearTasksResponse {
   /** 删除的行数 */
   deleted: number;
+}
+
+export const TaskResult: MessageFns<TaskResult> = {
+  fromJSON(object: any): TaskResult {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : false,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+    };
+  },
+
+  toJSON(message: TaskResult): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.success !== false) {
+      obj.success = message.success;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    return obj;
+  },
+};
+
+export const TaskStep: MessageFns<TaskStep> = {
+  fromJSON(object: any): TaskStep {
+    return {
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      state: isSet(object.state) ? taskStepStateFromJSON(object.state) : TaskStepState.TASK_STEP_STATE_UNKNOWN,
+      detail: isSet(object.detail) ? globalThis.String(object.detail) : "",
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      endTime: isSet(object.endTime)
+        ? fromJsonTimestamp(object.endTime)
+        : isSet(object.end_time)
+        ? fromJsonTimestamp(object.end_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: TaskStep): unknown {
+    const obj: any = {};
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.state !== TaskStepState.TASK_STEP_STATE_UNKNOWN) {
+      obj.state = taskStepStateToJSON(message.state);
+    }
+    if (message.detail !== "") {
+      obj.detail = message.detail;
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.endTime !== undefined) {
+      obj.endTime = message.endTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const TaskLog: MessageFns<TaskLog> = {
+  fromJSON(object: any): TaskLog {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      level: isSet(object.level) ? taskLogLevelFromJSON(object.level) : TaskLogLevel.TASK_LOG_LEVEL_INFO,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+    };
+  },
+
+  toJSON(message: TaskLog): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.level !== TaskLogLevel.TASK_LOG_LEVEL_INFO) {
+      obj.level = taskLogLevelToJSON(message.level);
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    return obj;
+  },
+};
+
+export const TaskInfo: MessageFns<TaskInfo> = {
+  fromJSON(object: any): TaskInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      kind: isSet(object.kind) ? taskKindFromJSON(object.kind) : TaskKind.TASK_KIND_UNKNOWN,
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      target: isSet(object.target) ? globalThis.String(object.target) : "",
+      source: isSet(object.source) ? globalThis.String(object.source) : "",
+      trigger: isSet(object.trigger) ? taskTriggerFromJSON(object.trigger) : TaskTrigger.TASK_TRIGGER_UNKNOWN,
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      userName: isSet(object.userName)
+        ? globalThis.String(object.userName)
+        : isSet(object.user_name)
+        ? globalThis.String(object.user_name)
+        : "",
+      operator: isSet(object.operator) ? globalThis.String(object.operator) : "",
+      status: isSet(object.status) ? taskStatusFromJSON(object.status) : TaskStatus.TASK_STATUS_UNKNOWN,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      finished: isSet(object.finished) ? globalThis.Number(object.finished) : 0,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      results: globalThis.Array.isArray(object?.results)
+        ? object.results.map((e: any) => TaskResult.fromJSON(e))
+        : [],
+      steps: globalThis.Array.isArray(object?.steps)
+        ? object.steps.map((e: any) => TaskStep.fromJSON(e))
+        : [],
+      logs: globalThis.Array.isArray(object?.logs) ? object.logs.map((e: any) => TaskLog.fromJSON(e)) : [],
+      intervalMs: isSet(object.intervalMs)
+        ? globalThis.Number(object.intervalMs)
+        : isSet(object.interval_ms)
+        ? globalThis.Number(object.interval_ms)
+        : 0,
+      retryable: isSet(object.retryable) ? globalThis.Boolean(object.retryable) : false,
+      canceledBy: isSet(object.canceledBy)
+        ? globalThis.String(object.canceledBy)
+        : isSet(object.canceled_by)
+        ? globalThis.String(object.canceled_by)
+        : "",
+      canceledByName: isSet(object.canceledByName)
+        ? globalThis.String(object.canceledByName)
+        : isSet(object.canceled_by_name)
+        ? globalThis.String(object.canceled_by_name)
+        : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      endTime: isSet(object.endTime)
+        ? fromJsonTimestamp(object.endTime)
+        : isSet(object.end_time)
+        ? fromJsonTimestamp(object.end_time)
+        : undefined,
+      nextRunTime: isSet(object.nextRunTime)
+        ? fromJsonTimestamp(object.nextRunTime)
+        : isSet(object.next_run_time)
+        ? fromJsonTimestamp(object.next_run_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: TaskInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.kind !== TaskKind.TASK_KIND_UNKNOWN) {
+      obj.kind = taskKindToJSON(message.kind);
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.target !== "") {
+      obj.target = message.target;
+    }
+    if (message.source !== "") {
+      obj.source = message.source;
+    }
+    if (message.trigger !== TaskTrigger.TASK_TRIGGER_UNKNOWN) {
+      obj.trigger = taskTriggerToJSON(message.trigger);
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.userName !== "") {
+      obj.userName = message.userName;
+    }
+    if (message.operator !== "") {
+      obj.operator = message.operator;
+    }
+    if (message.status !== TaskStatus.TASK_STATUS_UNKNOWN) {
+      obj.status = taskStatusToJSON(message.status);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.finished !== 0) {
+      obj.finished = Math.round(message.finished);
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.results?.length) {
+      obj.results = message.results.map((e) => TaskResult.toJSON(e));
+    }
+    if (message.steps?.length) {
+      obj.steps = message.steps.map((e) => TaskStep.toJSON(e));
+    }
+    if (message.logs?.length) {
+      obj.logs = message.logs.map((e) => TaskLog.toJSON(e));
+    }
+    if (message.intervalMs !== 0) {
+      obj.intervalMs = Math.round(message.intervalMs);
+    }
+    if (message.retryable !== false) {
+      obj.retryable = message.retryable;
+    }
+    if (message.canceledBy !== "") {
+      obj.canceledBy = message.canceledBy;
+    }
+    if (message.canceledByName !== "") {
+      obj.canceledByName = message.canceledByName;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.endTime !== undefined) {
+      obj.endTime = message.endTime.toISOString();
+    }
+    if (message.nextRunTime !== undefined) {
+      obj.nextRunTime = message.nextRunTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListTasksRequest: MessageFns<ListTasksRequest> = {
+  fromJSON(object: any): ListTasksRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      status: isSet(object.status) ? globalThis.String(object.status) : undefined,
+      type: isSet(object.type) ? globalThis.String(object.type) : undefined,
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : undefined,
+    };
+  },
+
+  toJSON(message: ListTasksRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.status !== undefined) {
+      obj.status = message.status;
+    }
+    if (message.type !== undefined) {
+      obj.type = message.type;
+    }
+    if (message.kind !== undefined) {
+      obj.kind = message.kind;
+    }
+    return obj;
+  },
+};
+
+export const TaskStatusCounts: MessageFns<TaskStatusCounts> = {
+  fromJSON(object: any): TaskStatusCounts {
+    return {
+      all: isSet(object.all) ? globalThis.Number(object.all) : 0,
+      pending: isSet(object.pending) ? globalThis.Number(object.pending) : 0,
+      running: isSet(object.running) ? globalThis.Number(object.running) : 0,
+      success: isSet(object.success) ? globalThis.Number(object.success) : 0,
+      failed: isSet(object.failed) ? globalThis.Number(object.failed) : 0,
+      canceled: isSet(object.canceled) ? globalThis.Number(object.canceled) : 0,
+    };
+  },
+
+  toJSON(message: TaskStatusCounts): unknown {
+    const obj: any = {};
+    if (message.all !== 0) {
+      obj.all = Math.round(message.all);
+    }
+    if (message.pending !== 0) {
+      obj.pending = Math.round(message.pending);
+    }
+    if (message.running !== 0) {
+      obj.running = Math.round(message.running);
+    }
+    if (message.success !== 0) {
+      obj.success = Math.round(message.success);
+    }
+    if (message.failed !== 0) {
+      obj.failed = Math.round(message.failed);
+    }
+    if (message.canceled !== 0) {
+      obj.canceled = Math.round(message.canceled);
+    }
+    return obj;
+  },
+};
+
+export const TaskTypeCount: MessageFns<TaskTypeCount> = {
+  fromJSON(object: any): TaskTypeCount {
+    return {
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+    };
+  },
+
+  toJSON(message: TaskTypeCount): unknown {
+    const obj: any = {};
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.count !== 0) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+};
+
+export const ListTasksResponse: MessageFns<ListTasksResponse> = {
+  fromJSON(object: any): ListTasksResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => TaskInfo.fromJSON(e)) : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      counts: isSet(object.counts) ? TaskStatusCounts.fromJSON(object.counts) : undefined,
+      types: globalThis.Array.isArray(object?.types)
+        ? object.types.map((e: any) => TaskTypeCount.fromJSON(e))
+        : [],
+      retentionDays: isSet(object.retentionDays)
+        ? globalThis.Number(object.retentionDays)
+        : isSet(object.retention_days)
+        ? globalThis.Number(object.retention_days)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListTasksResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => TaskInfo.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.counts !== undefined) {
+      obj.counts = TaskStatusCounts.toJSON(message.counts);
+    }
+    if (message.types?.length) {
+      obj.types = message.types.map((e) => TaskTypeCount.toJSON(e));
+    }
+    if (message.retentionDays !== 0) {
+      obj.retentionDays = Math.round(message.retentionDays);
+    }
+    return obj;
+  },
+};
+
+export const GetTaskRequest: MessageFns<GetTaskRequest> = {
+  fromJSON(object: any): GetTaskRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetTaskRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetTaskResponse: MessageFns<GetTaskResponse> = {
+  fromJSON(object: any): GetTaskResponse {
+    return { task: isSet(object.task) ? TaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: GetTaskResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = TaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const TaskIdsRequest: MessageFns<TaskIdsRequest> = {
+  fromJSON(object: any): TaskIdsRequest {
+    return { ids: globalThis.Array.isArray(object?.ids) ? object.ids.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: TaskIdsRequest): unknown {
+    const obj: any = {};
+    if (message.ids?.length) {
+      obj.ids = message.ids;
+    }
+    return obj;
+  },
+};
+
+export const TaskBatchFailure: MessageFns<TaskBatchFailure> = {
+  fromJSON(object: any): TaskBatchFailure {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+    };
+  },
+
+  toJSON(message: TaskBatchFailure): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    return obj;
+  },
+};
+
+export const TaskBatchResponse: MessageFns<TaskBatchResponse> = {
+  fromJSON(object: any): TaskBatchResponse {
+    return {
+      succeeded: isSet(object.succeeded) ? globalThis.Number(object.succeeded) : 0,
+      failures: globalThis.Array.isArray(object?.failures)
+        ? object.failures.map((e: any) => TaskBatchFailure.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: TaskBatchResponse): unknown {
+    const obj: any = {};
+    if (message.succeeded !== 0) {
+      obj.succeeded = Math.round(message.succeeded);
+    }
+    if (message.failures?.length) {
+      obj.failures = message.failures.map((e) => TaskBatchFailure.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const ClearTasksRequest: MessageFns<ClearTasksRequest> = {
+  fromJSON(object: any): ClearTasksRequest {
+    return { status: isSet(object.status) ? globalThis.String(object.status) : undefined };
+  },
+
+  toJSON(message: ClearTasksRequest): unknown {
+    const obj: any = {};
+    if (message.status !== undefined) {
+      obj.status = message.status;
+    }
+    return obj;
+  },
+};
+
+export const ClearTasksResponse: MessageFns<ClearTasksResponse> = {
+  fromJSON(object: any): ClearTasksResponse {
+    return { deleted: isSet(object.deleted) ? globalThis.Number(object.deleted) : 0 };
+  },
+
+  toJSON(message: ClearTasksResponse): unknown {
+    const obj: any = {};
+    if (message.deleted !== 0) {
+      obj.deleted = Math.round(message.deleted);
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

@@ -417,7 +417,7 @@ const copyAddr = async (row: SSHHostInfo) => {
 const getList = async () => {
   loading.value = true
   try {
-    const { data } = await getSshHosts({
+    const data = await getSshHosts({
       page: pagination.value.page,
       pageSize: pagination.value.pageSize,
       keywords: keyword.value.trim() || undefined,

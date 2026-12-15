@@ -14,37 +14,77 @@ import (
 	"time"
 )
 
-// ServeEntry 把来源里的一个文件写进响应：inline 为在浏览器里打开，否则作为附件；可 Seek 的来源支持 Range。
+// ServeEntry 把来源里的一个文件写进响应；可 Seek 的来源支持 Range。
+// inline 为在浏览器里打开，只对图片、音频、视频生效，其余一律作为附件下载。文件内容来自用户和外部程序，
+// 响应又和后台同源，所以类型只按扩展名定（不按内容猜），并带上 Sandbox：即使是 HTML、SVG 也不能在这个源上运行脚本。
 func ServeEntry(ctx context.Context, store Store, p string, inline bool, w http.ResponseWriter, r *http.Request) error {
 	rc, entry, err := store.Open(ctx, p)
 	if err != nil {
 		return err
 	}
 	defer rc.Close()
+	ext := strings.ToLower(filepath.Ext(entry.Name))
 	disposition := "attachment"
-	if inline {
+	ctype, viewable := viewableTypes[ext]
+	if viewable && inline {
 		disposition = "inline"
 	}
-	w.Header().Set("Content-Disposition", disposition+`; filename="`+entry.Name+`"`)
-	var mod time.Time
-	if entry.UpdateTime != nil {
-		mod = entry.UpdateTime.AsTime()
+	if !viewable {
+		if ctype = mime.TypeByExtension(ext); ctype == "" {
+			ctype = "application/octet-stream"
+		}
 	}
+	h := w.Header()
+	h.Set("Content-Type", ctype)
+	h.Set("Content-Disposition", mime.FormatMediaType(disposition, map[string]string{"filename": entry.Name}))
+	Sandbox(h)
 	if seeker, ok := rc.(io.ReadSeeker); ok {
-		w.Header().Set("Accept-Ranges", "bytes")
+		var mod time.Time
+		if entry.UpdateTime != nil {
+			mod = entry.UpdateTime.AsTime()
+		}
+		h.Set("Accept-Ranges", "bytes")
 		http.ServeContent(w, r, entry.Name, mod, seeker)
 		return nil
 	}
-	ctype := mime.TypeByExtension(filepath.Ext(entry.Name))
-	if ctype == "" {
-		ctype = "application/octet-stream"
-	}
-	w.Header().Set("Content-Type", ctype)
 	if entry.Size > 0 {
-		w.Header().Set("Content-Length", strconv.FormatUint(entry.Size, 10))
+		h.Set("Content-Length", strconv.FormatUint(entry.Size, 10))
 	}
 	_, err = io.Copy(w, rc)
 	return err
+}
+
+// Sandbox 给不可信内容的响应加上隔离：浏览器不按内容猜类型，打开时处在无脚本、无同源权限的沙箱里。
+func Sandbox(h http.Header) {
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("Content-Security-Policy", "sandbox")
+}
+
+// viewableTypes 能在浏览器里直接打开的扩展名（图片、音频、视频，与前端预览的范围一致）及其类型；
+// 写死在这里，不依赖系统的类型表，各平台结果一样。
+var viewableTypes = map[string]string{
+	".png":  "image/png",
+	".jpg":  "image/jpeg",
+	".jpeg": "image/jpeg",
+	".gif":  "image/gif",
+	".webp": "image/webp",
+	".bmp":  "image/bmp",
+	".svg":  "image/svg+xml",
+	".ico":  "image/x-icon",
+	".avif": "image/avif",
+	".mp4":  "video/mp4",
+	".webm": "video/webm",
+	".ogv":  "video/ogg",
+	".mov":  "video/quicktime",
+	".mkv":  "video/x-matroska",
+	".avi":  "video/x-msvideo",
+	".m4v":  "video/x-m4v",
+	".mp3":  "audio/mpeg",
+	".wav":  "audio/wav",
+	".ogg":  "audio/ogg",
+	".flac": "audio/flac",
+	".aac":  "audio/aac",
+	".m4a":  "audio/mp4",
 }
 
 // ZipTo 把来源里的若干文件或文件夹实时打包成 name.zip 写进响应；文件夹以自己的名字为顶层目录。

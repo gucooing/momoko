@@ -950,7 +950,8 @@ func (f *FileUsecase) TakeUpload(ctx context.Context, userID, uploadID, dir stri
 		return "", response.BadRequest("文件 " + row.FileName + " 太大了")
 	}
 	staged := filepath.Join(row.Path, row.FileName)
-	if !within([]string{stagingDir(userID)}, staged) || !agentfs.IsFile(staged) {
+	if rel, err := filepath.Rel(stagingDir(userID), staged); err != nil || filepath.IsAbs(rel) || rel == ".." ||
+		strings.HasPrefix(rel, ".."+string(filepath.Separator)) || !agentfs.IsFile(staged) {
 		return "", response.BadRequest("文件 " + row.FileName + " 不在了，重新传一次")
 	}
 	full, err := agentfs.Adopt(dir, staged)

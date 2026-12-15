@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package v1;
+
+option go_package = "momoko/api/gen/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
+
+// 节点上保持运行的终端会话（悬浮终端、Agent 工作区的终端）。浏览器断开后程序继续运行，
+// 重新接入时先回放最近的输出；没有连接超过无连接超时后结束。接入走 WebSocket：
+// 本机终端 /api/v1/terminal/shell/attach?id=，SSH 终端 /api/v1/terminal/ssh/attach?id=。
+service TerminalService {
+  // 节点上现在能开的本机终端（几种 shell，每次按现在的环境找：装了新的不用重启 Momoko）
+  rpc ListTerminalShells(ListTerminalShellsRequest) returns (ListTerminalShellsResponse) {
+    option (momoko.access) = {permission: "shell:use"};
+    option (google.api.http) = {get: "/api/v1/terminal/shells"};
+  }
+  // 在节点上打开本机终端（用的环境变量是现在的）
+  rpc OpenShellTerminal(OpenShellTerminalRequest) returns (TerminalSession) {
+    option (momoko.access) = {permission: "shell:use"};
+    option (google.api.http) = {post: "/api/v1/terminal/shell" body: "*"};
+  }
+  // 连接一台 SSH 主机并打开终端
+  rpc OpenSSHTerminal(OpenSSHTerminalRequest) returns (TerminalSession) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {post: "/api/v1/terminal/ssh" body: "*"};
+  }
+  // 节点上正在运行的终端会话
+  rpc ListTerminals(ListTerminalsRequest) returns (ListTerminalsResponse) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {get: "/api/v1/terminal/sessions"};
+  }
+  // 结束一个终端会话
+  rpc CloseTerminal(CloseTerminalRequest) returns (CloseTerminalResponse) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {post: "/api/v1/terminal/sessions/{id}/close" body: "*"};
+  }
+  rpc GetTerminalSettings(GetTerminalSettingsRequest) returns (TerminalSettings) {
+    option (momoko.access) = {login: true};
+    option (google.api.http) = {get: "/api/v1/terminal/settings"};
+  }
+  // 改无连接超时：作用于节点上全部会话，正在计时的从现在起按新的时长计时
+  rpc UpdateTerminalSettings(TerminalSettings) returns (TerminalSettings) {
+    option (momoko.access) = {permission: "system_config:edit"};
+    option (google.api.http) = {put: "/api/v1/terminal/settings" body: "*"};
+  }
+}
+
+enum TerminalKind {
+  TERMINAL_KIND_UNSPECIFIED = 0;
+  // 本机 shell
+  TERMINAL_KIND_SHELL = 1;
+  // SSH 主机
+  TERMINAL_KIND_SSH = 2;
+}
+
+message TerminalSession {
+  string id = 1;
+  TerminalKind kind = 2;
+  // 本机终端的起始目录（绝对路径）
+  string cwd = 3;
+  // SSH 终端：主机 id 和「用户名@主机名」
+  string host_id = 4;
+  string host_label = 5;
+  google.protobuf.Timestamp create_time = 6;
+  // 本机终端是哪一种（显示的名字，比如 Windows PowerShell、Git Bash）
+  string shell_name = 7;
+}
+
+// 本机能开的一种终端
+message TerminalShell {
+  // 打开时用的 id
+  string id = 1;
+  // 显示的名字（Windows PowerShell、Command Prompt、Git Bash、Ubuntu (WSL)、zsh……）
+  string name = 2;
+  // 可执行文件的路径
+  string path = 3;
+  // 没指定时开的那一种
+  bool is_default = 4;
+}
+
+message ListTerminalShellsRequest {}
+
+message ListTerminalShellsResponse {
+  // 默认的在最前
+  repeated TerminalShell shells = 1;
+}
+
+message OpenShellTerminalRequest {
+  // 起始目录（绝对路径）；空为主目录
+  string cwd = 1;
+  // 开哪一种（TerminalShell 的 id）；空为默认的
+  string shell = 2;
+}
+
+message OpenSSHTerminalRequest {
+  string host_id = 1;
+}
+
+message ListTerminalsRequest {}
+
+message ListTerminalsResponse {
+  repeated TerminalSession sessions = 1;
+}
+
+message CloseTerminalRequest {
+  string id = 1;
+}
+
+message CloseTerminalResponse {}
+
+message GetTerminalSettingsRequest {}
+
+message TerminalSettings {
+  // 最后一个连接断开后保留会话的分钟数（1～1440）
+  int32 idle_minutes = 1;
+}

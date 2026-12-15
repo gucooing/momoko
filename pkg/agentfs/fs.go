@@ -16,18 +16,6 @@ import (
 	"unicode/utf8"
 )
 
-// CleanDir 把用户填的目录整理成绝对路径。
-func CleanDir(path string) (string, error) {
-	path = strings.TrimSpace(path)
-	if path == "" {
-		return "", errors.New("先选一个目录")
-	}
-	if !filepath.IsAbs(path) {
-		return "", errors.New("目录要填服务器上的绝对路径")
-	}
-	return filepath.Clean(path), nil
-}
-
 // IsDir 路径存在并且是目录。
 func IsDir(path string) bool {
 	info, err := os.Stat(path)
@@ -128,7 +116,8 @@ type Dir struct {
 // Subdirs 列出某个目录的子目录，给「浏览」用。
 // path 不存在时退回到最近的一层存在的目录（用户可能正打到一半）；为空或退到头时给根：
 // Windows 上是各个盘符（此时 current 为空），其它系统是 /。
-func Subdirs(path string) (current, parent string, dirs []Dir) {
+// up 表示能往上一级：Windows 盘符根目录的上一级是盘符列表（parent 为空），/ 和盘符列表没有上一级。
+func Subdirs(path string) (current, parent string, up bool, dirs []Dir) {
 	path = strings.TrimSpace(path)
 	if path != "" && filepath.IsAbs(path) {
 		path = filepath.Clean(path)
@@ -151,17 +140,19 @@ func Subdirs(path string) (current, parent string, dirs []Dir) {
 					dirs = append(dirs, Dir{Name: string(c) + ":", Path: drive})
 				}
 			}
-			return "", "", dirs
+			return "", "", false, dirs
 		}
 		path = "/"
 	}
 	current = path
-	if up := filepath.Dir(path); up != path {
-		parent = up
+	if p := filepath.Dir(path); p != path {
+		parent, up = p, true
+	} else if runtime.GOOS == "windows" {
+		up = true
 	}
 	items, err := os.ReadDir(path)
 	if err != nil {
-		return current, parent, nil
+		return current, parent, up, nil
 	}
 	for _, item := range items {
 		name := item.Name()
@@ -175,7 +166,7 @@ func Subdirs(path string) (current, parent string, dirs []Dir) {
 		dirs = append(dirs, Dir{Name: name, Path: full})
 	}
 	sort.SliceStable(dirs, func(i, j int) bool { return strings.ToLower(dirs[i].Name) < strings.ToLower(dirs[j].Name) })
-	return current, parent, dirs
+	return current, parent, up, dirs
 }
 
 // IsText 内容是不是文本（合法的 UTF-8，没有 NUL）。
@@ -193,12 +184,8 @@ type Text struct {
 	ModTime int64
 }
 
-// ReadText 读 root 里的一个文本文件；超过 max 字节或不是文本时不给内容。
-func ReadText(root, rel string, max int64) (*Text, error) {
-	full, err := SafeJoin(root, rel)
-	if err != nil {
-		return nil, err
-	}
+// ReadText 读一个文本文件；超过 max 字节或不是文本时不给内容。
+func ReadText(full string, max int64) (*Text, error) {
 	info, err := os.Stat(full)
 	if err != nil || info.IsDir() {
 		return nil, errors.New("文件不存在")
@@ -218,18 +205,6 @@ func ReadText(root, rel string, max int64) (*Text, error) {
 	}
 	out.Content = string(raw)
 	return out, nil
-}
-
-// WriteText 把文本写进 root 里的一个文件。
-func WriteText(root, rel, content string) error {
-	full, err := SafeJoin(root, rel)
-	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(full, []byte(content), 0o644); err != nil {
-		return errors.New("写入 " + rel + " 失败：" + err.Error())
-	}
-	return nil
 }
 
 // ErrChanged 保存时文件在打开之后又被改过了。
@@ -363,12 +338,6 @@ func editPath(root, rel string) (string, error) {
 	return full, nil
 }
 
-// EnsureDir 保证目录存在，返回它的路径。
-func EnsureDir(path string) string {
-	_ = os.MkdirAll(path, 0o755)
-	return path
-}
-
 // RemoveAll 删掉一个目录和里面的全部内容。
 func RemoveAll(path string) { _ = os.RemoveAll(path) }
 
@@ -394,24 +363,6 @@ func Move(from, to string) error {
 	return os.RemoveAll(from)
 }
 
-// Save 把一段数据存进 dir 下新建的一个子目录（只有本用户可读），返回完整路径。
-// 每次一个子目录：同名文件互不覆盖，文件名又保持原样。
-func Save(dir, name string, data []byte) (string, error) {
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return "", err
-	}
-	sub, err := os.MkdirTemp(dir, "")
-	if err != nil {
-		return "", err
-	}
-	full := filepath.Join(sub, filepath.Base(name))
-	if err := os.WriteFile(full, data, 0o600); err != nil {
-		_ = os.RemoveAll(sub)
-		return "", err
-	}
-	return full, nil
-}
-
 // Adopt 把一个现成的文件挪进 dir：和 Save 一样放进一个新建的子目录，同名的不会冲突。返回挪过去的路径。
 func Adopt(dir, src string) (string, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
@@ -435,11 +386,19 @@ func Empty(path string) bool {
 	return err != nil || len(items) == 0
 }
 
-// Walk 列出 root 里的文件（相对路径），跳过明显不该翻的大目录，最多 limit 个。给不是 Git 仓库的目录搜文件用。
-func Walk(root string, limit int) []string {
-	var files []string
-	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+// findScanMax 不是 Git 仓库的目录按名字找文件时最多看这么多个文件。
+const findScanMax = 50000
+
+// Find 在不是 Git 仓库的目录里按名字找：路径里含 keyword（不分大小写）的文件，路径相对 root。
+// 跳过明显不该翻的大目录；最多给 limit 个、最多看 findScanMax 个文件，没看完或给不完时 truncated 为 true。
+func Find(root, keyword string, limit int) (files []string, truncated bool, err error) {
+	keyword = strings.ToLower(strings.TrimSpace(keyword))
+	scanned := 0
+	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
+			if path == root {
+				return err
+			}
 			return nil
 		}
 		if d.IsDir() {
@@ -449,15 +408,26 @@ func Walk(root string, limit int) []string {
 			}
 			return nil
 		}
-		if len(files) >= limit {
+		if scanned++; scanned > findScanMax {
+			truncated = true
 			return filepath.SkipAll
 		}
-		if rel, err := filepath.Rel(root, path); err == nil {
-			files = append(files, filepath.ToSlash(rel))
+		rel, err := filepath.Rel(root, path)
+		if err != nil {
+			return nil
 		}
+		rel = filepath.ToSlash(rel)
+		if keyword != "" && !strings.Contains(strings.ToLower(rel), keyword) {
+			return nil
+		}
+		if len(files) == limit {
+			truncated = true
+			return filepath.SkipAll
+		}
+		files = append(files, rel)
 		return nil
 	})
-	return files
+	return files, truncated, err
 }
 
 // CopyTree 把一个目录整份复制过去（不带 .git、node_modules 和符号链接），最多 maxFiles 个文件，返回文件数。

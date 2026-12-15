@@ -5,1799 +5,4129 @@
 // source: v1/agent.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
+import {
+  AgentAccountRef,
+  AgentAdapter,
+  agentAdapterFromJSON,
+  agentAdapterToJSON,
+  AgentCommand,
+  AgentHookEvent,
+  agentHookEventFromJSON,
+  agentHookEventToJSON,
+  AgentLimits,
+  AgentMode,
+  AgentModel,
+  AgentOptions,
+} from "./agent_setting";
 
 export const protobufPackage = "v1";
 
 export const protobufFileName = "v1/agent.proto";
 
-export interface AgentKV {
-  key: string;
-  value: string;
+export enum AgentRunStatus {
+  AGENT_RUN_STATUS_UNSPECIFIED = "AGENT_RUN_STATUS_UNSPECIFIED",
+  AGENT_RUN_STATUS_IDLE = "AGENT_RUN_STATUS_IDLE",
+  AGENT_RUN_STATUS_RUNNING = "AGENT_RUN_STATUS_RUNNING",
+  /** AGENT_RUN_STATUS_WAITING - 等你批准 */
+  AGENT_RUN_STATUS_WAITING = "AGENT_RUN_STATUS_WAITING",
+  /** AGENT_RUN_STATUS_ASKING - 等你回答 */
+  AGENT_RUN_STATUS_ASKING = "AGENT_RUN_STATUS_ASKING",
+  UNRECOGNIZED = "UNRECOGNIZED",
 }
 
-/** 带密文的键值（MCP 的环境变量和请求头）：value 只写，留空表示保留原值；masked 是脱敏后的后几位 */
-export interface AgentSecretKV {
-  key: string;
-  /** 提交时的明文；留空表示保留已保存的值 */
-  value: string;
-  /** 已保存的值的后四位（返回时只给这个） */
-  tail: string;
+export function agentRunStatusFromJSON(object: any): AgentRunStatus {
+  switch (object) {
+    case 0:
+    case "AGENT_RUN_STATUS_UNSPECIFIED":
+      return AgentRunStatus.AGENT_RUN_STATUS_UNSPECIFIED;
+    case 1:
+    case "AGENT_RUN_STATUS_IDLE":
+      return AgentRunStatus.AGENT_RUN_STATUS_IDLE;
+    case 2:
+    case "AGENT_RUN_STATUS_RUNNING":
+      return AgentRunStatus.AGENT_RUN_STATUS_RUNNING;
+    case 3:
+    case "AGENT_RUN_STATUS_WAITING":
+      return AgentRunStatus.AGENT_RUN_STATUS_WAITING;
+    case 4:
+    case "AGENT_RUN_STATUS_ASKING":
+      return AgentRunStatus.AGENT_RUN_STATUS_ASKING;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentRunStatus.UNRECOGNIZED;
+  }
 }
 
-export interface GetAgentOptionsRequest {
+export function agentRunStatusToJSON(object: AgentRunStatus): string {
+  switch (object) {
+    case AgentRunStatus.AGENT_RUN_STATUS_UNSPECIFIED:
+      return "AGENT_RUN_STATUS_UNSPECIFIED";
+    case AgentRunStatus.AGENT_RUN_STATUS_IDLE:
+      return "AGENT_RUN_STATUS_IDLE";
+    case AgentRunStatus.AGENT_RUN_STATUS_RUNNING:
+      return "AGENT_RUN_STATUS_RUNNING";
+    case AgentRunStatus.AGENT_RUN_STATUS_WAITING:
+      return "AGENT_RUN_STATUS_WAITING";
+    case AgentRunStatus.AGENT_RUN_STATUS_ASKING:
+      return "AGENT_RUN_STATUS_ASKING";
+    case AgentRunStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
-export interface GetAgentOptionsResponse {
-  runtimes: AgentRuntimeOptions[];
+export enum AgentReviewTarget {
+  AGENT_REVIEW_TARGET_UNSPECIFIED = "AGENT_REVIEW_TARGET_UNSPECIFIED",
+  /** AGENT_REVIEW_TARGET_UNCOMMITTED - 未提交的改动 */
+  AGENT_REVIEW_TARGET_UNCOMMITTED = "AGENT_REVIEW_TARGET_UNCOMMITTED",
+  /** AGENT_REVIEW_TARGET_BASE_BRANCH - 和某个分支比 */
+  AGENT_REVIEW_TARGET_BASE_BRANCH = "AGENT_REVIEW_TARGET_BASE_BRANCH",
+  /** AGENT_REVIEW_TARGET_COMMIT - 某个提交 */
+  AGENT_REVIEW_TARGET_COMMIT = "AGENT_REVIEW_TARGET_COMMIT",
+  /** AGENT_REVIEW_TARGET_CUSTOM - 按自己写的要求 */
+  AGENT_REVIEW_TARGET_CUSTOM = "AGENT_REVIEW_TARGET_CUSTOM",
+  UNRECOGNIZED = "UNRECOGNIZED",
 }
 
-export interface AgentRuntimeOptions {
-  runtimeId: string;
-  runtimeName: string;
-  /** claude | codex | antigravity | custom */
-  kind: string;
-  ready: boolean;
-  providers: AgentProviderOptions[];
-  /** 权限模式由 Agent 提供 */
-  modes: AgentChoice[];
-  defaultMode: string;
-  caps:
-    | AgentCapabilities
-    | undefined;
-  /** 开始会话前能选 Turbo：启动时就不再询问任何操作，开始后不能改 */
-  unrestricted: boolean;
+export function agentReviewTargetFromJSON(object: any): AgentReviewTarget {
+  switch (object) {
+    case 0:
+    case "AGENT_REVIEW_TARGET_UNSPECIFIED":
+      return AgentReviewTarget.AGENT_REVIEW_TARGET_UNSPECIFIED;
+    case 1:
+    case "AGENT_REVIEW_TARGET_UNCOMMITTED":
+      return AgentReviewTarget.AGENT_REVIEW_TARGET_UNCOMMITTED;
+    case 2:
+    case "AGENT_REVIEW_TARGET_BASE_BRANCH":
+      return AgentReviewTarget.AGENT_REVIEW_TARGET_BASE_BRANCH;
+    case 3:
+    case "AGENT_REVIEW_TARGET_COMMIT":
+      return AgentReviewTarget.AGENT_REVIEW_TARGET_COMMIT;
+    case 4:
+    case "AGENT_REVIEW_TARGET_CUSTOM":
+      return AgentReviewTarget.AGENT_REVIEW_TARGET_CUSTOM;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentReviewTarget.UNRECOGNIZED;
+  }
 }
 
-export interface AgentProviderOptions {
-  /** 空字符串表示用服务器上已有的登录（用户自己在服务器上登录命令行） */
-  providerId: string;
-  /** api：用户起的名称；system：服务器上登录的账号（检查时 Agent 报的，可能为空） */
-  name: string;
-  models: AgentModelOption[];
-  defaultModel: string;
-  /** api | system */
-  kind: string;
-  /** api：ok | bad | untested */
-  status: string;
-  /** api：供应商类型（AgentVendor.id） */
-  vendor: string;
+export function agentReviewTargetToJSON(object: AgentReviewTarget): string {
+  switch (object) {
+    case AgentReviewTarget.AGENT_REVIEW_TARGET_UNSPECIFIED:
+      return "AGENT_REVIEW_TARGET_UNSPECIFIED";
+    case AgentReviewTarget.AGENT_REVIEW_TARGET_UNCOMMITTED:
+      return "AGENT_REVIEW_TARGET_UNCOMMITTED";
+    case AgentReviewTarget.AGENT_REVIEW_TARGET_BASE_BRANCH:
+      return "AGENT_REVIEW_TARGET_BASE_BRANCH";
+    case AgentReviewTarget.AGENT_REVIEW_TARGET_COMMIT:
+      return "AGENT_REVIEW_TARGET_COMMIT";
+    case AgentReviewTarget.AGENT_REVIEW_TARGET_CUSTOM:
+      return "AGENT_REVIEW_TARGET_CUSTOM";
+    case AgentReviewTarget.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
-export interface AgentModelOption {
-  id: string;
-  name: string;
-  /** 这个模型能选的推理强度；为空表示不可调 */
-  efforts: AgentChoice[];
-  defaultEffort: string;
-  /** 服务器上的登录：管理页给这个模型设的最长上下文和最长输出（token 数），0 = 用 Agent 自己的 */
-  contextWindow: number;
-  maxOutput: number;
+export enum AgentGoalStatus {
+  AGENT_GOAL_STATUS_UNSPECIFIED = "AGENT_GOAL_STATUS_UNSPECIFIED",
+  AGENT_GOAL_STATUS_ACTIVE = "AGENT_GOAL_STATUS_ACTIVE",
+  AGENT_GOAL_STATUS_PAUSED = "AGENT_GOAL_STATUS_PAUSED",
+  AGENT_GOAL_STATUS_BLOCKED = "AGENT_GOAL_STATUS_BLOCKED",
+  /** AGENT_GOAL_STATUS_USAGE_LIMITED - 用量到了上限 */
+  AGENT_GOAL_STATUS_USAGE_LIMITED = "AGENT_GOAL_STATUS_USAGE_LIMITED",
+  /** AGENT_GOAL_STATUS_BUDGET_LIMITED - 预算用完了 */
+  AGENT_GOAL_STATUS_BUDGET_LIMITED = "AGENT_GOAL_STATUS_BUDGET_LIMITED",
+  AGENT_GOAL_STATUS_COMPLETE = "AGENT_GOAL_STATUS_COMPLETE",
+  UNRECOGNIZED = "UNRECOGNIZED",
 }
 
-export interface AgentChoice {
-  id: string;
-  name: string;
-  description: string;
-  /** 批准选项的种类：allow_once | allow_always | reject_once | reject_always */
-  kind: string;
+export function agentGoalStatusFromJSON(object: any): AgentGoalStatus {
+  switch (object) {
+    case 0:
+    case "AGENT_GOAL_STATUS_UNSPECIFIED":
+      return AgentGoalStatus.AGENT_GOAL_STATUS_UNSPECIFIED;
+    case 1:
+    case "AGENT_GOAL_STATUS_ACTIVE":
+      return AgentGoalStatus.AGENT_GOAL_STATUS_ACTIVE;
+    case 2:
+    case "AGENT_GOAL_STATUS_PAUSED":
+      return AgentGoalStatus.AGENT_GOAL_STATUS_PAUSED;
+    case 3:
+    case "AGENT_GOAL_STATUS_BLOCKED":
+      return AgentGoalStatus.AGENT_GOAL_STATUS_BLOCKED;
+    case 4:
+    case "AGENT_GOAL_STATUS_USAGE_LIMITED":
+      return AgentGoalStatus.AGENT_GOAL_STATUS_USAGE_LIMITED;
+    case 5:
+    case "AGENT_GOAL_STATUS_BUDGET_LIMITED":
+      return AgentGoalStatus.AGENT_GOAL_STATUS_BUDGET_LIMITED;
+    case 6:
+    case "AGENT_GOAL_STATUS_COMPLETE":
+      return AgentGoalStatus.AGENT_GOAL_STATUS_COMPLETE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentGoalStatus.UNRECOGNIZED;
+  }
 }
 
-/** Agent 在初始化时声明的能力；没声明的，对应的界面元素不出现 */
-export interface AgentCapabilities {
-  resume: boolean;
-  fork: boolean;
-  additionalDirs: boolean;
-  image: boolean;
-  embeddedContext: boolean;
-  mcpHttp: boolean;
-  mcpSse: boolean;
-  close: boolean;
-  subagents: boolean;
-  /** 一轮还没结束时能把消息插进去（ACP v2）；不能的只能排队 */
-  steer: boolean;
+export function agentGoalStatusToJSON(object: AgentGoalStatus): string {
+  switch (object) {
+    case AgentGoalStatus.AGENT_GOAL_STATUS_UNSPECIFIED:
+      return "AGENT_GOAL_STATUS_UNSPECIFIED";
+    case AgentGoalStatus.AGENT_GOAL_STATUS_ACTIVE:
+      return "AGENT_GOAL_STATUS_ACTIVE";
+    case AgentGoalStatus.AGENT_GOAL_STATUS_PAUSED:
+      return "AGENT_GOAL_STATUS_PAUSED";
+    case AgentGoalStatus.AGENT_GOAL_STATUS_BLOCKED:
+      return "AGENT_GOAL_STATUS_BLOCKED";
+    case AgentGoalStatus.AGENT_GOAL_STATUS_USAGE_LIMITED:
+      return "AGENT_GOAL_STATUS_USAGE_LIMITED";
+    case AgentGoalStatus.AGENT_GOAL_STATUS_BUDGET_LIMITED:
+      return "AGENT_GOAL_STATUS_BUDGET_LIMITED";
+    case AgentGoalStatus.AGENT_GOAL_STATUS_COMPLETE:
+      return "AGENT_GOAL_STATUS_COMPLETE";
+    case AgentGoalStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
-export interface GetAgentOverviewRequest {
-  /** Agent 管理页：会话、工作区、MCP、技能数所有人的（要有 agent:admin，且是直接登录的） */
-  all: boolean;
+export enum AgentToolKind {
+  AGENT_TOOL_KIND_UNSPECIFIED = "AGENT_TOOL_KIND_UNSPECIFIED",
+  AGENT_TOOL_KIND_READ = "AGENT_TOOL_KIND_READ",
+  AGENT_TOOL_KIND_EDIT = "AGENT_TOOL_KIND_EDIT",
+  AGENT_TOOL_KIND_COMMAND = "AGENT_TOOL_KIND_COMMAND",
+  AGENT_TOOL_KIND_SEARCH = "AGENT_TOOL_KIND_SEARCH",
+  AGENT_TOOL_KIND_WEB = "AGENT_TOOL_KIND_WEB",
+  AGENT_TOOL_KIND_MCP = "AGENT_TOOL_KIND_MCP",
+  AGENT_TOOL_KIND_OTHER = "AGENT_TOOL_KIND_OTHER",
+  /** AGENT_TOOL_KIND_IMAGE - 看图片、生成图片（图片的位置在 paths 里） */
+  AGENT_TOOL_KIND_IMAGE = "AGENT_TOOL_KIND_IMAGE",
+  UNRECOGNIZED = "UNRECOGNIZED",
 }
 
-export interface GetAgentOverviewResponse {
-  sessions: number;
-  sessionsRunning: number;
-  sessionsWaiting: number;
-  workspaces: number;
-  providers: number;
-  mcpServers: number;
-  mcpOk: number;
-  skills: number;
-  skillsEnabled: number;
-  runtimes: number;
-  runtimesReady: number;
-  notifyChannels: number;
-  notifyEnabled: number;
+export function agentToolKindFromJSON(object: any): AgentToolKind {
+  switch (object) {
+    case 0:
+    case "AGENT_TOOL_KIND_UNSPECIFIED":
+      return AgentToolKind.AGENT_TOOL_KIND_UNSPECIFIED;
+    case 1:
+    case "AGENT_TOOL_KIND_READ":
+      return AgentToolKind.AGENT_TOOL_KIND_READ;
+    case 2:
+    case "AGENT_TOOL_KIND_EDIT":
+      return AgentToolKind.AGENT_TOOL_KIND_EDIT;
+    case 3:
+    case "AGENT_TOOL_KIND_COMMAND":
+      return AgentToolKind.AGENT_TOOL_KIND_COMMAND;
+    case 4:
+    case "AGENT_TOOL_KIND_SEARCH":
+      return AgentToolKind.AGENT_TOOL_KIND_SEARCH;
+    case 5:
+    case "AGENT_TOOL_KIND_WEB":
+      return AgentToolKind.AGENT_TOOL_KIND_WEB;
+    case 6:
+    case "AGENT_TOOL_KIND_MCP":
+      return AgentToolKind.AGENT_TOOL_KIND_MCP;
+    case 7:
+    case "AGENT_TOOL_KIND_OTHER":
+      return AgentToolKind.AGENT_TOOL_KIND_OTHER;
+    case 8:
+    case "AGENT_TOOL_KIND_IMAGE":
+      return AgentToolKind.AGENT_TOOL_KIND_IMAGE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentToolKind.UNRECOGNIZED;
+  }
 }
 
-export interface AgentUsage {
-  total: number;
-  /** 不含缓存命中和缓存写入 */
-  input: number;
-  output: number;
-  cacheRead: number;
-  cacheWrite: number;
-  thought: number;
+export function agentToolKindToJSON(object: AgentToolKind): string {
+  switch (object) {
+    case AgentToolKind.AGENT_TOOL_KIND_UNSPECIFIED:
+      return "AGENT_TOOL_KIND_UNSPECIFIED";
+    case AgentToolKind.AGENT_TOOL_KIND_READ:
+      return "AGENT_TOOL_KIND_READ";
+    case AgentToolKind.AGENT_TOOL_KIND_EDIT:
+      return "AGENT_TOOL_KIND_EDIT";
+    case AgentToolKind.AGENT_TOOL_KIND_COMMAND:
+      return "AGENT_TOOL_KIND_COMMAND";
+    case AgentToolKind.AGENT_TOOL_KIND_SEARCH:
+      return "AGENT_TOOL_KIND_SEARCH";
+    case AgentToolKind.AGENT_TOOL_KIND_WEB:
+      return "AGENT_TOOL_KIND_WEB";
+    case AgentToolKind.AGENT_TOOL_KIND_MCP:
+      return "AGENT_TOOL_KIND_MCP";
+    case AgentToolKind.AGENT_TOOL_KIND_OTHER:
+      return "AGENT_TOOL_KIND_OTHER";
+    case AgentToolKind.AGENT_TOOL_KIND_IMAGE:
+      return "AGENT_TOOL_KIND_IMAGE";
+    case AgentToolKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
-/** Agent 进程的实时状态，不落库；只在有人要看时读（内存要遍历进程树） */
-export interface AgentProcess {
-  command: string;
-  pid: number;
-  memoryBytes: number;
-  startedAt: Date | undefined;
-  args: string[];
-  /** 这个进程里派出过的子 Agent，按派出的先后 */
-  subagents: AgentProcessSubagent[];
+export enum AgentToolStatus {
+  AGENT_TOOL_STATUS_UNSPECIFIED = "AGENT_TOOL_STATUS_UNSPECIFIED",
+  AGENT_TOOL_STATUS_RUNNING = "AGENT_TOOL_STATUS_RUNNING",
+  AGENT_TOOL_STATUS_COMPLETED = "AGENT_TOOL_STATUS_COMPLETED",
+  AGENT_TOOL_STATUS_FAILED = "AGENT_TOOL_STATUS_FAILED",
+  /** AGENT_TOOL_STATUS_DECLINED - 被拒绝了 */
+  AGENT_TOOL_STATUS_DECLINED = "AGENT_TOOL_STATUS_DECLINED",
+  /** AGENT_TOOL_STATUS_BACKGROUND - 转到后台运行 */
+  AGENT_TOOL_STATUS_BACKGROUND = "AGENT_TOOL_STATUS_BACKGROUND",
+  AGENT_TOOL_STATUS_STOPPED = "AGENT_TOOL_STATUS_STOPPED",
+  UNRECOGNIZED = "UNRECOGNIZED",
 }
 
-/** Agent 进程里的一个子 Agent */
-export interface AgentProcessSubagent {
+export function agentToolStatusFromJSON(object: any): AgentToolStatus {
+  switch (object) {
+    case 0:
+    case "AGENT_TOOL_STATUS_UNSPECIFIED":
+      return AgentToolStatus.AGENT_TOOL_STATUS_UNSPECIFIED;
+    case 1:
+    case "AGENT_TOOL_STATUS_RUNNING":
+      return AgentToolStatus.AGENT_TOOL_STATUS_RUNNING;
+    case 2:
+    case "AGENT_TOOL_STATUS_COMPLETED":
+      return AgentToolStatus.AGENT_TOOL_STATUS_COMPLETED;
+    case 3:
+    case "AGENT_TOOL_STATUS_FAILED":
+      return AgentToolStatus.AGENT_TOOL_STATUS_FAILED;
+    case 4:
+    case "AGENT_TOOL_STATUS_DECLINED":
+      return AgentToolStatus.AGENT_TOOL_STATUS_DECLINED;
+    case 5:
+    case "AGENT_TOOL_STATUS_BACKGROUND":
+      return AgentToolStatus.AGENT_TOOL_STATUS_BACKGROUND;
+    case 6:
+    case "AGENT_TOOL_STATUS_STOPPED":
+      return AgentToolStatus.AGENT_TOOL_STATUS_STOPPED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentToolStatus.UNRECOGNIZED;
+  }
+}
+
+export function agentToolStatusToJSON(object: AgentToolStatus): string {
+  switch (object) {
+    case AgentToolStatus.AGENT_TOOL_STATUS_UNSPECIFIED:
+      return "AGENT_TOOL_STATUS_UNSPECIFIED";
+    case AgentToolStatus.AGENT_TOOL_STATUS_RUNNING:
+      return "AGENT_TOOL_STATUS_RUNNING";
+    case AgentToolStatus.AGENT_TOOL_STATUS_COMPLETED:
+      return "AGENT_TOOL_STATUS_COMPLETED";
+    case AgentToolStatus.AGENT_TOOL_STATUS_FAILED:
+      return "AGENT_TOOL_STATUS_FAILED";
+    case AgentToolStatus.AGENT_TOOL_STATUS_DECLINED:
+      return "AGENT_TOOL_STATUS_DECLINED";
+    case AgentToolStatus.AGENT_TOOL_STATUS_BACKGROUND:
+      return "AGENT_TOOL_STATUS_BACKGROUND";
+    case AgentToolStatus.AGENT_TOOL_STATUS_STOPPED:
+      return "AGENT_TOOL_STATUS_STOPPED";
+    case AgentToolStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentWebAction {
+  AGENT_WEB_ACTION_UNSPECIFIED = "AGENT_WEB_ACTION_UNSPECIFIED",
+  AGENT_WEB_ACTION_SEARCH = "AGENT_WEB_ACTION_SEARCH",
+  AGENT_WEB_ACTION_OPEN_PAGE = "AGENT_WEB_ACTION_OPEN_PAGE",
+  AGENT_WEB_ACTION_FIND_IN_PAGE = "AGENT_WEB_ACTION_FIND_IN_PAGE",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentWebActionFromJSON(object: any): AgentWebAction {
+  switch (object) {
+    case 0:
+    case "AGENT_WEB_ACTION_UNSPECIFIED":
+      return AgentWebAction.AGENT_WEB_ACTION_UNSPECIFIED;
+    case 1:
+    case "AGENT_WEB_ACTION_SEARCH":
+      return AgentWebAction.AGENT_WEB_ACTION_SEARCH;
+    case 2:
+    case "AGENT_WEB_ACTION_OPEN_PAGE":
+      return AgentWebAction.AGENT_WEB_ACTION_OPEN_PAGE;
+    case 3:
+    case "AGENT_WEB_ACTION_FIND_IN_PAGE":
+      return AgentWebAction.AGENT_WEB_ACTION_FIND_IN_PAGE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentWebAction.UNRECOGNIZED;
+  }
+}
+
+export function agentWebActionToJSON(object: AgentWebAction): string {
+  switch (object) {
+    case AgentWebAction.AGENT_WEB_ACTION_UNSPECIFIED:
+      return "AGENT_WEB_ACTION_UNSPECIFIED";
+    case AgentWebAction.AGENT_WEB_ACTION_SEARCH:
+      return "AGENT_WEB_ACTION_SEARCH";
+    case AgentWebAction.AGENT_WEB_ACTION_OPEN_PAGE:
+      return "AGENT_WEB_ACTION_OPEN_PAGE";
+    case AgentWebAction.AGENT_WEB_ACTION_FIND_IN_PAGE:
+      return "AGENT_WEB_ACTION_FIND_IN_PAGE";
+    case AgentWebAction.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentPlanStepStatus {
+  AGENT_PLAN_STEP_STATUS_UNSPECIFIED = "AGENT_PLAN_STEP_STATUS_UNSPECIFIED",
+  AGENT_PLAN_STEP_STATUS_PENDING = "AGENT_PLAN_STEP_STATUS_PENDING",
+  AGENT_PLAN_STEP_STATUS_IN_PROGRESS = "AGENT_PLAN_STEP_STATUS_IN_PROGRESS",
+  AGENT_PLAN_STEP_STATUS_COMPLETED = "AGENT_PLAN_STEP_STATUS_COMPLETED",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentPlanStepStatusFromJSON(object: any): AgentPlanStepStatus {
+  switch (object) {
+    case 0:
+    case "AGENT_PLAN_STEP_STATUS_UNSPECIFIED":
+      return AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_UNSPECIFIED;
+    case 1:
+    case "AGENT_PLAN_STEP_STATUS_PENDING":
+      return AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_PENDING;
+    case 2:
+    case "AGENT_PLAN_STEP_STATUS_IN_PROGRESS":
+      return AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_IN_PROGRESS;
+    case 3:
+    case "AGENT_PLAN_STEP_STATUS_COMPLETED":
+      return AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_COMPLETED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentPlanStepStatus.UNRECOGNIZED;
+  }
+}
+
+export function agentPlanStepStatusToJSON(object: AgentPlanStepStatus): string {
+  switch (object) {
+    case AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_UNSPECIFIED:
+      return "AGENT_PLAN_STEP_STATUS_UNSPECIFIED";
+    case AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_PENDING:
+      return "AGENT_PLAN_STEP_STATUS_PENDING";
+    case AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_IN_PROGRESS:
+      return "AGENT_PLAN_STEP_STATUS_IN_PROGRESS";
+    case AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_COMPLETED:
+      return "AGENT_PLAN_STEP_STATUS_COMPLETED";
+    case AgentPlanStepStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentRequestKind {
+  AGENT_REQUEST_KIND_UNSPECIFIED = "AGENT_REQUEST_KIND_UNSPECIFIED",
+  /** AGENT_REQUEST_KIND_COMMAND - 批准跑命令 */
+  AGENT_REQUEST_KIND_COMMAND = "AGENT_REQUEST_KIND_COMMAND",
+  /** AGENT_REQUEST_KIND_FILE - 批准改文件 */
+  AGENT_REQUEST_KIND_FILE = "AGENT_REQUEST_KIND_FILE",
+  /** AGENT_REQUEST_KIND_TOOL - 批准用别的工具 */
+  AGENT_REQUEST_KIND_TOOL = "AGENT_REQUEST_KIND_TOOL",
+  /** AGENT_REQUEST_KIND_PLAN - 计划写好了，要不要开始 */
+  AGENT_REQUEST_KIND_PLAN = "AGENT_REQUEST_KIND_PLAN",
+  AGENT_REQUEST_KIND_QUESTION = "AGENT_REQUEST_KIND_QUESTION",
+  /** AGENT_REQUEST_KIND_PERMISSIONS - 要沙箱外面的权限 */
+  AGENT_REQUEST_KIND_PERMISSIONS = "AGENT_REQUEST_KIND_PERMISSIONS",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentRequestKindFromJSON(object: any): AgentRequestKind {
+  switch (object) {
+    case 0:
+    case "AGENT_REQUEST_KIND_UNSPECIFIED":
+      return AgentRequestKind.AGENT_REQUEST_KIND_UNSPECIFIED;
+    case 1:
+    case "AGENT_REQUEST_KIND_COMMAND":
+      return AgentRequestKind.AGENT_REQUEST_KIND_COMMAND;
+    case 2:
+    case "AGENT_REQUEST_KIND_FILE":
+      return AgentRequestKind.AGENT_REQUEST_KIND_FILE;
+    case 3:
+    case "AGENT_REQUEST_KIND_TOOL":
+      return AgentRequestKind.AGENT_REQUEST_KIND_TOOL;
+    case 4:
+    case "AGENT_REQUEST_KIND_PLAN":
+      return AgentRequestKind.AGENT_REQUEST_KIND_PLAN;
+    case 5:
+    case "AGENT_REQUEST_KIND_QUESTION":
+      return AgentRequestKind.AGENT_REQUEST_KIND_QUESTION;
+    case 6:
+    case "AGENT_REQUEST_KIND_PERMISSIONS":
+      return AgentRequestKind.AGENT_REQUEST_KIND_PERMISSIONS;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentRequestKind.UNRECOGNIZED;
+  }
+}
+
+export function agentRequestKindToJSON(object: AgentRequestKind): string {
+  switch (object) {
+    case AgentRequestKind.AGENT_REQUEST_KIND_UNSPECIFIED:
+      return "AGENT_REQUEST_KIND_UNSPECIFIED";
+    case AgentRequestKind.AGENT_REQUEST_KIND_COMMAND:
+      return "AGENT_REQUEST_KIND_COMMAND";
+    case AgentRequestKind.AGENT_REQUEST_KIND_FILE:
+      return "AGENT_REQUEST_KIND_FILE";
+    case AgentRequestKind.AGENT_REQUEST_KIND_TOOL:
+      return "AGENT_REQUEST_KIND_TOOL";
+    case AgentRequestKind.AGENT_REQUEST_KIND_PLAN:
+      return "AGENT_REQUEST_KIND_PLAN";
+    case AgentRequestKind.AGENT_REQUEST_KIND_QUESTION:
+      return "AGENT_REQUEST_KIND_QUESTION";
+    case AgentRequestKind.AGENT_REQUEST_KIND_PERMISSIONS:
+      return "AGENT_REQUEST_KIND_PERMISSIONS";
+    case AgentRequestKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+/** 回应的选择 */
+export enum AgentDecision {
+  AGENT_DECISION_UNSPECIFIED = "AGENT_DECISION_UNSPECIFIED",
+  /** AGENT_DECISION_ALLOW - 允许这一次 */
+  AGENT_DECISION_ALLOW = "AGENT_DECISION_ALLOW",
+  /** AGENT_DECISION_ALLOW_ALWAYS - 总是允许（写进 Agent 自己的规则） */
+  AGENT_DECISION_ALLOW_ALWAYS = "AGENT_DECISION_ALLOW_ALWAYS",
+  /** AGENT_DECISION_ALLOW_SESSION - 这个会话都允许 */
+  AGENT_DECISION_ALLOW_SESSION = "AGENT_DECISION_ALLOW_SESSION",
+  AGENT_DECISION_DENY = "AGENT_DECISION_DENY",
+  /** AGENT_DECISION_CANCEL - 拒绝并停下这一轮 */
+  AGENT_DECISION_CANCEL = "AGENT_DECISION_CANCEL",
+  /** AGENT_DECISION_PLAN_ACCEPT_EDITS - 计划：开始，自动接受编辑 */
+  AGENT_DECISION_PLAN_ACCEPT_EDITS = "AGENT_DECISION_PLAN_ACCEPT_EDITS",
+  /** AGENT_DECISION_PLAN_ASK - 计划：开始，每次询问 */
+  AGENT_DECISION_PLAN_ASK = "AGENT_DECISION_PLAN_ASK",
+  /** AGENT_DECISION_PLAN_REVISE - 计划：接着改（附带意见） */
+  AGENT_DECISION_PLAN_REVISE = "AGENT_DECISION_PLAN_REVISE",
+  /** AGENT_DECISION_ANSWER - 提问：提交回答 */
+  AGENT_DECISION_ANSWER = "AGENT_DECISION_ANSWER",
+  /** AGENT_DECISION_SKIP - 提问：跳过 */
+  AGENT_DECISION_SKIP = "AGENT_DECISION_SKIP",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentDecisionFromJSON(object: any): AgentDecision {
+  switch (object) {
+    case 0:
+    case "AGENT_DECISION_UNSPECIFIED":
+      return AgentDecision.AGENT_DECISION_UNSPECIFIED;
+    case 1:
+    case "AGENT_DECISION_ALLOW":
+      return AgentDecision.AGENT_DECISION_ALLOW;
+    case 2:
+    case "AGENT_DECISION_ALLOW_ALWAYS":
+      return AgentDecision.AGENT_DECISION_ALLOW_ALWAYS;
+    case 3:
+    case "AGENT_DECISION_ALLOW_SESSION":
+      return AgentDecision.AGENT_DECISION_ALLOW_SESSION;
+    case 4:
+    case "AGENT_DECISION_DENY":
+      return AgentDecision.AGENT_DECISION_DENY;
+    case 5:
+    case "AGENT_DECISION_CANCEL":
+      return AgentDecision.AGENT_DECISION_CANCEL;
+    case 6:
+    case "AGENT_DECISION_PLAN_ACCEPT_EDITS":
+      return AgentDecision.AGENT_DECISION_PLAN_ACCEPT_EDITS;
+    case 7:
+    case "AGENT_DECISION_PLAN_ASK":
+      return AgentDecision.AGENT_DECISION_PLAN_ASK;
+    case 8:
+    case "AGENT_DECISION_PLAN_REVISE":
+      return AgentDecision.AGENT_DECISION_PLAN_REVISE;
+    case 9:
+    case "AGENT_DECISION_ANSWER":
+      return AgentDecision.AGENT_DECISION_ANSWER;
+    case 10:
+    case "AGENT_DECISION_SKIP":
+      return AgentDecision.AGENT_DECISION_SKIP;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentDecision.UNRECOGNIZED;
+  }
+}
+
+export function agentDecisionToJSON(object: AgentDecision): string {
+  switch (object) {
+    case AgentDecision.AGENT_DECISION_UNSPECIFIED:
+      return "AGENT_DECISION_UNSPECIFIED";
+    case AgentDecision.AGENT_DECISION_ALLOW:
+      return "AGENT_DECISION_ALLOW";
+    case AgentDecision.AGENT_DECISION_ALLOW_ALWAYS:
+      return "AGENT_DECISION_ALLOW_ALWAYS";
+    case AgentDecision.AGENT_DECISION_ALLOW_SESSION:
+      return "AGENT_DECISION_ALLOW_SESSION";
+    case AgentDecision.AGENT_DECISION_DENY:
+      return "AGENT_DECISION_DENY";
+    case AgentDecision.AGENT_DECISION_CANCEL:
+      return "AGENT_DECISION_CANCEL";
+    case AgentDecision.AGENT_DECISION_PLAN_ACCEPT_EDITS:
+      return "AGENT_DECISION_PLAN_ACCEPT_EDITS";
+    case AgentDecision.AGENT_DECISION_PLAN_ASK:
+      return "AGENT_DECISION_PLAN_ASK";
+    case AgentDecision.AGENT_DECISION_PLAN_REVISE:
+      return "AGENT_DECISION_PLAN_REVISE";
+    case AgentDecision.AGENT_DECISION_ANSWER:
+      return "AGENT_DECISION_ANSWER";
+    case AgentDecision.AGENT_DECISION_SKIP:
+      return "AGENT_DECISION_SKIP";
+    case AgentDecision.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentPermissionKind {
+  AGENT_PERMISSION_KIND_UNSPECIFIED = "AGENT_PERMISSION_KIND_UNSPECIFIED",
+  AGENT_PERMISSION_KIND_NETWORK = "AGENT_PERMISSION_KIND_NETWORK",
+  AGENT_PERMISSION_KIND_WRITE = "AGENT_PERMISSION_KIND_WRITE",
+  AGENT_PERMISSION_KIND_READ = "AGENT_PERMISSION_KIND_READ",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentPermissionKindFromJSON(object: any): AgentPermissionKind {
+  switch (object) {
+    case 0:
+    case "AGENT_PERMISSION_KIND_UNSPECIFIED":
+      return AgentPermissionKind.AGENT_PERMISSION_KIND_UNSPECIFIED;
+    case 1:
+    case "AGENT_PERMISSION_KIND_NETWORK":
+      return AgentPermissionKind.AGENT_PERMISSION_KIND_NETWORK;
+    case 2:
+    case "AGENT_PERMISSION_KIND_WRITE":
+      return AgentPermissionKind.AGENT_PERMISSION_KIND_WRITE;
+    case 3:
+    case "AGENT_PERMISSION_KIND_READ":
+      return AgentPermissionKind.AGENT_PERMISSION_KIND_READ;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentPermissionKind.UNRECOGNIZED;
+  }
+}
+
+export function agentPermissionKindToJSON(object: AgentPermissionKind): string {
+  switch (object) {
+    case AgentPermissionKind.AGENT_PERMISSION_KIND_UNSPECIFIED:
+      return "AGENT_PERMISSION_KIND_UNSPECIFIED";
+    case AgentPermissionKind.AGENT_PERMISSION_KIND_NETWORK:
+      return "AGENT_PERMISSION_KIND_NETWORK";
+    case AgentPermissionKind.AGENT_PERMISSION_KIND_WRITE:
+      return "AGENT_PERMISSION_KIND_WRITE";
+    case AgentPermissionKind.AGENT_PERMISSION_KIND_READ:
+      return "AGENT_PERMISSION_KIND_READ";
+    case AgentPermissionKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentPermissionScope {
+  AGENT_PERMISSION_SCOPE_UNSPECIFIED = "AGENT_PERMISSION_SCOPE_UNSPECIFIED",
+  AGENT_PERMISSION_SCOPE_TURN = "AGENT_PERMISSION_SCOPE_TURN",
+  AGENT_PERMISSION_SCOPE_SESSION = "AGENT_PERMISSION_SCOPE_SESSION",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentPermissionScopeFromJSON(object: any): AgentPermissionScope {
+  switch (object) {
+    case 0:
+    case "AGENT_PERMISSION_SCOPE_UNSPECIFIED":
+      return AgentPermissionScope.AGENT_PERMISSION_SCOPE_UNSPECIFIED;
+    case 1:
+    case "AGENT_PERMISSION_SCOPE_TURN":
+      return AgentPermissionScope.AGENT_PERMISSION_SCOPE_TURN;
+    case 2:
+    case "AGENT_PERMISSION_SCOPE_SESSION":
+      return AgentPermissionScope.AGENT_PERMISSION_SCOPE_SESSION;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentPermissionScope.UNRECOGNIZED;
+  }
+}
+
+export function agentPermissionScopeToJSON(object: AgentPermissionScope): string {
+  switch (object) {
+    case AgentPermissionScope.AGENT_PERMISSION_SCOPE_UNSPECIFIED:
+      return "AGENT_PERMISSION_SCOPE_UNSPECIFIED";
+    case AgentPermissionScope.AGENT_PERMISSION_SCOPE_TURN:
+      return "AGENT_PERMISSION_SCOPE_TURN";
+    case AgentPermissionScope.AGENT_PERMISSION_SCOPE_SESSION:
+      return "AGENT_PERMISSION_SCOPE_SESSION";
+    case AgentPermissionScope.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentRequestOutcome {
+  AGENT_REQUEST_OUTCOME_UNSPECIFIED = "AGENT_REQUEST_OUTCOME_UNSPECIFIED",
+  /** AGENT_REQUEST_OUTCOME_ANSWERED - 用户回应了（decision 是选的） */
+  AGENT_REQUEST_OUTCOME_ANSWERED = "AGENT_REQUEST_OUTCOME_ANSWERED",
+  /** AGENT_REQUEST_OUTCOME_CANCELLED - 这一轮停了、进程结束了，没回应 */
+  AGENT_REQUEST_OUTCOME_CANCELLED = "AGENT_REQUEST_OUTCOME_CANCELLED",
+  /** AGENT_REQUEST_OUTCOME_WITHDRAWN - Agent 自己撤回了 */
+  AGENT_REQUEST_OUTCOME_WITHDRAWN = "AGENT_REQUEST_OUTCOME_WITHDRAWN",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentRequestOutcomeFromJSON(object: any): AgentRequestOutcome {
+  switch (object) {
+    case 0:
+    case "AGENT_REQUEST_OUTCOME_UNSPECIFIED":
+      return AgentRequestOutcome.AGENT_REQUEST_OUTCOME_UNSPECIFIED;
+    case 1:
+    case "AGENT_REQUEST_OUTCOME_ANSWERED":
+      return AgentRequestOutcome.AGENT_REQUEST_OUTCOME_ANSWERED;
+    case 2:
+    case "AGENT_REQUEST_OUTCOME_CANCELLED":
+      return AgentRequestOutcome.AGENT_REQUEST_OUTCOME_CANCELLED;
+    case 3:
+    case "AGENT_REQUEST_OUTCOME_WITHDRAWN":
+      return AgentRequestOutcome.AGENT_REQUEST_OUTCOME_WITHDRAWN;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentRequestOutcome.UNRECOGNIZED;
+  }
+}
+
+export function agentRequestOutcomeToJSON(object: AgentRequestOutcome): string {
+  switch (object) {
+    case AgentRequestOutcome.AGENT_REQUEST_OUTCOME_UNSPECIFIED:
+      return "AGENT_REQUEST_OUTCOME_UNSPECIFIED";
+    case AgentRequestOutcome.AGENT_REQUEST_OUTCOME_ANSWERED:
+      return "AGENT_REQUEST_OUTCOME_ANSWERED";
+    case AgentRequestOutcome.AGENT_REQUEST_OUTCOME_CANCELLED:
+      return "AGENT_REQUEST_OUTCOME_CANCELLED";
+    case AgentRequestOutcome.AGENT_REQUEST_OUTCOME_WITHDRAWN:
+      return "AGENT_REQUEST_OUTCOME_WITHDRAWN";
+    case AgentRequestOutcome.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentSubagentStatus {
+  AGENT_SUBAGENT_STATUS_UNSPECIFIED = "AGENT_SUBAGENT_STATUS_UNSPECIFIED",
+  AGENT_SUBAGENT_STATUS_RUNNING = "AGENT_SUBAGENT_STATUS_RUNNING",
+  AGENT_SUBAGENT_STATUS_COMPLETED = "AGENT_SUBAGENT_STATUS_COMPLETED",
+  AGENT_SUBAGENT_STATUS_FAILED = "AGENT_SUBAGENT_STATUS_FAILED",
+  AGENT_SUBAGENT_STATUS_STOPPED = "AGENT_SUBAGENT_STATUS_STOPPED",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentSubagentStatusFromJSON(object: any): AgentSubagentStatus {
+  switch (object) {
+    case 0:
+    case "AGENT_SUBAGENT_STATUS_UNSPECIFIED":
+      return AgentSubagentStatus.AGENT_SUBAGENT_STATUS_UNSPECIFIED;
+    case 1:
+    case "AGENT_SUBAGENT_STATUS_RUNNING":
+      return AgentSubagentStatus.AGENT_SUBAGENT_STATUS_RUNNING;
+    case 2:
+    case "AGENT_SUBAGENT_STATUS_COMPLETED":
+      return AgentSubagentStatus.AGENT_SUBAGENT_STATUS_COMPLETED;
+    case 3:
+    case "AGENT_SUBAGENT_STATUS_FAILED":
+      return AgentSubagentStatus.AGENT_SUBAGENT_STATUS_FAILED;
+    case 4:
+    case "AGENT_SUBAGENT_STATUS_STOPPED":
+      return AgentSubagentStatus.AGENT_SUBAGENT_STATUS_STOPPED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentSubagentStatus.UNRECOGNIZED;
+  }
+}
+
+export function agentSubagentStatusToJSON(object: AgentSubagentStatus): string {
+  switch (object) {
+    case AgentSubagentStatus.AGENT_SUBAGENT_STATUS_UNSPECIFIED:
+      return "AGENT_SUBAGENT_STATUS_UNSPECIFIED";
+    case AgentSubagentStatus.AGENT_SUBAGENT_STATUS_RUNNING:
+      return "AGENT_SUBAGENT_STATUS_RUNNING";
+    case AgentSubagentStatus.AGENT_SUBAGENT_STATUS_COMPLETED:
+      return "AGENT_SUBAGENT_STATUS_COMPLETED";
+    case AgentSubagentStatus.AGENT_SUBAGENT_STATUS_FAILED:
+      return "AGENT_SUBAGENT_STATUS_FAILED";
+    case AgentSubagentStatus.AGENT_SUBAGENT_STATUS_STOPPED:
+      return "AGENT_SUBAGENT_STATUS_STOPPED";
+    case AgentSubagentStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentHookStatus {
+  AGENT_HOOK_STATUS_UNSPECIFIED = "AGENT_HOOK_STATUS_UNSPECIFIED",
+  AGENT_HOOK_STATUS_RUNNING = "AGENT_HOOK_STATUS_RUNNING",
+  AGENT_HOOK_STATUS_PASSED = "AGENT_HOOK_STATUS_PASSED",
+  AGENT_HOOK_STATUS_BLOCKED = "AGENT_HOOK_STATUS_BLOCKED",
+  AGENT_HOOK_STATUS_FAILED = "AGENT_HOOK_STATUS_FAILED",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentHookStatusFromJSON(object: any): AgentHookStatus {
+  switch (object) {
+    case 0:
+    case "AGENT_HOOK_STATUS_UNSPECIFIED":
+      return AgentHookStatus.AGENT_HOOK_STATUS_UNSPECIFIED;
+    case 1:
+    case "AGENT_HOOK_STATUS_RUNNING":
+      return AgentHookStatus.AGENT_HOOK_STATUS_RUNNING;
+    case 2:
+    case "AGENT_HOOK_STATUS_PASSED":
+      return AgentHookStatus.AGENT_HOOK_STATUS_PASSED;
+    case 3:
+    case "AGENT_HOOK_STATUS_BLOCKED":
+      return AgentHookStatus.AGENT_HOOK_STATUS_BLOCKED;
+    case 4:
+    case "AGENT_HOOK_STATUS_FAILED":
+      return AgentHookStatus.AGENT_HOOK_STATUS_FAILED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentHookStatus.UNRECOGNIZED;
+  }
+}
+
+export function agentHookStatusToJSON(object: AgentHookStatus): string {
+  switch (object) {
+    case AgentHookStatus.AGENT_HOOK_STATUS_UNSPECIFIED:
+      return "AGENT_HOOK_STATUS_UNSPECIFIED";
+    case AgentHookStatus.AGENT_HOOK_STATUS_RUNNING:
+      return "AGENT_HOOK_STATUS_RUNNING";
+    case AgentHookStatus.AGENT_HOOK_STATUS_PASSED:
+      return "AGENT_HOOK_STATUS_PASSED";
+    case AgentHookStatus.AGENT_HOOK_STATUS_BLOCKED:
+      return "AGENT_HOOK_STATUS_BLOCKED";
+    case AgentHookStatus.AGENT_HOOK_STATUS_FAILED:
+      return "AGENT_HOOK_STATUS_FAILED";
+    case AgentHookStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentTurnStatus {
+  AGENT_TURN_STATUS_UNSPECIFIED = "AGENT_TURN_STATUS_UNSPECIFIED",
+  AGENT_TURN_STATUS_COMPLETED = "AGENT_TURN_STATUS_COMPLETED",
+  AGENT_TURN_STATUS_INTERRUPTED = "AGENT_TURN_STATUS_INTERRUPTED",
+  AGENT_TURN_STATUS_FAILED = "AGENT_TURN_STATUS_FAILED",
+  /** AGENT_TURN_STATUS_BUDGET - 花到了上限 */
+  AGENT_TURN_STATUS_BUDGET = "AGENT_TURN_STATUS_BUDGET",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentTurnStatusFromJSON(object: any): AgentTurnStatus {
+  switch (object) {
+    case 0:
+    case "AGENT_TURN_STATUS_UNSPECIFIED":
+      return AgentTurnStatus.AGENT_TURN_STATUS_UNSPECIFIED;
+    case 1:
+    case "AGENT_TURN_STATUS_COMPLETED":
+      return AgentTurnStatus.AGENT_TURN_STATUS_COMPLETED;
+    case 2:
+    case "AGENT_TURN_STATUS_INTERRUPTED":
+      return AgentTurnStatus.AGENT_TURN_STATUS_INTERRUPTED;
+    case 3:
+    case "AGENT_TURN_STATUS_FAILED":
+      return AgentTurnStatus.AGENT_TURN_STATUS_FAILED;
+    case 4:
+    case "AGENT_TURN_STATUS_BUDGET":
+      return AgentTurnStatus.AGENT_TURN_STATUS_BUDGET;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentTurnStatus.UNRECOGNIZED;
+  }
+}
+
+export function agentTurnStatusToJSON(object: AgentTurnStatus): string {
+  switch (object) {
+    case AgentTurnStatus.AGENT_TURN_STATUS_UNSPECIFIED:
+      return "AGENT_TURN_STATUS_UNSPECIFIED";
+    case AgentTurnStatus.AGENT_TURN_STATUS_COMPLETED:
+      return "AGENT_TURN_STATUS_COMPLETED";
+    case AgentTurnStatus.AGENT_TURN_STATUS_INTERRUPTED:
+      return "AGENT_TURN_STATUS_INTERRUPTED";
+    case AgentTurnStatus.AGENT_TURN_STATUS_FAILED:
+      return "AGENT_TURN_STATUS_FAILED";
+    case AgentTurnStatus.AGENT_TURN_STATUS_BUDGET:
+      return "AGENT_TURN_STATUS_BUDGET";
+    case AgentTurnStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentNoticeKind {
+  AGENT_NOTICE_KIND_UNSPECIFIED = "AGENT_NOTICE_KIND_UNSPECIFIED",
+  /** AGENT_NOTICE_KIND_INTERRUPTED - 你停下了这一轮 */
+  AGENT_NOTICE_KIND_INTERRUPTED = "AGENT_NOTICE_KIND_INTERRUPTED",
+  /** AGENT_NOTICE_KIND_FILES_RESTORED - 这一轮改的文件已经还原，对话还在 */
+  AGENT_NOTICE_KIND_FILES_RESTORED = "AGENT_NOTICE_KIND_FILES_RESTORED",
+  /** AGENT_NOTICE_KIND_FORKED - 从别的会话复刻出来 */
+  AGENT_NOTICE_KIND_FORKED = "AGENT_NOTICE_KIND_FORKED",
+  /** AGENT_NOTICE_KIND_ACCOUNT_CHANGED - 换了账户 */
+  AGENT_NOTICE_KIND_ACCOUNT_CHANGED = "AGENT_NOTICE_KIND_ACCOUNT_CHANGED",
+  /** AGENT_NOTICE_KIND_MODE_CHANGED - 换了权限模式 */
+  AGENT_NOTICE_KIND_MODE_CHANGED = "AGENT_NOTICE_KIND_MODE_CHANGED",
+  /** AGENT_NOTICE_KIND_COMPACTED - 上下文压缩好了 */
+  AGENT_NOTICE_KIND_COMPACTED = "AGENT_NOTICE_KIND_COMPACTED",
+  /** AGENT_NOTICE_KIND_REVIEW_STARTED - 开始审查 */
+  AGENT_NOTICE_KIND_REVIEW_STARTED = "AGENT_NOTICE_KIND_REVIEW_STARTED",
+  AGENT_NOTICE_KIND_GOAL_SET = "AGENT_NOTICE_KIND_GOAL_SET",
+  AGENT_NOTICE_KIND_GOAL_CLEARED = "AGENT_NOTICE_KIND_GOAL_CLEARED",
+  /** AGENT_NOTICE_KIND_PROCESS_EXITED - Agent 进程结束了 */
+  AGENT_NOTICE_KIND_PROCESS_EXITED = "AGENT_NOTICE_KIND_PROCESS_EXITED",
+  /** AGENT_NOTICE_KIND_ERROR - Agent 报的错 */
+  AGENT_NOTICE_KIND_ERROR = "AGENT_NOTICE_KIND_ERROR",
+  /** AGENT_NOTICE_KIND_RESTARTED - Agent 接不上原来的会话，新开了一段对话 */
+  AGENT_NOTICE_KIND_RESTARTED = "AGENT_NOTICE_KIND_RESTARTED",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentNoticeKindFromJSON(object: any): AgentNoticeKind {
+  switch (object) {
+    case 0:
+    case "AGENT_NOTICE_KIND_UNSPECIFIED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_UNSPECIFIED;
+    case 1:
+    case "AGENT_NOTICE_KIND_INTERRUPTED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_INTERRUPTED;
+    case 2:
+    case "AGENT_NOTICE_KIND_FILES_RESTORED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_FILES_RESTORED;
+    case 3:
+    case "AGENT_NOTICE_KIND_FORKED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_FORKED;
+    case 4:
+    case "AGENT_NOTICE_KIND_ACCOUNT_CHANGED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_ACCOUNT_CHANGED;
+    case 5:
+    case "AGENT_NOTICE_KIND_MODE_CHANGED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_MODE_CHANGED;
+    case 6:
+    case "AGENT_NOTICE_KIND_COMPACTED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_COMPACTED;
+    case 7:
+    case "AGENT_NOTICE_KIND_REVIEW_STARTED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_REVIEW_STARTED;
+    case 8:
+    case "AGENT_NOTICE_KIND_GOAL_SET":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_GOAL_SET;
+    case 9:
+    case "AGENT_NOTICE_KIND_GOAL_CLEARED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_GOAL_CLEARED;
+    case 10:
+    case "AGENT_NOTICE_KIND_PROCESS_EXITED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_PROCESS_EXITED;
+    case 11:
+    case "AGENT_NOTICE_KIND_ERROR":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_ERROR;
+    case 12:
+    case "AGENT_NOTICE_KIND_RESTARTED":
+      return AgentNoticeKind.AGENT_NOTICE_KIND_RESTARTED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentNoticeKind.UNRECOGNIZED;
+  }
+}
+
+export function agentNoticeKindToJSON(object: AgentNoticeKind): string {
+  switch (object) {
+    case AgentNoticeKind.AGENT_NOTICE_KIND_UNSPECIFIED:
+      return "AGENT_NOTICE_KIND_UNSPECIFIED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_INTERRUPTED:
+      return "AGENT_NOTICE_KIND_INTERRUPTED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_FILES_RESTORED:
+      return "AGENT_NOTICE_KIND_FILES_RESTORED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_FORKED:
+      return "AGENT_NOTICE_KIND_FORKED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_ACCOUNT_CHANGED:
+      return "AGENT_NOTICE_KIND_ACCOUNT_CHANGED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_MODE_CHANGED:
+      return "AGENT_NOTICE_KIND_MODE_CHANGED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_COMPACTED:
+      return "AGENT_NOTICE_KIND_COMPACTED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_REVIEW_STARTED:
+      return "AGENT_NOTICE_KIND_REVIEW_STARTED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_GOAL_SET:
+      return "AGENT_NOTICE_KIND_GOAL_SET";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_GOAL_CLEARED:
+      return "AGENT_NOTICE_KIND_GOAL_CLEARED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_PROCESS_EXITED:
+      return "AGENT_NOTICE_KIND_PROCESS_EXITED";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_ERROR:
+      return "AGENT_NOTICE_KIND_ERROR";
+    case AgentNoticeKind.AGENT_NOTICE_KIND_RESTARTED:
+      return "AGENT_NOTICE_KIND_RESTARTED";
+    case AgentNoticeKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export enum AgentDeltaKind {
+  AGENT_DELTA_KIND_UNSPECIFIED = "AGENT_DELTA_KIND_UNSPECIFIED",
+  AGENT_DELTA_KIND_TEXT = "AGENT_DELTA_KIND_TEXT",
+  AGENT_DELTA_KIND_THOUGHT = "AGENT_DELTA_KIND_THOUGHT",
+  /** AGENT_DELTA_KIND_OUTPUT - 命令的输出 */
+  AGENT_DELTA_KIND_OUTPUT = "AGENT_DELTA_KIND_OUTPUT",
+  UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function agentDeltaKindFromJSON(object: any): AgentDeltaKind {
+  switch (object) {
+    case 0:
+    case "AGENT_DELTA_KIND_UNSPECIFIED":
+      return AgentDeltaKind.AGENT_DELTA_KIND_UNSPECIFIED;
+    case 1:
+    case "AGENT_DELTA_KIND_TEXT":
+      return AgentDeltaKind.AGENT_DELTA_KIND_TEXT;
+    case 2:
+    case "AGENT_DELTA_KIND_THOUGHT":
+      return AgentDeltaKind.AGENT_DELTA_KIND_THOUGHT;
+    case 3:
+    case "AGENT_DELTA_KIND_OUTPUT":
+      return AgentDeltaKind.AGENT_DELTA_KIND_OUTPUT;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return AgentDeltaKind.UNRECOGNIZED;
+  }
+}
+
+export function agentDeltaKindToJSON(object: AgentDeltaKind): string {
+  switch (object) {
+    case AgentDeltaKind.AGENT_DELTA_KIND_UNSPECIFIED:
+      return "AGENT_DELTA_KIND_UNSPECIFIED";
+    case AgentDeltaKind.AGENT_DELTA_KIND_TEXT:
+      return "AGENT_DELTA_KIND_TEXT";
+    case AgentDeltaKind.AGENT_DELTA_KIND_THOUGHT:
+      return "AGENT_DELTA_KIND_THOUGHT";
+    case AgentDeltaKind.AGENT_DELTA_KIND_OUTPUT:
+      return "AGENT_DELTA_KIND_OUTPUT";
+    case AgentDeltaKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
+export interface AgentThread {
   id: string;
   title: string;
-  /** running | requires_action | idle（做完了） */
-  state: string;
-}
-
-export interface AgentSession {
-  id: string;
-  title: string;
-  runtimeId: string;
-  runtimeName: string;
-  /** claude | codex | antigravity | custom */
-  runtimeKind: string;
-  workspaceId: string;
-  workspaceName: string;
-  /** 实际运行目录：工作区目录、工作树目录或临时目录 */
+  agentId: string;
+  agentName: string;
+  adapter: AgentAdapter;
+  /** 工作区；在主目录里跑的为空 */
+  projectId: string;
+  projectName: string;
+  /** 工作目录：工作区目录，或者服务器用户的主目录 */
   cwd: string;
-  extraDirs: string[];
-  /** 工作树名；不在工作树里为空 */
-  worktree: string;
-  providerId: string;
-  /** 供应商的名称（原样）；怎么显示由页面按 provider_kind / provider_vendor 决定 */
-  providerName: string;
-  model: string;
-  effort: string;
-  mode: string;
-  modeName: string;
-  /** running | waiting | idle | error | archived */
-  status: string;
-  error: string;
-  /** 复刻来源；detached 表示已移到外层 */
-  parentId: string;
-  detached: boolean;
-  userId: string;
-  activeAt: Date | undefined;
-  createTime:
+  account: AgentAccountRef | undefined;
+  accountName: string;
+  options: AgentOptions | undefined;
+  servers: string[];
+  /** 花费上限（美元，0 表示不限） */
+  budgetUsd: number;
+  pinned: boolean;
+  archived: boolean;
+  status: AgentRunStatus;
+  /** 进程在跑 */
+  live: boolean;
+  createTime: Date | undefined;
+  updateTime:
     | Date
     | undefined;
-  /** Agent 侧的会话 ID */
-  acpSessionId: string;
-  /** 累计用量；Agent 没给过为空 */
-  usage: AgentUsage | undefined;
-  turns: number;
-  /** 最近一轮 */
-  lastUsage: AgentUsage | undefined;
-  contextUsed: number;
-  contextSize: number;
-  /** api | system */
-  providerKind: string;
-  providerVendor: string;
-  /** 有 Agent 进程在跑；一轮结束后进程还留着，空闲超时才结束，所以空闲的会话也可能有 */
-  live: boolean;
-  /** 以 Turbo 开始的：不再询问任何操作，权限模式不起作用 */
-  unrestricted: boolean;
+  /** 复刻来源的标题 */
+  forkedFrom: string;
+  /** 等你批准或回答的那件事（状态是等待时） */
+  waiting: AgentRequestKind;
 }
 
-/** 打开一个会话时才给的信息：每次状态变化都推整份会话，这些不跟着推 */
-export interface AgentSessionDetail {
-  /** 当前分支（工作目录是 Git 仓库时） */
-  branch: string;
-  mcpNames: string[];
-  skillNames: string[];
-  parentTitle: string;
-  /** Agent 自报的名字和版本 */
-  agentName: string;
-  agentVersion: string;
+export interface ListAgentThreadsRequest {
+  archived: boolean;
 }
 
-export interface AgentUser {
+export interface ListAgentThreadsResponse {
+  threads: AgentThread[];
+}
+
+export interface GetAgentThreadRequest {
   id: string;
-  name: string;
-  username: string;
 }
 
-export interface AgentSidebarWorkspace {
+export interface GetAgentLiveStateRequest {
   id: string;
-  name: string;
-  path: string;
-  isGit: boolean;
-  branch: string;
-  sessionCount: number;
 }
 
-export interface GetAgentSidebarRequest {
-  keyword: string;
-}
-
-export interface GetAgentSidebarResponse {
-  workspaces: AgentSidebarWorkspace[];
-  /** 未归档的会话，按最近活动倒序；workspace_id 为空的归在「无工作区」 */
-  sessions: AgentSession[];
-}
-
-export interface ListAgentSessionsRequest {
-  /** all（默认）| running | waiting | idle | error | archived */
-  status: string;
-  keyword: string;
-  page: number;
-  pageSize: number;
-  /** 所有人的会话（Agent 管理页，要有 agent:admin）；默认只有自己的 */
-  all: boolean;
-}
-
-export interface ListAgentSessionsResponse {
-  sessions: AgentSession[];
-  total: number;
-  /** 各状态的数量（不受 status 筛选影响，受 keyword 影响） */
-  countAll: number;
-  countRunning: number;
-  countWaiting: number;
-  countIdle: number;
-  countError: number;
-  countArchived: number;
-  /** 这一页会话的主人 */
-  users: AgentUser[];
-  /** 这一页每个会话复刻出来（没移到外层）的会话数 */
-  forkCounts: { [key: string]: number };
-}
-
-export interface ListAgentSessionsResponse_ForkCountsEntry {
-  key: string;
-  value: number;
-}
-
-/** 附件：图片和文件随消息上传，工作区里的文件用路径引用 */
 export interface AgentAttachment {
-  /** image | file | paste（粘贴的一大段文字，存成会话临时目录里的文本文件）| ref | snippet（打开的文件里选中的一段） */
-  kind: string;
-  /** snippet 是「路径:起止行」 */
-  name: string;
-  mime: string;
-  /** ref / snippet：相对会话目录的路径 */
-  path: string;
-  /** paste 的原文；snippet 选中的文字 */
-  text: string;
-  /** image / file：上传（CreateAgentUpload）的 id */
+  /** 上传的附件（upload_id），或者引用的工作目录里的文件、文件夹（path，相对工作目录） */
   uploadId: string;
+  path: string;
+  /** 编辑器里选中的几行（都为 0 表示整个文件；Agent 认这种写法时才能用） */
+  lineFrom: number;
+  lineTo: number;
 }
 
-export interface CreateAgentSessionRequest {
-  /** 空 = 不用工作区，在临时目录里运行 */
-  workspaceId: string;
-  extraDirs: string[];
-  /** 在独立工作树里运行 */
-  worktree: boolean;
-  runtimeId: string;
-  providerId: string;
-  model: string;
-  effort: string;
-  mode: string;
-  mcpIds: string[];
+export interface CreateAgentThreadRequest {
+  agentId: string;
+  /** 在主目录里跑时为空 */
+  projectId: string;
+  account: AgentAccountRef | undefined;
+  options:
+    | AgentOptions
+    | undefined;
+  /** Momoko 加的 MCP 服务器中这次开着的 */
+  servers: string[];
+  budgetUsd: number;
   text: string;
   attachments: AgentAttachment[];
-  /** Turbo（见 AgentRuntimeOptions.unrestricted） */
-  unrestricted: boolean;
 }
 
-export interface CreateAgentSessionResponse {
-  session: AgentSession | undefined;
-}
-
-export interface GetAgentSessionRequest {
-  id: string;
-}
-
-export interface GetAgentSessionResponse {
-  session: AgentSession | undefined;
-  detail: AgentSessionDetail | undefined;
-}
-
-export interface GetAgentSessionProcessRequest {
-  id: string;
-}
-
-/** 会话没有进程在跑时 process 为空 */
-export interface GetAgentSessionProcessResponse {
-  process: AgentProcess | undefined;
-}
-
-export interface PromptAgentSessionRequest {
+export interface SendAgentMessageRequest {
   id: string;
   text: string;
   attachments: AgentAttachment[];
-  /** 一轮还没结束时：steer 插进正在做的事里（ACP v2，capabilities.steer），queue 排队、等这一轮结束再发；空同 steer */
-  mode: string;
 }
 
-export interface PromptAgentSessionResponse {
+export interface SendAgentMessageResponse {
 }
 
-export interface CancelAgentSessionRequest {
+export interface SteerAgentThreadRequest {
+  id: string;
+  text: string;
+  attachments: AgentAttachment[];
+}
+
+export interface SteerAgentThreadResponse {
+}
+
+export interface WithdrawAgentMessageRequest {
+  id: string;
+  messageId: string;
+}
+
+export interface WithdrawAgentMessageResponse {
+}
+
+export interface SendQueuedAgentMessageRequest {
+  id: string;
+  messageId: string;
+}
+
+export interface SendQueuedAgentMessageResponse {
+}
+
+export interface InterruptAgentThreadRequest {
   id: string;
 }
 
-export interface CancelAgentSessionResponse {
+export interface InterruptAgentThreadResponse {
 }
 
-export interface StopAgentSessionItemRequest {
+export interface StopAgentTaskRequest {
   id: string;
-  /** 工具调用所在的子 Agent 会话 id，主会话为空；只停子 Agent 时是它的会话 id */
-  sub: string;
-  /** 要停的工具调用 id；为空表示停 sub 这个子 Agent */
-  toolId: string;
+  taskId: string;
 }
 
-export interface StopAgentSessionItemResponse {
+export interface StopAgentTaskResponse {
 }
 
-export interface DeleteAgentQueuedPromptRequest {
+export interface UpdateAgentThreadOptionsRequest {
   id: string;
-  queueId: string;
+  account: AgentAccountRef | undefined;
+  options: AgentOptions | undefined;
 }
 
-export interface DeleteAgentQueuedPromptResponse {
-}
-
-export interface SendAgentQueuedPromptRequest {
-  id: string;
-  queueId: string;
-}
-
-export interface SendAgentQueuedPromptResponse {
-}
-
-export interface ResolveAgentPermissionRequest {
-  id: string;
-  requestId: string;
-  /** Agent 给的选项之一 */
-  optionId: string;
-}
-
-export interface ResolveAgentPermissionResponse {
-}
-
-export interface SetAgentSessionOptionRequest {
-  id: string;
-  /** mode | model | effort */
-  kind: string;
-  value: string;
-  /** kind = model 时：模型所属的供应商 */
-  providerId: string;
-}
-
-export interface SetAgentSessionOptionResponse {
-  session: AgentSession | undefined;
-}
-
-export interface RenameAgentSessionRequest {
+export interface RenameAgentThreadRequest {
   id: string;
   title: string;
 }
 
-export interface RenameAgentSessionResponse {
+export interface RenameAgentThreadResponse {
 }
 
-export interface ForkAgentSessionRequest {
+export interface PinAgentThreadRequest {
   id: string;
-  worktree: boolean;
+  pinned: boolean;
 }
 
-export interface ForkAgentSessionResponse {
-  session: AgentSession | undefined;
+export interface PinAgentThreadResponse {
 }
 
-export interface DetachAgentSessionRequest {
-  id: string;
-}
-
-export interface DetachAgentSessionResponse {
-}
-
-export interface ArchiveAgentSessionsRequest {
+export interface ArchiveAgentThreadsRequest {
   ids: string[];
   archived: boolean;
 }
 
-export interface ArchiveAgentSessionsResponse {
-  changed: number;
-  /** 还在运行、没有归档的数量 */
-  skipped: number;
+export interface ArchiveAgentThreadsResponse {
+  /** 在跑、没归档的 */
+  skipped: string[];
 }
 
-export interface DeleteAgentSessionsRequest {
-  ids: string[];
-  /** 连同复刻出来的会话一起删；否则把它们移到外层保留 */
-  withForks: boolean;
-}
-
-export interface DeleteAgentSessionsResponse {
-  deleted: number;
-}
-
-export interface PurgeAgentSessionsRequest {
-}
-
-export interface PurgeAgentSessionsResponse {
-  deleted: number;
-}
-
-export interface ExportAgentSessionsRequest {
+export interface DeleteAgentThreadsRequest {
   ids: string[];
 }
 
-export interface ExportAgentSessionsResponse {
-  sessions: AgentSessionExport[];
+export interface DeleteAgentThreadsResponse {
+  skipped: string[];
 }
 
-export interface AgentSessionExport {
-  session:
-    | AgentSession
-    | undefined;
-  /** 这个会话的全部事件（JSON 数组，和 WebSocket 里的事件同一个格式） */
-  events: string;
-}
-
-/** 改动列表里的一个文件（路径都相对仓库，正斜杠） */
-export interface AgentGitFile {
-  path: string;
-  /** 改名、复制前的路径 */
-  origPath: string;
-  /** M 修改 | A 新增 | D 删除 | R 改名 | C 复制 | T 类型变了 | U 没跟踪；冲突的是两边的状态（UU、AA、DU……） */
-  kind: string;
-  added: number;
-  deleted: number;
-  /** 不是文本，没有增删行数 */
-  binary: boolean;
-}
-
-/** 一个仓库的状态 */
-export interface AgentGitStatus {
-  /** 仓库相对会话目录的路径；会话目录本身是仓库时为空 */
-  repo: string;
-  /** 当前分支；游离 HEAD 时为空 */
-  branch: string;
-  /** HEAD 的短哈希；还没有提交时为空 */
-  head: string;
-  upstream: string;
-  /** 上游分支已经在远程上删掉了 */
-  upstreamGone: boolean;
-  ahead: number;
-  behind: number;
-  /** 进行中的操作：merge | rebase | am | cherry-pick | revert | bisect，没有为空 */
-  operation: string;
-  /** 合并进来的分支、拣选 / 还原的提交，或者正在变基的分支 */
-  operationRef: string;
-  /** 变基到的提交 */
-  operationOnto: string;
-  /** 变基进行到第几个、一共几个 */
-  operationStep: number;
-  operationTotal: number;
-  staged: AgentGitFile[];
-  /** 工作区的改动，包括没跟踪的新文件 */
-  unstaged: AgentGitFile[];
-  conflicted: AgentGitFile[];
-  stashes: number;
-  remotes: string[];
-  /** 改动的文件太多，只列了前面一部分 */
-  truncated: boolean;
-  /** 上一次提交的完整说明（修改上一次提交时放进输入框） */
-  lastMessage: string;
-}
-
-export interface GetAgentGitStatusRequest {
+export interface ForkAgentThreadRequest {
   id: string;
+  /** 到这条用户消息为止（含）；空表示整段 */
+  messageId: string;
 }
 
-export interface GetAgentGitStatusResponse {
-  /** 会话目录本身是仓库时只有它一个；否则是它下面几层里找到的仓库；都没有时为空 */
-  repos: AgentGitStatus[];
-}
-
-export interface GetAgentGitDiffRequest {
+export interface PreviewAgentRewindRequest {
   id: string;
-  repo: string;
-  path: string;
-  /** 改名前的路径（暂存区里的改名、提交里的改名） */
-  origPath: string;
-  /**
-   * unstaged（工作区相对暂存区）| staged（暂存区相对 HEAD）| conflict（冲突的文件现在的内容）|
-   * commit（某次提交相对它的第一个父提交）| stash（某个储藏）| head（整个仓库相对 HEAD 的补丁，path 为空）
-   */
-  source: string;
-  /** commit、stash 时的哈希 */
-  ref: string;
+  /** 这一轮开头的用户消息 */
+  messageId: string;
 }
 
-export interface GetAgentGitDiffResponse {
-  /** 从 @@ 开始的各段；head 时是带文件头的完整补丁 */
-  patch: string;
-  binary: boolean;
-  /** 太大，没给 */
-  tooLarge: boolean;
+export interface PreviewAgentRewindResponse {
+  files: string[];
 }
 
-export interface UpdateAgentGitFilesRequest {
+export interface RewindAgentThreadRequest {
   id: string;
-  repo: string;
-  /** stage | unstage | discard | ours（采用当前）| theirs（采用传入）| resolve（标记已解决）| ignore（加进 .gitignore） */
-  action: string;
-  paths: string[];
-  /** stage、unstage、discard 时对全部文件 */
-  all: boolean;
+  messageId: string;
+  /** 退回对话（Agent 能退回对话时） */
+  conversation: boolean;
+  /** 还原文件（Agent 自己能按消息还原文件时） */
+  files: boolean;
+  /** 退回对话后作为新消息发出 */
+  text: string;
+  attachments: AgentAttachment[];
 }
 
-export interface UpdateAgentGitFilesResponse {
+export interface RewindAgentThreadResponse {
+  files: string[];
 }
 
-export interface ApplyAgentGitLinesRequest {
+export interface ReviewAgentThreadRequest {
   id: string;
-  repo: string;
-  path: string;
-  /** stage（从工作区的 diff 暂存）| unstage（从暂存区的 diff 取消暂存）| discard（撤销工作区里的这几行） */
-  action: string;
-  /** 页面上显示的那份 diff（从 @@ 开始）；文件在这期间又改过的话 git 会拒绝 */
-  patch: string;
-  /** 选中的行：patch 按换行拆开后的序号（只算 + 和 - 行） */
-  lines: number[];
-}
-
-export interface ApplyAgentGitLinesResponse {
-}
-
-export interface CommitAgentGitRequest {
-  id: string;
-  repo: string;
-  message: string;
-  /** 修改上一次提交；说明为空时沿用原来的 */
-  amend: boolean;
-  /** 先暂存全部改动 */
-  all: boolean;
-  /** 不跑提交钩子 */
-  noVerify: boolean;
-  /** 加上 Signed-off-by */
-  signoff: boolean;
-}
-
-export interface CommitAgentGitResponse {
-  /** 新提交的短哈希 */
-  head: string;
-}
-
-export interface GenerateAgentGitMessageRequest {
-  id: string;
-  repo: string;
-}
-
-export interface GenerateAgentGitMessageResponse {
-  message: string;
-}
-
-export interface ResetAgentGitRequest {
-  id: string;
-  repo: string;
-  /** 提交：哈希、HEAD~1…… */
-  target: string;
-  /** soft（改动留在暂存区）| mixed（留在工作区）| hard（全部丢掉） */
-  mode: string;
-}
-
-export interface ResetAgentGitResponse {
-}
-
-export interface AgentGitBranch {
-  /** 本地分支名，或者远程分支的「远程/分支」 */
-  name: string;
-  /** 指向的提交（短哈希）和它的说明、时间 */
-  commit: string;
-  subject: string;
-  date: Date | undefined;
-  current: boolean;
-  upstream: string;
-  upstreamGone: boolean;
-  ahead: number;
-  behind: number;
-}
-
-export interface AgentGitTag {
-  name: string;
-  commit: string;
-  /** 附注标签的说明，轻量标签是它指向的提交的说明 */
-  subject: string;
-  date: Date | undefined;
-}
-
-export interface AgentGitRemote {
-  name: string;
-  fetchUrl: string;
-  pushUrl: string;
-}
-
-export interface ListAgentGitRefsRequest {
-  id: string;
-  repo: string;
-}
-
-export interface ListAgentGitRefsResponse {
-  /** 当前分支在前，其余按最近提交 */
-  branches: AgentGitBranch[];
-  remoteBranches: AgentGitBranch[];
-  tags: AgentGitTag[];
-  remotes: AgentGitRemote[];
-}
-
-export interface UpdateAgentGitRefRequest {
-  id: string;
-  repo: string;
-  /**
-   * checkout | create-branch | rename-branch | delete-branch | delete-remote-branch | merge | rebase |
-   * create-tag | delete-tag | push-tag | delete-remote-tag
-   */
-  action: string;
-  /** 分支、标签名；checkout 时也可以是远程分支、提交哈希 */
-  name: string;
-  /** 改名后的名字 */
-  newName: string;
-  /** 新建分支、标签时从哪开始（空 = HEAD） */
-  from: string;
-  /** 新建分支后切过去 */
-  checkout: boolean;
-  /** 删除没合并过的分支 */
-  force: boolean;
-  /** 附注标签的说明（空 = 轻量标签） */
-  message: string;
-  /** 推送 / 删除远程标签时用哪个远程（空 = 默认的） */
-  remote: string;
-}
-
-export interface UpdateAgentGitRefResponse {
-  /** git 说的话（合并、变基的结果） */
-  output: string;
-}
-
-export interface SyncAgentGitRequest {
-  id: string;
-  repo: string;
-  /** fetch | pull | push */
-  action: string;
-  /** 远程；fetch 时为空是全部，push 时为空是上游的（没有上游时是默认的） */
-  remote: string;
-  /** pull：merge | rebase | ff-only，空 = 按仓库的设置（没设过用 merge） */
-  mode: string;
-  /** push：强制推送（--force-with-lease，远程上有别人新推的提交时会拒绝） */
-  force: boolean;
-  /** push：连同标签 */
-  tags: boolean;
-}
-
-export interface SyncAgentGitResponse {
-  output: string;
-}
-
-export interface UpdateAgentGitRemoteRequest {
-  id: string;
-  repo: string;
-  /** add | set-url | rename | remove */
-  action: string;
-  name: string;
-  url: string;
-  newName: string;
-}
-
-export interface UpdateAgentGitRemoteResponse {
-}
-
-export interface AgentGitStash {
-  index: number;
-  hash: string;
-  message: string;
-  /** 储藏时所在的分支 */
-  branch: string;
-  date: Date | undefined;
-}
-
-export interface ListAgentGitStashesRequest {
-  id: string;
-  repo: string;
-}
-
-export interface ListAgentGitStashesResponse {
-  stashes: AgentGitStash[];
-}
-
-export interface UpdateAgentGitStashRequest {
-  id: string;
-  repo: string;
-  /** push | apply | pop | drop */
-  action: string;
-  /** apply、pop、drop：储藏的哈希（按哈希找，列表在这期间变了也不会弄错） */
-  hash: string;
-  /** push：说明 */
-  message: string;
-  /** push：连同没跟踪的文件 */
-  untracked: boolean;
-  /** push：只储藏暂存了的 */
-  staged: boolean;
-  /** apply、pop：连暂存状态一起恢复 */
-  index: boolean;
-  /** push：只储藏这些文件（空 = 全部） */
-  paths: string[];
-}
-
-export interface UpdateAgentGitStashResponse {
-  output: string;
-}
-
-export interface RunAgentGitOperationRequest {
-  id: string;
-  repo: string;
-  /** cherry-pick | revert（commit 是哪个提交）| continue | skip | abort（进行中的合并、变基、拣选、还原） */
-  action: string;
-  commit: string;
-}
-
-export interface RunAgentGitOperationResponse {
-  output: string;
-}
-
-export interface AgentGitCommit {
-  hash: string;
-  shortHash: string;
-  parents: string[];
-  author: string;
-  email: string;
-  date: Date | undefined;
-  subject: string;
-  /** 指向它的分支、标签：HEAD -> main、origin/main、tag: v1.0 */
-  refs: string[];
-}
-
-export interface ListAgentGitLogRequest {
-  id: string;
-  repo: string;
-  skip: number;
-  limit: number;
-  /** 从哪个分支 / 提交往前看（空 = 当前） */
-  ref: string;
-  /** 看所有分支 */
-  all: boolean;
-  /** 只看动过这个文件的（相对仓库） */
-  path: string;
-  /** 在提交说明里搜 */
-  keyword: string;
-}
-
-export interface ListAgentGitLogResponse {
-  commits: AgentGitCommit[];
-  /** 后面还有 */
-  more: boolean;
-}
-
-export interface GetAgentGitCommitRequest {
-  id: string;
-  repo: string;
-  hash: string;
-  /** 是一个储藏：文件列表连同没跟踪的 */
-  stash: boolean;
-}
-
-export interface GetAgentGitCommitResponse {
-  commit:
-    | AgentGitCommit
-    | undefined;
-  /** 说明标题后面的部分 */
-  body: string;
-  committer: string;
-  commitDate: Date | undefined;
-  files: AgentGitFile[];
-}
-
-export interface InitAgentGitRepoRequest {
-  id: string;
-  /** 相对会话目录（空 = 会话目录本身） */
-  path: string;
-}
-
-export interface InitAgentGitRepoResponse {
-}
-
-export interface AgentFileEntry {
-  name: string;
-  path: string;
-  isDir: boolean;
-  size: number;
-  modTime:
-    | Date
-    | undefined;
-  /** 未提交改动的标记：M | A，没有为空 */
-  change: string;
-}
-
-export interface ListAgentSessionFilesRequest {
-  id: string;
-  /** 相对会话目录，空 = 根 */
-  dir: string;
-}
-
-export interface ListAgentSessionFilesResponse {
-  entries: AgentFileEntry[];
-}
-
-export interface ReadAgentSessionFileRequest {
-  id: string;
-  path: string;
-}
-
-export interface ReadAgentSessionFileResponse {
-  path: string;
-  content: string;
-  /** 不是文本或太大时为 true，content 为空 */
-  binary: boolean;
-  tooLarge: boolean;
-  size: number;
-  /** 读到时文件的修改时间（Unix 纳秒）：保存时带回来，期间被别人（Agent）改过就不覆盖 */
-  modTime: number;
-}
-
-export interface AgentFileDownloadsRequest {
-  /** 会话的文件；新会话页还没有会话时给工作区 */
-  sessionId: string;
-  workspaceId: string;
-  /** 相对工作目录（新会话页是工作区目录）的路径，或者绝对路径（要在会话目录、工作目录、附加目录里） */
-  paths: string[];
-  /** paths 相对会话的附件目录：消息附件、工具调用产出的图片（事件里记的 file） */
-  uploads: boolean;
-}
-
-export interface AgentFileDownloads {
-  /** 下载地址（在浏览器里打开），和 paths 一一对应；文件不在或不在能访问的目录里为空 */
-  urls: string[];
-}
-
-export interface AgentUploadRequest {
-  fileName: string;
-  fileSize: number;
-  /** 文件指纹（和文件管理的上传一样算）：同一个文件续传、已经传完的直接用 */
-  hash: string;
-}
-
-export interface SearchAgentFilesRequest {
-  sessionId: string;
-  workspaceId: string;
-  keyword: string;
-}
-
-export interface SearchAgentFilesResponse {
-  paths: string[];
-}
-
-export interface SaveAgentFileRequest {
-  sessionId: string;
-  workspaceId: string;
-  /** 相对会话目录（或工作区目录） */
-  path: string;
-  content: string;
-  /** 新建：文件已经存在时不覆盖 */
-  create: boolean;
-  /** 打开时读到的修改时间：不为 0 且文件之后又被改过时不保存（force 时照样覆盖） */
-  baseModTime: number;
-  force: boolean;
-}
-
-export interface SaveAgentFileResponse {
-  /** 保存后的修改时间，下次保存带回来 */
-  modTime: number;
-  /** 文件在打开之后被改过了，这次没有保存（页面问要覆盖还是重新读） */
-  conflict: boolean;
-}
-
-export interface CreateAgentDirRequest {
-  sessionId: string;
-  workspaceId: string;
-  path: string;
-}
-
-export interface CreateAgentDirResponse {
-}
-
-export interface MoveAgentFileRequest {
-  sessionId: string;
-  workspaceId: string;
-  from: string;
-  /** 新的路径（同一层是改名，换了上级目录是挪位置）；已经有同名的不覆盖 */
-  to: string;
-}
-
-export interface MoveAgentFileResponse {
-}
-
-export interface DeleteAgentFilesRequest {
-  sessionId: string;
-  workspaceId: string;
-  paths: string[];
-}
-
-export interface DeleteAgentFilesResponse {
-}
-
-export interface GetAgentPreviewTokenRequest {
-  sessionId: string;
-  workspaceId: string;
-}
-
-export interface GetAgentPreviewTokenResponse {
-  token: string;
-  /** 过期时间（Unix 秒） */
-  expiresAt: number;
-}
-
-export interface AgentWorkspace {
-  id: string;
-  name: string;
-  path: string;
-  isGit: boolean;
-  branch: string;
-  /** 空 | cloning | failed */
-  cloneStatus: string;
-  cloneError: string;
-  /** 默认模型连带确定供应商和 Agent */
-  runtimeId: string;
-  runtimeName: string;
-  providerId: string;
-  providerName: string;
-  model: string;
-  effort: string;
-  mode: string;
-  modeName: string;
-  mcpIds: string[];
-  sessionCount: number;
-  activeAt:
-    | Date
-    | undefined;
-  /** 目录已经不存在 */
-  missing: boolean;
-  /** api | system */
-  providerKind: string;
-  providerVendor: string;
-  /** 所属用户 */
-  userId: string;
-}
-
-export interface AgentDoc {
-  /** AGENTS.md | CLAUDE.md */
-  name: string;
-  exists: boolean;
-  content: string;
-}
-
-export interface ListAgentWorkspacesRequest {
-  /** 所有人的工作区（Agent 管理页，要有 agent:admin）；默认只有自己的 */
-  all: boolean;
-}
-
-export interface ListAgentWorkspacesResponse {
-  workspaces: AgentWorkspace[];
-  /** all 时这些工作区的主人 */
-  users: AgentUser[];
-}
-
-export interface CreateAgentWorkspaceRequest {
-  /** dir | git */
-  source: string;
-  name: string;
-  /** dir：已有目录；git：克隆到哪（空 = 默认位置） */
-  path: string;
-  gitUrl: string;
-  gitBranch: string;
-  runtimeId: string;
-  providerId: string;
-  model: string;
-  effort: string;
-  mode: string;
-  mcpIds: string[];
-  /** 要写入的项目指令文件 */
-  docs: AgentDoc[];
-}
-
-export interface CreateAgentWorkspaceResponse {
-  workspace: AgentWorkspace | undefined;
-}
-
-export interface UpdateAgentWorkspaceRequest {
-  id: string;
-  name: string;
-  path: string;
-  runtimeId: string;
-  providerId: string;
-  model: string;
-  effort: string;
-  mode: string;
-  mcpIds: string[];
-  docs: AgentDoc[];
-}
-
-export interface UpdateAgentWorkspaceResponse {
-  workspace: AgentWorkspace | undefined;
-}
-
-export interface DeleteAgentWorkspaceRequest {
-  id: string;
-}
-
-export interface DeleteAgentWorkspaceResponse {
-}
-
-export interface AgentDir {
-  name: string;
-  path: string;
-  isGit: boolean;
-  branch: string;
-}
-
-export interface ListAgentDirsRequest {
-  /** 空 = 根（Windows 上是盘符列表） */
-  path: string;
-}
-
-export interface ListAgentDirsResponse {
-  path: string;
-  /** 上一级；已经在根为空 */
-  parent: string;
-  dirs: AgentDir[];
-  /** 克隆仓库的默认上级目录 */
-  cloneBase: string;
-}
-
-export interface BrowseAgentWorkspaceRequest {
-  id: string;
-  dir: string;
-}
-
-export interface BrowseAgentWorkspaceResponse {
-  entries: AgentFileEntry[];
-}
-
-export interface ReadAgentWorkspaceFileRequest {
-  id: string;
-  /** 相对工作区目录 */
-  path: string;
-}
-
-export interface GetAgentDocsRequest {
-  path: string;
-}
-
-export interface GetAgentDocsResponse {
-  docs: AgentDoc[];
-}
-
-/** 推理等级：name 是会话里能选的等级，value 是选中它时实际发给接口的值（空 = 不带这个参数） */
-export interface AgentModelLevel {
-  name: string;
+  target: AgentReviewTarget;
+  /** 分支名、提交哈希或者要求 */
   value: string;
 }
 
-export interface AgentModel {
-  id: string;
-  levels: AgentModelLevel[];
-  /** 最长上下文和最长输出（token 数），启动 Agent 时交给它；新模型默认 1000000 和 128000 */
-  contextWindow: number;
-  maxOutput: number;
+export interface ReviewAgentThreadResponse {
 }
 
-/** 一种供应商类型：通用的兼容接口，或对某一家的专门适配 */
-export interface AgentVendor {
-  /** anthropic（Anthropic 兼容）| openai（OpenAI Responses 兼容）| deepseek（DeepSeek 官方）… */
+export interface CompactAgentThreadRequest {
   id: string;
-  /** 能给哪些协议的 Agent 用：anthropic（Claude 系）| openai（Codex 系） */
-  protocols: string[];
-  /** 官方接口地址；不为空表示地址固定，不用填 */
-  baseUrl: string;
-  /** 能查账户余额 */
-  balance: boolean;
+}
+
+export interface CompactAgentThreadResponse {
+}
+
+export interface GetAgentContextUsageRequest {
+  id: string;
+}
+
+/** 上下文里的一类占用（名字是 Agent 报的） */
+export interface AgentContextCategory {
+  name: string;
+  tokens: number;
+  /** 延迟加载：用到时才进上下文，不算在已用里（Agent 报的） */
+  deferred: boolean;
+}
+
+export interface AgentContextFile {
+  path: string;
+  tokens: number;
+}
+
+export interface AgentContextServer {
+  name: string;
+  tools: number;
+  tokens: number;
+}
+
+/** 上下文已用和窗口大小（token 数，Agent 报的） */
+export interface AgentContextLevel {
+  used: number;
+  window: number;
+}
+
+/** 上下文明细（Agent 报的数） */
+export interface AgentContextUsage {
+  model: string;
+  used: number;
+  /** 能用的窗口（到这里会自动压缩）和模型原始窗口 */
+  window: number;
+  rawWindow: number;
+  autoCompact: boolean;
+  categories: AgentContextCategory[];
+  memoryFiles: AgentContextFile[];
+  servers: AgentContextServer[];
+  percent: number;
+}
+
+export interface AgentGoal {
+  objective: string;
+  status: AgentGoalStatus;
+  /** 0 表示不限 */
+  tokenBudget: number;
+  tokensUsed: number;
+}
+
+export interface SetAgentGoalRequest {
+  id: string;
+  objective: string;
+  tokenBudget: number;
+}
+
+export interface ClearAgentGoalRequest {
+  id: string;
+}
+
+export interface ClearAgentGoalResponse {
+}
+
+export interface RefreshAgentThreadLimitsRequest {
+  id: string;
+}
+
+export interface GetAgentThreadHistoryRequest {
+  id: string;
+  /** 读更早的一页：上一页给的 older；空为最新的一页 */
+  before: string;
+}
+
+export interface GetAgentSubagentHistoryRequest {
+  id: string;
+  /** 派它的那次工具调用的 id（AgentSubagentRun.id） */
+  subagentId: string;
+}
+
+export interface AgentThreadHistory {
+  /** 从旧到新 */
+  events: AgentEvent[];
+  /** 还有更早的记录时，读更早一页带上它（Agent 自己的游标）；读到头了为空 */
+  older: string;
+}
+
+export interface SyncAgentThreadsRequest {
+  /** 空为主目录 */
+  projectId: string;
+}
+
+/** 一个 Agent 没能列出会话 */
+export interface AgentSyncFailure {
+  agentName: string;
+  error: string;
+}
+
+export interface SyncAgentThreadsResponse {
+  added: number;
+  updated: number;
+  failures: AgentSyncFailure[];
+}
+
+/** 会话里的一件事（从 Agent 的记录里读出来的，或者正在跑时推送的）。同一个 id 的条目后来的事件更新前面的。 */
+export interface AgentEvent {
+  time:
+    | Date
+    | undefined;
+  /** 属于哪个子 Agent（主会话为空） */
+  parent: string;
+  /** Agent 那边的位置：用户消息上是退回、复刻到这条消息之前时 Agent 接到哪里，别的是 Agent 那边这条消息的 id */
+  ref: string;
+  user?: AgentUserMessage | undefined;
+  text?: AgentText | undefined;
+  thought?: AgentText | undefined;
+  tool?: AgentToolCall | undefined;
+  plan?: AgentPlan | undefined;
+  request?: AgentRequest | undefined;
+  requestUpdate?: AgentRequestUpdate | undefined;
+  subagent?: AgentSubagentRun | undefined;
+  relay?: AgentRelay | undefined;
+  hook?: AgentHookRun | undefined;
+  turn?: AgentTurn | undefined;
+  notice?: AgentNotice | undefined;
+  review?: AgentReview | undefined;
+  goal?: AgentGoal | undefined;
+}
+
+export interface AgentUserMessage {
+  /** Agent 那边这条消息的 id */
+  id: string;
+  text: string;
+  /** 带的文件：上传的附件，和引用的工作目录里的文件、文件夹 */
+  attachments: AgentMessageAttachment[];
+  /** 插进正在进行的一轮 */
+  steer: boolean;
+  /** Agent 给的 id 和发出时页面上用的不一样时，发出时用的那个（页面把那一条换成这一条） */
+  localId: string;
+}
+
+/** 消息带的一个文件，从 Agent 自己记录里的写法读出来：上传的图片带着内容（显示缩略图），其余的只有名字和位置 */
+export interface AgentMessageAttachment {
+  name: string;
+  /** 在服务器上的位置（绝对路径）；只有内容的图片为空 */
+  path: string;
+  mediaType: string;
+  data: Uint8Array;
+  /** 引用的几行（都为 0 是整个文件） */
+  lineFrom: number;
+  lineTo: number;
+}
+
+export interface AgentText {
+  id: string;
+  text: string;
+  /** Agent 报的用时（毫秒） */
+  durationMs: number;
 }
 
 /**
- * 第三方接口（官方账号由用户自己在服务器上登录，见运行时的检查）。属于添加它的人，只有他自己用得上；
- * 管理员在 Agent 管理页加的是共享的，共享给所有人或指定的人，被共享到的人只能用、看不到密钥和环境变量
+ * Agent 自己把一条命令拆成的一步（Codex 的 commandActions，原样）：类型（read、listFiles、search、unknown）、
+ * 这一步的命令、涉及的路径、搜的内容、读的文件名
  */
-export interface AgentProvider {
-  id: string;
-  /** 供应商类型（AgentVendor.id），创建后不能改 */
-  vendor: string;
-  name: string;
-  /** ok | bad | untested */
-  status: string;
-  statusText: string;
-  /** 用户填的接口地址；地址固定的类型为空 */
-  baseUrl: string;
-  /** 只写；更新时留空表示保留原值 */
-  apiKey: string;
-  /** 脱敏后的后四位 */
-  apiKeyTail: string;
-  models: AgentModel[];
-  mainModel: string;
-  fastModel: string;
-  env: AgentKV[];
-  testLatencyMs: number;
-  testedAt:
-    | Date
-    | undefined;
-  /** 所属用户；共享的是 @shared */
-  userId: string;
-  /**
-   * 共享范围：空 = 只有主人自己用；all = 所有人；users = share_user_ids 里的人。
-   * 共享的只能在 Agent 管理页里（要有 agent:admin）新建和修改，别人那里只能用
-   */
-  share: string;
-  shareUserIds: string[];
-  /** 用这个接口的会话、测试、拉模型、查余额都走的代理（只有 Linux 能配）；不传或 type 为空是不走代理 */
-  proxy: AgentProxy | undefined;
-}
-
-/** 代理：配了之后 Agent 的进程（连同它启动的所有子进程）关在只经这个节点联网的沙箱里，看到的时区和语言是这里配的（只有 Linux） */
-export interface AgentProxy {
-  /**
-   * 节点：分享链接（vless://、vmess://、trojan://、ss://、hysteria2://、hy2://、hysteria://、tuic://、anytls://、wireguard://、socks5://）
-   * 或 sing-box 的出站 JSON；空 = 不走代理。里面有密钥，只给能改的人
-   */
-  node: string;
-  /** 只读：协议（sing-box 的 type）和节点的「主机:端口」 */
-  protocol: string;
-  server: string;
-  /** 沙箱里的时区（IANA 名称，如 America/Los_Angeles）；空 = 跟服务器一样 */
-  timezone: string;
-  /** 沙箱里的语言区域（如 en_US.UTF-8）；空 = 跟服务器一样 */
-  locale: string;
-}
-
-export interface ListAgentProvidersRequest {
-  /** 所有人的第三方接口（Agent 管理页，要有 agent:admin）；默认是自己的，加上共享给自己的 */
-  all: boolean;
-}
-
-export interface ListAgentProvidersResponse {
-  providers: AgentProvider[];
-  /** 能添加的供应商类型 */
-  vendors: AgentVendor[];
-  /** all 时这些接口的主人和共享给的人 */
-  users: AgentUser[];
-  /** 这台服务器的沙箱（配代理要用） */
-  sandbox: AgentSandbox | undefined;
-}
-
-/** 沙箱：配了代理的 Agent 在里面跑，只经代理联网（只有 Linux） */
-export interface AgentSandbox {
-  /** 这个系统能不能用沙箱（只有 Linux）；不能时页面上不显示代理 */
-  supported: boolean;
-  /** Linux 上现在建不了沙箱的原因（比如没有以 root 运行） */
-  unavailable: string;
-  /** 已下载的 sing-box 版本；空 = 还没下载 */
-  singBoxVersion: string;
-  /** 正在下载或更新 sing-box */
-  installing: boolean;
-}
-
-export interface CreateAgentProviderRequest {
-  provider: AgentProvider | undefined;
-}
-
-export interface CreateAgentProviderResponse {
-  provider: AgentProvider | undefined;
-}
-
-export interface UpdateAgentProviderRequest {
-  id: string;
-  provider: AgentProvider | undefined;
-}
-
-export interface UpdateAgentProviderResponse {
-  provider: AgentProvider | undefined;
-}
-
-export interface DeleteAgentProviderRequest {
-  id: string;
-}
-
-export interface DeleteAgentProviderResponse {
-}
-
-export interface TestAgentProviderRequest {
-  id: string;
-  /** 表单草稿；有它就测草稿 */
-  draft:
-    | AgentProvider
-    | undefined;
-  /** 发给模型的消息；空 = hello */
-  message: string;
-}
-
-/** 一种协议的测试结果 */
-export interface AgentProviderTestResult {
-  /** anthropic | openai */
-  protocol: string;
-  ok: boolean;
-  /** 失败的原因 */
-  error: string;
-  latencyMs: number;
-  /** 模型回的文字（不含思考过程） */
-  reply: string;
-  inputTokens: number;
-  outputTokens: number;
-}
-
-export interface TestAgentProviderResponse {
-  /** 用的哪个模型 */
-  model: string;
-  /** 供应商给的每种协议一条 */
-  results: AgentProviderTestResult[];
-}
-
-export interface FetchAgentProviderModelsRequest {
-  id: string;
-  /** 供应商类型（AgentVendor.id） */
-  vendor: string;
-  baseUrl: string;
-  apiKey: string;
-  /** 表单里的代理（密码留空用已保存的）；不传或 type 为空是不走代理 */
-  proxy: AgentProxy | undefined;
-}
-
-export interface FetchAgentProviderModelsResponse {
-  /** 接口给了才有推理等级、最长上下文和最长输出（没给的为空或 0） */
-  models: AgentModel[];
-}
-
-/** 一种币种的余额；金额是接口给的十进制字符串 */
-export interface AgentBalance {
-  currency: string;
-  total: string;
-  /** 赠送的 */
-  granted: string;
-  /** 充值的 */
-  toppedUp: string;
-}
-
-export interface GetAgentProviderBalanceRequest {
-  id: string;
-}
-
-export interface GetAgentProviderBalanceResponse {
-  /** 查询失败的原因；不为空时其余字段无意义 */
-  error: string;
-  /** 余额够不够继续调用 */
-  available: boolean;
-  balances: AgentBalance[];
-}
-
-export interface AgentMcpServer {
-  id: string;
-  name: string;
-  description: string;
-  /** stdio | http */
-  transport: string;
+export interface AgentCommandAction {
+  type: string;
   command: string;
-  args: string[];
-  env: AgentSecretKV[];
-  url: string;
-  headers: AgentSecretKV[];
-  defaultOn: boolean;
-  /** ok | fail | untested */
-  status: string;
-  statusText: string;
-  toolCount: number;
-  testedAt:
-    | Date
-    | undefined;
-  /** 所属用户；共享的是 @shared */
-  userId: string;
-  /**
-   * 共享范围：空 = 只有主人自己用；all = 所有人；users = share_user_ids 里的人。
-   * 共享的只能在Agent 管理页里（要有 agent:admin）新建和修改，别人那里只能用
-   */
-  share: string;
-  shareUserIds: string[];
-}
-
-export interface ListAgentMcpServersRequest {
-  /** 所有人的 MCP 服务器（Agent 管理页，要有 agent:admin）；默认是自己的，加上共享给自己的 */
-  all: boolean;
-}
-
-export interface ListAgentMcpServersResponse {
-  servers: AgentMcpServer[];
-  /** all 时这些服务器的主人和共享给的人 */
-  users: AgentUser[];
-}
-
-export interface CreateAgentMcpServerRequest {
-  server: AgentMcpServer | undefined;
-}
-
-export interface CreateAgentMcpServerResponse {
-  server: AgentMcpServer | undefined;
-}
-
-export interface UpdateAgentMcpServerRequest {
-  id: string;
-  server: AgentMcpServer | undefined;
-}
-
-export interface UpdateAgentMcpServerResponse {
-  server: AgentMcpServer | undefined;
-}
-
-export interface DeleteAgentMcpServerRequest {
-  id: string;
-}
-
-export interface DeleteAgentMcpServerResponse {
-}
-
-export interface SetAgentMcpDefaultRequest {
-  id: string;
-  defaultOn: boolean;
-}
-
-export interface SetAgentMcpDefaultResponse {
-}
-
-export interface ImportAgentMcpServersRequest {
-  json: string;
-  /** 导入成共享的（Agent 管理页，要有 agent:admin）：all | users；空是导入成自己的 */
-  share: string;
-  shareUserIds: string[];
-}
-
-export interface ImportAgentMcpServersResponse {
-  servers: AgentMcpServer[];
-}
-
-export interface AgentSkill {
-  id: string;
-  name: string;
-  description: string;
-  /** local（在这里写的）| git | zip | dir */
-  source: string;
-  enabled: boolean;
-  fileCount: number;
-  /** 所属用户；共享的是 @shared */
-  userId: string;
-  /**
-   * 共享范围：空 = 只有主人自己用；all = 所有人；users = share_user_ids 里的人。
-   * 共享的只能在Agent 管理页里（要有 agent:admin）新建和修改，别人那里只能用
-   */
-  share: string;
-  shareUserIds: string[];
-}
-
-export interface AgentSkillFile {
   path: string;
-  content: string;
-  /** 不是文本，只保留不编辑 */
-  binary: boolean;
-}
-
-export interface ListAgentSkillsRequest {
-  /** 只要启用着的 */
-  enabled: boolean;
-  /** 所有人的技能（Agent 管理页，要有 agent:admin）；默认是自己的，加上共享给自己的 */
-  all: boolean;
-}
-
-export interface ListAgentSkillsResponse {
-  skills: AgentSkill[];
-  /** all 时这些技能的主人和共享给的人 */
-  users: AgentUser[];
-}
-
-export interface GetAgentSkillRequest {
-  id: string;
-}
-
-export interface GetAgentSkillResponse {
-  skill: AgentSkill | undefined;
-  files: AgentSkillFile[];
-}
-
-export interface CreateAgentSkillRequest {
+  query: string;
   name: string;
+}
+
+export interface AgentToolCall {
+  id: string;
+  kind: AgentToolKind;
+  /** Agent 报的工具名（MCP 工具是 服务器/工具） */
+  name: string;
+  status: AgentToolStatus;
   description: string;
-  enabled: boolean;
-  files: AgentSkillFile[];
-  /** 新建成共享的（Agent 管理页，要有 agent:admin）：all | users；空是自己的 */
-  share: string;
-  shareUserIds: string[];
-}
-
-export interface CreateAgentSkillResponse {
-  skill: AgentSkill | undefined;
-}
-
-export interface UpdateAgentSkillRequest {
-  id: string;
-  name: string;
-  description: string;
-  enabled: boolean;
-  files: AgentSkillFile[];
-  /** 共享的技能才看：改共享范围（all | users） */
-  share: string;
-  shareUserIds: string[];
-}
-
-export interface UpdateAgentSkillResponse {
-  skill: AgentSkill | undefined;
-}
-
-export interface DeleteAgentSkillRequest {
-  id: string;
-}
-
-export interface DeleteAgentSkillResponse {
-}
-
-export interface SetAgentSkillEnabledRequest {
-  id: string;
-  enabled: boolean;
-}
-
-export interface SetAgentSkillEnabledResponse {
-}
-
-export interface ImportAgentSkillRequest {
-  /** zip（上传的压缩包）| url（压缩包下载链接）| git | dir */
-  source: string;
-  /** 下载链接、git 地址或服务器上的目录 */
-  location: string;
-  /** 导入成共享的（Agent 管理页，要有 agent:admin）：all | users；空是导入成自己的 */
-  share: string;
-  shareUserIds: string[];
-  /** zip：上传（CreateAgentUpload）的 id */
-  uploadId: string;
-}
-
-export interface ImportAgentSkillResponse {
-  skills: AgentSkill[];
-}
-
-export interface ListAgentUsersRequest {
-}
-
-export interface ListAgentUsersResponse {
-  users: AgentUser[];
-}
-
-export interface AgentRuntime {
-  id: string;
-  name: string;
-  /** 检测出的系别：claude | codex | antigravity | custom（按 Agent 自报的名字，不看是哪一条） */
-  kind: string;
-  /** Momoko 下载并更新 */
-  managed: boolean;
   command: string;
-  ready: boolean;
-  /** Agent 自报的名字和版本（agentInfo） */
-  agentName: string;
-  error: string;
-  detectedAt:
-    | Date
-    | undefined;
-  /** 有进程在跑的会话数 */
-  activeSessions: number;
-  /** 正在下载或更新 */
-  installing: boolean;
-  caps:
-    | AgentCapabilities
-    | undefined;
-  /** 服务器上已有的登录（没有为空）：账号名称和说明 */
-  authLabel: string;
-  /** 内置的两条（Claude Code、Codex）：不能移除，命令固定 */
-  builtin: boolean;
-  /** 能「Momoko 下载并更新」：只有带单文件发行包的（Claude Code） */
-  canInstall: boolean;
-  agentVersion: string;
-  authDetail: string;
-  /** 最近一次检查时服务器上已经登录（能开会话）；没登录时选择器里没有「服务器上的登录」 */
-  loggedIn: boolean;
-  /** 检查时 Agent 给的模型和每个模型的推理强度 */
-  models: AgentModelOption[];
-  /** 启动参数（command 是可执行文件） */
-  args: string[];
-  /** 服务器上的登录走的代理（只有 Linux 能配） */
-  proxy:
-    | AgentProxy
-    | undefined;
-  /** 能在页面上的终端里登录（有登录命令） */
-  canLogin: boolean;
+  /** 读、改、搜索涉及的文件 */
+  paths: string[];
+  /** 搜索的内容、网页搜索词、页面里找的字 */
+  query: string;
+  url: string;
+  webAction: AgentWebAction;
+  /** 输出（只留最后一段） */
+  output: string;
+  /** 改文件的 diff */
+  diff: string;
+  exitCode: number;
+  hasExitCode: boolean;
+  durationMs: number;
+  /** 后台任务的 id（能停的） */
+  taskId: string;
+  /** 命令：Agent 自己拆成的几步（报时） */
+  actions: AgentCommandAction[];
+  /** 转到后台的命令把输出写在哪个文件（Agent 给的，跑着时就有）：页面按文件打开看 */
+  outputFile: string;
 }
 
-export interface AgentRunSettings {
-  maxProcesses: number;
-  /** 0 = 不自动结束 */
-  idleMinutes: number;
+export interface AgentPlanStep {
+  text: string;
+  status: AgentPlanStepStatus;
 }
 
-export interface ListAgentRuntimesRequest {
-}
-
-export interface ListAgentRuntimesResponse {
-  runtimes: AgentRuntime[];
-  settings:
-    | AgentRunSettings
-    | undefined;
-  /** 这台服务器的沙箱（配代理要用） */
-  sandbox: AgentSandbox | undefined;
-}
-
-export interface SetAgentRuntimeModeRequest {
-  id: string;
-  managed: boolean;
-}
-
-export interface SetAgentRuntimeModeResponse {
-  runtime: AgentRuntime | undefined;
-}
-
-export interface DetectAgentRuntimeRequest {
+export interface AgentPlan {
+  steps: AgentPlanStep[];
+  /** 同一份计划后来的更新用同一个 id */
   id: string;
 }
 
-export interface DetectAgentRuntimeResponse {
-  runtime: AgentRuntime | undefined;
-}
-
-/** 服务器上的登录里一个模型在管理页的设置 */
-export interface AgentRuntimeModelSetting {
-  model: string;
-  /** token 数，0 = 用 Agent 自己的 */
-  contextWindow: number;
-  maxOutput: number;
-  /** 会话里能选的推理等级：name 是显示的名字，value 是交给 Agent 的取值（空则同 name） */
-  levels: AgentModelLevel[];
-}
-
-export interface SetAgentRuntimeModelsRequest {
-  id: string;
-  models: AgentRuntimeModelSetting[];
-}
-
-export interface SetAgentRuntimeModelsResponse {
-  runtime: AgentRuntime | undefined;
-}
-
-export interface GetAgentRuntimeModelLevelsRequest {
-  id: string;
-  model: string;
-}
-
-export interface GetAgentRuntimeModelLevelsResponse {
-  /** name 是 Agent 给的名字，value 是它的取值 */
-  levels: AgentModelLevel[];
-}
-
-export interface UpdateAgentRuntimeRequest {
-  id: string;
-}
-
-export interface UpdateAgentRuntimeResponse {
-  runtime:
-    | AgentRuntime
-    | undefined;
-  /** 已安装的版本和最新版本；读不到为空 */
-  current: string;
-  latest: string;
-  updated: boolean;
-}
-
-export interface CreateAgentRuntimeRequest {
-  name: string;
-  command: string;
-}
-
-export interface CreateAgentRuntimeResponse {
-  runtime: AgentRuntime | undefined;
-}
-
-export interface DeleteAgentRuntimeRequest {
-  id: string;
-}
-
-export interface DeleteAgentRuntimeResponse {
-}
-
-export interface UpdateAgentRunSettingsRequest {
-  settings: AgentRunSettings | undefined;
-}
-
-export interface UpdateAgentRunSettingsResponse {
-  settings: AgentRunSettings | undefined;
-}
-
-export interface SetAgentRuntimeProxyRequest {
-  id: string;
-  /** 不传或 type 为空是不走代理 */
-  proxy: AgentProxy | undefined;
-}
-
-export interface SetAgentRuntimeProxyResponse {
-  runtime: AgentRuntime | undefined;
-}
-
-export interface TestAgentProxyRequest {
-  proxy:
-    | AgentProxy
-    | undefined;
-  /** 给哪个官方账户（运行时 id）或第三方接口（供应商 id）配的：决定连去哪里，密码留空时用它已保存的 */
-  runtimeId: string;
-  providerId: string;
-  /** 第三方接口还没保存时：类型和接口地址 */
-  vendor: string;
-  baseUrl: string;
-}
-
-export interface TestAgentProxyResponse {
-  ok: boolean;
-  error: string;
-  latencyMs: number;
-  /** 请求的是哪里 */
+export interface AgentPermission {
+  kind: AgentPermissionKind;
+  /** 主机或路径 */
   target: string;
 }
 
-export interface UpdateAgentSandboxRequest {
+export interface AgentQuestionOption {
+  label: string;
+  description: string;
 }
 
-export interface UpdateAgentSandboxResponse {
-  sandbox:
-    | AgentSandbox
-    | undefined;
-  /** 原来的版本（没下载过为空）和最新版本 */
-  current: string;
-  latest: string;
-  updated: boolean;
+export interface AgentQuestion {
+  id: string;
+  /** 短标题 */
+  header: string;
+  text: string;
+  options: AgentQuestionOption[];
+  multiple: boolean;
+  /** 能自己写答案 */
+  other: boolean;
 }
 
-export interface AgentNotifyChannel {
-  /** discord | telegram | feishu | qq */
-  kind: string;
-  configured: boolean;
-  enabled: boolean;
-  /** 配置项；密钥类只返回脱敏值，保存时留空表示保留原值 */
-  fields: { [key: string]: string };
+export interface AgentRequest {
+  id: string;
+  kind: AgentRequestKind;
+  tool: string;
+  command: string;
+  path: string;
+  diff: string;
+  reason: string;
+  /** 能选的回应 */
+  decisions: AgentDecision[];
+  /** 「总是允许」会写进去的规则 */
+  rule: string;
+  /** 计划正文 */
+  plan: string;
+  questions: AgentQuestion[];
+  permissions: AgentPermission[];
 }
 
-export interface AgentNotifyChannel_FieldsEntry {
-  key: string;
-  value: string;
+export interface AgentAnswer {
+  questionId: string;
+  values: string[];
 }
 
-export interface AgentNotifyEvents {
-  /** 等待批准时 */
-  ask: boolean;
-  /** 一轮结束时 */
-  done: boolean;
-  /** 出错时 */
-  error: boolean;
+export interface AgentRequestUpdate {
+  id: string;
+  outcome: AgentRequestOutcome;
+  decision: AgentDecision;
+  answers: AgentAnswer[];
+  /** 计划接着改的意见 */
+  feedback: string;
+  granted: AgentPermission[];
+  scope: AgentPermissionScope;
 }
 
-export interface GetAgentNotifyRequest {
+export interface RespondAgentRequestRequest {
+  id: string;
+  requestId: string;
+  decision: AgentDecision;
+  answers: AgentAnswer[];
+  feedback: string;
+  granted: AgentPermission[];
+  scope: AgentPermissionScope;
 }
 
-export interface GetAgentNotifyResponse {
-  events: AgentNotifyEvents | undefined;
-  channels: AgentNotifyChannel[];
+export interface RespondAgentRequestResponse {
 }
 
-export interface UpdateAgentNotifyEventsRequest {
-  events: AgentNotifyEvents | undefined;
-}
-
-export interface UpdateAgentNotifyEventsResponse {
-}
-
-export interface SaveAgentNotifyChannelRequest {
-  kind: string;
-  fields: { [key: string]: string };
-}
-
-export interface SaveAgentNotifyChannelRequest_FieldsEntry {
-  key: string;
-  value: string;
-}
-
-export interface SaveAgentNotifyChannelResponse {
-  channel: AgentNotifyChannel | undefined;
-}
-
-export interface SetAgentNotifyChannelEnabledRequest {
-  kind: string;
-  enabled: boolean;
-  /** 别人的（Agent 管理页，要有 agent:admin）；空是自己的 */
-  userId: string;
-}
-
-export interface SetAgentNotifyChannelEnabledResponse {
-}
-
-export interface DeleteAgentNotifyChannelRequest {
-  kind: string;
-  /** 别人的（Agent 管理页，要有 agent:admin）；空是自己的 */
-  userId: string;
-}
-
-export interface DeleteAgentNotifyChannelResponse {
-}
-
-/** 一个人的通知设置（Agent 管理页） */
-export interface AgentNotifyOwner {
-  userId: string;
-  events:
-    | AgentNotifyEvents
-    | undefined;
-  /** 只有设置过的通知方式 */
-  channels: AgentNotifyChannel[];
-}
-
-export interface ListAgentNotifyRequest {
-}
-
-export interface ListAgentNotifyResponse {
-  items: AgentNotifyOwner[];
-  users: AgentUser[];
-}
-
-export interface TestAgentNotifyChannelRequest {
-  kind: string;
-  fields: { [key: string]: string };
-}
-
-export interface TestAgentNotifyChannelRequest_FieldsEntry {
-  key: string;
-  value: string;
-}
-
-export interface TestAgentNotifyChannelResponse {
-}
-
-export interface PublicAgentApprovalRequest {
-  token: string;
-}
-
-export interface PublicAgentApprovalResponse {
-  sessionTitle: string;
-  runtimeName: string;
-  workspaceName: string;
-  /** 要批准的事：工具标题和命令 */
+/** 主会话派出的一个子 Agent（id 是它在主会话里的那次工具调用） */
+export interface AgentSubagentRun {
+  id: string;
   title: string;
-  detail: string;
-  options: AgentChoice[];
-  /** pending | resolved | expired */
-  state: string;
-  /** 已回答时选中的选项名 */
-  outcome: string;
+  /** 用的子智能体定义 */
+  definition: string;
+  status: AgentSubagentStatus;
+  /** 一句话进度 */
+  progress: string;
+  durationMs: number;
+  /** 能停时的任务 id */
+  taskId: string;
 }
 
-export interface PublicResolveAgentApprovalRequest {
-  token: string;
-  optionId: string;
+/** 子 Agent 交回主会话的话 */
+export interface AgentRelay {
+  subagentId: string;
+  text: string;
 }
 
-export interface PublicResolveAgentApprovalResponse {
+export interface AgentHookRun {
+  id: string;
+  event: AgentHookEvent;
+  name: string;
+  status: AgentHookStatus;
+  output: string;
+  exitCode: number;
+}
+
+export interface AgentUsage {
+  input: number;
+  output: number;
+  cacheRead: number;
+  cacheWrite: number;
+  reasoning: number;
+}
+
+/** 一轮结束 */
+export interface AgentTurn {
+  /** 这一轮开头的用户消息 */
+  messageId: string;
+  status: AgentTurnStatus;
+  error: string;
+  durationMs: number;
+  /** Agent 报的用量 */
+  usage:
+    | AgentUsage
+    | undefined;
+  /** 这一轮改过的文件 */
+  files: string[];
+  /** 到这一轮为止的花费（Agent 估算，美元） */
+  costUsd: number;
+  /** 上下文用了百分之多少（Agent 报时） */
+  contextPercent: number;
+  /** Agent 那边这一轮的 id（退回对话时用） */
+  ref: string;
+  /** 花在请求模型上的时间（算输出速度用；Agent 不报时为 0，用整轮的时间） */
+  apiDurationMs: number;
+  /** 出错时 Agent 报的错误类型（Codex 的 codexErrorInfo，比如 badRequest、usageLimitExceeded；不报时为空） */
+  errorKind: string;
+  /** 出错时上游接口的 HTTP 状态码（Agent 报时） */
+  errorStatus: number;
+}
+
+export interface AgentNotice {
+  kind: AgentNoticeKind;
+  text: string;
+  /** 涉及的文件数、百分比等 */
+  count: number;
+}
+
+export interface AgentReview {
+  target: AgentReviewTarget;
+  value: string;
+  /** Agent 给的审查结果（Markdown） */
+  text: string;
+}
+
+/** 不落库的文字流：之后会有完整的 text、thought 或 tool 事件 */
+export interface AgentDelta {
+  itemId: string;
+  parent: string;
+  kind: AgentDeltaKind;
+  text: string;
+}
+
+export interface AgentQueuedMessage {
+  id: string;
+  text: string;
+}
+
+/** 进程在跑时会话现在的状态 */
+export interface AgentLiveState {
+  status: AgentRunStatus;
+  queue: AgentQueuedMessage[];
+  /** 下一句建议 */
+  suggestion: string;
+  /** 会话中可用的命令 */
+  commands: AgentCommand[];
+  /** 进程报的模型、模式 */
+  models: AgentModel[];
+  modes: AgentMode[];
+  /** 上下文用了多少（Agent 报的数） */
+  context: AgentContextLevel | undefined;
+  goal:
+    | AgentGoal
+    | undefined;
+  /** 现在的花费（Agent 估算，美元） */
+  costUsd: number;
+  /** 等回应的请求（带 parent 和 request 的事件），先后按 Agent 发来的顺序 */
+  requests: AgentEvent[];
+  /** 这个会话到现在一共用的 token（Agent 报的累计数；不报累计的 Agent 没有） */
+  usage: AgentUsage | undefined;
+}
+
+export interface AgentStreamMessage {
+  threadId: string;
+  event?: AgentEvent | undefined;
+  delta?: AgentDelta | undefined;
+  state?:
+    | AgentLiveState
+    | undefined;
+  /** 会话列表变了 */
+  threadsChanged?:
+    | boolean
+    | undefined;
+  /** 记录变了（退回、复刻），要重新读 */
+  reload?:
+    | boolean
+    | undefined;
+  /** 一个 Agent 的官方账号的用量限额变了（Agent 随回复报的，或者刚刷新的） */
+  limitsChanged?: AgentLimitsChanged | undefined;
+}
+
+/** Agent 的官方账号的用量限额（存在 Agent 的检测结果里，设置和工作区看的是同一份） */
+export interface AgentLimitsChanged {
+  agentId: string;
+  limits: AgentLimits | undefined;
+}
+
+export const AgentThread: MessageFns<AgentThread> = {
+  fromJSON(object: any): AgentThread {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      agentId: isSet(object.agentId)
+        ? globalThis.String(object.agentId)
+        : isSet(object.agent_id)
+        ? globalThis.String(object.agent_id)
+        : "",
+      agentName: isSet(object.agentName)
+        ? globalThis.String(object.agentName)
+        : isSet(object.agent_name)
+        ? globalThis.String(object.agent_name)
+        : "",
+      adapter: isSet(object.adapter) ? agentAdapterFromJSON(object.adapter) : AgentAdapter.AGENT_ADAPTER_UNSPECIFIED,
+      projectId: isSet(object.projectId)
+        ? globalThis.String(object.projectId)
+        : isSet(object.project_id)
+        ? globalThis.String(object.project_id)
+        : "",
+      projectName: isSet(object.projectName)
+        ? globalThis.String(object.projectName)
+        : isSet(object.project_name)
+        ? globalThis.String(object.project_name)
+        : "",
+      cwd: isSet(object.cwd) ? globalThis.String(object.cwd) : "",
+      account: isSet(object.account) ? AgentAccountRef.fromJSON(object.account) : undefined,
+      accountName: isSet(object.accountName)
+        ? globalThis.String(object.accountName)
+        : isSet(object.account_name)
+        ? globalThis.String(object.account_name)
+        : "",
+      options: isSet(object.options) ? AgentOptions.fromJSON(object.options) : undefined,
+      servers: globalThis.Array.isArray(object?.servers)
+        ? object.servers.map((e: any) => globalThis.String(e))
+        : [],
+      budgetUsd: isSet(object.budgetUsd)
+        ? globalThis.Number(object.budgetUsd)
+        : isSet(object.budget_usd)
+        ? globalThis.Number(object.budget_usd)
+        : 0,
+      pinned: isSet(object.pinned) ? globalThis.Boolean(object.pinned) : false,
+      archived: isSet(object.archived) ? globalThis.Boolean(object.archived) : false,
+      status: isSet(object.status)
+        ? agentRunStatusFromJSON(object.status)
+        : AgentRunStatus.AGENT_RUN_STATUS_UNSPECIFIED,
+      live: isSet(object.live) ? globalThis.Boolean(object.live) : false,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      forkedFrom: isSet(object.forkedFrom)
+        ? globalThis.String(object.forkedFrom)
+        : isSet(object.forked_from)
+        ? globalThis.String(object.forked_from)
+        : "",
+      waiting: isSet(object.waiting)
+        ? agentRequestKindFromJSON(object.waiting)
+        : AgentRequestKind.AGENT_REQUEST_KIND_UNSPECIFIED,
+    };
+  },
+
+  toJSON(message: AgentThread): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.agentId !== "") {
+      obj.agentId = message.agentId;
+    }
+    if (message.agentName !== "") {
+      obj.agentName = message.agentName;
+    }
+    if (message.adapter !== AgentAdapter.AGENT_ADAPTER_UNSPECIFIED) {
+      obj.adapter = agentAdapterToJSON(message.adapter);
+    }
+    if (message.projectId !== "") {
+      obj.projectId = message.projectId;
+    }
+    if (message.projectName !== "") {
+      obj.projectName = message.projectName;
+    }
+    if (message.cwd !== "") {
+      obj.cwd = message.cwd;
+    }
+    if (message.account !== undefined) {
+      obj.account = AgentAccountRef.toJSON(message.account);
+    }
+    if (message.accountName !== "") {
+      obj.accountName = message.accountName;
+    }
+    if (message.options !== undefined) {
+      obj.options = AgentOptions.toJSON(message.options);
+    }
+    if (message.servers?.length) {
+      obj.servers = message.servers;
+    }
+    if (message.budgetUsd !== 0) {
+      obj.budgetUsd = floatToJson(message.budgetUsd);
+    }
+    if (message.pinned !== false) {
+      obj.pinned = message.pinned;
+    }
+    if (message.archived !== false) {
+      obj.archived = message.archived;
+    }
+    if (message.status !== AgentRunStatus.AGENT_RUN_STATUS_UNSPECIFIED) {
+      obj.status = agentRunStatusToJSON(message.status);
+    }
+    if (message.live !== false) {
+      obj.live = message.live;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.forkedFrom !== "") {
+      obj.forkedFrom = message.forkedFrom;
+    }
+    if (message.waiting !== AgentRequestKind.AGENT_REQUEST_KIND_UNSPECIFIED) {
+      obj.waiting = agentRequestKindToJSON(message.waiting);
+    }
+    return obj;
+  },
+};
+
+export const ListAgentThreadsRequest: MessageFns<ListAgentThreadsRequest> = {
+  fromJSON(object: any): ListAgentThreadsRequest {
+    return { archived: isSet(object.archived) ? globalThis.Boolean(object.archived) : false };
+  },
+
+  toJSON(message: ListAgentThreadsRequest): unknown {
+    const obj: any = {};
+    if (message.archived !== false) {
+      obj.archived = message.archived;
+    }
+    return obj;
+  },
+};
+
+export const ListAgentThreadsResponse: MessageFns<ListAgentThreadsResponse> = {
+  fromJSON(object: any): ListAgentThreadsResponse {
+    return {
+      threads: globalThis.Array.isArray(object?.threads)
+        ? object.threads.map((e: any) => AgentThread.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListAgentThreadsResponse): unknown {
+    const obj: any = {};
+    if (message.threads?.length) {
+      obj.threads = message.threads.map((e) => AgentThread.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const GetAgentThreadRequest: MessageFns<GetAgentThreadRequest> = {
+  fromJSON(object: any): GetAgentThreadRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetAgentLiveStateRequest: MessageFns<GetAgentLiveStateRequest> = {
+  fromJSON(object: any): GetAgentLiveStateRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetAgentLiveStateRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const AgentAttachment: MessageFns<AgentAttachment> = {
+  fromJSON(object: any): AgentAttachment {
+    return {
+      uploadId: isSet(object.uploadId)
+        ? globalThis.String(object.uploadId)
+        : isSet(object.upload_id)
+        ? globalThis.String(object.upload_id)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      lineFrom: isSet(object.lineFrom)
+        ? globalThis.Number(object.lineFrom)
+        : isSet(object.line_from)
+        ? globalThis.Number(object.line_from)
+        : 0,
+      lineTo: isSet(object.lineTo)
+        ? globalThis.Number(object.lineTo)
+        : isSet(object.line_to)
+        ? globalThis.Number(object.line_to)
+        : 0,
+    };
+  },
+
+  toJSON(message: AgentAttachment): unknown {
+    const obj: any = {};
+    if (message.uploadId !== "") {
+      obj.uploadId = message.uploadId;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.lineFrom !== 0) {
+      obj.lineFrom = Math.round(message.lineFrom);
+    }
+    if (message.lineTo !== 0) {
+      obj.lineTo = Math.round(message.lineTo);
+    }
+    return obj;
+  },
+};
+
+export const CreateAgentThreadRequest: MessageFns<CreateAgentThreadRequest> = {
+  fromJSON(object: any): CreateAgentThreadRequest {
+    return {
+      agentId: isSet(object.agentId)
+        ? globalThis.String(object.agentId)
+        : isSet(object.agent_id)
+        ? globalThis.String(object.agent_id)
+        : "",
+      projectId: isSet(object.projectId)
+        ? globalThis.String(object.projectId)
+        : isSet(object.project_id)
+        ? globalThis.String(object.project_id)
+        : "",
+      account: isSet(object.account) ? AgentAccountRef.fromJSON(object.account) : undefined,
+      options: isSet(object.options) ? AgentOptions.fromJSON(object.options) : undefined,
+      servers: globalThis.Array.isArray(object?.servers)
+        ? object.servers.map((e: any) => globalThis.String(e))
+        : [],
+      budgetUsd: isSet(object.budgetUsd)
+        ? globalThis.Number(object.budgetUsd)
+        : isSet(object.budget_usd)
+        ? globalThis.Number(object.budget_usd)
+        : 0,
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      attachments: globalThis.Array.isArray(object?.attachments)
+        ? object.attachments.map((e: any) => AgentAttachment.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: CreateAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.agentId !== "") {
+      obj.agentId = message.agentId;
+    }
+    if (message.projectId !== "") {
+      obj.projectId = message.projectId;
+    }
+    if (message.account !== undefined) {
+      obj.account = AgentAccountRef.toJSON(message.account);
+    }
+    if (message.options !== undefined) {
+      obj.options = AgentOptions.toJSON(message.options);
+    }
+    if (message.servers?.length) {
+      obj.servers = message.servers;
+    }
+    if (message.budgetUsd !== 0) {
+      obj.budgetUsd = floatToJson(message.budgetUsd);
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.attachments?.length) {
+      obj.attachments = message.attachments.map((e) => AgentAttachment.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const SendAgentMessageRequest: MessageFns<SendAgentMessageRequest> = {
+  fromJSON(object: any): SendAgentMessageRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      attachments: globalThis.Array.isArray(object?.attachments)
+        ? object.attachments.map((e: any) => AgentAttachment.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: SendAgentMessageRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.attachments?.length) {
+      obj.attachments = message.attachments.map((e) => AgentAttachment.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const SendAgentMessageResponse: MessageFns<SendAgentMessageResponse> = {
+  fromJSON(_: any): SendAgentMessageResponse {
+    return {};
+  },
+
+  toJSON(_: SendAgentMessageResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const SteerAgentThreadRequest: MessageFns<SteerAgentThreadRequest> = {
+  fromJSON(object: any): SteerAgentThreadRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      attachments: globalThis.Array.isArray(object?.attachments)
+        ? object.attachments.map((e: any) => AgentAttachment.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: SteerAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.attachments?.length) {
+      obj.attachments = message.attachments.map((e) => AgentAttachment.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const SteerAgentThreadResponse: MessageFns<SteerAgentThreadResponse> = {
+  fromJSON(_: any): SteerAgentThreadResponse {
+    return {};
+  },
+
+  toJSON(_: SteerAgentThreadResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const WithdrawAgentMessageRequest: MessageFns<WithdrawAgentMessageRequest> = {
+  fromJSON(object: any): WithdrawAgentMessageRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      messageId: isSet(object.messageId)
+        ? globalThis.String(object.messageId)
+        : isSet(object.message_id)
+        ? globalThis.String(object.message_id)
+        : "",
+    };
+  },
+
+  toJSON(message: WithdrawAgentMessageRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.messageId !== "") {
+      obj.messageId = message.messageId;
+    }
+    return obj;
+  },
+};
+
+export const WithdrawAgentMessageResponse: MessageFns<WithdrawAgentMessageResponse> = {
+  fromJSON(_: any): WithdrawAgentMessageResponse {
+    return {};
+  },
+
+  toJSON(_: WithdrawAgentMessageResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const SendQueuedAgentMessageRequest: MessageFns<SendQueuedAgentMessageRequest> = {
+  fromJSON(object: any): SendQueuedAgentMessageRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      messageId: isSet(object.messageId)
+        ? globalThis.String(object.messageId)
+        : isSet(object.message_id)
+        ? globalThis.String(object.message_id)
+        : "",
+    };
+  },
+
+  toJSON(message: SendQueuedAgentMessageRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.messageId !== "") {
+      obj.messageId = message.messageId;
+    }
+    return obj;
+  },
+};
+
+export const SendQueuedAgentMessageResponse: MessageFns<SendQueuedAgentMessageResponse> = {
+  fromJSON(_: any): SendQueuedAgentMessageResponse {
+    return {};
+  },
+
+  toJSON(_: SendQueuedAgentMessageResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const InterruptAgentThreadRequest: MessageFns<InterruptAgentThreadRequest> = {
+  fromJSON(object: any): InterruptAgentThreadRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: InterruptAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const InterruptAgentThreadResponse: MessageFns<InterruptAgentThreadResponse> = {
+  fromJSON(_: any): InterruptAgentThreadResponse {
+    return {};
+  },
+
+  toJSON(_: InterruptAgentThreadResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const StopAgentTaskRequest: MessageFns<StopAgentTaskRequest> = {
+  fromJSON(object: any): StopAgentTaskRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      taskId: isSet(object.taskId)
+        ? globalThis.String(object.taskId)
+        : isSet(object.task_id)
+        ? globalThis.String(object.task_id)
+        : "",
+    };
+  },
+
+  toJSON(message: StopAgentTaskRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.taskId !== "") {
+      obj.taskId = message.taskId;
+    }
+    return obj;
+  },
+};
+
+export const StopAgentTaskResponse: MessageFns<StopAgentTaskResponse> = {
+  fromJSON(_: any): StopAgentTaskResponse {
+    return {};
+  },
+
+  toJSON(_: StopAgentTaskResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const UpdateAgentThreadOptionsRequest: MessageFns<UpdateAgentThreadOptionsRequest> = {
+  fromJSON(object: any): UpdateAgentThreadOptionsRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      account: isSet(object.account) ? AgentAccountRef.fromJSON(object.account) : undefined,
+      options: isSet(object.options) ? AgentOptions.fromJSON(object.options) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateAgentThreadOptionsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.account !== undefined) {
+      obj.account = AgentAccountRef.toJSON(message.account);
+    }
+    if (message.options !== undefined) {
+      obj.options = AgentOptions.toJSON(message.options);
+    }
+    return obj;
+  },
+};
+
+export const RenameAgentThreadRequest: MessageFns<RenameAgentThreadRequest> = {
+  fromJSON(object: any): RenameAgentThreadRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+    };
+  },
+
+  toJSON(message: RenameAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    return obj;
+  },
+};
+
+export const RenameAgentThreadResponse: MessageFns<RenameAgentThreadResponse> = {
+  fromJSON(_: any): RenameAgentThreadResponse {
+    return {};
+  },
+
+  toJSON(_: RenameAgentThreadResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const PinAgentThreadRequest: MessageFns<PinAgentThreadRequest> = {
+  fromJSON(object: any): PinAgentThreadRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      pinned: isSet(object.pinned) ? globalThis.Boolean(object.pinned) : false,
+    };
+  },
+
+  toJSON(message: PinAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.pinned !== false) {
+      obj.pinned = message.pinned;
+    }
+    return obj;
+  },
+};
+
+export const PinAgentThreadResponse: MessageFns<PinAgentThreadResponse> = {
+  fromJSON(_: any): PinAgentThreadResponse {
+    return {};
+  },
+
+  toJSON(_: PinAgentThreadResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ArchiveAgentThreadsRequest: MessageFns<ArchiveAgentThreadsRequest> = {
+  fromJSON(object: any): ArchiveAgentThreadsRequest {
+    return {
+      ids: globalThis.Array.isArray(object?.ids)
+        ? object.ids.map((e: any) => globalThis.String(e))
+        : [],
+      archived: isSet(object.archived) ? globalThis.Boolean(object.archived) : false,
+    };
+  },
+
+  toJSON(message: ArchiveAgentThreadsRequest): unknown {
+    const obj: any = {};
+    if (message.ids?.length) {
+      obj.ids = message.ids;
+    }
+    if (message.archived !== false) {
+      obj.archived = message.archived;
+    }
+    return obj;
+  },
+};
+
+export const ArchiveAgentThreadsResponse: MessageFns<ArchiveAgentThreadsResponse> = {
+  fromJSON(object: any): ArchiveAgentThreadsResponse {
+    return {
+      skipped: globalThis.Array.isArray(object?.skipped)
+        ? object.skipped.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ArchiveAgentThreadsResponse): unknown {
+    const obj: any = {};
+    if (message.skipped?.length) {
+      obj.skipped = message.skipped;
+    }
+    return obj;
+  },
+};
+
+export const DeleteAgentThreadsRequest: MessageFns<DeleteAgentThreadsRequest> = {
+  fromJSON(object: any): DeleteAgentThreadsRequest {
+    return { ids: globalThis.Array.isArray(object?.ids) ? object.ids.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: DeleteAgentThreadsRequest): unknown {
+    const obj: any = {};
+    if (message.ids?.length) {
+      obj.ids = message.ids;
+    }
+    return obj;
+  },
+};
+
+export const DeleteAgentThreadsResponse: MessageFns<DeleteAgentThreadsResponse> = {
+  fromJSON(object: any): DeleteAgentThreadsResponse {
+    return {
+      skipped: globalThis.Array.isArray(object?.skipped)
+        ? object.skipped.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: DeleteAgentThreadsResponse): unknown {
+    const obj: any = {};
+    if (message.skipped?.length) {
+      obj.skipped = message.skipped;
+    }
+    return obj;
+  },
+};
+
+export const ForkAgentThreadRequest: MessageFns<ForkAgentThreadRequest> = {
+  fromJSON(object: any): ForkAgentThreadRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      messageId: isSet(object.messageId)
+        ? globalThis.String(object.messageId)
+        : isSet(object.message_id)
+        ? globalThis.String(object.message_id)
+        : "",
+    };
+  },
+
+  toJSON(message: ForkAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.messageId !== "") {
+      obj.messageId = message.messageId;
+    }
+    return obj;
+  },
+};
+
+export const PreviewAgentRewindRequest: MessageFns<PreviewAgentRewindRequest> = {
+  fromJSON(object: any): PreviewAgentRewindRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      messageId: isSet(object.messageId)
+        ? globalThis.String(object.messageId)
+        : isSet(object.message_id)
+        ? globalThis.String(object.message_id)
+        : "",
+    };
+  },
+
+  toJSON(message: PreviewAgentRewindRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.messageId !== "") {
+      obj.messageId = message.messageId;
+    }
+    return obj;
+  },
+};
+
+export const PreviewAgentRewindResponse: MessageFns<PreviewAgentRewindResponse> = {
+  fromJSON(object: any): PreviewAgentRewindResponse {
+    return { files: globalThis.Array.isArray(object?.files) ? object.files.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: PreviewAgentRewindResponse): unknown {
+    const obj: any = {};
+    if (message.files?.length) {
+      obj.files = message.files;
+    }
+    return obj;
+  },
+};
+
+export const RewindAgentThreadRequest: MessageFns<RewindAgentThreadRequest> = {
+  fromJSON(object: any): RewindAgentThreadRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      messageId: isSet(object.messageId)
+        ? globalThis.String(object.messageId)
+        : isSet(object.message_id)
+        ? globalThis.String(object.message_id)
+        : "",
+      conversation: isSet(object.conversation) ? globalThis.Boolean(object.conversation) : false,
+      files: isSet(object.files) ? globalThis.Boolean(object.files) : false,
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      attachments: globalThis.Array.isArray(object?.attachments)
+        ? object.attachments.map((e: any) => AgentAttachment.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: RewindAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.messageId !== "") {
+      obj.messageId = message.messageId;
+    }
+    if (message.conversation !== false) {
+      obj.conversation = message.conversation;
+    }
+    if (message.files !== false) {
+      obj.files = message.files;
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.attachments?.length) {
+      obj.attachments = message.attachments.map((e) => AgentAttachment.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const RewindAgentThreadResponse: MessageFns<RewindAgentThreadResponse> = {
+  fromJSON(object: any): RewindAgentThreadResponse {
+    return { files: globalThis.Array.isArray(object?.files) ? object.files.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: RewindAgentThreadResponse): unknown {
+    const obj: any = {};
+    if (message.files?.length) {
+      obj.files = message.files;
+    }
+    return obj;
+  },
+};
+
+export const ReviewAgentThreadRequest: MessageFns<ReviewAgentThreadRequest> = {
+  fromJSON(object: any): ReviewAgentThreadRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      target: isSet(object.target)
+        ? agentReviewTargetFromJSON(object.target)
+        : AgentReviewTarget.AGENT_REVIEW_TARGET_UNSPECIFIED,
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ReviewAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.target !== AgentReviewTarget.AGENT_REVIEW_TARGET_UNSPECIFIED) {
+      obj.target = agentReviewTargetToJSON(message.target);
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ReviewAgentThreadResponse: MessageFns<ReviewAgentThreadResponse> = {
+  fromJSON(_: any): ReviewAgentThreadResponse {
+    return {};
+  },
+
+  toJSON(_: ReviewAgentThreadResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const CompactAgentThreadRequest: MessageFns<CompactAgentThreadRequest> = {
+  fromJSON(object: any): CompactAgentThreadRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: CompactAgentThreadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const CompactAgentThreadResponse: MessageFns<CompactAgentThreadResponse> = {
+  fromJSON(_: any): CompactAgentThreadResponse {
+    return {};
+  },
+
+  toJSON(_: CompactAgentThreadResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetAgentContextUsageRequest: MessageFns<GetAgentContextUsageRequest> = {
+  fromJSON(object: any): GetAgentContextUsageRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetAgentContextUsageRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const AgentContextCategory: MessageFns<AgentContextCategory> = {
+  fromJSON(object: any): AgentContextCategory {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      tokens: isSet(object.tokens) ? globalThis.Number(object.tokens) : 0,
+      deferred: isSet(object.deferred) ? globalThis.Boolean(object.deferred) : false,
+    };
+  },
+
+  toJSON(message: AgentContextCategory): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.tokens !== 0) {
+      obj.tokens = Math.round(message.tokens);
+    }
+    if (message.deferred !== false) {
+      obj.deferred = message.deferred;
+    }
+    return obj;
+  },
+};
+
+export const AgentContextFile: MessageFns<AgentContextFile> = {
+  fromJSON(object: any): AgentContextFile {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      tokens: isSet(object.tokens) ? globalThis.Number(object.tokens) : 0,
+    };
+  },
+
+  toJSON(message: AgentContextFile): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.tokens !== 0) {
+      obj.tokens = Math.round(message.tokens);
+    }
+    return obj;
+  },
+};
+
+export const AgentContextServer: MessageFns<AgentContextServer> = {
+  fromJSON(object: any): AgentContextServer {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      tools: isSet(object.tools) ? globalThis.Number(object.tools) : 0,
+      tokens: isSet(object.tokens) ? globalThis.Number(object.tokens) : 0,
+    };
+  },
+
+  toJSON(message: AgentContextServer): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.tools !== 0) {
+      obj.tools = Math.round(message.tools);
+    }
+    if (message.tokens !== 0) {
+      obj.tokens = Math.round(message.tokens);
+    }
+    return obj;
+  },
+};
+
+export const AgentContextLevel: MessageFns<AgentContextLevel> = {
+  fromJSON(object: any): AgentContextLevel {
+    return {
+      used: isSet(object.used) ? globalThis.Number(object.used) : 0,
+      window: isSet(object.window) ? globalThis.Number(object.window) : 0,
+    };
+  },
+
+  toJSON(message: AgentContextLevel): unknown {
+    const obj: any = {};
+    if (message.used !== 0) {
+      obj.used = Math.round(message.used);
+    }
+    if (message.window !== 0) {
+      obj.window = Math.round(message.window);
+    }
+    return obj;
+  },
+};
+
+export const AgentContextUsage: MessageFns<AgentContextUsage> = {
+  fromJSON(object: any): AgentContextUsage {
+    return {
+      model: isSet(object.model) ? globalThis.String(object.model) : "",
+      used: isSet(object.used) ? globalThis.Number(object.used) : 0,
+      window: isSet(object.window) ? globalThis.Number(object.window) : 0,
+      rawWindow: isSet(object.rawWindow)
+        ? globalThis.Number(object.rawWindow)
+        : isSet(object.raw_window)
+        ? globalThis.Number(object.raw_window)
+        : 0,
+      autoCompact: isSet(object.autoCompact)
+        ? globalThis.Boolean(object.autoCompact)
+        : isSet(object.auto_compact)
+        ? globalThis.Boolean(object.auto_compact)
+        : false,
+      categories: globalThis.Array.isArray(object?.categories)
+        ? object.categories.map((e: any) => AgentContextCategory.fromJSON(e))
+        : [],
+      memoryFiles: globalThis.Array.isArray(object?.memoryFiles)
+        ? object.memoryFiles.map((e: any) => AgentContextFile.fromJSON(e))
+        : globalThis.Array.isArray(object?.memory_files)
+        ? object.memory_files.map((e: any) => AgentContextFile.fromJSON(e))
+        : [],
+      servers: globalThis.Array.isArray(object?.servers)
+        ? object.servers.map((e: any) => AgentContextServer.fromJSON(e))
+        : [],
+      percent: isSet(object.percent) ? globalThis.Number(object.percent) : 0,
+    };
+  },
+
+  toJSON(message: AgentContextUsage): unknown {
+    const obj: any = {};
+    if (message.model !== "") {
+      obj.model = message.model;
+    }
+    if (message.used !== 0) {
+      obj.used = Math.round(message.used);
+    }
+    if (message.window !== 0) {
+      obj.window = Math.round(message.window);
+    }
+    if (message.rawWindow !== 0) {
+      obj.rawWindow = Math.round(message.rawWindow);
+    }
+    if (message.autoCompact !== false) {
+      obj.autoCompact = message.autoCompact;
+    }
+    if (message.categories?.length) {
+      obj.categories = message.categories.map((e) => AgentContextCategory.toJSON(e));
+    }
+    if (message.memoryFiles?.length) {
+      obj.memoryFiles = message.memoryFiles.map((e) => AgentContextFile.toJSON(e));
+    }
+    if (message.servers?.length) {
+      obj.servers = message.servers.map((e) => AgentContextServer.toJSON(e));
+    }
+    if (message.percent !== 0) {
+      obj.percent = Math.round(message.percent);
+    }
+    return obj;
+  },
+};
+
+export const AgentGoal: MessageFns<AgentGoal> = {
+  fromJSON(object: any): AgentGoal {
+    return {
+      objective: isSet(object.objective) ? globalThis.String(object.objective) : "",
+      status: isSet(object.status)
+        ? agentGoalStatusFromJSON(object.status)
+        : AgentGoalStatus.AGENT_GOAL_STATUS_UNSPECIFIED,
+      tokenBudget: isSet(object.tokenBudget)
+        ? globalThis.Number(object.tokenBudget)
+        : isSet(object.token_budget)
+        ? globalThis.Number(object.token_budget)
+        : 0,
+      tokensUsed: isSet(object.tokensUsed)
+        ? globalThis.Number(object.tokensUsed)
+        : isSet(object.tokens_used)
+        ? globalThis.Number(object.tokens_used)
+        : 0,
+    };
+  },
+
+  toJSON(message: AgentGoal): unknown {
+    const obj: any = {};
+    if (message.objective !== "") {
+      obj.objective = message.objective;
+    }
+    if (message.status !== AgentGoalStatus.AGENT_GOAL_STATUS_UNSPECIFIED) {
+      obj.status = agentGoalStatusToJSON(message.status);
+    }
+    if (message.tokenBudget !== 0) {
+      obj.tokenBudget = Math.round(message.tokenBudget);
+    }
+    if (message.tokensUsed !== 0) {
+      obj.tokensUsed = Math.round(message.tokensUsed);
+    }
+    return obj;
+  },
+};
+
+export const SetAgentGoalRequest: MessageFns<SetAgentGoalRequest> = {
+  fromJSON(object: any): SetAgentGoalRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      objective: isSet(object.objective) ? globalThis.String(object.objective) : "",
+      tokenBudget: isSet(object.tokenBudget)
+        ? globalThis.Number(object.tokenBudget)
+        : isSet(object.token_budget)
+        ? globalThis.Number(object.token_budget)
+        : 0,
+    };
+  },
+
+  toJSON(message: SetAgentGoalRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.objective !== "") {
+      obj.objective = message.objective;
+    }
+    if (message.tokenBudget !== 0) {
+      obj.tokenBudget = Math.round(message.tokenBudget);
+    }
+    return obj;
+  },
+};
+
+export const ClearAgentGoalRequest: MessageFns<ClearAgentGoalRequest> = {
+  fromJSON(object: any): ClearAgentGoalRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: ClearAgentGoalRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const ClearAgentGoalResponse: MessageFns<ClearAgentGoalResponse> = {
+  fromJSON(_: any): ClearAgentGoalResponse {
+    return {};
+  },
+
+  toJSON(_: ClearAgentGoalResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const RefreshAgentThreadLimitsRequest: MessageFns<RefreshAgentThreadLimitsRequest> = {
+  fromJSON(object: any): RefreshAgentThreadLimitsRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: RefreshAgentThreadLimitsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetAgentThreadHistoryRequest: MessageFns<GetAgentThreadHistoryRequest> = {
+  fromJSON(object: any): GetAgentThreadHistoryRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      before: isSet(object.before) ? globalThis.String(object.before) : "",
+    };
+  },
+
+  toJSON(message: GetAgentThreadHistoryRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.before !== "") {
+      obj.before = message.before;
+    }
+    return obj;
+  },
+};
+
+export const GetAgentSubagentHistoryRequest: MessageFns<GetAgentSubagentHistoryRequest> = {
+  fromJSON(object: any): GetAgentSubagentHistoryRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      subagentId: isSet(object.subagentId)
+        ? globalThis.String(object.subagentId)
+        : isSet(object.subagent_id)
+        ? globalThis.String(object.subagent_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GetAgentSubagentHistoryRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.subagentId !== "") {
+      obj.subagentId = message.subagentId;
+    }
+    return obj;
+  },
+};
+
+export const AgentThreadHistory: MessageFns<AgentThreadHistory> = {
+  fromJSON(object: any): AgentThreadHistory {
+    return {
+      events: globalThis.Array.isArray(object?.events) ? object.events.map((e: any) => AgentEvent.fromJSON(e)) : [],
+      older: isSet(object.older) ? globalThis.String(object.older) : "",
+    };
+  },
+
+  toJSON(message: AgentThreadHistory): unknown {
+    const obj: any = {};
+    if (message.events?.length) {
+      obj.events = message.events.map((e) => AgentEvent.toJSON(e));
+    }
+    if (message.older !== "") {
+      obj.older = message.older;
+    }
+    return obj;
+  },
+};
+
+export const SyncAgentThreadsRequest: MessageFns<SyncAgentThreadsRequest> = {
+  fromJSON(object: any): SyncAgentThreadsRequest {
+    return {
+      projectId: isSet(object.projectId)
+        ? globalThis.String(object.projectId)
+        : isSet(object.project_id)
+        ? globalThis.String(object.project_id)
+        : "",
+    };
+  },
+
+  toJSON(message: SyncAgentThreadsRequest): unknown {
+    const obj: any = {};
+    if (message.projectId !== "") {
+      obj.projectId = message.projectId;
+    }
+    return obj;
+  },
+};
+
+export const AgentSyncFailure: MessageFns<AgentSyncFailure> = {
+  fromJSON(object: any): AgentSyncFailure {
+    return {
+      agentName: isSet(object.agentName)
+        ? globalThis.String(object.agentName)
+        : isSet(object.agent_name)
+        ? globalThis.String(object.agent_name)
+        : "",
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+    };
+  },
+
+  toJSON(message: AgentSyncFailure): unknown {
+    const obj: any = {};
+    if (message.agentName !== "") {
+      obj.agentName = message.agentName;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    return obj;
+  },
+};
+
+export const SyncAgentThreadsResponse: MessageFns<SyncAgentThreadsResponse> = {
+  fromJSON(object: any): SyncAgentThreadsResponse {
+    return {
+      added: isSet(object.added) ? globalThis.Number(object.added) : 0,
+      updated: isSet(object.updated) ? globalThis.Number(object.updated) : 0,
+      failures: globalThis.Array.isArray(object?.failures)
+        ? object.failures.map((e: any) => AgentSyncFailure.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: SyncAgentThreadsResponse): unknown {
+    const obj: any = {};
+    if (message.added !== 0) {
+      obj.added = Math.round(message.added);
+    }
+    if (message.updated !== 0) {
+      obj.updated = Math.round(message.updated);
+    }
+    if (message.failures?.length) {
+      obj.failures = message.failures.map((e) => AgentSyncFailure.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const AgentEvent: MessageFns<AgentEvent> = {
+  fromJSON(object: any): AgentEvent {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      parent: isSet(object.parent) ? globalThis.String(object.parent) : "",
+      ref: isSet(object.ref) ? globalThis.String(object.ref) : "",
+      user: isSet(object.user) ? AgentUserMessage.fromJSON(object.user) : undefined,
+      text: isSet(object.text) ? AgentText.fromJSON(object.text) : undefined,
+      thought: isSet(object.thought) ? AgentText.fromJSON(object.thought) : undefined,
+      tool: isSet(object.tool) ? AgentToolCall.fromJSON(object.tool) : undefined,
+      plan: isSet(object.plan) ? AgentPlan.fromJSON(object.plan) : undefined,
+      request: isSet(object.request) ? AgentRequest.fromJSON(object.request) : undefined,
+      requestUpdate: isSet(object.requestUpdate)
+        ? AgentRequestUpdate.fromJSON(object.requestUpdate)
+        : isSet(object.request_update)
+        ? AgentRequestUpdate.fromJSON(object.request_update)
+        : undefined,
+      subagent: isSet(object.subagent) ? AgentSubagentRun.fromJSON(object.subagent) : undefined,
+      relay: isSet(object.relay) ? AgentRelay.fromJSON(object.relay) : undefined,
+      hook: isSet(object.hook) ? AgentHookRun.fromJSON(object.hook) : undefined,
+      turn: isSet(object.turn) ? AgentTurn.fromJSON(object.turn) : undefined,
+      notice: isSet(object.notice) ? AgentNotice.fromJSON(object.notice) : undefined,
+      review: isSet(object.review) ? AgentReview.fromJSON(object.review) : undefined,
+      goal: isSet(object.goal) ? AgentGoal.fromJSON(object.goal) : undefined,
+    };
+  },
+
+  toJSON(message: AgentEvent): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.parent !== "") {
+      obj.parent = message.parent;
+    }
+    if (message.ref !== "") {
+      obj.ref = message.ref;
+    }
+    if (message.user !== undefined) {
+      obj.user = AgentUserMessage.toJSON(message.user);
+    }
+    if (message.text !== undefined) {
+      obj.text = AgentText.toJSON(message.text);
+    }
+    if (message.thought !== undefined) {
+      obj.thought = AgentText.toJSON(message.thought);
+    }
+    if (message.tool !== undefined) {
+      obj.tool = AgentToolCall.toJSON(message.tool);
+    }
+    if (message.plan !== undefined) {
+      obj.plan = AgentPlan.toJSON(message.plan);
+    }
+    if (message.request !== undefined) {
+      obj.request = AgentRequest.toJSON(message.request);
+    }
+    if (message.requestUpdate !== undefined) {
+      obj.requestUpdate = AgentRequestUpdate.toJSON(message.requestUpdate);
+    }
+    if (message.subagent !== undefined) {
+      obj.subagent = AgentSubagentRun.toJSON(message.subagent);
+    }
+    if (message.relay !== undefined) {
+      obj.relay = AgentRelay.toJSON(message.relay);
+    }
+    if (message.hook !== undefined) {
+      obj.hook = AgentHookRun.toJSON(message.hook);
+    }
+    if (message.turn !== undefined) {
+      obj.turn = AgentTurn.toJSON(message.turn);
+    }
+    if (message.notice !== undefined) {
+      obj.notice = AgentNotice.toJSON(message.notice);
+    }
+    if (message.review !== undefined) {
+      obj.review = AgentReview.toJSON(message.review);
+    }
+    if (message.goal !== undefined) {
+      obj.goal = AgentGoal.toJSON(message.goal);
+    }
+    return obj;
+  },
+};
+
+export const AgentUserMessage: MessageFns<AgentUserMessage> = {
+  fromJSON(object: any): AgentUserMessage {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      attachments: globalThis.Array.isArray(object?.attachments)
+        ? object.attachments.map((e: any) => AgentMessageAttachment.fromJSON(e))
+        : [],
+      steer: isSet(object.steer) ? globalThis.Boolean(object.steer) : false,
+      localId: isSet(object.localId)
+        ? globalThis.String(object.localId)
+        : isSet(object.local_id)
+        ? globalThis.String(object.local_id)
+        : "",
+    };
+  },
+
+  toJSON(message: AgentUserMessage): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.attachments?.length) {
+      obj.attachments = message.attachments.map((e) => AgentMessageAttachment.toJSON(e));
+    }
+    if (message.steer !== false) {
+      obj.steer = message.steer;
+    }
+    if (message.localId !== "") {
+      obj.localId = message.localId;
+    }
+    return obj;
+  },
+};
+
+export const AgentMessageAttachment: MessageFns<AgentMessageAttachment> = {
+  fromJSON(object: any): AgentMessageAttachment {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      mediaType: isSet(object.mediaType)
+        ? globalThis.String(object.mediaType)
+        : isSet(object.media_type)
+        ? globalThis.String(object.media_type)
+        : "",
+      data: isSet(object.data) ? bytesFromBase64(object.data) : new Uint8Array(0),
+      lineFrom: isSet(object.lineFrom)
+        ? globalThis.Number(object.lineFrom)
+        : isSet(object.line_from)
+        ? globalThis.Number(object.line_from)
+        : 0,
+      lineTo: isSet(object.lineTo)
+        ? globalThis.Number(object.lineTo)
+        : isSet(object.line_to)
+        ? globalThis.Number(object.line_to)
+        : 0,
+    };
+  },
+
+  toJSON(message: AgentMessageAttachment): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.mediaType !== "") {
+      obj.mediaType = message.mediaType;
+    }
+    if (message.data.length !== 0) {
+      obj.data = base64FromBytes(message.data);
+    }
+    if (message.lineFrom !== 0) {
+      obj.lineFrom = Math.round(message.lineFrom);
+    }
+    if (message.lineTo !== 0) {
+      obj.lineTo = Math.round(message.lineTo);
+    }
+    return obj;
+  },
+};
+
+export const AgentText: MessageFns<AgentText> = {
+  fromJSON(object: any): AgentText {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      durationMs: isSet(object.durationMs)
+        ? globalThis.Number(object.durationMs)
+        : isSet(object.duration_ms)
+        ? globalThis.Number(object.duration_ms)
+        : 0,
+    };
+  },
+
+  toJSON(message: AgentText): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.durationMs !== 0) {
+      obj.durationMs = Math.round(message.durationMs);
+    }
+    return obj;
+  },
+};
+
+export const AgentCommandAction: MessageFns<AgentCommandAction> = {
+  fromJSON(object: any): AgentCommandAction {
+    return {
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      query: isSet(object.query) ? globalThis.String(object.query) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: AgentCommandAction): unknown {
+    const obj: any = {};
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.query !== "") {
+      obj.query = message.query;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+};
+
+export const AgentToolCall: MessageFns<AgentToolCall> = {
+  fromJSON(object: any): AgentToolCall {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? agentToolKindFromJSON(object.kind) : AgentToolKind.AGENT_TOOL_KIND_UNSPECIFIED,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      status: isSet(object.status)
+        ? agentToolStatusFromJSON(object.status)
+        : AgentToolStatus.AGENT_TOOL_STATUS_UNSPECIFIED,
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      paths: globalThis.Array.isArray(object?.paths)
+        ? object.paths.map((e: any) => globalThis.String(e))
+        : [],
+      query: isSet(object.query) ? globalThis.String(object.query) : "",
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+      webAction: isSet(object.webAction)
+        ? agentWebActionFromJSON(object.webAction)
+        : isSet(object.web_action)
+        ? agentWebActionFromJSON(object.web_action)
+        : AgentWebAction.AGENT_WEB_ACTION_UNSPECIFIED,
+      output: isSet(object.output) ? globalThis.String(object.output) : "",
+      diff: isSet(object.diff) ? globalThis.String(object.diff) : "",
+      exitCode: isSet(object.exitCode)
+        ? globalThis.Number(object.exitCode)
+        : isSet(object.exit_code)
+        ? globalThis.Number(object.exit_code)
+        : 0,
+      hasExitCode: isSet(object.hasExitCode)
+        ? globalThis.Boolean(object.hasExitCode)
+        : isSet(object.has_exit_code)
+        ? globalThis.Boolean(object.has_exit_code)
+        : false,
+      durationMs: isSet(object.durationMs)
+        ? globalThis.Number(object.durationMs)
+        : isSet(object.duration_ms)
+        ? globalThis.Number(object.duration_ms)
+        : 0,
+      taskId: isSet(object.taskId)
+        ? globalThis.String(object.taskId)
+        : isSet(object.task_id)
+        ? globalThis.String(object.task_id)
+        : "",
+      actions: globalThis.Array.isArray(object?.actions)
+        ? object.actions.map((e: any) => AgentCommandAction.fromJSON(e))
+        : [],
+      outputFile: isSet(object.outputFile)
+        ? globalThis.String(object.outputFile)
+        : isSet(object.output_file)
+        ? globalThis.String(object.output_file)
+        : "",
+    };
+  },
+
+  toJSON(message: AgentToolCall): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== AgentToolKind.AGENT_TOOL_KIND_UNSPECIFIED) {
+      obj.kind = agentToolKindToJSON(message.kind);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.status !== AgentToolStatus.AGENT_TOOL_STATUS_UNSPECIFIED) {
+      obj.status = agentToolStatusToJSON(message.status);
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.paths?.length) {
+      obj.paths = message.paths;
+    }
+    if (message.query !== "") {
+      obj.query = message.query;
+    }
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    if (message.webAction !== AgentWebAction.AGENT_WEB_ACTION_UNSPECIFIED) {
+      obj.webAction = agentWebActionToJSON(message.webAction);
+    }
+    if (message.output !== "") {
+      obj.output = message.output;
+    }
+    if (message.diff !== "") {
+      obj.diff = message.diff;
+    }
+    if (message.exitCode !== 0) {
+      obj.exitCode = Math.round(message.exitCode);
+    }
+    if (message.hasExitCode !== false) {
+      obj.hasExitCode = message.hasExitCode;
+    }
+    if (message.durationMs !== 0) {
+      obj.durationMs = Math.round(message.durationMs);
+    }
+    if (message.taskId !== "") {
+      obj.taskId = message.taskId;
+    }
+    if (message.actions?.length) {
+      obj.actions = message.actions.map((e) => AgentCommandAction.toJSON(e));
+    }
+    if (message.outputFile !== "") {
+      obj.outputFile = message.outputFile;
+    }
+    return obj;
+  },
+};
+
+export const AgentPlanStep: MessageFns<AgentPlanStep> = {
+  fromJSON(object: any): AgentPlanStep {
+    return {
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      status: isSet(object.status)
+        ? agentPlanStepStatusFromJSON(object.status)
+        : AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_UNSPECIFIED,
+    };
+  },
+
+  toJSON(message: AgentPlanStep): unknown {
+    const obj: any = {};
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.status !== AgentPlanStepStatus.AGENT_PLAN_STEP_STATUS_UNSPECIFIED) {
+      obj.status = agentPlanStepStatusToJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const AgentPlan: MessageFns<AgentPlan> = {
+  fromJSON(object: any): AgentPlan {
+    return {
+      steps: globalThis.Array.isArray(object?.steps) ? object.steps.map((e: any) => AgentPlanStep.fromJSON(e)) : [],
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+    };
+  },
+
+  toJSON(message: AgentPlan): unknown {
+    const obj: any = {};
+    if (message.steps?.length) {
+      obj.steps = message.steps.map((e) => AgentPlanStep.toJSON(e));
+    }
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const AgentPermission: MessageFns<AgentPermission> = {
+  fromJSON(object: any): AgentPermission {
+    return {
+      kind: isSet(object.kind)
+        ? agentPermissionKindFromJSON(object.kind)
+        : AgentPermissionKind.AGENT_PERMISSION_KIND_UNSPECIFIED,
+      target: isSet(object.target) ? globalThis.String(object.target) : "",
+    };
+  },
+
+  toJSON(message: AgentPermission): unknown {
+    const obj: any = {};
+    if (message.kind !== AgentPermissionKind.AGENT_PERMISSION_KIND_UNSPECIFIED) {
+      obj.kind = agentPermissionKindToJSON(message.kind);
+    }
+    if (message.target !== "") {
+      obj.target = message.target;
+    }
+    return obj;
+  },
+};
+
+export const AgentQuestionOption: MessageFns<AgentQuestionOption> = {
+  fromJSON(object: any): AgentQuestionOption {
+    return {
+      label: isSet(object.label) ? globalThis.String(object.label) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+    };
+  },
+
+  toJSON(message: AgentQuestionOption): unknown {
+    const obj: any = {};
+    if (message.label !== "") {
+      obj.label = message.label;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    return obj;
+  },
+};
+
+export const AgentQuestion: MessageFns<AgentQuestion> = {
+  fromJSON(object: any): AgentQuestion {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      header: isSet(object.header) ? globalThis.String(object.header) : "",
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      options: globalThis.Array.isArray(object?.options)
+        ? object.options.map((e: any) => AgentQuestionOption.fromJSON(e))
+        : [],
+      multiple: isSet(object.multiple) ? globalThis.Boolean(object.multiple) : false,
+      other: isSet(object.other) ? globalThis.Boolean(object.other) : false,
+    };
+  },
+
+  toJSON(message: AgentQuestion): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.header !== "") {
+      obj.header = message.header;
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.options?.length) {
+      obj.options = message.options.map((e) => AgentQuestionOption.toJSON(e));
+    }
+    if (message.multiple !== false) {
+      obj.multiple = message.multiple;
+    }
+    if (message.other !== false) {
+      obj.other = message.other;
+    }
+    return obj;
+  },
+};
+
+export const AgentRequest: MessageFns<AgentRequest> = {
+  fromJSON(object: any): AgentRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind)
+        ? agentRequestKindFromJSON(object.kind)
+        : AgentRequestKind.AGENT_REQUEST_KIND_UNSPECIFIED,
+      tool: isSet(object.tool) ? globalThis.String(object.tool) : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      diff: isSet(object.diff) ? globalThis.String(object.diff) : "",
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+      decisions: globalThis.Array.isArray(object?.decisions)
+        ? object.decisions.map((e: any) => agentDecisionFromJSON(e))
+        : [],
+      rule: isSet(object.rule) ? globalThis.String(object.rule) : "",
+      plan: isSet(object.plan) ? globalThis.String(object.plan) : "",
+      questions: globalThis.Array.isArray(object?.questions)
+        ? object.questions.map((e: any) => AgentQuestion.fromJSON(e))
+        : [],
+      permissions: globalThis.Array.isArray(object?.permissions)
+        ? object.permissions.map((e: any) => AgentPermission.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: AgentRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== AgentRequestKind.AGENT_REQUEST_KIND_UNSPECIFIED) {
+      obj.kind = agentRequestKindToJSON(message.kind);
+    }
+    if (message.tool !== "") {
+      obj.tool = message.tool;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.diff !== "") {
+      obj.diff = message.diff;
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    if (message.decisions?.length) {
+      obj.decisions = message.decisions.map((e) => agentDecisionToJSON(e));
+    }
+    if (message.rule !== "") {
+      obj.rule = message.rule;
+    }
+    if (message.plan !== "") {
+      obj.plan = message.plan;
+    }
+    if (message.questions?.length) {
+      obj.questions = message.questions.map((e) => AgentQuestion.toJSON(e));
+    }
+    if (message.permissions?.length) {
+      obj.permissions = message.permissions.map((e) => AgentPermission.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const AgentAnswer: MessageFns<AgentAnswer> = {
+  fromJSON(object: any): AgentAnswer {
+    return {
+      questionId: isSet(object.questionId)
+        ? globalThis.String(object.questionId)
+        : isSet(object.question_id)
+        ? globalThis.String(object.question_id)
+        : "",
+      values: globalThis.Array.isArray(object?.values)
+        ? object.values.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: AgentAnswer): unknown {
+    const obj: any = {};
+    if (message.questionId !== "") {
+      obj.questionId = message.questionId;
+    }
+    if (message.values?.length) {
+      obj.values = message.values;
+    }
+    return obj;
+  },
+};
+
+export const AgentRequestUpdate: MessageFns<AgentRequestUpdate> = {
+  fromJSON(object: any): AgentRequestUpdate {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      outcome: isSet(object.outcome)
+        ? agentRequestOutcomeFromJSON(object.outcome)
+        : AgentRequestOutcome.AGENT_REQUEST_OUTCOME_UNSPECIFIED,
+      decision: isSet(object.decision)
+        ? agentDecisionFromJSON(object.decision)
+        : AgentDecision.AGENT_DECISION_UNSPECIFIED,
+      answers: globalThis.Array.isArray(object?.answers)
+        ? object.answers.map((e: any) => AgentAnswer.fromJSON(e))
+        : [],
+      feedback: isSet(object.feedback) ? globalThis.String(object.feedback) : "",
+      granted: globalThis.Array.isArray(object?.granted)
+        ? object.granted.map((e: any) => AgentPermission.fromJSON(e))
+        : [],
+      scope: isSet(object.scope)
+        ? agentPermissionScopeFromJSON(object.scope)
+        : AgentPermissionScope.AGENT_PERMISSION_SCOPE_UNSPECIFIED,
+    };
+  },
+
+  toJSON(message: AgentRequestUpdate): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.outcome !== AgentRequestOutcome.AGENT_REQUEST_OUTCOME_UNSPECIFIED) {
+      obj.outcome = agentRequestOutcomeToJSON(message.outcome);
+    }
+    if (message.decision !== AgentDecision.AGENT_DECISION_UNSPECIFIED) {
+      obj.decision = agentDecisionToJSON(message.decision);
+    }
+    if (message.answers?.length) {
+      obj.answers = message.answers.map((e) => AgentAnswer.toJSON(e));
+    }
+    if (message.feedback !== "") {
+      obj.feedback = message.feedback;
+    }
+    if (message.granted?.length) {
+      obj.granted = message.granted.map((e) => AgentPermission.toJSON(e));
+    }
+    if (message.scope !== AgentPermissionScope.AGENT_PERMISSION_SCOPE_UNSPECIFIED) {
+      obj.scope = agentPermissionScopeToJSON(message.scope);
+    }
+    return obj;
+  },
+};
+
+export const RespondAgentRequestRequest: MessageFns<RespondAgentRequestRequest> = {
+  fromJSON(object: any): RespondAgentRequestRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      requestId: isSet(object.requestId)
+        ? globalThis.String(object.requestId)
+        : isSet(object.request_id)
+        ? globalThis.String(object.request_id)
+        : "",
+      decision: isSet(object.decision)
+        ? agentDecisionFromJSON(object.decision)
+        : AgentDecision.AGENT_DECISION_UNSPECIFIED,
+      answers: globalThis.Array.isArray(object?.answers)
+        ? object.answers.map((e: any) => AgentAnswer.fromJSON(e))
+        : [],
+      feedback: isSet(object.feedback) ? globalThis.String(object.feedback) : "",
+      granted: globalThis.Array.isArray(object?.granted)
+        ? object.granted.map((e: any) => AgentPermission.fromJSON(e))
+        : [],
+      scope: isSet(object.scope)
+        ? agentPermissionScopeFromJSON(object.scope)
+        : AgentPermissionScope.AGENT_PERMISSION_SCOPE_UNSPECIFIED,
+    };
+  },
+
+  toJSON(message: RespondAgentRequestRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.requestId !== "") {
+      obj.requestId = message.requestId;
+    }
+    if (message.decision !== AgentDecision.AGENT_DECISION_UNSPECIFIED) {
+      obj.decision = agentDecisionToJSON(message.decision);
+    }
+    if (message.answers?.length) {
+      obj.answers = message.answers.map((e) => AgentAnswer.toJSON(e));
+    }
+    if (message.feedback !== "") {
+      obj.feedback = message.feedback;
+    }
+    if (message.granted?.length) {
+      obj.granted = message.granted.map((e) => AgentPermission.toJSON(e));
+    }
+    if (message.scope !== AgentPermissionScope.AGENT_PERMISSION_SCOPE_UNSPECIFIED) {
+      obj.scope = agentPermissionScopeToJSON(message.scope);
+    }
+    return obj;
+  },
+};
+
+export const RespondAgentRequestResponse: MessageFns<RespondAgentRequestResponse> = {
+  fromJSON(_: any): RespondAgentRequestResponse {
+    return {};
+  },
+
+  toJSON(_: RespondAgentRequestResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const AgentSubagentRun: MessageFns<AgentSubagentRun> = {
+  fromJSON(object: any): AgentSubagentRun {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      definition: isSet(object.definition) ? globalThis.String(object.definition) : "",
+      status: isSet(object.status)
+        ? agentSubagentStatusFromJSON(object.status)
+        : AgentSubagentStatus.AGENT_SUBAGENT_STATUS_UNSPECIFIED,
+      progress: isSet(object.progress) ? globalThis.String(object.progress) : "",
+      durationMs: isSet(object.durationMs)
+        ? globalThis.Number(object.durationMs)
+        : isSet(object.duration_ms)
+        ? globalThis.Number(object.duration_ms)
+        : 0,
+      taskId: isSet(object.taskId)
+        ? globalThis.String(object.taskId)
+        : isSet(object.task_id)
+        ? globalThis.String(object.task_id)
+        : "",
+    };
+  },
+
+  toJSON(message: AgentSubagentRun): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.definition !== "") {
+      obj.definition = message.definition;
+    }
+    if (message.status !== AgentSubagentStatus.AGENT_SUBAGENT_STATUS_UNSPECIFIED) {
+      obj.status = agentSubagentStatusToJSON(message.status);
+    }
+    if (message.progress !== "") {
+      obj.progress = message.progress;
+    }
+    if (message.durationMs !== 0) {
+      obj.durationMs = Math.round(message.durationMs);
+    }
+    if (message.taskId !== "") {
+      obj.taskId = message.taskId;
+    }
+    return obj;
+  },
+};
+
+export const AgentRelay: MessageFns<AgentRelay> = {
+  fromJSON(object: any): AgentRelay {
+    return {
+      subagentId: isSet(object.subagentId)
+        ? globalThis.String(object.subagentId)
+        : isSet(object.subagent_id)
+        ? globalThis.String(object.subagent_id)
+        : "",
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+    };
+  },
+
+  toJSON(message: AgentRelay): unknown {
+    const obj: any = {};
+    if (message.subagentId !== "") {
+      obj.subagentId = message.subagentId;
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    return obj;
+  },
+};
+
+export const AgentHookRun: MessageFns<AgentHookRun> = {
+  fromJSON(object: any): AgentHookRun {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      event: isSet(object.event) ? agentHookEventFromJSON(object.event) : AgentHookEvent.AGENT_HOOK_EVENT_UNSPECIFIED,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      status: isSet(object.status)
+        ? agentHookStatusFromJSON(object.status)
+        : AgentHookStatus.AGENT_HOOK_STATUS_UNSPECIFIED,
+      output: isSet(object.output) ? globalThis.String(object.output) : "",
+      exitCode: isSet(object.exitCode)
+        ? globalThis.Number(object.exitCode)
+        : isSet(object.exit_code)
+        ? globalThis.Number(object.exit_code)
+        : 0,
+    };
+  },
+
+  toJSON(message: AgentHookRun): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.event !== AgentHookEvent.AGENT_HOOK_EVENT_UNSPECIFIED) {
+      obj.event = agentHookEventToJSON(message.event);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.status !== AgentHookStatus.AGENT_HOOK_STATUS_UNSPECIFIED) {
+      obj.status = agentHookStatusToJSON(message.status);
+    }
+    if (message.output !== "") {
+      obj.output = message.output;
+    }
+    if (message.exitCode !== 0) {
+      obj.exitCode = Math.round(message.exitCode);
+    }
+    return obj;
+  },
+};
+
+export const AgentUsage: MessageFns<AgentUsage> = {
+  fromJSON(object: any): AgentUsage {
+    return {
+      input: isSet(object.input) ? globalThis.Number(object.input) : 0,
+      output: isSet(object.output) ? globalThis.Number(object.output) : 0,
+      cacheRead: isSet(object.cacheRead)
+        ? globalThis.Number(object.cacheRead)
+        : isSet(object.cache_read)
+        ? globalThis.Number(object.cache_read)
+        : 0,
+      cacheWrite: isSet(object.cacheWrite)
+        ? globalThis.Number(object.cacheWrite)
+        : isSet(object.cache_write)
+        ? globalThis.Number(object.cache_write)
+        : 0,
+      reasoning: isSet(object.reasoning) ? globalThis.Number(object.reasoning) : 0,
+    };
+  },
+
+  toJSON(message: AgentUsage): unknown {
+    const obj: any = {};
+    if (message.input !== 0) {
+      obj.input = Math.round(message.input);
+    }
+    if (message.output !== 0) {
+      obj.output = Math.round(message.output);
+    }
+    if (message.cacheRead !== 0) {
+      obj.cacheRead = Math.round(message.cacheRead);
+    }
+    if (message.cacheWrite !== 0) {
+      obj.cacheWrite = Math.round(message.cacheWrite);
+    }
+    if (message.reasoning !== 0) {
+      obj.reasoning = Math.round(message.reasoning);
+    }
+    return obj;
+  },
+};
+
+export const AgentTurn: MessageFns<AgentTurn> = {
+  fromJSON(object: any): AgentTurn {
+    return {
+      messageId: isSet(object.messageId)
+        ? globalThis.String(object.messageId)
+        : isSet(object.message_id)
+        ? globalThis.String(object.message_id)
+        : "",
+      status: isSet(object.status)
+        ? agentTurnStatusFromJSON(object.status)
+        : AgentTurnStatus.AGENT_TURN_STATUS_UNSPECIFIED,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      durationMs: isSet(object.durationMs)
+        ? globalThis.Number(object.durationMs)
+        : isSet(object.duration_ms)
+        ? globalThis.Number(object.duration_ms)
+        : 0,
+      usage: isSet(object.usage) ? AgentUsage.fromJSON(object.usage) : undefined,
+      files: globalThis.Array.isArray(object?.files)
+        ? object.files.map((e: any) => globalThis.String(e))
+        : [],
+      costUsd: isSet(object.costUsd)
+        ? globalThis.Number(object.costUsd)
+        : isSet(object.cost_usd)
+        ? globalThis.Number(object.cost_usd)
+        : 0,
+      contextPercent: isSet(object.contextPercent)
+        ? globalThis.Number(object.contextPercent)
+        : isSet(object.context_percent)
+        ? globalThis.Number(object.context_percent)
+        : 0,
+      ref: isSet(object.ref) ? globalThis.String(object.ref) : "",
+      apiDurationMs: isSet(object.apiDurationMs)
+        ? globalThis.Number(object.apiDurationMs)
+        : isSet(object.api_duration_ms)
+        ? globalThis.Number(object.api_duration_ms)
+        : 0,
+      errorKind: isSet(object.errorKind)
+        ? globalThis.String(object.errorKind)
+        : isSet(object.error_kind)
+        ? globalThis.String(object.error_kind)
+        : "",
+      errorStatus: isSet(object.errorStatus)
+        ? globalThis.Number(object.errorStatus)
+        : isSet(object.error_status)
+        ? globalThis.Number(object.error_status)
+        : 0,
+    };
+  },
+
+  toJSON(message: AgentTurn): unknown {
+    const obj: any = {};
+    if (message.messageId !== "") {
+      obj.messageId = message.messageId;
+    }
+    if (message.status !== AgentTurnStatus.AGENT_TURN_STATUS_UNSPECIFIED) {
+      obj.status = agentTurnStatusToJSON(message.status);
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.durationMs !== 0) {
+      obj.durationMs = Math.round(message.durationMs);
+    }
+    if (message.usage !== undefined) {
+      obj.usage = AgentUsage.toJSON(message.usage);
+    }
+    if (message.files?.length) {
+      obj.files = message.files;
+    }
+    if (message.costUsd !== 0) {
+      obj.costUsd = floatToJson(message.costUsd);
+    }
+    if (message.contextPercent !== 0) {
+      obj.contextPercent = Math.round(message.contextPercent);
+    }
+    if (message.ref !== "") {
+      obj.ref = message.ref;
+    }
+    if (message.apiDurationMs !== 0) {
+      obj.apiDurationMs = Math.round(message.apiDurationMs);
+    }
+    if (message.errorKind !== "") {
+      obj.errorKind = message.errorKind;
+    }
+    if (message.errorStatus !== 0) {
+      obj.errorStatus = Math.round(message.errorStatus);
+    }
+    return obj;
+  },
+};
+
+export const AgentNotice: MessageFns<AgentNotice> = {
+  fromJSON(object: any): AgentNotice {
+    return {
+      kind: isSet(object.kind) ? agentNoticeKindFromJSON(object.kind) : AgentNoticeKind.AGENT_NOTICE_KIND_UNSPECIFIED,
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+    };
+  },
+
+  toJSON(message: AgentNotice): unknown {
+    const obj: any = {};
+    if (message.kind !== AgentNoticeKind.AGENT_NOTICE_KIND_UNSPECIFIED) {
+      obj.kind = agentNoticeKindToJSON(message.kind);
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.count !== 0) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+};
+
+export const AgentReview: MessageFns<AgentReview> = {
+  fromJSON(object: any): AgentReview {
+    return {
+      target: isSet(object.target)
+        ? agentReviewTargetFromJSON(object.target)
+        : AgentReviewTarget.AGENT_REVIEW_TARGET_UNSPECIFIED,
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+    };
+  },
+
+  toJSON(message: AgentReview): unknown {
+    const obj: any = {};
+    if (message.target !== AgentReviewTarget.AGENT_REVIEW_TARGET_UNSPECIFIED) {
+      obj.target = agentReviewTargetToJSON(message.target);
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    return obj;
+  },
+};
+
+export const AgentDelta: MessageFns<AgentDelta> = {
+  fromJSON(object: any): AgentDelta {
+    return {
+      itemId: isSet(object.itemId)
+        ? globalThis.String(object.itemId)
+        : isSet(object.item_id)
+        ? globalThis.String(object.item_id)
+        : "",
+      parent: isSet(object.parent) ? globalThis.String(object.parent) : "",
+      kind: isSet(object.kind) ? agentDeltaKindFromJSON(object.kind) : AgentDeltaKind.AGENT_DELTA_KIND_UNSPECIFIED,
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+    };
+  },
+
+  toJSON(message: AgentDelta): unknown {
+    const obj: any = {};
+    if (message.itemId !== "") {
+      obj.itemId = message.itemId;
+    }
+    if (message.parent !== "") {
+      obj.parent = message.parent;
+    }
+    if (message.kind !== AgentDeltaKind.AGENT_DELTA_KIND_UNSPECIFIED) {
+      obj.kind = agentDeltaKindToJSON(message.kind);
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    return obj;
+  },
+};
+
+export const AgentQueuedMessage: MessageFns<AgentQueuedMessage> = {
+  fromJSON(object: any): AgentQueuedMessage {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+    };
+  },
+
+  toJSON(message: AgentQueuedMessage): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    return obj;
+  },
+};
+
+export const AgentLiveState: MessageFns<AgentLiveState> = {
+  fromJSON(object: any): AgentLiveState {
+    return {
+      status: isSet(object.status)
+        ? agentRunStatusFromJSON(object.status)
+        : AgentRunStatus.AGENT_RUN_STATUS_UNSPECIFIED,
+      queue: globalThis.Array.isArray(object?.queue)
+        ? object.queue.map((e: any) => AgentQueuedMessage.fromJSON(e))
+        : [],
+      suggestion: isSet(object.suggestion) ? globalThis.String(object.suggestion) : "",
+      commands: globalThis.Array.isArray(object?.commands)
+        ? object.commands.map((e: any) => AgentCommand.fromJSON(e))
+        : [],
+      models: globalThis.Array.isArray(object?.models) ? object.models.map((e: any) => AgentModel.fromJSON(e)) : [],
+      modes: globalThis.Array.isArray(object?.modes) ? object.modes.map((e: any) => AgentMode.fromJSON(e)) : [],
+      context: isSet(object.context) ? AgentContextLevel.fromJSON(object.context) : undefined,
+      goal: isSet(object.goal) ? AgentGoal.fromJSON(object.goal) : undefined,
+      costUsd: isSet(object.costUsd)
+        ? globalThis.Number(object.costUsd)
+        : isSet(object.cost_usd)
+        ? globalThis.Number(object.cost_usd)
+        : 0,
+      requests: globalThis.Array.isArray(object?.requests)
+        ? object.requests.map((e: any) => AgentEvent.fromJSON(e))
+        : [],
+      usage: isSet(object.usage) ? AgentUsage.fromJSON(object.usage) : undefined,
+    };
+  },
+
+  toJSON(message: AgentLiveState): unknown {
+    const obj: any = {};
+    if (message.status !== AgentRunStatus.AGENT_RUN_STATUS_UNSPECIFIED) {
+      obj.status = agentRunStatusToJSON(message.status);
+    }
+    if (message.queue?.length) {
+      obj.queue = message.queue.map((e) => AgentQueuedMessage.toJSON(e));
+    }
+    if (message.suggestion !== "") {
+      obj.suggestion = message.suggestion;
+    }
+    if (message.commands?.length) {
+      obj.commands = message.commands.map((e) => AgentCommand.toJSON(e));
+    }
+    if (message.models?.length) {
+      obj.models = message.models.map((e) => AgentModel.toJSON(e));
+    }
+    if (message.modes?.length) {
+      obj.modes = message.modes.map((e) => AgentMode.toJSON(e));
+    }
+    if (message.context !== undefined) {
+      obj.context = AgentContextLevel.toJSON(message.context);
+    }
+    if (message.goal !== undefined) {
+      obj.goal = AgentGoal.toJSON(message.goal);
+    }
+    if (message.costUsd !== 0) {
+      obj.costUsd = floatToJson(message.costUsd);
+    }
+    if (message.requests?.length) {
+      obj.requests = message.requests.map((e) => AgentEvent.toJSON(e));
+    }
+    if (message.usage !== undefined) {
+      obj.usage = AgentUsage.toJSON(message.usage);
+    }
+    return obj;
+  },
+};
+
+export const AgentStreamMessage: MessageFns<AgentStreamMessage> = {
+  fromJSON(object: any): AgentStreamMessage {
+    return {
+      threadId: isSet(object.threadId)
+        ? globalThis.String(object.threadId)
+        : isSet(object.thread_id)
+        ? globalThis.String(object.thread_id)
+        : "",
+      event: isSet(object.event) ? AgentEvent.fromJSON(object.event) : undefined,
+      delta: isSet(object.delta) ? AgentDelta.fromJSON(object.delta) : undefined,
+      state: isSet(object.state) ? AgentLiveState.fromJSON(object.state) : undefined,
+      threadsChanged: isSet(object.threadsChanged)
+        ? globalThis.Boolean(object.threadsChanged)
+        : isSet(object.threads_changed)
+        ? globalThis.Boolean(object.threads_changed)
+        : undefined,
+      reload: isSet(object.reload) ? globalThis.Boolean(object.reload) : undefined,
+      limitsChanged: isSet(object.limitsChanged)
+        ? AgentLimitsChanged.fromJSON(object.limitsChanged)
+        : isSet(object.limits_changed)
+        ? AgentLimitsChanged.fromJSON(object.limits_changed)
+        : undefined,
+    };
+  },
+
+  toJSON(message: AgentStreamMessage): unknown {
+    const obj: any = {};
+    if (message.threadId !== "") {
+      obj.threadId = message.threadId;
+    }
+    if (message.event !== undefined) {
+      obj.event = AgentEvent.toJSON(message.event);
+    }
+    if (message.delta !== undefined) {
+      obj.delta = AgentDelta.toJSON(message.delta);
+    }
+    if (message.state !== undefined) {
+      obj.state = AgentLiveState.toJSON(message.state);
+    }
+    if (message.threadsChanged !== undefined) {
+      obj.threadsChanged = message.threadsChanged;
+    }
+    if (message.reload !== undefined) {
+      obj.reload = message.reload;
+    }
+    if (message.limitsChanged !== undefined) {
+      obj.limitsChanged = AgentLimitsChanged.toJSON(message.limitsChanged);
+    }
+    return obj;
+  },
+};
+
+export const AgentLimitsChanged: MessageFns<AgentLimitsChanged> = {
+  fromJSON(object: any): AgentLimitsChanged {
+    return {
+      agentId: isSet(object.agentId)
+        ? globalThis.String(object.agentId)
+        : isSet(object.agent_id)
+        ? globalThis.String(object.agent_id)
+        : "",
+      limits: isSet(object.limits) ? AgentLimits.fromJSON(object.limits) : undefined,
+    };
+  },
+
+  toJSON(message: AgentLimitsChanged): unknown {
+    const obj: any = {};
+    if (message.agentId !== "") {
+      obj.agentId = message.agentId;
+    }
+    if (message.limits !== undefined) {
+      obj.limits = AgentLimits.toJSON(message.limits);
+    }
+    return obj;
+  },
+};
+
+function bytesFromBase64(b64: string): Uint8Array {
+  if ((globalThis as any).Buffer) {
+    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
+  } else {
+    const bin = globalThis.atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; ++i) {
+      arr[i] = bin.charCodeAt(i);
+    }
+    return arr;
+  }
+}
+
+function base64FromBytes(arr: Uint8Array): string {
+  if ((globalThis as any).Buffer) {
+    return (globalThis as any).Buffer.from(arr).toString("base64");
+  } else {
+    const bin: string[] = [];
+    arr.forEach((byte) => {
+      bin.push(globalThis.String.fromCharCode(byte));
+    });
+    return globalThis.btoa(bin.join(""));
+  }
+}
+
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

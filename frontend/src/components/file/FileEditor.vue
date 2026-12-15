@@ -24,6 +24,7 @@
               </span>
               <span class="fe-title__path m-mono" :title="activePath">{{ activePath || '—' }}</span>
             </span>
+            <DocViewSwitch v-if="doc && !maskVisible" v-model:source="source" />
             <UButton
               v-if="!isMobile"
               class="fe-head__find"
@@ -31,7 +32,7 @@
               variant="soft"
               size="sm"
               icon="i-lucide-search"
-              :disabled="maskVisible"
+              :disabled="maskVisible || (!!doc && !source)"
               @click="openFind"
             >
               {{ t('fileManager.findReplace') }}
@@ -66,6 +67,7 @@
             </aside>
             <div class="fe-main">
               <div ref="monacoEl" class="fe-monaco" />
+              <DocPreview v-if="doc && !source && !maskVisible" :kind="doc" :text="previewText" :title="activeName" class="fe-doc" />
               <div v-if="maskVisible" class="fe-mask">
                 <UIcon name="i-lucide-file-warning" class="fe-mask__ico" />
                 <p>{{ activePath ? t('fileManager.cannotEditBinary') : t('fileManager.fileTree') }}</p>
@@ -141,10 +143,13 @@ import {
   getParentPath,
   isMediaFile,
   isFileTooLargeForEditor,
+  resolveDocKind,
   type EndOfLine,
 } from '@/utils/file'
 import type { ActionMenuItem } from '@/components/ui/ActionMenu.vue'
 import { monaco } from './monaco'
+import DocPreview from './DocPreview.vue'
+import DocViewSwitch from './DocViewSwitch.vue'
 import FileTree from './FileTree.vue'
 import FilePromptDialog from './FilePromptDialog.vue'
 import type { FileClient } from './types'
@@ -215,6 +220,15 @@ const cursor = reactive({ line: 1, col: 1 })
 const totalLines = ref(1)
 
 const maskVisible = computed(() => !activePath.value || isBinary.value)
+
+// Markdown、HTML 打开时显示渲染后的样子（盖在编辑器上，编辑器里的内容不动），能切到源码编辑；
+// 切回预览时渲染编辑器里现在的内容
+const doc = computed(() => resolveDocKind(activeName.value))
+const source = ref(false)
+const previewText = ref('')
+watch(source, (on) => {
+  if (!on) previewText.value = editorInstance?.getValue() ?? ''
+})
 const languageLabel = computed(() =>
   language.value === 'plaintext' ? t('fileManager.plainText') : language.value.toUpperCase(),
 )
@@ -283,6 +297,8 @@ const applyContent = (text: string) => {
   dirty.value = false
   cursor.line = 1
   cursor.col = 1
+  previewText.value = originalContent.value
+  source.value = false
 }
 
 // ---- 通用确认（丢弃未保存 / 删除）：令牌 FormDialog + Promise 门闸 ----
@@ -685,6 +701,11 @@ onBeforeUnmount(disposeEditor)
 .fe-monaco {
   position: absolute;
   inset: 0;
+}
+.fe-doc {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
 }
 .fe-mask {
   position: absolute;

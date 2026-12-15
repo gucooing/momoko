@@ -11,6 +11,7 @@ var ProviderSet = wire.NewSet(
 	NewSystemService,
 	NewInstanceService,
 	NewOpenSSHService,
+	NewTerminalService,
 	NewNodeService,
 	NewNodeAgentService,
 	NewNetworkService,
@@ -39,6 +40,8 @@ var ProviderSet = wire.NewSet(
 	NewClientHookAdminService,
 	NewSponsorService,
 	NewSponsorAdminService,
+	NewAgentSettingService,
 	NewAgentService,
-	NewMcpService,
+	NewAgentGitService,
+	NewAgentFileService,
 )

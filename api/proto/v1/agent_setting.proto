@@ -1,0 +1,1076 @@
+syntax = "proto3";
+
+package v1;
+
+option go_package = "momoko/api/gen/v1;v1";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "momoko/access.proto";
+import "v1/file.proto";
+import "v1/terminal.proto";
+
+// Agent 设置：服务器上的 Agent（Claude Code、Codex 用服务器上装的，别的经 ACP 接、自己添加）、第三方接口、工作区，
+// Momoko 加的 MCP 服务器 / 技能 / 子智能体 / 钩子，通知、运行和编辑器设置。Agent 自己的配置 Momoko 不读、不改。
+service AgentSettingService {
+  // —— 服务器上的 Agent ——
+  // Claude Code、Codex 总在列表里（没装的显示没装），后面是添加的 ACP Agent；只读记下的结果，不启动 Agent
+  rpc ListAgents(ListAgentsRequest) returns (ListAgentsResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/agents"};
+  }
+  rpc GetAgent(GetAgentRequest) returns (Agent) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/agents/{id}"};
+  }
+  // 添加 ACP Agent（id 为空），或修改：ACP Agent 的名称和启动命令，每个 Agent 的代理
+  rpc SaveAgent(Agent) returns (Agent) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/agents" body: "*"};
+  }
+  // 移除添加的 ACP Agent
+  rpc DeleteAgent(DeleteAgentRequest) returns (DeleteAgentResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {delete: "/api/v1/agent/agents/{id}"};
+  }
+  // 用官方账号时各模型的最长上下文、最长输出（启动会话时交给 Agent，不改它自己的配置）
+  rpc SetAgentModelLimits(SetAgentModelLimitsRequest) returns (Agent) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/agents/{id}/model-limits" body: "*"};
+  }
+  // 检测：找服务器上的命令，启动一次 Agent 读版本、登录状态、模型和模式，记下这次检测的结果
+  rpc CheckAgent(CheckAgentRequest) returns (Agent) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/agents/{id}/check" body: "*"};
+  }
+  // 在悬浮终端里打开这个 Agent 环境里的终端，敲入登录、退出登录或安装的命令；之后的事都在终端里做
+  rpc OpenAgentTerminal(OpenAgentTerminalRequest) returns (TerminalSession) {
+    option (momoko.access) = {permission: "shell:use"};
+    option (google.api.http) = {post: "/api/v1/agent/agents/{id}/terminal" body: "*"};
+  }
+  // 重新读用量限额（Agent 报限额时）
+  rpc RefreshAgentLimits(RefreshAgentLimitsRequest) returns (Agent) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/agents/{id}/limits" body: "*"};
+  }
+  // 从别的 Agent 导入配置：先列出能导入的，用户勾选后导入（会写进这个 Agent 自己的配置）
+  rpc DetectAgentImport(DetectAgentImportRequest) returns (DetectAgentImportResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/agents/{id}/import/detect" body: "*"};
+  }
+  rpc ApplyAgentImport(ApplyAgentImportRequest) returns (ApplyAgentImportResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/agents/{id}/import/apply" body: "*"};
+  }
+
+  // —— 沙箱与代理（只有 Linux）——
+  rpc GetAgentSandbox(GetAgentSandboxRequest) returns (AgentSandbox) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/sandbox"};
+  }
+  // 下载或更新 sing-box
+  rpc InstallAgentSandbox(InstallAgentSandboxRequest) returns (AgentSandbox) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/sandbox/install" body: "*"};
+  }
+  // 经代理访问一个地址，看通不通
+  rpc TestAgentProxy(TestAgentProxyRequest) returns (TestAgentProxyResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/proxy/test" body: "*"};
+  }
+
+  // —— 第三方接口 ——
+  // 能加的第三方接口类型：各自能给哪种协议的 Agent 用、固定的接口地址、能不能查余额
+  rpc ListAgentVendors(ListAgentVendorsRequest) returns (ListAgentVendorsResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/vendors"};
+  }
+  rpc ListAgentAccounts(ListAgentAccountsRequest) returns (ListAgentAccountsResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/accounts"};
+  }
+  rpc GetAgentAccount(GetAgentAccountRequest) returns (AgentAccount) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/accounts/{id}"};
+  }
+  // 添加或修改；改的时候密钥留空表示不换
+  rpc SaveAgentAccount(AgentAccount) returns (AgentAccount) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/accounts" body: "*"};
+  }
+  rpc DeleteAgentAccount(DeleteAgentAccountRequest) returns (DeleteAgentAccountResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {delete: "/api/v1/agent/accounts/{id}"};
+  }
+  // 测试已保存的接口：连通、延迟（有余额接口的顺带读余额）
+  rpc TestAgentAccount(TestAgentAccountRequest) returns (AgentAccount) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/accounts/{id}/test" body: "*"};
+  }
+  // 按还没保存的填写读接口给的模型
+  rpc FetchAgentAccountModels(AgentAccountDraft) returns (FetchAgentAccountModelsResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/accounts/models" body: "*"};
+  }
+  // 按还没保存的填写发一条消息测试，每种协议各发一次
+  rpc SendAgentAccountTest(SendAgentAccountTestRequest) returns (SendAgentAccountTestResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/accounts/send-test" body: "*"};
+  }
+
+  // —— 项目（工作区）——
+  rpc ListAgentProjects(ListAgentProjectsRequest) returns (ListAgentProjectsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {get: "/api/v1/agent/projects"};
+  }
+  rpc GetAgentProject(GetAgentProjectRequest) returns (AgentProject) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/projects/{id}"};
+  }
+  // 添加（服务器上已有的目录，或者从 Git 克隆）或修改名称和默认设置
+  rpc SaveAgentProject(SaveAgentProjectRequest) returns (AgentProject) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/projects" body: "*"};
+  }
+  // 只删记录，不动目录
+  rpc DeleteAgentProject(DeleteAgentProjectRequest) returns (DeleteAgentProjectResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {delete: "/api/v1/agent/projects/{id}"};
+  }
+  // 选服务器上的目录（添加项目、附加文件夹时用）
+  rpc BrowseAgentDirs(BrowseAgentDirsRequest) returns (BrowseAgentDirsResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {get: "/api/v1/agent/dirs"};
+  }
+
+  // —— Momoko 加的 MCP 服务器 ——
+  rpc ListAgentServers(ListAgentServersRequest) returns (ListAgentServersResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/servers"};
+  }
+  rpc GetAgentServer(GetAgentServerRequest) returns (AgentServer) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/servers/{id}"};
+  }
+  // 环境变量、请求头的值留空表示不换
+  rpc SaveAgentServer(AgentServer) returns (AgentServer) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/servers" body: "*"};
+  }
+  rpc DeleteAgentServer(DeleteAgentServerRequest) returns (DeleteAgentServerResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {delete: "/api/v1/agent/servers/{id}"};
+  }
+  rpc SetAgentServerDefault(SetAgentServerDefaultRequest) returns (SetAgentServerDefaultResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/servers/{id}/default" body: "*"};
+  }
+  // 按 {"mcpServers": {...}} 的写法一次添加几个
+  rpc ImportAgentServers(ImportAgentServersRequest) returns (ImportAgentServersResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/servers/import" body: "*"};
+  }
+
+  // —— Momoko 加的技能 ——
+  rpc ListAgentSkills(ListAgentSkillsRequest) returns (ListAgentSkillsResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/skills"};
+  }
+  rpc GetAgentSkill(GetAgentSkillRequest) returns (AgentSkill) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/skills/{id}"};
+  }
+  rpc SaveAgentSkill(AgentSkill) returns (AgentSkill) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/skills" body: "*"};
+  }
+  rpc DeleteAgentSkill(DeleteAgentSkillRequest) returns (DeleteAgentSkillResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {delete: "/api/v1/agent/skills/{id}"};
+  }
+  rpc SetAgentSkillEnabled(SetAgentSkillEnabledRequest) returns (SetAgentSkillEnabledResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/skills/{id}/enabled" body: "*"};
+  }
+  // 从 Git 仓库、压缩包（先上传）或服务器上的目录导入
+  // 上传技能压缩包：分片上传到暂存，导入时把 upload_id 放在 location 里
+  rpc CreateAgentSkillUpload(CreateAgentSkillUploadRequest) returns (UploadInfo) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/skills/uploads" body: "*"};
+  }
+  rpc ImportAgentSkills(ImportAgentSkillsRequest) returns (ImportAgentSkillsResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/skills/import" body: "*"};
+  }
+
+  // —— Momoko 加的钩子 ——
+  rpc ListAgentHooks(ListAgentHooksRequest) returns (ListAgentHooksResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/hooks"};
+  }
+  rpc GetAgentHook(GetAgentHookRequest) returns (AgentHook) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {get: "/api/v1/agent/hooks/{id}"};
+  }
+  rpc SaveAgentHook(AgentHook) returns (AgentHook) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/hooks" body: "*"};
+  }
+  rpc DeleteAgentHook(DeleteAgentHookRequest) returns (DeleteAgentHookResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {delete: "/api/v1/agent/hooks/{id}"};
+  }
+  rpc SetAgentHookEnabled(SetAgentHookEnabledRequest) returns (SetAgentHookEnabledResponse) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {post: "/api/v1/agent/hooks/{id}/enabled" body: "*"};
+  }
+
+  // —— 运行和进程 ——
+  rpc GetAgentRunSettings(GetAgentRunSettingsRequest) returns (AgentRunSettings) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {get: "/api/v1/agent/run-settings"};
+  }
+  rpc UpdateAgentRunSettings(AgentRunSettings) returns (AgentRunSettings) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {put: "/api/v1/agent/run-settings" body: "*"};
+  }
+
+  // —— 编辑器 ——
+  rpc GetAgentEditorSettings(GetAgentEditorSettingsRequest) returns (AgentEditorSettings) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {get: "/api/v1/agent/editor-settings"};
+  }
+  rpc UpdateAgentEditorSettings(AgentEditorSettings) returns (AgentEditorSettings) {
+    option (momoko.access) = {permission: "agent:manage"};
+    option (google.api.http) = {put: "/api/v1/agent/editor-settings" body: "*"};
+  }
+
+  // —— 工作区新建会话要的选项 ——
+  // 能用的 Agent（能力、登录状态、上次的选择）、各自能用的第三方接口、Momoko 加的 MCP 服务器
+  rpc GetAgentSessionChoices(GetAgentSessionChoicesRequest) returns (AgentSessionChoices) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {get: "/api/v1/agent/session-choices"};
+  }
+  // 记下新会话里给这个 Agent 选的账号和选项，下次新会话照这个开始（模型要是这个账号的）
+  rpc SaveAgentChoice(SaveAgentChoiceRequest) returns (SaveAgentChoiceResponse) {
+    option (momoko.access) = {permission: "agent:use"};
+    option (google.api.http) = {post: "/api/v1/agent/agents/{agent_id}/choice" body: "*"};
+  }
+}
+
+// ====== 枚举 ======
+
+// 适配层：专门适配某个 Agent 的（Claude Code、Codex，用它独有的协议），或者通用的 ACP（任何实现了 ACP 的 Agent 都能接）。
+enum AgentAdapter {
+  AGENT_ADAPTER_UNSPECIFIED = 0;
+  // Claude Code：照官方 Agent SDK 的做法，标准输入输出上的流式 JSON
+  AGENT_ADAPTER_CLAUDE_CODE = 1;
+  // Codex：codex app-server，标准输入输出上的 JSON-RPC
+  AGENT_ADAPTER_CODEX = 2;
+  // 通用的 Agent Client Protocol
+  AGENT_ADAPTER_ACP = 3;
+}
+
+// Claude Code 的权限模式（和它自己界面上的五种一样）
+enum AgentPermissionMode {
+  AGENT_PERMISSION_MODE_UNSPECIFIED = 0;
+  // 自动（auto）
+  AGENT_PERMISSION_MODE_AUTO = 1;
+  // 手动（default）
+  AGENT_PERMISSION_MODE_DEFAULT = 2;
+  // 接受编辑（acceptEdits）
+  AGENT_PERMISSION_MODE_ACCEPT_EDITS = 3;
+  // 计划（plan）
+  AGENT_PERMISSION_MODE_PLAN = 4;
+  // 跳过权限确认（bypassPermissions）
+  AGENT_PERMISSION_MODE_BYPASS = 5;
+}
+
+// App Server 的沙箱
+enum AgentSandboxMode {
+  AGENT_SANDBOX_MODE_UNSPECIFIED = 0;
+  AGENT_SANDBOX_MODE_READ_ONLY = 1;
+  AGENT_SANDBOX_MODE_WORKSPACE_WRITE = 2;
+  AGENT_SANDBOX_MODE_DANGER_FULL_ACCESS = 3;
+}
+
+// App Server 什么时候问你
+enum AgentApprovalPolicy {
+  AGENT_APPROVAL_POLICY_UNSPECIFIED = 0;
+  AGENT_APPROVAL_POLICY_UNTRUSTED = 1;
+  AGENT_APPROVAL_POLICY_ON_REQUEST = 2;
+  AGENT_APPROVAL_POLICY_NEVER = 3;
+}
+
+// 要批准的操作由谁来批（Codex 的 approvalsReviewer）
+enum AgentApprovalsReviewer {
+  AGENT_APPROVALS_REVIEWER_UNSPECIFIED = 0;
+  // 问人
+  AGENT_APPROVALS_REVIEWER_USER = 1;
+  // Agent 自己按风险审查，只有有风险的才问人
+  AGENT_APPROVALS_REVIEWER_AUTO = 2;
+}
+
+// 第三方接口的类型
+enum AgentVendor {
+  AGENT_VENDOR_UNSPECIFIED = 0;
+  // Anthropic Messages 兼容
+  AGENT_VENDOR_ANTHROPIC = 1;
+  // OpenAI Responses 兼容
+  AGENT_VENDOR_OPENAI = 2;
+  // DeepSeek 官方接口（地址固定，两种协议都给）
+  AGENT_VENDOR_DEEPSEEK = 3;
+}
+
+// 交给 Agent 的接口协议
+enum AgentApiProtocol {
+  AGENT_API_PROTOCOL_UNSPECIFIED = 0;
+  AGENT_API_PROTOCOL_ANTHROPIC = 1;
+  AGENT_API_PROTOCOL_OPENAI = 2;
+}
+
+enum AgentLoginState {
+  AGENT_LOGIN_STATE_UNSPECIFIED = 0;
+  // 还没检测过
+  AGENT_LOGIN_STATE_UNKNOWN = 1;
+  AGENT_LOGIN_STATE_LOGGED_IN = 2;
+  AGENT_LOGIN_STATE_LOGGED_OUT = 3;
+  // 这种接法没有登录的说法（能启动就能用）
+  AGENT_LOGIN_STATE_NOT_REQUIRED = 4;
+}
+
+// 在终端里做的事
+enum AgentTerminalAction {
+  AGENT_TERMINAL_ACTION_UNSPECIFIED = 0;
+  AGENT_TERMINAL_ACTION_LOGIN = 1;
+  AGENT_TERMINAL_ACTION_LOGOUT = 2;
+  // 跑官方的安装命令
+  AGENT_TERMINAL_ACTION_INSTALL = 3;
+  // 跑更新命令（装好的才有）
+  AGENT_TERMINAL_ACTION_UPDATE = 4;
+}
+
+enum AgentMcpTransport {
+  AGENT_MCP_TRANSPORT_UNSPECIFIED = 0;
+  AGENT_MCP_TRANSPORT_STDIO = 1;
+  AGENT_MCP_TRANSPORT_HTTP = 2;
+}
+
+enum AgentSkillSource {
+  AGENT_SKILL_SOURCE_UNSPECIFIED = 0;
+  // 在这里写的
+  AGENT_SKILL_SOURCE_WRITTEN = 1;
+  AGENT_SKILL_SOURCE_GIT = 2;
+  // 上传的压缩包
+  AGENT_SKILL_SOURCE_ZIP = 3;
+  // 服务器上的目录
+  AGENT_SKILL_SOURCE_DIR = 4;
+}
+
+// 钩子事件
+enum AgentHookEvent {
+  AGENT_HOOK_EVENT_UNSPECIFIED = 0;
+  AGENT_HOOK_EVENT_PRE_TOOL_USE = 1;
+  AGENT_HOOK_EVENT_POST_TOOL_USE = 2;
+  AGENT_HOOK_EVENT_USER_PROMPT_SUBMIT = 3;
+  AGENT_HOOK_EVENT_STOP = 4;
+  AGENT_HOOK_EVENT_SUBAGENT_STOP = 5;
+  AGENT_HOOK_EVENT_PERMISSION_REQUEST = 6;
+  AGENT_HOOK_EVENT_PRE_COMPACT = 7;
+  AGENT_HOOK_EVENT_SESSION_START = 8;
+  AGENT_HOOK_EVENT_SESSION_END = 9;
+  AGENT_HOOK_EVENT_NOTIFICATION = 10;
+}
+
+enum AgentSandboxState {
+  AGENT_SANDBOX_STATE_UNSPECIFIED = 0;
+  // 这个系统建不了沙箱
+  AGENT_SANDBOX_STATE_UNSUPPORTED = 1;
+  // 现在建不了（比如没有以 root 运行），原因见 reason
+  AGENT_SANDBOX_STATE_UNAVAILABLE = 2;
+  AGENT_SANDBOX_STATE_NOT_INSTALLED = 3;
+  AGENT_SANDBOX_STATE_INSTALLING = 4;
+  AGENT_SANDBOX_STATE_READY = 5;
+}
+
+enum AgentProjectState {
+  AGENT_PROJECT_STATE_UNSPECIFIED = 0;
+  AGENT_PROJECT_STATE_READY = 1;
+  AGENT_PROJECT_STATE_CLONING = 2;
+  AGENT_PROJECT_STATE_CLONE_FAILED = 3;
+  // 目录不在了
+  AGENT_PROJECT_STATE_MISSING = 4;
+}
+
+// ====== 共用 ======
+
+// 新会话的选项。哪些字段有用由接法决定：Agent SDK 用 permission_mode、output_style；App Server 用 sandbox、approval；
+// ACP 用 acp_mode。model、effort、acp_mode、output_style 是 Agent 自己报的值。
+message AgentOptions {
+  string model = 1;
+  string effort = 2;
+  AgentPermissionMode permission_mode = 3;
+  AgentSandboxMode sandbox = 4;
+  AgentApprovalPolicy approval = 5;
+  string acp_mode = 6;
+  string output_style = 7;
+  // 速度：Agent 报的服务档位 id，default 是标准速度；空为 Agent 自己的设置
+  string service_tier = 8;
+  AgentApprovalsReviewer approvals_reviewer = 9;
+}
+
+// 能选的一种模式，照 Agent 自己客户端里的选法：选它就把 options 里模式相关的字段（权限模式，或者沙箱、批准策略、
+// 由谁批准）交给 Agent。ACP Agent 的模式由它自己报，在 AgentCheck.modes 里。
+message AgentModeChoice {
+  // 名称和说明的文案键
+  string id = 1;
+  AgentOptions options = 2;
+  // 会放开限制：选之前确认一次
+  bool danger = 3;
+}
+
+// 用哪个账户：account_id 为空是 Agent 自己的登录（官方账号）
+message AgentAccountRef {
+  string account_id = 1;
+}
+
+// 代理：sing-box 节点放进沙箱（只有 Linux）。node 含密钥，只在详情里给。
+message AgentProxy {
+  // 分享链接（vless:// vmess:// trojan:// ss:// hysteria2:// hy2:// hysteria:// tuic:// anytls:// wireguard:// socks5://）
+  // 或 sing-box 的出站 JSON；空表示不走代理
+  string node = 1;
+  // 沙箱里的时区（IANA 名称）和语言区域；空表示跟节点一样
+  string timezone = 2;
+  string locale = 3;
+}
+
+// 代理在列表里显示的部分
+message AgentProxySummary {
+  // sing-box 的出站类型
+  string protocol = 1;
+  // 主机:端口
+  string server = 2;
+}
+
+// 第三方接口里一个推理等级：name 是会话里显示、能选的名字，value 是选中它时交给 Agent 的值（空为关掉思考）
+message AgentModelLevel {
+  string name = 1;
+  string value = 2;
+}
+// 第三方接口模型目录里的一个模型：会话里能选的推理等级（没有时用 Agent 自己报的），
+// 最长上下文和最长输出（token 数，0 为不设，用 Agent 自己的），启动 Agent 时交给它
+message AgentAccountModel {
+  string id = 1;
+  repeated AgentModelLevel levels = 2;
+  int64 context_window = 3;
+  int64 max_output = 4;
+}
+
+// 一个模型和它能选的推理强度（都是 Agent 报的值）
+message AgentModel {
+  string id = 1;
+  string name = 2;
+  repeated string efforts = 3;
+  string default_effort = 4;
+  // 能选的服务档位（更快的速度），Agent 报的
+  repeated AgentServiceTier service_tiers = 5;
+}
+
+// 模型的一个服务档位（Codex 的 serviceTiers）
+message AgentServiceTier {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+// ACP Agent 报的一个模式
+message AgentMode {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+// 用量限额的一个窗口（Agent 报的）
+// 官方账号的一个按时间窗口算的额度（5 小时、每周、每月……，Agent 报的数）
+message AgentLimitWindow {
+  // 窗口长度（分钟）；Agent 没报为 0
+  int32 minutes = 1;
+  double used_percent = 2;
+  google.protobuf.Timestamp resets_at = 3;
+  // 只算一部分时是哪部分（额度桶、模型，Agent 报的名字）；空为整个账户
+  string scope = 4;
+}
+
+// 按数量算的额度的种类
+enum AgentLimitAmountKind {
+  AGENT_LIMIT_AMOUNT_KIND_UNSPECIFIED = 0;
+  // 余额：还剩多少（点数）
+  AGENT_LIMIT_AMOUNT_KIND_BALANCE = 1;
+  // 花费上限：一个周期里用了多少、上限多少（每月上限、额外用量）
+  AGENT_LIMIT_AMOUNT_KIND_SPEND = 2;
+}
+
+// 官方账号的一项按数量算的额度（Agent 报的数）
+message AgentLimitAmount {
+  AgentLimitAmountKind kind = 1;
+  // 只算一部分时是哪部分（额度桶，Agent 报的名字）；空为整个账户
+  string scope = 2;
+  // 余额（余额这一种）、已用和上限（花费上限这一种），照 Agent 报的十进制写法；Agent 没报的为空
+  string balance = 3;
+  string used = 4;
+  string limit = 5;
+  // 单位：credit（点数）、usd；空为不知道
+  string unit = 6;
+  // 不限（余额不限量、花费不封顶）
+  bool unlimited = 7;
+  // 用了百分之多少（有上限时）
+  optional double used_percent = 8;
+  // 什么时候重新算
+  google.protobuf.Timestamp resets_at = 9;
+}
+
+// 重置卡：用一张就把限额清零
+message AgentLimitReset {
+  string id = 1;
+  // 能重置什么（Agent 报的种类，比如 codexRateLimits）
+  string kind = 2;
+  // Agent 给的标题和说明（没有时为空）
+  string title = 3;
+  string description = 4;
+  google.protobuf.Timestamp granted_at = 5;
+  // 到期时间；空为不过期
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+// 能用的重置卡
+message AgentLimitResets {
+  int64 available = 1;
+  // 明细（Agent 给了才有，可能比张数少）
+  repeated AgentLimitReset cards = 2;
+}
+
+// 官方账号的套餐和额度：按时间窗口的、按数量的、重置卡（只存一份，在 Agent 的检测结果里）
+message AgentLimits {
+  repeated AgentLimitWindow windows = 1;
+  string plan = 2;
+  repeated AgentLimitAmount amounts = 3;
+  // 重置卡；Agent 没报过为空
+  AgentLimitResets resets = 4;
+}
+
+// ====== 服务器上的 Agent ======
+
+// 一个适配层声明的能力
+message AgentCapabilities {
+  // 进程退了能接着原来的会话
+  bool resume = 1;
+  bool fork = 2;
+  // 退回对话
+  bool rewind_conversation = 3;
+  // 按消息还原文件（Agent 自己的文件检查点）
+  bool rewind_files = 4;
+  // 一轮进行中插话
+  bool steer = 5;
+  bool images = 6;
+  // 上下文明细
+  bool context_usage = 7;
+  // 报子 Agent
+  bool subagents = 8;
+  // 带上 Momoko 的钩子
+  bool hooks = 10;
+  bool review = 11;
+  bool goals = 12;
+  // 用官方账号时报额度、能刷新
+  bool limits = 13;
+  bool suggestions = 14;
+  // 花费上限
+  bool budget = 15;
+  bool output_styles = 16;
+  // 中途换权限模式
+  bool switch_mode = 17;
+  // 用 Momoko 的技能
+  bool skills = 18;
+  // 带上 Momoko 的 MCP 服务器
+  bool mcp = 19;
+  // 能在终端里做的事
+  repeated AgentTerminalAction terminal_actions = 21;
+  // 能从别的 Agent 导入配置
+  bool import_config = 22;
+  // 能用哪种协议的第三方接口（空表示不能用第三方接口）
+  repeated AgentApiProtocol protocols = 27;
+  // 有单独的压缩接口（没有的用 Agent 自己报的命令）
+  bool compact = 29;
+  // 用官方账号时它连的地址（测试代理用；空表示不固定）
+  string service_url = 31;
+  // 能选的模式（ACP 的模式由 Agent 自己报，在 AgentCheck.modes 里）
+  repeated AgentModeChoice modes = 32;
+  // 能引用文件里的几行（Agent 自己认这种写法）
+  bool line_mentions = 35;
+  // 能给模型设最长上下文、最长输出
+  bool context_limit = 36;
+  bool output_limit = 37;
+  // 能交给 Agent 的全部服务档位 id（速度）：用第三方接口时按这些给，上游接不接受由它自己定；官方账号用模型自己报的
+  repeated string service_tiers = 38;
+}
+
+// 上一次检测（或登录、读限额）的结果
+message AgentCheck {
+  google.protobuf.Timestamp checked_at = 1;
+  // 没能启动的原因；空表示启动成功
+  string error = 2;
+  string version = 3;
+  AgentLoginState login_state = 4;
+  // 账户（邮箱或者 API key 末四位，按 Agent 报的）和套餐
+  string identity = 5;
+  string organization = 6;
+  string plan = 7;
+  repeated AgentModel models = 8;
+  // ACP Agent 报的模式
+  repeated AgentMode modes = 9;
+  repeated string output_styles = 10;
+  // 官方账号的用量限额：检测、刷新时读到的，和会话里 Agent 随回复报的都存在这里，只有这一份
+  AgentLimits limits = 11;
+  // ACP Agent 报的能力（启动过才知道）
+  bool resume = 12;
+  bool images = 13;
+  // 服务器上没有这个命令
+  bool missing = 14;
+  // 找到的命令
+  string path = 15;
+  // Agent 报的 / 命令
+  repeated AgentCommand commands = 16;
+  // Agent 自己设置里的模型、推理强度、速度（会话没选时用的就是它们；Agent 不报的为空）
+  AgentOptions configured = 17;
+}
+
+message Agent {
+  string id = 1;
+  // ACP Agent 是添加时填的名称，Claude Code、Codex 是它们的名字
+  string name = 2;
+  AgentAdapter adapter = 3;
+  // ACP Agent 的启动命令；Claude Code、Codex 用服务器上装的，为空
+  string command = 4;
+  // 详情里给全；列表里只有 proxy_summary
+  AgentProxy proxy = 5;
+  AgentProxySummary proxy_summary = 6;
+  AgentCheck check = 9;
+  AgentCapabilities capabilities = 10;
+  // 正在用它的会话数
+  int32 session_count = 11;
+  // 用官方账号时各模型的长度（Agent 自己的默认不够时改）
+  repeated AgentModelLimit model_limits = 12;
+}
+
+// 官方账号下一个模型的最长上下文、最长输出（token 数，0 为不设、用 Agent 自己的）
+message AgentModelLimit {
+  string model = 1;
+  int64 context_window = 2;
+  int64 max_output = 3;
+}
+message SetAgentModelLimitsRequest {
+  string id = 1;
+  repeated AgentModelLimit limits = 2;
+}
+
+message ListAgentsRequest {}
+message ListAgentsResponse {
+  repeated Agent agents = 1;
+}
+message GetAgentRequest {
+  string id = 1;
+}
+message DeleteAgentRequest {
+  string id = 1;
+}
+message DeleteAgentResponse {}
+message CheckAgentRequest {
+  string id = 1;
+}
+message RefreshAgentLimitsRequest {
+  string id = 1;
+}
+message OpenAgentTerminalRequest {
+  string id = 1;
+  AgentTerminalAction action = 2;
+}
+
+
+// 能导入的一项（Agent 报的）
+message AgentImportItem {
+  // Agent 自己给这一项的标识，导入时原样带回
+  string key = 1;
+  string kind = 2;
+  string description = 3;
+  string source = 4;
+}
+message DetectAgentImportRequest {
+  string id = 1;
+}
+message DetectAgentImportResponse {
+  repeated AgentImportItem items = 1;
+}
+message ApplyAgentImportRequest {
+  string id = 1;
+  repeated string keys = 2;
+}
+message ApplyAgentImportResponse {
+  int32 imported = 1;
+}
+
+// ====== 沙箱 ======
+
+message GetAgentSandboxRequest {}
+message InstallAgentSandboxRequest {}
+message AgentSandbox {
+  AgentSandboxState state = 1;
+  string reason = 2;
+  string version = 3;
+}
+message TestAgentProxyRequest {
+  AgentProxy proxy = 1;
+  // 测试经代理访问哪里：给 agent_id 时是这个 Agent 用自己的登录时连的地址，
+  // 否则是第三方接口的地址（vendor 有固定地址时不用 base_url）
+  string agent_id = 2;
+  AgentVendor vendor = 3;
+  string base_url = 4;
+}
+message TestAgentProxyResponse {
+  // 访问的地址
+  string target = 1;
+  int64 latency_ms = 2;
+  // HTTP 状态码
+  int32 status = 3;
+}
+
+// ====== 第三方接口 ======
+
+message AgentAccount {
+  string id = 1;
+  string name = 2;
+  AgentVendor vendor = 3;
+  // 接口地址（DeepSeek 固定，不用填）
+  string base_url = 4;
+  // 只在保存时传；返回时为空，只给末四位
+  string api_key = 5;
+  string api_key_last4 = 6;
+  // 模型目录
+  repeated AgentAccountModel models = 7;
+  // 主模型和快速模型（Agent SDK 用快速模型做小任务）
+  string model = 8;
+  string fast_model = 9;
+  AgentProxy proxy = 10;
+  AgentProxySummary proxy_summary = 11;
+  // 能给哪种协议的 Agent 用（按类型）
+  repeated AgentApiProtocol protocols = 12;
+  // 上一次测试
+  google.protobuf.Timestamp tested_at = 13;
+  string test_error = 14;
+  int64 latency_ms = 15;
+  // 余额（接口给余额时）
+  string balance = 16;
+  int32 session_count = 17;
+}
+message ListAgentVendorsRequest {}
+message AgentVendorInfo {
+  AgentVendor vendor = 1;
+  repeated AgentApiProtocol protocols = 2;
+  // 固定的接口地址；空表示由用户填
+  string base_url = 3;
+  bool balance = 4;
+}
+message ListAgentVendorsResponse {
+  repeated AgentVendorInfo vendors = 1;
+}
+message ListAgentAccountsRequest {}
+message ListAgentAccountsResponse {
+  repeated AgentAccount accounts = 1;
+}
+message GetAgentAccountRequest {
+  string id = 1;
+}
+message DeleteAgentAccountRequest {
+  string id = 1;
+}
+message DeleteAgentAccountResponse {}
+message TestAgentAccountRequest {
+  string id = 1;
+}
+// 还没保存的填写；改已保存的接口时 id 不为空，密钥留空表示用已保存的
+message AgentAccountDraft {
+  string id = 1;
+  AgentVendor vendor = 2;
+  string base_url = 3;
+  string api_key = 4;
+  AgentProxy proxy = 5;
+}
+message FetchAgentAccountModelsResponse {
+  repeated string models = 1;
+}
+message SendAgentAccountTestRequest {
+  AgentAccountDraft draft = 1;
+  string model = 2;
+  string message = 3;
+}
+message AgentAccountTestReply {
+  AgentApiProtocol protocol = 1;
+  string reply = 2;
+  string error = 3;
+  int64 input_tokens = 4;
+  int64 output_tokens = 5;
+  int64 latency_ms = 6;
+}
+message SendAgentAccountTestResponse {
+  repeated AgentAccountTestReply replies = 1;
+}
+
+// ====== 项目 ======
+
+message AgentProject {
+  string id = 1;
+  string name = 2;
+  string path = 3;
+  AgentProjectState state = 4;
+  // 克隆失败的原因
+  string error = 5;
+  // Git 仓库时的当前分支
+  string branch = 6;
+  bool is_git = 7;
+  // 新会话默认的 Agent（空表示不指定）和它的账户、选项
+  string default_agent_id = 8;
+  AgentAccountRef default_account = 9;
+  AgentOptions defaults = 10;
+  int32 session_count = 11;
+}
+message ListAgentProjectsRequest {}
+message ListAgentProjectsResponse {
+  repeated AgentProject projects = 1;
+}
+message GetAgentProjectRequest {
+  string id = 1;
+}
+message SaveAgentProjectRequest {
+  AgentProject project = 1;
+  // 新建时从 Git 克隆到 project.path
+  string clone_url = 2;
+  string clone_branch = 3;
+}
+message DeleteAgentProjectRequest {
+  string id = 1;
+}
+message DeleteAgentProjectResponse {}
+message BrowseAgentDirsRequest {
+  // 空为根（Windows 上是盘符列表）
+  string path = 1;
+}
+message AgentDirEntry {
+  string name = 1;
+  string path = 2;
+  bool is_git = 3;
+}
+message BrowseAgentDirsResponse {
+  // 现在这一层；空表示盘符列表（Windows）
+  string path = 1;
+  // 能不能往上一级：Windows 盘符根目录的上一级是盘符列表（parent 为空），Linux 的 / 没有上一级
+  bool has_parent = 4;
+  string parent = 2;
+  repeated AgentDirEntry dirs = 3;
+}
+
+// ====== MCP 服务器 ======
+
+message AgentSecretEntry {
+  string name = 1;
+  // 只在保存时传；返回时为空，只给末四位
+  string value = 2;
+  string value_last4 = 3;
+}
+// 一组密钥类的名值（存库用）
+message AgentSecretEntries {
+  repeated AgentSecretEntry entries = 1;
+}
+message AgentServer {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  AgentMcpTransport transport = 4;
+  string command = 5;
+  repeated string args = 6;
+  string url = 7;
+  repeated AgentSecretEntry env = 8;
+  repeated AgentSecretEntry headers = 9;
+  // 新建会话时默认开着
+  bool default_on = 10;
+}
+message ListAgentServersRequest {}
+message ListAgentServersResponse {
+  repeated AgentServer servers = 1;
+}
+message GetAgentServerRequest {
+  string id = 1;
+}
+message DeleteAgentServerRequest {
+  string id = 1;
+}
+message DeleteAgentServerResponse {}
+message SetAgentServerDefaultRequest {
+  string id = 1;
+  bool default_on = 2;
+}
+message SetAgentServerDefaultResponse {}
+message ImportAgentServersRequest {
+  string json = 1;
+}
+message ImportAgentServersResponse {
+  repeated string added = 1;
+}
+
+// ====== 技能 ======
+
+message AgentSkillFile {
+  // 相对技能目录
+  string path = 1;
+  string content = 2;
+}
+message AgentSkill {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  AgentSkillSource source = 4;
+  bool enabled = 5;
+  // 详情里给 SKILL.md 正文（不含开头的 name、description）和其他文本文件
+  string body = 6;
+  repeated AgentSkillFile files = 7;
+  int32 file_count = 8;
+}
+message ListAgentSkillsRequest {}
+message ListAgentSkillsResponse {
+  repeated AgentSkill skills = 1;
+}
+message GetAgentSkillRequest {
+  string id = 1;
+}
+message DeleteAgentSkillRequest {
+  string id = 1;
+}
+message DeleteAgentSkillResponse {}
+message SetAgentSkillEnabledRequest {
+  string id = 1;
+  bool enabled = 2;
+}
+message SetAgentSkillEnabledResponse {}
+message CreateAgentSkillUploadRequest {
+  string file_name = 1;
+  int64 file_size = 2;
+  // 文件指纹（和文件管理的上传一样算）
+  string hash = 3;
+}
+message ImportAgentSkillsRequest {
+  AgentSkillSource source = 1;
+  // Git 地址、上传的 upload_id，或服务器上的目录
+  string location = 2;
+}
+message ImportAgentSkillsResponse {
+  repeated string imported = 1;
+  // 同名已经有的，没导入
+  repeated string skipped = 2;
+}
+
+// ====== 钩子 ======
+
+message AgentHook {
+  string id = 1;
+  AgentHookEvent event = 2;
+  // 工具名的匹配（只有工具相关的事件用）
+  string matcher = 3;
+  string command = 4;
+  // 秒；0 表示用 Agent 的默认值
+  int32 timeout = 5;
+  bool enabled = 6;
+}
+message ListAgentHooksRequest {}
+message ListAgentHooksResponse {
+  repeated AgentHook hooks = 1;
+}
+message GetAgentHookRequest {
+  string id = 1;
+}
+message DeleteAgentHookRequest {
+  string id = 1;
+}
+message DeleteAgentHookResponse {}
+message SetAgentHookEnabledRequest {
+  string id = 1;
+  bool enabled = 2;
+}
+message SetAgentHookEnabledResponse {}
+
+// ====== 运行和编辑器 ======
+
+message GetAgentRunSettingsRequest {}
+message AgentRunSettings {
+  // 空闲多少分钟后结束进程（0 表示不结束）
+  int32 idle_minutes = 1;
+}
+message GetAgentEditorSettingsRequest {}
+message AgentEditorSettings {
+  int32 font_size = 1;
+  int32 tab_size = 2;
+  bool word_wrap = 3;
+  bool auto_save = 4;
+}
+
+// ====== 工作区要的选项 ======
+
+message GetAgentSessionChoicesRequest {}
+message AgentChoice {
+  string id = 1;
+  string name = 2;
+  AgentAdapter adapter = 3;
+  AgentCapabilities capabilities = 4;
+  AgentLoginState login_state = 5;
+  string identity = 6;
+  // 上次在新会话里给它选的账号和选项（新会话照这个开始）
+  AgentAccountRef last_account = 7;
+  AgentOptions last_options = 16;
+  // 上一次检测记下的模型、模式、回复风格（还没检测过时为空）
+  repeated AgentModel models = 9;
+  repeated AgentMode modes = 10;
+  repeated string output_styles = 11;
+  // 官方账号的用量限额（Agent 检测结果里存的那一份）
+  AgentLimits limits = 12;
+  // 上一次检测时服务器上没装
+  bool missing = 13;
+  // 上一次检测记下的 / 命令（新会话还没有进程时用）
+  repeated AgentCommand commands = 14;
+  // 上一次检测记下的 Agent 自己设置里的模型、推理强度、速度（会话没选时用的就是它们）
+  AgentOptions configured = 15;
+}
+message AgentAccountChoice {
+  string id = 1;
+  string name = 2;
+  repeated AgentApiProtocol protocols = 3;
+  repeated AgentAccountModel models = 4;
+  string model = 5;
+}
+message AgentServerChoice {
+  string id = 1;
+  string name = 2;
+  bool default_on = 3;
+}
+message AgentSessionChoices {
+  repeated AgentChoice agents = 1;
+  repeated AgentAccountChoice accounts = 2;
+  repeated AgentServerChoice servers = 3;
+  // 上次在新会话里用的 Agent
+  string last_agent_id = 4;
+}
+message SaveAgentChoiceRequest {
+  string agent_id = 1;
+  AgentAccountRef account = 2;
+  AgentOptions options = 3;
+}
+message SaveAgentChoiceResponse {}
+message AgentCommand {
+  string name = 1;
+  string description = 2;
+}

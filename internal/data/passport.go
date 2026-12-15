@@ -80,42 +80,60 @@ func (r *passportRepo) FindUserByEmail(ctx context.Context, email string) (*gen.
 	return r.data.db.PassportUser.Query().Where(entuser.EmailEqualFold(email)).Order(entuser.ByCreateTime()).First(ctx)
 }
 
-func (r *passportRepo) SaveUser(ctx context.Context, u *gen.PassportUser) (*gen.PassportUser, error) {
-	up := r.data.db.PassportUser.UpdateOneID(u.ID).
-		SetEmail(u.Email).
-		SetEmailVerified(u.EmailVerified).
-		SetPassword(u.Password).
-		SetName(u.Name).
-		SetBio(u.Bio).
-		SetAvatar(u.Avatar).
-		SetAvatarKey(u.AvatarKey).
-		SetAvatarAsset(u.AvatarAsset).
-		SetLanguage(u.Language).
-		SetTimezone(u.Timezone).
-		SetEmailCodeLogin(u.EmailCodeLogin).
-		SetTotpSecret(u.TotpSecret).
-		SetStatus(u.Status).
-		SetLastLoginIP(u.LastLoginIP).
-		SetLastLoginDevice(utils.TruncateRunes(u.LastLoginDevice, utils.ColumnMax)).
-		SetDisabledByName(u.DisabledByName)
-	if len(u.RecoveryCodes) > 0 {
-		up.SetRecoveryCodes(u.RecoveryCodes)
-	} else {
-		up.ClearRecoveryCodes()
+func (r *passportRepo) UpdateUser(ctx context.Context, id string, p biz.PassportUserPatch) (*gen.PassportUser, error) {
+	up := r.data.db.PassportUser.UpdateOneID(id)
+	setString := func(c biz.Change[string], set func(string) *gen.PassportUserUpdateOne) {
+		if c.Set {
+			set(c.Value)
+		}
 	}
-	setTime := func(t *time.Time, set func(time.Time), clear func()) {
-		if t != nil {
-			set(*t)
-		} else {
+	setBool := func(c biz.Change[bool], set func(bool) *gen.PassportUserUpdateOne) {
+		if c.Set {
+			set(c.Value)
+		}
+	}
+	setTime := func(c biz.Change[*time.Time], set func(time.Time) *gen.PassportUserUpdateOne, clear func() *gen.PassportUserUpdateOne) {
+		switch {
+		case !c.Set:
+		case c.Value != nil:
+			set(*c.Value)
+		default:
 			clear()
 		}
 	}
-	setTime(u.PasswordUpdatedAt, func(t time.Time) { up.SetPasswordUpdatedAt(t) }, func() { up.ClearPasswordUpdatedAt() })
-	setTime(u.TotpEnabledAt, func(t time.Time) { up.SetTotpEnabledAt(t) }, func() { up.ClearTotpEnabledAt() })
-	setTime(u.LastLoginAt, func(t time.Time) { up.SetLastLoginAt(t) }, func() { up.ClearLastLoginAt() })
-	setTime(u.DeletionScheduledAt, func(t time.Time) { up.SetDeletionScheduledAt(t) }, func() { up.ClearDeletionScheduledAt() })
-	setTime(u.DisabledAt, func(t time.Time) { up.SetDisabledAt(t) }, func() { up.ClearDisabledAt() })
-	setTime(u.ReviewsSyncedAt, func(t time.Time) { up.SetReviewsSyncedAt(t) }, func() { up.ClearReviewsSyncedAt() })
+	setString(p.Name, up.SetName)
+	setString(p.Bio, up.SetBio)
+	setString(p.Language, up.SetLanguage)
+	setString(p.Timezone, up.SetTimezone)
+	setString(p.Avatar, up.SetAvatar)
+	setString(p.AvatarKey, up.SetAvatarKey)
+	setString(p.AvatarAsset, up.SetAvatarAsset)
+	setString(p.Email, up.SetEmail)
+	setBool(p.EmailVerified, up.SetEmailVerified)
+	setBool(p.EmailCodeLogin, up.SetEmailCodeLogin)
+	setString(p.Password, up.SetPassword)
+	setTime(p.PasswordUpdatedAt, up.SetPasswordUpdatedAt, up.ClearPasswordUpdatedAt)
+	setString(p.TotpSecret, up.SetTotpSecret)
+	setTime(p.TotpEnabledAt, up.SetTotpEnabledAt, up.ClearTotpEnabledAt)
+	if p.RecoveryCodes.Set {
+		if len(p.RecoveryCodes.Value) > 0 {
+			up.SetRecoveryCodes(p.RecoveryCodes.Value)
+		} else {
+			up.ClearRecoveryCodes()
+		}
+	}
+	if p.Status.Set {
+		up.SetStatus(p.Status.Value)
+	}
+	setTime(p.DisabledAt, up.SetDisabledAt, up.ClearDisabledAt)
+	setString(p.DisabledByName, up.SetDisabledByName)
+	setTime(p.DeletionScheduledAt, up.SetDeletionScheduledAt, up.ClearDeletionScheduledAt)
+	setTime(p.ReviewsSyncedAt, up.SetReviewsSyncedAt, up.ClearReviewsSyncedAt)
+	setTime(p.LastLoginAt, up.SetLastLoginAt, up.ClearLastLoginAt)
+	setString(p.LastLoginIP, up.SetLastLoginIP)
+	if p.LastLoginDevice.Set {
+		up.SetLastLoginDevice(utils.TruncateRunes(p.LastLoginDevice.Value, utils.ColumnMax))
+	}
 	return up.Save(ctx)
 }
 

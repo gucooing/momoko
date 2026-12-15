@@ -2,10 +2,6 @@ package service
 
 import (
 	"context"
-	"momoko/pkg/access"
-	"momoko/pkg/constant"
-
-	"golang.org/x/net/websocket"
 
 	v1 "momoko/api/gen/v1"
 	"momoko/internal/biz"
@@ -20,14 +16,6 @@ type OpenSSHService struct {
 
 func NewOpenSSHService(uc *biz.OpenSSHUsecase) *OpenSSHService {
 	return &OpenSSHService{uc: uc}
-}
-
-// Routes 原始 HTTP 路由与它们的鉴权。
-func (o *OpenSSHService) Routes() []access.Route {
-	return []access.Route{
-		{Path: biz.OpenSSHWSPath, Rule: access.ForLogin(), Handler: websocket.Handler(o.RunSSHWsConn)},
-		{Path: biz.ShellWSPath, Rule: access.ForPermission(string(constant.Shell)), Handler: websocket.Handler(o.RunShellWsConn)},
-	}
 }
 
 func (o *OpenSSHService) GetSSHHosts(ctx context.Context, req *v1.GetSSHHostsRequest) (*v1.GetSSHHostsResponse, error) {
@@ -125,36 +113,4 @@ func (o *OpenSSHService) TestSSHHosts(ctx context.Context, req *v1.TestSSHHostsR
 		return nil, err
 	}
 	return &v1.TestSSHHostsResponse{Results: results}, nil
-}
-
-func (o *OpenSSHService) RunSSHWsConn(conn *websocket.Conn) {
-	defer conn.Close()
-	req := conn.Request()
-	ctx := context.WithoutCancel(req.Context())
-	authCtx, ok := auth.FromContext(ctx)
-	if !ok {
-		_ = websocket.Message.Send(conn, "缺少参数")
-		return
-	}
-	hostID := req.URL.Query().Get("hostID")
-	if hostID == "" {
-		hostID = req.URL.Query().Get("id")
-	}
-	if hostID == "" {
-		_ = websocket.Message.Send(conn, "缺少参数")
-		return
-	}
-	_ = o.uc.StartSSHWebSocket(ctx, conn, authCtx.UserID, hostID)
-}
-
-// RunShellWsConn 本机终端：权限由 HTTP 过滤器按路径校验（shell:use）。
-// ?cwd= 指定起始目录（如 Agent 会话的工作目录），不带就是主目录。
-func (o *OpenSSHService) RunShellWsConn(conn *websocket.Conn) {
-	defer conn.Close()
-	req := conn.Request()
-	if _, ok := auth.FromContext(req.Context()); !ok {
-		_ = websocket.Message.Send(conn, "缺少参数")
-		return
-	}
-	_ = o.uc.StartShellWebSocket(conn, req.URL.Query().Get("cwd"))
 }

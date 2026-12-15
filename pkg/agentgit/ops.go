@@ -124,7 +124,7 @@ func DiscardFiles(ctx context.Context, dir string, paths []string, all bool) err
 // 为空时按现在的样子标记为已解决（文件没了就从暂存区拿掉）。
 func ResolveFiles(ctx context.Context, dir string, paths []string, side string) error {
 	for _, p := range paths {
-		if side == "ours" || side == "theirs" {
+		if side == SideOurs || side == SideTheirs {
 			if _, err := runOut(ctx, dir, "checkout", "--"+side, "--", p); err != nil {
 				if !strings.Contains(err.Error(), "does not have") {
 					return err
@@ -242,7 +242,7 @@ func Commit(ctx context.Context, dir string, o CommitOptions) (string, error) {
 // Reset 把当前分支重置到 target：soft 改动留在暂存区，mixed 留在工作区，hard 全部丢掉。
 // 撤销第一个提交（没有父提交）时把分支变回还没有提交，改动留在暂存区。
 func Reset(ctx context.Context, dir, target, mode string) error {
-	if mode != "soft" && mode != "mixed" && mode != "hard" {
+	if mode != ResetSoft && mode != ResetMixed && mode != ResetHard {
 		return errors.New("不认识的重置方式：" + mode)
 	}
 	if err := checkRev(target); err != nil {
@@ -250,7 +250,7 @@ func Reset(ctx context.Context, dir, target, mode string) error {
 	}
 	if (target == "HEAD~1" || target == "HEAD^") && hasHead(ctx, dir) {
 		if _, err := runOut(ctx, dir, "rev-parse", "--verify", "-q", "HEAD~1"); err != nil {
-			if mode != "soft" {
+			if mode != ResetSoft {
 				return errors.New("这是第一个提交，只能撤销成改动留在暂存区")
 			}
 			_, err := runOut(ctx, dir, "update-ref", "-d", "HEAD")
@@ -584,11 +584,11 @@ func Fetch(ctx context.Context, dir, remote string) (string, error) {
 func Pull(ctx context.Context, dir, mode string) (string, error) {
 	args := []string{"pull"}
 	switch mode {
-	case "merge":
+	case PullMerge:
 		args = append(args, "--no-rebase")
-	case "rebase":
+	case PullRebase:
 		args = append(args, "--rebase")
-	case "ff-only":
+	case PullFFOnly:
 		args = append(args, "--ff-only")
 	case "":
 		rebase, _ := runOut(ctx, dir, "config", "--get", "pull.rebase")
@@ -804,7 +804,7 @@ func RevertCommit(ctx context.Context, dir, hash string) (string, error) {
 
 // Sequence 进行中的合并、变基、拣选、还原：action 是 continue | skip | abort。
 func Sequence(ctx context.Context, dir, action string) (string, error) {
-	if action != "continue" && action != "skip" && action != "abort" {
+	if action != SequenceContinue && action != SequenceSkip && action != SequenceAbort {
 		return "", errors.New("不认识的操作：" + action)
 	}
 	st := &Status{}
@@ -813,12 +813,12 @@ func Sequence(ctx context.Context, dir, action string) (string, error) {
 	switch cmd {
 	case "":
 		return "", errors.New("现在没有进行中的合并、变基、拣选或还原")
-	case "merge":
-		if action == "skip" {
+	case OpMerge:
+		if action == SequenceSkip {
 			return "", errors.New("合并不能跳过")
 		}
-	case "bisect":
-		if action != "abort" {
+	case OpBisect:
+		if action != SequenceAbort {
 			return "", errors.New("二分查找只能在命令行里继续")
 		}
 		return runSay(ctx, dir, "", "bisect", "reset")
@@ -1019,4 +1019,131 @@ func MessageContext(ctx context.Context, dir string, maxDiff int) (diff string, 
 		recent = lines(out)
 	}
 	return diff, staged, recent
+}
+
+// 各个操作参数的取值（git 自己的写法）。
+
+// 冲突里采用哪一边（ResolveFiles）；空为只标记已解决。
+const (
+	SideOurs   = "ours"
+	SideTheirs = "theirs"
+)
+
+// 重置方式（Reset）。
+const (
+	ResetSoft  = "soft"
+	ResetMixed = "mixed"
+	ResetHard  = "hard"
+)
+
+// 拉取方式（Pull）；空为按仓库自己的设置。
+const (
+	PullMerge  = "merge"
+	PullRebase = "rebase"
+	PullFFOnly = "ff-only"
+)
+
+// 进行中的操作（Status.Operation），也是 Sequence 继续、跳过、中止的对象。
+const (
+	OpMerge      = "merge"
+	OpRebase     = "rebase"
+	OpAm         = "am"
+	OpCherryPick = "cherry-pick"
+	OpRevert     = "revert"
+	OpBisect     = "bisect"
+)
+
+// 进行中的操作怎么处理（Sequence）。
+const (
+	SequenceContinue = "continue"
+	SequenceSkip     = "skip"
+	SequenceAbort    = "abort"
+)
+
+// Change 文件改动的种类。
+type Change int
+
+const (
+	ChangeNone Change = iota
+	ChangeModified
+	ChangeAdded
+	ChangeDeleted
+	ChangeRenamed
+	ChangeCopied
+	ChangeTypeChanged
+	ChangeUntracked
+)
+
+var changeCodes = map[string]Change{
+	"M": ChangeModified, "A": ChangeAdded, "D": ChangeDeleted, "R": ChangeRenamed,
+	"C": ChangeCopied, "T": ChangeTypeChanged, "U": ChangeUntracked,
+}
+
+// Change 这个文件是什么改动（冲突的文件为 ChangeNone，看 Conflict）。
+func (f File) Change() Change { return changeCodes[f.Kind] }
+
+// Conflict 冲突两边的状态。
+type Conflict int
+
+const (
+	ConflictNone Conflict = iota
+	ConflictBothModified
+	ConflictBothAdded
+	ConflictBothDeleted
+	ConflictAddedByUs
+	ConflictAddedByThem
+	ConflictDeletedByUs
+	ConflictDeletedByThem
+)
+
+var conflictCodes = map[string]Conflict{
+	"UU": ConflictBothModified, "AA": ConflictBothAdded, "DD": ConflictBothDeleted,
+	"AU": ConflictAddedByUs, "UA": ConflictAddedByThem, "DU": ConflictDeletedByUs, "UD": ConflictDeletedByThem,
+}
+
+// Conflict 冲突文件两边的状态（不是冲突的为 ConflictNone）。
+func (f File) Conflict() Conflict { return conflictCodes[f.Kind] }
+
+// Root 工作目录所在仓库的根目录，和工作目录相对它的路径（正斜杠，末尾不带斜杠）；不在仓库里时 ok 为 false。
+func Root(ctx context.Context, dir string) (root, prefix string, ok bool, err error) {
+	if isGit, _ := Info(dir); !isGit {
+		return "", "", false, nil
+	}
+	out, err := Run(ctx, dir, "rev-parse", "--show-toplevel", "--show-prefix")
+	if err != nil {
+		return "", "", false, err
+	}
+	parts := strings.SplitN(out, "\n", 3)
+	if len(parts) < 2 {
+		return "", "", false, nil
+	}
+	return strings.TrimSpace(parts[0]), strings.TrimSuffix(strings.TrimSpace(parts[1]), "/"), true, nil
+}
+
+// WorktreeBranches 在别的工作树里检出着的分支（不含 dir 自己这个工作树的）。
+func WorktreeBranches(ctx context.Context, dir string) (map[string]bool, error) {
+	out, err := Run(ctx, dir, "worktree", "list", "--porcelain")
+	if err != nil {
+		return nil, err
+	}
+	self, err := Run(ctx, dir, "rev-parse", "--show-toplevel")
+	if err != nil {
+		return nil, err
+	}
+	self = strings.TrimSpace(self)
+	branches := map[string]bool{}
+	var path string
+	for _, line := range strings.Split(out, "\n") {
+		switch {
+		case strings.HasPrefix(line, "worktree "):
+			path = strings.TrimPrefix(line, "worktree ")
+		case strings.HasPrefix(line, "branch refs/heads/") && !samePath(path, self):
+			branches[strings.TrimPrefix(line, "branch refs/heads/")] = true
+		}
+	}
+	return branches, nil
+}
+
+func samePath(a, b string) bool {
+	return strings.EqualFold(strings.ReplaceAll(a, "\\", "/"), strings.ReplaceAll(b, "\\", "/"))
 }

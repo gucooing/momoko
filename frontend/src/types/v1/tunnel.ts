@@ -5,6 +5,7 @@
 // source: v1/tunnel.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -30,6 +31,63 @@ export enum TunnelType {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function tunnelTypeFromJSON(object: any): TunnelType {
+  switch (object) {
+    case 0:
+    case "TUNNEL_TYPE_UNSPECIFIED":
+      return TunnelType.TUNNEL_TYPE_UNSPECIFIED;
+    case 1:
+    case "TUNNEL_TYPE_TCP":
+      return TunnelType.TUNNEL_TYPE_TCP;
+    case 2:
+    case "TUNNEL_TYPE_UDP":
+      return TunnelType.TUNNEL_TYPE_UDP;
+    case 3:
+    case "TUNNEL_TYPE_HTTP":
+      return TunnelType.TUNNEL_TYPE_HTTP;
+    case 4:
+    case "TUNNEL_TYPE_HTTPS":
+      return TunnelType.TUNNEL_TYPE_HTTPS;
+    case 5:
+    case "TUNNEL_TYPE_STCP":
+      return TunnelType.TUNNEL_TYPE_STCP;
+    case 6:
+    case "TUNNEL_TYPE_XTCP":
+      return TunnelType.TUNNEL_TYPE_XTCP;
+    case 7:
+    case "TUNNEL_TYPE_TCPMUX":
+      return TunnelType.TUNNEL_TYPE_TCPMUX;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return TunnelType.UNRECOGNIZED;
+  }
+}
+
+export function tunnelTypeToJSON(object: TunnelType): string {
+  switch (object) {
+    case TunnelType.TUNNEL_TYPE_UNSPECIFIED:
+      return "TUNNEL_TYPE_UNSPECIFIED";
+    case TunnelType.TUNNEL_TYPE_TCP:
+      return "TUNNEL_TYPE_TCP";
+    case TunnelType.TUNNEL_TYPE_UDP:
+      return "TUNNEL_TYPE_UDP";
+    case TunnelType.TUNNEL_TYPE_HTTP:
+      return "TUNNEL_TYPE_HTTP";
+    case TunnelType.TUNNEL_TYPE_HTTPS:
+      return "TUNNEL_TYPE_HTTPS";
+    case TunnelType.TUNNEL_TYPE_STCP:
+      return "TUNNEL_TYPE_STCP";
+    case TunnelType.TUNNEL_TYPE_XTCP:
+      return "TUNNEL_TYPE_XTCP";
+    case TunnelType.TUNNEL_TYPE_TCPMUX:
+      return "TUNNEL_TYPE_TCPMUX";
+    case TunnelType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 export enum TunnelStatus {
   /** TUNNEL_STATUS_UNSPECIFIED - 未指定 */
   TUNNEL_STATUS_UNSPECIFIED = "TUNNEL_STATUS_UNSPECIFIED",
@@ -40,6 +98,43 @@ export enum TunnelStatus {
   /** TUNNEL_STATUS_OFFLINE - 离线（未启用或已下线） */
   TUNNEL_STATUS_OFFLINE = "TUNNEL_STATUS_OFFLINE",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function tunnelStatusFromJSON(object: any): TunnelStatus {
+  switch (object) {
+    case 0:
+    case "TUNNEL_STATUS_UNSPECIFIED":
+      return TunnelStatus.TUNNEL_STATUS_UNSPECIFIED;
+    case 1:
+    case "TUNNEL_STATUS_PENDING":
+      return TunnelStatus.TUNNEL_STATUS_PENDING;
+    case 2:
+    case "TUNNEL_STATUS_ONLINE":
+      return TunnelStatus.TUNNEL_STATUS_ONLINE;
+    case 3:
+    case "TUNNEL_STATUS_OFFLINE":
+      return TunnelStatus.TUNNEL_STATUS_OFFLINE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return TunnelStatus.UNRECOGNIZED;
+  }
+}
+
+export function tunnelStatusToJSON(object: TunnelStatus): string {
+  switch (object) {
+    case TunnelStatus.TUNNEL_STATUS_UNSPECIFIED:
+      return "TUNNEL_STATUS_UNSPECIFIED";
+    case TunnelStatus.TUNNEL_STATUS_PENDING:
+      return "TUNNEL_STATUS_PENDING";
+    case TunnelStatus.TUNNEL_STATUS_ONLINE:
+      return "TUNNEL_STATUS_ONLINE";
+    case TunnelStatus.TUNNEL_STATUS_OFFLINE:
+      return "TUNNEL_STATUS_OFFLINE";
+    case TunnelStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 export interface ListTunnelsRequest {
@@ -455,4 +550,1170 @@ export interface FrpsConfig {
   serverAddr: string;
   /** 强制 frpc 使用 TLS 连接（拒绝明文连接） */
   tlsForce: boolean;
+}
+
+export const ListTunnelsRequest: MessageFns<ListTunnelsRequest> = {
+  fromJSON(object: any): ListTunnelsRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      type: isSet(object.type) ? tunnelTypeFromJSON(object.type) : undefined,
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ListTunnelsRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.type !== undefined) {
+      obj.type = tunnelTypeToJSON(message.type);
+    }
+    if (message.isEnable !== undefined) {
+      obj.isEnable = message.isEnable;
+    }
+    return obj;
+  },
+};
+
+export const ListTunnelsResponse: MessageFns<ListTunnelsResponse> = {
+  fromJSON(object: any): ListTunnelsResponse {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      infos: globalThis.Array.isArray(object?.infos)
+        ? object.infos.map((e: any) => TunnelInfo.fromJSON(e))
+        : [],
+      overview: isSet(object.overview) ? TunnelOverview.fromJSON(object.overview) : undefined,
+    };
+  },
+
+  toJSON(message: ListTunnelsResponse): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.infos?.length) {
+      obj.infos = message.infos.map((e) => TunnelInfo.toJSON(e));
+    }
+    if (message.overview !== undefined) {
+      obj.overview = TunnelOverview.toJSON(message.overview);
+    }
+    return obj;
+  },
+};
+
+export const TunnelOverview: MessageFns<TunnelOverview> = {
+  fromJSON(object: any): TunnelOverview {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      online: isSet(object.online) ? globalThis.Number(object.online) : 0,
+      pending: isSet(object.pending) ? globalThis.Number(object.pending) : 0,
+      offline: isSet(object.offline) ? globalThis.Number(object.offline) : 0,
+      clients: isSet(object.clients) ? globalThis.Number(object.clients) : 0,
+      typeCounts: globalThis.Array.isArray(object?.typeCounts)
+        ? object.typeCounts.map((e: any) => TunnelTypeCount.fromJSON(e))
+        : globalThis.Array.isArray(object?.type_counts)
+        ? object.type_counts.map((e: any) => TunnelTypeCount.fromJSON(e))
+        : [],
+      todayBytesIn: isSet(object.todayBytesIn)
+        ? globalThis.Number(object.todayBytesIn)
+        : isSet(object.today_bytes_in)
+        ? globalThis.Number(object.today_bytes_in)
+        : 0,
+      todayBytesOut: isSet(object.todayBytesOut)
+        ? globalThis.Number(object.todayBytesOut)
+        : isSet(object.today_bytes_out)
+        ? globalThis.Number(object.today_bytes_out)
+        : 0,
+      activeConnections: isSet(object.activeConnections)
+        ? globalThis.Number(object.activeConnections)
+        : isSet(object.active_connections)
+        ? globalThis.Number(object.active_connections)
+        : 0,
+      clientList: globalThis.Array.isArray(object?.clientList)
+        ? object.clientList.map((e: any) => TunnelClientSummary.fromJSON(e))
+        : globalThis.Array.isArray(object?.client_list)
+        ? object.client_list.map((e: any) => TunnelClientSummary.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: TunnelOverview): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.online !== 0) {
+      obj.online = Math.round(message.online);
+    }
+    if (message.pending !== 0) {
+      obj.pending = Math.round(message.pending);
+    }
+    if (message.offline !== 0) {
+      obj.offline = Math.round(message.offline);
+    }
+    if (message.clients !== 0) {
+      obj.clients = Math.round(message.clients);
+    }
+    if (message.typeCounts?.length) {
+      obj.typeCounts = message.typeCounts.map((e) => TunnelTypeCount.toJSON(e));
+    }
+    if (message.todayBytesIn !== 0) {
+      obj.todayBytesIn = Math.round(message.todayBytesIn);
+    }
+    if (message.todayBytesOut !== 0) {
+      obj.todayBytesOut = Math.round(message.todayBytesOut);
+    }
+    if (message.activeConnections !== 0) {
+      obj.activeConnections = Math.round(message.activeConnections);
+    }
+    if (message.clientList?.length) {
+      obj.clientList = message.clientList.map((e) => TunnelClientSummary.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const TunnelClientSummary: MessageFns<TunnelClientSummary> = {
+  fromJSON(object: any): TunnelClientSummary {
+    return {
+      client: isSet(object.client) ? TunnelClient.fromJSON(object.client) : undefined,
+      online: isSet(object.online) ? globalThis.Boolean(object.online) : false,
+      tunnels: isSet(object.tunnels) ? globalThis.Number(object.tunnels) : 0,
+      onlineTunnels: isSet(object.onlineTunnels)
+        ? globalThis.Number(object.onlineTunnels)
+        : isSet(object.online_tunnels)
+        ? globalThis.Number(object.online_tunnels)
+        : 0,
+    };
+  },
+
+  toJSON(message: TunnelClientSummary): unknown {
+    const obj: any = {};
+    if (message.client !== undefined) {
+      obj.client = TunnelClient.toJSON(message.client);
+    }
+    if (message.online !== false) {
+      obj.online = message.online;
+    }
+    if (message.tunnels !== 0) {
+      obj.tunnels = Math.round(message.tunnels);
+    }
+    if (message.onlineTunnels !== 0) {
+      obj.onlineTunnels = Math.round(message.onlineTunnels);
+    }
+    return obj;
+  },
+};
+
+export const TunnelTypeCount: MessageFns<TunnelTypeCount> = {
+  fromJSON(object: any): TunnelTypeCount {
+    return {
+      type: isSet(object.type) ? tunnelTypeFromJSON(object.type) : TunnelType.TUNNEL_TYPE_UNSPECIFIED,
+      count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+    };
+  },
+
+  toJSON(message: TunnelTypeCount): unknown {
+    const obj: any = {};
+    if (message.type !== TunnelType.TUNNEL_TYPE_UNSPECIFIED) {
+      obj.type = tunnelTypeToJSON(message.type);
+    }
+    if (message.count !== 0) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+};
+
+export const CreateTunnelRequest: MessageFns<CreateTunnelRequest> = {
+  fromJSON(object: any): CreateTunnelRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      type: isSet(object.type) ? tunnelTypeFromJSON(object.type) : TunnelType.TUNNEL_TYPE_UNSPECIFIED,
+      remotePort: isSet(object.remotePort)
+        ? globalThis.Number(object.remotePort)
+        : isSet(object.remote_port)
+        ? globalThis.Number(object.remote_port)
+        : 0,
+      customDomains: isSet(object.customDomains)
+        ? globalThis.String(object.customDomains)
+        : isSet(object.custom_domains)
+        ? globalThis.String(object.custom_domains)
+        : "",
+      subdomain: isSet(object.subdomain) ? globalThis.String(object.subdomain) : "",
+      localIp: isSet(object.localIp)
+        ? globalThis.String(object.localIp)
+        : isSet(object.local_ip)
+        ? globalThis.String(object.local_ip)
+        : "",
+      localPort: isSet(object.localPort)
+        ? globalThis.Number(object.localPort)
+        : isSet(object.local_port)
+        ? globalThis.Number(object.local_port)
+        : 0,
+      allowUsers: isSet(object.allowUsers)
+        ? globalThis.String(object.allowUsers)
+        : isSet(object.allow_users)
+        ? globalThis.String(object.allow_users)
+        : "",
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : false,
+      maxBandwidth: isSet(object.maxBandwidth)
+        ? globalThis.String(object.maxBandwidth)
+        : isSet(object.max_bandwidth)
+        ? globalThis.String(object.max_bandwidth)
+        : "",
+      maxActiveConns: isSet(object.maxActiveConns)
+        ? globalThis.Number(object.maxActiveConns)
+        : isSet(object.max_active_conns)
+        ? globalThis.Number(object.max_active_conns)
+        : 0,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+    };
+  },
+
+  toJSON(message: CreateTunnelRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.type !== TunnelType.TUNNEL_TYPE_UNSPECIFIED) {
+      obj.type = tunnelTypeToJSON(message.type);
+    }
+    if (message.remotePort !== 0) {
+      obj.remotePort = Math.round(message.remotePort);
+    }
+    if (message.customDomains !== "") {
+      obj.customDomains = message.customDomains;
+    }
+    if (message.subdomain !== "") {
+      obj.subdomain = message.subdomain;
+    }
+    if (message.localIp !== "") {
+      obj.localIp = message.localIp;
+    }
+    if (message.localPort !== 0) {
+      obj.localPort = Math.round(message.localPort);
+    }
+    if (message.allowUsers !== "") {
+      obj.allowUsers = message.allowUsers;
+    }
+    if (message.isEnable !== false) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.maxBandwidth !== "") {
+      obj.maxBandwidth = message.maxBandwidth;
+    }
+    if (message.maxActiveConns !== 0) {
+      obj.maxActiveConns = Math.round(message.maxActiveConns);
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    return obj;
+  },
+};
+
+export const CreateTunnelResponse: MessageFns<CreateTunnelResponse> = {
+  fromJSON(object: any): CreateTunnelResponse {
+    return { info: isSet(object.info) ? TunnelInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: CreateTunnelResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = TunnelInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const GetTunnelRequest: MessageFns<GetTunnelRequest> = {
+  fromJSON(object: any): GetTunnelRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetTunnelRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetTunnelResponse: MessageFns<GetTunnelResponse> = {
+  fromJSON(object: any): GetTunnelResponse {
+    return { info: isSet(object.info) ? TunnelInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: GetTunnelResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = TunnelInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const UpdateTunnelRequest: MessageFns<UpdateTunnelRequest> = {
+  fromJSON(object: any): UpdateTunnelRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      type: isSet(object.type) ? tunnelTypeFromJSON(object.type) : undefined,
+      remotePort: isSet(object.remotePort)
+        ? globalThis.Number(object.remotePort)
+        : isSet(object.remote_port)
+        ? globalThis.Number(object.remote_port)
+        : undefined,
+      customDomains: isSet(object.customDomains)
+        ? globalThis.String(object.customDomains)
+        : isSet(object.custom_domains)
+        ? globalThis.String(object.custom_domains)
+        : undefined,
+      subdomain: isSet(object.subdomain) ? globalThis.String(object.subdomain) : undefined,
+      localIp: isSet(object.localIp)
+        ? globalThis.String(object.localIp)
+        : isSet(object.local_ip)
+        ? globalThis.String(object.local_ip)
+        : undefined,
+      localPort: isSet(object.localPort)
+        ? globalThis.Number(object.localPort)
+        : isSet(object.local_port)
+        ? globalThis.Number(object.local_port)
+        : undefined,
+      allowUsers: isSet(object.allowUsers)
+        ? globalThis.String(object.allowUsers)
+        : isSet(object.allow_users)
+        ? globalThis.String(object.allow_users)
+        : undefined,
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : undefined,
+      maxBandwidth: isSet(object.maxBandwidth)
+        ? globalThis.String(object.maxBandwidth)
+        : isSet(object.max_bandwidth)
+        ? globalThis.String(object.max_bandwidth)
+        : undefined,
+      maxActiveConns: isSet(object.maxActiveConns)
+        ? globalThis.Number(object.maxActiveConns)
+        : isSet(object.max_active_conns)
+        ? globalThis.Number(object.max_active_conns)
+        : undefined,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateTunnelRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.type !== undefined) {
+      obj.type = tunnelTypeToJSON(message.type);
+    }
+    if (message.remotePort !== undefined) {
+      obj.remotePort = Math.round(message.remotePort);
+    }
+    if (message.customDomains !== undefined) {
+      obj.customDomains = message.customDomains;
+    }
+    if (message.subdomain !== undefined) {
+      obj.subdomain = message.subdomain;
+    }
+    if (message.localIp !== undefined) {
+      obj.localIp = message.localIp;
+    }
+    if (message.localPort !== undefined) {
+      obj.localPort = Math.round(message.localPort);
+    }
+    if (message.allowUsers !== undefined) {
+      obj.allowUsers = message.allowUsers;
+    }
+    if (message.isEnable !== undefined) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.maxBandwidth !== undefined) {
+      obj.maxBandwidth = message.maxBandwidth;
+    }
+    if (message.maxActiveConns !== undefined) {
+      obj.maxActiveConns = Math.round(message.maxActiveConns);
+    }
+    if (message.remark !== undefined) {
+      obj.remark = message.remark;
+    }
+    return obj;
+  },
+};
+
+export const UpdateTunnelResponse: MessageFns<UpdateTunnelResponse> = {
+  fromJSON(object: any): UpdateTunnelResponse {
+    return { info: isSet(object.info) ? TunnelInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: UpdateTunnelResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = TunnelInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const DeleteTunnelRequest: MessageFns<DeleteTunnelRequest> = {
+  fromJSON(object: any): DeleteTunnelRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteTunnelRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteTunnelResponse: MessageFns<DeleteTunnelResponse> = {
+  fromJSON(_: any): DeleteTunnelResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteTunnelResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetTunnelStatsRequest: MessageFns<GetTunnelStatsRequest> = {
+  fromJSON(object: any): GetTunnelStatsRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      startTimeMs: isSet(object.startTimeMs)
+        ? globalThis.Number(object.startTimeMs)
+        : isSet(object.start_time_ms)
+        ? globalThis.Number(object.start_time_ms)
+        : 0,
+      endTimeMs: isSet(object.endTimeMs)
+        ? globalThis.Number(object.endTimeMs)
+        : isSet(object.end_time_ms)
+        ? globalThis.Number(object.end_time_ms)
+        : 0,
+    };
+  },
+
+  toJSON(message: GetTunnelStatsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.startTimeMs !== 0) {
+      obj.startTimeMs = Math.round(message.startTimeMs);
+    }
+    if (message.endTimeMs !== 0) {
+      obj.endTimeMs = Math.round(message.endTimeMs);
+    }
+    return obj;
+  },
+};
+
+export const GetTunnelStatsResponse: MessageFns<GetTunnelStatsResponse> = {
+  fromJSON(object: any): GetTunnelStatsResponse {
+    return {
+      snapshot: isSet(object.snapshot) ? TunnelStat.fromJSON(object.snapshot) : undefined,
+      points: globalThis.Array.isArray(object?.points)
+        ? object.points.map((e: any) => TunnelStatPoint.fromJSON(e))
+        : [],
+      sampleIntervalSeconds: isSet(object.sampleIntervalSeconds)
+        ? globalThis.Number(object.sampleIntervalSeconds)
+        : isSet(object.sample_interval_seconds)
+        ? globalThis.Number(object.sample_interval_seconds)
+        : 0,
+    };
+  },
+
+  toJSON(message: GetTunnelStatsResponse): unknown {
+    const obj: any = {};
+    if (message.snapshot !== undefined) {
+      obj.snapshot = TunnelStat.toJSON(message.snapshot);
+    }
+    if (message.points?.length) {
+      obj.points = message.points.map((e) => TunnelStatPoint.toJSON(e));
+    }
+    if (message.sampleIntervalSeconds !== 0) {
+      obj.sampleIntervalSeconds = Math.round(message.sampleIntervalSeconds);
+    }
+    return obj;
+  },
+};
+
+export const GetFrpsConfigRequest: MessageFns<GetFrpsConfigRequest> = {
+  fromJSON(_: any): GetFrpsConfigRequest {
+    return {};
+  },
+
+  toJSON(_: GetFrpsConfigRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetFrpsConfigResponse: MessageFns<GetFrpsConfigResponse> = {
+  fromJSON(object: any): GetFrpsConfigResponse {
+    return {
+      config: isSet(object.config) ? FrpsConfig.fromJSON(object.config) : undefined,
+      status: isSet(object.status) ? FrpsStatus.fromJSON(object.status) : undefined,
+    };
+  },
+
+  toJSON(message: GetFrpsConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = FrpsConfig.toJSON(message.config);
+    }
+    if (message.status !== undefined) {
+      obj.status = FrpsStatus.toJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const RestartFrpsRequest: MessageFns<RestartFrpsRequest> = {
+  fromJSON(_: any): RestartFrpsRequest {
+    return {};
+  },
+
+  toJSON(_: RestartFrpsRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const RestartFrpsResponse: MessageFns<RestartFrpsResponse> = {
+  fromJSON(object: any): RestartFrpsResponse {
+    return { status: isSet(object.status) ? FrpsStatus.fromJSON(object.status) : undefined };
+  },
+
+  toJSON(message: RestartFrpsResponse): unknown {
+    const obj: any = {};
+    if (message.status !== undefined) {
+      obj.status = FrpsStatus.toJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const GetFrpsLogsRequest: MessageFns<GetFrpsLogsRequest> = {
+  fromJSON(object: any): GetFrpsLogsRequest {
+    return { limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0 };
+  },
+
+  toJSON(message: GetFrpsLogsRequest): unknown {
+    const obj: any = {};
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const GetFrpsLogsResponse: MessageFns<GetFrpsLogsResponse> = {
+  fromJSON(object: any): GetFrpsLogsResponse {
+    return {
+      entries: globalThis.Array.isArray(object?.entries)
+        ? object.entries.map((e: any) => FrpsLogEntry.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetFrpsLogsResponse): unknown {
+    const obj: any = {};
+    if (message.entries?.length) {
+      obj.entries = message.entries.map((e) => FrpsLogEntry.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const FrpsLogEntry: MessageFns<FrpsLogEntry> = {
+  fromJSON(object: any): FrpsLogEntry {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      level: isSet(object.level) ? globalThis.String(object.level) : "",
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+    };
+  },
+
+  toJSON(message: FrpsLogEntry): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.level !== "") {
+      obj.level = message.level;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    return obj;
+  },
+};
+
+export const ResetTunnelCredentialRequest: MessageFns<ResetTunnelCredentialRequest> = {
+  fromJSON(object: any): ResetTunnelCredentialRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: ResetTunnelCredentialRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const ResetTunnelCredentialResponse: MessageFns<ResetTunnelCredentialResponse> = {
+  fromJSON(object: any): ResetTunnelCredentialResponse {
+    return { info: isSet(object.info) ? TunnelInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: ResetTunnelCredentialResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = TunnelInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const FrpsStatus: MessageFns<FrpsStatus> = {
+  fromJSON(object: any): FrpsStatus {
+    return {
+      running: isSet(object.running) ? globalThis.Boolean(object.running) : false,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+    };
+  },
+
+  toJSON(message: FrpsStatus): unknown {
+    const obj: any = {};
+    if (message.running !== false) {
+      obj.running = message.running;
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    return obj;
+  },
+};
+
+export const TunnelClient: MessageFns<TunnelClient> = {
+  fromJSON(object: any): TunnelClient {
+    return {
+      hostname: isSet(object.hostname) ? globalThis.String(object.hostname) : "",
+      os: isSet(object.os) ? globalThis.String(object.os) : "",
+      arch: isSet(object.arch) ? globalThis.String(object.arch) : "",
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      address: isSet(object.address) ? globalThis.String(object.address) : "",
+      loginTime: isSet(object.loginTime)
+        ? fromJsonTimestamp(object.loginTime)
+        : isSet(object.login_time)
+        ? fromJsonTimestamp(object.login_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: TunnelClient): unknown {
+    const obj: any = {};
+    if (message.hostname !== "") {
+      obj.hostname = message.hostname;
+    }
+    if (message.os !== "") {
+      obj.os = message.os;
+    }
+    if (message.arch !== "") {
+      obj.arch = message.arch;
+    }
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.address !== "") {
+      obj.address = message.address;
+    }
+    if (message.loginTime !== undefined) {
+      obj.loginTime = message.loginTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const UpdateFrpsConfigRequest: MessageFns<UpdateFrpsConfigRequest> = {
+  fromJSON(object: any): UpdateFrpsConfigRequest {
+    return { config: isSet(object.config) ? FrpsConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: UpdateFrpsConfigRequest): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = FrpsConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateFrpsConfigResponse: MessageFns<UpdateFrpsConfigResponse> = {
+  fromJSON(object: any): UpdateFrpsConfigResponse {
+    return { config: isSet(object.config) ? FrpsConfig.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: UpdateFrpsConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = FrpsConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const TunnelStat: MessageFns<TunnelStat> = {
+  fromJSON(object: any): TunnelStat {
+    return {
+      online: isSet(object.online) ? globalThis.Boolean(object.online) : false,
+      activeConnections: isSet(object.activeConnections)
+        ? globalThis.Number(object.activeConnections)
+        : isSet(object.active_connections)
+        ? globalThis.Number(object.active_connections)
+        : 0,
+      bytesIn: isSet(object.bytesIn)
+        ? globalThis.Number(object.bytesIn)
+        : isSet(object.bytes_in)
+        ? globalThis.Number(object.bytes_in)
+        : 0,
+      bytesOut: isSet(object.bytesOut)
+        ? globalThis.Number(object.bytesOut)
+        : isSet(object.bytes_out)
+        ? globalThis.Number(object.bytes_out)
+        : 0,
+      lastStartTime: isSet(object.lastStartTime)
+        ? fromJsonTimestamp(object.lastStartTime)
+        : isSet(object.last_start_time)
+        ? fromJsonTimestamp(object.last_start_time)
+        : undefined,
+      lastCloseTime: isSet(object.lastCloseTime)
+        ? fromJsonTimestamp(object.lastCloseTime)
+        : isSet(object.last_close_time)
+        ? fromJsonTimestamp(object.last_close_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: TunnelStat): unknown {
+    const obj: any = {};
+    if (message.online !== false) {
+      obj.online = message.online;
+    }
+    if (message.activeConnections !== 0) {
+      obj.activeConnections = Math.round(message.activeConnections);
+    }
+    if (message.bytesIn !== 0) {
+      obj.bytesIn = Math.round(message.bytesIn);
+    }
+    if (message.bytesOut !== 0) {
+      obj.bytesOut = Math.round(message.bytesOut);
+    }
+    if (message.lastStartTime !== undefined) {
+      obj.lastStartTime = message.lastStartTime.toISOString();
+    }
+    if (message.lastCloseTime !== undefined) {
+      obj.lastCloseTime = message.lastCloseTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const TunnelStatPoint: MessageFns<TunnelStatPoint> = {
+  fromJSON(object: any): TunnelStatPoint {
+    return {
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      activeConnections: isSet(object.activeConnections)
+        ? globalThis.Number(object.activeConnections)
+        : isSet(object.active_connections)
+        ? globalThis.Number(object.active_connections)
+        : 0,
+      bytesIn: isSet(object.bytesIn)
+        ? globalThis.Number(object.bytesIn)
+        : isSet(object.bytes_in)
+        ? globalThis.Number(object.bytes_in)
+        : 0,
+      bytesOut: isSet(object.bytesOut)
+        ? globalThis.Number(object.bytesOut)
+        : isSet(object.bytes_out)
+        ? globalThis.Number(object.bytes_out)
+        : 0,
+    };
+  },
+
+  toJSON(message: TunnelStatPoint): unknown {
+    const obj: any = {};
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.activeConnections !== 0) {
+      obj.activeConnections = Math.round(message.activeConnections);
+    }
+    if (message.bytesIn !== 0) {
+      obj.bytesIn = Math.round(message.bytesIn);
+    }
+    if (message.bytesOut !== 0) {
+      obj.bytesOut = Math.round(message.bytesOut);
+    }
+    return obj;
+  },
+};
+
+export const TunnelInfo: MessageFns<TunnelInfo> = {
+  fromJSON(object: any): TunnelInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      type: isSet(object.type) ? tunnelTypeFromJSON(object.type) : TunnelType.TUNNEL_TYPE_UNSPECIFIED,
+      remotePort: isSet(object.remotePort)
+        ? globalThis.Number(object.remotePort)
+        : isSet(object.remote_port)
+        ? globalThis.Number(object.remote_port)
+        : 0,
+      customDomains: isSet(object.customDomains)
+        ? globalThis.String(object.customDomains)
+        : isSet(object.custom_domains)
+        ? globalThis.String(object.custom_domains)
+        : "",
+      subdomain: isSet(object.subdomain) ? globalThis.String(object.subdomain) : "",
+      localIp: isSet(object.localIp)
+        ? globalThis.String(object.localIp)
+        : isSet(object.local_ip)
+        ? globalThis.String(object.local_ip)
+        : "",
+      localPort: isSet(object.localPort)
+        ? globalThis.Number(object.localPort)
+        : isSet(object.local_port)
+        ? globalThis.Number(object.local_port)
+        : 0,
+      credential: isSet(object.credential) ? globalThis.String(object.credential) : "",
+      allowUsers: isSet(object.allowUsers)
+        ? globalThis.String(object.allowUsers)
+        : isSet(object.allow_users)
+        ? globalThis.String(object.allow_users)
+        : "",
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : false,
+      status: isSet(object.status) ? tunnelStatusFromJSON(object.status) : TunnelStatus.TUNNEL_STATUS_UNSPECIFIED,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      activeConnections: isSet(object.activeConnections)
+        ? globalThis.Number(object.activeConnections)
+        : isSet(object.active_connections)
+        ? globalThis.Number(object.active_connections)
+        : 0,
+      bytesIn: isSet(object.bytesIn)
+        ? globalThis.Number(object.bytesIn)
+        : isSet(object.bytes_in)
+        ? globalThis.Number(object.bytes_in)
+        : 0,
+      bytesOut: isSet(object.bytesOut)
+        ? globalThis.Number(object.bytesOut)
+        : isSet(object.bytes_out)
+        ? globalThis.Number(object.bytes_out)
+        : 0,
+      maxBandwidth: isSet(object.maxBandwidth)
+        ? globalThis.String(object.maxBandwidth)
+        : isSet(object.max_bandwidth)
+        ? globalThis.String(object.max_bandwidth)
+        : "",
+      maxActiveConns: isSet(object.maxActiveConns)
+        ? globalThis.Number(object.maxActiveConns)
+        : isSet(object.max_active_conns)
+        ? globalThis.Number(object.max_active_conns)
+        : 0,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      client: isSet(object.client) ? TunnelClient.fromJSON(object.client) : undefined,
+      lastOnlineTime: isSet(object.lastOnlineTime)
+        ? fromJsonTimestamp(object.lastOnlineTime)
+        : isSet(object.last_online_time)
+        ? fromJsonTimestamp(object.last_online_time)
+        : undefined,
+      lastOfflineTime: isSet(object.lastOfflineTime)
+        ? fromJsonTimestamp(object.lastOfflineTime)
+        : isSet(object.last_offline_time)
+        ? fromJsonTimestamp(object.last_offline_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: TunnelInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.type !== TunnelType.TUNNEL_TYPE_UNSPECIFIED) {
+      obj.type = tunnelTypeToJSON(message.type);
+    }
+    if (message.remotePort !== 0) {
+      obj.remotePort = Math.round(message.remotePort);
+    }
+    if (message.customDomains !== "") {
+      obj.customDomains = message.customDomains;
+    }
+    if (message.subdomain !== "") {
+      obj.subdomain = message.subdomain;
+    }
+    if (message.localIp !== "") {
+      obj.localIp = message.localIp;
+    }
+    if (message.localPort !== 0) {
+      obj.localPort = Math.round(message.localPort);
+    }
+    if (message.credential !== "") {
+      obj.credential = message.credential;
+    }
+    if (message.allowUsers !== "") {
+      obj.allowUsers = message.allowUsers;
+    }
+    if (message.isEnable !== false) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.status !== TunnelStatus.TUNNEL_STATUS_UNSPECIFIED) {
+      obj.status = tunnelStatusToJSON(message.status);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.activeConnections !== 0) {
+      obj.activeConnections = Math.round(message.activeConnections);
+    }
+    if (message.bytesIn !== 0) {
+      obj.bytesIn = Math.round(message.bytesIn);
+    }
+    if (message.bytesOut !== 0) {
+      obj.bytesOut = Math.round(message.bytesOut);
+    }
+    if (message.maxBandwidth !== "") {
+      obj.maxBandwidth = message.maxBandwidth;
+    }
+    if (message.maxActiveConns !== 0) {
+      obj.maxActiveConns = Math.round(message.maxActiveConns);
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.client !== undefined) {
+      obj.client = TunnelClient.toJSON(message.client);
+    }
+    if (message.lastOnlineTime !== undefined) {
+      obj.lastOnlineTime = message.lastOnlineTime.toISOString();
+    }
+    if (message.lastOfflineTime !== undefined) {
+      obj.lastOfflineTime = message.lastOfflineTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const FrpsConfig: MessageFns<FrpsConfig> = {
+  fromJSON(object: any): FrpsConfig {
+    return {
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : false,
+      bindAddr: isSet(object.bindAddr)
+        ? globalThis.String(object.bindAddr)
+        : isSet(object.bind_addr)
+        ? globalThis.String(object.bind_addr)
+        : "",
+      bindPort: isSet(object.bindPort)
+        ? globalThis.Number(object.bindPort)
+        : isSet(object.bind_port)
+        ? globalThis.Number(object.bind_port)
+        : 0,
+      vhostHttpPort: isSet(object.vhostHttpPort)
+        ? globalThis.Number(object.vhostHttpPort)
+        : isSet(object.vhost_http_port)
+        ? globalThis.Number(object.vhost_http_port)
+        : 0,
+      vhostHttpsPort: isSet(object.vhostHttpsPort)
+        ? globalThis.Number(object.vhostHttpsPort)
+        : isSet(object.vhost_https_port)
+        ? globalThis.Number(object.vhost_https_port)
+        : 0,
+      kcpBindPort: isSet(object.kcpBindPort)
+        ? globalThis.Number(object.kcpBindPort)
+        : isSet(object.kcp_bind_port)
+        ? globalThis.Number(object.kcp_bind_port)
+        : 0,
+      quicBindPort: isSet(object.quicBindPort)
+        ? globalThis.Number(object.quicBindPort)
+        : isSet(object.quic_bind_port)
+        ? globalThis.Number(object.quic_bind_port)
+        : 0,
+      subdomainHost: isSet(object.subdomainHost)
+        ? globalThis.String(object.subdomainHost)
+        : isSet(object.subdomain_host)
+        ? globalThis.String(object.subdomain_host)
+        : "",
+      statSampleInterval: isSet(object.statSampleInterval)
+        ? globalThis.Number(object.statSampleInterval)
+        : isSet(object.stat_sample_interval)
+        ? globalThis.Number(object.stat_sample_interval)
+        : 0,
+      serverAddr: isSet(object.serverAddr)
+        ? globalThis.String(object.serverAddr)
+        : isSet(object.server_addr)
+        ? globalThis.String(object.server_addr)
+        : "",
+      tlsForce: isSet(object.tlsForce)
+        ? globalThis.Boolean(object.tlsForce)
+        : isSet(object.tls_force)
+        ? globalThis.Boolean(object.tls_force)
+        : false,
+    };
+  },
+
+  toJSON(message: FrpsConfig): unknown {
+    const obj: any = {};
+    if (message.isEnable !== false) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.bindAddr !== "") {
+      obj.bindAddr = message.bindAddr;
+    }
+    if (message.bindPort !== 0) {
+      obj.bindPort = Math.round(message.bindPort);
+    }
+    if (message.vhostHttpPort !== 0) {
+      obj.vhostHttpPort = Math.round(message.vhostHttpPort);
+    }
+    if (message.vhostHttpsPort !== 0) {
+      obj.vhostHttpsPort = Math.round(message.vhostHttpsPort);
+    }
+    if (message.kcpBindPort !== 0) {
+      obj.kcpBindPort = Math.round(message.kcpBindPort);
+    }
+    if (message.quicBindPort !== 0) {
+      obj.quicBindPort = Math.round(message.quicBindPort);
+    }
+    if (message.subdomainHost !== "") {
+      obj.subdomainHost = message.subdomainHost;
+    }
+    if (message.statSampleInterval !== 0) {
+      obj.statSampleInterval = Math.round(message.statSampleInterval);
+    }
+    if (message.serverAddr !== "") {
+      obj.serverAddr = message.serverAddr;
+    }
+    if (message.tlsForce !== false) {
+      obj.tlsForce = message.tlsForce;
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

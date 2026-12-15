@@ -86,3 +86,232 @@ export interface SearchGameServersResponse {
   /** 服务器总数 */
   total: number;
 }
+
+export const GameServerBrief: MessageFns<GameServerBrief> = {
+  fromJSON(object: any): GameServerBrief {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      gameName: isSet(object.gameName)
+        ? globalThis.String(object.gameName)
+        : isSet(object.game_name)
+        ? globalThis.String(object.game_name)
+        : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      mode: isSet(object.mode) ? globalThis.String(object.mode) : "",
+      tags: globalThis.Array.isArray(object?.tags)
+        ? object.tags.map((e: any) => globalThis.String(e))
+        : [],
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      online: isSet(object.online) ? globalThis.Number(object.online) : 0,
+      registered: isSet(object.registered) ? globalThis.Number(object.registered) : 0,
+      mgpOk: isSet(object.mgpOk)
+        ? globalThis.Boolean(object.mgpOk)
+        : isSet(object.mgp_ok)
+        ? globalThis.Boolean(object.mgp_ok)
+        : false,
+      mgpLatencyMs: isSet(object.mgpLatencyMs)
+        ? globalThis.Number(object.mgpLatencyMs)
+        : isSet(object.mgp_latency_ms)
+        ? globalThis.Number(object.mgp_latency_ms)
+        : 0,
+      mgpConfigured: isSet(object.mgpConfigured)
+        ? globalThis.Boolean(object.mgpConfigured)
+        : isSet(object.mgp_configured)
+        ? globalThis.Boolean(object.mgp_configured)
+        : false,
+      theme: isSet(object.theme) ? globalThis.String(object.theme) : "",
+      nodeId: isSet(object.nodeId)
+        ? globalThis.String(object.nodeId)
+        : isSet(object.node_id)
+        ? globalThis.String(object.node_id)
+        : "",
+      appIcon: isSet(object.appIcon)
+        ? globalThis.String(object.appIcon)
+        : isSet(object.app_icon)
+        ? globalThis.String(object.app_icon)
+        : "",
+      appBackground: isSet(object.appBackground)
+        ? globalThis.String(object.appBackground)
+        : isSet(object.app_background)
+        ? globalThis.String(object.app_background)
+        : "",
+      passportAccess: isSet(object.passportAccess)
+        ? globalThis.String(object.passportAccess)
+        : isSet(object.passport_access)
+        ? globalThis.String(object.passport_access)
+        : "",
+    };
+  },
+
+  toJSON(message: GameServerBrief): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.gameName !== "") {
+      obj.gameName = message.gameName;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.mode !== "") {
+      obj.mode = message.mode;
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.online !== 0) {
+      obj.online = Math.round(message.online);
+    }
+    if (message.registered !== 0) {
+      obj.registered = Math.round(message.registered);
+    }
+    if (message.mgpOk !== false) {
+      obj.mgpOk = message.mgpOk;
+    }
+    if (message.mgpLatencyMs !== 0) {
+      obj.mgpLatencyMs = Math.round(message.mgpLatencyMs);
+    }
+    if (message.mgpConfigured !== false) {
+      obj.mgpConfigured = message.mgpConfigured;
+    }
+    if (message.theme !== "") {
+      obj.theme = message.theme;
+    }
+    if (message.nodeId !== "") {
+      obj.nodeId = message.nodeId;
+    }
+    if (message.appIcon !== "") {
+      obj.appIcon = message.appIcon;
+    }
+    if (message.appBackground !== "") {
+      obj.appBackground = message.appBackground;
+    }
+    if (message.passportAccess !== "") {
+      obj.passportAccess = message.passportAccess;
+    }
+    return obj;
+  },
+};
+
+export const GameReward: MessageFns<GameReward> = {
+  fromJSON(object: any): GameReward {
+    return {
+      resourceType: isSet(object.resourceType)
+        ? globalThis.Number(object.resourceType)
+        : isSet(object.resource_type)
+        ? globalThis.Number(object.resource_type)
+        : 0,
+      resourceId: isSet(object.resourceId)
+        ? globalThis.String(object.resourceId)
+        : isSet(object.resource_id)
+        ? globalThis.String(object.resource_id)
+        : "",
+      quantity: isSet(object.quantity) ? globalThis.Number(object.quantity) : 0,
+    };
+  },
+
+  toJSON(message: GameReward): unknown {
+    const obj: any = {};
+    if (message.resourceType !== 0) {
+      obj.resourceType = Math.round(message.resourceType);
+    }
+    if (message.resourceId !== "") {
+      obj.resourceId = message.resourceId;
+    }
+    if (message.quantity !== 0) {
+      obj.quantity = Math.round(message.quantity);
+    }
+    return obj;
+  },
+};
+
+export const GameTarget: MessageFns<GameTarget> = {
+  fromJSON(object: any): GameTarget {
+    return {
+      pid: isSet(object.pid) ? globalThis.String(object.pid) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      displayId: isSet(object.displayId)
+        ? globalThis.String(object.displayId)
+        : isSet(object.display_id)
+        ? globalThis.String(object.display_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GameTarget): unknown {
+    const obj: any = {};
+    if (message.pid !== "") {
+      obj.pid = message.pid;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.displayId !== "") {
+      obj.displayId = message.displayId;
+    }
+    return obj;
+  },
+};
+
+export const SearchGameServersRequest: MessageFns<SearchGameServersRequest> = {
+  fromJSON(object: any): SearchGameServersRequest {
+    return {
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: SearchGameServersRequest): unknown {
+    const obj: any = {};
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const SearchGameServersResponse: MessageFns<SearchGameServersResponse> = {
+  fromJSON(object: any): SearchGameServersResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GameServerBrief.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: SearchGameServersResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GameServerBrief.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
+}

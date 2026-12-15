@@ -1,6 +1,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { translate as t } from '@/locales'
 import request from '@/utils/request'
+import { resolveStaticResourceUrl } from '@/utils/assets'
 import { cancelFileUpload, completeFileUpload, getFileUploadStatus, presignDirectUploadParts } from '@/api/file'
 import { waitFileTask } from '@/utils/fileTask'
 import { useFeedback } from '@/utils/feedback'
@@ -351,7 +352,8 @@ export const useFileUpload = (
       throw new Error(t('fileManager.partUploadFailedHttp', { status: 0 }))
     }
     if (!/^https?:\/\//i.test(raw)) {
-      await request.put(raw, blob, {
+      // 后端给的是后端上的路径：按后端地址解析（开发时前端和后端不同源）
+      await request.put(resolveStaticResourceUrl(raw), blob, {
         baseURL: '',
         signal,
         silent: true,

@@ -5,6 +5,7 @@
 // source: v1/openssh.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -27,6 +28,53 @@ export enum SSHHostFilter {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function sSHHostFilterFromJSON(object: any): SSHHostFilter {
+  switch (object) {
+    case 0:
+    case "SSH_HOST_FILTER_ALL":
+      return SSHHostFilter.SSH_HOST_FILTER_ALL;
+    case 1:
+    case "SSH_HOST_FILTER_OK":
+      return SSHHostFilter.SSH_HOST_FILTER_OK;
+    case 2:
+    case "SSH_HOST_FILTER_FAILED":
+      return SSHHostFilter.SSH_HOST_FILTER_FAILED;
+    case 3:
+    case "SSH_HOST_FILTER_UNTESTED":
+      return SSHHostFilter.SSH_HOST_FILTER_UNTESTED;
+    case 4:
+    case "SSH_HOST_FILTER_SHARED":
+      return SSHHostFilter.SSH_HOST_FILTER_SHARED;
+    case 5:
+    case "SSH_HOST_FILTER_SHARED_WITH_ME":
+      return SSHHostFilter.SSH_HOST_FILTER_SHARED_WITH_ME;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SSHHostFilter.UNRECOGNIZED;
+  }
+}
+
+export function sSHHostFilterToJSON(object: SSHHostFilter): string {
+  switch (object) {
+    case SSHHostFilter.SSH_HOST_FILTER_ALL:
+      return "SSH_HOST_FILTER_ALL";
+    case SSHHostFilter.SSH_HOST_FILTER_OK:
+      return "SSH_HOST_FILTER_OK";
+    case SSHHostFilter.SSH_HOST_FILTER_FAILED:
+      return "SSH_HOST_FILTER_FAILED";
+    case SSHHostFilter.SSH_HOST_FILTER_UNTESTED:
+      return "SSH_HOST_FILTER_UNTESTED";
+    case SSHHostFilter.SSH_HOST_FILTER_SHARED:
+      return "SSH_HOST_FILTER_SHARED";
+    case SSHHostFilter.SSH_HOST_FILTER_SHARED_WITH_ME:
+      return "SSH_HOST_FILTER_SHARED_WITH_ME";
+    case SSHHostFilter.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 export enum SSHAuthType {
   /** SSH_AUTH_TYPE_UNSPECIFIED - 未指定 */
   SSH_AUTH_TYPE_UNSPECIFIED = "SSH_AUTH_TYPE_UNSPECIFIED",
@@ -37,6 +85,38 @@ export enum SSHAuthType {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function sSHAuthTypeFromJSON(object: any): SSHAuthType {
+  switch (object) {
+    case 0:
+    case "SSH_AUTH_TYPE_UNSPECIFIED":
+      return SSHAuthType.SSH_AUTH_TYPE_UNSPECIFIED;
+    case 1:
+    case "SSH_AUTH_TYPE_PASSWORD":
+      return SSHAuthType.SSH_AUTH_TYPE_PASSWORD;
+    case 2:
+    case "SSH_AUTH_TYPE_KEY":
+      return SSHAuthType.SSH_AUTH_TYPE_KEY;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SSHAuthType.UNRECOGNIZED;
+  }
+}
+
+export function sSHAuthTypeToJSON(object: SSHAuthType): string {
+  switch (object) {
+    case SSHAuthType.SSH_AUTH_TYPE_UNSPECIFIED:
+      return "SSH_AUTH_TYPE_UNSPECIFIED";
+    case SSHAuthType.SSH_AUTH_TYPE_PASSWORD:
+      return "SSH_AUTH_TYPE_PASSWORD";
+    case SSHAuthType.SSH_AUTH_TYPE_KEY:
+      return "SSH_AUTH_TYPE_KEY";
+    case SSHAuthType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 export enum SSHHostAccessRole {
   /** SSH_HOST_ACCESS_ROLE_UNSPECIFIED - 未指定 */
   SSH_HOST_ACCESS_ROLE_UNSPECIFIED = "SSH_HOST_ACCESS_ROLE_UNSPECIFIED",
@@ -45,6 +125,38 @@ export enum SSHHostAccessRole {
   /** SSH_HOST_ACCESS_ROLE_SHARED - 被分享者 */
   SSH_HOST_ACCESS_ROLE_SHARED = "SSH_HOST_ACCESS_ROLE_SHARED",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function sSHHostAccessRoleFromJSON(object: any): SSHHostAccessRole {
+  switch (object) {
+    case 0:
+    case "SSH_HOST_ACCESS_ROLE_UNSPECIFIED":
+      return SSHHostAccessRole.SSH_HOST_ACCESS_ROLE_UNSPECIFIED;
+    case 1:
+    case "SSH_HOST_ACCESS_ROLE_OWNER":
+      return SSHHostAccessRole.SSH_HOST_ACCESS_ROLE_OWNER;
+    case 2:
+    case "SSH_HOST_ACCESS_ROLE_SHARED":
+      return SSHHostAccessRole.SSH_HOST_ACCESS_ROLE_SHARED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return SSHHostAccessRole.UNRECOGNIZED;
+  }
+}
+
+export function sSHHostAccessRoleToJSON(object: SSHHostAccessRole): string {
+  switch (object) {
+    case SSHHostAccessRole.SSH_HOST_ACCESS_ROLE_UNSPECIFIED:
+      return "SSH_HOST_ACCESS_ROLE_UNSPECIFIED";
+    case SSHHostAccessRole.SSH_HOST_ACCESS_ROLE_OWNER:
+      return "SSH_HOST_ACCESS_ROLE_OWNER";
+    case SSHHostAccessRole.SSH_HOST_ACCESS_ROLE_SHARED:
+      return "SSH_HOST_ACCESS_ROLE_SHARED";
+    case SSHHostAccessRole.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 export interface GetSSHHostsRequest {
@@ -332,8 +444,6 @@ export interface SSHHostInfo {
   sharedUsers: SSHHostSharedUser[];
   /** 当前用户访问身份 */
   accessRole: SSHHostAccessRole;
-  /** WebSocket 路径 */
-  wsPath: string;
   /** 创建时间 */
   createTime:
     | Date
@@ -367,4 +477,780 @@ export interface SSHHostSharedUser {
   userId: string;
   /** 用户名称 */
   name: string;
+}
+
+export const GetSSHHostsRequest: MessageFns<GetSSHHostsRequest> = {
+  fromJSON(object: any): GetSSHHostsRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      host: isSet(object.host) ? globalThis.String(object.host) : undefined,
+      filter: isSet(object.filter) ? sSHHostFilterFromJSON(object.filter) : undefined,
+      tag: isSet(object.tag) ? globalThis.String(object.tag) : undefined,
+    };
+  },
+
+  toJSON(message: GetSSHHostsRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.host !== undefined) {
+      obj.host = message.host;
+    }
+    if (message.filter !== undefined) {
+      obj.filter = sSHHostFilterToJSON(message.filter);
+    }
+    if (message.tag !== undefined) {
+      obj.tag = message.tag;
+    }
+    return obj;
+  },
+};
+
+export const GetSSHHostsResponse: MessageFns<GetSSHHostsResponse> = {
+  fromJSON(object: any): GetSSHHostsResponse {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      infos: globalThis.Array.isArray(object?.infos)
+        ? object.infos.map((e: any) => SSHHostInfo.fromJSON(e))
+        : [],
+      stats: isSet(object.stats) ? SSHHostStats.fromJSON(object.stats) : undefined,
+    };
+  },
+
+  toJSON(message: GetSSHHostsResponse): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.infos?.length) {
+      obj.infos = message.infos.map((e) => SSHHostInfo.toJSON(e));
+    }
+    if (message.stats !== undefined) {
+      obj.stats = SSHHostStats.toJSON(message.stats);
+    }
+    return obj;
+  },
+};
+
+export const SSHHostStats: MessageFns<SSHHostStats> = {
+  fromJSON(object: any): SSHHostStats {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      ok: isSet(object.ok) ? globalThis.Number(object.ok) : 0,
+      failed: isSet(object.failed) ? globalThis.Number(object.failed) : 0,
+      untested: isSet(object.untested) ? globalThis.Number(object.untested) : 0,
+      shared: isSet(object.shared) ? globalThis.Number(object.shared) : 0,
+      sharedWithMe: isSet(object.sharedWithMe)
+        ? globalThis.Number(object.sharedWithMe)
+        : isSet(object.shared_with_me)
+        ? globalThis.Number(object.shared_with_me)
+        : 0,
+      tags: globalThis.Array.isArray(object?.tags)
+        ? object.tags.map((e: any) => globalThis.String(e))
+        : [],
+      lastTestTime: isSet(object.lastTestTime)
+        ? fromJsonTimestamp(object.lastTestTime)
+        : isSet(object.last_test_time)
+        ? fromJsonTimestamp(object.last_test_time)
+        : undefined,
+      avgLatencyMs: isSet(object.avgLatencyMs)
+        ? globalThis.Number(object.avgLatencyMs)
+        : isSet(object.avg_latency_ms)
+        ? globalThis.Number(object.avg_latency_ms)
+        : 0,
+      marks: globalThis.Array.isArray(object?.marks)
+        ? object.marks.map((e: any) => SSHHostTestMark.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: SSHHostStats): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.ok !== 0) {
+      obj.ok = Math.round(message.ok);
+    }
+    if (message.failed !== 0) {
+      obj.failed = Math.round(message.failed);
+    }
+    if (message.untested !== 0) {
+      obj.untested = Math.round(message.untested);
+    }
+    if (message.shared !== 0) {
+      obj.shared = Math.round(message.shared);
+    }
+    if (message.sharedWithMe !== 0) {
+      obj.sharedWithMe = Math.round(message.sharedWithMe);
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags;
+    }
+    if (message.lastTestTime !== undefined) {
+      obj.lastTestTime = message.lastTestTime.toISOString();
+    }
+    if (message.avgLatencyMs !== 0) {
+      obj.avgLatencyMs = Math.round(message.avgLatencyMs);
+    }
+    if (message.marks?.length) {
+      obj.marks = message.marks.map((e) => SSHHostTestMark.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const SSHHostTestMark: MessageFns<SSHHostTestMark> = {
+  fromJSON(object: any): SSHHostTestMark {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      tested: isSet(object.tested) ? globalThis.Boolean(object.tested) : false,
+      ok: isSet(object.ok) ? globalThis.Boolean(object.ok) : false,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+    };
+  },
+
+  toJSON(message: SSHHostTestMark): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.tested !== false) {
+      obj.tested = message.tested;
+    }
+    if (message.ok !== false) {
+      obj.ok = message.ok;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    return obj;
+  },
+};
+
+export const TestSSHHostsRequest: MessageFns<TestSSHHostsRequest> = {
+  fromJSON(object: any): TestSSHHostsRequest {
+    return { ids: globalThis.Array.isArray(object?.ids) ? object.ids.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: TestSSHHostsRequest): unknown {
+    const obj: any = {};
+    if (message.ids?.length) {
+      obj.ids = message.ids;
+    }
+    return obj;
+  },
+};
+
+export const TestSSHHostsResponse: MessageFns<TestSSHHostsResponse> = {
+  fromJSON(object: any): TestSSHHostsResponse {
+    return {
+      results: globalThis.Array.isArray(object?.results)
+        ? object.results.map((e: any) => SSHHostTestMark.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: TestSSHHostsResponse): unknown {
+    const obj: any = {};
+    if (message.results?.length) {
+      obj.results = message.results.map((e) => SSHHostTestMark.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const CreateSSHHostRequest: MessageFns<CreateSSHHostRequest> = {
+  fromJSON(object: any): CreateSSHHostRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      host: isSet(object.host) ? globalThis.String(object.host) : "",
+      port: isSet(object.port) ? globalThis.Number(object.port) : 0,
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      authType: isSet(object.authType)
+        ? sSHAuthTypeFromJSON(object.authType)
+        : isSet(object.auth_type)
+        ? sSHAuthTypeFromJSON(object.auth_type)
+        : SSHAuthType.SSH_AUTH_TYPE_UNSPECIFIED,
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      privateKey: isSet(object.privateKey)
+        ? globalThis.String(object.privateKey)
+        : isSet(object.private_key)
+        ? globalThis.String(object.private_key)
+        : "",
+      passphrase: isSet(object.passphrase) ? globalThis.String(object.passphrase) : "",
+      fingerprint: isSet(object.fingerprint) ? globalThis.String(object.fingerprint) : "",
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      tags: isSet(object.tags) ? globalThis.String(object.tags) : "",
+      sharedUserIds: globalThis.Array.isArray(object?.sharedUserIds)
+        ? object.sharedUserIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.shared_user_ids)
+        ? object.shared_user_ids.map((e: any) => globalThis.String(e))
+        : [],
+      quickCommands: globalThis.Array.isArray(object?.quickCommands)
+        ? object.quickCommands.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.quick_commands)
+        ? object.quick_commands.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: CreateSSHHostRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.host !== "") {
+      obj.host = message.host;
+    }
+    if (message.port !== 0) {
+      obj.port = Math.round(message.port);
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.authType !== SSHAuthType.SSH_AUTH_TYPE_UNSPECIFIED) {
+      obj.authType = sSHAuthTypeToJSON(message.authType);
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.privateKey !== "") {
+      obj.privateKey = message.privateKey;
+    }
+    if (message.passphrase !== "") {
+      obj.passphrase = message.passphrase;
+    }
+    if (message.fingerprint !== "") {
+      obj.fingerprint = message.fingerprint;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.tags !== "") {
+      obj.tags = message.tags;
+    }
+    if (message.sharedUserIds?.length) {
+      obj.sharedUserIds = message.sharedUserIds;
+    }
+    if (message.quickCommands?.length) {
+      obj.quickCommands = message.quickCommands;
+    }
+    return obj;
+  },
+};
+
+export const CreateSSHHostResponse: MessageFns<CreateSSHHostResponse> = {
+  fromJSON(object: any): CreateSSHHostResponse {
+    return { info: isSet(object.info) ? SSHHostInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: CreateSSHHostResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = SSHHostInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const GetSSHHostInfoRequest: MessageFns<GetSSHHostInfoRequest> = {
+  fromJSON(object: any): GetSSHHostInfoRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetSSHHostInfoRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetSSHHostInfoResponse: MessageFns<GetSSHHostInfoResponse> = {
+  fromJSON(object: any): GetSSHHostInfoResponse {
+    return { info: isSet(object.info) ? SSHHostInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: GetSSHHostInfoResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = SSHHostInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const UpdateSSHHostRequest: MessageFns<UpdateSSHHostRequest> = {
+  fromJSON(object: any): UpdateSSHHostRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      host: isSet(object.host) ? globalThis.String(object.host) : undefined,
+      port: isSet(object.port) ? globalThis.Number(object.port) : undefined,
+      username: isSet(object.username) ? globalThis.String(object.username) : undefined,
+      authType: isSet(object.authType)
+        ? sSHAuthTypeFromJSON(object.authType)
+        : isSet(object.auth_type)
+        ? sSHAuthTypeFromJSON(object.auth_type)
+        : undefined,
+      password: isSet(object.password) ? globalThis.String(object.password) : undefined,
+      privateKey: isSet(object.privateKey)
+        ? globalThis.String(object.privateKey)
+        : isSet(object.private_key)
+        ? globalThis.String(object.private_key)
+        : undefined,
+      passphrase: isSet(object.passphrase) ? globalThis.String(object.passphrase) : undefined,
+      fingerprint: isSet(object.fingerprint) ? globalThis.String(object.fingerprint) : undefined,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : undefined,
+      tags: isSet(object.tags) ? globalThis.String(object.tags) : undefined,
+      quickCommands: isSet(object.quickCommands)
+        ? SSHQuickCommands.fromJSON(object.quickCommands)
+        : isSet(object.quick_commands)
+        ? SSHQuickCommands.fromJSON(object.quick_commands)
+        : undefined,
+    };
+  },
+
+  toJSON(message: UpdateSSHHostRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.host !== undefined) {
+      obj.host = message.host;
+    }
+    if (message.port !== undefined) {
+      obj.port = Math.round(message.port);
+    }
+    if (message.username !== undefined) {
+      obj.username = message.username;
+    }
+    if (message.authType !== undefined) {
+      obj.authType = sSHAuthTypeToJSON(message.authType);
+    }
+    if (message.password !== undefined) {
+      obj.password = message.password;
+    }
+    if (message.privateKey !== undefined) {
+      obj.privateKey = message.privateKey;
+    }
+    if (message.passphrase !== undefined) {
+      obj.passphrase = message.passphrase;
+    }
+    if (message.fingerprint !== undefined) {
+      obj.fingerprint = message.fingerprint;
+    }
+    if (message.remark !== undefined) {
+      obj.remark = message.remark;
+    }
+    if (message.tags !== undefined) {
+      obj.tags = message.tags;
+    }
+    if (message.quickCommands !== undefined) {
+      obj.quickCommands = SSHQuickCommands.toJSON(message.quickCommands);
+    }
+    return obj;
+  },
+};
+
+export const SSHQuickCommands: MessageFns<SSHQuickCommands> = {
+  fromJSON(object: any): SSHQuickCommands {
+    return { items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: SSHQuickCommands): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items;
+    }
+    return obj;
+  },
+};
+
+export const UpdateSSHHostResponse: MessageFns<UpdateSSHHostResponse> = {
+  fromJSON(object: any): UpdateSSHHostResponse {
+    return { info: isSet(object.info) ? SSHHostInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: UpdateSSHHostResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = SSHHostInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const DeleteSSHHostRequest: MessageFns<DeleteSSHHostRequest> = {
+  fromJSON(object: any): DeleteSSHHostRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteSSHHostRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteSSHHostResponse: MessageFns<DeleteSSHHostResponse> = {
+  fromJSON(_: any): DeleteSSHHostResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteSSHHostResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ShareSSHHostRequest: MessageFns<ShareSSHHostRequest> = {
+  fromJSON(object: any): ShareSSHHostRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      userIds: globalThis.Array.isArray(object?.userIds)
+        ? object.userIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.user_ids)
+        ? object.user_ids.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ShareSSHHostRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.userIds?.length) {
+      obj.userIds = message.userIds;
+    }
+    return obj;
+  },
+};
+
+export const ShareSSHHostResponse: MessageFns<ShareSSHHostResponse> = {
+  fromJSON(object: any): ShareSSHHostResponse {
+    return { info: isSet(object.info) ? SSHHostInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: ShareSSHHostResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = SSHHostInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const TestSSHHostRequest: MessageFns<TestSSHHostRequest> = {
+  fromJSON(object: any): TestSSHHostRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : undefined,
+      host: isSet(object.host) ? globalThis.String(object.host) : undefined,
+      port: isSet(object.port) ? globalThis.Number(object.port) : undefined,
+      username: isSet(object.username) ? globalThis.String(object.username) : undefined,
+      authType: isSet(object.authType)
+        ? sSHAuthTypeFromJSON(object.authType)
+        : isSet(object.auth_type)
+        ? sSHAuthTypeFromJSON(object.auth_type)
+        : undefined,
+      password: isSet(object.password) ? globalThis.String(object.password) : undefined,
+      privateKey: isSet(object.privateKey)
+        ? globalThis.String(object.privateKey)
+        : isSet(object.private_key)
+        ? globalThis.String(object.private_key)
+        : undefined,
+      passphrase: isSet(object.passphrase) ? globalThis.String(object.passphrase) : undefined,
+      fingerprint: isSet(object.fingerprint) ? globalThis.String(object.fingerprint) : undefined,
+    };
+  },
+
+  toJSON(message: TestSSHHostRequest): unknown {
+    const obj: any = {};
+    if (message.id !== undefined) {
+      obj.id = message.id;
+    }
+    if (message.host !== undefined) {
+      obj.host = message.host;
+    }
+    if (message.port !== undefined) {
+      obj.port = Math.round(message.port);
+    }
+    if (message.username !== undefined) {
+      obj.username = message.username;
+    }
+    if (message.authType !== undefined) {
+      obj.authType = sSHAuthTypeToJSON(message.authType);
+    }
+    if (message.password !== undefined) {
+      obj.password = message.password;
+    }
+    if (message.privateKey !== undefined) {
+      obj.privateKey = message.privateKey;
+    }
+    if (message.passphrase !== undefined) {
+      obj.passphrase = message.passphrase;
+    }
+    if (message.fingerprint !== undefined) {
+      obj.fingerprint = message.fingerprint;
+    }
+    return obj;
+  },
+};
+
+export const TestSSHHostResponse: MessageFns<TestSSHHostResponse> = {
+  fromJSON(object: any): TestSSHHostResponse {
+    return {
+      ok: isSet(object.ok) ? globalThis.Boolean(object.ok) : false,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      fingerprint: isSet(object.fingerprint) ? globalThis.String(object.fingerprint) : "",
+    };
+  },
+
+  toJSON(message: TestSSHHostResponse): unknown {
+    const obj: any = {};
+    if (message.ok !== false) {
+      obj.ok = message.ok;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.fingerprint !== "") {
+      obj.fingerprint = message.fingerprint;
+    }
+    return obj;
+  },
+};
+
+export const SSHHostInfo: MessageFns<SSHHostInfo> = {
+  fromJSON(object: any): SSHHostInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      host: isSet(object.host) ? globalThis.String(object.host) : "",
+      port: isSet(object.port) ? globalThis.Number(object.port) : 0,
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      authType: isSet(object.authType)
+        ? sSHAuthTypeFromJSON(object.authType)
+        : isSet(object.auth_type)
+        ? sSHAuthTypeFromJSON(object.auth_type)
+        : SSHAuthType.SSH_AUTH_TYPE_UNSPECIFIED,
+      fingerprint: isSet(object.fingerprint) ? globalThis.String(object.fingerprint) : "",
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      tags: isSet(object.tags) ? globalThis.String(object.tags) : "",
+      ownerUserId: isSet(object.ownerUserId)
+        ? globalThis.String(object.ownerUserId)
+        : isSet(object.owner_user_id)
+        ? globalThis.String(object.owner_user_id)
+        : "",
+      sharedUsers: globalThis.Array.isArray(object?.sharedUsers)
+        ? object.sharedUsers.map((e: any) => SSHHostSharedUser.fromJSON(e))
+        : globalThis.Array.isArray(object?.shared_users)
+        ? object.shared_users.map((e: any) => SSHHostSharedUser.fromJSON(e))
+        : [],
+      accessRole: isSet(object.accessRole)
+        ? sSHHostAccessRoleFromJSON(object.accessRole)
+        : isSet(object.access_role)
+        ? sSHHostAccessRoleFromJSON(object.access_role)
+        : SSHHostAccessRole.SSH_HOST_ACCESS_ROLE_UNSPECIFIED,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      lastTestTime: isSet(object.lastTestTime)
+        ? fromJsonTimestamp(object.lastTestTime)
+        : isSet(object.last_test_time)
+        ? fromJsonTimestamp(object.last_test_time)
+        : undefined,
+      lastTestOk: isSet(object.lastTestOk)
+        ? globalThis.Boolean(object.lastTestOk)
+        : isSet(object.last_test_ok)
+        ? globalThis.Boolean(object.last_test_ok)
+        : false,
+      lastTestLatencyMs: isSet(object.lastTestLatencyMs)
+        ? globalThis.Number(object.lastTestLatencyMs)
+        : isSet(object.last_test_latency_ms)
+        ? globalThis.Number(object.last_test_latency_ms)
+        : 0,
+      lastTestMessage: isSet(object.lastTestMessage)
+        ? globalThis.String(object.lastTestMessage)
+        : isSet(object.last_test_message)
+        ? globalThis.String(object.last_test_message)
+        : "",
+      lastConnectTime: isSet(object.lastConnectTime)
+        ? fromJsonTimestamp(object.lastConnectTime)
+        : isSet(object.last_connect_time)
+        ? fromJsonTimestamp(object.last_connect_time)
+        : undefined,
+      keyType: isSet(object.keyType)
+        ? globalThis.String(object.keyType)
+        : isSet(object.key_type)
+        ? globalThis.String(object.key_type)
+        : "",
+      quickCommands: globalThis.Array.isArray(object?.quickCommands)
+        ? object.quickCommands.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.quick_commands)
+        ? object.quick_commands.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: SSHHostInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.host !== "") {
+      obj.host = message.host;
+    }
+    if (message.port !== 0) {
+      obj.port = Math.round(message.port);
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.authType !== SSHAuthType.SSH_AUTH_TYPE_UNSPECIFIED) {
+      obj.authType = sSHAuthTypeToJSON(message.authType);
+    }
+    if (message.fingerprint !== "") {
+      obj.fingerprint = message.fingerprint;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.tags !== "") {
+      obj.tags = message.tags;
+    }
+    if (message.ownerUserId !== "") {
+      obj.ownerUserId = message.ownerUserId;
+    }
+    if (message.sharedUsers?.length) {
+      obj.sharedUsers = message.sharedUsers.map((e) => SSHHostSharedUser.toJSON(e));
+    }
+    if (message.accessRole !== SSHHostAccessRole.SSH_HOST_ACCESS_ROLE_UNSPECIFIED) {
+      obj.accessRole = sSHHostAccessRoleToJSON(message.accessRole);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.lastTestTime !== undefined) {
+      obj.lastTestTime = message.lastTestTime.toISOString();
+    }
+    if (message.lastTestOk !== false) {
+      obj.lastTestOk = message.lastTestOk;
+    }
+    if (message.lastTestLatencyMs !== 0) {
+      obj.lastTestLatencyMs = Math.round(message.lastTestLatencyMs);
+    }
+    if (message.lastTestMessage !== "") {
+      obj.lastTestMessage = message.lastTestMessage;
+    }
+    if (message.lastConnectTime !== undefined) {
+      obj.lastConnectTime = message.lastConnectTime.toISOString();
+    }
+    if (message.keyType !== "") {
+      obj.keyType = message.keyType;
+    }
+    if (message.quickCommands?.length) {
+      obj.quickCommands = message.quickCommands;
+    }
+    return obj;
+  },
+};
+
+export const SSHHostSharedUser: MessageFns<SSHHostSharedUser> = {
+  fromJSON(object: any): SSHHostSharedUser {
+    return {
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: SSHHostSharedUser): unknown {
+    const obj: any = {};
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

@@ -5,7 +5,8 @@
 // source: v1/game_gm.proto
 
 /* eslint-disable */
-import type { GameServerBrief, GameTarget } from "./game_common";
+import { Timestamp } from "../google/protobuf/timestamp";
+import { GameServerBrief, GameTarget } from "./game_common";
 
 export const protobufPackage = "v1";
 
@@ -461,4 +462,1732 @@ export interface GmClientLogRequest {
 }
 
 export interface DeleteGmClientLogResponse {
+}
+
+export const GmServerRequest: MessageFns<GmServerRequest> = {
+  fromJSON(object: any): GmServerRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GmServerRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const RunGmOperationRequest: MessageFns<RunGmOperationRequest> = {
+  fromJSON(object: any): RunGmOperationRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      pids: globalThis.Array.isArray(object?.pids)
+        ? object.pids.map((e: any) => globalThis.String(e))
+        : [],
+      params: isObject(object.params) ? object.params : undefined,
+      dryRun: isSet(object.dryRun)
+        ? globalThis.Boolean(object.dryRun)
+        : isSet(object.dry_run)
+        ? globalThis.Boolean(object.dry_run)
+        : false,
+      summary: isObject(object.summary)
+        ? (globalThis.Object.entries(object.summary) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: RunGmOperationRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.pids?.length) {
+      obj.pids = message.pids;
+    }
+    if (message.params !== undefined) {
+      obj.params = message.params;
+    }
+    if (message.dryRun !== false) {
+      obj.dryRun = message.dryRun;
+    }
+    if (message.summary) {
+      const entries = globalThis.Object.entries(message.summary) as [string, string][];
+      if (entries.length > 0) {
+        obj.summary = {};
+        entries.forEach(([k, v]) => {
+          obj.summary[k] = v;
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const RunGmOperationRequest_SummaryEntry: MessageFns<RunGmOperationRequest_SummaryEntry> = {
+  fromJSON(object: any): RunGmOperationRequest_SummaryEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: RunGmOperationRequest_SummaryEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const GmConfigRequest: MessageFns<GmConfigRequest> = {
+  fromJSON(object: any): GmConfigRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      domain: isSet(object.domain) ? globalThis.String(object.domain) : "",
+    };
+  },
+
+  toJSON(message: GmConfigRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.domain !== "") {
+      obj.domain = message.domain;
+    }
+    return obj;
+  },
+};
+
+export const SaveGmConfigDraftRequest: MessageFns<SaveGmConfigDraftRequest> = {
+  fromJSON(object: any): SaveGmConfigDraftRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      domain: isSet(object.domain) ? globalThis.String(object.domain) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+      baseRevision: isSet(object.baseRevision)
+        ? globalThis.String(object.baseRevision)
+        : isSet(object.base_revision)
+        ? globalThis.String(object.base_revision)
+        : "",
+      comment: isSet(object.comment) ? globalThis.String(object.comment) : "",
+    };
+  },
+
+  toJSON(message: SaveGmConfigDraftRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.domain !== "") {
+      obj.domain = message.domain;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    if (message.baseRevision !== "") {
+      obj.baseRevision = message.baseRevision;
+    }
+    if (message.comment !== "") {
+      obj.comment = message.comment;
+    }
+    return obj;
+  },
+};
+
+export const ValidateGmConfigRequest: MessageFns<ValidateGmConfigRequest> = {
+  fromJSON(object: any): ValidateGmConfigRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      domain: isSet(object.domain) ? globalThis.String(object.domain) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+    };
+  },
+
+  toJSON(message: ValidateGmConfigRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.domain !== "") {
+      obj.domain = message.domain;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    return obj;
+  },
+};
+
+export const PublishGmConfigRequest: MessageFns<PublishGmConfigRequest> = {
+  fromJSON(object: any): PublishGmConfigRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      domain: isSet(object.domain) ? globalThis.String(object.domain) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+      baseRevision: isSet(object.baseRevision)
+        ? globalThis.String(object.baseRevision)
+        : isSet(object.base_revision)
+        ? globalThis.String(object.base_revision)
+        : "",
+      comment: isSet(object.comment) ? globalThis.String(object.comment) : "",
+    };
+  },
+
+  toJSON(message: PublishGmConfigRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.domain !== "") {
+      obj.domain = message.domain;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    if (message.baseRevision !== "") {
+      obj.baseRevision = message.baseRevision;
+    }
+    if (message.comment !== "") {
+      obj.comment = message.comment;
+    }
+    return obj;
+  },
+};
+
+export const ListGmConfigRevisionsRequest: MessageFns<ListGmConfigRevisionsRequest> = {
+  fromJSON(object: any): ListGmConfigRevisionsRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      domain: isSet(object.domain) ? globalThis.String(object.domain) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListGmConfigRevisionsRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.domain !== "") {
+      obj.domain = message.domain;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const GmConfigRevisionRequest: MessageFns<GmConfigRevisionRequest> = {
+  fromJSON(object: any): GmConfigRevisionRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      domain: isSet(object.domain) ? globalThis.String(object.domain) : "",
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+    };
+  },
+
+  toJSON(message: GmConfigRevisionRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.domain !== "") {
+      obj.domain = message.domain;
+    }
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const ListGmConfigDraftsResponse: MessageFns<ListGmConfigDraftsResponse> = {
+  fromJSON(object: any): ListGmConfigDraftsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GmConfigDomain.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListGmConfigDraftsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GmConfigDomain.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const GetGmContextRequest: MessageFns<GetGmContextRequest> = {
+  fromJSON(object: any): GetGmContextRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GetGmContextRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const GetGmContextResponse: MessageFns<GetGmContextResponse> = {
+  fromJSON(object: any): GetGmContextResponse {
+    return {
+      server: isSet(object.server) ? GameServerBrief.fromJSON(object.server) : undefined,
+      timezone: isSet(object.timezone) ? globalThis.String(object.timezone) : "",
+      pendingApprovals: isSet(object.pendingApprovals)
+        ? globalThis.Number(object.pendingApprovals)
+        : isSet(object.pending_approvals)
+        ? globalThis.Number(object.pending_approvals)
+        : 0,
+      selfServiceEnabled: isSet(object.selfServiceEnabled)
+        ? globalThis.Number(object.selfServiceEnabled)
+        : isSet(object.self_service_enabled)
+        ? globalThis.Number(object.self_service_enabled)
+        : 0,
+      passportPlayers: isSet(object.passportPlayers)
+        ? globalThis.Number(object.passportPlayers)
+        : isSet(object.passport_players)
+        ? globalThis.Number(object.passport_players)
+        : 0,
+    };
+  },
+
+  toJSON(message: GetGmContextResponse): unknown {
+    const obj: any = {};
+    if (message.server !== undefined) {
+      obj.server = GameServerBrief.toJSON(message.server);
+    }
+    if (message.timezone !== "") {
+      obj.timezone = message.timezone;
+    }
+    if (message.pendingApprovals !== 0) {
+      obj.pendingApprovals = Math.round(message.pendingApprovals);
+    }
+    if (message.selfServiceEnabled !== 0) {
+      obj.selfServiceEnabled = Math.round(message.selfServiceEnabled);
+    }
+    if (message.passportPlayers !== 0) {
+      obj.passportPlayers = Math.round(message.passportPlayers);
+    }
+    return obj;
+  },
+};
+
+export const GmPlayerPassport: MessageFns<GmPlayerPassport> = {
+  fromJSON(object: any): GmPlayerPassport {
+    return {
+      pid: isSet(object.pid) ? globalThis.String(object.pid) : "",
+      passportUserId: isSet(object.passportUserId)
+        ? globalThis.String(object.passportUserId)
+        : isSet(object.passport_user_id)
+        ? globalThis.String(object.passport_user_id)
+        : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      ban: isSet(object.ban) ? GmPassportBan.fromJSON(object.ban) : undefined,
+    };
+  },
+
+  toJSON(message: GmPlayerPassport): unknown {
+    const obj: any = {};
+    if (message.pid !== "") {
+      obj.pid = message.pid;
+    }
+    if (message.passportUserId !== "") {
+      obj.passportUserId = message.passportUserId;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.ban !== undefined) {
+      obj.ban = GmPassportBan.toJSON(message.ban);
+    }
+    return obj;
+  },
+};
+
+export const GmPassportBan: MessageFns<GmPassportBan> = {
+  fromJSON(object: any): GmPassportBan {
+    return {
+      until: isSet(object.until) ? fromJsonTimestamp(object.until) : undefined,
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+      operator: isSet(object.operator) ? globalThis.String(object.operator) : "",
+      bannedAt: isSet(object.bannedAt)
+        ? fromJsonTimestamp(object.bannedAt)
+        : isSet(object.banned_at)
+        ? fromJsonTimestamp(object.banned_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: GmPassportBan): unknown {
+    const obj: any = {};
+    if (message.until !== undefined) {
+      obj.until = message.until.toISOString();
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    if (message.operator !== "") {
+      obj.operator = message.operator;
+    }
+    if (message.bannedAt !== undefined) {
+      obj.bannedAt = message.bannedAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const GmPassportBanResult: MessageFns<GmPassportBanResult> = {
+  fromJSON(object: any): GmPassportBanResult {
+    return {
+      passportUserId: isSet(object.passportUserId)
+        ? globalThis.String(object.passportUserId)
+        : isSet(object.passport_user_id)
+        ? globalThis.String(object.passport_user_id)
+        : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      until: isSet(object.until) ? fromJsonTimestamp(object.until) : undefined,
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+    };
+  },
+
+  toJSON(message: GmPassportBanResult): unknown {
+    const obj: any = {};
+    if (message.passportUserId !== "") {
+      obj.passportUserId = message.passportUserId;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.until !== undefined) {
+      obj.until = message.until.toISOString();
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    return obj;
+  },
+};
+
+export const GmExecutionResult: MessageFns<GmExecutionResult> = {
+  fromJSON(object: any): GmExecutionResult {
+    return {
+      pid: isSet(object.pid) ? globalThis.String(object.pid) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      data: isSet(object.data) ? globalThis.String(object.data) : "",
+    };
+  },
+
+  toJSON(message: GmExecutionResult): unknown {
+    const obj: any = {};
+    if (message.pid !== "") {
+      obj.pid = message.pid;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.data !== "") {
+      obj.data = message.data;
+    }
+    return obj;
+  },
+};
+
+export const GmExecution: MessageFns<GmExecution> = {
+  fromJSON(object: any): GmExecution {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      commandTitle: isSet(object.commandTitle)
+        ? globalThis.String(object.commandTitle)
+        : isSet(object.command_title)
+        ? globalThis.String(object.command_title)
+        : "",
+      commandGroup: isSet(object.commandGroup)
+        ? globalThis.String(object.commandGroup)
+        : isSet(object.command_group)
+        ? globalThis.String(object.command_group)
+        : "",
+      risk: isSet(object.risk) ? globalThis.String(object.risk) : "",
+      targetKind: isSet(object.targetKind)
+        ? globalThis.String(object.targetKind)
+        : isSet(object.target_kind)
+        ? globalThis.String(object.target_kind)
+        : "",
+      actorId: isSet(object.actorId)
+        ? globalThis.String(object.actorId)
+        : isSet(object.actor_id)
+        ? globalThis.String(object.actor_id)
+        : "",
+      actorName: isSet(object.actorName)
+        ? globalThis.String(object.actorName)
+        : isSet(object.actor_name)
+        ? globalThis.String(object.actor_name)
+        : "",
+      actorKind: isSet(object.actorKind)
+        ? globalThis.String(object.actorKind)
+        : isSet(object.actor_kind)
+        ? globalThis.String(object.actor_kind)
+        : "",
+      channel: isSet(object.channel) ? globalThis.String(object.channel) : "",
+      clientIp: isSet(object.clientIp)
+        ? globalThis.String(object.clientIp)
+        : isSet(object.client_ip)
+        ? globalThis.String(object.client_ip)
+        : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      targets: globalThis.Array.isArray(object?.targets)
+        ? object.targets.map((e: any) => GameTarget.fromJSON(e))
+        : [],
+      summary: isObject(object.summary)
+        ? (globalThis.Object.entries(object.summary) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+      dryRun: isSet(object.dryRun)
+        ? globalThis.Boolean(object.dryRun)
+        : isSet(object.dry_run)
+        ? globalThis.Boolean(object.dry_run)
+        : false,
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      results: globalThis.Array.isArray(object?.results)
+        ? object.results.map((e: any) => GmExecutionResult.fromJSON(e))
+        : [],
+      successCount: isSet(object.successCount)
+        ? globalThis.Number(object.successCount)
+        : isSet(object.success_count)
+        ? globalThis.Number(object.success_count)
+        : 0,
+      failedCount: isSet(object.failedCount)
+        ? globalThis.Number(object.failedCount)
+        : isSet(object.failed_count)
+        ? globalThis.Number(object.failed_count)
+        : 0,
+      errorCode: isSet(object.errorCode)
+        ? globalThis.String(object.errorCode)
+        : isSet(object.error_code)
+        ? globalThis.String(object.error_code)
+        : "",
+      errorMessage: isSet(object.errorMessage)
+        ? globalThis.String(object.errorMessage)
+        : isSet(object.error_message)
+        ? globalThis.String(object.error_message)
+        : "",
+      requestId: isSet(object.requestId)
+        ? globalThis.String(object.requestId)
+        : isSet(object.request_id)
+        ? globalThis.String(object.request_id)
+        : "",
+      source: isSet(object.source) ? globalThis.String(object.source) : "",
+      reviewedBy: isSet(object.reviewedBy)
+        ? globalThis.String(object.reviewedBy)
+        : isSet(object.reviewed_by)
+        ? globalThis.String(object.reviewed_by)
+        : "",
+      reviewerName: isSet(object.reviewerName)
+        ? globalThis.String(object.reviewerName)
+        : isSet(object.reviewer_name)
+        ? globalThis.String(object.reviewer_name)
+        : "",
+      reviewedAt: isSet(object.reviewedAt)
+        ? fromJsonTimestamp(object.reviewedAt)
+        : isSet(object.reviewed_at)
+        ? fromJsonTimestamp(object.reviewed_at)
+        : undefined,
+      reviewNote: isSet(object.reviewNote)
+        ? globalThis.String(object.reviewNote)
+        : isSet(object.review_note)
+        ? globalThis.String(object.review_note)
+        : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      finishedAt: isSet(object.finishedAt)
+        ? fromJsonTimestamp(object.finishedAt)
+        : isSet(object.finished_at)
+        ? fromJsonTimestamp(object.finished_at)
+        : undefined,
+      durationMs: isSet(object.durationMs)
+        ? globalThis.Number(object.durationMs)
+        : isSet(object.duration_ms)
+        ? globalThis.Number(object.duration_ms)
+        : 0,
+      priorUses: isSet(object.priorUses)
+        ? globalThis.Number(object.priorUses)
+        : isSet(object.prior_uses)
+        ? globalThis.Number(object.prior_uses)
+        : 0,
+    };
+  },
+
+  toJSON(message: GmExecution): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.commandTitle !== "") {
+      obj.commandTitle = message.commandTitle;
+    }
+    if (message.commandGroup !== "") {
+      obj.commandGroup = message.commandGroup;
+    }
+    if (message.risk !== "") {
+      obj.risk = message.risk;
+    }
+    if (message.targetKind !== "") {
+      obj.targetKind = message.targetKind;
+    }
+    if (message.actorId !== "") {
+      obj.actorId = message.actorId;
+    }
+    if (message.actorName !== "") {
+      obj.actorName = message.actorName;
+    }
+    if (message.actorKind !== "") {
+      obj.actorKind = message.actorKind;
+    }
+    if (message.channel !== "") {
+      obj.channel = message.channel;
+    }
+    if (message.clientIp !== "") {
+      obj.clientIp = message.clientIp;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.targets?.length) {
+      obj.targets = message.targets.map((e) => GameTarget.toJSON(e));
+    }
+    if (message.summary) {
+      const entries = globalThis.Object.entries(message.summary) as [string, string][];
+      if (entries.length > 0) {
+        obj.summary = {};
+        entries.forEach(([k, v]) => {
+          obj.summary[k] = v;
+        });
+      }
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    if (message.dryRun !== false) {
+      obj.dryRun = message.dryRun;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.results?.length) {
+      obj.results = message.results.map((e) => GmExecutionResult.toJSON(e));
+    }
+    if (message.successCount !== 0) {
+      obj.successCount = Math.round(message.successCount);
+    }
+    if (message.failedCount !== 0) {
+      obj.failedCount = Math.round(message.failedCount);
+    }
+    if (message.errorCode !== "") {
+      obj.errorCode = message.errorCode;
+    }
+    if (message.errorMessage !== "") {
+      obj.errorMessage = message.errorMessage;
+    }
+    if (message.requestId !== "") {
+      obj.requestId = message.requestId;
+    }
+    if (message.source !== "") {
+      obj.source = message.source;
+    }
+    if (message.reviewedBy !== "") {
+      obj.reviewedBy = message.reviewedBy;
+    }
+    if (message.reviewerName !== "") {
+      obj.reviewerName = message.reviewerName;
+    }
+    if (message.reviewedAt !== undefined) {
+      obj.reviewedAt = message.reviewedAt.toISOString();
+    }
+    if (message.reviewNote !== "") {
+      obj.reviewNote = message.reviewNote;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.finishedAt !== undefined) {
+      obj.finishedAt = message.finishedAt.toISOString();
+    }
+    if (message.durationMs !== 0) {
+      obj.durationMs = Math.round(message.durationMs);
+    }
+    if (message.priorUses !== 0) {
+      obj.priorUses = Math.round(message.priorUses);
+    }
+    return obj;
+  },
+};
+
+export const GmExecution_SummaryEntry: MessageFns<GmExecution_SummaryEntry> = {
+  fromJSON(object: any): GmExecution_SummaryEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: GmExecution_SummaryEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ListGmExecutionsRequest: MessageFns<ListGmExecutionsRequest> = {
+  fromJSON(object: any): ListGmExecutionsRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      actorKind: isSet(object.actorKind)
+        ? globalThis.String(object.actorKind)
+        : isSet(object.actor_kind)
+        ? globalThis.String(object.actor_kind)
+        : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      risk: isSet(object.risk) ? globalThis.String(object.risk) : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      pid: isSet(object.pid) ? globalThis.String(object.pid) : "",
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      since: isSet(object.since) ? fromJsonTimestamp(object.since) : undefined,
+      until: isSet(object.until) ? fromJsonTimestamp(object.until) : undefined,
+      includeDryRun: isSet(object.includeDryRun)
+        ? globalThis.Boolean(object.includeDryRun)
+        : isSet(object.include_dry_run)
+        ? globalThis.Boolean(object.include_dry_run)
+        : false,
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      actorId: isSet(object.actorId)
+        ? globalThis.String(object.actorId)
+        : isSet(object.actor_id)
+        ? globalThis.String(object.actor_id)
+        : "",
+    };
+  },
+
+  toJSON(message: ListGmExecutionsRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.actorKind !== "") {
+      obj.actorKind = message.actorKind;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.risk !== "") {
+      obj.risk = message.risk;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.pid !== "") {
+      obj.pid = message.pid;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.since !== undefined) {
+      obj.since = message.since.toISOString();
+    }
+    if (message.until !== undefined) {
+      obj.until = message.until.toISOString();
+    }
+    if (message.includeDryRun !== false) {
+      obj.includeDryRun = message.includeDryRun;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.actorId !== "") {
+      obj.actorId = message.actorId;
+    }
+    return obj;
+  },
+};
+
+export const ListGmExecutionsResponse: MessageFns<ListGmExecutionsResponse> = {
+  fromJSON(object: any): ListGmExecutionsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GmExecution.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      counts: isObject(object.counts)
+        ? (globalThis.Object.entries(object.counts) as [string, any][]).reduce(
+          (acc: { [key: string]: number }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.Number(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      pending: globalThis.Array.isArray(object?.pending)
+        ? object.pending.map((e: any) => GmExecution.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListGmExecutionsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GmExecution.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.counts) {
+      const entries = globalThis.Object.entries(message.counts) as [string, number][];
+      if (entries.length > 0) {
+        obj.counts = {};
+        entries.forEach(([k, v]) => {
+          obj.counts[k] = Math.round(v);
+        });
+      }
+    }
+    if (message.pending?.length) {
+      obj.pending = message.pending.map((e) => GmExecution.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const ListGmExecutionsResponse_CountsEntry: MessageFns<ListGmExecutionsResponse_CountsEntry> = {
+  fromJSON(object: any): ListGmExecutionsResponse_CountsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.Number(object.value) : 0,
+    };
+  },
+
+  toJSON(message: ListGmExecutionsResponse_CountsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== 0) {
+      obj.value = Math.round(message.value);
+    }
+    return obj;
+  },
+};
+
+export const GetGmExecutionRequest: MessageFns<GetGmExecutionRequest> = {
+  fromJSON(object: any): GetGmExecutionRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+    };
+  },
+
+  toJSON(message: GetGmExecutionRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const ApproveGmExecutionRequest: MessageFns<ApproveGmExecutionRequest> = {
+  fromJSON(object: any): ApproveGmExecutionRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      note: isSet(object.note) ? globalThis.String(object.note) : "",
+    };
+  },
+
+  toJSON(message: ApproveGmExecutionRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.note !== "") {
+      obj.note = message.note;
+    }
+    return obj;
+  },
+};
+
+export const RejectGmExecutionRequest: MessageFns<RejectGmExecutionRequest> = {
+  fromJSON(object: any): RejectGmExecutionRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      note: isSet(object.note) ? globalThis.String(object.note) : "",
+    };
+  },
+
+  toJSON(message: RejectGmExecutionRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.note !== "") {
+      obj.note = message.note;
+    }
+    return obj;
+  },
+};
+
+export const GmSelfServicePolicy: MessageFns<GmSelfServicePolicy> = {
+  fromJSON(object: any): GmSelfServicePolicy {
+    return {
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      group: isSet(object.group) ? globalThis.String(object.group) : "",
+      risk: isSet(object.risk) ? globalThis.String(object.risk) : "",
+      target: isSet(object.target) ? globalThis.String(object.target) : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+      periodDays: isSet(object.periodDays)
+        ? globalThis.Number(object.periodDays)
+        : isSet(object.period_days)
+        ? globalThis.Number(object.period_days)
+        : 0,
+      needApproval: isSet(object.needApproval)
+        ? globalThis.Boolean(object.needApproval)
+        : isSet(object.need_approval)
+        ? globalThis.Boolean(object.need_approval)
+        : false,
+      playerNote: isSet(object.playerNote)
+        ? globalThis.String(object.playerNote)
+        : isSet(object.player_note)
+        ? globalThis.String(object.player_note)
+        : "",
+      updatedByName: isSet(object.updatedByName)
+        ? globalThis.String(object.updatedByName)
+        : isSet(object.updated_by_name)
+        ? globalThis.String(object.updated_by_name)
+        : "",
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: GmSelfServicePolicy): unknown {
+    const obj: any = {};
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.group !== "") {
+      obj.group = message.group;
+    }
+    if (message.risk !== "") {
+      obj.risk = message.risk;
+    }
+    if (message.target !== "") {
+      obj.target = message.target;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    if (message.periodDays !== 0) {
+      obj.periodDays = Math.round(message.periodDays);
+    }
+    if (message.needApproval !== false) {
+      obj.needApproval = message.needApproval;
+    }
+    if (message.playerNote !== "") {
+      obj.playerNote = message.playerNote;
+    }
+    if (message.updatedByName !== "") {
+      obj.updatedByName = message.updatedByName;
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListGmSelfServiceRequest: MessageFns<ListGmSelfServiceRequest> = {
+  fromJSON(object: any): ListGmSelfServiceRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: ListGmSelfServiceRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const ListGmSelfServiceResponse: MessageFns<ListGmSelfServiceResponse> = {
+  fromJSON(object: any): ListGmSelfServiceResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GmSelfServicePolicy.fromJSON(e))
+        : [],
+      enabled: isSet(object.enabled) ? globalThis.Number(object.enabled) : 0,
+    };
+  },
+
+  toJSON(message: ListGmSelfServiceResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GmSelfServicePolicy.toJSON(e));
+    }
+    if (message.enabled !== 0) {
+      obj.enabled = Math.round(message.enabled);
+    }
+    return obj;
+  },
+};
+
+export const UpdateGmSelfServiceRequest: MessageFns<UpdateGmSelfServiceRequest> = {
+  fromJSON(object: any): UpdateGmSelfServiceRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+      periodDays: isSet(object.periodDays)
+        ? globalThis.Number(object.periodDays)
+        : isSet(object.period_days)
+        ? globalThis.Number(object.period_days)
+        : 0,
+      needApproval: isSet(object.needApproval)
+        ? globalThis.Boolean(object.needApproval)
+        : isSet(object.need_approval)
+        ? globalThis.Boolean(object.need_approval)
+        : false,
+      playerNote: isSet(object.playerNote)
+        ? globalThis.String(object.playerNote)
+        : isSet(object.player_note)
+        ? globalThis.String(object.player_note)
+        : "",
+    };
+  },
+
+  toJSON(message: UpdateGmSelfServiceRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    if (message.periodDays !== 0) {
+      obj.periodDays = Math.round(message.periodDays);
+    }
+    if (message.needApproval !== false) {
+      obj.needApproval = message.needApproval;
+    }
+    if (message.playerNote !== "") {
+      obj.playerNote = message.playerNote;
+    }
+    return obj;
+  },
+};
+
+export const GmConfigDraft: MessageFns<GmConfigDraft> = {
+  fromJSON(object: any): GmConfigDraft {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+      baseRevision: isSet(object.baseRevision)
+        ? globalThis.String(object.baseRevision)
+        : isSet(object.base_revision)
+        ? globalThis.String(object.base_revision)
+        : "",
+      authorName: isSet(object.authorName)
+        ? globalThis.String(object.authorName)
+        : isSet(object.author_name)
+        ? globalThis.String(object.author_name)
+        : "",
+      comment: isSet(object.comment) ? globalThis.String(object.comment) : "",
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: GmConfigDraft): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    if (message.baseRevision !== "") {
+      obj.baseRevision = message.baseRevision;
+    }
+    if (message.authorName !== "") {
+      obj.authorName = message.authorName;
+    }
+    if (message.comment !== "") {
+      obj.comment = message.comment;
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const GmConfigDomain: MessageFns<GmConfigDomain> = {
+  fromJSON(object: any): GmConfigDomain {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      file: isSet(object.file) ? globalThis.String(object.file) : "",
+      revision: isSet(object.revision) ? globalThis.String(object.revision) : "",
+      draft: isSet(object.draft) ? GmConfigDraft.fromJSON(object.draft) : undefined,
+      lastSeq: isSet(object.lastSeq)
+        ? globalThis.Number(object.lastSeq)
+        : isSet(object.last_seq)
+        ? globalThis.Number(object.last_seq)
+        : 0,
+      lastPublishedAt: isSet(object.lastPublishedAt)
+        ? fromJsonTimestamp(object.lastPublishedAt)
+        : isSet(object.last_published_at)
+        ? fromJsonTimestamp(object.last_published_at)
+        : undefined,
+      lastPublishedBy: isSet(object.lastPublishedBy)
+        ? globalThis.String(object.lastPublishedBy)
+        : isSet(object.last_published_by)
+        ? globalThis.String(object.last_published_by)
+        : "",
+    };
+  },
+
+  toJSON(message: GmConfigDomain): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.file !== "") {
+      obj.file = message.file;
+    }
+    if (message.revision !== "") {
+      obj.revision = message.revision;
+    }
+    if (message.draft !== undefined) {
+      obj.draft = GmConfigDraft.toJSON(message.draft);
+    }
+    if (message.lastSeq !== 0) {
+      obj.lastSeq = Math.round(message.lastSeq);
+    }
+    if (message.lastPublishedAt !== undefined) {
+      obj.lastPublishedAt = message.lastPublishedAt.toISOString();
+    }
+    if (message.lastPublishedBy !== "") {
+      obj.lastPublishedBy = message.lastPublishedBy;
+    }
+    return obj;
+  },
+};
+
+export const GetGmConfigResponse: MessageFns<GetGmConfigResponse> = {
+  fromJSON(object: any): GetGmConfigResponse {
+    return {
+      domain: isSet(object.domain) ? GmConfigDomain.fromJSON(object.domain) : undefined,
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+    };
+  },
+
+  toJSON(message: GetGmConfigResponse): unknown {
+    const obj: any = {};
+    if (message.domain !== undefined) {
+      obj.domain = GmConfigDomain.toJSON(message.domain);
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    return obj;
+  },
+};
+
+export const DiscardGmConfigDraftResponse: MessageFns<DiscardGmConfigDraftResponse> = {
+  fromJSON(_: any): DiscardGmConfigDraftResponse {
+    return {};
+  },
+
+  toJSON(_: DiscardGmConfigDraftResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ValidateGmConfigResponse: MessageFns<ValidateGmConfigResponse> = {
+  fromJSON(object: any): ValidateGmConfigResponse {
+    return {
+      valid: isSet(object.valid) ? globalThis.Boolean(object.valid) : false,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+    };
+  },
+
+  toJSON(message: ValidateGmConfigResponse): unknown {
+    const obj: any = {};
+    if (message.valid !== false) {
+      obj.valid = message.valid;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    return obj;
+  },
+};
+
+export const PublishGmConfigResponse: MessageFns<PublishGmConfigResponse> = {
+  fromJSON(object: any): PublishGmConfigResponse {
+    return {
+      revision: isSet(object.revision) ? globalThis.String(object.revision) : "",
+      seq: isSet(object.seq) ? globalThis.Number(object.seq) : 0,
+      executionId: isSet(object.executionId)
+        ? globalThis.String(object.executionId)
+        : isSet(object.execution_id)
+        ? globalThis.String(object.execution_id)
+        : "",
+    };
+  },
+
+  toJSON(message: PublishGmConfigResponse): unknown {
+    const obj: any = {};
+    if (message.revision !== "") {
+      obj.revision = message.revision;
+    }
+    if (message.seq !== 0) {
+      obj.seq = Math.round(message.seq);
+    }
+    if (message.executionId !== "") {
+      obj.executionId = message.executionId;
+    }
+    return obj;
+  },
+};
+
+export const GmConfigRevision: MessageFns<GmConfigRevision> = {
+  fromJSON(object: any): GmConfigRevision {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      domain: isSet(object.domain) ? globalThis.String(object.domain) : "",
+      seq: isSet(object.seq) ? globalThis.Number(object.seq) : 0,
+      revision: isSet(object.revision) ? globalThis.String(object.revision) : "",
+      baseRevision: isSet(object.baseRevision)
+        ? globalThis.String(object.baseRevision)
+        : isSet(object.base_revision)
+        ? globalThis.String(object.base_revision)
+        : "",
+      authorName: isSet(object.authorName)
+        ? globalThis.String(object.authorName)
+        : isSet(object.author_name)
+        ? globalThis.String(object.author_name)
+        : "",
+      comment: isSet(object.comment) ? globalThis.String(object.comment) : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      publishedAt: isSet(object.publishedAt)
+        ? fromJsonTimestamp(object.publishedAt)
+        : isSet(object.published_at)
+        ? fromJsonTimestamp(object.published_at)
+        : undefined,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      executionId: isSet(object.executionId)
+        ? globalThis.String(object.executionId)
+        : isSet(object.execution_id)
+        ? globalThis.String(object.execution_id)
+        : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+    };
+  },
+
+  toJSON(message: GmConfigRevision): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.domain !== "") {
+      obj.domain = message.domain;
+    }
+    if (message.seq !== 0) {
+      obj.seq = Math.round(message.seq);
+    }
+    if (message.revision !== "") {
+      obj.revision = message.revision;
+    }
+    if (message.baseRevision !== "") {
+      obj.baseRevision = message.baseRevision;
+    }
+    if (message.authorName !== "") {
+      obj.authorName = message.authorName;
+    }
+    if (message.comment !== "") {
+      obj.comment = message.comment;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.publishedAt !== undefined) {
+      obj.publishedAt = message.publishedAt.toISOString();
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.executionId !== "") {
+      obj.executionId = message.executionId;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    return obj;
+  },
+};
+
+export const ListGmConfigRevisionsResponse: MessageFns<ListGmConfigRevisionsResponse> = {
+  fromJSON(object: any): ListGmConfigRevisionsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GmConfigRevision.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListGmConfigRevisionsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GmConfigRevision.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const GmClientLog: MessageFns<GmClientLog> = {
+  fromJSON(object: any): GmClientLog {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      user: isSet(object.user) ? GmClientLogUser.fromJSON(object.user) : undefined,
+      server: isSet(object.server) ? GameServerBrief.fromJSON(object.server) : undefined,
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+      summary: isSet(object.summary) ? globalThis.String(object.summary) : "",
+      note: isSet(object.note) ? globalThis.String(object.note) : "",
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      clientVersion: isSet(object.clientVersion)
+        ? globalThis.String(object.clientVersion)
+        : isSet(object.client_version)
+        ? globalThis.String(object.client_version)
+        : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      occurredAt: isSet(object.occurredAt)
+        ? fromJsonTimestamp(object.occurredAt)
+        : isSet(object.occurred_at)
+        ? fromJsonTimestamp(object.occurred_at)
+        : undefined,
+      createdAt: isSet(object.createdAt)
+        ? fromJsonTimestamp(object.createdAt)
+        : isSet(object.created_at)
+        ? fromJsonTimestamp(object.created_at)
+        : undefined,
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+    };
+  },
+
+  toJSON(message: GmClientLog): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.user !== undefined) {
+      obj.user = GmClientLogUser.toJSON(message.user);
+    }
+    if (message.server !== undefined) {
+      obj.server = GameServerBrief.toJSON(message.server);
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    if (message.summary !== "") {
+      obj.summary = message.summary;
+    }
+    if (message.note !== "") {
+      obj.note = message.note;
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.clientVersion !== "") {
+      obj.clientVersion = message.clientVersion;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.occurredAt !== undefined) {
+      obj.occurredAt = message.occurredAt.toISOString();
+    }
+    if (message.createdAt !== undefined) {
+      obj.createdAt = message.createdAt.toISOString();
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    return obj;
+  },
+};
+
+export const GmClientLogUser: MessageFns<GmClientLogUser> = {
+  fromJSON(object: any): GmClientLogUser {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: GmClientLogUser): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+};
+
+export const ListGmClientLogsRequest: MessageFns<ListGmClientLogsRequest> = {
+  fromJSON(object: any): ListGmClientLogsRequest {
+    return {
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      reason: isSet(object.reason) ? globalThis.String(object.reason) : "",
+      since: isSet(object.since) ? fromJsonTimestamp(object.since) : undefined,
+      until: isSet(object.until) ? fromJsonTimestamp(object.until) : undefined,
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListGmClientLogsRequest): unknown {
+    const obj: any = {};
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.reason !== "") {
+      obj.reason = message.reason;
+    }
+    if (message.since !== undefined) {
+      obj.since = message.since.toISOString();
+    }
+    if (message.until !== undefined) {
+      obj.until = message.until.toISOString();
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const ListGmClientLogsResponse: MessageFns<ListGmClientLogsResponse> = {
+  fromJSON(object: any): ListGmClientLogsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => GmClientLog.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListGmClientLogsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => GmClientLog.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const GmClientLogRequest: MessageFns<GmClientLogRequest> = {
+  fromJSON(object: any): GmClientLogRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GmClientLogRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteGmClientLogResponse: MessageFns<DeleteGmClientLogResponse> = {
+  fromJSON(_: any): DeleteGmClientLogResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteGmClientLogResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

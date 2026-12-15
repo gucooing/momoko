@@ -31,3 +31,44 @@ export interface Access {
   /** 节点之间的调用 */
   node?: boolean | undefined;
 }
+
+export const Access: MessageFns<Access> = {
+  fromJSON(object: any): Access {
+    return {
+      public: isSet(object.public) ? globalThis.Boolean(object.public) : undefined,
+      login: isSet(object.login) ? globalThis.Boolean(object.login) : undefined,
+      permission: isSet(object.permission) ? globalThis.String(object.permission) : undefined,
+      merchant: isSet(object.merchant) ? globalThis.Boolean(object.merchant) : undefined,
+      node: isSet(object.node) ? globalThis.Boolean(object.node) : undefined,
+    };
+  },
+
+  toJSON(message: Access): unknown {
+    const obj: any = {};
+    if (message.public !== undefined) {
+      obj.public = message.public;
+    }
+    if (message.login !== undefined) {
+      obj.login = message.login;
+    }
+    if (message.permission !== undefined) {
+      obj.permission = message.permission;
+    }
+    if (message.merchant !== undefined) {
+      obj.merchant = message.merchant;
+    }
+    if (message.node !== undefined) {
+      obj.node = message.node;
+    }
+    return obj;
+  },
+};
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
+}

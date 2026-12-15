@@ -1,12 +1,13 @@
-// Package agentskill 管理技能在磁盘上的那一份：一个技能是一个目录，里面有 SKILL.md 和它引用的文件。
-// 技能在 Momoko 这边只存一份；起会话时把启用的技能目录经 ACP 的 additionalDirectories 交给 Agent，不复制。
+// Package agentskill 管理技能在磁盘上的那一份。每个技能一个目录（按 id），按插件目录组织：
+// <id>/.claude-plugin/plugin.json 和 <id>/skills/<名字>/SKILL.md（加上它引用的文件）。
+// 技能在 Momoko 这边只存一份；起会话时把整个目录（或其中的 SKILL.md）交给 Agent，不复制。
 package agentskill
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io/fs"
-	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -15,8 +16,6 @@ import (
 
 	"momoko/pkg/agentfs"
 	"momoko/pkg/archive"
-	"momoko/pkg/constant"
-	"momoko/pkg/download"
 )
 
 const (
@@ -45,11 +44,30 @@ type Store struct {
 	Root string
 }
 
-// Dir 某个技能的目录。
-func (s Store) Dir(name string) string { return filepath.Join(s.Root, name) }
+// Plugin 某个技能的插件目录。
+func (s Store) Plugin(id string) string { return filepath.Join(s.Root, id) }
+
+// Dir 某个技能自己的目录（SKILL.md 所在）。
+func (s Store) Dir(id, name string) string { return filepath.Join(s.Root, id, "skills", name) }
+
+// Entry 某个技能的 SKILL.md。
+func (s Store) Entry(id, name string) string { return filepath.Join(s.Dir(id, name), MainFile) }
 
 // Remove 删掉一个技能的全部文件。
-func (s Store) Remove(name string) { _ = os.RemoveAll(s.Dir(name)) }
+func (s Store) Remove(id string) error { return os.RemoveAll(s.Plugin(id)) }
+
+// manifest 写插件说明（插件名就是技能名）。
+func (s Store) manifest(id, name string) error {
+	dir := filepath.Join(s.Plugin(id), ".claude-plugin")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	raw, err := json.Marshal(map[string]string{"name": name})
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(dir, "plugin.json"), raw, 0o644)
+}
 
 // paths 列出目录里的文件（相对路径，正斜杠），SKILL.md 排最前。
 func paths(dir string) []string {
@@ -82,8 +100,8 @@ func paths(dir string) []string {
 }
 
 // Read 读一个技能的全部文件；太大或不是文本的标成 Binary，不带内容。
-func (s Store) Read(name string) []File {
-	dir := s.Dir(name)
+func (s Store) Read(id, name string) []File {
+	dir := s.Dir(id, name)
 	var out []File
 	for _, rel := range paths(dir) {
 		file := File{Path: rel}
@@ -121,7 +139,7 @@ func cleanPath(path string) (string, bool) {
 // Write 把一组文件写成技能目录的内容：没列出来的文件删掉，标成 Binary 的保留原样。
 // oldName 不为空且和 name 不同时是改名。SKILL.md 开头的 name、description 会改成和传入的一致：
 // Agent 靠它们认技能，两边不能对不上。返回文件数。
-func (s Store) Write(name, description, oldName string, files []File) (int, error) {
+func (s Store) Write(id, name, description, oldName string, files []File) (int, error) {
 	if !ValidName(name) {
 		return 0, errors.New("名称只能用小写字母、数字、点、横线和下划线")
 	}
@@ -143,14 +161,14 @@ func (s Store) Write(name, description, oldName string, files []File) (int, erro
 	if !hasMain {
 		return 0, errors.New("技能里要有一个 SKILL.md")
 	}
-	dir := s.Dir(name)
+	dir := s.Dir(id, name)
 	if oldName != "" && oldName != name {
-		if _, err := os.Stat(dir); err == nil {
-			return 0, errors.New("已经有一个叫 " + name + " 的技能了")
-		}
-		if err := os.Rename(s.Dir(oldName), dir); err != nil && !os.IsNotExist(err) {
+		if err := os.Rename(s.Dir(id, oldName), dir); err != nil && !os.IsNotExist(err) {
 			return 0, errors.New("改名失败：" + err.Error())
 		}
+	}
+	if err := s.manifest(id, name); err != nil {
+		return 0, errors.New("写不了插件说明：" + err.Error())
 	}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return 0, errors.New("建不了技能目录：" + err.Error())
@@ -208,6 +226,38 @@ func Frontmatter(content string) (name, description string) {
 	}
 	return name, description
 }
+
+// Split 把 SKILL.md 分成 name、description 和其余部分（开头的其它键留在 body 的开头里；只剩这两个键时 body 不带开头）。
+func Split(content string) (name, description, body string) {
+	name, description = Frontmatter(content)
+	content = strings.ReplaceAll(content, "\r\n", "\n")
+	if !strings.HasPrefix(content, "---\n") {
+		return name, description, content
+	}
+	end := strings.Index(content[4:], "\n---")
+	if end < 0 {
+		return name, description, content
+	}
+	var rest []string
+	for _, line := range strings.Split(content[4:4+end], "\n") {
+		key, _, ok := strings.Cut(line, ":")
+		top := !strings.HasPrefix(line, " ") && !strings.HasPrefix(line, "\t")
+		if ok && top && (strings.TrimSpace(key) == "name" || strings.TrimSpace(key) == "description") {
+			continue
+		}
+		if strings.TrimSpace(line) != "" {
+			rest = append(rest, line)
+		}
+	}
+	body = strings.TrimPrefix(content[4+end+4:], "\n")
+	if len(rest) > 0 {
+		body = "---\n" + strings.Join(rest, "\n") + "\n---\n" + body
+	}
+	return name, description, body
+}
+
+// Count 技能里有多少个文件。
+func (s Store) Count(id, name string) int { return len(paths(s.Dir(id, name))) }
 
 // SetFrontmatter 把 SKILL.md 开头的 name、description 换成给定的值，其它键保留。
 func SetFrontmatter(content, name, description string) string {
@@ -294,11 +344,12 @@ func Find(root, rootName string) []Found {
 	return out
 }
 
-// Import 把找到的技能整份复制进来，同名的覆盖。返回文件数。
-func (s Store) Import(found Found) (int, error) {
-	target := s.Dir(found.Name)
-	_ = os.RemoveAll(target)
-	return agentfs.CopyTree(found.Dir, target, MaxFiles)
+// Import 把找到的技能整份复制成 id 这个技能。返回文件数。
+func (s Store) Import(id string, found Found) (int, error) {
+	if err := s.manifest(id, found.Name); err != nil {
+		return 0, err
+	}
+	return agentfs.CopyTree(found.Dir, s.Dir(id, found.Name), MaxFiles)
 }
 
 // MaxArchive 技能压缩包的大小上限，上传的、下载的和解出来的都算。
@@ -307,36 +358,4 @@ const MaxArchive = 64 << 20
 // ExtractZip 把上传的技能压缩包（zip 文件）解到 dest（dest 要已经存在）。
 func ExtractZip(ctx context.Context, zip, dest string) error {
 	return archive.Extract(ctx, zip, "skill.zip", dest, MaxArchive)
-}
-
-// FetchZip 经统一下载管理下载一个技能压缩包（https 链接）解到 dest。
-func FetchZip(ctx context.Context, link, dest string) error {
-	u, err := url.Parse(strings.TrimSpace(link))
-	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
-		return errors.New("压缩包链接要以 https:// 开头")
-	}
-	tmp, err := os.CreateTemp("", "momoko-skill-*.zip")
-	if err != nil {
-		return err
-	}
-	_ = tmp.Close()
-	defer os.Remove(tmp.Name())
-	d, err := download.Default.Start(ctx, download.Request{
-		URL:     u.String(),
-		Dest:    tmp.Name(),
-		Title:   "下载技能压缩包",
-		Source:  "agent.skill",
-		Perm:    string(constant.AgentManage),
-		MaxSize: MaxArchive,
-	})
-	if err != nil {
-		return err
-	}
-	if err := d.Wait(ctx); err != nil {
-		if errors.Is(err, context.DeadlineExceeded) {
-			return errors.New("下载压缩包超时了")
-		}
-		return err
-	}
-	return archive.Extract(ctx, tmp.Name(), "skill.zip", dest, MaxArchive)
 }

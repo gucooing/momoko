@@ -5,6 +5,7 @@
 // source: v1/sponsor_admin.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -90,4 +91,324 @@ export interface UpdateSponsorCostRequest {
 
 export interface DeleteSponsorCostRequest {
   id: string;
+}
+
+export const SponsorAdminEmpty: MessageFns<SponsorAdminEmpty> = {
+  fromJSON(_: any): SponsorAdminEmpty {
+    return {};
+  },
+
+  toJSON(_: SponsorAdminEmpty): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const SponsorChannel: MessageFns<SponsorChannel> = {
+  fromJSON(object: any): SponsorChannel {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+      sort: isSet(object.sort) ? globalThis.Number(object.sort) : 0,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: SponsorChannel): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    if (message.sort !== 0) {
+      obj.sort = Math.round(message.sort);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListSponsorChannelsResponse: MessageFns<ListSponsorChannelsResponse> = {
+  fromJSON(object: any): ListSponsorChannelsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => SponsorChannel.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListSponsorChannelsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => SponsorChannel.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const CreateSponsorChannelRequest: MessageFns<CreateSponsorChannelRequest> = {
+  fromJSON(object: any): CreateSponsorChannelRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+      sort: isSet(object.sort) ? globalThis.Number(object.sort) : 0,
+    };
+  },
+
+  toJSON(message: CreateSponsorChannelRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    if (message.sort !== 0) {
+      obj.sort = Math.round(message.sort);
+    }
+    return obj;
+  },
+};
+
+export const UpdateSponsorChannelRequest: MessageFns<UpdateSponsorChannelRequest> = {
+  fromJSON(object: any): UpdateSponsorChannelRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+      sort: isSet(object.sort) ? globalThis.Number(object.sort) : 0,
+    };
+  },
+
+  toJSON(message: UpdateSponsorChannelRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    if (message.sort !== 0) {
+      obj.sort = Math.round(message.sort);
+    }
+    return obj;
+  },
+};
+
+export const DeleteSponsorChannelRequest: MessageFns<DeleteSponsorChannelRequest> = {
+  fromJSON(object: any): DeleteSponsorChannelRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteSponsorChannelRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const SponsorCost: MessageFns<SponsorCost> = {
+  fromJSON(object: any): SponsorCost {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      sort: isSet(object.sort) ? globalThis.Number(object.sort) : 0,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: SponsorCost): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.sort !== 0) {
+      obj.sort = Math.round(message.sort);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListSponsorCostsResponse: MessageFns<ListSponsorCostsResponse> = {
+  fromJSON(object: any): ListSponsorCostsResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => SponsorCost.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListSponsorCostsResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => SponsorCost.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const CreateSponsorCostRequest: MessageFns<CreateSponsorCostRequest> = {
+  fromJSON(object: any): CreateSponsorCostRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      sort: isSet(object.sort) ? globalThis.Number(object.sort) : 0,
+    };
+  },
+
+  toJSON(message: CreateSponsorCostRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.sort !== 0) {
+      obj.sort = Math.round(message.sort);
+    }
+    return obj;
+  },
+};
+
+export const UpdateSponsorCostRequest: MessageFns<UpdateSponsorCostRequest> = {
+  fromJSON(object: any): UpdateSponsorCostRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      amount: isSet(object.amount) ? globalThis.Number(object.amount) : 0,
+      sort: isSet(object.sort) ? globalThis.Number(object.sort) : 0,
+    };
+  },
+
+  toJSON(message: UpdateSponsorCostRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.amount !== 0) {
+      obj.amount = Math.round(message.amount);
+    }
+    if (message.sort !== 0) {
+      obj.sort = Math.round(message.sort);
+    }
+    return obj;
+  },
+};
+
+export const DeleteSponsorCostRequest: MessageFns<DeleteSponsorCostRequest> = {
+  fromJSON(object: any): DeleteSponsorCostRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteSponsorCostRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

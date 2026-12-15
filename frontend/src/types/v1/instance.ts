@@ -5,12 +5,15 @@
 // source: v1/instance.proto
 
 /* eslint-disable */
-import type {
+import { Timestamp } from "../google/protobuf/timestamp";
+import {
   FileCreateItem,
   FileDirectoryInfo,
   FileEntryInfo,
   FileOperationResult,
   FileSortField,
+  fileSortFieldFromJSON,
+  fileSortFieldToJSON,
   FileTaskInfo,
   FileTreeNode,
 } from "./file";
@@ -51,6 +54,93 @@ export enum InstanceEventKind {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function instanceEventKindFromJSON(object: any): InstanceEventKind {
+  switch (object) {
+    case 0:
+    case "INSTANCE_EVENT_KIND_UNSPECIFIED":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_UNSPECIFIED;
+    case 1:
+    case "INSTANCE_EVENT_KIND_CREATE":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_CREATE;
+    case 2:
+    case "INSTANCE_EVENT_KIND_START":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_START;
+    case 3:
+    case "INSTANCE_EVENT_KIND_STOP":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_STOP;
+    case 4:
+    case "INSTANCE_EVENT_KIND_FORCE_STOP":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_FORCE_STOP;
+    case 5:
+    case "INSTANCE_EVENT_KIND_RESTART":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_RESTART;
+    case 6:
+    case "INSTANCE_EVENT_KIND_FORCE_RESTART":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_FORCE_RESTART;
+    case 7:
+    case "INSTANCE_EVENT_KIND_UPDATE":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_UPDATE;
+    case 8:
+    case "INSTANCE_EVENT_KIND_LOG_CLEAR":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_LOG_CLEAR;
+    case 9:
+    case "INSTANCE_EVENT_KIND_FILE":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_FILE;
+    case 10:
+    case "INSTANCE_EVENT_KIND_EXIT":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_EXIT;
+    case 11:
+    case "INSTANCE_EVENT_KIND_AUTO_RESTART":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_AUTO_RESTART;
+    case 12:
+    case "INSTANCE_EVENT_KIND_MAINTENANCE_ON":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_MAINTENANCE_ON;
+    case 13:
+    case "INSTANCE_EVENT_KIND_MAINTENANCE_OFF":
+      return InstanceEventKind.INSTANCE_EVENT_KIND_MAINTENANCE_OFF;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return InstanceEventKind.UNRECOGNIZED;
+  }
+}
+
+export function instanceEventKindToJSON(object: InstanceEventKind): string {
+  switch (object) {
+    case InstanceEventKind.INSTANCE_EVENT_KIND_UNSPECIFIED:
+      return "INSTANCE_EVENT_KIND_UNSPECIFIED";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_CREATE:
+      return "INSTANCE_EVENT_KIND_CREATE";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_START:
+      return "INSTANCE_EVENT_KIND_START";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_STOP:
+      return "INSTANCE_EVENT_KIND_STOP";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_FORCE_STOP:
+      return "INSTANCE_EVENT_KIND_FORCE_STOP";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_RESTART:
+      return "INSTANCE_EVENT_KIND_RESTART";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_FORCE_RESTART:
+      return "INSTANCE_EVENT_KIND_FORCE_RESTART";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_UPDATE:
+      return "INSTANCE_EVENT_KIND_UPDATE";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_LOG_CLEAR:
+      return "INSTANCE_EVENT_KIND_LOG_CLEAR";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_FILE:
+      return "INSTANCE_EVENT_KIND_FILE";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_EXIT:
+      return "INSTANCE_EVENT_KIND_EXIT";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_AUTO_RESTART:
+      return "INSTANCE_EVENT_KIND_AUTO_RESTART";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_MAINTENANCE_ON:
+      return "INSTANCE_EVENT_KIND_MAINTENANCE_ON";
+    case InstanceEventKind.INSTANCE_EVENT_KIND_MAINTENANCE_OFF:
+      return "INSTANCE_EVENT_KIND_MAINTENANCE_OFF";
+    case InstanceEventKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 实例状态 */
 export enum InstanceStatus {
   /** INSTANCE_STATUS_UNSPECIFIED - 未指定 */
@@ -62,6 +152,43 @@ export enum InstanceStatus {
   /** INSTANCE_STATUS_MAINTENANCE - 维护 */
   INSTANCE_STATUS_MAINTENANCE = "INSTANCE_STATUS_MAINTENANCE",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function instanceStatusFromJSON(object: any): InstanceStatus {
+  switch (object) {
+    case 0:
+    case "INSTANCE_STATUS_UNSPECIFIED":
+      return InstanceStatus.INSTANCE_STATUS_UNSPECIFIED;
+    case 1:
+    case "INSTANCE_STATUS_STOPPED":
+      return InstanceStatus.INSTANCE_STATUS_STOPPED;
+    case 2:
+    case "INSTANCE_STATUS_RUNNING":
+      return InstanceStatus.INSTANCE_STATUS_RUNNING;
+    case 3:
+    case "INSTANCE_STATUS_MAINTENANCE":
+      return InstanceStatus.INSTANCE_STATUS_MAINTENANCE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return InstanceStatus.UNRECOGNIZED;
+  }
+}
+
+export function instanceStatusToJSON(object: InstanceStatus): string {
+  switch (object) {
+    case InstanceStatus.INSTANCE_STATUS_UNSPECIFIED:
+      return "INSTANCE_STATUS_UNSPECIFIED";
+    case InstanceStatus.INSTANCE_STATUS_STOPPED:
+      return "INSTANCE_STATUS_STOPPED";
+    case InstanceStatus.INSTANCE_STATUS_RUNNING:
+      return "INSTANCE_STATUS_RUNNING";
+    case InstanceStatus.INSTANCE_STATUS_MAINTENANCE:
+      return "INSTANCE_STATUS_MAINTENANCE";
+    case InstanceStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 获取实例类型请求 */
@@ -757,4 +884,1901 @@ export interface InstanceFileUploadRequest {
   fileSize: number;
   /** 快速 hash（同一文件续传用） */
   hash: string;
+}
+
+export const GetInstanceTypesRequest: MessageFns<GetInstanceTypesRequest> = {
+  fromJSON(_: any): GetInstanceTypesRequest {
+    return {};
+  },
+
+  toJSON(_: GetInstanceTypesRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetInstanceTypesResponse: MessageFns<GetInstanceTypesResponse> = {
+  fromJSON(object: any): GetInstanceTypesResponse {
+    return {
+      types: globalThis.Array.isArray(object?.types)
+        ? object.types.map((e: any) => InstanceTypeInfo.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetInstanceTypesResponse): unknown {
+    const obj: any = {};
+    if (message.types?.length) {
+      obj.types = message.types.map((e) => InstanceTypeInfo.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const CreateInstanceTypeRequest: MessageFns<CreateInstanceTypeRequest> = {
+  fromJSON(object: any): CreateInstanceTypeRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : undefined,
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      startCommand: isSet(object.startCommand)
+        ? globalThis.String(object.startCommand)
+        : isSet(object.start_command)
+        ? globalThis.String(object.start_command)
+        : "",
+      stopCommand: isSet(object.stopCommand)
+        ? globalThis.String(object.stopCommand)
+        : isSet(object.stop_command)
+        ? globalThis.String(object.stop_command)
+        : "",
+      quickCommands: globalThis.Array.isArray(object?.quickCommands)
+        ? object.quickCommands.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.quick_commands)
+        ? object.quick_commands.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: CreateInstanceTypeRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.isEnable !== undefined) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.startCommand !== "") {
+      obj.startCommand = message.startCommand;
+    }
+    if (message.stopCommand !== "") {
+      obj.stopCommand = message.stopCommand;
+    }
+    if (message.quickCommands?.length) {
+      obj.quickCommands = message.quickCommands;
+    }
+    return obj;
+  },
+};
+
+export const CreateInstanceTypeResponse: MessageFns<CreateInstanceTypeResponse> = {
+  fromJSON(object: any): CreateInstanceTypeResponse {
+    return { type: isSet(object.type) ? InstanceTypeInfo.fromJSON(object.type) : undefined };
+  },
+
+  toJSON(message: CreateInstanceTypeResponse): unknown {
+    const obj: any = {};
+    if (message.type !== undefined) {
+      obj.type = InstanceTypeInfo.toJSON(message.type);
+    }
+    return obj;
+  },
+};
+
+export const UpdateInstanceTypeRequest: MessageFns<UpdateInstanceTypeRequest> = {
+  fromJSON(object: any): UpdateInstanceTypeRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : undefined,
+      description: isSet(object.description) ? globalThis.String(object.description) : undefined,
+      startCommand: isSet(object.startCommand)
+        ? globalThis.String(object.startCommand)
+        : isSet(object.start_command)
+        ? globalThis.String(object.start_command)
+        : undefined,
+      stopCommand: isSet(object.stopCommand)
+        ? globalThis.String(object.stopCommand)
+        : isSet(object.stop_command)
+        ? globalThis.String(object.stop_command)
+        : undefined,
+      quickCommands: isSet(object.quickCommands)
+        ? InstanceQuickCommands.fromJSON(object.quickCommands)
+        : isSet(object.quick_commands)
+        ? InstanceQuickCommands.fromJSON(object.quick_commands)
+        : undefined,
+    };
+  },
+
+  toJSON(message: UpdateInstanceTypeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.isEnable !== undefined) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.description !== undefined) {
+      obj.description = message.description;
+    }
+    if (message.startCommand !== undefined) {
+      obj.startCommand = message.startCommand;
+    }
+    if (message.stopCommand !== undefined) {
+      obj.stopCommand = message.stopCommand;
+    }
+    if (message.quickCommands !== undefined) {
+      obj.quickCommands = InstanceQuickCommands.toJSON(message.quickCommands);
+    }
+    return obj;
+  },
+};
+
+export const InstanceQuickCommands: MessageFns<InstanceQuickCommands> = {
+  fromJSON(object: any): InstanceQuickCommands {
+    return { items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: InstanceQuickCommands): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items;
+    }
+    return obj;
+  },
+};
+
+export const UpdateInstanceTypeResponse: MessageFns<UpdateInstanceTypeResponse> = {
+  fromJSON(object: any): UpdateInstanceTypeResponse {
+    return { type: isSet(object.type) ? InstanceTypeInfo.fromJSON(object.type) : undefined };
+  },
+
+  toJSON(message: UpdateInstanceTypeResponse): unknown {
+    const obj: any = {};
+    if (message.type !== undefined) {
+      obj.type = InstanceTypeInfo.toJSON(message.type);
+    }
+    return obj;
+  },
+};
+
+export const DelInstanceTypeRequest: MessageFns<DelInstanceTypeRequest> = {
+  fromJSON(object: any): DelInstanceTypeRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DelInstanceTypeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DelInstanceTypeResponse: MessageFns<DelInstanceTypeResponse> = {
+  fromJSON(object: any): DelInstanceTypeResponse {
+    return {
+      uncategorizedApps: isSet(object.uncategorizedApps)
+        ? globalThis.Number(object.uncategorizedApps)
+        : isSet(object.uncategorized_apps)
+        ? globalThis.Number(object.uncategorized_apps)
+        : 0,
+    };
+  },
+
+  toJSON(message: DelInstanceTypeResponse): unknown {
+    const obj: any = {};
+    if (message.uncategorizedApps !== 0) {
+      obj.uncategorizedApps = Math.round(message.uncategorizedApps);
+    }
+    return obj;
+  },
+};
+
+export const InstanceTypeInfo: MessageFns<InstanceTypeInfo> = {
+  fromJSON(object: any): InstanceTypeInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      isSystem: isSet(object.isSystem)
+        ? globalThis.Boolean(object.isSystem)
+        : isSet(object.is_system)
+        ? globalThis.Boolean(object.is_system)
+        : false,
+      isEnable: isSet(object.isEnable)
+        ? globalThis.Boolean(object.isEnable)
+        : isSet(object.is_enable)
+        ? globalThis.Boolean(object.is_enable)
+        : false,
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      startCommand: isSet(object.startCommand)
+        ? globalThis.String(object.startCommand)
+        : isSet(object.start_command)
+        ? globalThis.String(object.start_command)
+        : "",
+      stopCommand: isSet(object.stopCommand)
+        ? globalThis.String(object.stopCommand)
+        : isSet(object.stop_command)
+        ? globalThis.String(object.stop_command)
+        : "",
+      appCount: isSet(object.appCount)
+        ? globalThis.Number(object.appCount)
+        : isSet(object.app_count)
+        ? globalThis.Number(object.app_count)
+        : 0,
+      apps: globalThis.Array.isArray(object?.apps)
+        ? object.apps.map((e: any) => InstanceTypeApp.fromJSON(e))
+        : [],
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      quickCommands: globalThis.Array.isArray(object?.quickCommands)
+        ? object.quickCommands.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.quick_commands)
+        ? object.quick_commands.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: InstanceTypeInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.isSystem !== false) {
+      obj.isSystem = message.isSystem;
+    }
+    if (message.isEnable !== false) {
+      obj.isEnable = message.isEnable;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.startCommand !== "") {
+      obj.startCommand = message.startCommand;
+    }
+    if (message.stopCommand !== "") {
+      obj.stopCommand = message.stopCommand;
+    }
+    if (message.appCount !== 0) {
+      obj.appCount = Math.round(message.appCount);
+    }
+    if (message.apps?.length) {
+      obj.apps = message.apps.map((e) => InstanceTypeApp.toJSON(e));
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.quickCommands?.length) {
+      obj.quickCommands = message.quickCommands;
+    }
+    return obj;
+  },
+};
+
+export const InstanceTypeApp: MessageFns<InstanceTypeApp> = {
+  fromJSON(object: any): InstanceTypeApp {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      status: isSet(object.status) ? instanceStatusFromJSON(object.status) : InstanceStatus.INSTANCE_STATUS_UNSPECIFIED,
+    };
+  },
+
+  toJSON(message: InstanceTypeApp): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.status !== InstanceStatus.INSTANCE_STATUS_UNSPECIFIED) {
+      obj.status = instanceStatusToJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const GetInstancesRequest: MessageFns<GetInstancesRequest> = {
+  fromJSON(object: any): GetInstancesRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      type: isSet(object.type) ? globalThis.String(object.type) : undefined,
+      status: isSet(object.status) ? instanceStatusFromJSON(object.status) : undefined,
+    };
+  },
+
+  toJSON(message: GetInstancesRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.type !== undefined) {
+      obj.type = message.type;
+    }
+    if (message.status !== undefined) {
+      obj.status = instanceStatusToJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const GetInstancesResponse: MessageFns<GetInstancesResponse> = {
+  fromJSON(object: any): GetInstancesResponse {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      infos: globalThis.Array.isArray(object?.infos)
+        ? object.infos.map((e: any) => InstanceInfo.fromJSON(e))
+        : [],
+      counts: isSet(object.counts) ? InstanceStatusCount.fromJSON(object.counts) : undefined,
+    };
+  },
+
+  toJSON(message: GetInstancesResponse): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.infos?.length) {
+      obj.infos = message.infos.map((e) => InstanceInfo.toJSON(e));
+    }
+    if (message.counts !== undefined) {
+      obj.counts = InstanceStatusCount.toJSON(message.counts);
+    }
+    return obj;
+  },
+};
+
+export const InstanceStatusCount: MessageFns<InstanceStatusCount> = {
+  fromJSON(object: any): InstanceStatusCount {
+    return {
+      all: isSet(object.all) ? globalThis.Number(object.all) : 0,
+      running: isSet(object.running) ? globalThis.Number(object.running) : 0,
+      stopped: isSet(object.stopped) ? globalThis.Number(object.stopped) : 0,
+      maintenance: isSet(object.maintenance) ? globalThis.Number(object.maintenance) : 0,
+    };
+  },
+
+  toJSON(message: InstanceStatusCount): unknown {
+    const obj: any = {};
+    if (message.all !== 0) {
+      obj.all = Math.round(message.all);
+    }
+    if (message.running !== 0) {
+      obj.running = Math.round(message.running);
+    }
+    if (message.stopped !== 0) {
+      obj.stopped = Math.round(message.stopped);
+    }
+    if (message.maintenance !== 0) {
+      obj.maintenance = Math.round(message.maintenance);
+    }
+    return obj;
+  },
+};
+
+export const InstanceEnvVar: MessageFns<InstanceEnvVar> = {
+  fromJSON(object: any): InstanceEnvVar {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+      isSecret: isSet(object.isSecret)
+        ? globalThis.Boolean(object.isSecret)
+        : isSet(object.is_secret)
+        ? globalThis.Boolean(object.is_secret)
+        : false,
+      secret: isSet(object.secret) ? globalThis.String(object.secret) : "",
+    };
+  },
+
+  toJSON(message: InstanceEnvVar): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    if (message.isSecret !== false) {
+      obj.isSecret = message.isSecret;
+    }
+    if (message.secret !== "") {
+      obj.secret = message.secret;
+    }
+    return obj;
+  },
+};
+
+export const InstanceEnvList: MessageFns<InstanceEnvList> = {
+  fromJSON(object: any): InstanceEnvList {
+    return {
+      items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => InstanceEnvVar.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: InstanceEnvList): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => InstanceEnvVar.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceTagsRequest: MessageFns<GetInstanceTagsRequest> = {
+  fromJSON(_: any): GetInstanceTagsRequest {
+    return {};
+  },
+
+  toJSON(_: GetInstanceTagsRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const InstanceTag: MessageFns<InstanceTag> = {
+  fromJSON(object: any): InstanceTag {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+    };
+  },
+
+  toJSON(message: InstanceTag): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.count !== 0) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceTagsResponse: MessageFns<GetInstanceTagsResponse> = {
+  fromJSON(object: any): GetInstanceTagsResponse {
+    return { tags: globalThis.Array.isArray(object?.tags) ? object.tags.map((e: any) => InstanceTag.fromJSON(e)) : [] };
+  },
+
+  toJSON(message: GetInstanceTagsResponse): unknown {
+    const obj: any = {};
+    if (message.tags?.length) {
+      obj.tags = message.tags.map((e) => InstanceTag.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceEventsRequest: MessageFns<GetInstanceEventsRequest> = {
+  fromJSON(object: any): GetInstanceEventsRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: GetInstanceEventsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const InstanceEvent: MessageFns<InstanceEvent> = {
+  fromJSON(object: any): InstanceEvent {
+    return {
+      kind: isSet(object.kind)
+        ? instanceEventKindFromJSON(object.kind)
+        : InstanceEventKind.INSTANCE_EVENT_KIND_UNSPECIFIED,
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+      userName: isSet(object.userName)
+        ? globalThis.String(object.userName)
+        : isSet(object.user_name)
+        ? globalThis.String(object.user_name)
+        : "",
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : false,
+      exitCode: isSet(object.exitCode)
+        ? globalThis.Number(object.exitCode)
+        : isSet(object.exit_code)
+        ? globalThis.Number(object.exit_code)
+        : 0,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+    };
+  },
+
+  toJSON(message: InstanceEvent): unknown {
+    const obj: any = {};
+    if (message.kind !== InstanceEventKind.INSTANCE_EVENT_KIND_UNSPECIFIED) {
+      obj.kind = instanceEventKindToJSON(message.kind);
+    }
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    if (message.userName !== "") {
+      obj.userName = message.userName;
+    }
+    if (message.success !== false) {
+      obj.success = message.success;
+    }
+    if (message.exitCode !== 0) {
+      obj.exitCode = Math.round(message.exitCode);
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceEventsResponse: MessageFns<GetInstanceEventsResponse> = {
+  fromJSON(object: any): GetInstanceEventsResponse {
+    return {
+      events: globalThis.Array.isArray(object?.events)
+        ? object.events.map((e: any) => InstanceEvent.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetInstanceEventsResponse): unknown {
+    const obj: any = {};
+    if (message.events?.length) {
+      obj.events = message.events.map((e) => InstanceEvent.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const CreateInstanceRequest: MessageFns<CreateInstanceRequest> = {
+  fromJSON(object: any): CreateInstanceRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      tags: isSet(object.tags) ? globalThis.String(object.tags) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      startCommand: isSet(object.startCommand)
+        ? globalThis.String(object.startCommand)
+        : isSet(object.start_command)
+        ? globalThis.String(object.start_command)
+        : "",
+      instancePath: isSet(object.instancePath)
+        ? globalThis.String(object.instancePath)
+        : isSet(object.instance_path)
+        ? globalThis.String(object.instance_path)
+        : "",
+      stopCommand: isSet(object.stopCommand)
+        ? globalThis.String(object.stopCommand)
+        : isSet(object.stop_command)
+        ? globalThis.String(object.stop_command)
+        : "",
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : false,
+      env: globalThis.Array.isArray(object?.env)
+        ? object.env.map((e: any) => InstanceEnvVar.fromJSON(e))
+        : [],
+      stopTimeout: isSet(object.stopTimeout)
+        ? globalThis.Number(object.stopTimeout)
+        : isSet(object.stop_timeout)
+        ? globalThis.Number(object.stop_timeout)
+        : 0,
+      autoRestart: isSet(object.autoRestart)
+        ? globalThis.Boolean(object.autoRestart)
+        : isSet(object.auto_restart)
+        ? globalThis.Boolean(object.auto_restart)
+        : false,
+    };
+  },
+
+  toJSON(message: CreateInstanceRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.tags !== "") {
+      obj.tags = message.tags;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.startCommand !== "") {
+      obj.startCommand = message.startCommand;
+    }
+    if (message.instancePath !== "") {
+      obj.instancePath = message.instancePath;
+    }
+    if (message.stopCommand !== "") {
+      obj.stopCommand = message.stopCommand;
+    }
+    if (message.autoStart !== false) {
+      obj.autoStart = message.autoStart;
+    }
+    if (message.env?.length) {
+      obj.env = message.env.map((e) => InstanceEnvVar.toJSON(e));
+    }
+    if (message.stopTimeout !== 0) {
+      obj.stopTimeout = Math.round(message.stopTimeout);
+    }
+    if (message.autoRestart !== false) {
+      obj.autoRestart = message.autoRestart;
+    }
+    return obj;
+  },
+};
+
+export const CreateInstanceResponse: MessageFns<CreateInstanceResponse> = {
+  fromJSON(object: any): CreateInstanceResponse {
+    return { info: isSet(object.info) ? InstanceInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: CreateInstanceResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = InstanceInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceInfoRequest: MessageFns<GetInstanceInfoRequest> = {
+  fromJSON(object: any): GetInstanceInfoRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetInstanceInfoRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceInfoResponse: MessageFns<GetInstanceInfoResponse> = {
+  fromJSON(object: any): GetInstanceInfoResponse {
+    return { info: isSet(object.info) ? InstanceInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: GetInstanceInfoResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = InstanceInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceTerminalInfoRequest: MessageFns<GetInstanceTerminalInfoRequest> = {
+  fromJSON(object: any): GetInstanceTerminalInfoRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetInstanceTerminalInfoRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceTerminalInfoResponse: MessageFns<GetInstanceTerminalInfoResponse> = {
+  fromJSON(_: any): GetInstanceTerminalInfoResponse {
+    return {};
+  },
+
+  toJSON(_: GetInstanceTerminalInfoResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const StartInstanceRequest: MessageFns<StartInstanceRequest> = {
+  fromJSON(object: any): StartInstanceRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: StartInstanceRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const StartInstanceResponse: MessageFns<StartInstanceResponse> = {
+  fromJSON(object: any): StartInstanceResponse {
+    return { info: isSet(object.info) ? InstanceInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: StartInstanceResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = InstanceInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const StopInstanceRequest: MessageFns<StopInstanceRequest> = {
+  fromJSON(object: any): StopInstanceRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+    };
+  },
+
+  toJSON(message: StopInstanceRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    return obj;
+  },
+};
+
+export const StopInstanceResponse: MessageFns<StopInstanceResponse> = {
+  fromJSON(_: any): StopInstanceResponse {
+    return {};
+  },
+
+  toJSON(_: StopInstanceResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const RestartInstanceRequest: MessageFns<RestartInstanceRequest> = {
+  fromJSON(object: any): RestartInstanceRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+    };
+  },
+
+  toJSON(message: RestartInstanceRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    return obj;
+  },
+};
+
+export const RestartInstanceResponse: MessageFns<RestartInstanceResponse> = {
+  fromJSON(_: any): RestartInstanceResponse {
+    return {};
+  },
+
+  toJSON(_: RestartInstanceResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const DelInstanceRequest: MessageFns<DelInstanceRequest> = {
+  fromJSON(object: any): DelInstanceRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DelInstanceRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DelInstanceResponse: MessageFns<DelInstanceResponse> = {
+  fromJSON(_: any): DelInstanceResponse {
+    return {};
+  },
+
+  toJSON(_: DelInstanceResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const UpdateInstanceRequest: MessageFns<UpdateInstanceRequest> = {
+  fromJSON(object: any): UpdateInstanceRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : undefined,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : undefined,
+      tags: isSet(object.tags) ? globalThis.String(object.tags) : undefined,
+      type: isSet(object.type) ? globalThis.String(object.type) : undefined,
+      startCommand: isSet(object.startCommand)
+        ? globalThis.String(object.startCommand)
+        : isSet(object.start_command)
+        ? globalThis.String(object.start_command)
+        : undefined,
+      instancePath: isSet(object.instancePath)
+        ? globalThis.String(object.instancePath)
+        : isSet(object.instance_path)
+        ? globalThis.String(object.instance_path)
+        : undefined,
+      stopCommand: isSet(object.stopCommand)
+        ? globalThis.String(object.stopCommand)
+        : isSet(object.stop_command)
+        ? globalThis.String(object.stop_command)
+        : undefined,
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : undefined,
+      env: isSet(object.env) ? InstanceEnvList.fromJSON(object.env) : undefined,
+      stopTimeout: isSet(object.stopTimeout)
+        ? globalThis.Number(object.stopTimeout)
+        : isSet(object.stop_timeout)
+        ? globalThis.Number(object.stop_timeout)
+        : undefined,
+      autoRestart: isSet(object.autoRestart)
+        ? globalThis.Boolean(object.autoRestart)
+        : isSet(object.auto_restart)
+        ? globalThis.Boolean(object.auto_restart)
+        : undefined,
+      maintenance: isSet(object.maintenance) ? globalThis.Boolean(object.maintenance) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateInstanceRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== undefined) {
+      obj.name = message.name;
+    }
+    if (message.remark !== undefined) {
+      obj.remark = message.remark;
+    }
+    if (message.tags !== undefined) {
+      obj.tags = message.tags;
+    }
+    if (message.type !== undefined) {
+      obj.type = message.type;
+    }
+    if (message.startCommand !== undefined) {
+      obj.startCommand = message.startCommand;
+    }
+    if (message.instancePath !== undefined) {
+      obj.instancePath = message.instancePath;
+    }
+    if (message.stopCommand !== undefined) {
+      obj.stopCommand = message.stopCommand;
+    }
+    if (message.autoStart !== undefined) {
+      obj.autoStart = message.autoStart;
+    }
+    if (message.env !== undefined) {
+      obj.env = InstanceEnvList.toJSON(message.env);
+    }
+    if (message.stopTimeout !== undefined) {
+      obj.stopTimeout = Math.round(message.stopTimeout);
+    }
+    if (message.autoRestart !== undefined) {
+      obj.autoRestart = message.autoRestart;
+    }
+    if (message.maintenance !== undefined) {
+      obj.maintenance = message.maintenance;
+    }
+    return obj;
+  },
+};
+
+export const UpdateInstanceResponse: MessageFns<UpdateInstanceResponse> = {
+  fromJSON(object: any): UpdateInstanceResponse {
+    return { info: isSet(object.info) ? InstanceInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: UpdateInstanceResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = InstanceInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const DelInstanceLogRequest: MessageFns<DelInstanceLogRequest> = {
+  fromJSON(object: any): DelInstanceLogRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DelInstanceLogRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DelInstanceLogResponse: MessageFns<DelInstanceLogResponse> = {
+  fromJSON(_: any): DelInstanceLogResponse {
+    return {};
+  },
+
+  toJSON(_: DelInstanceLogResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const InstanceInfo: MessageFns<InstanceInfo> = {
+  fromJSON(object: any): InstanceInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      status: isSet(object.status) ? instanceStatusFromJSON(object.status) : InstanceStatus.INSTANCE_STATUS_UNSPECIFIED,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      remark: isSet(object.remark) ? globalThis.String(object.remark) : "",
+      tags: isSet(object.tags) ? globalThis.String(object.tags) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      startCommand: isSet(object.startCommand)
+        ? globalThis.String(object.startCommand)
+        : isSet(object.start_command)
+        ? globalThis.String(object.start_command)
+        : "",
+      instancePath: isSet(object.instancePath)
+        ? globalThis.String(object.instancePath)
+        : isSet(object.instance_path)
+        ? globalThis.String(object.instance_path)
+        : "",
+      wsPath: isSet(object.wsPath)
+        ? globalThis.String(object.wsPath)
+        : isSet(object.ws_path)
+        ? globalThis.String(object.ws_path)
+        : "",
+      stopCommand: isSet(object.stopCommand)
+        ? globalThis.String(object.stopCommand)
+        : isSet(object.stop_command)
+        ? globalThis.String(object.stop_command)
+        : "",
+      autoStart: isSet(object.autoStart)
+        ? globalThis.Boolean(object.autoStart)
+        : isSet(object.auto_start)
+        ? globalThis.Boolean(object.auto_start)
+        : false,
+      env: globalThis.Array.isArray(object?.env)
+        ? object.env.map((e: any) => InstanceEnvVar.fromJSON(e))
+        : [],
+      stopTimeout: isSet(object.stopTimeout)
+        ? globalThis.Number(object.stopTimeout)
+        : isSet(object.stop_timeout)
+        ? globalThis.Number(object.stop_timeout)
+        : 0,
+      autoRestart: isSet(object.autoRestart)
+        ? globalThis.Boolean(object.autoRestart)
+        : isSet(object.auto_restart)
+        ? globalThis.Boolean(object.auto_restart)
+        : false,
+      pid: isSet(object.pid) ? globalThis.Number(object.pid) : 0,
+      typeId: isSet(object.typeId)
+        ? globalThis.String(object.typeId)
+        : isSet(object.type_id)
+        ? globalThis.String(object.type_id)
+        : "",
+      userName: isSet(object.userName)
+        ? globalThis.String(object.userName)
+        : isSet(object.user_name)
+        ? globalThis.String(object.user_name)
+        : "",
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      quickCommands: globalThis.Array.isArray(object?.quickCommands)
+        ? object.quickCommands.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.quick_commands)
+        ? object.quick_commands.map((e: any) => globalThis.String(e))
+        : [],
+      stopTime: isSet(object.stopTime)
+        ? fromJsonTimestamp(object.stopTime)
+        : isSet(object.stop_time)
+        ? fromJsonTimestamp(object.stop_time)
+        : undefined,
+      absolutePath: isSet(object.absolutePath)
+        ? globalThis.String(object.absolutePath)
+        : isSet(object.absolute_path)
+        ? globalThis.String(object.absolute_path)
+        : "",
+      maintenance: isSet(object.maintenance) ? globalThis.Boolean(object.maintenance) : false,
+      maintenanceTime: isSet(object.maintenanceTime)
+        ? fromJsonTimestamp(object.maintenanceTime)
+        : isSet(object.maintenance_time)
+        ? fromJsonTimestamp(object.maintenance_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: InstanceInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.status !== InstanceStatus.INSTANCE_STATUS_UNSPECIFIED) {
+      obj.status = instanceStatusToJSON(message.status);
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.remark !== "") {
+      obj.remark = message.remark;
+    }
+    if (message.tags !== "") {
+      obj.tags = message.tags;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.startCommand !== "") {
+      obj.startCommand = message.startCommand;
+    }
+    if (message.instancePath !== "") {
+      obj.instancePath = message.instancePath;
+    }
+    if (message.wsPath !== "") {
+      obj.wsPath = message.wsPath;
+    }
+    if (message.stopCommand !== "") {
+      obj.stopCommand = message.stopCommand;
+    }
+    if (message.autoStart !== false) {
+      obj.autoStart = message.autoStart;
+    }
+    if (message.env?.length) {
+      obj.env = message.env.map((e) => InstanceEnvVar.toJSON(e));
+    }
+    if (message.stopTimeout !== 0) {
+      obj.stopTimeout = Math.round(message.stopTimeout);
+    }
+    if (message.autoRestart !== false) {
+      obj.autoRestart = message.autoRestart;
+    }
+    if (message.pid !== 0) {
+      obj.pid = Math.round(message.pid);
+    }
+    if (message.typeId !== "") {
+      obj.typeId = message.typeId;
+    }
+    if (message.userName !== "") {
+      obj.userName = message.userName;
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.quickCommands?.length) {
+      obj.quickCommands = message.quickCommands;
+    }
+    if (message.stopTime !== undefined) {
+      obj.stopTime = message.stopTime.toISOString();
+    }
+    if (message.absolutePath !== "") {
+      obj.absolutePath = message.absolutePath;
+    }
+    if (message.maintenance !== false) {
+      obj.maintenance = message.maintenance;
+    }
+    if (message.maintenanceTime !== undefined) {
+      obj.maintenanceTime = message.maintenanceTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceStatsRequest: MessageFns<GetInstanceStatsRequest> = {
+  fromJSON(object: any): GetInstanceStatsRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetInstanceStatsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceStatsResponse: MessageFns<GetInstanceStatsResponse> = {
+  fromJSON(object: any): GetInstanceStatsResponse {
+    return {
+      running: isSet(object.running) ? globalThis.Boolean(object.running) : false,
+      pid: isSet(object.pid) ? globalThis.Number(object.pid) : 0,
+      processCount: isSet(object.processCount)
+        ? globalThis.Number(object.processCount)
+        : isSet(object.process_count)
+        ? globalThis.Number(object.process_count)
+        : 0,
+      cpuPercent: isSet(object.cpuPercent)
+        ? globalThis.Number(object.cpuPercent)
+        : isSet(object.cpu_percent)
+        ? globalThis.Number(object.cpu_percent)
+        : 0,
+      cpuCores: isSet(object.cpuCores)
+        ? globalThis.Number(object.cpuCores)
+        : isSet(object.cpu_cores)
+        ? globalThis.Number(object.cpu_cores)
+        : 0,
+      memoryBytes: isSet(object.memoryBytes)
+        ? globalThis.Number(object.memoryBytes)
+        : isSet(object.memory_bytes)
+        ? globalThis.Number(object.memory_bytes)
+        : 0,
+      memoryTotal: isSet(object.memoryTotal)
+        ? globalThis.Number(object.memoryTotal)
+        : isSet(object.memory_total)
+        ? globalThis.Number(object.memory_total)
+        : 0,
+      diskUsageBytes: isSet(object.diskUsageBytes)
+        ? globalThis.Number(object.diskUsageBytes)
+        : isSet(object.disk_usage_bytes)
+        ? globalThis.Number(object.disk_usage_bytes)
+        : 0,
+      diskTotal: isSet(object.diskTotal)
+        ? globalThis.Number(object.diskTotal)
+        : isSet(object.disk_total)
+        ? globalThis.Number(object.disk_total)
+        : 0,
+      diskFree: isSet(object.diskFree)
+        ? globalThis.Number(object.diskFree)
+        : isSet(object.disk_free)
+        ? globalThis.Number(object.disk_free)
+        : 0,
+      diskScanTime: isSet(object.diskScanTime)
+        ? fromJsonTimestamp(object.diskScanTime)
+        : isSet(object.disk_scan_time)
+        ? fromJsonTimestamp(object.disk_scan_time)
+        : undefined,
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: GetInstanceStatsResponse): unknown {
+    const obj: any = {};
+    if (message.running !== false) {
+      obj.running = message.running;
+    }
+    if (message.pid !== 0) {
+      obj.pid = Math.round(message.pid);
+    }
+    if (message.processCount !== 0) {
+      obj.processCount = Math.round(message.processCount);
+    }
+    if (message.cpuPercent !== 0) {
+      obj.cpuPercent = floatToJson(message.cpuPercent);
+    }
+    if (message.cpuCores !== 0) {
+      obj.cpuCores = Math.round(message.cpuCores);
+    }
+    if (message.memoryBytes !== 0) {
+      obj.memoryBytes = Math.round(message.memoryBytes);
+    }
+    if (message.memoryTotal !== 0) {
+      obj.memoryTotal = Math.round(message.memoryTotal);
+    }
+    if (message.diskUsageBytes !== 0) {
+      obj.diskUsageBytes = Math.round(message.diskUsageBytes);
+    }
+    if (message.diskTotal !== 0) {
+      obj.diskTotal = Math.round(message.diskTotal);
+    }
+    if (message.diskFree !== 0) {
+      obj.diskFree = Math.round(message.diskFree);
+    }
+    if (message.diskScanTime !== undefined) {
+      obj.diskScanTime = message.diskScanTime.toISOString();
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceFileListRequest: MessageFns<GetInstanceFileListRequest> = {
+  fromJSON(object: any): GetInstanceFileListRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      includeSubDir: isSet(object.includeSubDir)
+        ? globalThis.Boolean(object.includeSubDir)
+        : isSet(object.include_sub_dir)
+        ? globalThis.Boolean(object.include_sub_dir)
+        : undefined,
+      sortField: isSet(object.sortField)
+        ? fileSortFieldFromJSON(object.sortField)
+        : isSet(object.sort_field)
+        ? fileSortFieldFromJSON(object.sort_field)
+        : FileSortField.FILE_SORT_FIELD_UNSPECIFIED,
+      isDesc: isSet(object.isDesc)
+        ? globalThis.Boolean(object.isDesc)
+        : isSet(object.is_desc)
+        ? globalThis.Boolean(object.is_desc)
+        : false,
+    };
+  },
+
+  toJSON(message: GetInstanceFileListRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.includeSubDir !== undefined) {
+      obj.includeSubDir = message.includeSubDir;
+    }
+    if (message.sortField !== FileSortField.FILE_SORT_FIELD_UNSPECIFIED) {
+      obj.sortField = fileSortFieldToJSON(message.sortField);
+    }
+    if (message.isDesc !== false) {
+      obj.isDesc = message.isDesc;
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceFileListResponse: MessageFns<GetInstanceFileListResponse> = {
+  fromJSON(object: any): GetInstanceFileListResponse {
+    return {
+      directory: isSet(object.directory) ? FileDirectoryInfo.fromJSON(object.directory) : undefined,
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => FileEntryInfo.fromJSON(e))
+        : [],
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: GetInstanceFileListResponse): unknown {
+    const obj: any = {};
+    if (message.directory !== undefined) {
+      obj.directory = FileDirectoryInfo.toJSON(message.directory);
+    }
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => FileEntryInfo.toJSON(e));
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceFileTreeRequest: MessageFns<GetInstanceFileTreeRequest> = {
+  fromJSON(object: any): GetInstanceFileTreeRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+    };
+  },
+
+  toJSON(message: GetInstanceFileTreeRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    return obj;
+  },
+};
+
+export const GetInstanceFileTreeResponse: MessageFns<GetInstanceFileTreeResponse> = {
+  fromJSON(object: any): GetInstanceFileTreeResponse {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      nodes: globalThis.Array.isArray(object?.nodes)
+        ? object.nodes.map((e: any) => FileTreeNode.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetInstanceFileTreeResponse): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.nodes?.length) {
+      obj.nodes = message.nodes.map((e) => FileTreeNode.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const CreateInstanceFileRequest: MessageFns<CreateInstanceFileRequest> = {
+  fromJSON(object: any): CreateInstanceFileRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      info: isSet(object.info) ? FileCreateItem.fromJSON(object.info) : undefined,
+    };
+  },
+
+  toJSON(message: CreateInstanceFileRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.info !== undefined) {
+      obj.info = FileCreateItem.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const CreateInstanceFileResponse: MessageFns<CreateInstanceFileResponse> = {
+  fromJSON(_: any): CreateInstanceFileResponse {
+    return {};
+  },
+
+  toJSON(_: CreateInstanceFileResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const RenameInstanceFileRequest: MessageFns<RenameInstanceFileRequest> = {
+  fromJSON(object: any): RenameInstanceFileRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      newName: isSet(object.newName)
+        ? globalThis.String(object.newName)
+        : isSet(object.new_name)
+        ? globalThis.String(object.new_name)
+        : "",
+    };
+  },
+
+  toJSON(message: RenameInstanceFileRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.newName !== "") {
+      obj.newName = message.newName;
+    }
+    return obj;
+  },
+};
+
+export const RenameInstanceFileResponse: MessageFns<RenameInstanceFileResponse> = {
+  fromJSON(object: any): RenameInstanceFileResponse {
+    return { path: isSet(object.path) ? globalThis.String(object.path) : "" };
+  },
+
+  toJSON(message: RenameInstanceFileResponse): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    return obj;
+  },
+};
+
+export const CopyInstanceFileRequest: MessageFns<CopyInstanceFileRequest> = {
+  fromJSON(object: any): CopyInstanceFileRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      paths: globalThis.Array.isArray(object?.paths)
+        ? object.paths.map((e: any) => globalThis.String(e))
+        : [],
+      targetPath: isSet(object.targetPath)
+        ? globalThis.String(object.targetPath)
+        : isSet(object.target_path)
+        ? globalThis.String(object.target_path)
+        : "",
+    };
+  },
+
+  toJSON(message: CopyInstanceFileRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.paths?.length) {
+      obj.paths = message.paths;
+    }
+    if (message.targetPath !== "") {
+      obj.targetPath = message.targetPath;
+    }
+    return obj;
+  },
+};
+
+export const CopyInstanceFileResponse: MessageFns<CopyInstanceFileResponse> = {
+  fromJSON(object: any): CopyInstanceFileResponse {
+    return { task: isSet(object.task) ? FileTaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: CopyInstanceFileResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = FileTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const CutInstanceFileRequest: MessageFns<CutInstanceFileRequest> = {
+  fromJSON(object: any): CutInstanceFileRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      paths: globalThis.Array.isArray(object?.paths)
+        ? object.paths.map((e: any) => globalThis.String(e))
+        : [],
+      targetPath: isSet(object.targetPath)
+        ? globalThis.String(object.targetPath)
+        : isSet(object.target_path)
+        ? globalThis.String(object.target_path)
+        : "",
+    };
+  },
+
+  toJSON(message: CutInstanceFileRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.paths?.length) {
+      obj.paths = message.paths;
+    }
+    if (message.targetPath !== "") {
+      obj.targetPath = message.targetPath;
+    }
+    return obj;
+  },
+};
+
+export const CutInstanceFileResponse: MessageFns<CutInstanceFileResponse> = {
+  fromJSON(object: any): CutInstanceFileResponse {
+    return { task: isSet(object.task) ? FileTaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: CutInstanceFileResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = FileTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const BatchDeleteInstanceFileRequest: MessageFns<BatchDeleteInstanceFileRequest> = {
+  fromJSON(object: any): BatchDeleteInstanceFileRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      paths: globalThis.Array.isArray(object?.paths)
+        ? object.paths.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: BatchDeleteInstanceFileRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.paths?.length) {
+      obj.paths = message.paths;
+    }
+    return obj;
+  },
+};
+
+export const BatchDeleteInstanceFileResponse: MessageFns<BatchDeleteInstanceFileResponse> = {
+  fromJSON(object: any): BatchDeleteInstanceFileResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => FileOperationResult.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: BatchDeleteInstanceFileResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => FileOperationResult.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const BatchCompressInstanceFileRequest: MessageFns<BatchCompressInstanceFileRequest> = {
+  fromJSON(object: any): BatchCompressInstanceFileRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      paths: globalThis.Array.isArray(object?.paths)
+        ? object.paths.map((e: any) => globalThis.String(e))
+        : [],
+      targetPath: isSet(object.targetPath)
+        ? globalThis.String(object.targetPath)
+        : isSet(object.target_path)
+        ? globalThis.String(object.target_path)
+        : undefined,
+    };
+  },
+
+  toJSON(message: BatchCompressInstanceFileRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.paths?.length) {
+      obj.paths = message.paths;
+    }
+    if (message.targetPath !== undefined) {
+      obj.targetPath = message.targetPath;
+    }
+    return obj;
+  },
+};
+
+export const BatchCompressInstanceFileResponse: MessageFns<BatchCompressInstanceFileResponse> = {
+  fromJSON(object: any): BatchCompressInstanceFileResponse {
+    return {
+      outputPath: isSet(object.outputPath)
+        ? globalThis.String(object.outputPath)
+        : isSet(object.output_path)
+        ? globalThis.String(object.output_path)
+        : "",
+    };
+  },
+
+  toJSON(message: BatchCompressInstanceFileResponse): unknown {
+    const obj: any = {};
+    if (message.outputPath !== "") {
+      obj.outputPath = message.outputPath;
+    }
+    return obj;
+  },
+};
+
+export const UnzipInstanceFileRequest: MessageFns<UnzipInstanceFileRequest> = {
+  fromJSON(object: any): UnzipInstanceFileRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      targetPath: isSet(object.targetPath)
+        ? globalThis.String(object.targetPath)
+        : isSet(object.target_path)
+        ? globalThis.String(object.target_path)
+        : undefined,
+    };
+  },
+
+  toJSON(message: UnzipInstanceFileRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.targetPath !== undefined) {
+      obj.targetPath = message.targetPath;
+    }
+    return obj;
+  },
+};
+
+export const UnzipInstanceFileResponse: MessageFns<UnzipInstanceFileResponse> = {
+  fromJSON(object: any): UnzipInstanceFileResponse {
+    return {
+      outputPath: isSet(object.outputPath)
+        ? globalThis.String(object.outputPath)
+        : isSet(object.output_path)
+        ? globalThis.String(object.output_path)
+        : "",
+    };
+  },
+
+  toJSON(message: UnzipInstanceFileResponse): unknown {
+    const obj: any = {};
+    if (message.outputPath !== "") {
+      obj.outputPath = message.outputPath;
+    }
+    return obj;
+  },
+};
+
+export const EditInstanceFileRequest: MessageFns<EditInstanceFileRequest> = {
+  fromJSON(object: any): EditInstanceFileRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      content: isSet(object.content) ? bytesFromBase64(object.content) : new Uint8Array(0),
+    };
+  },
+
+  toJSON(message: EditInstanceFileRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.content.length !== 0) {
+      obj.content = base64FromBytes(message.content);
+    }
+    return obj;
+  },
+};
+
+export const EditInstanceFileResponse: MessageFns<EditInstanceFileResponse> = {
+  fromJSON(_: any): EditInstanceFileResponse {
+    return {};
+  },
+
+  toJSON(_: EditInstanceFileResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const InstanceFileDownloadRequest: MessageFns<InstanceFileDownloadRequest> = {
+  fromJSON(object: any): InstanceFileDownloadRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+    };
+  },
+
+  toJSON(message: InstanceFileDownloadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    return obj;
+  },
+};
+
+export const InstanceFileUploadRequest: MessageFns<InstanceFileUploadRequest> = {
+  fromJSON(object: any): InstanceFileUploadRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+      fileSize: isSet(object.fileSize)
+        ? globalThis.Number(object.fileSize)
+        : isSet(object.file_size)
+        ? globalThis.Number(object.file_size)
+        : 0,
+      hash: isSet(object.hash) ? globalThis.String(object.hash) : "",
+    };
+  },
+
+  toJSON(message: InstanceFileUploadRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    if (message.fileSize !== 0) {
+      obj.fileSize = Math.round(message.fileSize);
+    }
+    if (message.hash !== "") {
+      obj.hash = message.hash;
+    }
+    return obj;
+  },
+};
+
+function bytesFromBase64(b64: string): Uint8Array {
+  if ((globalThis as any).Buffer) {
+    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
+  } else {
+    const bin = globalThis.atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; ++i) {
+      arr[i] = bin.charCodeAt(i);
+    }
+    return arr;
+  }
+}
+
+function base64FromBytes(arr: Uint8Array): string {
+  if ((globalThis as any).Buffer) {
+    return (globalThis as any).Buffer.from(arr).toString("base64");
+  } else {
+    const bin: string[] = [];
+    arr.forEach((byte) => {
+      bin.push(globalThis.String.fromCharCode(byte));
+    });
+    return globalThis.btoa(bin.join(""));
+  }
+}
+
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

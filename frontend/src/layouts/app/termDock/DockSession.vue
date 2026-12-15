@@ -1,14 +1,12 @@
-<!-- 悬浮终端里的一个标签：xterm + 传输层。本机终端连 /api/v1/shell/ws（指定了目录带 ?cwd=）；SSH 先取主机详情拿 wsPath 再连（?hostID=）；
-     Agent 官方账户的登录终端连 /api/v1/agent/login/ws（?runtime=）。
-     协议同 SSH 终端：输入原样发文本帧，尺寸发 {"type":"resize"}，服务端文本帧写进终端。
-     卸载即断开（关标签、关窗口）；连接断了在屏幕上盖一层「重新连接」。
-     外观跟着窗口设置：字号用悬浮终端自己的；背景半透明时 xterm 不画底色，由这一层按不透明度画。 -->
+<!-- 悬浮窗里当前标签的终端视图：接入节点上的终端会话，节点先回放最近的输出，再收发实时输入输出。
+     切走、最小化、关窗口时卸载，只断开视图，程序在节点上继续运行。
+     连接断了通知窗口去节点上核对：会话还在就盖一层「重新连接」，已经结束的由窗口移走。 -->
 <template>
-  <div class="tds" :class="{ 'is-clear': dock.look.opacity < 1 }" :style="{ '--tds-bg': screenBg }">
+  <div class="tds" :class="{ 'is-clear': dock.look.opacity < 1 }" :style="{ '--tds-bg': screen.background, '--tds-fg': screen.foreground }">
     <div ref="containerRef" class="tds__screen" />
-    <div v-if="showOverlay" class="tds__over">
-      <span class="tds__over-t">{{ tab.status === 'error' ? t('termDock.failed') : t('termDock.closed') }}</span>
-      <button type="button" class="ag-btn ag-btn--p ag-btn--sm" @click="reconnect">
+    <div v-if="status === 'disconnected'" class="tds__over">
+      <span class="tds__over-t">{{ t('termDock.disconnected') }}</span>
+      <button type="button" class="td-btn td-btn--p" @click="attach">
         <UIcon name="i-lucide-rotate-cw" />{{ t('termDock.reconnect') }}
       </button>
     </div>
@@ -16,124 +14,52 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, toRef } from 'vue'
+import { computed, onMounted, toRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { AGENT_LOGIN_WS_PATH } from '@/api/agent'
-import { getSshHostInfo } from '@/api/openssh'
-import { SHELL_WS_PATH } from '@/api/shell'
-import { buildBackendWebSocketUrl } from '@/utils/websocket'
 import { terminalThemeFor, useTerminalX } from '@/components/terminal/useTerminalX'
 import { useTerminalTheme } from '@/components/terminal/useTerminalTheme'
-import type { ConsoleSocketStatus } from '@/stores/instance/types'
-import { dock, updateTab, type DockTab } from './state'
+import type { TerminalSession } from '@/types/v1/terminal'
+import { dock } from './state'
+import { useDockConnection } from './useDockConnection'
 
 defineOptions({ name: 'DockSession' })
 
-const props = defineProps<{ tab: DockTab }>()
+const props = defineProps<{ session: TerminalSession }>()
+const emit = defineEmits<{ dropped: [] }>()
 
 const { t } = useI18n()
 const themeStore = useThemeStore()
 const { theme } = useTerminalTheme()
 
-let ws: WebSocket | null = null
-const everConnected = ref(false)
+const { status, connect, input, resize } = useDockConnection(props.session, {
+  output: (text) => write(text),
+  dropped: () => emit('dropped'),
+})
 
-const setStatus = (status: ConsoleSocketStatus) => updateTab(props.tab.key, { status })
-
-const send = (data: string | Uint8Array) => {
-  if (ws?.readyState === WebSocket.OPEN) ws.send(data)
-}
-
-const { containerRef, mount, write, writeln, focus, fit, cols, rows } = useTerminalX({
+const { containerRef, mount, write, reset, focus, fit, cols, rows } = useTerminalX({
   theme,
-  onData: send,
-  onBinary: send,
-  onResize: (size) => send(JSON.stringify({ type: 'resize', ...size })),
+  onData: input,
+  onBinary: input,
+  onResize: (size) => resize(size.cols, size.rows),
   fontSizeRef: toRef(dock.look, 'fontSize'),
 })
 
-// 屏幕留白和终端同色
-const screenBg = computed(
-  () => terminalThemeFor(theme.value, themeStore.hasTerminalTokens ? themeStore.tokens : null).background || '#0f0b14',
-)
+// 屏幕留白、断开时的提示和终端同色
+const screen = computed(() => terminalThemeFor(theme.value, themeStore.hasTerminalTokens ? themeStore.tokens : null))
 
-const showOverlay = computed(
-  () => props.tab.status === 'error' || (everConnected.value && props.tab.status === 'disconnected'),
-)
-
-const resolveUrl = async () => {
-  if (props.tab.kind === 'login') {
-    const runtime = props.tab.runtimeId
-    return buildBackendWebSocketUrl(AGENT_LOGIN_WS_PATH, (url) => url.searchParams.set('runtime', runtime))
-  }
-  if (props.tab.kind === 'local') {
-    const cwd = props.tab.cwd
-    return buildBackendWebSocketUrl(SHELL_WS_PATH, (url) => {
-      if (cwd) url.searchParams.set('cwd', cwd)
-    })
-  }
-  const { data } = await getSshHostInfo({ id: props.tab.hostId })
-  const info = data?.info
-  if (!info?.wsPath) return ''
-  updateTab(props.tab.key, { label: `${info.username}@${info.name || info.host}` })
-  return buildBackendWebSocketUrl(info.wsPath, (url) => url.searchParams.set('hostID', props.tab.hostId))
+/** 接上（重连时节点从头回放保留的输出，所以先清屏） */
+const attach = () => {
+  reset()
+  connect(cols.value, rows.value)
 }
 
-const connect = async () => {
-  setStatus('connecting')
-  let url = ''
-  try {
-    url = await resolveUrl()
-  } catch {
-    url = ''
-  }
-  if (!url) {
-    setStatus('error')
-    return
-  }
-
-  const socket = new WebSocket(url)
-  ws = socket
-
-  socket.onopen = () => {
-    if (ws !== socket) return
-    setStatus('connected')
-    everConnected.value = true
-    // fit 发生在连上之前，这里补发一次当前尺寸
-    if (cols.value > 0 && rows.value > 0) socket.send(JSON.stringify({ type: 'resize', cols: cols.value, rows: rows.value }))
-    focus()
-  }
-  socket.onmessage = (event) => {
-    if (typeof event.data === 'string') write(event.data)
-  }
-  socket.onerror = () => {
-    if (ws === socket) setStatus('error')
-  }
-  socket.onclose = () => {
-    if (ws !== socket) return
-    ws = null
-    if (props.tab.status !== 'error') setStatus('disconnected')
-    writeln('')
-    writeln(`\x1b[31m${t('ssh.common.disconnectedNotice')}\x1b[0m`)
-  }
-}
-
-const reconnect = () => {
-  const socket = ws
-  ws = null
-  socket?.close()
-  void connect()
-}
+watch(status, (s) => {
+  if (s === 'connected') focus()
+})
 
 onMounted(() => {
   mount()
-  void connect()
-})
-
-onBeforeUnmount(() => {
-  const socket = ws
-  ws = null
-  socket?.close()
+  attach()
 })
 
 defineExpose({ fit, focus })
@@ -147,7 +73,7 @@ defineExpose({ fit, focus })
   // --td-alpha 由窗口给（不透明度设置），文字不受影响
   background: color-mix(in srgb, var(--tds-bg) var(--td-alpha, 100%), transparent);
 }
-// 半透明：xterm 自己的底色（滚动层上的行内样式）去掉，露出上面那层
+// 半透明：xterm 自己的底色去掉，露出上面那层
 .tds.is-clear :deep(.xterm),
 .tds.is-clear :deep(.xterm-viewport),
 .tds.is-clear :deep(.xterm-scrollable-element) {
@@ -166,11 +92,11 @@ defineExpose({ fit, focus })
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: rgba(15, 11, 20, 0.72);
+  background: color-mix(in srgb, var(--tds-bg) 78%, transparent);
 }
 .tds__over-t {
   font-size: 13px;
   font-weight: 600;
-  color: #e8e3ee;
+  color: var(--tds-fg);
 }
 </style>

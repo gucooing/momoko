@@ -12,7 +12,7 @@ type ManualChunkMeta = Rollup.ManualChunkMeta
  * 常用小工具一块；其余一块。Vite / Rollup 注入的运行时辅助一块。
  *
  * 自己的代码，按「哪些功能区会用到它」归块。功能区是动态加载的入口所在的地方：外壳（登录后的框架，layouts）、
- * views 下的一个目录（游戏 GM 按游戏分，Agent 的 Code 页、应用控制台各自单独）、一个游戏的素材与数据、
+ * views 下的一个目录（游戏 GM 按游戏分，Agent 的工作区与设置、应用控制台各自单独）、一个游戏的素材与数据、
  * 一组页面专用文案；页面里按需加载的组件（如文件编辑器）自成一个功能区，打开时才下载。
  * - 入口用到的 → app-entry（登录页也要）；
  * - 只有一个功能区用到的 → app-<功能区>（带重型库的另成 app-<功能区>-with-<库>，功能区里不需要它的页面不下载）；
@@ -76,7 +76,8 @@ const pathArea = (rel: string) => {
   if (rel.startsWith('layouts/')) return SHELL
   const gm = rel.match(/^views\/game\/gm\/(gakumas|azurpromilia|overfield)\//)
   if (gm) return `gm-${gm[1]}`
-  if (rel.startsWith('views/agent/code/')) return 'agent-code'
+  const agent = rel.match(/^views\/agent\/(workspace|settings)\//)
+  if (agent) return `agent-${agent[1]}`
   if (rel.startsWith('views/instance/console/')) return 'instance-console'
   const view = rel.match(/^views\/([^/]+)\//)
   if (view) return view[1]!

@@ -242,7 +242,7 @@ func (s *AuthService) Refresh(ctx context.Context, req *v1.RefreshRequest) (*v1.
 	if !s.uc.VerifyToken(ctx, refreshClaims, auth.TokenKindRefresh) {
 		return nil, biz.ErrTokenInvalid
 	}
-	session, err := s.uc.RefreshToken(ctx, refreshClaims.SessionID)
+	session, err := s.uc.RefreshToken(ctx, refreshClaims.UserID, refreshClaims.SessionID)
 	if err != nil {
 		return nil, err
 	}

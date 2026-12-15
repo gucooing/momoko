@@ -5,6 +5,7 @@
 // source: v1/docker.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -35,6 +36,73 @@ export enum DockerTaskType {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function dockerTaskTypeFromJSON(object: any): DockerTaskType {
+  switch (object) {
+    case 0:
+    case "DOCKER_TASK_TYPE_UNKNOWN":
+      return DockerTaskType.DOCKER_TASK_TYPE_UNKNOWN;
+    case 1:
+    case "DOCKER_TASK_TYPE_CONTAINER_RECREATE":
+      return DockerTaskType.DOCKER_TASK_TYPE_CONTAINER_RECREATE;
+    case 2:
+    case "DOCKER_TASK_TYPE_IMAGE_PULL":
+      return DockerTaskType.DOCKER_TASK_TYPE_IMAGE_PULL;
+    case 3:
+    case "DOCKER_TASK_TYPE_NETWORK_RECREATE":
+      return DockerTaskType.DOCKER_TASK_TYPE_NETWORK_RECREATE;
+    case 4:
+    case "DOCKER_TASK_TYPE_NETWORK_PRUNE":
+      return DockerTaskType.DOCKER_TASK_TYPE_NETWORK_PRUNE;
+    case 5:
+    case "DOCKER_TASK_TYPE_VOLUME_RECREATE":
+      return DockerTaskType.DOCKER_TASK_TYPE_VOLUME_RECREATE;
+    case 6:
+    case "DOCKER_TASK_TYPE_VOLUME_PRUNE":
+      return DockerTaskType.DOCKER_TASK_TYPE_VOLUME_PRUNE;
+    case 7:
+    case "DOCKER_TASK_TYPE_VOLUME_EXPORT":
+      return DockerTaskType.DOCKER_TASK_TYPE_VOLUME_EXPORT;
+    case 8:
+    case "DOCKER_TASK_TYPE_VOLUME_RESTORE":
+      return DockerTaskType.DOCKER_TASK_TYPE_VOLUME_RESTORE;
+    case 9:
+    case "DOCKER_TASK_TYPE_CONTAINER_CREATE":
+      return DockerTaskType.DOCKER_TASK_TYPE_CONTAINER_CREATE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return DockerTaskType.UNRECOGNIZED;
+  }
+}
+
+export function dockerTaskTypeToJSON(object: DockerTaskType): string {
+  switch (object) {
+    case DockerTaskType.DOCKER_TASK_TYPE_UNKNOWN:
+      return "DOCKER_TASK_TYPE_UNKNOWN";
+    case DockerTaskType.DOCKER_TASK_TYPE_CONTAINER_RECREATE:
+      return "DOCKER_TASK_TYPE_CONTAINER_RECREATE";
+    case DockerTaskType.DOCKER_TASK_TYPE_IMAGE_PULL:
+      return "DOCKER_TASK_TYPE_IMAGE_PULL";
+    case DockerTaskType.DOCKER_TASK_TYPE_NETWORK_RECREATE:
+      return "DOCKER_TASK_TYPE_NETWORK_RECREATE";
+    case DockerTaskType.DOCKER_TASK_TYPE_NETWORK_PRUNE:
+      return "DOCKER_TASK_TYPE_NETWORK_PRUNE";
+    case DockerTaskType.DOCKER_TASK_TYPE_VOLUME_RECREATE:
+      return "DOCKER_TASK_TYPE_VOLUME_RECREATE";
+    case DockerTaskType.DOCKER_TASK_TYPE_VOLUME_PRUNE:
+      return "DOCKER_TASK_TYPE_VOLUME_PRUNE";
+    case DockerTaskType.DOCKER_TASK_TYPE_VOLUME_EXPORT:
+      return "DOCKER_TASK_TYPE_VOLUME_EXPORT";
+    case DockerTaskType.DOCKER_TASK_TYPE_VOLUME_RESTORE:
+      return "DOCKER_TASK_TYPE_VOLUME_RESTORE";
+    case DockerTaskType.DOCKER_TASK_TYPE_CONTAINER_CREATE:
+      return "DOCKER_TASK_TYPE_CONTAINER_CREATE";
+    case DockerTaskType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** Docker任务状态 */
 export enum DockerTaskStatus {
   /** DOCKER_TASK_STATUS_UNKNOWN - 未知 */
@@ -52,6 +120,53 @@ export enum DockerTaskStatus {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function dockerTaskStatusFromJSON(object: any): DockerTaskStatus {
+  switch (object) {
+    case 0:
+    case "DOCKER_TASK_STATUS_UNKNOWN":
+      return DockerTaskStatus.DOCKER_TASK_STATUS_UNKNOWN;
+    case 1:
+    case "DOCKER_TASK_STATUS_PENDING":
+      return DockerTaskStatus.DOCKER_TASK_STATUS_PENDING;
+    case 2:
+    case "DOCKER_TASK_STATUS_RUNNING":
+      return DockerTaskStatus.DOCKER_TASK_STATUS_RUNNING;
+    case 3:
+    case "DOCKER_TASK_STATUS_SUCCESS":
+      return DockerTaskStatus.DOCKER_TASK_STATUS_SUCCESS;
+    case 4:
+    case "DOCKER_TASK_STATUS_FAILED":
+      return DockerTaskStatus.DOCKER_TASK_STATUS_FAILED;
+    case 5:
+    case "DOCKER_TASK_STATUS_CANCELED":
+      return DockerTaskStatus.DOCKER_TASK_STATUS_CANCELED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return DockerTaskStatus.UNRECOGNIZED;
+  }
+}
+
+export function dockerTaskStatusToJSON(object: DockerTaskStatus): string {
+  switch (object) {
+    case DockerTaskStatus.DOCKER_TASK_STATUS_UNKNOWN:
+      return "DOCKER_TASK_STATUS_UNKNOWN";
+    case DockerTaskStatus.DOCKER_TASK_STATUS_PENDING:
+      return "DOCKER_TASK_STATUS_PENDING";
+    case DockerTaskStatus.DOCKER_TASK_STATUS_RUNNING:
+      return "DOCKER_TASK_STATUS_RUNNING";
+    case DockerTaskStatus.DOCKER_TASK_STATUS_SUCCESS:
+      return "DOCKER_TASK_STATUS_SUCCESS";
+    case DockerTaskStatus.DOCKER_TASK_STATUS_FAILED:
+      return "DOCKER_TASK_STATUS_FAILED";
+    case DockerTaskStatus.DOCKER_TASK_STATUS_CANCELED:
+      return "DOCKER_TASK_STATUS_CANCELED";
+    case DockerTaskStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** Docker块IO操作 */
 export enum DockerBlkioOperation {
   /** DOCKER_BLKIO_OPERATION_UNKNOWN - 未知 */
@@ -61,6 +176,38 @@ export enum DockerBlkioOperation {
   /** DOCKER_BLKIO_OPERATION_WRITE - 写入 */
   DOCKER_BLKIO_OPERATION_WRITE = "DOCKER_BLKIO_OPERATION_WRITE",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function dockerBlkioOperationFromJSON(object: any): DockerBlkioOperation {
+  switch (object) {
+    case 0:
+    case "DOCKER_BLKIO_OPERATION_UNKNOWN":
+      return DockerBlkioOperation.DOCKER_BLKIO_OPERATION_UNKNOWN;
+    case 1:
+    case "DOCKER_BLKIO_OPERATION_READ":
+      return DockerBlkioOperation.DOCKER_BLKIO_OPERATION_READ;
+    case 2:
+    case "DOCKER_BLKIO_OPERATION_WRITE":
+      return DockerBlkioOperation.DOCKER_BLKIO_OPERATION_WRITE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return DockerBlkioOperation.UNRECOGNIZED;
+  }
+}
+
+export function dockerBlkioOperationToJSON(object: DockerBlkioOperation): string {
+  switch (object) {
+    case DockerBlkioOperation.DOCKER_BLKIO_OPERATION_UNKNOWN:
+      return "DOCKER_BLKIO_OPERATION_UNKNOWN";
+    case DockerBlkioOperation.DOCKER_BLKIO_OPERATION_READ:
+      return "DOCKER_BLKIO_OPERATION_READ";
+    case DockerBlkioOperation.DOCKER_BLKIO_OPERATION_WRITE:
+      return "DOCKER_BLKIO_OPERATION_WRITE";
+    case DockerBlkioOperation.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** Docker连接状态请求 */
@@ -1633,4 +1780,4637 @@ export interface DockerNetworkContainer {
   state: string;
   /** 网络别名 */
   aliases: string[];
+}
+
+export const DockerStatusRequest: MessageFns<DockerStatusRequest> = {
+  fromJSON(_: any): DockerStatusRequest {
+    return {};
+  },
+
+  toJSON(_: DockerStatusRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const DockerStatusResponse: MessageFns<DockerStatusResponse> = {
+  fromJSON(object: any): DockerStatusResponse {
+    return {
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      connected: isSet(object.connected) ? globalThis.Boolean(object.connected) : false,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      info: isSet(object.info) ? DockerEngineInfo.fromJSON(object.info) : undefined,
+      version: isSet(object.version) ? DockerEngineVersion.fromJSON(object.version) : undefined,
+      latencyMs: isSet(object.latencyMs)
+        ? globalThis.Number(object.latencyMs)
+        : isSet(object.latency_ms)
+        ? globalThis.Number(object.latency_ms)
+        : 0,
+      networks: isSet(object.networks) ? globalThis.Number(object.networks) : 0,
+      events: globalThis.Array.isArray(object?.events)
+        ? object.events.map((e: any) => DockerConnectionEvent.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: DockerStatusResponse): unknown {
+    const obj: any = {};
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.connected !== false) {
+      obj.connected = message.connected;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.info !== undefined) {
+      obj.info = DockerEngineInfo.toJSON(message.info);
+    }
+    if (message.version !== undefined) {
+      obj.version = DockerEngineVersion.toJSON(message.version);
+    }
+    if (message.latencyMs !== 0) {
+      obj.latencyMs = Math.round(message.latencyMs);
+    }
+    if (message.networks !== 0) {
+      obj.networks = Math.round(message.networks);
+    }
+    if (message.events?.length) {
+      obj.events = message.events.map((e) => DockerConnectionEvent.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const DockerConnectionEvent: MessageFns<DockerConnectionEvent> = {
+  fromJSON(object: any): DockerConnectionEvent {
+    return {
+      level: isSet(object.level) ? globalThis.String(object.level) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      detail: isSet(object.detail) ? globalThis.String(object.detail) : "",
+      time: isSet(object.time) ? fromJsonTimestamp(object.time) : undefined,
+    };
+  },
+
+  toJSON(message: DockerConnectionEvent): unknown {
+    const obj: any = {};
+    if (message.level !== "") {
+      obj.level = message.level;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.detail !== "") {
+      obj.detail = message.detail;
+    }
+    if (message.time !== undefined) {
+      obj.time = message.time.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const DockerEngineInfo: MessageFns<DockerEngineInfo> = {
+  fromJSON(object: any): DockerEngineInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      serverVersion: isSet(object.serverVersion)
+        ? globalThis.String(object.serverVersion)
+        : isSet(object.server_version)
+        ? globalThis.String(object.server_version)
+        : "",
+      operatingSystem: isSet(object.operatingSystem)
+        ? globalThis.String(object.operatingSystem)
+        : isSet(object.operating_system)
+        ? globalThis.String(object.operating_system)
+        : "",
+      osType: isSet(object.osType)
+        ? globalThis.String(object.osType)
+        : isSet(object.os_type)
+        ? globalThis.String(object.os_type)
+        : "",
+      architecture: isSet(object.architecture) ? globalThis.String(object.architecture) : "",
+      dockerRootDir: isSet(object.dockerRootDir)
+        ? globalThis.String(object.dockerRootDir)
+        : isSet(object.docker_root_dir)
+        ? globalThis.String(object.docker_root_dir)
+        : "",
+      containers: isSet(object.containers) ? globalThis.Number(object.containers) : 0,
+      containersRunning: isSet(object.containersRunning)
+        ? globalThis.Number(object.containersRunning)
+        : isSet(object.containers_running)
+        ? globalThis.Number(object.containers_running)
+        : 0,
+      containersPaused: isSet(object.containersPaused)
+        ? globalThis.Number(object.containersPaused)
+        : isSet(object.containers_paused)
+        ? globalThis.Number(object.containers_paused)
+        : 0,
+      containersStopped: isSet(object.containersStopped)
+        ? globalThis.Number(object.containersStopped)
+        : isSet(object.containers_stopped)
+        ? globalThis.Number(object.containers_stopped)
+        : 0,
+      images: isSet(object.images) ? globalThis.Number(object.images) : 0,
+      driver: isSet(object.driver) ? globalThis.String(object.driver) : "",
+      cgroupDriver: isSet(object.cgroupDriver)
+        ? globalThis.String(object.cgroupDriver)
+        : isSet(object.cgroup_driver)
+        ? globalThis.String(object.cgroup_driver)
+        : "",
+      cgroupVersion: isSet(object.cgroupVersion)
+        ? globalThis.String(object.cgroupVersion)
+        : isSet(object.cgroup_version)
+        ? globalThis.String(object.cgroup_version)
+        : "",
+      memoryTotal: isSet(object.memoryTotal)
+        ? globalThis.Number(object.memoryTotal)
+        : isSet(object.memory_total)
+        ? globalThis.Number(object.memory_total)
+        : 0,
+      cpus: isSet(object.cpus) ? globalThis.Number(object.cpus) : 0,
+      labels: globalThis.Array.isArray(object?.labels)
+        ? object.labels.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: DockerEngineInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.serverVersion !== "") {
+      obj.serverVersion = message.serverVersion;
+    }
+    if (message.operatingSystem !== "") {
+      obj.operatingSystem = message.operatingSystem;
+    }
+    if (message.osType !== "") {
+      obj.osType = message.osType;
+    }
+    if (message.architecture !== "") {
+      obj.architecture = message.architecture;
+    }
+    if (message.dockerRootDir !== "") {
+      obj.dockerRootDir = message.dockerRootDir;
+    }
+    if (message.containers !== 0) {
+      obj.containers = Math.round(message.containers);
+    }
+    if (message.containersRunning !== 0) {
+      obj.containersRunning = Math.round(message.containersRunning);
+    }
+    if (message.containersPaused !== 0) {
+      obj.containersPaused = Math.round(message.containersPaused);
+    }
+    if (message.containersStopped !== 0) {
+      obj.containersStopped = Math.round(message.containersStopped);
+    }
+    if (message.images !== 0) {
+      obj.images = Math.round(message.images);
+    }
+    if (message.driver !== "") {
+      obj.driver = message.driver;
+    }
+    if (message.cgroupDriver !== "") {
+      obj.cgroupDriver = message.cgroupDriver;
+    }
+    if (message.cgroupVersion !== "") {
+      obj.cgroupVersion = message.cgroupVersion;
+    }
+    if (message.memoryTotal !== 0) {
+      obj.memoryTotal = Math.round(message.memoryTotal);
+    }
+    if (message.cpus !== 0) {
+      obj.cpus = Math.round(message.cpus);
+    }
+    if (message.labels?.length) {
+      obj.labels = message.labels;
+    }
+    return obj;
+  },
+};
+
+export const DockerEngineVersion: MessageFns<DockerEngineVersion> = {
+  fromJSON(object: any): DockerEngineVersion {
+    return {
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      apiVersion: isSet(object.apiVersion)
+        ? globalThis.String(object.apiVersion)
+        : isSet(object.api_version)
+        ? globalThis.String(object.api_version)
+        : "",
+      minApiVersion: isSet(object.minApiVersion)
+        ? globalThis.String(object.minApiVersion)
+        : isSet(object.min_api_version)
+        ? globalThis.String(object.min_api_version)
+        : "",
+      gitCommit: isSet(object.gitCommit)
+        ? globalThis.String(object.gitCommit)
+        : isSet(object.git_commit)
+        ? globalThis.String(object.git_commit)
+        : "",
+      goVersion: isSet(object.goVersion)
+        ? globalThis.String(object.goVersion)
+        : isSet(object.go_version)
+        ? globalThis.String(object.go_version)
+        : "",
+      os: isSet(object.os) ? globalThis.String(object.os) : "",
+      arch: isSet(object.arch) ? globalThis.String(object.arch) : "",
+      kernelVersion: isSet(object.kernelVersion)
+        ? globalThis.String(object.kernelVersion)
+        : isSet(object.kernel_version)
+        ? globalThis.String(object.kernel_version)
+        : "",
+      buildTime: isSet(object.buildTime)
+        ? globalThis.String(object.buildTime)
+        : isSet(object.build_time)
+        ? globalThis.String(object.build_time)
+        : "",
+    };
+  },
+
+  toJSON(message: DockerEngineVersion): unknown {
+    const obj: any = {};
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.apiVersion !== "") {
+      obj.apiVersion = message.apiVersion;
+    }
+    if (message.minApiVersion !== "") {
+      obj.minApiVersion = message.minApiVersion;
+    }
+    if (message.gitCommit !== "") {
+      obj.gitCommit = message.gitCommit;
+    }
+    if (message.goVersion !== "") {
+      obj.goVersion = message.goVersion;
+    }
+    if (message.os !== "") {
+      obj.os = message.os;
+    }
+    if (message.arch !== "") {
+      obj.arch = message.arch;
+    }
+    if (message.kernelVersion !== "") {
+      obj.kernelVersion = message.kernelVersion;
+    }
+    if (message.buildTime !== "") {
+      obj.buildTime = message.buildTime;
+    }
+    return obj;
+  },
+};
+
+export const GetDockerConfigRequest: MessageFns<GetDockerConfigRequest> = {
+  fromJSON(_: any): GetDockerConfigRequest {
+    return {};
+  },
+
+  toJSON(_: GetDockerConfigRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetDockerConfigResponse: MessageFns<GetDockerConfigResponse> = {
+  fromJSON(object: any): GetDockerConfigResponse {
+    return { config: isSet(object.config) ? DockerConfigInfo.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: GetDockerConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = DockerConfigInfo.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateDockerConfigRequest: MessageFns<UpdateDockerConfigRequest> = {
+  fromJSON(object: any): UpdateDockerConfigRequest {
+    return { config: isSet(object.config) ? DockerConfigInfo.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: UpdateDockerConfigRequest): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = DockerConfigInfo.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateDockerConfigResponse: MessageFns<UpdateDockerConfigResponse> = {
+  fromJSON(object: any): UpdateDockerConfigResponse {
+    return { config: isSet(object.config) ? DockerConfigInfo.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: UpdateDockerConfigResponse): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = DockerConfigInfo.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const TestDockerConfigRequest: MessageFns<TestDockerConfigRequest> = {
+  fromJSON(object: any): TestDockerConfigRequest {
+    return { config: isSet(object.config) ? DockerConfigInfo.fromJSON(object.config) : undefined };
+  },
+
+  toJSON(message: TestDockerConfigRequest): unknown {
+    const obj: any = {};
+    if (message.config !== undefined) {
+      obj.config = DockerConfigInfo.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const TestDockerConfigResponse: MessageFns<TestDockerConfigResponse> = {
+  fromJSON(object: any): TestDockerConfigResponse {
+    return { status: isSet(object.status) ? DockerStatusResponse.fromJSON(object.status) : undefined };
+  },
+
+  toJSON(message: TestDockerConfigResponse): unknown {
+    const obj: any = {};
+    if (message.status !== undefined) {
+      obj.status = DockerStatusResponse.toJSON(message.status);
+    }
+    return obj;
+  },
+};
+
+export const DockerConfigInfo: MessageFns<DockerConfigInfo> = {
+  fromJSON(object: any): DockerConfigInfo {
+    return {
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      host: isSet(object.host) ? globalThis.String(object.host) : "",
+      tlsEnabled: isSet(object.tlsEnabled)
+        ? globalThis.Boolean(object.tlsEnabled)
+        : isSet(object.tls_enabled)
+        ? globalThis.Boolean(object.tls_enabled)
+        : false,
+      tlsCa: isSet(object.tlsCa)
+        ? globalThis.String(object.tlsCa)
+        : isSet(object.tls_ca)
+        ? globalThis.String(object.tls_ca)
+        : "",
+      tlsCert: isSet(object.tlsCert)
+        ? globalThis.String(object.tlsCert)
+        : isSet(object.tls_cert)
+        ? globalThis.String(object.tls_cert)
+        : "",
+      tlsKey: isSet(object.tlsKey)
+        ? globalThis.String(object.tlsKey)
+        : isSet(object.tls_key)
+        ? globalThis.String(object.tls_key)
+        : "",
+      tlsKeyClear: isSet(object.tlsKeyClear)
+        ? globalThis.Boolean(object.tlsKeyClear)
+        : isSet(object.tls_key_clear)
+        ? globalThis.Boolean(object.tls_key_clear)
+        : false,
+      tlsCaMeta: isSet(object.tlsCaMeta)
+        ? DockerTLSFileMeta.fromJSON(object.tlsCaMeta)
+        : isSet(object.tls_ca_meta)
+        ? DockerTLSFileMeta.fromJSON(object.tls_ca_meta)
+        : undefined,
+      tlsCertMeta: isSet(object.tlsCertMeta)
+        ? DockerTLSFileMeta.fromJSON(object.tlsCertMeta)
+        : isSet(object.tls_cert_meta)
+        ? DockerTLSFileMeta.fromJSON(object.tls_cert_meta)
+        : undefined,
+      tlsKeyMeta: isSet(object.tlsKeyMeta)
+        ? DockerTLSFileMeta.fromJSON(object.tlsKeyMeta)
+        : isSet(object.tls_key_meta)
+        ? DockerTLSFileMeta.fromJSON(object.tls_key_meta)
+        : undefined,
+      apiVersion: isSet(object.apiVersion)
+        ? globalThis.String(object.apiVersion)
+        : isSet(object.api_version)
+        ? globalThis.String(object.api_version)
+        : "",
+      requestTimeoutSeconds: isSet(object.requestTimeoutSeconds)
+        ? globalThis.Number(object.requestTimeoutSeconds)
+        : isSet(object.request_timeout_seconds)
+        ? globalThis.Number(object.request_timeout_seconds)
+        : 0,
+      defaultPlatform: isSet(object.defaultPlatform)
+        ? globalThis.String(object.defaultPlatform)
+        : isSet(object.default_platform)
+        ? globalThis.String(object.default_platform)
+        : "",
+      taskTimeoutSeconds: isSet(object.taskTimeoutSeconds)
+        ? globalThis.Number(object.taskTimeoutSeconds)
+        : isSet(object.task_timeout_seconds)
+        ? globalThis.Number(object.task_timeout_seconds)
+        : 0,
+      registryAuths: globalThis.Array.isArray(object?.registryAuths)
+        ? object.registryAuths.map((e: any) => DockerRegistryAuth.fromJSON(e))
+        : globalThis.Array.isArray(object?.registry_auths)
+        ? object.registry_auths.map((e: any) => DockerRegistryAuth.fromJSON(e))
+        : [],
+      tlsSkipVerify: isSet(object.tlsSkipVerify)
+        ? globalThis.Boolean(object.tlsSkipVerify)
+        : isSet(object.tls_skip_verify)
+        ? globalThis.Boolean(object.tls_skip_verify)
+        : false,
+    };
+  },
+
+  toJSON(message: DockerConfigInfo): unknown {
+    const obj: any = {};
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.host !== "") {
+      obj.host = message.host;
+    }
+    if (message.tlsEnabled !== false) {
+      obj.tlsEnabled = message.tlsEnabled;
+    }
+    if (message.tlsCa !== "") {
+      obj.tlsCa = message.tlsCa;
+    }
+    if (message.tlsCert !== "") {
+      obj.tlsCert = message.tlsCert;
+    }
+    if (message.tlsKey !== "") {
+      obj.tlsKey = message.tlsKey;
+    }
+    if (message.tlsKeyClear !== false) {
+      obj.tlsKeyClear = message.tlsKeyClear;
+    }
+    if (message.tlsCaMeta !== undefined) {
+      obj.tlsCaMeta = DockerTLSFileMeta.toJSON(message.tlsCaMeta);
+    }
+    if (message.tlsCertMeta !== undefined) {
+      obj.tlsCertMeta = DockerTLSFileMeta.toJSON(message.tlsCertMeta);
+    }
+    if (message.tlsKeyMeta !== undefined) {
+      obj.tlsKeyMeta = DockerTLSFileMeta.toJSON(message.tlsKeyMeta);
+    }
+    if (message.apiVersion !== "") {
+      obj.apiVersion = message.apiVersion;
+    }
+    if (message.requestTimeoutSeconds !== 0) {
+      obj.requestTimeoutSeconds = Math.round(message.requestTimeoutSeconds);
+    }
+    if (message.defaultPlatform !== "") {
+      obj.defaultPlatform = message.defaultPlatform;
+    }
+    if (message.taskTimeoutSeconds !== 0) {
+      obj.taskTimeoutSeconds = Math.round(message.taskTimeoutSeconds);
+    }
+    if (message.registryAuths?.length) {
+      obj.registryAuths = message.registryAuths.map((e) => DockerRegistryAuth.toJSON(e));
+    }
+    if (message.tlsSkipVerify !== false) {
+      obj.tlsSkipVerify = message.tlsSkipVerify;
+    }
+    return obj;
+  },
+};
+
+export const DockerTLSFileMeta: MessageFns<DockerTLSFileMeta> = {
+  fromJSON(object: any): DockerTLSFileMeta {
+    return {
+      present: isSet(object.present) ? globalThis.Boolean(object.present) : false,
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      subject: isSet(object.subject) ? globalThis.String(object.subject) : "",
+      notAfter: isSet(object.notAfter)
+        ? fromJsonTimestamp(object.notAfter)
+        : isSet(object.not_after)
+        ? fromJsonTimestamp(object.not_after)
+        : undefined,
+      algorithm: isSet(object.algorithm) ? globalThis.String(object.algorithm) : "",
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+    };
+  },
+
+  toJSON(message: DockerTLSFileMeta): unknown {
+    const obj: any = {};
+    if (message.present !== false) {
+      obj.present = message.present;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.subject !== "") {
+      obj.subject = message.subject;
+    }
+    if (message.notAfter !== undefined) {
+      obj.notAfter = message.notAfter.toISOString();
+    }
+    if (message.algorithm !== "") {
+      obj.algorithm = message.algorithm;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    return obj;
+  },
+};
+
+export const DockerRegistryAuth: MessageFns<DockerRegistryAuth> = {
+  fromJSON(object: any): DockerRegistryAuth {
+    return {
+      serverAddress: isSet(object.serverAddress)
+        ? globalThis.String(object.serverAddress)
+        : isSet(object.server_address)
+        ? globalThis.String(object.server_address)
+        : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      token: isSet(object.token) ? globalThis.String(object.token) : "",
+      verifiedAt: isSet(object.verifiedAt)
+        ? fromJsonTimestamp(object.verifiedAt)
+        : isSet(object.verified_at)
+        ? fromJsonTimestamp(object.verified_at)
+        : undefined,
+      verified: isSet(object.verified) ? globalThis.Boolean(object.verified) : false,
+      verifyError: isSet(object.verifyError)
+        ? globalThis.String(object.verifyError)
+        : isSet(object.verify_error)
+        ? globalThis.String(object.verify_error)
+        : "",
+    };
+  },
+
+  toJSON(message: DockerRegistryAuth): unknown {
+    const obj: any = {};
+    if (message.serverAddress !== "") {
+      obj.serverAddress = message.serverAddress;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.token !== "") {
+      obj.token = message.token;
+    }
+    if (message.verifiedAt !== undefined) {
+      obj.verifiedAt = message.verifiedAt.toISOString();
+    }
+    if (message.verified !== false) {
+      obj.verified = message.verified;
+    }
+    if (message.verifyError !== "") {
+      obj.verifyError = message.verifyError;
+    }
+    return obj;
+  },
+};
+
+export const TestDockerRegistryAuthRequest: MessageFns<TestDockerRegistryAuthRequest> = {
+  fromJSON(object: any): TestDockerRegistryAuthRequest {
+    return { auth: isSet(object.auth) ? DockerRegistryAuth.fromJSON(object.auth) : undefined };
+  },
+
+  toJSON(message: TestDockerRegistryAuthRequest): unknown {
+    const obj: any = {};
+    if (message.auth !== undefined) {
+      obj.auth = DockerRegistryAuth.toJSON(message.auth);
+    }
+    return obj;
+  },
+};
+
+export const TestDockerRegistryAuthResponse: MessageFns<TestDockerRegistryAuthResponse> = {
+  fromJSON(object: any): TestDockerRegistryAuthResponse {
+    return { auth: isSet(object.auth) ? DockerRegistryAuth.fromJSON(object.auth) : undefined };
+  },
+
+  toJSON(message: TestDockerRegistryAuthResponse): unknown {
+    const obj: any = {};
+    if (message.auth !== undefined) {
+      obj.auth = DockerRegistryAuth.toJSON(message.auth);
+    }
+    return obj;
+  },
+};
+
+export const ListDockerTasksRequest: MessageFns<ListDockerTasksRequest> = {
+  fromJSON(_: any): ListDockerTasksRequest {
+    return {};
+  },
+
+  toJSON(_: ListDockerTasksRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ListDockerTasksResponse: MessageFns<ListDockerTasksResponse> = {
+  fromJSON(object: any): ListDockerTasksResponse {
+    return {
+      tasks: globalThis.Array.isArray(object?.tasks)
+        ? object.tasks.map((e: any) => DockerTaskInfo.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListDockerTasksResponse): unknown {
+    const obj: any = {};
+    if (message.tasks?.length) {
+      obj.tasks = message.tasks.map((e) => DockerTaskInfo.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const DockerTaskInfo: MessageFns<DockerTaskInfo> = {
+  fromJSON(object: any): DockerTaskInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      type: isSet(object.type) ? dockerTaskTypeFromJSON(object.type) : DockerTaskType.DOCKER_TASK_TYPE_UNKNOWN,
+      status: isSet(object.status)
+        ? dockerTaskStatusFromJSON(object.status)
+        : DockerTaskStatus.DOCKER_TASK_STATUS_UNKNOWN,
+      progress: isSet(object.progress) ? globalThis.String(object.progress) : "",
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      resultPath: isSet(object.resultPath)
+        ? globalThis.String(object.resultPath)
+        : isSet(object.result_path)
+        ? globalThis.String(object.result_path)
+        : "",
+      startTime: isSet(object.startTime)
+        ? fromJsonTimestamp(object.startTime)
+        : isSet(object.start_time)
+        ? fromJsonTimestamp(object.start_time)
+        : undefined,
+      endTime: isSet(object.endTime)
+        ? fromJsonTimestamp(object.endTime)
+        : isSet(object.end_time)
+        ? fromJsonTimestamp(object.end_time)
+        : undefined,
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      wsPath: isSet(object.wsPath)
+        ? globalThis.String(object.wsPath)
+        : isSet(object.ws_path)
+        ? globalThis.String(object.ws_path)
+        : "",
+      pull: isSet(object.pull) ? DockerPullProgress.fromJSON(object.pull) : undefined,
+      target: isSet(object.target) ? globalThis.String(object.target) : "",
+    };
+  },
+
+  toJSON(message: DockerTaskInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.type !== DockerTaskType.DOCKER_TASK_TYPE_UNKNOWN) {
+      obj.type = dockerTaskTypeToJSON(message.type);
+    }
+    if (message.status !== DockerTaskStatus.DOCKER_TASK_STATUS_UNKNOWN) {
+      obj.status = dockerTaskStatusToJSON(message.status);
+    }
+    if (message.progress !== "") {
+      obj.progress = message.progress;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.resultPath !== "") {
+      obj.resultPath = message.resultPath;
+    }
+    if (message.startTime !== undefined) {
+      obj.startTime = message.startTime.toISOString();
+    }
+    if (message.endTime !== undefined) {
+      obj.endTime = message.endTime.toISOString();
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.wsPath !== "") {
+      obj.wsPath = message.wsPath;
+    }
+    if (message.pull !== undefined) {
+      obj.pull = DockerPullProgress.toJSON(message.pull);
+    }
+    if (message.target !== "") {
+      obj.target = message.target;
+    }
+    return obj;
+  },
+};
+
+export const DockerPullProgress: MessageFns<DockerPullProgress> = {
+  fromJSON(object: any): DockerPullProgress {
+    return {
+      percent: isSet(object.percent) ? globalThis.Number(object.percent) : 0,
+      current: isSet(object.current) ? globalThis.Number(object.current) : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      bytesPerSecond: isSet(object.bytesPerSecond)
+        ? globalThis.Number(object.bytesPerSecond)
+        : isSet(object.bytes_per_second)
+        ? globalThis.Number(object.bytes_per_second)
+        : 0,
+      layersTotal: isSet(object.layersTotal)
+        ? globalThis.Number(object.layersTotal)
+        : isSet(object.layers_total)
+        ? globalThis.Number(object.layers_total)
+        : 0,
+      layersDone: isSet(object.layersDone)
+        ? globalThis.Number(object.layersDone)
+        : isSet(object.layers_done)
+        ? globalThis.Number(object.layers_done)
+        : 0,
+      layersDownloading: isSet(object.layersDownloading)
+        ? globalThis.Number(object.layersDownloading)
+        : isSet(object.layers_downloading)
+        ? globalThis.Number(object.layers_downloading)
+        : 0,
+      layers: globalThis.Array.isArray(object?.layers)
+        ? object.layers.map((e: any) => DockerPullLayer.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: DockerPullProgress): unknown {
+    const obj: any = {};
+    if (message.percent !== 0) {
+      obj.percent = Math.round(message.percent);
+    }
+    if (message.current !== 0) {
+      obj.current = Math.round(message.current);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.bytesPerSecond !== 0) {
+      obj.bytesPerSecond = Math.round(message.bytesPerSecond);
+    }
+    if (message.layersTotal !== 0) {
+      obj.layersTotal = Math.round(message.layersTotal);
+    }
+    if (message.layersDone !== 0) {
+      obj.layersDone = Math.round(message.layersDone);
+    }
+    if (message.layersDownloading !== 0) {
+      obj.layersDownloading = Math.round(message.layersDownloading);
+    }
+    if (message.layers?.length) {
+      obj.layers = message.layers.map((e) => DockerPullLayer.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const DockerPullLayer: MessageFns<DockerPullLayer> = {
+  fromJSON(object: any): DockerPullLayer {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      current: isSet(object.current) ? globalThis.Number(object.current) : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: DockerPullLayer): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.current !== 0) {
+      obj.current = Math.round(message.current);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const CancelDockerTaskRequest: MessageFns<CancelDockerTaskRequest> = {
+  fromJSON(object: any): CancelDockerTaskRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: CancelDockerTaskRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const CancelDockerTaskResponse: MessageFns<CancelDockerTaskResponse> = {
+  fromJSON(_: any): CancelDockerTaskResponse {
+    return {};
+  },
+
+  toJSON(_: CancelDockerTaskResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ListDockerContainersRequest: MessageFns<ListDockerContainersRequest> = {
+  fromJSON(object: any): ListDockerContainersRequest {
+    return {
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : "",
+      network: isSet(object.network) ? globalThis.String(object.network) : "",
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListDockerContainersRequest): unknown {
+    const obj: any = {};
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.keyword !== "") {
+      obj.keyword = message.keyword;
+    }
+    if (message.network !== "") {
+      obj.network = message.network;
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const ListDockerContainersRequest_LabelsEntry: MessageFns<ListDockerContainersRequest_LabelsEntry> = {
+  fromJSON(object: any): ListDockerContainersRequest_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ListDockerContainersRequest_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ListDockerContainersResponse: MessageFns<ListDockerContainersResponse> = {
+  fromJSON(object: any): ListDockerContainersResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => DockerContainerSummary.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      stats: isSet(object.stats) ? DockerContainerListStats.fromJSON(object.stats) : undefined,
+    };
+  },
+
+  toJSON(message: ListDockerContainersResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => DockerContainerSummary.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.stats !== undefined) {
+      obj.stats = DockerContainerListStats.toJSON(message.stats);
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerListStats: MessageFns<DockerContainerListStats> = {
+  fromJSON(object: any): DockerContainerListStats {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      running: isSet(object.running) ? globalThis.Number(object.running) : 0,
+      stopped: isSet(object.stopped) ? globalThis.Number(object.stopped) : 0,
+      exited: isSet(object.exited) ? globalThis.Number(object.exited) : 0,
+      paused: isSet(object.paused) ? globalThis.Number(object.paused) : 0,
+    };
+  },
+
+  toJSON(message: DockerContainerListStats): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.running !== 0) {
+      obj.running = Math.round(message.running);
+    }
+    if (message.stopped !== 0) {
+      obj.stopped = Math.round(message.stopped);
+    }
+    if (message.exited !== 0) {
+      obj.exited = Math.round(message.exited);
+    }
+    if (message.paused !== 0) {
+      obj.paused = Math.round(message.paused);
+    }
+    return obj;
+  },
+};
+
+export const ListDockerContainerUsageRequest: MessageFns<ListDockerContainerUsageRequest> = {
+  fromJSON(object: any): ListDockerContainerUsageRequest {
+    return { ids: globalThis.Array.isArray(object?.ids) ? object.ids.map((e: any) => globalThis.String(e)) : [] };
+  },
+
+  toJSON(message: ListDockerContainerUsageRequest): unknown {
+    const obj: any = {};
+    if (message.ids?.length) {
+      obj.ids = message.ids;
+    }
+    return obj;
+  },
+};
+
+export const ListDockerContainerUsageResponse: MessageFns<ListDockerContainerUsageResponse> = {
+  fromJSON(object: any): ListDockerContainerUsageResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => DockerContainerUsage.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListDockerContainerUsageResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => DockerContainerUsage.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerUsage: MessageFns<DockerContainerUsage> = {
+  fromJSON(object: any): DockerContainerUsage {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      cpuPercent: isSet(object.cpuPercent)
+        ? globalThis.Number(object.cpuPercent)
+        : isSet(object.cpu_percent)
+        ? globalThis.Number(object.cpu_percent)
+        : 0,
+      memoryUsage: isSet(object.memoryUsage)
+        ? globalThis.Number(object.memoryUsage)
+        : isSet(object.memory_usage)
+        ? globalThis.Number(object.memory_usage)
+        : 0,
+      memoryLimit: isSet(object.memoryLimit)
+        ? globalThis.Number(object.memoryLimit)
+        : isSet(object.memory_limit)
+        ? globalThis.Number(object.memory_limit)
+        : 0,
+    };
+  },
+
+  toJSON(message: DockerContainerUsage): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.cpuPercent !== 0) {
+      obj.cpuPercent = floatToJson(message.cpuPercent);
+    }
+    if (message.memoryUsage !== 0) {
+      obj.memoryUsage = Math.round(message.memoryUsage);
+    }
+    if (message.memoryLimit !== 0) {
+      obj.memoryLimit = Math.round(message.memoryLimit);
+    }
+    return obj;
+  },
+};
+
+export const ParseDockerComposeRequest: MessageFns<ParseDockerComposeRequest> = {
+  fromJSON(object: any): ParseDockerComposeRequest {
+    return { content: isSet(object.content) ? globalThis.String(object.content) : "" };
+  },
+
+  toJSON(message: ParseDockerComposeRequest): unknown {
+    const obj: any = {};
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    return obj;
+  },
+};
+
+export const ParseDockerComposeResponse: MessageFns<ParseDockerComposeResponse> = {
+  fromJSON(object: any): ParseDockerComposeResponse {
+    return {
+      services: globalThis.Array.isArray(object?.services)
+        ? object.services.map((e: any) => DockerComposeService.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ParseDockerComposeResponse): unknown {
+    const obj: any = {};
+    if (message.services?.length) {
+      obj.services = message.services.map((e) => DockerComposeService.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const DockerComposeService: MessageFns<DockerComposeService> = {
+  fromJSON(object: any): DockerComposeService {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      options: isSet(object.options) ? DockerContainerCreateOptions.fromJSON(object.options) : undefined,
+      warnings: globalThis.Array.isArray(object?.warnings) ? object.warnings.map((e: any) => globalThis.String(e)) : [],
+    };
+  },
+
+  toJSON(message: DockerComposeService): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.options !== undefined) {
+      obj.options = DockerContainerCreateOptions.toJSON(message.options);
+    }
+    if (message.warnings?.length) {
+      obj.warnings = message.warnings;
+    }
+    return obj;
+  },
+};
+
+export const GetDockerContainerRequest: MessageFns<GetDockerContainerRequest> = {
+  fromJSON(object: any): GetDockerContainerRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetDockerContainerResponse: MessageFns<GetDockerContainerResponse> = {
+  fromJSON(object: any): GetDockerContainerResponse {
+    return { info: isSet(object.info) ? DockerContainerInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: GetDockerContainerResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = DockerContainerInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const GetDockerContainerStatsRequest: MessageFns<GetDockerContainerStatsRequest> = {
+  fromJSON(object: any): GetDockerContainerStatsRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetDockerContainerStatsRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetDockerContainerStatsResponse: MessageFns<GetDockerContainerStatsResponse> = {
+  fromJSON(object: any): GetDockerContainerStatsResponse {
+    return { stats: isSet(object.stats) ? DockerContainerStats.fromJSON(object.stats) : undefined };
+  },
+
+  toJSON(message: GetDockerContainerStatsResponse): unknown {
+    const obj: any = {};
+    if (message.stats !== undefined) {
+      obj.stats = DockerContainerStats.toJSON(message.stats);
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerStats: MessageFns<DockerContainerStats> = {
+  fromJSON(object: any): DockerContainerStats {
+    return {
+      cpuStats: isSet(object.cpuStats)
+        ? DockerCPUStats.fromJSON(object.cpuStats)
+        : isSet(object.cpu_stats)
+        ? DockerCPUStats.fromJSON(object.cpu_stats)
+        : undefined,
+      precpuStats: isSet(object.precpuStats)
+        ? DockerCPUStats.fromJSON(object.precpuStats)
+        : isSet(object.precpu_stats)
+        ? DockerCPUStats.fromJSON(object.precpu_stats)
+        : undefined,
+      memoryStats: isSet(object.memoryStats)
+        ? DockerMemoryStats.fromJSON(object.memoryStats)
+        : isSet(object.memory_stats)
+        ? DockerMemoryStats.fromJSON(object.memory_stats)
+        : undefined,
+      networks: globalThis.Array.isArray(object?.networks)
+        ? object.networks.map((e: any) => DockerNetworkStats.fromJSON(e))
+        : [],
+      blkioStats: isSet(object.blkioStats)
+        ? DockerBlkioStats.fromJSON(object.blkioStats)
+        : isSet(object.blkio_stats)
+        ? DockerBlkioStats.fromJSON(object.blkio_stats)
+        : undefined,
+    };
+  },
+
+  toJSON(message: DockerContainerStats): unknown {
+    const obj: any = {};
+    if (message.cpuStats !== undefined) {
+      obj.cpuStats = DockerCPUStats.toJSON(message.cpuStats);
+    }
+    if (message.precpuStats !== undefined) {
+      obj.precpuStats = DockerCPUStats.toJSON(message.precpuStats);
+    }
+    if (message.memoryStats !== undefined) {
+      obj.memoryStats = DockerMemoryStats.toJSON(message.memoryStats);
+    }
+    if (message.networks?.length) {
+      obj.networks = message.networks.map((e) => DockerNetworkStats.toJSON(e));
+    }
+    if (message.blkioStats !== undefined) {
+      obj.blkioStats = DockerBlkioStats.toJSON(message.blkioStats);
+    }
+    return obj;
+  },
+};
+
+export const DockerCPUStats: MessageFns<DockerCPUStats> = {
+  fromJSON(object: any): DockerCPUStats {
+    return {
+      cpuUsage: isSet(object.cpuUsage)
+        ? DockerCPUUsage.fromJSON(object.cpuUsage)
+        : isSet(object.cpu_usage)
+        ? DockerCPUUsage.fromJSON(object.cpu_usage)
+        : undefined,
+      systemCpuUsage: isSet(object.systemCpuUsage)
+        ? globalThis.Number(object.systemCpuUsage)
+        : isSet(object.system_cpu_usage)
+        ? globalThis.Number(object.system_cpu_usage)
+        : 0,
+      onlineCpus: isSet(object.onlineCpus)
+        ? globalThis.Number(object.onlineCpus)
+        : isSet(object.online_cpus)
+        ? globalThis.Number(object.online_cpus)
+        : 0,
+    };
+  },
+
+  toJSON(message: DockerCPUStats): unknown {
+    const obj: any = {};
+    if (message.cpuUsage !== undefined) {
+      obj.cpuUsage = DockerCPUUsage.toJSON(message.cpuUsage);
+    }
+    if (message.systemCpuUsage !== 0) {
+      obj.systemCpuUsage = Math.round(message.systemCpuUsage);
+    }
+    if (message.onlineCpus !== 0) {
+      obj.onlineCpus = Math.round(message.onlineCpus);
+    }
+    return obj;
+  },
+};
+
+export const DockerCPUUsage: MessageFns<DockerCPUUsage> = {
+  fromJSON(object: any): DockerCPUUsage {
+    return {
+      totalUsage: isSet(object.totalUsage)
+        ? globalThis.Number(object.totalUsage)
+        : isSet(object.total_usage)
+        ? globalThis.Number(object.total_usage)
+        : 0,
+    };
+  },
+
+  toJSON(message: DockerCPUUsage): unknown {
+    const obj: any = {};
+    if (message.totalUsage !== 0) {
+      obj.totalUsage = Math.round(message.totalUsage);
+    }
+    return obj;
+  },
+};
+
+export const DockerMemoryStats: MessageFns<DockerMemoryStats> = {
+  fromJSON(object: any): DockerMemoryStats {
+    return {
+      usage: isSet(object.usage) ? globalThis.Number(object.usage) : 0,
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: DockerMemoryStats): unknown {
+    const obj: any = {};
+    if (message.usage !== 0) {
+      obj.usage = Math.round(message.usage);
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const DockerNetworkStats: MessageFns<DockerNetworkStats> = {
+  fromJSON(object: any): DockerNetworkStats {
+    return {
+      rxBytes: isSet(object.rxBytes)
+        ? globalThis.Number(object.rxBytes)
+        : isSet(object.rx_bytes)
+        ? globalThis.Number(object.rx_bytes)
+        : 0,
+      txBytes: isSet(object.txBytes)
+        ? globalThis.Number(object.txBytes)
+        : isSet(object.tx_bytes)
+        ? globalThis.Number(object.tx_bytes)
+        : 0,
+    };
+  },
+
+  toJSON(message: DockerNetworkStats): unknown {
+    const obj: any = {};
+    if (message.rxBytes !== 0) {
+      obj.rxBytes = Math.round(message.rxBytes);
+    }
+    if (message.txBytes !== 0) {
+      obj.txBytes = Math.round(message.txBytes);
+    }
+    return obj;
+  },
+};
+
+export const DockerBlkioStats: MessageFns<DockerBlkioStats> = {
+  fromJSON(object: any): DockerBlkioStats {
+    return {
+      ioServiceBytesRecursive: globalThis.Array.isArray(object?.ioServiceBytesRecursive)
+        ? object.ioServiceBytesRecursive.map((e: any) => DockerBlkioEntry.fromJSON(e))
+        : globalThis.Array.isArray(object?.io_service_bytes_recursive)
+        ? object.io_service_bytes_recursive.map((e: any) => DockerBlkioEntry.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: DockerBlkioStats): unknown {
+    const obj: any = {};
+    if (message.ioServiceBytesRecursive?.length) {
+      obj.ioServiceBytesRecursive = message.ioServiceBytesRecursive.map((e) => DockerBlkioEntry.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const DockerBlkioEntry: MessageFns<DockerBlkioEntry> = {
+  fromJSON(object: any): DockerBlkioEntry {
+    return {
+      op: isSet(object.op)
+        ? dockerBlkioOperationFromJSON(object.op)
+        : DockerBlkioOperation.DOCKER_BLKIO_OPERATION_UNKNOWN,
+      value: isSet(object.value) ? globalThis.Number(object.value) : 0,
+    };
+  },
+
+  toJSON(message: DockerBlkioEntry): unknown {
+    const obj: any = {};
+    if (message.op !== DockerBlkioOperation.DOCKER_BLKIO_OPERATION_UNKNOWN) {
+      obj.op = dockerBlkioOperationToJSON(message.op);
+    }
+    if (message.value !== 0) {
+      obj.value = Math.round(message.value);
+    }
+    return obj;
+  },
+};
+
+export const CreateDockerContainerRequest: MessageFns<CreateDockerContainerRequest> = {
+  fromJSON(object: any): CreateDockerContainerRequest {
+    return { options: isSet(object.options) ? DockerContainerCreateOptions.fromJSON(object.options) : undefined };
+  },
+
+  toJSON(message: CreateDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.options !== undefined) {
+      obj.options = DockerContainerCreateOptions.toJSON(message.options);
+    }
+    return obj;
+  },
+};
+
+export const CreateDockerContainerResponse: MessageFns<CreateDockerContainerResponse> = {
+  fromJSON(object: any): CreateDockerContainerResponse {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      task: isSet(object.task) ? DockerTaskInfo.fromJSON(object.task) : undefined,
+    };
+  },
+
+  toJSON(message: CreateDockerContainerResponse): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.task !== undefined) {
+      obj.task = DockerTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const UpdateDockerContainerRequest: MessageFns<UpdateDockerContainerRequest> = {
+  fromJSON(object: any): UpdateDockerContainerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      restartPolicy: isSet(object.restartPolicy)
+        ? globalThis.String(object.restartPolicy)
+        : isSet(object.restart_policy)
+        ? globalThis.String(object.restart_policy)
+        : "",
+      memory: isSet(object.memory) ? globalThis.Number(object.memory) : 0,
+      memorySwap: isSet(object.memorySwap)
+        ? globalThis.Number(object.memorySwap)
+        : isSet(object.memory_swap)
+        ? globalThis.Number(object.memory_swap)
+        : 0,
+      cpuShares: isSet(object.cpuShares)
+        ? globalThis.Number(object.cpuShares)
+        : isSet(object.cpu_shares)
+        ? globalThis.Number(object.cpu_shares)
+        : 0,
+      cpuQuota: isSet(object.cpuQuota)
+        ? globalThis.Number(object.cpuQuota)
+        : isSet(object.cpu_quota)
+        ? globalThis.Number(object.cpu_quota)
+        : 0,
+      cpuPeriod: isSet(object.cpuPeriod)
+        ? globalThis.Number(object.cpuPeriod)
+        : isSet(object.cpu_period)
+        ? globalThis.Number(object.cpu_period)
+        : 0,
+      nanoCpus: isSet(object.nanoCpus)
+        ? globalThis.Number(object.nanoCpus)
+        : isSet(object.nano_cpus)
+        ? globalThis.Number(object.nano_cpus)
+        : 0,
+      options: isSet(object.options) ? DockerContainerCreateOptions.fromJSON(object.options) : undefined,
+      recreate: isSet(object.recreate) ? globalThis.Boolean(object.recreate) : false,
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+      removeVolumes: isSet(object.removeVolumes)
+        ? globalThis.Boolean(object.removeVolumes)
+        : isSet(object.remove_volumes)
+        ? globalThis.Boolean(object.remove_volumes)
+        : false,
+    };
+  },
+
+  toJSON(message: UpdateDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.restartPolicy !== "") {
+      obj.restartPolicy = message.restartPolicy;
+    }
+    if (message.memory !== 0) {
+      obj.memory = Math.round(message.memory);
+    }
+    if (message.memorySwap !== 0) {
+      obj.memorySwap = Math.round(message.memorySwap);
+    }
+    if (message.cpuShares !== 0) {
+      obj.cpuShares = Math.round(message.cpuShares);
+    }
+    if (message.cpuQuota !== 0) {
+      obj.cpuQuota = Math.round(message.cpuQuota);
+    }
+    if (message.cpuPeriod !== 0) {
+      obj.cpuPeriod = Math.round(message.cpuPeriod);
+    }
+    if (message.nanoCpus !== 0) {
+      obj.nanoCpus = Math.round(message.nanoCpus);
+    }
+    if (message.options !== undefined) {
+      obj.options = DockerContainerCreateOptions.toJSON(message.options);
+    }
+    if (message.recreate !== false) {
+      obj.recreate = message.recreate;
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    if (message.removeVolumes !== false) {
+      obj.removeVolumes = message.removeVolumes;
+    }
+    return obj;
+  },
+};
+
+export const UpdateDockerContainerResponse: MessageFns<UpdateDockerContainerResponse> = {
+  fromJSON(object: any): UpdateDockerContainerResponse {
+    return {
+      info: isSet(object.info) ? DockerContainerInfo.fromJSON(object.info) : undefined,
+      task: isSet(object.task) ? DockerTaskInfo.fromJSON(object.task) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateDockerContainerResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = DockerContainerInfo.toJSON(message.info);
+    }
+    if (message.task !== undefined) {
+      obj.task = DockerTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const RecreateDockerContainerRequest: MessageFns<RecreateDockerContainerRequest> = {
+  fromJSON(object: any): RecreateDockerContainerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      options: isSet(object.options) ? DockerContainerCreateOptions.fromJSON(object.options) : undefined,
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+      removeVolumes: isSet(object.removeVolumes)
+        ? globalThis.Boolean(object.removeVolumes)
+        : isSet(object.remove_volumes)
+        ? globalThis.Boolean(object.remove_volumes)
+        : false,
+    };
+  },
+
+  toJSON(message: RecreateDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.options !== undefined) {
+      obj.options = DockerContainerCreateOptions.toJSON(message.options);
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    if (message.removeVolumes !== false) {
+      obj.removeVolumes = message.removeVolumes;
+    }
+    return obj;
+  },
+};
+
+export const RecreateDockerContainerResponse: MessageFns<RecreateDockerContainerResponse> = {
+  fromJSON(object: any): RecreateDockerContainerResponse {
+    return { task: isSet(object.task) ? DockerTaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: RecreateDockerContainerResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = DockerTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const StartDockerContainerRequest: MessageFns<StartDockerContainerRequest> = {
+  fromJSON(object: any): StartDockerContainerRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: StartDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const StartDockerContainerResponse: MessageFns<StartDockerContainerResponse> = {
+  fromJSON(_: any): StartDockerContainerResponse {
+    return {};
+  },
+
+  toJSON(_: StartDockerContainerResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const StopDockerContainerRequest: MessageFns<StopDockerContainerRequest> = {
+  fromJSON(object: any): StopDockerContainerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      timeoutSeconds: isSet(object.timeoutSeconds)
+        ? globalThis.Number(object.timeoutSeconds)
+        : isSet(object.timeout_seconds)
+        ? globalThis.Number(object.timeout_seconds)
+        : 0,
+    };
+  },
+
+  toJSON(message: StopDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.timeoutSeconds !== 0) {
+      obj.timeoutSeconds = Math.round(message.timeoutSeconds);
+    }
+    return obj;
+  },
+};
+
+export const StopDockerContainerResponse: MessageFns<StopDockerContainerResponse> = {
+  fromJSON(_: any): StopDockerContainerResponse {
+    return {};
+  },
+
+  toJSON(_: StopDockerContainerResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const RestartDockerContainerRequest: MessageFns<RestartDockerContainerRequest> = {
+  fromJSON(object: any): RestartDockerContainerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      timeoutSeconds: isSet(object.timeoutSeconds)
+        ? globalThis.Number(object.timeoutSeconds)
+        : isSet(object.timeout_seconds)
+        ? globalThis.Number(object.timeout_seconds)
+        : 0,
+    };
+  },
+
+  toJSON(message: RestartDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.timeoutSeconds !== 0) {
+      obj.timeoutSeconds = Math.round(message.timeoutSeconds);
+    }
+    return obj;
+  },
+};
+
+export const RestartDockerContainerResponse: MessageFns<RestartDockerContainerResponse> = {
+  fromJSON(_: any): RestartDockerContainerResponse {
+    return {};
+  },
+
+  toJSON(_: RestartDockerContainerResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const KillDockerContainerRequest: MessageFns<KillDockerContainerRequest> = {
+  fromJSON(object: any): KillDockerContainerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      signal: isSet(object.signal) ? globalThis.String(object.signal) : "",
+    };
+  },
+
+  toJSON(message: KillDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.signal !== "") {
+      obj.signal = message.signal;
+    }
+    return obj;
+  },
+};
+
+export const KillDockerContainerResponse: MessageFns<KillDockerContainerResponse> = {
+  fromJSON(_: any): KillDockerContainerResponse {
+    return {};
+  },
+
+  toJSON(_: KillDockerContainerResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const PauseDockerContainerRequest: MessageFns<PauseDockerContainerRequest> = {
+  fromJSON(object: any): PauseDockerContainerRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: PauseDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const PauseDockerContainerResponse: MessageFns<PauseDockerContainerResponse> = {
+  fromJSON(_: any): PauseDockerContainerResponse {
+    return {};
+  },
+
+  toJSON(_: PauseDockerContainerResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const UnpauseDockerContainerRequest: MessageFns<UnpauseDockerContainerRequest> = {
+  fromJSON(object: any): UnpauseDockerContainerRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: UnpauseDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const UnpauseDockerContainerResponse: MessageFns<UnpauseDockerContainerResponse> = {
+  fromJSON(_: any): UnpauseDockerContainerResponse {
+    return {};
+  },
+
+  toJSON(_: UnpauseDockerContainerResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const RenameDockerContainerRequest: MessageFns<RenameDockerContainerRequest> = {
+  fromJSON(object: any): RenameDockerContainerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: RenameDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+};
+
+export const RenameDockerContainerResponse: MessageFns<RenameDockerContainerResponse> = {
+  fromJSON(_: any): RenameDockerContainerResponse {
+    return {};
+  },
+
+  toJSON(_: RenameDockerContainerResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const DeleteDockerContainerRequest: MessageFns<DeleteDockerContainerRequest> = {
+  fromJSON(object: any): DeleteDockerContainerRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+      removeVolumes: isSet(object.removeVolumes)
+        ? globalThis.Boolean(object.removeVolumes)
+        : isSet(object.remove_volumes)
+        ? globalThis.Boolean(object.remove_volumes)
+        : false,
+    };
+  },
+
+  toJSON(message: DeleteDockerContainerRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    if (message.removeVolumes !== false) {
+      obj.removeVolumes = message.removeVolumes;
+    }
+    return obj;
+  },
+};
+
+export const DeleteDockerContainerResponse: MessageFns<DeleteDockerContainerResponse> = {
+  fromJSON(_: any): DeleteDockerContainerResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteDockerContainerResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const DockerContainerCreateOptions: MessageFns<DockerContainerCreateOptions> = {
+  fromJSON(object: any): DockerContainerCreateOptions {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      image: isSet(object.image) ? globalThis.String(object.image) : "",
+      hostname: isSet(object.hostname) ? globalThis.String(object.hostname) : "",
+      user: isSet(object.user) ? globalThis.String(object.user) : "",
+      env: globalThis.Array.isArray(object?.env)
+        ? object.env.map((e: any) => globalThis.String(e))
+        : [],
+      cmd: globalThis.Array.isArray(object?.cmd) ? object.cmd.map((e: any) => globalThis.String(e)) : [],
+      entrypoint: globalThis.Array.isArray(object?.entrypoint)
+        ? object.entrypoint.map((e: any) => globalThis.String(e))
+        : [],
+      workingDir: isSet(object.workingDir)
+        ? globalThis.String(object.workingDir)
+        : isSet(object.working_dir)
+        ? globalThis.String(object.working_dir)
+        : "",
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      tty: isSet(object.tty) ? globalThis.Boolean(object.tty) : false,
+      openStdin: isSet(object.openStdin)
+        ? globalThis.Boolean(object.openStdin)
+        : isSet(object.open_stdin)
+        ? globalThis.Boolean(object.open_stdin)
+        : false,
+      network: isSet(object.network) ? globalThis.String(object.network) : "",
+      restartPolicy: isSet(object.restartPolicy)
+        ? globalThis.String(object.restartPolicy)
+        : isSet(object.restart_policy)
+        ? globalThis.String(object.restart_policy)
+        : "",
+      autoRemove: isSet(object.autoRemove)
+        ? globalThis.Boolean(object.autoRemove)
+        : isSet(object.auto_remove)
+        ? globalThis.Boolean(object.auto_remove)
+        : false,
+      privileged: isSet(object.privileged) ? globalThis.Boolean(object.privileged) : false,
+      ports: globalThis.Array.isArray(object?.ports)
+        ? object.ports.map((e: any) => DockerPortBinding.fromJSON(e))
+        : [],
+      mounts: globalThis.Array.isArray(object?.mounts)
+        ? object.mounts.map((e: any) => DockerMount.fromJSON(e))
+        : [],
+      memory: isSet(object.memory) ? globalThis.Number(object.memory) : 0,
+      memorySwap: isSet(object.memorySwap)
+        ? globalThis.Number(object.memorySwap)
+        : isSet(object.memory_swap)
+        ? globalThis.Number(object.memory_swap)
+        : 0,
+      cpuShares: isSet(object.cpuShares)
+        ? globalThis.Number(object.cpuShares)
+        : isSet(object.cpu_shares)
+        ? globalThis.Number(object.cpu_shares)
+        : 0,
+      cpuQuota: isSet(object.cpuQuota)
+        ? globalThis.Number(object.cpuQuota)
+        : isSet(object.cpu_quota)
+        ? globalThis.Number(object.cpu_quota)
+        : 0,
+      cpuPeriod: isSet(object.cpuPeriod)
+        ? globalThis.Number(object.cpuPeriod)
+        : isSet(object.cpu_period)
+        ? globalThis.Number(object.cpu_period)
+        : 0,
+      nanoCpus: isSet(object.nanoCpus)
+        ? globalThis.Number(object.nanoCpus)
+        : isSet(object.nano_cpus)
+        ? globalThis.Number(object.nano_cpus)
+        : 0,
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      start: isSet(object.start) ? globalThis.Boolean(object.start) : false,
+      restartMaxRetries: isSet(object.restartMaxRetries)
+        ? globalThis.Number(object.restartMaxRetries)
+        : isSet(object.restart_max_retries)
+        ? globalThis.Number(object.restart_max_retries)
+        : 0,
+    };
+  },
+
+  toJSON(message: DockerContainerCreateOptions): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.image !== "") {
+      obj.image = message.image;
+    }
+    if (message.hostname !== "") {
+      obj.hostname = message.hostname;
+    }
+    if (message.user !== "") {
+      obj.user = message.user;
+    }
+    if (message.env?.length) {
+      obj.env = message.env;
+    }
+    if (message.cmd?.length) {
+      obj.cmd = message.cmd;
+    }
+    if (message.entrypoint?.length) {
+      obj.entrypoint = message.entrypoint;
+    }
+    if (message.workingDir !== "") {
+      obj.workingDir = message.workingDir;
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.tty !== false) {
+      obj.tty = message.tty;
+    }
+    if (message.openStdin !== false) {
+      obj.openStdin = message.openStdin;
+    }
+    if (message.network !== "") {
+      obj.network = message.network;
+    }
+    if (message.restartPolicy !== "") {
+      obj.restartPolicy = message.restartPolicy;
+    }
+    if (message.autoRemove !== false) {
+      obj.autoRemove = message.autoRemove;
+    }
+    if (message.privileged !== false) {
+      obj.privileged = message.privileged;
+    }
+    if (message.ports?.length) {
+      obj.ports = message.ports.map((e) => DockerPortBinding.toJSON(e));
+    }
+    if (message.mounts?.length) {
+      obj.mounts = message.mounts.map((e) => DockerMount.toJSON(e));
+    }
+    if (message.memory !== 0) {
+      obj.memory = Math.round(message.memory);
+    }
+    if (message.memorySwap !== 0) {
+      obj.memorySwap = Math.round(message.memorySwap);
+    }
+    if (message.cpuShares !== 0) {
+      obj.cpuShares = Math.round(message.cpuShares);
+    }
+    if (message.cpuQuota !== 0) {
+      obj.cpuQuota = Math.round(message.cpuQuota);
+    }
+    if (message.cpuPeriod !== 0) {
+      obj.cpuPeriod = Math.round(message.cpuPeriod);
+    }
+    if (message.nanoCpus !== 0) {
+      obj.nanoCpus = Math.round(message.nanoCpus);
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.start !== false) {
+      obj.start = message.start;
+    }
+    if (message.restartMaxRetries !== 0) {
+      obj.restartMaxRetries = Math.round(message.restartMaxRetries);
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerCreateOptions_LabelsEntry: MessageFns<DockerContainerCreateOptions_LabelsEntry> = {
+  fromJSON(object: any): DockerContainerCreateOptions_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerContainerCreateOptions_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerSummary: MessageFns<DockerContainerSummary> = {
+  fromJSON(object: any): DockerContainerSummary {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      names: globalThis.Array.isArray(object?.names)
+        ? object.names.map((e: any) => globalThis.String(e))
+        : [],
+      image: isSet(object.image) ? globalThis.String(object.image) : "",
+      imageId: isSet(object.imageId)
+        ? globalThis.String(object.imageId)
+        : isSet(object.image_id)
+        ? globalThis.String(object.image_id)
+        : "",
+      command: isSet(object.command) ? globalThis.String(object.command) : "",
+      created: isSet(object.created) ? fromJsonTimestamp(object.created) : undefined,
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      ports: globalThis.Array.isArray(object?.ports)
+        ? object.ports.map((e: any) => DockerPort.fromJSON(e))
+        : [],
+      mounts: globalThis.Array.isArray(object?.mounts)
+        ? object.mounts.map((e: any) => DockerMountPoint.fromJSON(e))
+        : [],
+      networkMode: isSet(object.networkMode)
+        ? globalThis.String(object.networkMode)
+        : isSet(object.network_mode)
+        ? globalThis.String(object.network_mode)
+        : "",
+      networks: globalThis.Array.isArray(object?.networks)
+        ? object.networks.map((e: any) => globalThis.String(e))
+        : [],
+      networkEndpoints: globalThis.Array.isArray(object?.networkEndpoints)
+        ? object.networkEndpoints.map((e: any) => DockerContainerNetworkEndpoint.fromJSON(e))
+        : globalThis.Array.isArray(object?.network_endpoints)
+        ? object.network_endpoints.map((e: any) => DockerContainerNetworkEndpoint.fromJSON(e))
+        : [],
+      exitCode: isSet(object.exitCode)
+        ? globalThis.Number(object.exitCode)
+        : isSet(object.exit_code)
+        ? globalThis.Number(object.exit_code)
+        : 0,
+      startedAt: isSet(object.startedAt)
+        ? fromJsonTimestamp(object.startedAt)
+        : isSet(object.started_at)
+        ? fromJsonTimestamp(object.started_at)
+        : undefined,
+      finishedAt: isSet(object.finishedAt)
+        ? fromJsonTimestamp(object.finishedAt)
+        : isSet(object.finished_at)
+        ? fromJsonTimestamp(object.finished_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: DockerContainerSummary): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.names?.length) {
+      obj.names = message.names;
+    }
+    if (message.image !== "") {
+      obj.image = message.image;
+    }
+    if (message.imageId !== "") {
+      obj.imageId = message.imageId;
+    }
+    if (message.command !== "") {
+      obj.command = message.command;
+    }
+    if (message.created !== undefined) {
+      obj.created = message.created.toISOString();
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.ports?.length) {
+      obj.ports = message.ports.map((e) => DockerPort.toJSON(e));
+    }
+    if (message.mounts?.length) {
+      obj.mounts = message.mounts.map((e) => DockerMountPoint.toJSON(e));
+    }
+    if (message.networkMode !== "") {
+      obj.networkMode = message.networkMode;
+    }
+    if (message.networks?.length) {
+      obj.networks = message.networks;
+    }
+    if (message.networkEndpoints?.length) {
+      obj.networkEndpoints = message.networkEndpoints.map((e) => DockerContainerNetworkEndpoint.toJSON(e));
+    }
+    if (message.exitCode !== 0) {
+      obj.exitCode = Math.round(message.exitCode);
+    }
+    if (message.startedAt !== undefined) {
+      obj.startedAt = message.startedAt.toISOString();
+    }
+    if (message.finishedAt !== undefined) {
+      obj.finishedAt = message.finishedAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerSummary_LabelsEntry: MessageFns<DockerContainerSummary_LabelsEntry> = {
+  fromJSON(object: any): DockerContainerSummary_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerContainerSummary_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerNetworkEndpoint: MessageFns<DockerContainerNetworkEndpoint> = {
+  fromJSON(object: any): DockerContainerNetworkEndpoint {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      ipAddress: isSet(object.ipAddress)
+        ? globalThis.String(object.ipAddress)
+        : isSet(object.ip_address)
+        ? globalThis.String(object.ip_address)
+        : "",
+    };
+  },
+
+  toJSON(message: DockerContainerNetworkEndpoint): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.ipAddress !== "") {
+      obj.ipAddress = message.ipAddress;
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerInfo: MessageFns<DockerContainerInfo> = {
+  fromJSON(object: any): DockerContainerInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      image: isSet(object.image) ? globalThis.String(object.image) : "",
+      imageId: isSet(object.imageId)
+        ? globalThis.String(object.imageId)
+        : isSet(object.image_id)
+        ? globalThis.String(object.image_id)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      args: globalThis.Array.isArray(object?.args)
+        ? object.args.map((e: any) => globalThis.String(e))
+        : [],
+      created: isSet(object.created) ? globalThis.String(object.created) : "",
+      state: isSet(object.state) ? DockerContainerState.fromJSON(object.state) : undefined,
+      config: isSet(object.config) ? DockerContainerConfig.fromJSON(object.config) : undefined,
+      hostConfig: isSet(object.hostConfig)
+        ? DockerContainerHostConfig.fromJSON(object.hostConfig)
+        : isSet(object.host_config)
+        ? DockerContainerHostConfig.fromJSON(object.host_config)
+        : undefined,
+      network: isSet(object.network) ? DockerContainerNetworkSettings.fromJSON(object.network) : undefined,
+      mounts: globalThis.Array.isArray(object?.mounts)
+        ? object.mounts.map((e: any) => DockerMountPoint.fromJSON(e))
+        : [],
+      restartCount: isSet(object.restartCount)
+        ? globalThis.Number(object.restartCount)
+        : isSet(object.restart_count)
+        ? globalThis.Number(object.restart_count)
+        : 0,
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      driver: isSet(object.driver) ? globalThis.String(object.driver) : "",
+      logPath: isSet(object.logPath)
+        ? globalThis.String(object.logPath)
+        : isSet(object.log_path)
+        ? globalThis.String(object.log_path)
+        : "",
+      logsWsPath: isSet(object.logsWsPath)
+        ? globalThis.String(object.logsWsPath)
+        : isSet(object.logs_ws_path)
+        ? globalThis.String(object.logs_ws_path)
+        : "",
+      execWsPath: isSet(object.execWsPath)
+        ? globalThis.String(object.execWsPath)
+        : isSet(object.exec_ws_path)
+        ? globalThis.String(object.exec_ws_path)
+        : "",
+    };
+  },
+
+  toJSON(message: DockerContainerInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.image !== "") {
+      obj.image = message.image;
+    }
+    if (message.imageId !== "") {
+      obj.imageId = message.imageId;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.args?.length) {
+      obj.args = message.args;
+    }
+    if (message.created !== "") {
+      obj.created = message.created;
+    }
+    if (message.state !== undefined) {
+      obj.state = DockerContainerState.toJSON(message.state);
+    }
+    if (message.config !== undefined) {
+      obj.config = DockerContainerConfig.toJSON(message.config);
+    }
+    if (message.hostConfig !== undefined) {
+      obj.hostConfig = DockerContainerHostConfig.toJSON(message.hostConfig);
+    }
+    if (message.network !== undefined) {
+      obj.network = DockerContainerNetworkSettings.toJSON(message.network);
+    }
+    if (message.mounts?.length) {
+      obj.mounts = message.mounts.map((e) => DockerMountPoint.toJSON(e));
+    }
+    if (message.restartCount !== 0) {
+      obj.restartCount = Math.round(message.restartCount);
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.driver !== "") {
+      obj.driver = message.driver;
+    }
+    if (message.logPath !== "") {
+      obj.logPath = message.logPath;
+    }
+    if (message.logsWsPath !== "") {
+      obj.logsWsPath = message.logsWsPath;
+    }
+    if (message.execWsPath !== "") {
+      obj.execWsPath = message.execWsPath;
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerConfig: MessageFns<DockerContainerConfig> = {
+  fromJSON(object: any): DockerContainerConfig {
+    return {
+      image: isSet(object.image) ? globalThis.String(object.image) : "",
+      env: globalThis.Array.isArray(object?.env) ? object.env.map((e: any) => globalThis.String(e)) : [],
+      cmd: globalThis.Array.isArray(object?.cmd) ? object.cmd.map((e: any) => globalThis.String(e)) : [],
+      entrypoint: globalThis.Array.isArray(object?.entrypoint)
+        ? object.entrypoint.map((e: any) => globalThis.String(e))
+        : [],
+      workingDir: isSet(object.workingDir)
+        ? globalThis.String(object.workingDir)
+        : isSet(object.working_dir)
+        ? globalThis.String(object.working_dir)
+        : "",
+      user: isSet(object.user) ? globalThis.String(object.user) : "",
+      hostname: isSet(object.hostname) ? globalThis.String(object.hostname) : "",
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      tty: isSet(object.tty) ? globalThis.Boolean(object.tty) : false,
+      openStdin: isSet(object.openStdin)
+        ? globalThis.Boolean(object.openStdin)
+        : isSet(object.open_stdin)
+        ? globalThis.Boolean(object.open_stdin)
+        : false,
+    };
+  },
+
+  toJSON(message: DockerContainerConfig): unknown {
+    const obj: any = {};
+    if (message.image !== "") {
+      obj.image = message.image;
+    }
+    if (message.env?.length) {
+      obj.env = message.env;
+    }
+    if (message.cmd?.length) {
+      obj.cmd = message.cmd;
+    }
+    if (message.entrypoint?.length) {
+      obj.entrypoint = message.entrypoint;
+    }
+    if (message.workingDir !== "") {
+      obj.workingDir = message.workingDir;
+    }
+    if (message.user !== "") {
+      obj.user = message.user;
+    }
+    if (message.hostname !== "") {
+      obj.hostname = message.hostname;
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.tty !== false) {
+      obj.tty = message.tty;
+    }
+    if (message.openStdin !== false) {
+      obj.openStdin = message.openStdin;
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerConfig_LabelsEntry: MessageFns<DockerContainerConfig_LabelsEntry> = {
+  fromJSON(object: any): DockerContainerConfig_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerContainerConfig_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerHostConfig: MessageFns<DockerContainerHostConfig> = {
+  fromJSON(object: any): DockerContainerHostConfig {
+    return {
+      networkMode: isSet(object.networkMode)
+        ? globalThis.String(object.networkMode)
+        : isSet(object.network_mode)
+        ? globalThis.String(object.network_mode)
+        : "",
+      restartPolicy: isSet(object.restartPolicy)
+        ? globalThis.String(object.restartPolicy)
+        : isSet(object.restart_policy)
+        ? globalThis.String(object.restart_policy)
+        : "",
+      autoRemove: isSet(object.autoRemove)
+        ? globalThis.Boolean(object.autoRemove)
+        : isSet(object.auto_remove)
+        ? globalThis.Boolean(object.auto_remove)
+        : false,
+      privileged: isSet(object.privileged) ? globalThis.Boolean(object.privileged) : false,
+      portBindings: globalThis.Array.isArray(object?.portBindings)
+        ? object.portBindings.map((e: any) => DockerPortBinding.fromJSON(e))
+        : globalThis.Array.isArray(object?.port_bindings)
+        ? object.port_bindings.map((e: any) => DockerPortBinding.fromJSON(e))
+        : [],
+      mounts: globalThis.Array.isArray(object?.mounts)
+        ? object.mounts.map((e: any) => DockerMount.fromJSON(e))
+        : [],
+      memory: isSet(object.memory) ? globalThis.Number(object.memory) : 0,
+      cpuQuota: isSet(object.cpuQuota)
+        ? globalThis.Number(object.cpuQuota)
+        : isSet(object.cpu_quota)
+        ? globalThis.Number(object.cpu_quota)
+        : 0,
+      cpuPeriod: isSet(object.cpuPeriod)
+        ? globalThis.Number(object.cpuPeriod)
+        : isSet(object.cpu_period)
+        ? globalThis.Number(object.cpu_period)
+        : 0,
+      nanoCpus: isSet(object.nanoCpus)
+        ? globalThis.Number(object.nanoCpus)
+        : isSet(object.nano_cpus)
+        ? globalThis.Number(object.nano_cpus)
+        : 0,
+      restartMaxRetries: isSet(object.restartMaxRetries)
+        ? globalThis.Number(object.restartMaxRetries)
+        : isSet(object.restart_max_retries)
+        ? globalThis.Number(object.restart_max_retries)
+        : 0,
+    };
+  },
+
+  toJSON(message: DockerContainerHostConfig): unknown {
+    const obj: any = {};
+    if (message.networkMode !== "") {
+      obj.networkMode = message.networkMode;
+    }
+    if (message.restartPolicy !== "") {
+      obj.restartPolicy = message.restartPolicy;
+    }
+    if (message.autoRemove !== false) {
+      obj.autoRemove = message.autoRemove;
+    }
+    if (message.privileged !== false) {
+      obj.privileged = message.privileged;
+    }
+    if (message.portBindings?.length) {
+      obj.portBindings = message.portBindings.map((e) => DockerPortBinding.toJSON(e));
+    }
+    if (message.mounts?.length) {
+      obj.mounts = message.mounts.map((e) => DockerMount.toJSON(e));
+    }
+    if (message.memory !== 0) {
+      obj.memory = Math.round(message.memory);
+    }
+    if (message.cpuQuota !== 0) {
+      obj.cpuQuota = Math.round(message.cpuQuota);
+    }
+    if (message.cpuPeriod !== 0) {
+      obj.cpuPeriod = Math.round(message.cpuPeriod);
+    }
+    if (message.nanoCpus !== 0) {
+      obj.nanoCpus = Math.round(message.nanoCpus);
+    }
+    if (message.restartMaxRetries !== 0) {
+      obj.restartMaxRetries = Math.round(message.restartMaxRetries);
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerNetworkSettings: MessageFns<DockerContainerNetworkSettings> = {
+  fromJSON(object: any): DockerContainerNetworkSettings {
+    return {
+      networks: isObject(object.networks)
+        ? (globalThis.Object.entries(object.networks) as [string, any][]).reduce(
+          (acc: { [key: string]: DockerEndpointSettings }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: DockerEndpointSettings.fromJSON(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: DockerContainerNetworkSettings): unknown {
+    const obj: any = {};
+    if (message.networks) {
+      const entries = globalThis.Object.entries(message.networks) as [string, DockerEndpointSettings][];
+      if (entries.length > 0) {
+        obj.networks = {};
+        entries.forEach(([k, v]) => {
+          obj.networks[k] = DockerEndpointSettings.toJSON(v);
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerNetworkSettings_NetworksEntry: MessageFns<DockerContainerNetworkSettings_NetworksEntry> = {
+  fromJSON(object: any): DockerContainerNetworkSettings_NetworksEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? DockerEndpointSettings.fromJSON(object.value) : undefined,
+    };
+  },
+
+  toJSON(message: DockerContainerNetworkSettings_NetworksEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== undefined) {
+      obj.value = DockerEndpointSettings.toJSON(message.value);
+    }
+    return obj;
+  },
+};
+
+export const DockerEndpointSettings: MessageFns<DockerEndpointSettings> = {
+  fromJSON(object: any): DockerEndpointSettings {
+    return {
+      ipAddress: isSet(object.ipAddress)
+        ? globalThis.String(object.ipAddress)
+        : isSet(object.ip_address)
+        ? globalThis.String(object.ip_address)
+        : "",
+      gateway: isSet(object.gateway) ? globalThis.String(object.gateway) : "",
+      macAddress: isSet(object.macAddress)
+        ? globalThis.String(object.macAddress)
+        : isSet(object.mac_address)
+        ? globalThis.String(object.mac_address)
+        : "",
+    };
+  },
+
+  toJSON(message: DockerEndpointSettings): unknown {
+    const obj: any = {};
+    if (message.ipAddress !== "") {
+      obj.ipAddress = message.ipAddress;
+    }
+    if (message.gateway !== "") {
+      obj.gateway = message.gateway;
+    }
+    if (message.macAddress !== "") {
+      obj.macAddress = message.macAddress;
+    }
+    return obj;
+  },
+};
+
+export const DockerContainerState: MessageFns<DockerContainerState> = {
+  fromJSON(object: any): DockerContainerState {
+    return {
+      status: isSet(object.status) ? globalThis.String(object.status) : "",
+      running: isSet(object.running) ? globalThis.Boolean(object.running) : false,
+      paused: isSet(object.paused) ? globalThis.Boolean(object.paused) : false,
+      restarting: isSet(object.restarting) ? globalThis.Boolean(object.restarting) : false,
+      oomKilled: isSet(object.oomKilled)
+        ? globalThis.Boolean(object.oomKilled)
+        : isSet(object.oom_killed)
+        ? globalThis.Boolean(object.oom_killed)
+        : false,
+      dead: isSet(object.dead) ? globalThis.Boolean(object.dead) : false,
+      pid: isSet(object.pid) ? globalThis.Number(object.pid) : 0,
+      exitCode: isSet(object.exitCode)
+        ? globalThis.Number(object.exitCode)
+        : isSet(object.exit_code)
+        ? globalThis.Number(object.exit_code)
+        : 0,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      startedAt: isSet(object.startedAt)
+        ? globalThis.String(object.startedAt)
+        : isSet(object.started_at)
+        ? globalThis.String(object.started_at)
+        : "",
+      finishedAt: isSet(object.finishedAt)
+        ? globalThis.String(object.finishedAt)
+        : isSet(object.finished_at)
+        ? globalThis.String(object.finished_at)
+        : "",
+    };
+  },
+
+  toJSON(message: DockerContainerState): unknown {
+    const obj: any = {};
+    if (message.status !== "") {
+      obj.status = message.status;
+    }
+    if (message.running !== false) {
+      obj.running = message.running;
+    }
+    if (message.paused !== false) {
+      obj.paused = message.paused;
+    }
+    if (message.restarting !== false) {
+      obj.restarting = message.restarting;
+    }
+    if (message.oomKilled !== false) {
+      obj.oomKilled = message.oomKilled;
+    }
+    if (message.dead !== false) {
+      obj.dead = message.dead;
+    }
+    if (message.pid !== 0) {
+      obj.pid = Math.round(message.pid);
+    }
+    if (message.exitCode !== 0) {
+      obj.exitCode = Math.round(message.exitCode);
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.startedAt !== "") {
+      obj.startedAt = message.startedAt;
+    }
+    if (message.finishedAt !== "") {
+      obj.finishedAt = message.finishedAt;
+    }
+    return obj;
+  },
+};
+
+export const DockerPort: MessageFns<DockerPort> = {
+  fromJSON(object: any): DockerPort {
+    return {
+      ip: isSet(object.ip) ? globalThis.String(object.ip) : "",
+      privatePort: isSet(object.privatePort)
+        ? globalThis.Number(object.privatePort)
+        : isSet(object.private_port)
+        ? globalThis.Number(object.private_port)
+        : 0,
+      publicPort: isSet(object.publicPort)
+        ? globalThis.Number(object.publicPort)
+        : isSet(object.public_port)
+        ? globalThis.Number(object.public_port)
+        : 0,
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+    };
+  },
+
+  toJSON(message: DockerPort): unknown {
+    const obj: any = {};
+    if (message.ip !== "") {
+      obj.ip = message.ip;
+    }
+    if (message.privatePort !== 0) {
+      obj.privatePort = Math.round(message.privatePort);
+    }
+    if (message.publicPort !== 0) {
+      obj.publicPort = Math.round(message.publicPort);
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    return obj;
+  },
+};
+
+export const DockerPortBinding: MessageFns<DockerPortBinding> = {
+  fromJSON(object: any): DockerPortBinding {
+    return {
+      containerPort: isSet(object.containerPort)
+        ? globalThis.String(object.containerPort)
+        : isSet(object.container_port)
+        ? globalThis.String(object.container_port)
+        : "",
+      hostIp: isSet(object.hostIp)
+        ? globalThis.String(object.hostIp)
+        : isSet(object.host_ip)
+        ? globalThis.String(object.host_ip)
+        : "",
+      hostPort: isSet(object.hostPort)
+        ? globalThis.String(object.hostPort)
+        : isSet(object.host_port)
+        ? globalThis.String(object.host_port)
+        : "",
+    };
+  },
+
+  toJSON(message: DockerPortBinding): unknown {
+    const obj: any = {};
+    if (message.containerPort !== "") {
+      obj.containerPort = message.containerPort;
+    }
+    if (message.hostIp !== "") {
+      obj.hostIp = message.hostIp;
+    }
+    if (message.hostPort !== "") {
+      obj.hostPort = message.hostPort;
+    }
+    return obj;
+  },
+};
+
+export const DockerMount: MessageFns<DockerMount> = {
+  fromJSON(object: any): DockerMount {
+    return {
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      source: isSet(object.source) ? globalThis.String(object.source) : "",
+      target: isSet(object.target) ? globalThis.String(object.target) : "",
+      readOnly: isSet(object.readOnly)
+        ? globalThis.Boolean(object.readOnly)
+        : isSet(object.read_only)
+        ? globalThis.Boolean(object.read_only)
+        : false,
+    };
+  },
+
+  toJSON(message: DockerMount): unknown {
+    const obj: any = {};
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.source !== "") {
+      obj.source = message.source;
+    }
+    if (message.target !== "") {
+      obj.target = message.target;
+    }
+    if (message.readOnly !== false) {
+      obj.readOnly = message.readOnly;
+    }
+    return obj;
+  },
+};
+
+export const DockerMountPoint: MessageFns<DockerMountPoint> = {
+  fromJSON(object: any): DockerMountPoint {
+    return {
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      source: isSet(object.source) ? globalThis.String(object.source) : "",
+      destination: isSet(object.destination) ? globalThis.String(object.destination) : "",
+      driver: isSet(object.driver) ? globalThis.String(object.driver) : "",
+      mode: isSet(object.mode) ? globalThis.String(object.mode) : "",
+      rw: isSet(object.rw) ? globalThis.Boolean(object.rw) : false,
+      propagation: isSet(object.propagation) ? globalThis.String(object.propagation) : "",
+    };
+  },
+
+  toJSON(message: DockerMountPoint): unknown {
+    const obj: any = {};
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.source !== "") {
+      obj.source = message.source;
+    }
+    if (message.destination !== "") {
+      obj.destination = message.destination;
+    }
+    if (message.driver !== "") {
+      obj.driver = message.driver;
+    }
+    if (message.mode !== "") {
+      obj.mode = message.mode;
+    }
+    if (message.rw !== false) {
+      obj.rw = message.rw;
+    }
+    if (message.propagation !== "") {
+      obj.propagation = message.propagation;
+    }
+    return obj;
+  },
+};
+
+export const ListDockerImagesRequest: MessageFns<ListDockerImagesRequest> = {
+  fromJSON(object: any): ListDockerImagesRequest {
+    return {
+      all: isSet(object.all) ? globalThis.Boolean(object.all) : false,
+      dangling: isSet(object.dangling) ? globalThis.Boolean(object.dangling) : undefined,
+      keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : "",
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      usage: isSet(object.usage) ? globalThis.String(object.usage) : "",
+      sort: isSet(object.sort) ? globalThis.String(object.sort) : "",
+    };
+  },
+
+  toJSON(message: ListDockerImagesRequest): unknown {
+    const obj: any = {};
+    if (message.all !== false) {
+      obj.all = message.all;
+    }
+    if (message.dangling !== undefined) {
+      obj.dangling = message.dangling;
+    }
+    if (message.keyword !== "") {
+      obj.keyword = message.keyword;
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.usage !== "") {
+      obj.usage = message.usage;
+    }
+    if (message.sort !== "") {
+      obj.sort = message.sort;
+    }
+    return obj;
+  },
+};
+
+export const ListDockerImagesRequest_LabelsEntry: MessageFns<ListDockerImagesRequest_LabelsEntry> = {
+  fromJSON(object: any): ListDockerImagesRequest_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ListDockerImagesRequest_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ListDockerImagesResponse: MessageFns<ListDockerImagesResponse> = {
+  fromJSON(object: any): ListDockerImagesResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => DockerImageSummary.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      stats: isSet(object.stats) ? DockerImageStats.fromJSON(object.stats) : undefined,
+    };
+  },
+
+  toJSON(message: ListDockerImagesResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => DockerImageSummary.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.stats !== undefined) {
+      obj.stats = DockerImageStats.toJSON(message.stats);
+    }
+    return obj;
+  },
+};
+
+export const DockerImageStats: MessageFns<DockerImageStats> = {
+  fromJSON(object: any): DockerImageStats {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      used: isSet(object.used) ? globalThis.Number(object.used) : 0,
+      unused: isSet(object.unused) ? globalThis.Number(object.unused) : 0,
+      dangling: isSet(object.dangling) ? globalThis.Number(object.dangling) : 0,
+      totalSize: isSet(object.totalSize)
+        ? globalThis.Number(object.totalSize)
+        : isSet(object.total_size)
+        ? globalThis.Number(object.total_size)
+        : 0,
+      reclaimableSize: isSet(object.reclaimableSize)
+        ? globalThis.Number(object.reclaimableSize)
+        : isSet(object.reclaimable_size)
+        ? globalThis.Number(object.reclaimable_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: DockerImageStats): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.used !== 0) {
+      obj.used = Math.round(message.used);
+    }
+    if (message.unused !== 0) {
+      obj.unused = Math.round(message.unused);
+    }
+    if (message.dangling !== 0) {
+      obj.dangling = Math.round(message.dangling);
+    }
+    if (message.totalSize !== 0) {
+      obj.totalSize = Math.round(message.totalSize);
+    }
+    if (message.reclaimableSize !== 0) {
+      obj.reclaimableSize = Math.round(message.reclaimableSize);
+    }
+    return obj;
+  },
+};
+
+export const PruneDockerImagesRequest: MessageFns<PruneDockerImagesRequest> = {
+  fromJSON(object: any): PruneDockerImagesRequest {
+    return { all: isSet(object.all) ? globalThis.Boolean(object.all) : false };
+  },
+
+  toJSON(message: PruneDockerImagesRequest): unknown {
+    const obj: any = {};
+    if (message.all !== false) {
+      obj.all = message.all;
+    }
+    return obj;
+  },
+};
+
+export const PruneDockerImagesResponse: MessageFns<PruneDockerImagesResponse> = {
+  fromJSON(object: any): PruneDockerImagesResponse {
+    return {
+      deleted: isSet(object.deleted) ? globalThis.Number(object.deleted) : 0,
+      spaceReclaimed: isSet(object.spaceReclaimed)
+        ? globalThis.Number(object.spaceReclaimed)
+        : isSet(object.space_reclaimed)
+        ? globalThis.Number(object.space_reclaimed)
+        : 0,
+    };
+  },
+
+  toJSON(message: PruneDockerImagesResponse): unknown {
+    const obj: any = {};
+    if (message.deleted !== 0) {
+      obj.deleted = Math.round(message.deleted);
+    }
+    if (message.spaceReclaimed !== 0) {
+      obj.spaceReclaimed = Math.round(message.spaceReclaimed);
+    }
+    return obj;
+  },
+};
+
+export const SearchDockerImagesRequest: MessageFns<SearchDockerImagesRequest> = {
+  fromJSON(object: any): SearchDockerImagesRequest {
+    return {
+      term: isSet(object.term) ? globalThis.String(object.term) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: SearchDockerImagesRequest): unknown {
+    const obj: any = {};
+    if (message.term !== "") {
+      obj.term = message.term;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const SearchDockerImagesResponse: MessageFns<SearchDockerImagesResponse> = {
+  fromJSON(object: any): SearchDockerImagesResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => DockerImageSearchResult.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: SearchDockerImagesResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => DockerImageSearchResult.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const DockerImageSearchResult: MessageFns<DockerImageSearchResult> = {
+  fromJSON(object: any): DockerImageSearchResult {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      description: isSet(object.description) ? globalThis.String(object.description) : "",
+      stars: isSet(object.stars) ? globalThis.Number(object.stars) : 0,
+      official: isSet(object.official) ? globalThis.Boolean(object.official) : false,
+    };
+  },
+
+  toJSON(message: DockerImageSearchResult): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.description !== "") {
+      obj.description = message.description;
+    }
+    if (message.stars !== 0) {
+      obj.stars = Math.round(message.stars);
+    }
+    if (message.official !== false) {
+      obj.official = message.official;
+    }
+    return obj;
+  },
+};
+
+export const GetDockerImageRequest: MessageFns<GetDockerImageRequest> = {
+  fromJSON(object: any): GetDockerImageRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetDockerImageRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetDockerImageResponse: MessageFns<GetDockerImageResponse> = {
+  fromJSON(object: any): GetDockerImageResponse {
+    return { info: isSet(object.info) ? DockerImageInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: GetDockerImageResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = DockerImageInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const PullDockerImageRequest: MessageFns<PullDockerImageRequest> = {
+  fromJSON(object: any): PullDockerImageRequest {
+    return {
+      reference: isSet(object.reference) ? globalThis.String(object.reference) : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      registryAuth: isSet(object.registryAuth)
+        ? DockerRegistryAuth.fromJSON(object.registryAuth)
+        : isSet(object.registry_auth)
+        ? DockerRegistryAuth.fromJSON(object.registry_auth)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PullDockerImageRequest): unknown {
+    const obj: any = {};
+    if (message.reference !== "") {
+      obj.reference = message.reference;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.registryAuth !== undefined) {
+      obj.registryAuth = DockerRegistryAuth.toJSON(message.registryAuth);
+    }
+    return obj;
+  },
+};
+
+export const PullDockerImageResponse: MessageFns<PullDockerImageResponse> = {
+  fromJSON(object: any): PullDockerImageResponse {
+    return { task: isSet(object.task) ? DockerTaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: PullDockerImageResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = DockerTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const UpdateDockerImageTagsRequest: MessageFns<UpdateDockerImageTagsRequest> = {
+  fromJSON(object: any): UpdateDockerImageTagsRequest {
+    return {
+      imageId: isSet(object.imageId)
+        ? globalThis.String(object.imageId)
+        : isSet(object.image_id)
+        ? globalThis.String(object.image_id)
+        : "",
+      addTags: globalThis.Array.isArray(object?.addTags)
+        ? object.addTags.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.add_tags)
+        ? object.add_tags.map((e: any) => globalThis.String(e))
+        : [],
+      deleteTags: globalThis.Array.isArray(object?.deleteTags)
+        ? object.deleteTags.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.delete_tags)
+        ? object.delete_tags.map((e: any) =>
+          globalThis.String(e)
+        )
+        : [],
+      forceDelete: isSet(object.forceDelete)
+        ? globalThis.Boolean(object.forceDelete)
+        : isSet(object.force_delete)
+        ? globalThis.Boolean(object.force_delete)
+        : false,
+    };
+  },
+
+  toJSON(message: UpdateDockerImageTagsRequest): unknown {
+    const obj: any = {};
+    if (message.imageId !== "") {
+      obj.imageId = message.imageId;
+    }
+    if (message.addTags?.length) {
+      obj.addTags = message.addTags;
+    }
+    if (message.deleteTags?.length) {
+      obj.deleteTags = message.deleteTags;
+    }
+    if (message.forceDelete !== false) {
+      obj.forceDelete = message.forceDelete;
+    }
+    return obj;
+  },
+};
+
+export const UpdateDockerImageTagsResponse: MessageFns<UpdateDockerImageTagsResponse> = {
+  fromJSON(object: any): UpdateDockerImageTagsResponse {
+    return { info: isSet(object.info) ? DockerImageInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: UpdateDockerImageTagsResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = DockerImageInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const TagDockerImageRequest: MessageFns<TagDockerImageRequest> = {
+  fromJSON(object: any): TagDockerImageRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      target: isSet(object.target) ? globalThis.String(object.target) : "",
+    };
+  },
+
+  toJSON(message: TagDockerImageRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.target !== "") {
+      obj.target = message.target;
+    }
+    return obj;
+  },
+};
+
+export const TagDockerImageResponse: MessageFns<TagDockerImageResponse> = {
+  fromJSON(_: any): TagDockerImageResponse {
+    return {};
+  },
+
+  toJSON(_: TagDockerImageResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const DeleteDockerImageRequest: MessageFns<DeleteDockerImageRequest> = {
+  fromJSON(object: any): DeleteDockerImageRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+      pruneChildren: isSet(object.pruneChildren)
+        ? globalThis.Boolean(object.pruneChildren)
+        : isSet(object.prune_children)
+        ? globalThis.Boolean(object.prune_children)
+        : false,
+    };
+  },
+
+  toJSON(message: DeleteDockerImageRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    if (message.pruneChildren !== false) {
+      obj.pruneChildren = message.pruneChildren;
+    }
+    return obj;
+  },
+};
+
+export const DeleteDockerImageResponse: MessageFns<DeleteDockerImageResponse> = {
+  fromJSON(_: any): DeleteDockerImageResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteDockerImageResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ImageHistoryRequest: MessageFns<ImageHistoryRequest> = {
+  fromJSON(object: any): ImageHistoryRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: ImageHistoryRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const ImageHistoryResponse: MessageFns<ImageHistoryResponse> = {
+  fromJSON(object: any): ImageHistoryResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => DockerImageHistoryItem.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ImageHistoryResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => DockerImageHistoryItem.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const DockerImageSummary: MessageFns<DockerImageSummary> = {
+  fromJSON(object: any): DockerImageSummary {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      repoTags: globalThis.Array.isArray(object?.repoTags)
+        ? object.repoTags.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.repo_tags)
+        ? object.repo_tags.map((e: any) => globalThis.String(e))
+        : [],
+      repoDigests: globalThis.Array.isArray(object?.repoDigests)
+        ? object.repoDigests.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.repo_digests)
+        ? object.repo_digests.map((e: any) => globalThis.String(e))
+        : [],
+      parentId: isSet(object.parentId)
+        ? globalThis.String(object.parentId)
+        : isSet(object.parent_id)
+        ? globalThis.String(object.parent_id)
+        : "",
+      created: isSet(object.created) ? fromJsonTimestamp(object.created) : undefined,
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      sharedSize: isSet(object.sharedSize)
+        ? globalThis.Number(object.sharedSize)
+        : isSet(object.shared_size)
+        ? globalThis.Number(object.shared_size)
+        : 0,
+      containers: isSet(object.containers) ? globalThis.Number(object.containers) : 0,
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      usedBy: globalThis.Array.isArray(object?.usedBy)
+        ? object.usedBy.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.used_by)
+        ? object.used_by.map((e: any) => globalThis.String(e))
+        : [],
+      dangling: isSet(object.dangling) ? globalThis.Boolean(object.dangling) : false,
+    };
+  },
+
+  toJSON(message: DockerImageSummary): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.repoTags?.length) {
+      obj.repoTags = message.repoTags;
+    }
+    if (message.repoDigests?.length) {
+      obj.repoDigests = message.repoDigests;
+    }
+    if (message.parentId !== "") {
+      obj.parentId = message.parentId;
+    }
+    if (message.created !== undefined) {
+      obj.created = message.created.toISOString();
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.sharedSize !== 0) {
+      obj.sharedSize = Math.round(message.sharedSize);
+    }
+    if (message.containers !== 0) {
+      obj.containers = Math.round(message.containers);
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.usedBy?.length) {
+      obj.usedBy = message.usedBy;
+    }
+    if (message.dangling !== false) {
+      obj.dangling = message.dangling;
+    }
+    return obj;
+  },
+};
+
+export const DockerImageSummary_LabelsEntry: MessageFns<DockerImageSummary_LabelsEntry> = {
+  fromJSON(object: any): DockerImageSummary_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerImageSummary_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerImageInfo: MessageFns<DockerImageInfo> = {
+  fromJSON(object: any): DockerImageInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      repoTags: globalThis.Array.isArray(object?.repoTags)
+        ? object.repoTags.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.repo_tags)
+        ? object.repo_tags.map((e: any) => globalThis.String(e))
+        : [],
+      repoDigests: globalThis.Array.isArray(object?.repoDigests)
+        ? object.repoDigests.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.repo_digests)
+        ? object.repo_digests.map((e: any) => globalThis.String(e))
+        : [],
+      parent: isSet(object.parent) ? globalThis.String(object.parent) : "",
+      created: isSet(object.created) ? globalThis.String(object.created) : "",
+      author: isSet(object.author) ? globalThis.String(object.author) : "",
+      architecture: isSet(object.architecture) ? globalThis.String(object.architecture) : "",
+      os: isSet(object.os) ? globalThis.String(object.os) : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      virtualSize: isSet(object.virtualSize)
+        ? globalThis.Number(object.virtualSize)
+        : isSet(object.virtual_size)
+        ? globalThis.Number(object.virtual_size)
+        : 0,
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      layers: globalThis.Array.isArray(object?.layers)
+        ? object.layers.map((e: any) => globalThis.String(e))
+        : [],
+      exposedPorts: globalThis.Array.isArray(object?.exposedPorts)
+        ? object.exposedPorts.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.exposed_ports)
+        ? object.exposed_ports.map((e: any) => globalThis.String(e))
+        : [],
+      cmd: globalThis.Array.isArray(object?.cmd)
+        ? object.cmd.map((e: any) => globalThis.String(e))
+        : [],
+      volumes: globalThis.Array.isArray(object?.volumes) ? object.volumes.map((e: any) => globalThis.String(e)) : [],
+    };
+  },
+
+  toJSON(message: DockerImageInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.repoTags?.length) {
+      obj.repoTags = message.repoTags;
+    }
+    if (message.repoDigests?.length) {
+      obj.repoDigests = message.repoDigests;
+    }
+    if (message.parent !== "") {
+      obj.parent = message.parent;
+    }
+    if (message.created !== "") {
+      obj.created = message.created;
+    }
+    if (message.author !== "") {
+      obj.author = message.author;
+    }
+    if (message.architecture !== "") {
+      obj.architecture = message.architecture;
+    }
+    if (message.os !== "") {
+      obj.os = message.os;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.virtualSize !== 0) {
+      obj.virtualSize = Math.round(message.virtualSize);
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.layers?.length) {
+      obj.layers = message.layers;
+    }
+    if (message.exposedPorts?.length) {
+      obj.exposedPorts = message.exposedPorts;
+    }
+    if (message.cmd?.length) {
+      obj.cmd = message.cmd;
+    }
+    if (message.volumes?.length) {
+      obj.volumes = message.volumes;
+    }
+    return obj;
+  },
+};
+
+export const DockerImageInfo_LabelsEntry: MessageFns<DockerImageInfo_LabelsEntry> = {
+  fromJSON(object: any): DockerImageInfo_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerImageInfo_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerImageHistoryItem: MessageFns<DockerImageHistoryItem> = {
+  fromJSON(object: any): DockerImageHistoryItem {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      created: isSet(object.created) ? fromJsonTimestamp(object.created) : undefined,
+      createdBy: isSet(object.createdBy)
+        ? globalThis.String(object.createdBy)
+        : isSet(object.created_by)
+        ? globalThis.String(object.created_by)
+        : "",
+      tags: globalThis.Array.isArray(object?.tags)
+        ? object.tags.map((e: any) => globalThis.String(e))
+        : [],
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      comment: isSet(object.comment) ? globalThis.String(object.comment) : "",
+    };
+  },
+
+  toJSON(message: DockerImageHistoryItem): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.created !== undefined) {
+      obj.created = message.created.toISOString();
+    }
+    if (message.createdBy !== "") {
+      obj.createdBy = message.createdBy;
+    }
+    if (message.tags?.length) {
+      obj.tags = message.tags;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.comment !== "") {
+      obj.comment = message.comment;
+    }
+    return obj;
+  },
+};
+
+export const ListDockerNetworksRequest: MessageFns<ListDockerNetworksRequest> = {
+  fromJSON(object: any): ListDockerNetworksRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      driver: isSet(object.driver) ? globalThis.String(object.driver) : "",
+      scope: isSet(object.scope) ? globalThis.String(object.scope) : "",
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      keyword: isSet(object.keyword) ? globalThis.String(object.keyword) : "",
+    };
+  },
+
+  toJSON(message: ListDockerNetworksRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.driver !== "") {
+      obj.driver = message.driver;
+    }
+    if (message.scope !== "") {
+      obj.scope = message.scope;
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.keyword !== "") {
+      obj.keyword = message.keyword;
+    }
+    return obj;
+  },
+};
+
+export const ListDockerNetworksRequest_LabelsEntry: MessageFns<ListDockerNetworksRequest_LabelsEntry> = {
+  fromJSON(object: any): ListDockerNetworksRequest_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: ListDockerNetworksRequest_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ListDockerNetworksResponse: MessageFns<ListDockerNetworksResponse> = {
+  fromJSON(object: any): ListDockerNetworksResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => DockerNetworkInfo.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      stats: isSet(object.stats) ? DockerNetworkListStats.fromJSON(object.stats) : undefined,
+    };
+  },
+
+  toJSON(message: ListDockerNetworksResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => DockerNetworkInfo.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.stats !== undefined) {
+      obj.stats = DockerNetworkListStats.toJSON(message.stats);
+    }
+    return obj;
+  },
+};
+
+export const DockerNetworkListStats: MessageFns<DockerNetworkListStats> = {
+  fromJSON(object: any): DockerNetworkListStats {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      builtin: isSet(object.builtin) ? globalThis.Number(object.builtin) : 0,
+      custom: isSet(object.custom) ? globalThis.Number(object.custom) : 0,
+      allocatedIps: isSet(object.allocatedIps)
+        ? globalThis.Number(object.allocatedIps)
+        : isSet(object.allocated_ips)
+        ? globalThis.Number(object.allocated_ips)
+        : 0,
+    };
+  },
+
+  toJSON(message: DockerNetworkListStats): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.builtin !== 0) {
+      obj.builtin = Math.round(message.builtin);
+    }
+    if (message.custom !== 0) {
+      obj.custom = Math.round(message.custom);
+    }
+    if (message.allocatedIps !== 0) {
+      obj.allocatedIps = Math.round(message.allocatedIps);
+    }
+    return obj;
+  },
+};
+
+export const PruneDockerNetworksRequest: MessageFns<PruneDockerNetworksRequest> = {
+  fromJSON(_: any): PruneDockerNetworksRequest {
+    return {};
+  },
+
+  toJSON(_: PruneDockerNetworksRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const PruneDockerNetworksResponse: MessageFns<PruneDockerNetworksResponse> = {
+  fromJSON(object: any): PruneDockerNetworksResponse {
+    return {
+      deleted: globalThis.Array.isArray(object?.deleted)
+        ? object.deleted.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PruneDockerNetworksResponse): unknown {
+    const obj: any = {};
+    if (message.deleted?.length) {
+      obj.deleted = message.deleted;
+    }
+    return obj;
+  },
+};
+
+export const GetDockerNetworkRequest: MessageFns<GetDockerNetworkRequest> = {
+  fromJSON(object: any): GetDockerNetworkRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: GetDockerNetworkRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const GetDockerNetworkResponse: MessageFns<GetDockerNetworkResponse> = {
+  fromJSON(object: any): GetDockerNetworkResponse {
+    return { info: isSet(object.info) ? DockerNetworkInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: GetDockerNetworkResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = DockerNetworkInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const CreateDockerNetworkRequest: MessageFns<CreateDockerNetworkRequest> = {
+  fromJSON(object: any): CreateDockerNetworkRequest {
+    return { options: isSet(object.options) ? DockerNetworkCreateOptions.fromJSON(object.options) : undefined };
+  },
+
+  toJSON(message: CreateDockerNetworkRequest): unknown {
+    const obj: any = {};
+    if (message.options !== undefined) {
+      obj.options = DockerNetworkCreateOptions.toJSON(message.options);
+    }
+    return obj;
+  },
+};
+
+export const CreateDockerNetworkResponse: MessageFns<CreateDockerNetworkResponse> = {
+  fromJSON(object: any): CreateDockerNetworkResponse {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: CreateDockerNetworkResponse): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const UpdateDockerNetworkRequest: MessageFns<UpdateDockerNetworkRequest> = {
+  fromJSON(object: any): UpdateDockerNetworkRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      options: isSet(object.options) ? DockerNetworkCreateOptions.fromJSON(object.options) : undefined,
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+    };
+  },
+
+  toJSON(message: UpdateDockerNetworkRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.options !== undefined) {
+      obj.options = DockerNetworkCreateOptions.toJSON(message.options);
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    return obj;
+  },
+};
+
+export const UpdateDockerNetworkRequest_LabelsEntry: MessageFns<UpdateDockerNetworkRequest_LabelsEntry> = {
+  fromJSON(object: any): UpdateDockerNetworkRequest_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: UpdateDockerNetworkRequest_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const UpdateDockerNetworkResponse: MessageFns<UpdateDockerNetworkResponse> = {
+  fromJSON(object: any): UpdateDockerNetworkResponse {
+    return {
+      info: isSet(object.info) ? DockerNetworkInfo.fromJSON(object.info) : undefined,
+      task: isSet(object.task) ? DockerTaskInfo.fromJSON(object.task) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateDockerNetworkResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = DockerNetworkInfo.toJSON(message.info);
+    }
+    if (message.task !== undefined) {
+      obj.task = DockerTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const RecreateDockerNetworkRequest: MessageFns<RecreateDockerNetworkRequest> = {
+  fromJSON(object: any): RecreateDockerNetworkRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      options: isSet(object.options) ? DockerNetworkCreateOptions.fromJSON(object.options) : undefined,
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+    };
+  },
+
+  toJSON(message: RecreateDockerNetworkRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.options !== undefined) {
+      obj.options = DockerNetworkCreateOptions.toJSON(message.options);
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    return obj;
+  },
+};
+
+export const RecreateDockerNetworkResponse: MessageFns<RecreateDockerNetworkResponse> = {
+  fromJSON(object: any): RecreateDockerNetworkResponse {
+    return { task: isSet(object.task) ? DockerTaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: RecreateDockerNetworkResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = DockerTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const DeleteDockerNetworkRequest: MessageFns<DeleteDockerNetworkRequest> = {
+  fromJSON(object: any): DeleteDockerNetworkRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteDockerNetworkRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteDockerNetworkResponse: MessageFns<DeleteDockerNetworkResponse> = {
+  fromJSON(_: any): DeleteDockerNetworkResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteDockerNetworkResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ConnectDockerNetworkRequest: MessageFns<ConnectDockerNetworkRequest> = {
+  fromJSON(object: any): ConnectDockerNetworkRequest {
+    return {
+      networkId: isSet(object.networkId)
+        ? globalThis.String(object.networkId)
+        : isSet(object.network_id)
+        ? globalThis.String(object.network_id)
+        : "",
+      containerId: isSet(object.containerId)
+        ? globalThis.String(object.containerId)
+        : isSet(object.container_id)
+        ? globalThis.String(object.container_id)
+        : "",
+      aliases: globalThis.Array.isArray(object?.aliases)
+        ? object.aliases.map((e: any) => globalThis.String(e))
+        : [],
+      ipv4Address: isSet(object.ipv4Address)
+        ? globalThis.String(object.ipv4Address)
+        : isSet(object.ipv4_address)
+        ? globalThis.String(object.ipv4_address)
+        : "",
+      ipv6Address: isSet(object.ipv6Address)
+        ? globalThis.String(object.ipv6Address)
+        : isSet(object.ipv6_address)
+        ? globalThis.String(object.ipv6_address)
+        : "",
+    };
+  },
+
+  toJSON(message: ConnectDockerNetworkRequest): unknown {
+    const obj: any = {};
+    if (message.networkId !== "") {
+      obj.networkId = message.networkId;
+    }
+    if (message.containerId !== "") {
+      obj.containerId = message.containerId;
+    }
+    if (message.aliases?.length) {
+      obj.aliases = message.aliases;
+    }
+    if (message.ipv4Address !== "") {
+      obj.ipv4Address = message.ipv4Address;
+    }
+    if (message.ipv6Address !== "") {
+      obj.ipv6Address = message.ipv6Address;
+    }
+    return obj;
+  },
+};
+
+export const ConnectDockerNetworkResponse: MessageFns<ConnectDockerNetworkResponse> = {
+  fromJSON(_: any): ConnectDockerNetworkResponse {
+    return {};
+  },
+
+  toJSON(_: ConnectDockerNetworkResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const DisconnectDockerNetworkRequest: MessageFns<DisconnectDockerNetworkRequest> = {
+  fromJSON(object: any): DisconnectDockerNetworkRequest {
+    return {
+      networkId: isSet(object.networkId)
+        ? globalThis.String(object.networkId)
+        : isSet(object.network_id)
+        ? globalThis.String(object.network_id)
+        : "",
+      containerId: isSet(object.containerId)
+        ? globalThis.String(object.containerId)
+        : isSet(object.container_id)
+        ? globalThis.String(object.container_id)
+        : "",
+      force: isSet(object.force) ? globalThis.Boolean(object.force) : false,
+    };
+  },
+
+  toJSON(message: DisconnectDockerNetworkRequest): unknown {
+    const obj: any = {};
+    if (message.networkId !== "") {
+      obj.networkId = message.networkId;
+    }
+    if (message.containerId !== "") {
+      obj.containerId = message.containerId;
+    }
+    if (message.force !== false) {
+      obj.force = message.force;
+    }
+    return obj;
+  },
+};
+
+export const DisconnectDockerNetworkResponse: MessageFns<DisconnectDockerNetworkResponse> = {
+  fromJSON(_: any): DisconnectDockerNetworkResponse {
+    return {};
+  },
+
+  toJSON(_: DisconnectDockerNetworkResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const DockerNetworkCreateOptions: MessageFns<DockerNetworkCreateOptions> = {
+  fromJSON(object: any): DockerNetworkCreateOptions {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      driver: isSet(object.driver) ? globalThis.String(object.driver) : "",
+      scope: isSet(object.scope) ? globalThis.String(object.scope) : "",
+      enableIpv4: isSet(object.enableIpv4)
+        ? globalThis.Boolean(object.enableIpv4)
+        : isSet(object.enable_ipv4)
+        ? globalThis.Boolean(object.enable_ipv4)
+        : undefined,
+      enableIpv6: isSet(object.enableIpv6)
+        ? globalThis.Boolean(object.enableIpv6)
+        : isSet(object.enable_ipv6)
+        ? globalThis.Boolean(object.enable_ipv6)
+        : undefined,
+      internal: isSet(object.internal) ? globalThis.Boolean(object.internal) : false,
+      attachable: isSet(object.attachable) ? globalThis.Boolean(object.attachable) : false,
+      ingress: isSet(object.ingress) ? globalThis.Boolean(object.ingress) : false,
+      ipam: isSet(object.ipam) ? DockerIPAM.fromJSON(object.ipam) : undefined,
+      options: isObject(object.options)
+        ? (globalThis.Object.entries(object.options) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: DockerNetworkCreateOptions): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.driver !== "") {
+      obj.driver = message.driver;
+    }
+    if (message.scope !== "") {
+      obj.scope = message.scope;
+    }
+    if (message.enableIpv4 !== undefined) {
+      obj.enableIpv4 = message.enableIpv4;
+    }
+    if (message.enableIpv6 !== undefined) {
+      obj.enableIpv6 = message.enableIpv6;
+    }
+    if (message.internal !== false) {
+      obj.internal = message.internal;
+    }
+    if (message.attachable !== false) {
+      obj.attachable = message.attachable;
+    }
+    if (message.ingress !== false) {
+      obj.ingress = message.ingress;
+    }
+    if (message.ipam !== undefined) {
+      obj.ipam = DockerIPAM.toJSON(message.ipam);
+    }
+    if (message.options) {
+      const entries = globalThis.Object.entries(message.options) as [string, string][];
+      if (entries.length > 0) {
+        obj.options = {};
+        entries.forEach(([k, v]) => {
+          obj.options[k] = v;
+        });
+      }
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const DockerNetworkCreateOptions_OptionsEntry: MessageFns<DockerNetworkCreateOptions_OptionsEntry> = {
+  fromJSON(object: any): DockerNetworkCreateOptions_OptionsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerNetworkCreateOptions_OptionsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerNetworkCreateOptions_LabelsEntry: MessageFns<DockerNetworkCreateOptions_LabelsEntry> = {
+  fromJSON(object: any): DockerNetworkCreateOptions_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerNetworkCreateOptions_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerNetworkInfo: MessageFns<DockerNetworkInfo> = {
+  fromJSON(object: any): DockerNetworkInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      created: isSet(object.created) ? globalThis.String(object.created) : "",
+      scope: isSet(object.scope) ? globalThis.String(object.scope) : "",
+      driver: isSet(object.driver) ? globalThis.String(object.driver) : "",
+      enableIpv4: isSet(object.enableIpv4)
+        ? globalThis.Boolean(object.enableIpv4)
+        : isSet(object.enable_ipv4)
+        ? globalThis.Boolean(object.enable_ipv4)
+        : false,
+      enableIpv6: isSet(object.enableIpv6)
+        ? globalThis.Boolean(object.enableIpv6)
+        : isSet(object.enable_ipv6)
+        ? globalThis.Boolean(object.enable_ipv6)
+        : false,
+      internal: isSet(object.internal) ? globalThis.Boolean(object.internal) : false,
+      attachable: isSet(object.attachable) ? globalThis.Boolean(object.attachable) : false,
+      ingress: isSet(object.ingress) ? globalThis.Boolean(object.ingress) : false,
+      ipam: isSet(object.ipam) ? DockerIPAM.fromJSON(object.ipam) : undefined,
+      containers: isObject(object.containers)
+        ? (globalThis.Object.entries(object.containers) as [string, any][]).reduce(
+          (acc: { [key: string]: DockerNetworkContainer }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: DockerNetworkContainer.fromJSON(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      options: isObject(object.options)
+        ? (globalThis.Object.entries(object.options) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      labels: isObject(object.labels)
+        ? (globalThis.Object.entries(object.labels) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      builtin: isSet(object.builtin) ? globalThis.Boolean(object.builtin) : false,
+    };
+  },
+
+  toJSON(message: DockerNetworkInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.created !== "") {
+      obj.created = message.created;
+    }
+    if (message.scope !== "") {
+      obj.scope = message.scope;
+    }
+    if (message.driver !== "") {
+      obj.driver = message.driver;
+    }
+    if (message.enableIpv4 !== false) {
+      obj.enableIpv4 = message.enableIpv4;
+    }
+    if (message.enableIpv6 !== false) {
+      obj.enableIpv6 = message.enableIpv6;
+    }
+    if (message.internal !== false) {
+      obj.internal = message.internal;
+    }
+    if (message.attachable !== false) {
+      obj.attachable = message.attachable;
+    }
+    if (message.ingress !== false) {
+      obj.ingress = message.ingress;
+    }
+    if (message.ipam !== undefined) {
+      obj.ipam = DockerIPAM.toJSON(message.ipam);
+    }
+    if (message.containers) {
+      const entries = globalThis.Object.entries(message.containers) as [string, DockerNetworkContainer][];
+      if (entries.length > 0) {
+        obj.containers = {};
+        entries.forEach(([k, v]) => {
+          obj.containers[k] = DockerNetworkContainer.toJSON(v);
+        });
+      }
+    }
+    if (message.options) {
+      const entries = globalThis.Object.entries(message.options) as [string, string][];
+      if (entries.length > 0) {
+        obj.options = {};
+        entries.forEach(([k, v]) => {
+          obj.options[k] = v;
+        });
+      }
+    }
+    if (message.labels) {
+      const entries = globalThis.Object.entries(message.labels) as [string, string][];
+      if (entries.length > 0) {
+        obj.labels = {};
+        entries.forEach(([k, v]) => {
+          obj.labels[k] = v;
+        });
+      }
+    }
+    if (message.builtin !== false) {
+      obj.builtin = message.builtin;
+    }
+    return obj;
+  },
+};
+
+export const DockerNetworkInfo_ContainersEntry: MessageFns<DockerNetworkInfo_ContainersEntry> = {
+  fromJSON(object: any): DockerNetworkInfo_ContainersEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? DockerNetworkContainer.fromJSON(object.value) : undefined,
+    };
+  },
+
+  toJSON(message: DockerNetworkInfo_ContainersEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== undefined) {
+      obj.value = DockerNetworkContainer.toJSON(message.value);
+    }
+    return obj;
+  },
+};
+
+export const DockerNetworkInfo_OptionsEntry: MessageFns<DockerNetworkInfo_OptionsEntry> = {
+  fromJSON(object: any): DockerNetworkInfo_OptionsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerNetworkInfo_OptionsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerNetworkInfo_LabelsEntry: MessageFns<DockerNetworkInfo_LabelsEntry> = {
+  fromJSON(object: any): DockerNetworkInfo_LabelsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerNetworkInfo_LabelsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerIPAM: MessageFns<DockerIPAM> = {
+  fromJSON(object: any): DockerIPAM {
+    return {
+      driver: isSet(object.driver) ? globalThis.String(object.driver) : "",
+      options: isObject(object.options)
+        ? (globalThis.Object.entries(object.options) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      config: globalThis.Array.isArray(object?.config)
+        ? object.config.map((e: any) => DockerIPAMConfig.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: DockerIPAM): unknown {
+    const obj: any = {};
+    if (message.driver !== "") {
+      obj.driver = message.driver;
+    }
+    if (message.options) {
+      const entries = globalThis.Object.entries(message.options) as [string, string][];
+      if (entries.length > 0) {
+        obj.options = {};
+        entries.forEach(([k, v]) => {
+          obj.options[k] = v;
+        });
+      }
+    }
+    if (message.config?.length) {
+      obj.config = message.config.map((e) => DockerIPAMConfig.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const DockerIPAM_OptionsEntry: MessageFns<DockerIPAM_OptionsEntry> = {
+  fromJSON(object: any): DockerIPAM_OptionsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerIPAM_OptionsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerIPAMConfig: MessageFns<DockerIPAMConfig> = {
+  fromJSON(object: any): DockerIPAMConfig {
+    return {
+      subnet: isSet(object.subnet) ? globalThis.String(object.subnet) : "",
+      ipRange: isSet(object.ipRange)
+        ? globalThis.String(object.ipRange)
+        : isSet(object.ip_range)
+        ? globalThis.String(object.ip_range)
+        : "",
+      gateway: isSet(object.gateway) ? globalThis.String(object.gateway) : "",
+      auxAddress: isObject(object.auxAddress)
+        ? (globalThis.Object.entries(object.auxAddress) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.aux_address)
+        ? (globalThis.Object.entries(object.aux_address) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+    };
+  },
+
+  toJSON(message: DockerIPAMConfig): unknown {
+    const obj: any = {};
+    if (message.subnet !== "") {
+      obj.subnet = message.subnet;
+    }
+    if (message.ipRange !== "") {
+      obj.ipRange = message.ipRange;
+    }
+    if (message.gateway !== "") {
+      obj.gateway = message.gateway;
+    }
+    if (message.auxAddress) {
+      const entries = globalThis.Object.entries(message.auxAddress) as [string, string][];
+      if (entries.length > 0) {
+        obj.auxAddress = {};
+        entries.forEach(([k, v]) => {
+          obj.auxAddress[k] = v;
+        });
+      }
+    }
+    return obj;
+  },
+};
+
+export const DockerIPAMConfig_AuxAddressEntry: MessageFns<DockerIPAMConfig_AuxAddressEntry> = {
+  fromJSON(object: any): DockerIPAMConfig_AuxAddressEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DockerIPAMConfig_AuxAddressEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DockerNetworkContainer: MessageFns<DockerNetworkContainer> = {
+  fromJSON(object: any): DockerNetworkContainer {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      endpointId: isSet(object.endpointId)
+        ? globalThis.String(object.endpointId)
+        : isSet(object.endpoint_id)
+        ? globalThis.String(object.endpoint_id)
+        : "",
+      macAddress: isSet(object.macAddress)
+        ? globalThis.String(object.macAddress)
+        : isSet(object.mac_address)
+        ? globalThis.String(object.mac_address)
+        : "",
+      ipv4Address: isSet(object.ipv4Address)
+        ? globalThis.String(object.ipv4Address)
+        : isSet(object.ipv4_address)
+        ? globalThis.String(object.ipv4_address)
+        : "",
+      ipv6Address: isSet(object.ipv6Address)
+        ? globalThis.String(object.ipv6Address)
+        : isSet(object.ipv6_address)
+        ? globalThis.String(object.ipv6_address)
+        : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      aliases: globalThis.Array.isArray(object?.aliases)
+        ? object.aliases.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: DockerNetworkContainer): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.endpointId !== "") {
+      obj.endpointId = message.endpointId;
+    }
+    if (message.macAddress !== "") {
+      obj.macAddress = message.macAddress;
+    }
+    if (message.ipv4Address !== "") {
+      obj.ipv4Address = message.ipv4Address;
+    }
+    if (message.ipv6Address !== "") {
+      obj.ipv6Address = message.ipv6Address;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.aliases?.length) {
+      obj.aliases = message.aliases;
+    }
+    return obj;
+  },
+};
+
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

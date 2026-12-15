@@ -37,6 +37,9 @@ const (
 	ConfigMonitorCollectNetwork ConfigKey = "monitor.collect_network"
 	ConfigMonitorCollectApps    ConfigKey = "monitor.collect_apps"
 
+	// ConfigTerminalIdleMinutes 终端会话没有连接后保留的分钟数（只对当前节点生效）。
+	ConfigTerminalIdleMinutes ConfigKey = "terminal.idle_minutes"
+
 	ConfigOIDCEnabled                     ConfigKey = "oidc.enabled"
 	ConfigOIDCIssuerURL                   ConfigKey = "oidc.issuer_url"
 	ConfigOIDCAccessTokenTTLSeconds       ConfigKey = "oidc.access_token_ttl_seconds"
@@ -91,12 +94,13 @@ const (
 	// ConfigPassportSettings 用户通行证设置：v1.PassportSettings 的 protojson，空表示用默认值。
 	ConfigPassportSettings ConfigKey = "passport.settings"
 
-	// ConfigAgentMaxProcesses 同时运行的 Agent 进程上限。
-	ConfigAgentMaxProcesses ConfigKey = "agent.max_processes"
 	// ConfigAgentIdleMinutes Agent 进程空闲多少分钟后结束，0 = 不自动结束。
 	ConfigAgentIdleMinutes ConfigKey = "agent.idle_minutes"
-	// ConfigAgentNotify Agent 通知设置（三个时机开关 + 各渠道配置，JSON，密钥已加密）。
-	ConfigAgentNotify ConfigKey = "agent.notify"
+	// ConfigAgentEditorFontSize / TabSize / WordWrap / AutoSave IDE 编辑器的设置。
+	ConfigAgentEditorFontSize ConfigKey = "agent.editor_font_size"
+	ConfigAgentEditorTabSize  ConfigKey = "agent.editor_tab_size"
+	ConfigAgentEditorWordWrap ConfigKey = "agent.editor_word_wrap"
+	ConfigAgentEditorAutoSave ConfigKey = "agent.editor_auto_save"
 )
 
 var configDefaults = map[ConfigKey]string{
@@ -128,6 +132,8 @@ var configDefaults = map[ConfigKey]string{
 	ConfigMonitorCollectDisk:    "true",
 	ConfigMonitorCollectNetwork: "true",
 	ConfigMonitorCollectApps:    "true",
+
+	ConfigTerminalIdleMinutes: "15",
 
 	ConfigOIDCEnabled:                     "false",
 	ConfigOIDCIssuerURL:                   "",
@@ -179,9 +185,11 @@ var configDefaults = map[ConfigKey]string{
 
 	ConfigPassportSettings: "",
 
-	ConfigAgentMaxProcesses: "4",
-	ConfigAgentIdleMinutes:  "5",
-	ConfigAgentNotify:       `{"ask":true,"done":true,"error":true,"channels":{}}`,
+	ConfigAgentIdleMinutes:    "5",
+	ConfigAgentEditorFontSize: "13",
+	ConfigAgentEditorTabSize:  "2",
+	ConfigAgentEditorWordWrap: "false",
+	ConfigAgentEditorAutoSave: "false",
 }
 
 func (k ConfigKey) String() string {

@@ -33,13 +33,17 @@ func NewGRPCServer(c *conf.Server,
 	tunnelApi *service.TunnelService,
 	taskApi *service.TaskService,
 	openSSHApi *service.OpenSSHService,
+	terminalApi *service.TerminalService,
 	monitorApi *service.MonitorService,
 	iqCheckApi *service.IQCheckService,
 	gameServerApi *service.GameServerService,
 	gameGMApi *service.GameGMService,
 	gakumasGMApi *service.GakumasGMService,
 	passportAdminApi *service.PassportAdminService,
+	agentSettingApi *service.AgentSettingService,
 	agentApi *service.AgentService,
+	agentGitApi *service.AgentGitService,
+	agentFileApi *service.AgentFileService,
 ) (*grpc.Server, error) {
 	var opts = []grpc.ServerOption{
 		grpc.Middleware(
@@ -90,13 +94,17 @@ func NewGRPCServer(c *conf.Server,
 	v1.RegisterTunnelManagerServer(srv, tunnelApi)
 	v1.RegisterTaskManagerServer(srv, taskApi)
 	v1.RegisterOpenSSHManagerServer(srv, openSSHApi)
+	v1.RegisterTerminalServiceServer(srv, terminalApi)
 	v1.RegisterMonitorManagerServer(srv, monitorApi)
 	v1.RegisterIQCheckManagerServer(srv, iqCheckApi)
 	v1.RegisterGameServerServiceServer(srv, gameServerApi)
 	v1.RegisterGameGMServiceServer(srv, gameGMApi)
 	gakumasv1.RegisterGakumasGMServiceServer(srv, gakumasGMApi)
 	v1.RegisterPassportAdminServiceServer(srv, passportAdminApi)
+	v1.RegisterAgentSettingServiceServer(srv, agentSettingApi)
 	v1.RegisterAgentServiceServer(srv, agentApi)
+	v1.RegisterAgentGitServiceServer(srv, agentGitApi)
+	v1.RegisterAgentFileServiceServer(srv, agentFileApi)
 
 	startNodeTunnelServer(hs, nodeAgentApi, nodeAgent)
 	return srv, nil

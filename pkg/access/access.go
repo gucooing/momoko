@@ -37,8 +37,6 @@ const (
 	Merchant
 	// Node 节点之间的调用
 	Node
-	// APIKey API Key（MCP）
-	APIKey
 	// Ticket 服务端签发的短期凭证（下载链接、分享链接），由路由自带的 Identify 认
 	Ticket
 )
@@ -56,7 +54,6 @@ func ForLogin() Rule              { return Rule{Kind: Login} }
 func ForPermission(p string) Rule { return Rule{Kind: Permission, Permission: p} }
 func ForMerchant() Rule           { return Rule{Kind: Merchant} }
 func ForNode() Rule               { return Rule{Kind: Node} }
-func ForAPIKey() Rule             { return Rule{Kind: APIKey} }
 
 // ForTicket 凭证访问：identify 认出凭证并把它放进上下文，认不出即拒绝。
 func ForTicket(identify Identify) Rule { return Rule{Kind: Ticket, Ticket: identify} }
@@ -165,7 +162,6 @@ type Guard struct {
 	Allowed  func(ctx context.Context, permission string) error
 	Merchant Identify
 	Node     Identify
-	APIKey   Identify
 	// PublicError 改写公开接口返回的错误（例如不把内部错误回给没登录的人）；nil 原样返回
 	PublicError func(error) error
 	// Denied 没有声明或这个 server 不认可时回的错误
@@ -178,7 +174,6 @@ func (g Guard) admit(ctx context.Context, r *http.Request, rule Rule) (context.C
 		Permission: g.Login,
 		Merchant:   g.Merchant,
 		Node:       g.Node,
-		APIKey:     g.APIKey,
 	}
 	if rule.Kind == Public {
 		return ctx, nil

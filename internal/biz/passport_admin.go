@@ -95,8 +95,9 @@ func (uc *PassportAdminUsecase) getUser(ctx context.Context, id string) (*gen.Pa
 	return u, nil
 }
 
-func (uc *PassportAdminUsecase) saveUser(ctx context.Context, u *gen.PassportUser) error {
-	if _, err := uc.repo.SaveUser(ctx, u); err != nil {
+// updateUser 只写补丁里给出的字段。
+func (uc *PassportAdminUsecase) updateUser(ctx context.Context, id string, p PassportUserPatch) error {
+	if _, err := uc.repo.UpdateUser(ctx, id, p); err != nil {
 		return ErrSystem(err)
 	}
 	return nil
@@ -209,8 +210,11 @@ func (uc *PassportAdminUsecase) DisableUser(ctx context.Context, adminID, id str
 		return nil
 	}
 	now := time.Now()
-	u.Status, u.DisabledAt, u.DisabledByName = passportuser.StatusDisabled, &now, uc.adminName(ctx, adminID)
-	if err := uc.saveUser(ctx, u); err != nil {
+	if err := uc.updateUser(ctx, u.ID, PassportUserPatch{
+		Status:         ChangeTo(passportuser.StatusDisabled),
+		DisabledAt:     ChangeTo(&now),
+		DisabledByName: ChangeTo(uc.adminName(ctx, adminID)),
+	}); err != nil {
 		return err
 	}
 	if err := uc.signOutAll(ctx, u.ID); err != nil {
@@ -229,8 +233,11 @@ func (uc *PassportAdminUsecase) EnableUser(ctx context.Context, id string) error
 	if u.Status != passportuser.StatusDisabled {
 		return nil
 	}
-	u.Status, u.DisabledAt, u.DisabledByName = passportuser.StatusActive, nil, ""
-	if err := uc.saveUser(ctx, u); err != nil {
+	if err := uc.updateUser(ctx, u.ID, PassportUserPatch{
+		Status:         ChangeTo(passportuser.StatusActive),
+		DisabledAt:     ChangeTo[*time.Time](nil),
+		DisabledByName: ChangeTo(""),
+	}); err != nil {
 		return err
 	}
 	passportNotify(ctx, uc.repo, uc.log, u.ID, PassportMsgAccountEnabled, "", nil)
@@ -271,8 +278,7 @@ func (uc *PassportAdminUsecase) ResetPassword(ctx context.Context, id string) (*
 		return nil, ErrSystem(err)
 	}
 	now := time.Now()
-	u.Password, u.PasswordUpdatedAt = hash, &now
-	if err := uc.saveUser(ctx, u); err != nil {
+	if err := uc.updateUser(ctx, u.ID, PassportUserPatch{Password: ChangeTo(hash), PasswordUpdatedAt: ChangeTo(&now)}); err != nil {
 		return nil, err
 	}
 	if err := uc.signOutAll(ctx, u.ID); err != nil {
@@ -300,8 +306,7 @@ func (uc *PassportAdminUsecase) SetEmail(ctx context.Context, req *v1.SetPasspor
 		}
 	}
 	old := u.Email
-	u.Email, u.EmailVerified = email, email != "" && req.Verified
-	if err := uc.saveUser(ctx, u); err != nil {
+	if err := uc.updateUser(ctx, u.ID, PassportUserPatch{Email: ChangeTo(email), EmailVerified: ChangeTo(email != "" && req.Verified)}); err != nil {
 		return err
 	}
 	if !strings.EqualFold(old, email) {
@@ -319,8 +324,11 @@ func (uc *PassportAdminUsecase) DisableTotp(ctx context.Context, id string) erro
 	if u.TotpSecret == "" && u.TotpEnabledAt == nil {
 		return ErrPassportTotpDisabled
 	}
-	u.TotpSecret, u.TotpEnabledAt, u.RecoveryCodes = "", nil, nil
-	if err := uc.saveUser(ctx, u); err != nil {
+	if err := uc.updateUser(ctx, u.ID, PassportUserPatch{
+		TotpSecret:    ChangeTo(""),
+		TotpEnabledAt: ChangeTo[*time.Time](nil),
+		RecoveryCodes: ChangeTo[[]string](nil),
+	}); err != nil {
 		return err
 	}
 	passportNotify(ctx, uc.repo, uc.log, u.ID, PassportMsgTotpDisabled, "", map[string]string{"by": "admin"})
@@ -336,8 +344,7 @@ func (uc *PassportAdminUsecase) CancelDeletion(ctx context.Context, id string) e
 	if u.DeletionScheduledAt == nil {
 		return nil
 	}
-	u.DeletionScheduledAt = nil
-	if err := uc.saveUser(ctx, u); err != nil {
+	if err := uc.updateUser(ctx, u.ID, PassportUserPatch{DeletionScheduledAt: ChangeTo[*time.Time](nil)}); err != nil {
 		return err
 	}
 	passportNotify(ctx, uc.repo, uc.log, u.ID, PassportMsgDeletionCancelled, "", map[string]string{"by": "admin"})

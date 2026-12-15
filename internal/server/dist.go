@@ -132,7 +132,7 @@ func (h *distHandler) serveDistFile(w http.ResponseWriter, r *http.Request, file
 		return false
 	}
 
-	setDistCacheHeaders(w.Header(), filePath)
+	setDistHeaders(w.Header(), filePath)
 	if h.serveCompressedVariant(w, r, filePath, item) {
 		return true
 	}
@@ -282,7 +282,11 @@ func buildDistFiles(fsys fs.FS) map[string]distFile {
 	return files
 }
 
-func setDistCacheHeaders(h http.Header, filePath string) {
+// setDistHeaders 前端文件的缓存与安全头：浏览器不按内容猜类型；页面只允许被本站嵌入（防点击劫持）。
+func setDistHeaders(h http.Header, filePath string) {
+	h.Set("X-Content-Type-Options", "nosniff")
+	h.Set("X-Frame-Options", "SAMEORIGIN")
+	h.Set("Content-Security-Policy", "frame-ancestors 'self'")
 	switch {
 	case filePath == distIndex:
 		h.Set("Cache-Control", distCacheControlNoCache)

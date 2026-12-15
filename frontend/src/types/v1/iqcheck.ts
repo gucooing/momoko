@@ -5,6 +5,7 @@
 // source: v1/iqcheck.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -23,6 +24,43 @@ export enum IQCheckProtocol {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function iQCheckProtocolFromJSON(object: any): IQCheckProtocol {
+  switch (object) {
+    case 0:
+    case "IQ_CHECK_PROTOCOL_UNSPECIFIED":
+      return IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED;
+    case 1:
+    case "IQ_CHECK_PROTOCOL_CHAT":
+      return IQCheckProtocol.IQ_CHECK_PROTOCOL_CHAT;
+    case 2:
+    case "IQ_CHECK_PROTOCOL_RESPONSES":
+      return IQCheckProtocol.IQ_CHECK_PROTOCOL_RESPONSES;
+    case 3:
+    case "IQ_CHECK_PROTOCOL_MESSAGES":
+      return IQCheckProtocol.IQ_CHECK_PROTOCOL_MESSAGES;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return IQCheckProtocol.UNRECOGNIZED;
+  }
+}
+
+export function iQCheckProtocolToJSON(object: IQCheckProtocol): string {
+  switch (object) {
+    case IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED:
+      return "IQ_CHECK_PROTOCOL_UNSPECIFIED";
+    case IQCheckProtocol.IQ_CHECK_PROTOCOL_CHAT:
+      return "IQ_CHECK_PROTOCOL_CHAT";
+    case IQCheckProtocol.IQ_CHECK_PROTOCOL_RESPONSES:
+      return "IQ_CHECK_PROTOCOL_RESPONSES";
+    case IQCheckProtocol.IQ_CHECK_PROTOCOL_MESSAGES:
+      return "IQ_CHECK_PROTOCOL_MESSAGES";
+    case IQCheckProtocol.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 检测结果状态 */
 export enum IQCheckResultStatus {
   /** IQ_CHECK_RESULT_STATUS_UNSPECIFIED - 未指定 */
@@ -32,6 +70,38 @@ export enum IQCheckResultStatus {
   /** IQ_CHECK_RESULT_STATUS_FAILED - 失败 */
   IQ_CHECK_RESULT_STATUS_FAILED = "IQ_CHECK_RESULT_STATUS_FAILED",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function iQCheckResultStatusFromJSON(object: any): IQCheckResultStatus {
+  switch (object) {
+    case 0:
+    case "IQ_CHECK_RESULT_STATUS_UNSPECIFIED":
+      return IQCheckResultStatus.IQ_CHECK_RESULT_STATUS_UNSPECIFIED;
+    case 1:
+    case "IQ_CHECK_RESULT_STATUS_SUCCESS":
+      return IQCheckResultStatus.IQ_CHECK_RESULT_STATUS_SUCCESS;
+    case 2:
+    case "IQ_CHECK_RESULT_STATUS_FAILED":
+      return IQCheckResultStatus.IQ_CHECK_RESULT_STATUS_FAILED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return IQCheckResultStatus.UNRECOGNIZED;
+  }
+}
+
+export function iQCheckResultStatusToJSON(object: IQCheckResultStatus): string {
+  switch (object) {
+    case IQCheckResultStatus.IQ_CHECK_RESULT_STATUS_UNSPECIFIED:
+      return "IQ_CHECK_RESULT_STATUS_UNSPECIFIED";
+    case IQCheckResultStatus.IQ_CHECK_RESULT_STATUS_SUCCESS:
+      return "IQ_CHECK_RESULT_STATUS_SUCCESS";
+    case IQCheckResultStatus.IQ_CHECK_RESULT_STATUS_FAILED:
+      return "IQ_CHECK_RESULT_STATUS_FAILED";
+    case IQCheckResultStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 提示词分类（决定列表里的图标与分类名） */
@@ -51,6 +121,53 @@ export enum IQCheckPromptCategory {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function iQCheckPromptCategoryFromJSON(object: any): IQCheckPromptCategory {
+  switch (object) {
+    case 0:
+    case "IQ_CHECK_PROMPT_CATEGORY_OTHER":
+      return IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_OTHER;
+    case 1:
+    case "IQ_CHECK_PROMPT_CATEGORY_LOGIC":
+      return IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_LOGIC;
+    case 2:
+    case "IQ_CHECK_PROMPT_CATEGORY_MATH":
+      return IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_MATH;
+    case 3:
+    case "IQ_CHECK_PROMPT_CATEGORY_CODING":
+      return IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_CODING;
+    case 4:
+    case "IQ_CHECK_PROMPT_CATEGORY_DRAWING":
+      return IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_DRAWING;
+    case 5:
+    case "IQ_CHECK_PROMPT_CATEGORY_WRITING":
+      return IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_WRITING;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return IQCheckPromptCategory.UNRECOGNIZED;
+  }
+}
+
+export function iQCheckPromptCategoryToJSON(object: IQCheckPromptCategory): string {
+  switch (object) {
+    case IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_OTHER:
+      return "IQ_CHECK_PROMPT_CATEGORY_OTHER";
+    case IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_LOGIC:
+      return "IQ_CHECK_PROMPT_CATEGORY_LOGIC";
+    case IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_MATH:
+      return "IQ_CHECK_PROMPT_CATEGORY_MATH";
+    case IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_CODING:
+      return "IQ_CHECK_PROMPT_CATEGORY_CODING";
+    case IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_DRAWING:
+      return "IQ_CHECK_PROMPT_CATEGORY_DRAWING";
+    case IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_WRITING:
+      return "IQ_CHECK_PROMPT_CATEGORY_WRITING";
+    case IQCheckPromptCategory.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 站点健康状态 */
 export enum IQCheckSiteHealth {
   /** IQ_CHECK_SITE_HEALTH_UNSPECIFIED - 从未检测 */
@@ -62,6 +179,43 @@ export enum IQCheckSiteHealth {
   /** IQ_CHECK_SITE_HEALTH_FAILED - 最近一轮全部失败 */
   IQ_CHECK_SITE_HEALTH_FAILED = "IQ_CHECK_SITE_HEALTH_FAILED",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function iQCheckSiteHealthFromJSON(object: any): IQCheckSiteHealth {
+  switch (object) {
+    case 0:
+    case "IQ_CHECK_SITE_HEALTH_UNSPECIFIED":
+      return IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_UNSPECIFIED;
+    case 1:
+    case "IQ_CHECK_SITE_HEALTH_HEALTHY":
+      return IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_HEALTHY;
+    case 2:
+    case "IQ_CHECK_SITE_HEALTH_PARTIAL":
+      return IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_PARTIAL;
+    case 3:
+    case "IQ_CHECK_SITE_HEALTH_FAILED":
+      return IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_FAILED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return IQCheckSiteHealth.UNRECOGNIZED;
+  }
+}
+
+export function iQCheckSiteHealthToJSON(object: IQCheckSiteHealth): string {
+  switch (object) {
+    case IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_UNSPECIFIED:
+      return "IQ_CHECK_SITE_HEALTH_UNSPECIFIED";
+    case IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_HEALTHY:
+      return "IQ_CHECK_SITE_HEALTH_HEALTHY";
+    case IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_PARTIAL:
+      return "IQ_CHECK_SITE_HEALTH_PARTIAL";
+    case IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_FAILED:
+      return "IQ_CHECK_SITE_HEALTH_FAILED";
+    case IQCheckSiteHealth.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 站点列表筛选 */
@@ -79,6 +233,53 @@ export enum IQCheckSiteFilter {
   /** IQ_CHECK_SITE_FILTER_NEVER - 从未检测 */
   IQ_CHECK_SITE_FILTER_NEVER = "IQ_CHECK_SITE_FILTER_NEVER",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function iQCheckSiteFilterFromJSON(object: any): IQCheckSiteFilter {
+  switch (object) {
+    case 0:
+    case "IQ_CHECK_SITE_FILTER_ALL":
+      return IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_ALL;
+    case 1:
+    case "IQ_CHECK_SITE_FILTER_HEALTHY":
+      return IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_HEALTHY;
+    case 5:
+    case "IQ_CHECK_SITE_FILTER_PARTIAL":
+      return IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_PARTIAL;
+    case 6:
+    case "IQ_CHECK_SITE_FILTER_FAILED":
+      return IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_FAILED;
+    case 3:
+    case "IQ_CHECK_SITE_FILTER_DISABLED":
+      return IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_DISABLED;
+    case 4:
+    case "IQ_CHECK_SITE_FILTER_NEVER":
+      return IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_NEVER;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return IQCheckSiteFilter.UNRECOGNIZED;
+  }
+}
+
+export function iQCheckSiteFilterToJSON(object: IQCheckSiteFilter): string {
+  switch (object) {
+    case IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_ALL:
+      return "IQ_CHECK_SITE_FILTER_ALL";
+    case IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_HEALTHY:
+      return "IQ_CHECK_SITE_FILTER_HEALTHY";
+    case IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_PARTIAL:
+      return "IQ_CHECK_SITE_FILTER_PARTIAL";
+    case IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_FAILED:
+      return "IQ_CHECK_SITE_FILTER_FAILED";
+    case IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_DISABLED:
+      return "IQ_CHECK_SITE_FILTER_DISABLED";
+    case IQCheckSiteFilter.IQ_CHECK_SITE_FILTER_NEVER:
+      return "IQ_CHECK_SITE_FILTER_NEVER";
+    case IQCheckSiteFilter.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 检测提示词 */
@@ -555,4 +756,1329 @@ export interface PublicIQCheckResultsResponse {
   total: number;
   /** 检测结果，最新的在前 */
   results: IQCheckResultInfo[];
+}
+
+export const IQCheckPromptInfo: MessageFns<IQCheckPromptInfo> = {
+  fromJSON(object: any): IQCheckPromptInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      order: isSet(object.order) ? globalThis.Number(object.order) : 0,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      useCount: isSet(object.useCount)
+        ? globalThis.Number(object.useCount)
+        : isSet(object.use_count)
+        ? globalThis.Number(object.use_count)
+        : 0,
+      lastUsedAt: isSet(object.lastUsedAt)
+        ? fromJsonTimestamp(object.lastUsedAt)
+        : isSet(object.last_used_at)
+        ? fromJsonTimestamp(object.last_used_at)
+        : undefined,
+      siteCount: isSet(object.siteCount)
+        ? globalThis.Number(object.siteCount)
+        : isSet(object.site_count)
+        ? globalThis.Number(object.site_count)
+        : 0,
+      category: isSet(object.category)
+        ? iQCheckPromptCategoryFromJSON(object.category)
+        : IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_OTHER,
+      grading: isSet(object.grading) ? globalThis.String(object.grading) : "",
+      avgInputTokens: isSet(object.avgInputTokens)
+        ? globalThis.Number(object.avgInputTokens)
+        : isSet(object.avg_input_tokens)
+        ? globalThis.Number(object.avg_input_tokens)
+        : 0,
+    };
+  },
+
+  toJSON(message: IQCheckPromptInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.order !== 0) {
+      obj.order = Math.round(message.order);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.useCount !== 0) {
+      obj.useCount = Math.round(message.useCount);
+    }
+    if (message.lastUsedAt !== undefined) {
+      obj.lastUsedAt = message.lastUsedAt.toISOString();
+    }
+    if (message.siteCount !== 0) {
+      obj.siteCount = Math.round(message.siteCount);
+    }
+    if (message.category !== IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_OTHER) {
+      obj.category = iQCheckPromptCategoryToJSON(message.category);
+    }
+    if (message.grading !== "") {
+      obj.grading = message.grading;
+    }
+    if (message.avgInputTokens !== 0) {
+      obj.avgInputTokens = Math.round(message.avgInputTokens);
+    }
+    return obj;
+  },
+};
+
+export const ListIQCheckPromptsRequest: MessageFns<ListIQCheckPromptsRequest> = {
+  fromJSON(object: any): ListIQCheckPromptsRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+    };
+  },
+
+  toJSON(message: ListIQCheckPromptsRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    return obj;
+  },
+};
+
+export const ListIQCheckPromptsResponse: MessageFns<ListIQCheckPromptsResponse> = {
+  fromJSON(object: any): ListIQCheckPromptsResponse {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      prompts: globalThis.Array.isArray(object?.prompts)
+        ? object.prompts.map((e: any) => IQCheckPromptInfo.fromJSON(e))
+        : [],
+      enabledCount: isSet(object.enabledCount)
+        ? globalThis.Number(object.enabledCount)
+        : isSet(object.enabled_count)
+        ? globalThis.Number(object.enabled_count)
+        : 0,
+      allCount: isSet(object.allCount)
+        ? globalThis.Number(object.allCount)
+        : isSet(object.all_count)
+        ? globalThis.Number(object.all_count)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListIQCheckPromptsResponse): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.prompts?.length) {
+      obj.prompts = message.prompts.map((e) => IQCheckPromptInfo.toJSON(e));
+    }
+    if (message.enabledCount !== 0) {
+      obj.enabledCount = Math.round(message.enabledCount);
+    }
+    if (message.allCount !== 0) {
+      obj.allCount = Math.round(message.allCount);
+    }
+    return obj;
+  },
+};
+
+export const CreateIQCheckPromptRequest: MessageFns<CreateIQCheckPromptRequest> = {
+  fromJSON(object: any): CreateIQCheckPromptRequest {
+    return {
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      order: isSet(object.order) ? globalThis.Number(object.order) : 0,
+      category: isSet(object.category)
+        ? iQCheckPromptCategoryFromJSON(object.category)
+        : IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_OTHER,
+      grading: isSet(object.grading) ? globalThis.String(object.grading) : "",
+    };
+  },
+
+  toJSON(message: CreateIQCheckPromptRequest): unknown {
+    const obj: any = {};
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.order !== 0) {
+      obj.order = Math.round(message.order);
+    }
+    if (message.category !== IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_OTHER) {
+      obj.category = iQCheckPromptCategoryToJSON(message.category);
+    }
+    if (message.grading !== "") {
+      obj.grading = message.grading;
+    }
+    return obj;
+  },
+};
+
+export const CreateIQCheckPromptResponse: MessageFns<CreateIQCheckPromptResponse> = {
+  fromJSON(object: any): CreateIQCheckPromptResponse {
+    return { prompt: isSet(object.prompt) ? IQCheckPromptInfo.fromJSON(object.prompt) : undefined };
+  },
+
+  toJSON(message: CreateIQCheckPromptResponse): unknown {
+    const obj: any = {};
+    if (message.prompt !== undefined) {
+      obj.prompt = IQCheckPromptInfo.toJSON(message.prompt);
+    }
+    return obj;
+  },
+};
+
+export const UpdateIQCheckPromptRequest: MessageFns<UpdateIQCheckPromptRequest> = {
+  fromJSON(object: any): UpdateIQCheckPromptRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      order: isSet(object.order) ? globalThis.Number(object.order) : 0,
+      category: isSet(object.category)
+        ? iQCheckPromptCategoryFromJSON(object.category)
+        : IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_OTHER,
+      grading: isSet(object.grading) ? globalThis.String(object.grading) : "",
+    };
+  },
+
+  toJSON(message: UpdateIQCheckPromptRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.order !== 0) {
+      obj.order = Math.round(message.order);
+    }
+    if (message.category !== IQCheckPromptCategory.IQ_CHECK_PROMPT_CATEGORY_OTHER) {
+      obj.category = iQCheckPromptCategoryToJSON(message.category);
+    }
+    if (message.grading !== "") {
+      obj.grading = message.grading;
+    }
+    return obj;
+  },
+};
+
+export const UpdateIQCheckPromptResponse: MessageFns<UpdateIQCheckPromptResponse> = {
+  fromJSON(object: any): UpdateIQCheckPromptResponse {
+    return { prompt: isSet(object.prompt) ? IQCheckPromptInfo.fromJSON(object.prompt) : undefined };
+  },
+
+  toJSON(message: UpdateIQCheckPromptResponse): unknown {
+    const obj: any = {};
+    if (message.prompt !== undefined) {
+      obj.prompt = IQCheckPromptInfo.toJSON(message.prompt);
+    }
+    return obj;
+  },
+};
+
+export const DeleteIQCheckPromptRequest: MessageFns<DeleteIQCheckPromptRequest> = {
+  fromJSON(object: any): DeleteIQCheckPromptRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteIQCheckPromptRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteIQCheckPromptResponse: MessageFns<DeleteIQCheckPromptResponse> = {
+  fromJSON(_: any): DeleteIQCheckPromptResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteIQCheckPromptResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const IQCheckModelConfig: MessageFns<IQCheckModelConfig> = {
+  fromJSON(object: any): IQCheckModelConfig {
+    return {
+      model: isSet(object.model) ? globalThis.String(object.model) : "",
+      effort: isSet(object.effort) ? globalThis.String(object.effort) : "",
+    };
+  },
+
+  toJSON(message: IQCheckModelConfig): unknown {
+    const obj: any = {};
+    if (message.model !== "") {
+      obj.model = message.model;
+    }
+    if (message.effort !== "") {
+      obj.effort = message.effort;
+    }
+    return obj;
+  },
+};
+
+export const IQCheckSiteInfo: MessageFns<IQCheckSiteInfo> = {
+  fromJSON(object: any): IQCheckSiteInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      endpoint: isSet(object.endpoint) ? globalThis.String(object.endpoint) : "",
+      apiKey: isSet(object.apiKey)
+        ? globalThis.String(object.apiKey)
+        : isSet(object.api_key)
+        ? globalThis.String(object.api_key)
+        : "",
+      protocol: isSet(object.protocol)
+        ? iQCheckProtocolFromJSON(object.protocol)
+        : IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED,
+      models: globalThis.Array.isArray(object?.models)
+        ? object.models.map((e: any) => IQCheckModelConfig.fromJSON(e))
+        : [],
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      intervalMinutes: isSet(object.intervalMinutes)
+        ? globalThis.Number(object.intervalMinutes)
+        : isSet(object.interval_minutes)
+        ? globalThis.Number(object.interval_minutes)
+        : 0,
+      maxRuns: isSet(object.maxRuns)
+        ? globalThis.Number(object.maxRuns)
+        : isSet(object.max_runs)
+        ? globalThis.Number(object.max_runs)
+        : 0,
+      runCount: isSet(object.runCount)
+        ? globalThis.Number(object.runCount)
+        : isSet(object.run_count)
+        ? globalThis.Number(object.run_count)
+        : 0,
+      slug: isSet(object.slug) ? globalThis.String(object.slug) : "",
+      checking: isSet(object.checking) ? globalThis.Boolean(object.checking) : false,
+      lastCheckAt: isSet(object.lastCheckAt)
+        ? fromJsonTimestamp(object.lastCheckAt)
+        : isSet(object.last_check_at)
+        ? fromJsonTimestamp(object.last_check_at)
+        : undefined,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      userAgent: isSet(object.userAgent)
+        ? globalThis.String(object.userAgent)
+        : isSet(object.user_agent)
+        ? globalThis.String(object.user_agent)
+        : "",
+      nextCheckAt: isSet(object.nextCheckAt)
+        ? fromJsonTimestamp(object.nextCheckAt)
+        : isSet(object.next_check_at)
+        ? fromJsonTimestamp(object.next_check_at)
+        : undefined,
+      lastRound: isSet(object.lastRound)
+        ? IQCheckRoundSummary.fromJSON(object.lastRound)
+        : isSet(object.last_round)
+        ? IQCheckRoundSummary.fromJSON(object.last_round)
+        : undefined,
+      recentRounds: globalThis.Array.isArray(object?.recentRounds)
+        ? object.recentRounds.map((e: any) => IQCheckRoundSummary.fromJSON(e))
+        : globalThis.Array.isArray(object?.recent_rounds)
+        ? object.recent_rounds.map((e: any) => IQCheckRoundSummary.fromJSON(e))
+        : [],
+      resultCount: isSet(object.resultCount)
+        ? globalThis.Number(object.resultCount)
+        : isSet(object.result_count)
+        ? globalThis.Number(object.result_count)
+        : 0,
+      health: isSet(object.health)
+        ? iQCheckSiteHealthFromJSON(object.health)
+        : IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_UNSPECIFIED,
+      lastSuccessAt: isSet(object.lastSuccessAt)
+        ? fromJsonTimestamp(object.lastSuccessAt)
+        : isSet(object.last_success_at)
+        ? fromJsonTimestamp(object.last_success_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: IQCheckSiteInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.endpoint !== "") {
+      obj.endpoint = message.endpoint;
+    }
+    if (message.apiKey !== "") {
+      obj.apiKey = message.apiKey;
+    }
+    if (message.protocol !== IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED) {
+      obj.protocol = iQCheckProtocolToJSON(message.protocol);
+    }
+    if (message.models?.length) {
+      obj.models = message.models.map((e) => IQCheckModelConfig.toJSON(e));
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.intervalMinutes !== 0) {
+      obj.intervalMinutes = Math.round(message.intervalMinutes);
+    }
+    if (message.maxRuns !== 0) {
+      obj.maxRuns = Math.round(message.maxRuns);
+    }
+    if (message.runCount !== 0) {
+      obj.runCount = Math.round(message.runCount);
+    }
+    if (message.slug !== "") {
+      obj.slug = message.slug;
+    }
+    if (message.checking !== false) {
+      obj.checking = message.checking;
+    }
+    if (message.lastCheckAt !== undefined) {
+      obj.lastCheckAt = message.lastCheckAt.toISOString();
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.userAgent !== "") {
+      obj.userAgent = message.userAgent;
+    }
+    if (message.nextCheckAt !== undefined) {
+      obj.nextCheckAt = message.nextCheckAt.toISOString();
+    }
+    if (message.lastRound !== undefined) {
+      obj.lastRound = IQCheckRoundSummary.toJSON(message.lastRound);
+    }
+    if (message.recentRounds?.length) {
+      obj.recentRounds = message.recentRounds.map((e) => IQCheckRoundSummary.toJSON(e));
+    }
+    if (message.resultCount !== 0) {
+      obj.resultCount = Math.round(message.resultCount);
+    }
+    if (message.health !== IQCheckSiteHealth.IQ_CHECK_SITE_HEALTH_UNSPECIFIED) {
+      obj.health = iQCheckSiteHealthToJSON(message.health);
+    }
+    if (message.lastSuccessAt !== undefined) {
+      obj.lastSuccessAt = message.lastSuccessAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const IQCheckRoundSummary: MessageFns<IQCheckRoundSummary> = {
+  fromJSON(object: any): IQCheckRoundSummary {
+    return {
+      roundId: isSet(object.roundId)
+        ? globalThis.String(object.roundId)
+        : isSet(object.round_id)
+        ? globalThis.String(object.round_id)
+        : "",
+      requestAt: isSet(object.requestAt)
+        ? fromJsonTimestamp(object.requestAt)
+        : isSet(object.request_at)
+        ? fromJsonTimestamp(object.request_at)
+        : undefined,
+      success: isSet(object.success) ? globalThis.Number(object.success) : 0,
+      failed: isSet(object.failed) ? globalThis.Number(object.failed) : 0,
+      avgDurationMs: isSet(object.avgDurationMs)
+        ? globalThis.Number(object.avgDurationMs)
+        : isSet(object.avg_duration_ms)
+        ? globalThis.Number(object.avg_duration_ms)
+        : 0,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      promptTitle: isSet(object.promptTitle)
+        ? globalThis.String(object.promptTitle)
+        : isSet(object.prompt_title)
+        ? globalThis.String(object.prompt_title)
+        : "",
+      modelCount: isSet(object.modelCount)
+        ? globalThis.Number(object.modelCount)
+        : isSet(object.model_count)
+        ? globalThis.Number(object.model_count)
+        : 0,
+    };
+  },
+
+  toJSON(message: IQCheckRoundSummary): unknown {
+    const obj: any = {};
+    if (message.roundId !== "") {
+      obj.roundId = message.roundId;
+    }
+    if (message.requestAt !== undefined) {
+      obj.requestAt = message.requestAt.toISOString();
+    }
+    if (message.success !== 0) {
+      obj.success = Math.round(message.success);
+    }
+    if (message.failed !== 0) {
+      obj.failed = Math.round(message.failed);
+    }
+    if (message.avgDurationMs !== 0) {
+      obj.avgDurationMs = Math.round(message.avgDurationMs);
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.promptTitle !== "") {
+      obj.promptTitle = message.promptTitle;
+    }
+    if (message.modelCount !== 0) {
+      obj.modelCount = Math.round(message.modelCount);
+    }
+    return obj;
+  },
+};
+
+export const IQCheckSiteStats: MessageFns<IQCheckSiteStats> = {
+  fromJSON(object: any): IQCheckSiteStats {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      healthy: isSet(object.healthy) ? globalThis.Number(object.healthy) : 0,
+      partial: isSet(object.partial) ? globalThis.Number(object.partial) : 0,
+      failed: isSet(object.failed) ? globalThis.Number(object.failed) : 0,
+      disabled: isSet(object.disabled) ? globalThis.Number(object.disabled) : 0,
+      never: isSet(object.never) ? globalThis.Number(object.never) : 0,
+      checking: isSet(object.checking) ? globalThis.Number(object.checking) : 0,
+      modelCount: isSet(object.modelCount)
+        ? globalThis.Number(object.modelCount)
+        : isSet(object.model_count)
+        ? globalThis.Number(object.model_count)
+        : 0,
+      checksToday: isSet(object.checksToday)
+        ? globalThis.Number(object.checksToday)
+        : isSet(object.checks_today)
+        ? globalThis.Number(object.checks_today)
+        : 0,
+    };
+  },
+
+  toJSON(message: IQCheckSiteStats): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.healthy !== 0) {
+      obj.healthy = Math.round(message.healthy);
+    }
+    if (message.partial !== 0) {
+      obj.partial = Math.round(message.partial);
+    }
+    if (message.failed !== 0) {
+      obj.failed = Math.round(message.failed);
+    }
+    if (message.disabled !== 0) {
+      obj.disabled = Math.round(message.disabled);
+    }
+    if (message.never !== 0) {
+      obj.never = Math.round(message.never);
+    }
+    if (message.checking !== 0) {
+      obj.checking = Math.round(message.checking);
+    }
+    if (message.modelCount !== 0) {
+      obj.modelCount = Math.round(message.modelCount);
+    }
+    if (message.checksToday !== 0) {
+      obj.checksToday = Math.round(message.checksToday);
+    }
+    return obj;
+  },
+};
+
+export const ListIQCheckSitesRequest: MessageFns<ListIQCheckSitesRequest> = {
+  fromJSON(object: any): ListIQCheckSitesRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      filter: isSet(object.filter) ? iQCheckSiteFilterFromJSON(object.filter) : undefined,
+    };
+  },
+
+  toJSON(message: ListIQCheckSitesRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.filter !== undefined) {
+      obj.filter = iQCheckSiteFilterToJSON(message.filter);
+    }
+    return obj;
+  },
+};
+
+export const ListIQCheckSitesResponse: MessageFns<ListIQCheckSitesResponse> = {
+  fromJSON(object: any): ListIQCheckSitesResponse {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      sites: globalThis.Array.isArray(object?.sites)
+        ? object.sites.map((e: any) => IQCheckSiteInfo.fromJSON(e))
+        : [],
+      stats: isSet(object.stats) ? IQCheckSiteStats.fromJSON(object.stats) : undefined,
+    };
+  },
+
+  toJSON(message: ListIQCheckSitesResponse): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.sites?.length) {
+      obj.sites = message.sites.map((e) => IQCheckSiteInfo.toJSON(e));
+    }
+    if (message.stats !== undefined) {
+      obj.stats = IQCheckSiteStats.toJSON(message.stats);
+    }
+    return obj;
+  },
+};
+
+export const CreateIQCheckSiteRequest: MessageFns<CreateIQCheckSiteRequest> = {
+  fromJSON(object: any): CreateIQCheckSiteRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      endpoint: isSet(object.endpoint) ? globalThis.String(object.endpoint) : "",
+      apiKey: isSet(object.apiKey)
+        ? globalThis.String(object.apiKey)
+        : isSet(object.api_key)
+        ? globalThis.String(object.api_key)
+        : "",
+      protocol: isSet(object.protocol)
+        ? iQCheckProtocolFromJSON(object.protocol)
+        : IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED,
+      models: globalThis.Array.isArray(object?.models)
+        ? object.models.map((e: any) => IQCheckModelConfig.fromJSON(e))
+        : [],
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      intervalMinutes: isSet(object.intervalMinutes)
+        ? globalThis.Number(object.intervalMinutes)
+        : isSet(object.interval_minutes)
+        ? globalThis.Number(object.interval_minutes)
+        : 0,
+      maxRuns: isSet(object.maxRuns)
+        ? globalThis.Number(object.maxRuns)
+        : isSet(object.max_runs)
+        ? globalThis.Number(object.max_runs)
+        : 0,
+      userAgent: isSet(object.userAgent)
+        ? globalThis.String(object.userAgent)
+        : isSet(object.user_agent)
+        ? globalThis.String(object.user_agent)
+        : "",
+    };
+  },
+
+  toJSON(message: CreateIQCheckSiteRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.endpoint !== "") {
+      obj.endpoint = message.endpoint;
+    }
+    if (message.apiKey !== "") {
+      obj.apiKey = message.apiKey;
+    }
+    if (message.protocol !== IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED) {
+      obj.protocol = iQCheckProtocolToJSON(message.protocol);
+    }
+    if (message.models?.length) {
+      obj.models = message.models.map((e) => IQCheckModelConfig.toJSON(e));
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.intervalMinutes !== 0) {
+      obj.intervalMinutes = Math.round(message.intervalMinutes);
+    }
+    if (message.maxRuns !== 0) {
+      obj.maxRuns = Math.round(message.maxRuns);
+    }
+    if (message.userAgent !== "") {
+      obj.userAgent = message.userAgent;
+    }
+    return obj;
+  },
+};
+
+export const CreateIQCheckSiteResponse: MessageFns<CreateIQCheckSiteResponse> = {
+  fromJSON(object: any): CreateIQCheckSiteResponse {
+    return { site: isSet(object.site) ? IQCheckSiteInfo.fromJSON(object.site) : undefined };
+  },
+
+  toJSON(message: CreateIQCheckSiteResponse): unknown {
+    const obj: any = {};
+    if (message.site !== undefined) {
+      obj.site = IQCheckSiteInfo.toJSON(message.site);
+    }
+    return obj;
+  },
+};
+
+export const UpdateIQCheckSiteRequest: MessageFns<UpdateIQCheckSiteRequest> = {
+  fromJSON(object: any): UpdateIQCheckSiteRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      endpoint: isSet(object.endpoint) ? globalThis.String(object.endpoint) : "",
+      apiKey: isSet(object.apiKey)
+        ? globalThis.String(object.apiKey)
+        : isSet(object.api_key)
+        ? globalThis.String(object.api_key)
+        : "",
+      protocol: isSet(object.protocol)
+        ? iQCheckProtocolFromJSON(object.protocol)
+        : IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED,
+      models: globalThis.Array.isArray(object?.models)
+        ? object.models.map((e: any) => IQCheckModelConfig.fromJSON(e))
+        : [],
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      intervalMinutes: isSet(object.intervalMinutes)
+        ? globalThis.Number(object.intervalMinutes)
+        : isSet(object.interval_minutes)
+        ? globalThis.Number(object.interval_minutes)
+        : 0,
+      maxRuns: isSet(object.maxRuns)
+        ? globalThis.Number(object.maxRuns)
+        : isSet(object.max_runs)
+        ? globalThis.Number(object.max_runs)
+        : 0,
+      resetRunCount: isSet(object.resetRunCount)
+        ? globalThis.Boolean(object.resetRunCount)
+        : isSet(object.reset_run_count)
+        ? globalThis.Boolean(object.reset_run_count)
+        : false,
+      userAgent: isSet(object.userAgent)
+        ? globalThis.String(object.userAgent)
+        : isSet(object.user_agent)
+        ? globalThis.String(object.user_agent)
+        : "",
+    };
+  },
+
+  toJSON(message: UpdateIQCheckSiteRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.endpoint !== "") {
+      obj.endpoint = message.endpoint;
+    }
+    if (message.apiKey !== "") {
+      obj.apiKey = message.apiKey;
+    }
+    if (message.protocol !== IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED) {
+      obj.protocol = iQCheckProtocolToJSON(message.protocol);
+    }
+    if (message.models?.length) {
+      obj.models = message.models.map((e) => IQCheckModelConfig.toJSON(e));
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.intervalMinutes !== 0) {
+      obj.intervalMinutes = Math.round(message.intervalMinutes);
+    }
+    if (message.maxRuns !== 0) {
+      obj.maxRuns = Math.round(message.maxRuns);
+    }
+    if (message.resetRunCount !== false) {
+      obj.resetRunCount = message.resetRunCount;
+    }
+    if (message.userAgent !== "") {
+      obj.userAgent = message.userAgent;
+    }
+    return obj;
+  },
+};
+
+export const UpdateIQCheckSiteResponse: MessageFns<UpdateIQCheckSiteResponse> = {
+  fromJSON(object: any): UpdateIQCheckSiteResponse {
+    return { site: isSet(object.site) ? IQCheckSiteInfo.fromJSON(object.site) : undefined };
+  },
+
+  toJSON(message: UpdateIQCheckSiteResponse): unknown {
+    const obj: any = {};
+    if (message.site !== undefined) {
+      obj.site = IQCheckSiteInfo.toJSON(message.site);
+    }
+    return obj;
+  },
+};
+
+export const DeleteIQCheckSiteRequest: MessageFns<DeleteIQCheckSiteRequest> = {
+  fromJSON(object: any): DeleteIQCheckSiteRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteIQCheckSiteRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteIQCheckSiteResponse: MessageFns<DeleteIQCheckSiteResponse> = {
+  fromJSON(_: any): DeleteIQCheckSiteResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteIQCheckSiteResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const FetchIQCheckModelsRequest: MessageFns<FetchIQCheckModelsRequest> = {
+  fromJSON(object: any): FetchIQCheckModelsRequest {
+    return {
+      endpoint: isSet(object.endpoint) ? globalThis.String(object.endpoint) : "",
+      apiKey: isSet(object.apiKey)
+        ? globalThis.String(object.apiKey)
+        : isSet(object.api_key)
+        ? globalThis.String(object.api_key)
+        : "",
+      protocol: isSet(object.protocol)
+        ? iQCheckProtocolFromJSON(object.protocol)
+        : IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED,
+      siteId: isSet(object.siteId)
+        ? globalThis.String(object.siteId)
+        : isSet(object.site_id)
+        ? globalThis.String(object.site_id)
+        : "",
+      userAgent: isSet(object.userAgent)
+        ? globalThis.String(object.userAgent)
+        : isSet(object.user_agent)
+        ? globalThis.String(object.user_agent)
+        : "",
+    };
+  },
+
+  toJSON(message: FetchIQCheckModelsRequest): unknown {
+    const obj: any = {};
+    if (message.endpoint !== "") {
+      obj.endpoint = message.endpoint;
+    }
+    if (message.apiKey !== "") {
+      obj.apiKey = message.apiKey;
+    }
+    if (message.protocol !== IQCheckProtocol.IQ_CHECK_PROTOCOL_UNSPECIFIED) {
+      obj.protocol = iQCheckProtocolToJSON(message.protocol);
+    }
+    if (message.siteId !== "") {
+      obj.siteId = message.siteId;
+    }
+    if (message.userAgent !== "") {
+      obj.userAgent = message.userAgent;
+    }
+    return obj;
+  },
+};
+
+export const FetchIQCheckModelsResponse: MessageFns<FetchIQCheckModelsResponse> = {
+  fromJSON(object: any): FetchIQCheckModelsResponse {
+    return {
+      models: globalThis.Array.isArray(object?.models)
+        ? object.models.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: FetchIQCheckModelsResponse): unknown {
+    const obj: any = {};
+    if (message.models?.length) {
+      obj.models = message.models;
+    }
+    return obj;
+  },
+};
+
+export const TriggerIQCheckRequest: MessageFns<TriggerIQCheckRequest> = {
+  fromJSON(object: any): TriggerIQCheckRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: TriggerIQCheckRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const TriggerIQCheckResponse: MessageFns<TriggerIQCheckResponse> = {
+  fromJSON(object: any): TriggerIQCheckResponse {
+    return {
+      modelCount: isSet(object.modelCount)
+        ? globalThis.Number(object.modelCount)
+        : isSet(object.model_count)
+        ? globalThis.Number(object.model_count)
+        : 0,
+    };
+  },
+
+  toJSON(message: TriggerIQCheckResponse): unknown {
+    const obj: any = {};
+    if (message.modelCount !== 0) {
+      obj.modelCount = Math.round(message.modelCount);
+    }
+    return obj;
+  },
+};
+
+export const IQCheckResultInfo: MessageFns<IQCheckResultInfo> = {
+  fromJSON(object: any): IQCheckResultInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      siteId: isSet(object.siteId)
+        ? globalThis.String(object.siteId)
+        : isSet(object.site_id)
+        ? globalThis.String(object.site_id)
+        : "",
+      roundId: isSet(object.roundId)
+        ? globalThis.String(object.roundId)
+        : isSet(object.round_id)
+        ? globalThis.String(object.round_id)
+        : "",
+      model: isSet(object.model) ? globalThis.String(object.model) : "",
+      effort: isSet(object.effort) ? globalThis.String(object.effort) : "",
+      promptTitle: isSet(object.promptTitle)
+        ? globalThis.String(object.promptTitle)
+        : isSet(object.prompt_title)
+        ? globalThis.String(object.prompt_title)
+        : "",
+      promptContent: isSet(object.promptContent)
+        ? globalThis.String(object.promptContent)
+        : isSet(object.prompt_content)
+        ? globalThis.String(object.prompt_content)
+        : "",
+      responseText: isSet(object.responseText)
+        ? globalThis.String(object.responseText)
+        : isSet(object.response_text)
+        ? globalThis.String(object.response_text)
+        : "",
+      status: isSet(object.status)
+        ? iQCheckResultStatusFromJSON(object.status)
+        : IQCheckResultStatus.IQ_CHECK_RESULT_STATUS_UNSPECIFIED,
+      error: isSet(object.error) ? globalThis.String(object.error) : "",
+      durationMs: isSet(object.durationMs)
+        ? globalThis.Number(object.durationMs)
+        : isSet(object.duration_ms)
+        ? globalThis.Number(object.duration_ms)
+        : 0,
+      inputTokens: isSet(object.inputTokens)
+        ? globalThis.Number(object.inputTokens)
+        : isSet(object.input_tokens)
+        ? globalThis.Number(object.input_tokens)
+        : 0,
+      outputTokens: isSet(object.outputTokens)
+        ? globalThis.Number(object.outputTokens)
+        : isSet(object.output_tokens)
+        ? globalThis.Number(object.output_tokens)
+        : 0,
+      requestAt: isSet(object.requestAt)
+        ? fromJsonTimestamp(object.requestAt)
+        : isSet(object.request_at)
+        ? fromJsonTimestamp(object.request_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: IQCheckResultInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.siteId !== "") {
+      obj.siteId = message.siteId;
+    }
+    if (message.roundId !== "") {
+      obj.roundId = message.roundId;
+    }
+    if (message.model !== "") {
+      obj.model = message.model;
+    }
+    if (message.effort !== "") {
+      obj.effort = message.effort;
+    }
+    if (message.promptTitle !== "") {
+      obj.promptTitle = message.promptTitle;
+    }
+    if (message.promptContent !== "") {
+      obj.promptContent = message.promptContent;
+    }
+    if (message.responseText !== "") {
+      obj.responseText = message.responseText;
+    }
+    if (message.status !== IQCheckResultStatus.IQ_CHECK_RESULT_STATUS_UNSPECIFIED) {
+      obj.status = iQCheckResultStatusToJSON(message.status);
+    }
+    if (message.error !== "") {
+      obj.error = message.error;
+    }
+    if (message.durationMs !== 0) {
+      obj.durationMs = Math.round(message.durationMs);
+    }
+    if (message.inputTokens !== 0) {
+      obj.inputTokens = Math.round(message.inputTokens);
+    }
+    if (message.outputTokens !== 0) {
+      obj.outputTokens = Math.round(message.outputTokens);
+    }
+    if (message.requestAt !== undefined) {
+      obj.requestAt = message.requestAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const PublicIQCheckSiteInfo: MessageFns<PublicIQCheckSiteInfo> = {
+  fromJSON(object: any): PublicIQCheckSiteInfo {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      models: globalThis.Array.isArray(object?.models)
+        ? object.models.map((e: any) => IQCheckModelConfig.fromJSON(e))
+        : [],
+      intervalMinutes: isSet(object.intervalMinutes)
+        ? globalThis.Number(object.intervalMinutes)
+        : isSet(object.interval_minutes)
+        ? globalThis.Number(object.interval_minutes)
+        : 0,
+      lastCheckAt: isSet(object.lastCheckAt)
+        ? fromJsonTimestamp(object.lastCheckAt)
+        : isSet(object.last_check_at)
+        ? fromJsonTimestamp(object.last_check_at)
+        : undefined,
+      stats: isSet(object.stats) ? PublicIQCheckStats.fromJSON(object.stats) : undefined,
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      lastRound: isSet(object.lastRound)
+        ? IQCheckRoundSummary.fromJSON(object.lastRound)
+        : isSet(object.last_round)
+        ? IQCheckRoundSummary.fromJSON(object.last_round)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PublicIQCheckSiteInfo): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.models?.length) {
+      obj.models = message.models.map((e) => IQCheckModelConfig.toJSON(e));
+    }
+    if (message.intervalMinutes !== 0) {
+      obj.intervalMinutes = Math.round(message.intervalMinutes);
+    }
+    if (message.lastCheckAt !== undefined) {
+      obj.lastCheckAt = message.lastCheckAt.toISOString();
+    }
+    if (message.stats !== undefined) {
+      obj.stats = PublicIQCheckStats.toJSON(message.stats);
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.lastRound !== undefined) {
+      obj.lastRound = IQCheckRoundSummary.toJSON(message.lastRound);
+    }
+    return obj;
+  },
+};
+
+export const PublicIQCheckStats: MessageFns<PublicIQCheckStats> = {
+  fromJSON(object: any): PublicIQCheckStats {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      success: isSet(object.success) ? globalThis.Number(object.success) : 0,
+      avgDurationMs: isSet(object.avgDurationMs)
+        ? globalThis.Number(object.avgDurationMs)
+        : isSet(object.avg_duration_ms)
+        ? globalThis.Number(object.avg_duration_ms)
+        : 0,
+      last7dTotal: isSet(object.last7dTotal)
+        ? globalThis.Number(object.last7dTotal)
+        : isSet(object.last7d_total)
+        ? globalThis.Number(object.last7d_total)
+        : 0,
+      last7dSuccess: isSet(object.last7dSuccess)
+        ? globalThis.Number(object.last7dSuccess)
+        : isSet(object.last7d_success)
+        ? globalThis.Number(object.last7d_success)
+        : 0,
+      models: globalThis.Array.isArray(object?.models)
+        ? object.models.map((e: any) => PublicIQCheckModelCount.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PublicIQCheckStats): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.success !== 0) {
+      obj.success = Math.round(message.success);
+    }
+    if (message.avgDurationMs !== 0) {
+      obj.avgDurationMs = Math.round(message.avgDurationMs);
+    }
+    if (message.last7dTotal !== 0) {
+      obj.last7dTotal = Math.round(message.last7dTotal);
+    }
+    if (message.last7dSuccess !== 0) {
+      obj.last7dSuccess = Math.round(message.last7dSuccess);
+    }
+    if (message.models?.length) {
+      obj.models = message.models.map((e) => PublicIQCheckModelCount.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const PublicIQCheckModelCount: MessageFns<PublicIQCheckModelCount> = {
+  fromJSON(object: any): PublicIQCheckModelCount {
+    return {
+      model: isSet(object.model) ? globalThis.String(object.model) : "",
+      count: isSet(object.count) ? globalThis.Number(object.count) : 0,
+    };
+  },
+
+  toJSON(message: PublicIQCheckModelCount): unknown {
+    const obj: any = {};
+    if (message.model !== "") {
+      obj.model = message.model;
+    }
+    if (message.count !== 0) {
+      obj.count = Math.round(message.count);
+    }
+    return obj;
+  },
+};
+
+export const PublicIQCheckSiteRequest: MessageFns<PublicIQCheckSiteRequest> = {
+  fromJSON(object: any): PublicIQCheckSiteRequest {
+    return { slug: isSet(object.slug) ? globalThis.String(object.slug) : "" };
+  },
+
+  toJSON(message: PublicIQCheckSiteRequest): unknown {
+    const obj: any = {};
+    if (message.slug !== "") {
+      obj.slug = message.slug;
+    }
+    return obj;
+  },
+};
+
+export const PublicIQCheckSiteResponse: MessageFns<PublicIQCheckSiteResponse> = {
+  fromJSON(object: any): PublicIQCheckSiteResponse {
+    return { site: isSet(object.site) ? PublicIQCheckSiteInfo.fromJSON(object.site) : undefined };
+  },
+
+  toJSON(message: PublicIQCheckSiteResponse): unknown {
+    const obj: any = {};
+    if (message.site !== undefined) {
+      obj.site = PublicIQCheckSiteInfo.toJSON(message.site);
+    }
+    return obj;
+  },
+};
+
+export const PublicIQCheckResultsRequest: MessageFns<PublicIQCheckResultsRequest> = {
+  fromJSON(object: any): PublicIQCheckResultsRequest {
+    return {
+      slug: isSet(object.slug) ? globalThis.String(object.slug) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      model: isSet(object.model) ? globalThis.String(object.model) : undefined,
+      resultId: isSet(object.resultId)
+        ? globalThis.String(object.resultId)
+        : isSet(object.result_id)
+        ? globalThis.String(object.result_id)
+        : undefined,
+    };
+  },
+
+  toJSON(message: PublicIQCheckResultsRequest): unknown {
+    const obj: any = {};
+    if (message.slug !== "") {
+      obj.slug = message.slug;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.model !== undefined) {
+      obj.model = message.model;
+    }
+    if (message.resultId !== undefined) {
+      obj.resultId = message.resultId;
+    }
+    return obj;
+  },
+};
+
+export const PublicIQCheckResultsResponse: MessageFns<PublicIQCheckResultsResponse> = {
+  fromJSON(object: any): PublicIQCheckResultsResponse {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      results: globalThis.Array.isArray(object?.results)
+        ? object.results.map((e: any) => IQCheckResultInfo.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: PublicIQCheckResultsResponse): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.results?.length) {
+      obj.results = message.results.map((e) => IQCheckResultInfo.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

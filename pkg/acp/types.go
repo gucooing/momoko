@@ -38,14 +38,19 @@ func IsAuthRequired(err error) bool {
 
 // 方法名。
 const (
-	MethodInitialize        = "initialize"
-	MethodSessionNew        = "session/new"
-	MethodSessionResume     = "session/resume"
+	MethodInitialize    = "initialize"
+	MethodSessionNew    = "session/new"
+	MethodSessionResume = "session/resume"
+	// MethodSessionLoad v1：打开已有会话，Agent 先用 session/update 把整段对话重放一遍再回复
+	MethodSessionLoad = "session/load"
+	// MethodSessionList 列出 Agent 自己的会话
+	MethodSessionList       = "session/list"
 	MethodSessionFork       = "session/fork"
 	MethodSessionClose      = "session/close"
 	MethodSessionPrompt     = "session/prompt"
 	MethodSessionCancel     = "session/cancel"
 	MethodSessionSetConfig  = "session/set_config_option"
+	MethodSessionSetMode    = "session/set_mode"
 	MethodSessionUpdate     = "session/update"
 	MethodRequestPermission = "session/request_permission"
 	// MethodElicitationCreate Agent 要人填一张表（Claude 的 AskUserQuestion 就是这个）；Momoko 只声明了 form 一种。
@@ -69,6 +74,7 @@ const (
 	UpdatePlan              = "plan"
 	UpdateAvailableCommands = "available_commands_update"
 	UpdateConfigOption      = "config_option_update"
+	UpdateCurrentMode       = "current_mode_update"
 	UpdateSessionInfo       = "session_info_update"
 	UpdateUsage             = "usage_update"
 	UpdateNotice            = "notice"
@@ -177,14 +183,16 @@ type McpCapabilities struct {
 
 // SessionCapabilities v1：需要声明才能用的会话能力，字段出现就表示支持。
 type SessionCapabilities struct {
-	AdditionalDirectories Marker `json:"additionalDirectories,omitempty"`
 	Fork                  Marker `json:"fork,omitempty"`
 	Resume                Marker `json:"resume,omitempty"`
 	Close                 Marker `json:"close,omitempty"`
 	Subagents             Marker `json:"subagents,omitempty"`
+	List                  Marker `json:"list,omitempty"`
 }
 
 type AgentCapabilities struct {
+	// LoadSession 能用 session/load 打开已有会话（会重放整段对话）
+	LoadSession         bool                `json:"loadSession"`
 	PromptCapabilities  PromptCapabilities  `json:"promptCapabilities"`
 	McpCapabilities     McpCapabilities     `json:"mcpCapabilities"`
 	SessionCapabilities SessionCapabilities `json:"sessionCapabilities"`
@@ -204,7 +212,6 @@ type AgentCapabilitiesV2 struct {
 			Stdio Marker `json:"stdio"`
 			HTTP  Marker `json:"http"`
 		} `json:"mcp"`
-		AdditionalDirectories Marker `json:"additionalDirectories"`
 		Fork                  Marker `json:"fork"`
 	} `json:"session"`
 }
@@ -217,15 +224,25 @@ type InitializeResponse struct {
 	// v2
 	Info         *Implementation     `json:"info,omitempty"`
 	Capabilities AgentCapabilitiesV2 `json:"capabilities"`
+	// 要登录的 Agent 给的登录方式；没有表示不用登录
+	AuthMethods []AuthMethod `json:"authMethods,omitempty"`
+}
+
+// AuthMethod Agent 给的一种登录方式。
+type AuthMethod struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
 }
 
 // Features 不分版本的 Agent 能力。
 type Features struct {
 	Image, Audio, EmbeddedContext bool
 	McpHTTP, McpSSE               bool
-	AdditionalDirs                bool
 	Fork, Resume, Close           bool
-	Subagents                     bool
+	// Load 能打开已有会话并重放整段对话（v1 的 session/load）；List 能列出会话
+	Load, List bool
+	Subagents  bool
 	// ToolCancel v2：可以只停一个工具调用或终端（还要看那一项自己声明了没有）。
 	ToolCancel bool
 }
@@ -245,11 +262,12 @@ func (r *InitializeResponse) Features() Features {
 		return Features{
 			Image: c.PromptCapabilities.Image, Audio: c.PromptCapabilities.Audio, EmbeddedContext: c.PromptCapabilities.EmbeddedContext,
 			McpHTTP: c.McpCapabilities.HTTP, McpSSE: c.McpCapabilities.SSE,
-			AdditionalDirs: c.SessionCapabilities.AdditionalDirectories != nil,
 			Fork:           c.SessionCapabilities.Fork != nil,
 			Resume:         c.SessionCapabilities.Resume != nil,
 			Close:          c.SessionCapabilities.Close != nil,
 			Subagents:      c.SessionCapabilities.Subagents != nil,
+			Load:           c.LoadSession,
+			List:           c.SessionCapabilities.List != nil,
 		}
 	}
 	s := r.Capabilities.Session
@@ -257,12 +275,12 @@ func (r *InitializeResponse) Features() Features {
 		return Features{}
 	}
 	f := Features{
-		AdditionalDirs: s.AdditionalDirectories != nil,
 		Fork:           s.Fork != nil,
 		Resume:         true,
 		Close:          true,
 		Subagents:      true,
 		ToolCancel:     true,
+		List:           true,
 	}
 	if p := s.Prompt; p != nil {
 		f.Image, f.Audio, f.EmbeddedContext = p.Image != nil, p.Audio != nil, p.EmbeddedContext != nil
@@ -328,7 +346,6 @@ func (m McpServer) MarshalJSON() ([]byte, error) {
 // SessionSetup 新建、恢复、复刻会话时共用的参数（两个版本一样；v1 要求 mcpServers 一定出现）。
 type SessionSetup struct {
 	Cwd                   string      `json:"cwd"`
-	AdditionalDirectories []string    `json:"additionalDirectories,omitempty"`
 	McpServers            []McpServer `json:"mcpServers"`
 	Meta                  Meta        `json:"_meta,omitempty"`
 }
@@ -337,7 +354,7 @@ type NewSessionRequest struct {
 	SessionSetup
 }
 
-// ExistingSessionRequest 恢复、复刻一个已有会话。v2 的恢复不带 replayFrom：Momoko 自己存着对话，不要 Agent 重放。
+// ExistingSessionRequest 打开、恢复、复刻一个已有会话。
 type ExistingSessionRequest struct {
 	SessionID string `json:"sessionId"`
 	SessionSetup
@@ -417,11 +434,31 @@ func (o *ConfigOption) Values() []ConfigValue {
 	return out
 }
 
-// SessionState 会话建立时 Agent 给出的状态：会话 id（恢复时没有）、配置项，v2 还有斜杠命令。
+// SessionState 会话建立时 Agent 给出的状态：会话 id（恢复时没有）、配置项、模式，v2 还有斜杠命令。
 type SessionState struct {
 	SessionID         string             `json:"sessionId,omitempty"`
 	ConfigOptions     []ConfigOption     `json:"configOptions,omitempty"`
+	Modes             *SessionModeState  `json:"modes,omitempty"`
 	AvailableCommands []AvailableCommand `json:"availableCommands,omitempty"`
+}
+
+// SessionModeState 会话的模式：现在用的和能选的。
+type SessionModeState struct {
+	CurrentModeID  string        `json:"currentModeId"`
+	AvailableModes []SessionMode `json:"availableModes"`
+}
+
+// SessionMode Agent 给的一种模式。
+type SessionMode struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description,omitempty"`
+}
+
+// SetModeRequest session/set_mode。
+type SetModeRequest struct {
+	SessionID string `json:"sessionId"`
+	ModeID    string `json:"modeId"`
 }
 
 // SetConfigOptionRequest Type 是 v2 才要的（select 的值是 "id"），v1 不带。
@@ -480,6 +517,28 @@ func TextBlock(text string) ContentBlock {
 type PromptRequest struct {
 	SessionID string         `json:"sessionId"`
 	Prompt    []ContentBlock `json:"prompt"`
+	// MessageID 这条用户消息的 id（客户端定）；支持消息 id 的 Agent 重放对话时带回来
+	MessageID string `json:"messageId,omitempty"`
+}
+
+// ListSessionsRequest session/list：只要这个目录里的；Cursor 是上一页给的 NextCursor。
+type ListSessionsRequest struct {
+	Cwd    string `json:"cwd,omitempty"`
+	Cursor string `json:"cursor,omitempty"`
+}
+
+// SessionInfo session/list 里的一个会话。
+type SessionInfo struct {
+	SessionID string `json:"sessionId"`
+	Cwd       string `json:"cwd"`
+	Title     string `json:"title,omitempty"`
+	// UpdatedAt ISO 8601
+	UpdatedAt string `json:"updatedAt,omitempty"`
+}
+
+type ListSessionsResponse struct {
+	Sessions   []SessionInfo `json:"sessions"`
+	NextCursor string        `json:"nextCursor,omitempty"`
 }
 
 // Usage 一轮的 token 用量。InputTokens 不含缓存命中和缓存写入。
@@ -618,6 +677,8 @@ type SessionUpdate struct {
 
 	AvailableCommands []AvailableCommand `json:"availableCommands,omitempty"`
 	ConfigOptions     []ConfigOption     `json:"configOptions,omitempty"`
+	// current_mode_update：Agent 换了模式
+	CurrentModeID string `json:"currentModeId,omitempty"`
 
 	// 上下文用量
 	Used *int64 `json:"used,omitempty"`

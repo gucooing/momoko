@@ -23,6 +23,43 @@ export enum DatabaseType {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function databaseTypeFromJSON(object: any): DatabaseType {
+  switch (object) {
+    case 0:
+    case "DatabaseType_Unspecified":
+      return DatabaseType.DatabaseType_Unspecified;
+    case 1:
+    case "DatabaseType_SQLite":
+      return DatabaseType.DatabaseType_SQLite;
+    case 2:
+    case "DatabaseType_MySQL":
+      return DatabaseType.DatabaseType_MySQL;
+    case 3:
+    case "DatabaseType_PostgreSQL":
+      return DatabaseType.DatabaseType_PostgreSQL;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return DatabaseType.UNRECOGNIZED;
+  }
+}
+
+export function databaseTypeToJSON(object: DatabaseType): string {
+  switch (object) {
+    case DatabaseType.DatabaseType_Unspecified:
+      return "DatabaseType_Unspecified";
+    case DatabaseType.DatabaseType_SQLite:
+      return "DatabaseType_SQLite";
+    case DatabaseType.DatabaseType_MySQL:
+      return "DatabaseType_MySQL";
+    case DatabaseType.DatabaseType_PostgreSQL:
+      return "DatabaseType_PostgreSQL";
+    case DatabaseType.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 初始化数据库配置 */
 export interface InitializeDatabaseConfig {
   /** 数据库类型 */
@@ -107,4 +144,252 @@ export interface TestInitializeDatabaseResponse {
   tableCount: number;
   /** SQLite 实际使用的数据库文件路径（已补全默认值）；其它类型为空 */
   sqlitePath: string;
+}
+
+export const InitializeDatabaseConfig: MessageFns<InitializeDatabaseConfig> = {
+  fromJSON(object: any): InitializeDatabaseConfig {
+    return {
+      type: isSet(object.type) ? databaseTypeFromJSON(object.type) : DatabaseType.DatabaseType_Unspecified,
+      sqlitePath: isSet(object.sqlitePath)
+        ? globalThis.String(object.sqlitePath)
+        : isSet(object.sqlite_path)
+        ? globalThis.String(object.sqlite_path)
+        : "",
+      address: isSet(object.address) ? globalThis.String(object.address) : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      databaseName: isSet(object.databaseName)
+        ? globalThis.String(object.databaseName)
+        : isSet(object.database_name)
+        ? globalThis.String(object.database_name)
+        : "",
+    };
+  },
+
+  toJSON(message: InitializeDatabaseConfig): unknown {
+    const obj: any = {};
+    if (message.type !== DatabaseType.DatabaseType_Unspecified) {
+      obj.type = databaseTypeToJSON(message.type);
+    }
+    if (message.sqlitePath !== "") {
+      obj.sqlitePath = message.sqlitePath;
+    }
+    if (message.address !== "") {
+      obj.address = message.address;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.databaseName !== "") {
+      obj.databaseName = message.databaseName;
+    }
+    return obj;
+  },
+};
+
+export const InitializeAdminUser: MessageFns<InitializeAdminUser> = {
+  fromJSON(object: any): InitializeAdminUser {
+    return {
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: InitializeAdminUser): unknown {
+    const obj: any = {};
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+};
+
+export const InitializeStatusRequest: MessageFns<InitializeStatusRequest> = {
+  fromJSON(_: any): InitializeStatusRequest {
+    return {};
+  },
+
+  toJSON(_: InitializeStatusRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const InitializeStatusResponse: MessageFns<InitializeStatusResponse> = {
+  fromJSON(object: any): InitializeStatusResponse {
+    return {
+      initialized: isSet(object.initialized) ? globalThis.Boolean(object.initialized) : false,
+      supportedDatabaseTypes: globalThis.Array.isArray(object?.supportedDatabaseTypes)
+        ? object.supportedDatabaseTypes.map((e: any) => databaseTypeFromJSON(e))
+        : globalThis.Array.isArray(object?.supported_database_types)
+        ? object.supported_database_types.map((e: any) =>
+          databaseTypeFromJSON(e)
+        )
+        : [],
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      hostname: isSet(object.hostname) ? globalThis.String(object.hostname) : "",
+      defaultSqlitePath: isSet(object.defaultSqlitePath)
+        ? globalThis.String(object.defaultSqlitePath)
+        : isSet(object.default_sqlite_path)
+        ? globalThis.String(object.default_sqlite_path)
+        : "",
+    };
+  },
+
+  toJSON(message: InitializeStatusResponse): unknown {
+    const obj: any = {};
+    if (message.initialized !== false) {
+      obj.initialized = message.initialized;
+    }
+    if (message.supportedDatabaseTypes?.length) {
+      obj.supportedDatabaseTypes = message.supportedDatabaseTypes.map((e) => databaseTypeToJSON(e));
+    }
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.hostname !== "") {
+      obj.hostname = message.hostname;
+    }
+    if (message.defaultSqlitePath !== "") {
+      obj.defaultSqlitePath = message.defaultSqlitePath;
+    }
+    return obj;
+  },
+};
+
+export const ConfirmInitializeRequest: MessageFns<ConfirmInitializeRequest> = {
+  fromJSON(object: any): ConfirmInitializeRequest {
+    return {
+      database: isSet(object.database) ? InitializeDatabaseConfig.fromJSON(object.database) : undefined,
+      admin: isSet(object.admin) ? InitializeAdminUser.fromJSON(object.admin) : undefined,
+    };
+  },
+
+  toJSON(message: ConfirmInitializeRequest): unknown {
+    const obj: any = {};
+    if (message.database !== undefined) {
+      obj.database = InitializeDatabaseConfig.toJSON(message.database);
+    }
+    if (message.admin !== undefined) {
+      obj.admin = InitializeAdminUser.toJSON(message.admin);
+    }
+    return obj;
+  },
+};
+
+export const ConfirmInitializeResponse: MessageFns<ConfirmInitializeResponse> = {
+  fromJSON(object: any): ConfirmInitializeResponse {
+    return {
+      initialized: isSet(object.initialized) ? globalThis.Boolean(object.initialized) : false,
+      restartRequired: isSet(object.restartRequired)
+        ? globalThis.Boolean(object.restartRequired)
+        : isSet(object.restart_required)
+        ? globalThis.Boolean(object.restart_required)
+        : false,
+    };
+  },
+
+  toJSON(message: ConfirmInitializeResponse): unknown {
+    const obj: any = {};
+    if (message.initialized !== false) {
+      obj.initialized = message.initialized;
+    }
+    if (message.restartRequired !== false) {
+      obj.restartRequired = message.restartRequired;
+    }
+    return obj;
+  },
+};
+
+export const TestInitializeDatabaseRequest: MessageFns<TestInitializeDatabaseRequest> = {
+  fromJSON(object: any): TestInitializeDatabaseRequest {
+    return { database: isSet(object.database) ? InitializeDatabaseConfig.fromJSON(object.database) : undefined };
+  },
+
+  toJSON(message: TestInitializeDatabaseRequest): unknown {
+    const obj: any = {};
+    if (message.database !== undefined) {
+      obj.database = InitializeDatabaseConfig.toJSON(message.database);
+    }
+    return obj;
+  },
+};
+
+export const TestInitializeDatabaseResponse: MessageFns<TestInitializeDatabaseResponse> = {
+  fromJSON(object: any): TestInitializeDatabaseResponse {
+    return {
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : false,
+      serverVersion: isSet(object.serverVersion)
+        ? globalThis.String(object.serverVersion)
+        : isSet(object.server_version)
+        ? globalThis.String(object.server_version)
+        : "",
+      latencyMs: isSet(object.latencyMs)
+        ? globalThis.Number(object.latencyMs)
+        : isSet(object.latency_ms)
+        ? globalThis.Number(object.latency_ms)
+        : 0,
+      databaseExists: isSet(object.databaseExists)
+        ? globalThis.Boolean(object.databaseExists)
+        : isSet(object.database_exists)
+        ? globalThis.Boolean(object.database_exists)
+        : false,
+      tableCount: isSet(object.tableCount)
+        ? globalThis.Number(object.tableCount)
+        : isSet(object.table_count)
+        ? globalThis.Number(object.table_count)
+        : 0,
+      sqlitePath: isSet(object.sqlitePath)
+        ? globalThis.String(object.sqlitePath)
+        : isSet(object.sqlite_path)
+        ? globalThis.String(object.sqlite_path)
+        : "",
+    };
+  },
+
+  toJSON(message: TestInitializeDatabaseResponse): unknown {
+    const obj: any = {};
+    if (message.success !== false) {
+      obj.success = message.success;
+    }
+    if (message.serverVersion !== "") {
+      obj.serverVersion = message.serverVersion;
+    }
+    if (message.latencyMs !== 0) {
+      obj.latencyMs = Math.round(message.latencyMs);
+    }
+    if (message.databaseExists !== false) {
+      obj.databaseExists = message.databaseExists;
+    }
+    if (message.tableCount !== 0) {
+      obj.tableCount = Math.round(message.tableCount);
+    }
+    if (message.sqlitePath !== "") {
+      obj.sqlitePath = message.sqlitePath;
+    }
+    return obj;
+  },
+};
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

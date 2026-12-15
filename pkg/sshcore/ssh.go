@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"crypto/rsa"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -15,9 +14,6 @@ import (
 	"time"
 
 	"golang.org/x/crypto/ssh"
-	"golang.org/x/net/websocket"
-
-	"momoko/pkg/termws"
 )
 
 const (
@@ -26,11 +22,6 @@ const (
 	defaultDialTimeout = 10 * time.Second
 	defaultCols        = 120
 	defaultRows        = 32
-	wsPingInterval     = 20 * time.Second
-	// latencyInterval 终端会话中测量 momoko → SSH 服务端往返延迟的间隔。
-	latencyInterval = 5 * time.Second
-	// latencyQueryKey 握手 URL 带 latency=1 的客户端才会收到延迟控制帧。
-	latencyQueryKey = "latency"
 )
 
 type Config struct {
@@ -46,14 +37,6 @@ type Config struct {
 
 type TestResult struct {
 	Fingerprint string
-}
-
-// ServerControl 是服务端发往浏览器的控制帧（以 WebSocket 二进制帧发送，终端输出始终是文本帧）。
-// 控制帧需客户端在握手 URL 中声明（如 latency=1）才发送：不认识控制帧的旧前端会把二进制帧当终端输出写出来。
-//   - {"type":"latency","ms":42}：momoko 到 SSH 服务端的往返延迟（keepalive 请求测得）
-type ServerControl struct {
-	Type string `json:"type"`
-	Ms   int64  `json:"ms,omitempty"`
 }
 
 // KeyType 解析私钥并返回简短的算法描述（ed25519、rsa-4096、ecdsa-256 …）；解析失败返回空串。
@@ -98,204 +81,85 @@ func Test(ctx context.Context, cfg Config) (*TestResult, error) {
 	return &TestResult{Fingerprint: fingerprint}, nil
 }
 
-func ServeWebSocket(conn *websocket.Conn, cfg Config) error {
+// Shell 远端主机上一个交互式 shell。
+type Shell struct {
+	client  *ssh.Client
+	session *ssh.Session
+	stdin   io.WriteCloser
+	output  io.Reader
+	done    chan struct{}
+	close   sync.Once
+}
+
+// Open 连接主机并在伪终端里启动登录 shell。
+func Open(ctx context.Context, cfg Config) (*Shell, error) {
 	timeout := cfg.Timeout
 	if timeout <= 0 {
 		timeout = defaultDialTimeout
 	}
-	dialCtx, cancelDial := context.WithTimeout(context.Background(), timeout)
-	defer cancelDial()
-
+	dialCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
 	client, err := dial(dialCtx, cfg, nil)
 	if err != nil {
-		_ = websocket.Message.Send(conn, fmt.Sprintf("[system] SSH 连接失败: %v\r\n", err))
-		return err
+		return nil, fmt.Errorf("SSH 连接失败: %w", err)
 	}
-
 	session, err := client.NewSession()
 	if err != nil {
 		_ = client.Close()
-		_ = websocket.Message.Send(conn, fmt.Sprintf("[system] SSH 会话创建失败: %v\r\n", err))
-		return err
+		return nil, fmt.Errorf("SSH 会话创建失败: %w", err)
 	}
-
-	var stopSSHOnce sync.Once
-	stopSSH := func() {
-		stopSSHOnce.Do(func() {
-			_ = session.Close()
-			_ = client.Close()
-		})
+	sh, err := startShell(client, session)
+	if err != nil {
+		_ = session.Close()
+		_ = client.Close()
+		return nil, err
 	}
-	defer stopSSH()
+	return sh, nil
+}
 
+func startShell(client *ssh.Client, session *ssh.Session) (*Shell, error) {
 	stdin, err := session.StdinPipe()
 	if err != nil {
-		return err
+		return nil, err
 	}
-	stdout, err := session.StdoutPipe()
-	if err != nil {
-		return err
-	}
-	stderr, err := session.StderrPipe()
-	if err != nil {
-		return err
-	}
-
+	// 标准输出和标准错误合成一路，按到达的顺序交给终端
+	reader, writer := io.Pipe()
+	session.Stdout = writer
+	session.Stderr = writer
 	if err := session.RequestPty("xterm-256color", defaultRows, defaultCols, ssh.TerminalModes{
 		ssh.ECHO:          1,
 		ssh.TTY_OP_ISPEED: 14400,
 		ssh.TTY_OP_OSPEED: 14400,
 	}); err != nil {
-		return err
+		return nil, err
 	}
 	if err := session.Shell(); err != nil {
-		return err
+		return nil, err
 	}
-
-	var sendMu sync.Mutex
-	sendText := func(text string) error {
-		sendMu.Lock()
-		defer sendMu.Unlock()
-		return websocket.Message.Send(conn, text)
-	}
-	sendControl := func(control ServerControl) error {
-		payload, err := json.Marshal(control)
-		if err != nil {
-			return err
-		}
-		sendMu.Lock()
-		defer sendMu.Unlock()
-		return websocket.Message.Send(conn, payload)
-	}
-	sendPing := func() error {
-		sendMu.Lock()
-		defer sendMu.Unlock()
-
-		payloadType := conn.PayloadType
-		conn.PayloadType = websocket.PingFrame
-		defer func() {
-			conn.PayloadType = payloadType
-		}()
-
-		_, err := conn.Write(nil)
-		return err
-	}
-
-	done := make(chan struct{})
-	var doneOnce sync.Once
-	closeDone := func() {
-		doneOnce.Do(func() {
-			close(done)
-			_ = conn.Close()
-			stopSSH()
-		})
-	}
-
-	copyOutput := func(r io.Reader) {
-		buf := make([]byte, 4096)
-		pending := 0 // 上一次读到末尾、尚不完整的 UTF-8 字节数（已移到 buf 开头）
-		for {
-			n, err := r.Read(buf[pending:])
-			n += pending
-			if n > 0 {
-				// 文本帧必须是合法 UTF-8：被缓冲区截断的多字节字符留到下一次一起发送
-				cut := termws.UTF8Boundary(buf[:n])
-				if err != nil {
-					cut = n
-				}
-				if cut > 0 {
-					if sendErr := sendText(string(buf[:cut])); sendErr != nil {
-						closeDone()
-						return
-					}
-				}
-				pending = copy(buf, buf[cut:n])
-			}
-			if err != nil {
-				return
-			}
-		}
-	}
-
-	go copyOutput(stdout)
-	go copyOutput(stderr)
-
+	sh := &Shell{client: client, session: session, stdin: stdin, output: reader, done: make(chan struct{})}
 	go func() {
 		err := session.Wait()
 		if err != nil {
-			_ = sendText(fmt.Sprintf("\r\n[SSH] 会话已结束: %v\r\n", err))
-		} else {
-			_ = sendText("\r\n[SSH] 会话已结束\r\n")
+			_, _ = fmt.Fprintf(writer, "\r\n[SSH] 会话已结束: %v\r\n", err)
 		}
-		closeDone()
+		_ = writer.Close()
+		close(sh.done)
+		sh.Close()
 	}()
-
-	if wantsLatency(conn) {
-		go reportLatency(client, done, sendControl)
-	}
-
-	go func() {
-		pingTicker := time.NewTicker(wsPingInterval)
-		defer pingTicker.Stop()
-
-		for {
-			select {
-			case <-done:
-				return
-			case <-pingTicker.C:
-				if err := sendPing(); err != nil {
-					closeDone()
-					return
-				}
-			}
-		}
-	}()
-
-	for {
-		var input string
-		if err := websocket.Message.Receive(conn, &input); err != nil {
-			closeDone()
-			return nil
-		}
-		if resize, ok := termws.ParseResize(input); ok {
-			_ = session.WindowChange(resize.Rows, resize.Cols)
-			continue
-		}
-		if _, err := io.WriteString(stdin, input); err != nil {
-			_ = sendText(fmt.Sprintf("\r\n[SSH] 输入写入失败: %v\r\n", err))
-			closeDone()
-			return nil
-		}
-	}
+	return sh, nil
 }
 
-// wantsLatency 判断客户端是否在握手 URL 中订阅了延迟控制帧。
-func wantsLatency(conn *websocket.Conn) bool {
-	req := conn.Request()
-	return req != nil && req.URL != nil && req.URL.Query().Get(latencyQueryKey) == "1"
-}
+func (s *Shell) Read(p []byte) (int, error)  { return s.output.Read(p) }
+func (s *Shell) Write(p []byte) (int, error) { return s.stdin.Write(p) }
+func (s *Shell) Resize(cols, rows int) error { return s.session.WindowChange(rows, cols) }
+func (s *Shell) Done() <-chan struct{}       { return s.done }
 
-// reportLatency 按 latencyInterval 测量 momoko → SSH 服务端往返延迟并以控制帧推送，直到 done 关闭。
-func reportLatency(client *ssh.Client, done <-chan struct{}, sendControl func(ServerControl) error) {
-	measure := func() {
-		started := time.Now()
-		// keepalive 请求：OpenSSH 等服务端会回复（成功或失败均可），往返即为延迟
-		if _, _, err := client.SendRequest("keepalive@openssh.com", true, nil); err != nil {
-			return
-		}
-		_ = sendControl(ServerControl{Type: "latency", Ms: max(time.Since(started).Milliseconds(), 1)})
-	}
-	measure()
-	ticker := time.NewTicker(latencyInterval)
-	defer ticker.Stop()
-	for {
-		select {
-		case <-done:
-			return
-		case <-ticker.C:
-			measure()
-		}
-	}
+// Close 断开会话和连接。
+func (s *Shell) Close() {
+	s.close.Do(func() {
+		_ = s.session.Close()
+		_ = s.client.Close()
+	})
 }
 
 func dial(ctx context.Context, cfg Config, captureFingerprint func(string)) (*ssh.Client, error) {

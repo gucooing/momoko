@@ -128,7 +128,7 @@ type PassportServiceClient interface {
 	SetPassportEmailLogin(ctx context.Context, in *SetPassportEmailLoginRequest, opts ...grpc.CallOption) (*PassportMe, error)
 	// 开始设置两步验证：生成密钥与二维码（确认前不生效）
 	SetupPassportTotp(ctx context.Context, in *PassportEmpty, opts ...grpc.CallOption) (*SetupPassportTotpResponse, error)
-	// 输入身份验证器的验证码确认开启，返回恢复码（只显示这一次）
+	// 输入当前密码与身份验证器的验证码确认开启，返回恢复码（只显示这一次）
 	EnablePassportTotp(ctx context.Context, in *EnablePassportTotpRequest, opts ...grpc.CallOption) (*PassportRecoveryCodes, error)
 	// 关闭两步验证（需要密码与验证码）
 	DisablePassportTotp(ctx context.Context, in *DisablePassportTotpRequest, opts ...grpc.CallOption) (*PassportMe, error)
@@ -751,7 +751,7 @@ type PassportServiceServer interface {
 	SetPassportEmailLogin(context.Context, *SetPassportEmailLoginRequest) (*PassportMe, error)
 	// 开始设置两步验证：生成密钥与二维码（确认前不生效）
 	SetupPassportTotp(context.Context, *PassportEmpty) (*SetupPassportTotpResponse, error)
-	// 输入身份验证器的验证码确认开启，返回恢复码（只显示这一次）
+	// 输入当前密码与身份验证器的验证码确认开启，返回恢复码（只显示这一次）
 	EnablePassportTotp(context.Context, *EnablePassportTotpRequest) (*PassportRecoveryCodes, error)
 	// 关闭两步验证（需要密码与验证码）
 	DisablePassportTotp(context.Context, *DisablePassportTotpRequest) (*PassportMe, error)

@@ -5,7 +5,8 @@
 // source: v1/client_hook_admin.proto
 
 /* eslint-disable */
-import type { GameServerBrief } from "./game_common";
+import { Timestamp } from "../google/protobuf/timestamp";
+import { GameServerBrief } from "./game_common";
 
 export const protobufPackage = "v1";
 
@@ -112,4 +113,358 @@ export interface SaveClientHookRequest {
 export interface DeleteClientHookRequest {
   game: string;
   platform: string;
+}
+
+export const ClientHookEmpty: MessageFns<ClientHookEmpty> = {
+  fromJSON(_: any): ClientHookEmpty {
+    return {};
+  },
+
+  toJSON(_: ClientHookEmpty): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const ClientHook: MessageFns<ClientHook> = {
+  fromJSON(object: any): ClientHook {
+    return {
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      client: isSet(object.client) ? globalThis.String(object.client) : "",
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      uploader: isSet(object.uploader) ? globalThis.String(object.uploader) : "",
+      uploadTime: isSet(object.uploadTime)
+        ? fromJsonTimestamp(object.uploadTime)
+        : isSet(object.upload_time)
+        ? fromJsonTimestamp(object.upload_time)
+        : undefined,
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+    };
+  },
+
+  toJSON(message: ClientHook): unknown {
+    const obj: any = {};
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.client !== "") {
+      obj.client = message.client;
+    }
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.uploader !== "") {
+      obj.uploader = message.uploader;
+    }
+    if (message.uploadTime !== undefined) {
+      obj.uploadTime = message.uploadTime.toISOString();
+    }
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const ListClientHooksResponse: MessageFns<ListClientHooksResponse> = {
+  fromJSON(object: any): ListClientHooksResponse {
+    return {
+      hooks: globalThis.Array.isArray(object?.hooks) ? object.hooks.map((e: any) => ClientHook.fromJSON(e)) : [],
+    };
+  },
+
+  toJSON(message: ListClientHooksResponse): unknown {
+    const obj: any = {};
+    if (message.hooks?.length) {
+      obj.hooks = message.hooks.map((e) => ClientHook.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const ListClientHookAccessesRequest: MessageFns<ListClientHookAccessesRequest> = {
+  fromJSON(object: any): ListClientHookAccessesRequest {
+    return {
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      result: isSet(object.result) ? globalThis.String(object.result) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListClientHookAccessesRequest): unknown {
+    const obj: any = {};
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.result !== "") {
+      obj.result = message.result;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const ClientHookAccessUser: MessageFns<ClientHookAccessUser> = {
+  fromJSON(object: any): ClientHookAccessUser {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+    };
+  },
+
+  toJSON(message: ClientHookAccessUser): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    return obj;
+  },
+};
+
+export const ClientHookAccess: MessageFns<ClientHookAccess> = {
+  fromJSON(object: any): ClientHookAccess {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      user: isSet(object.user) ? ClientHookAccessUser.fromJSON(object.user) : undefined,
+      server: isSet(object.server) ? GameServerBrief.fromJSON(object.server) : undefined,
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+      hookId: isSet(object.hookId)
+        ? globalThis.String(object.hookId)
+        : isSet(object.hook_id)
+        ? globalThis.String(object.hook_id)
+        : "",
+      version: isSet(object.version) ? globalThis.String(object.version) : "",
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : false,
+      errorCode: isSet(object.errorCode)
+        ? globalThis.String(object.errorCode)
+        : isSet(object.error_code)
+        ? globalThis.String(object.error_code)
+        : "",
+      ip: isSet(object.ip) ? globalThis.String(object.ip) : "",
+      userAgent: isSet(object.userAgent)
+        ? globalThis.String(object.userAgent)
+        : isSet(object.user_agent)
+        ? globalThis.String(object.user_agent)
+        : "",
+      createdAt: isSet(object.createdAt)
+        ? fromJsonTimestamp(object.createdAt)
+        : isSet(object.created_at)
+        ? fromJsonTimestamp(object.created_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ClientHookAccess): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.user !== undefined) {
+      obj.user = ClientHookAccessUser.toJSON(message.user);
+    }
+    if (message.server !== undefined) {
+      obj.server = GameServerBrief.toJSON(message.server);
+    }
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    if (message.hookId !== "") {
+      obj.hookId = message.hookId;
+    }
+    if (message.version !== "") {
+      obj.version = message.version;
+    }
+    if (message.success !== false) {
+      obj.success = message.success;
+    }
+    if (message.errorCode !== "") {
+      obj.errorCode = message.errorCode;
+    }
+    if (message.ip !== "") {
+      obj.ip = message.ip;
+    }
+    if (message.userAgent !== "") {
+      obj.userAgent = message.userAgent;
+    }
+    if (message.createdAt !== undefined) {
+      obj.createdAt = message.createdAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const ListClientHookAccessesResponse: MessageFns<ListClientHookAccessesResponse> = {
+  fromJSON(object: any): ListClientHookAccessesResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => ClientHookAccess.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: ListClientHookAccessesResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => ClientHookAccess.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const CreateClientHookUploadRequest: MessageFns<CreateClientHookUploadRequest> = {
+  fromJSON(object: any): CreateClientHookUploadRequest {
+    return {
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+      fileSize: isSet(object.fileSize)
+        ? globalThis.Number(object.fileSize)
+        : isSet(object.file_size)
+        ? globalThis.Number(object.file_size)
+        : 0,
+      hash: isSet(object.hash) ? globalThis.String(object.hash) : "",
+    };
+  },
+
+  toJSON(message: CreateClientHookUploadRequest): unknown {
+    const obj: any = {};
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    if (message.fileSize !== 0) {
+      obj.fileSize = Math.round(message.fileSize);
+    }
+    if (message.hash !== "") {
+      obj.hash = message.hash;
+    }
+    return obj;
+  },
+};
+
+export const SaveClientHookRequest: MessageFns<SaveClientHookRequest> = {
+  fromJSON(object: any): SaveClientHookRequest {
+    return {
+      uploadId: isSet(object.uploadId)
+        ? globalThis.String(object.uploadId)
+        : isSet(object.upload_id)
+        ? globalThis.String(object.upload_id)
+        : "",
+    };
+  },
+
+  toJSON(message: SaveClientHookRequest): unknown {
+    const obj: any = {};
+    if (message.uploadId !== "") {
+      obj.uploadId = message.uploadId;
+    }
+    return obj;
+  },
+};
+
+export const DeleteClientHookRequest: MessageFns<DeleteClientHookRequest> = {
+  fromJSON(object: any): DeleteClientHookRequest {
+    return {
+      game: isSet(object.game) ? globalThis.String(object.game) : "",
+      platform: isSet(object.platform) ? globalThis.String(object.platform) : "",
+    };
+  },
+
+  toJSON(message: DeleteClientHookRequest): unknown {
+    const obj: any = {};
+    if (message.game !== "") {
+      obj.game = message.game;
+    }
+    if (message.platform !== "") {
+      obj.platform = message.platform;
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

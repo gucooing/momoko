@@ -5,8 +5,8 @@
 // source: v1/overfield/gm.proto
 
 /* eslint-disable */
-import type { GmPlayerPassport } from "../game_gm";
-import type { Forbidden, Overview, Player, PlayerCounts } from "./types";
+import { GmPlayerPassport } from "../game_gm";
+import { Forbidden, Overview, Player, PlayerCounts } from "./types";
 
 export const protobufPackage = "v1.overfield";
 
@@ -101,4 +101,389 @@ export interface ListExpressOrdersRequest {
 export interface PayOrderRequest {
   serverId: string;
   orderId: string;
+}
+
+export const ServerRequest: MessageFns<ServerRequest> = {
+  fromJSON(object: any): ServerRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: ServerRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const SearchItemsRequest: MessageFns<SearchItemsRequest> = {
+  fromJSON(object: any): SearchItemsRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      ids: globalThis.Array.isArray(object?.ids)
+        ? object.ids.map((e: any) => globalThis.Number(e))
+        : [],
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: SearchItemsRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.ids?.length) {
+      obj.ids = message.ids.map((e) => Math.round(e));
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const PlayerRequest: MessageFns<PlayerRequest> = {
+  fromJSON(object: any): PlayerRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      pid: isSet(object.pid) ? globalThis.String(object.pid) : "",
+    };
+  },
+
+  toJSON(message: PlayerRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.pid !== "") {
+      obj.pid = message.pid;
+    }
+    return obj;
+  },
+};
+
+export const PlayerPageRequest: MessageFns<PlayerPageRequest> = {
+  fromJSON(object: any): PlayerPageRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      pid: isSet(object.pid) ? globalThis.String(object.pid) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: PlayerPageRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.pid !== "") {
+      obj.pid = message.pid;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const PageRequest: MessageFns<PageRequest> = {
+  fromJSON(object: any): PageRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      cursor: isSet(object.cursor) ? globalThis.String(object.cursor) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: PageRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.cursor !== "") {
+      obj.cursor = message.cursor;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const ListPlayersRequest: MessageFns<ListPlayersRequest> = {
+  fromJSON(object: any): ListPlayersRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      filter: isSet(object.filter) ? globalThis.String(object.filter) : "",
+      pids: globalThis.Array.isArray(object?.pids)
+        ? object.pids.map((e: any) => globalThis.String(e))
+        : [],
+      excludePids: globalThis.Array.isArray(object?.excludePids)
+        ? object.excludePids.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.exclude_pids)
+        ? object.exclude_pids.map((e: any) => globalThis.String(e))
+        : [],
+      cursor: isSet(object.cursor) ? globalThis.String(object.cursor) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListPlayersRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.filter !== "") {
+      obj.filter = message.filter;
+    }
+    if (message.pids?.length) {
+      obj.pids = message.pids;
+    }
+    if (message.excludePids?.length) {
+      obj.excludePids = message.excludePids;
+    }
+    if (message.cursor !== "") {
+      obj.cursor = message.cursor;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const ListPlayersResponse: MessageFns<ListPlayersResponse> = {
+  fromJSON(object: any): ListPlayersResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => Player.fromJSON(e)) : [],
+      nextCursor: isSet(object.nextCursor)
+        ? globalThis.String(object.nextCursor)
+        : isSet(object.next_cursor)
+        ? globalThis.String(object.next_cursor)
+        : "",
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      summary: isSet(object.summary) ? PlayerCounts.fromJSON(object.summary) : undefined,
+      passports: globalThis.Array.isArray(object?.passports)
+        ? object.passports.map((e: any) => GmPlayerPassport.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: ListPlayersResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => Player.toJSON(e));
+    }
+    if (message.nextCursor !== "") {
+      obj.nextCursor = message.nextCursor;
+    }
+    if (message.total !== 0) {
+      obj.total = floatToJson(message.total);
+    }
+    if (message.summary !== undefined) {
+      obj.summary = PlayerCounts.toJSON(message.summary);
+    }
+    if (message.passports?.length) {
+      obj.passports = message.passports.map((e) => GmPlayerPassport.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const GetPlayerResponse: MessageFns<GetPlayerResponse> = {
+  fromJSON(object: any): GetPlayerResponse {
+    return {
+      player: isSet(object.player) ? Player.fromJSON(object.player) : undefined,
+      overview: isSet(object.overview) ? Overview.fromJSON(object.overview) : undefined,
+      forbiddens: globalThis.Array.isArray(object?.forbiddens)
+        ? object.forbiddens.map((e: any) => Forbidden.fromJSON(e))
+        : [],
+      passport: isSet(object.passport) ? GmPlayerPassport.fromJSON(object.passport) : undefined,
+      gmExecutions: isSet(object.gmExecutions)
+        ? globalThis.Number(object.gmExecutions)
+        : isSet(object.gm_executions)
+        ? globalThis.Number(object.gm_executions)
+        : 0,
+    };
+  },
+
+  toJSON(message: GetPlayerResponse): unknown {
+    const obj: any = {};
+    if (message.player !== undefined) {
+      obj.player = Player.toJSON(message.player);
+    }
+    if (message.overview !== undefined) {
+      obj.overview = Overview.toJSON(message.overview);
+    }
+    if (message.forbiddens?.length) {
+      obj.forbiddens = message.forbiddens.map((e) => Forbidden.toJSON(e));
+    }
+    if (message.passport !== undefined) {
+      obj.passport = GmPlayerPassport.toJSON(message.passport);
+    }
+    if (message.gmExecutions !== 0) {
+      obj.gmExecutions = Math.round(message.gmExecutions);
+    }
+    return obj;
+  },
+};
+
+export const ListCodesRequest: MessageFns<ListCodesRequest> = {
+  fromJSON(object: any): ListCodesRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      cursor: isSet(object.cursor) ? globalThis.String(object.cursor) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: ListCodesRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.cursor !== "") {
+      obj.cursor = message.cursor;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const CodeRequest: MessageFns<CodeRequest> = {
+  fromJSON(object: any): CodeRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: CodeRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const ListExpressOrdersRequest: MessageFns<ListExpressOrdersRequest> = {
+  fromJSON(object: any): ListExpressOrdersRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      since: isSet(object.since) ? globalThis.Number(object.since) : 0,
+    };
+  },
+
+  toJSON(message: ListExpressOrdersRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.since !== 0) {
+      obj.since = floatToJson(message.since);
+    }
+    return obj;
+  },
+};
+
+export const PayOrderRequest: MessageFns<PayOrderRequest> = {
+  fromJSON(object: any): PayOrderRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      orderId: isSet(object.orderId)
+        ? globalThis.String(object.orderId)
+        : isSet(object.order_id)
+        ? globalThis.String(object.order_id)
+        : "",
+    };
+  },
+
+  toJSON(message: PayOrderRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.orderId !== "") {
+      obj.orderId = message.orderId;
+    }
+    return obj;
+  },
+};
+
+function floatToJson(value: number | null | undefined): number | string | null | undefined {
+  return typeof value === "number" && !globalThis.Number.isFinite(value) ? globalThis.String(value) : value;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

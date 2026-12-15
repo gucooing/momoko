@@ -4,17 +4,61 @@
 // Momoko 自己看不到，从它起的终端、Agent 也就找不到新装的命令。Windows 上这些改动都在注册表里，
 // Environ 按注册表现在的样子把 Momoko 启动后新增、改过、删掉的变量补上，和在资源管理器里新开一个终端一样；
 // Momoko 启动时就有的值（包括启动它的人特意设的）不动。其它系统靠 shell 自己读配置文件，原样用当前进程的。
+//
+// 另外，用户自己的可执行文件目录 ~/.local/bin 总在 PATH 里：按用户安装的工具（Claude Code、Codex 的官方安装脚本）
+// 装到这里，再由 shell 的配置文件把它加进 PATH，而 Momoko 起进程不经过 shell。
 package sysenv
 
 import (
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 )
 
 // Environ 新起进程用的环境变量，格式同 os.Environ。
 func Environ() []string {
-	return refresh(os.Environ())
+	return withUserBin(refresh(os.Environ()))
+}
+
+// UserBinDir 用户自己的可执行文件目录（~/.local/bin）；读不到主目录时为空。
+func UserBinDir() string {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(home, ".local", "bin")
+}
+
+// Path 新起进程用的 PATH，拆成目录。
+func Path() []string {
+	for _, kv := range Environ() {
+		if name, value, ok := strings.Cut(kv, "="); ok && keyOf(name) == keyOf("PATH") {
+			return splitPath(value)
+		}
+	}
+	return nil
+}
+
+// withUserBin PATH 里没有 ~/.local/bin 时加在最后。
+func withUserBin(env []string) []string {
+	bin := UserBinDir()
+	if bin == "" {
+		return env
+	}
+	for i, kv := range env {
+		name, value, ok := strings.Cut(kv, "=")
+		if !ok || keyOf(name) != keyOf("PATH") {
+			continue
+		}
+		if containsAll(splitPath(value), []string{bin}) {
+			return env
+		}
+		out := append([]string{}, env...)
+		out[i] = name + "=" + strings.Join(append(splitPath(value), bin), string(os.PathListSeparator))
+		return out
+	}
+	return append(append([]string{}, env...), "PATH="+bin)
 }
 
 // vars 注册表里的环境变量：键是大写的变量名（Windows 的变量名不分大小写），Path 单独按目录拆开。

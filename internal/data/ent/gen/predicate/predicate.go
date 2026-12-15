@@ -6,32 +6,26 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
-// AgentEvent is the predicate function for agentevent builders.
-type AgentEvent func(*sql.Selector)
+// Agent is the predicate function for agent builders.
+type Agent func(*sql.Selector)
 
-// AgentMcpServer is the predicate function for agentmcpserver builders.
-type AgentMcpServer func(*sql.Selector)
+// AgentAccount is the predicate function for agentaccount builders.
+type AgentAccount func(*sql.Selector)
 
-// AgentNotify is the predicate function for agentnotify builders.
-type AgentNotify func(*sql.Selector)
+// AgentHook is the predicate function for agenthook builders.
+type AgentHook func(*sql.Selector)
 
-// AgentProvider is the predicate function for agentprovider builders.
-type AgentProvider func(*sql.Selector)
+// AgentProject is the predicate function for agentproject builders.
+type AgentProject func(*sql.Selector)
 
-// AgentRuntime is the predicate function for agentruntime builders.
-type AgentRuntime func(*sql.Selector)
+// AgentServer is the predicate function for agentserver builders.
+type AgentServer func(*sql.Selector)
 
-// AgentRuntimeModel is the predicate function for agentruntimemodel builders.
-type AgentRuntimeModel func(*sql.Selector)
+// AgentSkillPack is the predicate function for agentskillpack builders.
+type AgentSkillPack func(*sql.Selector)
 
-// AgentSession is the predicate function for agentsession builders.
-type AgentSession func(*sql.Selector)
-
-// AgentSkill is the predicate function for agentskill builders.
-type AgentSkill func(*sql.Selector)
-
-// AgentWorkspace is the predicate function for agentworkspace builders.
-type AgentWorkspace func(*sql.Selector)
+// AgentThread is the predicate function for agentthread builders.
+type AgentThread func(*sql.Selector)
 
 // ClientHook is the predicate function for clienthook builders.
 type ClientHook func(*sql.Selector)

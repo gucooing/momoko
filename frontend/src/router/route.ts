@@ -44,11 +44,11 @@ export const staticRoutes = [
     meta: { authOnly: true, titleKey: 'theme.routes.oidcAuthorize' },
   },
   {
-    // Agent 通知消息里的批准链接：凭一次性令牌回答，不需要登录
-    path: '/public/agent/approval/:token',
-    name: 'PublicAgentApproval',
-    component: () => import('@/views/public/agent-approval/index.vue'),
-    meta: { public: true, titleKey: 'theme.routes.publicAgentApproval' },
+    // Agent 工作区的独立整页（无外壳）：菜单里的工作区页（在外壳里）点「在新标签页打开」打开它，页面和那里是同一个
+    path: '/agent/workspace/standalone',
+    name: 'AgentWorkspaceStandalone',
+    component: () => import('@/views/agent/workspace/index.vue'),
+    meta: { titleKey: 'theme.routes.agentWorkspace', theme: false, standalone: true },
   },
   {
     // 在线主题编辑器：独立全屏页（无外壳），id 为「我的主题」id 或 new（从当前外观新建）

@@ -5,7 +5,8 @@
 // source: v1/auth.proto
 
 /* eslint-disable */
-import type { Duration } from "../google/protobuf/duration";
+import { Duration } from "../google/protobuf/duration";
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -298,4 +299,874 @@ export interface PublishMessageRequest {
 export interface PublishMessageResponse {
   /** 送达用户数 */
   recipients: number;
+}
+
+export const LoginRequest: MessageFns<LoginRequest> = {
+  fromJSON(object: any): LoginRequest {
+    return {
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      username: isSet(object.username) ? globalThis.String(object.username) : undefined,
+      email: isSet(object.email) ? globalThis.String(object.email) : undefined,
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      deviceId: isSet(object.deviceId)
+        ? globalThis.String(object.deviceId)
+        : isSet(object.device_id)
+        ? globalThis.String(object.device_id)
+        : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      remember: isSet(object.remember) ? globalThis.Boolean(object.remember) : false,
+    };
+  },
+
+  toJSON(message: LoginRequest): unknown {
+    const obj: any = {};
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.username !== undefined) {
+      obj.username = message.username;
+    }
+    if (message.email !== undefined) {
+      obj.email = message.email;
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.deviceId !== "") {
+      obj.deviceId = message.deviceId;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.remember !== false) {
+      obj.remember = message.remember;
+    }
+    return obj;
+  },
+};
+
+export const RegisterRequest: MessageFns<RegisterRequest> = {
+  fromJSON(object: any): RegisterRequest {
+    return {
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+    };
+  },
+
+  toJSON(message: RegisterRequest): unknown {
+    const obj: any = {};
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    return obj;
+  },
+};
+
+export const RegisterResponse: MessageFns<RegisterResponse> = {
+  fromJSON(object: any): RegisterResponse {
+    return {
+      userId: isSet(object.userId)
+        ? globalThis.String(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.String(object.user_id)
+        : "",
+    };
+  },
+
+  toJSON(message: RegisterResponse): unknown {
+    const obj: any = {};
+    if (message.userId !== "") {
+      obj.userId = message.userId;
+    }
+    return obj;
+  },
+};
+
+export const SendRegisterEmailCodeRequest: MessageFns<SendRegisterEmailCodeRequest> = {
+  fromJSON(object: any): SendRegisterEmailCodeRequest {
+    return { email: isSet(object.email) ? globalThis.String(object.email) : "" };
+  },
+
+  toJSON(message: SendRegisterEmailCodeRequest): unknown {
+    const obj: any = {};
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+};
+
+export const SendRegisterEmailCodeResponse: MessageFns<SendRegisterEmailCodeResponse> = {
+  fromJSON(object: any): SendRegisterEmailCodeResponse {
+    return {
+      expiresInSeconds: isSet(object.expiresInSeconds)
+        ? globalThis.Number(object.expiresInSeconds)
+        : isSet(object.expires_in_seconds)
+        ? globalThis.Number(object.expires_in_seconds)
+        : 0,
+    };
+  },
+
+  toJSON(message: SendRegisterEmailCodeResponse): unknown {
+    const obj: any = {};
+    if (message.expiresInSeconds !== 0) {
+      obj.expiresInSeconds = Math.round(message.expiresInSeconds);
+    }
+    return obj;
+  },
+};
+
+export const SendLoginEmailCodeRequest: MessageFns<SendLoginEmailCodeRequest> = {
+  fromJSON(object: any): SendLoginEmailCodeRequest {
+    return { email: isSet(object.email) ? globalThis.String(object.email) : "" };
+  },
+
+  toJSON(message: SendLoginEmailCodeRequest): unknown {
+    const obj: any = {};
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+};
+
+export const SendLoginEmailCodeResponse: MessageFns<SendLoginEmailCodeResponse> = {
+  fromJSON(object: any): SendLoginEmailCodeResponse {
+    return {
+      expiresInSeconds: isSet(object.expiresInSeconds)
+        ? globalThis.Number(object.expiresInSeconds)
+        : isSet(object.expires_in_seconds)
+        ? globalThis.Number(object.expires_in_seconds)
+        : 0,
+    };
+  },
+
+  toJSON(message: SendLoginEmailCodeResponse): unknown {
+    const obj: any = {};
+    if (message.expiresInSeconds !== 0) {
+      obj.expiresInSeconds = Math.round(message.expiresInSeconds);
+    }
+    return obj;
+  },
+};
+
+export const SendResetPasswordEmailCodeRequest: MessageFns<SendResetPasswordEmailCodeRequest> = {
+  fromJSON(object: any): SendResetPasswordEmailCodeRequest {
+    return { email: isSet(object.email) ? globalThis.String(object.email) : "" };
+  },
+
+  toJSON(message: SendResetPasswordEmailCodeRequest): unknown {
+    const obj: any = {};
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    return obj;
+  },
+};
+
+export const SendResetPasswordEmailCodeResponse: MessageFns<SendResetPasswordEmailCodeResponse> = {
+  fromJSON(object: any): SendResetPasswordEmailCodeResponse {
+    return {
+      expiresInSeconds: isSet(object.expiresInSeconds)
+        ? globalThis.Number(object.expiresInSeconds)
+        : isSet(object.expires_in_seconds)
+        ? globalThis.Number(object.expires_in_seconds)
+        : 0,
+    };
+  },
+
+  toJSON(message: SendResetPasswordEmailCodeResponse): unknown {
+    const obj: any = {};
+    if (message.expiresInSeconds !== 0) {
+      obj.expiresInSeconds = Math.round(message.expiresInSeconds);
+    }
+    return obj;
+  },
+};
+
+export const ResetPasswordRequest: MessageFns<ResetPasswordRequest> = {
+  fromJSON(object: any): ResetPasswordRequest {
+    return {
+      email: isSet(object.email) ? globalThis.String(object.email) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      newPassword: isSet(object.newPassword)
+        ? globalThis.String(object.newPassword)
+        : isSet(object.new_password)
+        ? globalThis.String(object.new_password)
+        : "",
+    };
+  },
+
+  toJSON(message: ResetPasswordRequest): unknown {
+    const obj: any = {};
+    if (message.email !== "") {
+      obj.email = message.email;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.newPassword !== "") {
+      obj.newPassword = message.newPassword;
+    }
+    return obj;
+  },
+};
+
+export const ResetPasswordResponse: MessageFns<ResetPasswordResponse> = {
+  fromJSON(_: any): ResetPasswordResponse {
+    return {};
+  },
+
+  toJSON(_: ResetPasswordResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const LoginResponse: MessageFns<LoginResponse> = {
+  fromJSON(object: any): LoginResponse {
+    return {
+      accessToken: isSet(object.accessToken)
+        ? globalThis.String(object.accessToken)
+        : isSet(object.access_token)
+        ? globalThis.String(object.access_token)
+        : "",
+      refreshToken: isSet(object.refreshToken)
+        ? globalThis.String(object.refreshToken)
+        : isSet(object.refresh_token)
+        ? globalThis.String(object.refresh_token)
+        : "",
+      expiresIn: isSet(object.expiresIn)
+        ? Duration.fromJSON(object.expiresIn)
+        : isSet(object.expires_in)
+        ? Duration.fromJSON(object.expires_in)
+        : undefined,
+    };
+  },
+
+  toJSON(message: LoginResponse): unknown {
+    const obj: any = {};
+    if (message.accessToken !== "") {
+      obj.accessToken = message.accessToken;
+    }
+    if (message.refreshToken !== "") {
+      obj.refreshToken = message.refreshToken;
+    }
+    if (message.expiresIn !== undefined) {
+      obj.expiresIn = Duration.toJSON(message.expiresIn);
+    }
+    return obj;
+  },
+};
+
+export const RefreshRequest: MessageFns<RefreshRequest> = {
+  fromJSON(object: any): RefreshRequest {
+    return {
+      refreshToken: isSet(object.refreshToken)
+        ? globalThis.String(object.refreshToken)
+        : isSet(object.refresh_token)
+        ? globalThis.String(object.refresh_token)
+        : "",
+    };
+  },
+
+  toJSON(message: RefreshRequest): unknown {
+    const obj: any = {};
+    if (message.refreshToken !== "") {
+      obj.refreshToken = message.refreshToken;
+    }
+    return obj;
+  },
+};
+
+export const RefreshResponse: MessageFns<RefreshResponse> = {
+  fromJSON(object: any): RefreshResponse {
+    return {
+      accessToken: isSet(object.accessToken)
+        ? globalThis.String(object.accessToken)
+        : isSet(object.access_token)
+        ? globalThis.String(object.access_token)
+        : "",
+      refreshToken: isSet(object.refreshToken)
+        ? globalThis.String(object.refreshToken)
+        : isSet(object.refresh_token)
+        ? globalThis.String(object.refresh_token)
+        : "",
+      expiresIn: isSet(object.expiresIn)
+        ? Duration.fromJSON(object.expiresIn)
+        : isSet(object.expires_in)
+        ? Duration.fromJSON(object.expires_in)
+        : undefined,
+    };
+  },
+
+  toJSON(message: RefreshResponse): unknown {
+    const obj: any = {};
+    if (message.accessToken !== "") {
+      obj.accessToken = message.accessToken;
+    }
+    if (message.refreshToken !== "") {
+      obj.refreshToken = message.refreshToken;
+    }
+    if (message.expiresIn !== undefined) {
+      obj.expiresIn = Duration.toJSON(message.expiresIn);
+    }
+    return obj;
+  },
+};
+
+export const DevicesRequest: MessageFns<DevicesRequest> = {
+  fromJSON(_: any): DevicesRequest {
+    return {};
+  },
+
+  toJSON(_: DevicesRequest): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const DevicesResponse: MessageFns<DevicesResponse> = {
+  fromJSON(object: any): DevicesResponse {
+    return {
+      devices: globalThis.Array.isArray(object?.devices) ? object.devices.map((e: any) => LoginDevice.fromJSON(e)) : [],
+      sessionId: isSet(object.sessionId)
+        ? globalThis.String(object.sessionId)
+        : isSet(object.session_id)
+        ? globalThis.String(object.session_id)
+        : "",
+    };
+  },
+
+  toJSON(message: DevicesResponse): unknown {
+    const obj: any = {};
+    if (message.devices?.length) {
+      obj.devices = message.devices.map((e) => LoginDevice.toJSON(e));
+    }
+    if (message.sessionId !== "") {
+      obj.sessionId = message.sessionId;
+    }
+    return obj;
+  },
+};
+
+export const LoginDevice: MessageFns<LoginDevice> = {
+  fromJSON(object: any): LoginDevice {
+    return {
+      loginTime: isSet(object.loginTime)
+        ? fromJsonTimestamp(object.loginTime)
+        : isSet(object.login_time)
+        ? fromJsonTimestamp(object.login_time)
+        : undefined,
+      device: isSet(object.device) ? globalThis.String(object.device) : "",
+      ip: isSet(object.ip) ? globalThis.String(object.ip) : "",
+      deviceId: isSet(object.deviceId)
+        ? globalThis.String(object.deviceId)
+        : isSet(object.device_id)
+        ? globalThis.String(object.device_id)
+        : "",
+      sessionId: isSet(object.sessionId)
+        ? globalThis.String(object.sessionId)
+        : isSet(object.session_id)
+        ? globalThis.String(object.session_id)
+        : "",
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      userAgent: isSet(object.userAgent)
+        ? globalThis.String(object.userAgent)
+        : isSet(object.user_agent)
+        ? globalThis.String(object.user_agent)
+        : "",
+      deviceType: isSet(object.deviceType)
+        ? globalThis.String(object.deviceType)
+        : isSet(object.device_type)
+        ? globalThis.String(object.device_type)
+        : "",
+      ipScope: isSet(object.ipScope)
+        ? globalThis.String(object.ipScope)
+        : isSet(object.ip_scope)
+        ? globalThis.String(object.ip_scope)
+        : "",
+      lastActiveTime: isSet(object.lastActiveTime)
+        ? fromJsonTimestamp(object.lastActiveTime)
+        : isSet(object.last_active_time)
+        ? fromJsonTimestamp(object.last_active_time)
+        : undefined,
+      lastIp: isSet(object.lastIp)
+        ? globalThis.String(object.lastIp)
+        : isSet(object.last_ip)
+        ? globalThis.String(object.last_ip)
+        : "",
+      loginMethod: isSet(object.loginMethod)
+        ? globalThis.String(object.loginMethod)
+        : isSet(object.login_method)
+        ? globalThis.String(object.login_method)
+        : "",
+      expireTime: isSet(object.expireTime)
+        ? fromJsonTimestamp(object.expireTime)
+        : isSet(object.expire_time)
+        ? fromJsonTimestamp(object.expire_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: LoginDevice): unknown {
+    const obj: any = {};
+    if (message.loginTime !== undefined) {
+      obj.loginTime = message.loginTime.toISOString();
+    }
+    if (message.device !== "") {
+      obj.device = message.device;
+    }
+    if (message.ip !== "") {
+      obj.ip = message.ip;
+    }
+    if (message.deviceId !== "") {
+      obj.deviceId = message.deviceId;
+    }
+    if (message.sessionId !== "") {
+      obj.sessionId = message.sessionId;
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.userAgent !== "") {
+      obj.userAgent = message.userAgent;
+    }
+    if (message.deviceType !== "") {
+      obj.deviceType = message.deviceType;
+    }
+    if (message.ipScope !== "") {
+      obj.ipScope = message.ipScope;
+    }
+    if (message.lastActiveTime !== undefined) {
+      obj.lastActiveTime = message.lastActiveTime.toISOString();
+    }
+    if (message.lastIp !== "") {
+      obj.lastIp = message.lastIp;
+    }
+    if (message.loginMethod !== "") {
+      obj.loginMethod = message.loginMethod;
+    }
+    if (message.expireTime !== undefined) {
+      obj.expireTime = message.expireTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const UpdatePasswordRequest: MessageFns<UpdatePasswordRequest> = {
+  fromJSON(object: any): UpdatePasswordRequest {
+    return {
+      oldPassword: isSet(object.oldPassword)
+        ? globalThis.String(object.oldPassword)
+        : isSet(object.old_password)
+        ? globalThis.String(object.old_password)
+        : "",
+      newPassword: isSet(object.newPassword)
+        ? globalThis.String(object.newPassword)
+        : isSet(object.new_password)
+        ? globalThis.String(object.new_password)
+        : "",
+    };
+  },
+
+  toJSON(message: UpdatePasswordRequest): unknown {
+    const obj: any = {};
+    if (message.oldPassword !== "") {
+      obj.oldPassword = message.oldPassword;
+    }
+    if (message.newPassword !== "") {
+      obj.newPassword = message.newPassword;
+    }
+    return obj;
+  },
+};
+
+export const UpdatePasswordResponse: MessageFns<UpdatePasswordResponse> = {
+  fromJSON(_: any): UpdatePasswordResponse {
+    return {};
+  },
+
+  toJSON(_: UpdatePasswordResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const LogoutRequest: MessageFns<LogoutRequest> = {
+  fromJSON(object: any): LogoutRequest {
+    return {
+      sessionId: isSet(object.sessionId)
+        ? globalThis.String(object.sessionId)
+        : isSet(object.session_id)
+        ? globalThis.String(object.session_id)
+        : undefined,
+      others: isSet(object.others) ? globalThis.Boolean(object.others) : false,
+    };
+  },
+
+  toJSON(message: LogoutRequest): unknown {
+    const obj: any = {};
+    if (message.sessionId !== undefined) {
+      obj.sessionId = message.sessionId;
+    }
+    if (message.others !== false) {
+      obj.others = message.others;
+    }
+    return obj;
+  },
+};
+
+export const LogoutResponse: MessageFns<LogoutResponse> = {
+  fromJSON(_: any): LogoutResponse {
+    return {};
+  },
+
+  toJSON(_: LogoutResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const UserMessage: MessageFns<UserMessage> = {
+  fromJSON(object: any): UserMessage {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      category: isSet(object.category) ? globalThis.String(object.category) : "",
+      kind: isSet(object.kind) ? globalThis.String(object.kind) : "",
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+      params: isObject(object.params)
+        ? (globalThis.Object.entries(object.params) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      read: isSet(object.read) ? globalThis.Boolean(object.read) : false,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      senderName: isSet(object.senderName)
+        ? globalThis.String(object.senderName)
+        : isSet(object.sender_name)
+        ? globalThis.String(object.sender_name)
+        : "",
+      senderAvatar: isSet(object.senderAvatar)
+        ? globalThis.String(object.senderAvatar)
+        : isSet(object.sender_avatar)
+        ? globalThis.String(object.sender_avatar)
+        : "",
+    };
+  },
+
+  toJSON(message: UserMessage): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.category !== "") {
+      obj.category = message.category;
+    }
+    if (message.kind !== "") {
+      obj.kind = message.kind;
+    }
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    if (message.params) {
+      const entries = globalThis.Object.entries(message.params) as [string, string][];
+      if (entries.length > 0) {
+        obj.params = {};
+        entries.forEach(([k, v]) => {
+          obj.params[k] = v;
+        });
+      }
+    }
+    if (message.read !== false) {
+      obj.read = message.read;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.senderName !== "") {
+      obj.senderName = message.senderName;
+    }
+    if (message.senderAvatar !== "") {
+      obj.senderAvatar = message.senderAvatar;
+    }
+    return obj;
+  },
+};
+
+export const UserMessage_ParamsEntry: MessageFns<UserMessage_ParamsEntry> = {
+  fromJSON(object: any): UserMessage_ParamsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: UserMessage_ParamsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const ListMessagesRequest: MessageFns<ListMessagesRequest> = {
+  fromJSON(object: any): ListMessagesRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      unreadOnly: isSet(object.unreadOnly)
+        ? globalThis.Boolean(object.unreadOnly)
+        : isSet(object.unread_only)
+        ? globalThis.Boolean(object.unread_only)
+        : false,
+    };
+  },
+
+  toJSON(message: ListMessagesRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.unreadOnly !== false) {
+      obj.unreadOnly = message.unreadOnly;
+    }
+    return obj;
+  },
+};
+
+export const ListMessagesResponse: MessageFns<ListMessagesResponse> = {
+  fromJSON(object: any): ListMessagesResponse {
+    return {
+      messages: globalThis.Array.isArray(object?.messages)
+        ? object.messages.map((e: any) => UserMessage.fromJSON(e))
+        : [],
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      allCount: isSet(object.allCount)
+        ? globalThis.Number(object.allCount)
+        : isSet(object.all_count)
+        ? globalThis.Number(object.all_count)
+        : 0,
+      unreadCount: isSet(object.unreadCount)
+        ? globalThis.Number(object.unreadCount)
+        : isSet(object.unread_count)
+        ? globalThis.Number(object.unread_count)
+        : 0,
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListMessagesResponse): unknown {
+    const obj: any = {};
+    if (message.messages?.length) {
+      obj.messages = message.messages.map((e) => UserMessage.toJSON(e));
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.allCount !== 0) {
+      obj.allCount = Math.round(message.allCount);
+    }
+    if (message.unreadCount !== 0) {
+      obj.unreadCount = Math.round(message.unreadCount);
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    return obj;
+  },
+};
+
+export const ReadMessagesRequest: MessageFns<ReadMessagesRequest> = {
+  fromJSON(object: any): ReadMessagesRequest {
+    return {
+      ids: globalThis.Array.isArray(object?.ids) ? object.ids.map((e: any) => globalThis.String(e)) : [],
+      all: isSet(object.all) ? globalThis.Boolean(object.all) : false,
+    };
+  },
+
+  toJSON(message: ReadMessagesRequest): unknown {
+    const obj: any = {};
+    if (message.ids?.length) {
+      obj.ids = message.ids;
+    }
+    if (message.all !== false) {
+      obj.all = message.all;
+    }
+    return obj;
+  },
+};
+
+export const ReadMessagesResponse: MessageFns<ReadMessagesResponse> = {
+  fromJSON(object: any): ReadMessagesResponse {
+    return {
+      unreadCount: isSet(object.unreadCount)
+        ? globalThis.Number(object.unreadCount)
+        : isSet(object.unread_count)
+        ? globalThis.Number(object.unread_count)
+        : 0,
+    };
+  },
+
+  toJSON(message: ReadMessagesResponse): unknown {
+    const obj: any = {};
+    if (message.unreadCount !== 0) {
+      obj.unreadCount = Math.round(message.unreadCount);
+    }
+    return obj;
+  },
+};
+
+export const DeleteMessagesRequest: MessageFns<DeleteMessagesRequest> = {
+  fromJSON(object: any): DeleteMessagesRequest {
+    return {
+      ids: globalThis.Array.isArray(object?.ids) ? object.ids.map((e: any) => globalThis.String(e)) : [],
+      all: isSet(object.all) ? globalThis.Boolean(object.all) : false,
+    };
+  },
+
+  toJSON(message: DeleteMessagesRequest): unknown {
+    const obj: any = {};
+    if (message.ids?.length) {
+      obj.ids = message.ids;
+    }
+    if (message.all !== false) {
+      obj.all = message.all;
+    }
+    return obj;
+  },
+};
+
+export const DeleteMessagesResponse: MessageFns<DeleteMessagesResponse> = {
+  fromJSON(object: any): DeleteMessagesResponse {
+    return {
+      unreadCount: isSet(object.unreadCount)
+        ? globalThis.Number(object.unreadCount)
+        : isSet(object.unread_count)
+        ? globalThis.Number(object.unread_count)
+        : 0,
+    };
+  },
+
+  toJSON(message: DeleteMessagesResponse): unknown {
+    const obj: any = {};
+    if (message.unreadCount !== 0) {
+      obj.unreadCount = Math.round(message.unreadCount);
+    }
+    return obj;
+  },
+};
+
+export const PublishMessageRequest: MessageFns<PublishMessageRequest> = {
+  fromJSON(object: any): PublishMessageRequest {
+    return {
+      title: isSet(object.title) ? globalThis.String(object.title) : "",
+      content: isSet(object.content) ? globalThis.String(object.content) : "",
+    };
+  },
+
+  toJSON(message: PublishMessageRequest): unknown {
+    const obj: any = {};
+    if (message.title !== "") {
+      obj.title = message.title;
+    }
+    if (message.content !== "") {
+      obj.content = message.content;
+    }
+    return obj;
+  },
+};
+
+export const PublishMessageResponse: MessageFns<PublishMessageResponse> = {
+  fromJSON(object: any): PublishMessageResponse {
+    return { recipients: isSet(object.recipients) ? globalThis.Number(object.recipients) : 0 };
+  },
+
+  toJSON(message: PublishMessageResponse): unknown {
+    const obj: any = {};
+    if (message.recipients !== 0) {
+      obj.recipients = Math.round(message.recipients);
+    }
+    return obj;
+  },
+};
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

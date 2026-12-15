@@ -224,6 +224,7 @@ export default {
         sshManage: 'SSH 管理',
         sshTerminal: 'SSH 终端',
         appDetail: '应用详情（控制台）',
+        agentWorkspace: 'Agent 工作区',
       },
       editor: {
         title: '主题编辑器',
@@ -558,6 +559,7 @@ export default {
         sshManage: 'SSH 管理',
         sshTerminal: 'SSH 終端',
         appDetail: '應用詳情（控制台）',
+        agentWorkspace: 'Agent 工作區',
       },
       editor: {
         title: '主題編輯器',
@@ -892,6 +894,7 @@ export default {
         sshManage: 'SSH hosts',
         sshTerminal: 'SSH terminal',
         appDetail: 'App details (console)',
+        agentWorkspace: 'Agent workspace',
       },
       editor: {
         title: 'Theme editor',

@@ -5,6 +5,7 @@
 // source: v1/file.proto
 
 /* eslint-disable */
+import { Timestamp } from "../google/protobuf/timestamp";
 
 export const protobufPackage = "v1";
 
@@ -21,6 +22,38 @@ export enum ShareKind {
   UNRECOGNIZED = "UNRECOGNIZED",
 }
 
+export function shareKindFromJSON(object: any): ShareKind {
+  switch (object) {
+    case 0:
+    case "SHARE_KIND_UNSPECIFIED":
+      return ShareKind.SHARE_KIND_UNSPECIFIED;
+    case 1:
+    case "SHARE_KIND_FILE":
+      return ShareKind.SHARE_KIND_FILE;
+    case 2:
+    case "SHARE_KIND_FOLDER":
+      return ShareKind.SHARE_KIND_FOLDER;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return ShareKind.UNRECOGNIZED;
+  }
+}
+
+export function shareKindToJSON(object: ShareKind): string {
+  switch (object) {
+    case ShareKind.SHARE_KIND_UNSPECIFIED:
+      return "SHARE_KIND_UNSPECIFIED";
+    case ShareKind.SHARE_KIND_FILE:
+      return "SHARE_KIND_FILE";
+    case ShareKind.SHARE_KIND_FOLDER:
+      return "SHARE_KIND_FOLDER";
+    case ShareKind.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
+}
+
 /** 文件排序字段 */
 export enum FileSortField {
   /** FILE_SORT_FIELD_UNSPECIFIED - 未指定 */
@@ -32,6 +65,43 @@ export enum FileSortField {
   /** FILE_SORT_FIELD_SIZE - 大小 */
   FILE_SORT_FIELD_SIZE = "FILE_SORT_FIELD_SIZE",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function fileSortFieldFromJSON(object: any): FileSortField {
+  switch (object) {
+    case 0:
+    case "FILE_SORT_FIELD_UNSPECIFIED":
+      return FileSortField.FILE_SORT_FIELD_UNSPECIFIED;
+    case 1:
+    case "FILE_SORT_FIELD_NAME":
+      return FileSortField.FILE_SORT_FIELD_NAME;
+    case 2:
+    case "FILE_SORT_FIELD_UPDATE_TIME":
+      return FileSortField.FILE_SORT_FIELD_UPDATE_TIME;
+    case 3:
+    case "FILE_SORT_FIELD_SIZE":
+      return FileSortField.FILE_SORT_FIELD_SIZE;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FileSortField.UNRECOGNIZED;
+  }
+}
+
+export function fileSortFieldToJSON(object: FileSortField): string {
+  switch (object) {
+    case FileSortField.FILE_SORT_FIELD_UNSPECIFIED:
+      return "FILE_SORT_FIELD_UNSPECIFIED";
+    case FileSortField.FILE_SORT_FIELD_NAME:
+      return "FILE_SORT_FIELD_NAME";
+    case FileSortField.FILE_SORT_FIELD_UPDATE_TIME:
+      return "FILE_SORT_FIELD_UPDATE_TIME";
+    case FileSortField.FILE_SORT_FIELD_SIZE:
+      return "FILE_SORT_FIELD_SIZE";
+    case FileSortField.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 文件任务状态 */
@@ -47,6 +117,48 @@ export enum FileTaskStatus {
   /** FILE_TASK_STATUS_FAILED - 执行失败 */
   FILE_TASK_STATUS_FAILED = "FILE_TASK_STATUS_FAILED",
   UNRECOGNIZED = "UNRECOGNIZED",
+}
+
+export function fileTaskStatusFromJSON(object: any): FileTaskStatus {
+  switch (object) {
+    case 0:
+    case "FILE_TASK_STATUS_UNSPECIFIED":
+      return FileTaskStatus.FILE_TASK_STATUS_UNSPECIFIED;
+    case 1:
+    case "FILE_TASK_STATUS_PENDING":
+      return FileTaskStatus.FILE_TASK_STATUS_PENDING;
+    case 2:
+    case "FILE_TASK_STATUS_RUNNING":
+      return FileTaskStatus.FILE_TASK_STATUS_RUNNING;
+    case 3:
+    case "FILE_TASK_STATUS_SUCCESS":
+      return FileTaskStatus.FILE_TASK_STATUS_SUCCESS;
+    case 4:
+    case "FILE_TASK_STATUS_FAILED":
+      return FileTaskStatus.FILE_TASK_STATUS_FAILED;
+    case -1:
+    case "UNRECOGNIZED":
+    default:
+      return FileTaskStatus.UNRECOGNIZED;
+  }
+}
+
+export function fileTaskStatusToJSON(object: FileTaskStatus): string {
+  switch (object) {
+    case FileTaskStatus.FILE_TASK_STATUS_UNSPECIFIED:
+      return "FILE_TASK_STATUS_UNSPECIFIED";
+    case FileTaskStatus.FILE_TASK_STATUS_PENDING:
+      return "FILE_TASK_STATUS_PENDING";
+    case FileTaskStatus.FILE_TASK_STATUS_RUNNING:
+      return "FILE_TASK_STATUS_RUNNING";
+    case FileTaskStatus.FILE_TASK_STATUS_SUCCESS:
+      return "FILE_TASK_STATUS_SUCCESS";
+    case FileTaskStatus.FILE_TASK_STATUS_FAILED:
+      return "FILE_TASK_STATUS_FAILED";
+    case FileTaskStatus.UNRECOGNIZED:
+    default:
+      return "UNRECOGNIZED";
+  }
 }
 
 /** 分享（创建者看到的，含提取码） */
@@ -984,4 +1096,2730 @@ export interface DirectUploadParts {
 export interface DirectUploadParts_PartUrlsEntry {
   key: number;
   value: string;
+}
+
+export const Share: MessageFns<Share> = {
+  fromJSON(object: any): Share {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      kind: isSet(object.kind) ? shareKindFromJSON(object.kind) : ShareKind.SHARE_KIND_UNSPECIFIED,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      fileCount: isSet(object.fileCount)
+        ? globalThis.Number(object.fileCount)
+        : isSet(object.file_count)
+        ? globalThis.Number(object.file_count)
+        : 0,
+      token: isSet(object.token) ? globalThis.String(object.token) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      direct: isSet(object.direct) ? globalThis.Boolean(object.direct) : false,
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      maxDownloads: isSet(object.maxDownloads)
+        ? globalThis.Number(object.maxDownloads)
+        : isSet(object.max_downloads)
+        ? globalThis.Number(object.max_downloads)
+        : 0,
+      downloadCount: isSet(object.downloadCount)
+        ? globalThis.Number(object.downloadCount)
+        : isSet(object.download_count)
+        ? globalThis.Number(object.download_count)
+        : 0,
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: Share): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.kind !== ShareKind.SHARE_KIND_UNSPECIFIED) {
+      obj.kind = shareKindToJSON(message.kind);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.fileCount !== 0) {
+      obj.fileCount = Math.round(message.fileCount);
+    }
+    if (message.token !== "") {
+      obj.token = message.token;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.direct !== false) {
+      obj.direct = message.direct;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.maxDownloads !== 0) {
+      obj.maxDownloads = Math.round(message.maxDownloads);
+    }
+    if (message.downloadCount !== 0) {
+      obj.downloadCount = Math.round(message.downloadCount);
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const CreateShareRequest: MessageFns<CreateShareRequest> = {
+  fromJSON(object: any): CreateShareRequest {
+    return {
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      direct: isSet(object.direct) ? globalThis.Boolean(object.direct) : false,
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      maxDownloads: isSet(object.maxDownloads)
+        ? globalThis.Number(object.maxDownloads)
+        : isSet(object.max_downloads)
+        ? globalThis.Number(object.max_downloads)
+        : 0,
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+    };
+  },
+
+  toJSON(message: CreateShareRequest): unknown {
+    const obj: any = {};
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.direct !== false) {
+      obj.direct = message.direct;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.maxDownloads !== 0) {
+      obj.maxDownloads = Math.round(message.maxDownloads);
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    return obj;
+  },
+};
+
+export const ListSharesRequest: MessageFns<ListSharesRequest> = {
+  fromJSON(object: any): ListSharesRequest {
+    return {
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      status: isSet(object.status) ? globalThis.String(object.status) : undefined,
+      kind: isSet(object.kind) ? shareKindFromJSON(object.kind) : ShareKind.SHARE_KIND_UNSPECIFIED,
+    };
+  },
+
+  toJSON(message: ListSharesRequest): unknown {
+    const obj: any = {};
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.status !== undefined) {
+      obj.status = message.status;
+    }
+    if (message.kind !== ShareKind.SHARE_KIND_UNSPECIFIED) {
+      obj.kind = shareKindToJSON(message.kind);
+    }
+    return obj;
+  },
+};
+
+export const ShareStats: MessageFns<ShareStats> = {
+  fromJSON(object: any): ShareStats {
+    return {
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      active: isSet(object.active) ? globalThis.Number(object.active) : 0,
+      expired: isSet(object.expired) ? globalThis.Number(object.expired) : 0,
+      exhausted: isSet(object.exhausted) ? globalThis.Number(object.exhausted) : 0,
+      disabled: isSet(object.disabled) ? globalThis.Number(object.disabled) : 0,
+      expiringSoon: isSet(object.expiringSoon)
+        ? globalThis.Number(object.expiringSoon)
+        : isSet(object.expiring_soon)
+        ? globalThis.Number(object.expiring_soon)
+        : 0,
+      monthDownloads: isSet(object.monthDownloads)
+        ? globalThis.Number(object.monthDownloads)
+        : isSet(object.month_downloads)
+        ? globalThis.Number(object.month_downloads)
+        : 0,
+      monthRedirectDownloads: isSet(object.monthRedirectDownloads)
+        ? globalThis.Number(object.monthRedirectDownloads)
+        : isSet(object.month_redirect_downloads)
+        ? globalThis.Number(object.month_redirect_downloads)
+        : 0,
+    };
+  },
+
+  toJSON(message: ShareStats): unknown {
+    const obj: any = {};
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.active !== 0) {
+      obj.active = Math.round(message.active);
+    }
+    if (message.expired !== 0) {
+      obj.expired = Math.round(message.expired);
+    }
+    if (message.exhausted !== 0) {
+      obj.exhausted = Math.round(message.exhausted);
+    }
+    if (message.disabled !== 0) {
+      obj.disabled = Math.round(message.disabled);
+    }
+    if (message.expiringSoon !== 0) {
+      obj.expiringSoon = Math.round(message.expiringSoon);
+    }
+    if (message.monthDownloads !== 0) {
+      obj.monthDownloads = Math.round(message.monthDownloads);
+    }
+    if (message.monthRedirectDownloads !== 0) {
+      obj.monthRedirectDownloads = Math.round(message.monthRedirectDownloads);
+    }
+    return obj;
+  },
+};
+
+export const ListSharesResponse: MessageFns<ListSharesResponse> = {
+  fromJSON(object: any): ListSharesResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => Share.fromJSON(e)) : [],
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      stats: isSet(object.stats) ? ShareStats.fromJSON(object.stats) : undefined,
+    };
+  },
+
+  toJSON(message: ListSharesResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => Share.toJSON(e));
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.stats !== undefined) {
+      obj.stats = ShareStats.toJSON(message.stats);
+    }
+    return obj;
+  },
+};
+
+export const UpdateShareRequest: MessageFns<UpdateShareRequest> = {
+  fromJSON(object: any): UpdateShareRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+      direct: isSet(object.direct) ? globalThis.Boolean(object.direct) : false,
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      maxDownloads: isSet(object.maxDownloads)
+        ? globalThis.Number(object.maxDownloads)
+        : isSet(object.max_downloads)
+        ? globalThis.Number(object.max_downloads)
+        : 0,
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+    };
+  },
+
+  toJSON(message: UpdateShareRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    if (message.direct !== false) {
+      obj.direct = message.direct;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.maxDownloads !== 0) {
+      obj.maxDownloads = Math.round(message.maxDownloads);
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    return obj;
+  },
+};
+
+export const ShareRequest: MessageFns<ShareRequest> = {
+  fromJSON(object: any): ShareRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: ShareRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteShareResponse: MessageFns<DeleteShareResponse> = {
+  fromJSON(_: any): DeleteShareResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteShareResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const GetShareMetaRequest: MessageFns<GetShareMetaRequest> = {
+  fromJSON(object: any): GetShareMetaRequest {
+    return { token: isSet(object.token) ? globalThis.String(object.token) : "" };
+  },
+
+  toJSON(message: GetShareMetaRequest): unknown {
+    const obj: any = {};
+    if (message.token !== "") {
+      obj.token = message.token;
+    }
+    return obj;
+  },
+};
+
+export const ShareMeta: MessageFns<ShareMeta> = {
+  fromJSON(object: any): ShareMeta {
+    return {
+      kind: isSet(object.kind) ? shareKindFromJSON(object.kind) : ShareKind.SHARE_KIND_UNSPECIFIED,
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      needCode: isSet(object.needCode)
+        ? globalThis.Boolean(object.needCode)
+        : isSet(object.need_code)
+        ? globalThis.Boolean(object.need_code)
+        : false,
+      codeLength: isSet(object.codeLength)
+        ? globalThis.Number(object.codeLength)
+        : isSet(object.code_length)
+        ? globalThis.Number(object.code_length)
+        : 0,
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      maxDownloads: isSet(object.maxDownloads)
+        ? globalThis.Number(object.maxDownloads)
+        : isSet(object.max_downloads)
+        ? globalThis.Number(object.max_downloads)
+        : 0,
+      downloadCount: isSet(object.downloadCount)
+        ? globalThis.Number(object.downloadCount)
+        : isSet(object.download_count)
+        ? globalThis.Number(object.download_count)
+        : 0,
+      available: isSet(object.available) ? globalThis.Boolean(object.available) : false,
+      ownerName: isSet(object.ownerName)
+        ? globalThis.String(object.ownerName)
+        : isSet(object.owner_name)
+        ? globalThis.String(object.owner_name)
+        : "",
+      ownerAvatar: isSet(object.ownerAvatar)
+        ? globalThis.String(object.ownerAvatar)
+        : isSet(object.owner_avatar)
+        ? globalThis.String(object.owner_avatar)
+        : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      fileCount: isSet(object.fileCount)
+        ? globalThis.Number(object.fileCount)
+        : isSet(object.file_count)
+        ? globalThis.Number(object.file_count)
+        : 0,
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      lockedUntil: isSet(object.lockedUntil)
+        ? fromJsonTimestamp(object.lockedUntil)
+        : isSet(object.locked_until)
+        ? fromJsonTimestamp(object.locked_until)
+        : undefined,
+      sourceRedirect: isSet(object.sourceRedirect)
+        ? globalThis.Boolean(object.sourceRedirect)
+        : isSet(object.source_redirect)
+        ? globalThis.Boolean(object.source_redirect)
+        : false,
+      direct: isSet(object.direct) ? globalThis.Boolean(object.direct) : false,
+    };
+  },
+
+  toJSON(message: ShareMeta): unknown {
+    const obj: any = {};
+    if (message.kind !== ShareKind.SHARE_KIND_UNSPECIFIED) {
+      obj.kind = shareKindToJSON(message.kind);
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.needCode !== false) {
+      obj.needCode = message.needCode;
+    }
+    if (message.codeLength !== 0) {
+      obj.codeLength = Math.round(message.codeLength);
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.maxDownloads !== 0) {
+      obj.maxDownloads = Math.round(message.maxDownloads);
+    }
+    if (message.downloadCount !== 0) {
+      obj.downloadCount = Math.round(message.downloadCount);
+    }
+    if (message.available !== false) {
+      obj.available = message.available;
+    }
+    if (message.ownerName !== "") {
+      obj.ownerName = message.ownerName;
+    }
+    if (message.ownerAvatar !== "") {
+      obj.ownerAvatar = message.ownerAvatar;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.fileCount !== 0) {
+      obj.fileCount = Math.round(message.fileCount);
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.lockedUntil !== undefined) {
+      obj.lockedUntil = message.lockedUntil.toISOString();
+    }
+    if (message.sourceRedirect !== false) {
+      obj.sourceRedirect = message.sourceRedirect;
+    }
+    if (message.direct !== false) {
+      obj.direct = message.direct;
+    }
+    return obj;
+  },
+};
+
+export const ListShareDirRequest: MessageFns<ListShareDirRequest> = {
+  fromJSON(object: any): ListShareDirRequest {
+    return {
+      token: isSet(object.token) ? globalThis.String(object.token) : "",
+      session: isSet(object.session) ? globalThis.String(object.session) : "",
+      subPath: isSet(object.subPath)
+        ? globalThis.String(object.subPath)
+        : isSet(object.sub_path)
+        ? globalThis.String(object.sub_path)
+        : "",
+    };
+  },
+
+  toJSON(message: ListShareDirRequest): unknown {
+    const obj: any = {};
+    if (message.token !== "") {
+      obj.token = message.token;
+    }
+    if (message.session !== "") {
+      obj.session = message.session;
+    }
+    if (message.subPath !== "") {
+      obj.subPath = message.subPath;
+    }
+    return obj;
+  },
+};
+
+export const ShareEntry: MessageFns<ShareEntry> = {
+  fromJSON(object: any): ShareEntry {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      isDir: isSet(object.isDir)
+        ? globalThis.Boolean(object.isDir)
+        : isSet(object.is_dir)
+        ? globalThis.Boolean(object.is_dir)
+        : false,
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      relPath: isSet(object.relPath)
+        ? globalThis.String(object.relPath)
+        : isSet(object.rel_path)
+        ? globalThis.String(object.rel_path)
+        : "",
+      childCount: isSet(object.childCount)
+        ? globalThis.Number(object.childCount)
+        : isSet(object.child_count)
+        ? globalThis.Number(object.child_count)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ShareEntry): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.isDir !== false) {
+      obj.isDir = message.isDir;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.relPath !== "") {
+      obj.relPath = message.relPath;
+    }
+    if (message.childCount !== undefined) {
+      obj.childCount = Math.round(message.childCount);
+    }
+    return obj;
+  },
+};
+
+export const ListShareDirResponse: MessageFns<ListShareDirResponse> = {
+  fromJSON(object: any): ListShareDirResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items) ? object.items.map((e: any) => ShareEntry.fromJSON(e)) : [],
+      subPath: isSet(object.subPath)
+        ? globalThis.String(object.subPath)
+        : isSet(object.sub_path)
+        ? globalThis.String(object.sub_path)
+        : "",
+    };
+  },
+
+  toJSON(message: ListShareDirResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => ShareEntry.toJSON(e));
+    }
+    if (message.subPath !== "") {
+      obj.subPath = message.subPath;
+    }
+    return obj;
+  },
+};
+
+export const CreateShareSessionRequest: MessageFns<CreateShareSessionRequest> = {
+  fromJSON(object: any): CreateShareSessionRequest {
+    return {
+      token: isSet(object.token) ? globalThis.String(object.token) : "",
+      code: isSet(object.code) ? globalThis.String(object.code) : "",
+    };
+  },
+
+  toJSON(message: CreateShareSessionRequest): unknown {
+    const obj: any = {};
+    if (message.token !== "") {
+      obj.token = message.token;
+    }
+    if (message.code !== "") {
+      obj.code = message.code;
+    }
+    return obj;
+  },
+};
+
+export const ShareSession: MessageFns<ShareSession> = {
+  fromJSON(object: any): ShareSession {
+    return {
+      session: isSet(object.session) ? globalThis.String(object.session) : "",
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+      needCode: isSet(object.needCode)
+        ? globalThis.Boolean(object.needCode)
+        : isSet(object.need_code)
+        ? globalThis.Boolean(object.need_code)
+        : false,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      attemptsLeft: isSet(object.attemptsLeft)
+        ? globalThis.Number(object.attemptsLeft)
+        : isSet(object.attempts_left)
+        ? globalThis.Number(object.attempts_left)
+        : 0,
+      lockedUntil: isSet(object.lockedUntil)
+        ? fromJsonTimestamp(object.lockedUntil)
+        : isSet(object.locked_until)
+        ? fromJsonTimestamp(object.locked_until)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ShareSession): unknown {
+    const obj: any = {};
+    if (message.session !== "") {
+      obj.session = message.session;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    if (message.needCode !== false) {
+      obj.needCode = message.needCode;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.attemptsLeft !== 0) {
+      obj.attemptsLeft = Math.round(message.attemptsLeft);
+    }
+    if (message.lockedUntil !== undefined) {
+      obj.lockedUntil = message.lockedUntil.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const FileSourceCaps: MessageFns<FileSourceCaps> = {
+  fromJSON(object: any): FileSourceCaps {
+    return {
+      presign: isSet(object.presign) ? globalThis.Boolean(object.presign) : false,
+      copy: isSet(object.copy) ? globalThis.Boolean(object.copy) : false,
+      move: isSet(object.move) ? globalThis.Boolean(object.move) : false,
+      compress: isSet(object.compress) ? globalThis.Boolean(object.compress) : false,
+      resumableUpload: isSet(object.resumableUpload)
+        ? globalThis.Boolean(object.resumableUpload)
+        : isSet(object.resumable_upload)
+        ? globalThis.Boolean(object.resumable_upload)
+        : false,
+    };
+  },
+
+  toJSON(message: FileSourceCaps): unknown {
+    const obj: any = {};
+    if (message.presign !== false) {
+      obj.presign = message.presign;
+    }
+    if (message.copy !== false) {
+      obj.copy = message.copy;
+    }
+    if (message.move !== false) {
+      obj.move = message.move;
+    }
+    if (message.compress !== false) {
+      obj.compress = message.compress;
+    }
+    if (message.resumableUpload !== false) {
+      obj.resumableUpload = message.resumableUpload;
+    }
+    return obj;
+  },
+};
+
+export const FileSourceConfig: MessageFns<FileSourceConfig> = {
+  fromJSON(object: any): FileSourceConfig {
+    return {
+      endpoint: isSet(object.endpoint) ? globalThis.String(object.endpoint) : "",
+      region: isSet(object.region) ? globalThis.String(object.region) : "",
+      bucket: isSet(object.bucket) ? globalThis.String(object.bucket) : "",
+      accessKey: isSet(object.accessKey)
+        ? globalThis.String(object.accessKey)
+        : isSet(object.access_key)
+        ? globalThis.String(object.access_key)
+        : "",
+      secretKey: isSet(object.secretKey)
+        ? globalThis.String(object.secretKey)
+        : isSet(object.secret_key)
+        ? globalThis.String(object.secret_key)
+        : "",
+      prefix: isSet(object.prefix) ? globalThis.String(object.prefix) : "",
+      useSsl: isSet(object.useSsl)
+        ? globalThis.Boolean(object.useSsl)
+        : isSet(object.use_ssl)
+        ? globalThis.Boolean(object.use_ssl)
+        : false,
+      pathStyle: isSet(object.pathStyle)
+        ? globalThis.Boolean(object.pathStyle)
+        : isSet(object.path_style)
+        ? globalThis.Boolean(object.path_style)
+        : false,
+      publicUrl: isSet(object.publicUrl)
+        ? globalThis.String(object.publicUrl)
+        : isSet(object.public_url)
+        ? globalThis.String(object.public_url)
+        : "",
+      cacheMaxAge: isSet(object.cacheMaxAge)
+        ? globalThis.Number(object.cacheMaxAge)
+        : isSet(object.cache_max_age)
+        ? globalThis.Number(object.cache_max_age)
+        : 0,
+      partSizeMb: isSet(object.partSizeMb)
+        ? globalThis.Number(object.partSizeMb)
+        : isSet(object.part_size_mb)
+        ? globalThis.Number(object.part_size_mb)
+        : 0,
+      host: isSet(object.host) ? globalThis.String(object.host) : "",
+      port: isSet(object.port) ? globalThis.Number(object.port) : 0,
+      username: isSet(object.username) ? globalThis.String(object.username) : "",
+      password: isSet(object.password) ? globalThis.String(object.password) : "",
+      basePath: isSet(object.basePath)
+        ? globalThis.String(object.basePath)
+        : isSet(object.base_path)
+        ? globalThis.String(object.base_path)
+        : "",
+      tls: isSet(object.tls) ? globalThis.Boolean(object.tls) : false,
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+    };
+  },
+
+  toJSON(message: FileSourceConfig): unknown {
+    const obj: any = {};
+    if (message.endpoint !== "") {
+      obj.endpoint = message.endpoint;
+    }
+    if (message.region !== "") {
+      obj.region = message.region;
+    }
+    if (message.bucket !== "") {
+      obj.bucket = message.bucket;
+    }
+    if (message.accessKey !== "") {
+      obj.accessKey = message.accessKey;
+    }
+    if (message.secretKey !== "") {
+      obj.secretKey = message.secretKey;
+    }
+    if (message.prefix !== "") {
+      obj.prefix = message.prefix;
+    }
+    if (message.useSsl !== false) {
+      obj.useSsl = message.useSsl;
+    }
+    if (message.pathStyle !== false) {
+      obj.pathStyle = message.pathStyle;
+    }
+    if (message.publicUrl !== "") {
+      obj.publicUrl = message.publicUrl;
+    }
+    if (message.cacheMaxAge !== 0) {
+      obj.cacheMaxAge = Math.round(message.cacheMaxAge);
+    }
+    if (message.partSizeMb !== 0) {
+      obj.partSizeMb = Math.round(message.partSizeMb);
+    }
+    if (message.host !== "") {
+      obj.host = message.host;
+    }
+    if (message.port !== 0) {
+      obj.port = Math.round(message.port);
+    }
+    if (message.username !== "") {
+      obj.username = message.username;
+    }
+    if (message.password !== "") {
+      obj.password = message.password;
+    }
+    if (message.basePath !== "") {
+      obj.basePath = message.basePath;
+    }
+    if (message.tls !== false) {
+      obj.tls = message.tls;
+    }
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    return obj;
+  },
+};
+
+export const FileSourceInfo: MessageFns<FileSourceInfo> = {
+  fromJSON(object: any): FileSourceInfo {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      redirect302: isSet(object.redirect302)
+        ? globalThis.Boolean(object.redirect302)
+        : isSet(object.redirect_302)
+        ? globalThis.Boolean(object.redirect_302)
+        : false,
+      config: isSet(object.config) ? FileSourceConfig.fromJSON(object.config) : undefined,
+      caps: isSet(object.caps) ? FileSourceCaps.fromJSON(object.caps) : undefined,
+      creatorName: isSet(object.creatorName)
+        ? globalThis.String(object.creatorName)
+        : isSet(object.creator_name)
+        ? globalThis.String(object.creator_name)
+        : "",
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      lastTest: isSet(object.lastTest)
+        ? FileSourceTestResult.fromJSON(object.lastTest)
+        : isSet(object.last_test)
+        ? FileSourceTestResult.fromJSON(object.last_test)
+        : undefined,
+    };
+  },
+
+  toJSON(message: FileSourceInfo): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.redirect302 !== false) {
+      obj.redirect302 = message.redirect302;
+    }
+    if (message.config !== undefined) {
+      obj.config = FileSourceConfig.toJSON(message.config);
+    }
+    if (message.caps !== undefined) {
+      obj.caps = FileSourceCaps.toJSON(message.caps);
+    }
+    if (message.creatorName !== "") {
+      obj.creatorName = message.creatorName;
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.lastTest !== undefined) {
+      obj.lastTest = FileSourceTestResult.toJSON(message.lastTest);
+    }
+    return obj;
+  },
+};
+
+export const FileSourceTestResult: MessageFns<FileSourceTestResult> = {
+  fromJSON(object: any): FileSourceTestResult {
+    return {
+      ok: isSet(object.ok) ? globalThis.Boolean(object.ok) : false,
+      latencyMs: isSet(object.latencyMs)
+        ? globalThis.Number(object.latencyMs)
+        : isSet(object.latency_ms)
+        ? globalThis.Number(object.latency_ms)
+        : 0,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      testedAt: isSet(object.testedAt)
+        ? fromJsonTimestamp(object.testedAt)
+        : isSet(object.tested_at)
+        ? fromJsonTimestamp(object.tested_at)
+        : undefined,
+      usedBytes: isSet(object.usedBytes)
+        ? globalThis.Number(object.usedBytes)
+        : isSet(object.used_bytes)
+        ? globalThis.Number(object.used_bytes)
+        : 0,
+      totalBytes: isSet(object.totalBytes)
+        ? globalThis.Number(object.totalBytes)
+        : isSet(object.total_bytes)
+        ? globalThis.Number(object.total_bytes)
+        : 0,
+    };
+  },
+
+  toJSON(message: FileSourceTestResult): unknown {
+    const obj: any = {};
+    if (message.ok !== false) {
+      obj.ok = message.ok;
+    }
+    if (message.latencyMs !== 0) {
+      obj.latencyMs = Math.round(message.latencyMs);
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.testedAt !== undefined) {
+      obj.testedAt = message.testedAt.toISOString();
+    }
+    if (message.usedBytes !== 0) {
+      obj.usedBytes = Math.round(message.usedBytes);
+    }
+    if (message.totalBytes !== 0) {
+      obj.totalBytes = Math.round(message.totalBytes);
+    }
+    return obj;
+  },
+};
+
+export const ListFileSourcesRequest: MessageFns<ListFileSourcesRequest> = {
+  fromJSON(object: any): ListFileSourcesRequest {
+    return {
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      enabledOnly: isSet(object.enabledOnly)
+        ? globalThis.Boolean(object.enabledOnly)
+        : isSet(object.enabled_only)
+        ? globalThis.Boolean(object.enabled_only)
+        : undefined,
+    };
+  },
+
+  toJSON(message: ListFileSourcesRequest): unknown {
+    const obj: any = {};
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.enabledOnly !== undefined) {
+      obj.enabledOnly = message.enabledOnly;
+    }
+    return obj;
+  },
+};
+
+export const ListFileSourcesResponse: MessageFns<ListFileSourcesResponse> = {
+  fromJSON(object: any): ListFileSourcesResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => FileSourceInfo.fromJSON(e))
+        : [],
+      localDiskTotal: isSet(object.localDiskTotal)
+        ? globalThis.Number(object.localDiskTotal)
+        : isSet(object.local_disk_total)
+        ? globalThis.Number(object.local_disk_total)
+        : 0,
+      localDiskFree: isSet(object.localDiskFree)
+        ? globalThis.Number(object.localDiskFree)
+        : isSet(object.local_disk_free)
+        ? globalThis.Number(object.local_disk_free)
+        : 0,
+    };
+  },
+
+  toJSON(message: ListFileSourcesResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => FileSourceInfo.toJSON(e));
+    }
+    if (message.localDiskTotal !== 0) {
+      obj.localDiskTotal = Math.round(message.localDiskTotal);
+    }
+    if (message.localDiskFree !== 0) {
+      obj.localDiskFree = Math.round(message.localDiskFree);
+    }
+    return obj;
+  },
+};
+
+export const CreateFileSourceRequest: MessageFns<CreateFileSourceRequest> = {
+  fromJSON(object: any): CreateFileSourceRequest {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      redirect302: isSet(object.redirect302)
+        ? globalThis.Boolean(object.redirect302)
+        : isSet(object.redirect_302)
+        ? globalThis.Boolean(object.redirect_302)
+        : false,
+      config: isSet(object.config) ? FileSourceConfig.fromJSON(object.config) : undefined,
+    };
+  },
+
+  toJSON(message: CreateFileSourceRequest): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.redirect302 !== false) {
+      obj.redirect302 = message.redirect302;
+    }
+    if (message.config !== undefined) {
+      obj.config = FileSourceConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const CreateFileSourceResponse: MessageFns<CreateFileSourceResponse> = {
+  fromJSON(object: any): CreateFileSourceResponse {
+    return { info: isSet(object.info) ? FileSourceInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: CreateFileSourceResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = FileSourceInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const UpdateFileSourceRequest: MessageFns<UpdateFileSourceRequest> = {
+  fromJSON(object: any): UpdateFileSourceRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      enabled: isSet(object.enabled) ? globalThis.Boolean(object.enabled) : false,
+      redirect302: isSet(object.redirect302)
+        ? globalThis.Boolean(object.redirect302)
+        : isSet(object.redirect_302)
+        ? globalThis.Boolean(object.redirect_302)
+        : false,
+      config: isSet(object.config) ? FileSourceConfig.fromJSON(object.config) : undefined,
+    };
+  },
+
+  toJSON(message: UpdateFileSourceRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.enabled !== false) {
+      obj.enabled = message.enabled;
+    }
+    if (message.redirect302 !== false) {
+      obj.redirect302 = message.redirect302;
+    }
+    if (message.config !== undefined) {
+      obj.config = FileSourceConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const UpdateFileSourceResponse: MessageFns<UpdateFileSourceResponse> = {
+  fromJSON(object: any): UpdateFileSourceResponse {
+    return { info: isSet(object.info) ? FileSourceInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: UpdateFileSourceResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = FileSourceInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const DeleteFileSourceRequest: MessageFns<DeleteFileSourceRequest> = {
+  fromJSON(object: any): DeleteFileSourceRequest {
+    return { id: isSet(object.id) ? globalThis.String(object.id) : "" };
+  },
+
+  toJSON(message: DeleteFileSourceRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    return obj;
+  },
+};
+
+export const DeleteFileSourceResponse: MessageFns<DeleteFileSourceResponse> = {
+  fromJSON(_: any): DeleteFileSourceResponse {
+    return {};
+  },
+
+  toJSON(_: DeleteFileSourceResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const TestFileSourceRequest: MessageFns<TestFileSourceRequest> = {
+  fromJSON(object: any): TestFileSourceRequest {
+    return {
+      id: isSet(object.id) ? globalThis.String(object.id) : "",
+      type: isSet(object.type) ? globalThis.String(object.type) : "",
+      config: isSet(object.config) ? FileSourceConfig.fromJSON(object.config) : undefined,
+    };
+  },
+
+  toJSON(message: TestFileSourceRequest): unknown {
+    const obj: any = {};
+    if (message.id !== "") {
+      obj.id = message.id;
+    }
+    if (message.type !== "") {
+      obj.type = message.type;
+    }
+    if (message.config !== undefined) {
+      obj.config = FileSourceConfig.toJSON(message.config);
+    }
+    return obj;
+  },
+};
+
+export const TestFileSourceResponse: MessageFns<TestFileSourceResponse> = {
+  fromJSON(object: any): TestFileSourceResponse {
+    return { result: isSet(object.result) ? FileSourceTestResult.fromJSON(object.result) : undefined };
+  },
+
+  toJSON(message: TestFileSourceResponse): unknown {
+    const obj: any = {};
+    if (message.result !== undefined) {
+      obj.result = FileSourceTestResult.toJSON(message.result);
+    }
+    return obj;
+  },
+};
+
+export const GetFileSystemListRequest: MessageFns<GetFileSystemListRequest> = {
+  fromJSON(object: any): GetFileSystemListRequest {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      keywords: isSet(object.keywords) ? globalThis.String(object.keywords) : undefined,
+      includeSubDir: isSet(object.includeSubDir)
+        ? globalThis.Boolean(object.includeSubDir)
+        : isSet(object.include_sub_dir)
+        ? globalThis.Boolean(object.include_sub_dir)
+        : undefined,
+      sortField: isSet(object.sortField)
+        ? fileSortFieldFromJSON(object.sortField)
+        : isSet(object.sort_field)
+        ? fileSortFieldFromJSON(object.sort_field)
+        : FileSortField.FILE_SORT_FIELD_UNSPECIFIED,
+      isDesc: isSet(object.isDesc)
+        ? globalThis.Boolean(object.isDesc)
+        : isSet(object.is_desc)
+        ? globalThis.Boolean(object.is_desc)
+        : false,
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GetFileSystemListRequest): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.keywords !== undefined) {
+      obj.keywords = message.keywords;
+    }
+    if (message.includeSubDir !== undefined) {
+      obj.includeSubDir = message.includeSubDir;
+    }
+    if (message.sortField !== FileSortField.FILE_SORT_FIELD_UNSPECIFIED) {
+      obj.sortField = fileSortFieldToJSON(message.sortField);
+    }
+    if (message.isDesc !== false) {
+      obj.isDesc = message.isDesc;
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const GetFileSystemListResponse: MessageFns<GetFileSystemListResponse> = {
+  fromJSON(object: any): GetFileSystemListResponse {
+    return {
+      directory: isSet(object.directory) ? FileDirectoryInfo.fromJSON(object.directory) : undefined,
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => FileEntryInfo.fromJSON(e))
+        : [],
+      page: isSet(object.page) ? globalThis.Number(object.page) : 0,
+      pageSize: isSet(object.pageSize)
+        ? globalThis.Number(object.pageSize)
+        : isSet(object.page_size)
+        ? globalThis.Number(object.page_size)
+        : 0,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+    };
+  },
+
+  toJSON(message: GetFileSystemListResponse): unknown {
+    const obj: any = {};
+    if (message.directory !== undefined) {
+      obj.directory = FileDirectoryInfo.toJSON(message.directory);
+    }
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => FileEntryInfo.toJSON(e));
+    }
+    if (message.page !== 0) {
+      obj.page = Math.round(message.page);
+    }
+    if (message.pageSize !== 0) {
+      obj.pageSize = Math.round(message.pageSize);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    return obj;
+  },
+};
+
+export const FileDirectoryInfo: MessageFns<FileDirectoryInfo> = {
+  fromJSON(object: any): FileDirectoryInfo {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      parentPath: isSet(object.parentPath)
+        ? globalThis.String(object.parentPath)
+        : isSet(object.parent_path)
+        ? globalThis.String(object.parent_path)
+        : "",
+      dirCount: isSet(object.dirCount)
+        ? globalThis.Number(object.dirCount)
+        : isSet(object.dir_count)
+        ? globalThis.Number(object.dir_count)
+        : 0,
+      fileCount: isSet(object.fileCount)
+        ? globalThis.Number(object.fileCount)
+        : isSet(object.file_count)
+        ? globalThis.Number(object.file_count)
+        : 0,
+      itemCount: isSet(object.itemCount)
+        ? globalThis.Number(object.itemCount)
+        : isSet(object.item_count)
+        ? globalThis.Number(object.item_count)
+        : 0,
+      totalSize: isSet(object.totalSize)
+        ? globalThis.Number(object.totalSize)
+        : isSet(object.total_size)
+        ? globalThis.Number(object.total_size)
+        : 0,
+      diskTotal: isSet(object.diskTotal)
+        ? globalThis.Number(object.diskTotal)
+        : isSet(object.disk_total)
+        ? globalThis.Number(object.disk_total)
+        : 0,
+      diskFree: isSet(object.diskFree)
+        ? globalThis.Number(object.diskFree)
+        : isSet(object.disk_free)
+        ? globalThis.Number(object.disk_free)
+        : 0,
+    };
+  },
+
+  toJSON(message: FileDirectoryInfo): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.parentPath !== "") {
+      obj.parentPath = message.parentPath;
+    }
+    if (message.dirCount !== 0) {
+      obj.dirCount = Math.round(message.dirCount);
+    }
+    if (message.fileCount !== 0) {
+      obj.fileCount = Math.round(message.fileCount);
+    }
+    if (message.itemCount !== 0) {
+      obj.itemCount = Math.round(message.itemCount);
+    }
+    if (message.totalSize !== 0) {
+      obj.totalSize = Math.round(message.totalSize);
+    }
+    if (message.diskTotal !== 0) {
+      obj.diskTotal = Math.round(message.diskTotal);
+    }
+    if (message.diskFree !== 0) {
+      obj.diskFree = Math.round(message.diskFree);
+    }
+    return obj;
+  },
+};
+
+export const FileEntryInfo: MessageFns<FileEntryInfo> = {
+  fromJSON(object: any): FileEntryInfo {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      isDir: isSet(object.isDir)
+        ? globalThis.Boolean(object.isDir)
+        : isSet(object.is_dir)
+        ? globalThis.Boolean(object.is_dir)
+        : false,
+      permission: isSet(object.permission) ? globalThis.String(object.permission) : "",
+      userName: isSet(object.userName)
+        ? globalThis.String(object.userName)
+        : isSet(object.user_name)
+        ? globalThis.String(object.user_name)
+        : "",
+      userId: isSet(object.userId)
+        ? globalThis.Number(object.userId)
+        : isSet(object.user_id)
+        ? globalThis.Number(object.user_id)
+        : 0,
+      groupName: isSet(object.groupName)
+        ? globalThis.String(object.groupName)
+        : isSet(object.group_name)
+        ? globalThis.String(object.group_name)
+        : "",
+      groupId: isSet(object.groupId)
+        ? globalThis.Number(object.groupId)
+        : isSet(object.group_id)
+        ? globalThis.Number(object.group_id)
+        : 0,
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+      childCount: isSet(object.childCount)
+        ? globalThis.Number(object.childCount)
+        : isSet(object.child_count)
+        ? globalThis.Number(object.child_count)
+        : undefined,
+    };
+  },
+
+  toJSON(message: FileEntryInfo): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.isDir !== false) {
+      obj.isDir = message.isDir;
+    }
+    if (message.permission !== "") {
+      obj.permission = message.permission;
+    }
+    if (message.userName !== "") {
+      obj.userName = message.userName;
+    }
+    if (message.userId !== 0) {
+      obj.userId = Math.round(message.userId);
+    }
+    if (message.groupName !== "") {
+      obj.groupName = message.groupName;
+    }
+    if (message.groupId !== 0) {
+      obj.groupId = Math.round(message.groupId);
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    if (message.childCount !== undefined) {
+      obj.childCount = Math.round(message.childCount);
+    }
+    return obj;
+  },
+};
+
+export const FileTreeNode: MessageFns<FileTreeNode> = {
+  fromJSON(object: any): FileTreeNode {
+    return {
+      name: isSet(object.name) ? globalThis.String(object.name) : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      isDir: isSet(object.isDir)
+        ? globalThis.Boolean(object.isDir)
+        : isSet(object.is_dir)
+        ? globalThis.Boolean(object.is_dir)
+        : false,
+    };
+  },
+
+  toJSON(message: FileTreeNode): unknown {
+    const obj: any = {};
+    if (message.name !== "") {
+      obj.name = message.name;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.isDir !== false) {
+      obj.isDir = message.isDir;
+    }
+    return obj;
+  },
+};
+
+export const GetFileSystemTreeRequest: MessageFns<GetFileSystemTreeRequest> = {
+  fromJSON(object: any): GetFileSystemTreeRequest {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GetFileSystemTreeRequest): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const GetFileSystemTreeResponse: MessageFns<GetFileSystemTreeResponse> = {
+  fromJSON(object: any): GetFileSystemTreeResponse {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      nodes: globalThis.Array.isArray(object?.nodes)
+        ? object.nodes.map((e: any) => FileTreeNode.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: GetFileSystemTreeResponse): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.nodes?.length) {
+      obj.nodes = message.nodes.map((e) => FileTreeNode.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const BatchCalcFileSystemSizeResponse: MessageFns<BatchCalcFileSystemSizeResponse> = {
+  fromJSON(object: any): BatchCalcFileSystemSizeResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => FileSizeResult.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: BatchCalcFileSystemSizeResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => FileSizeResult.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const FileSizeResult: MessageFns<FileSizeResult> = {
+  fromJSON(object: any): FileSizeResult {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      size: isSet(object.size) ? globalThis.Number(object.size) : 0,
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : false,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+    };
+  },
+
+  toJSON(message: FileSizeResult): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.size !== 0) {
+      obj.size = Math.round(message.size);
+    }
+    if (message.success !== false) {
+      obj.success = message.success;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    return obj;
+  },
+};
+
+export const BatchDeleteFileSystemRequest: MessageFns<BatchDeleteFileSystemRequest> = {
+  fromJSON(object: any): BatchDeleteFileSystemRequest {
+    return {
+      paths: globalThis.Array.isArray(object?.paths)
+        ? object.paths.map((e: any) => globalThis.String(e))
+        : [],
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: BatchDeleteFileSystemRequest): unknown {
+    const obj: any = {};
+    if (message.paths?.length) {
+      obj.paths = message.paths;
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const BatchDeleteFileSystemResponse: MessageFns<BatchDeleteFileSystemResponse> = {
+  fromJSON(object: any): BatchDeleteFileSystemResponse {
+    return {
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => FileOperationResult.fromJSON(e))
+        : [],
+    };
+  },
+
+  toJSON(message: BatchDeleteFileSystemResponse): unknown {
+    const obj: any = {};
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => FileOperationResult.toJSON(e));
+    }
+    return obj;
+  },
+};
+
+export const CreateFileSystemRequest: MessageFns<CreateFileSystemRequest> = {
+  fromJSON(object: any): CreateFileSystemRequest {
+    return {
+      info: isSet(object.info) ? FileCreateItem.fromJSON(object.info) : undefined,
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: CreateFileSystemRequest): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = FileCreateItem.toJSON(message.info);
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const CreateFileSystemResponse: MessageFns<CreateFileSystemResponse> = {
+  fromJSON(_: any): CreateFileSystemResponse {
+    return {};
+  },
+
+  toJSON(_: CreateFileSystemResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const RenameFileSystemRequest: MessageFns<RenameFileSystemRequest> = {
+  fromJSON(object: any): RenameFileSystemRequest {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      newName: isSet(object.newName)
+        ? globalThis.String(object.newName)
+        : isSet(object.new_name)
+        ? globalThis.String(object.new_name)
+        : "",
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: RenameFileSystemRequest): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.newName !== "") {
+      obj.newName = message.newName;
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const RenameFileSystemResponse: MessageFns<RenameFileSystemResponse> = {
+  fromJSON(object: any): RenameFileSystemResponse {
+    return { path: isSet(object.path) ? globalThis.String(object.path) : "" };
+  },
+
+  toJSON(message: RenameFileSystemResponse): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    return obj;
+  },
+};
+
+export const CopyFileSystemRequest: MessageFns<CopyFileSystemRequest> = {
+  fromJSON(object: any): CopyFileSystemRequest {
+    return {
+      paths: globalThis.Array.isArray(object?.paths) ? object.paths.map((e: any) => globalThis.String(e)) : [],
+      targetPath: isSet(object.targetPath)
+        ? globalThis.String(object.targetPath)
+        : isSet(object.target_path)
+        ? globalThis.String(object.target_path)
+        : "",
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: CopyFileSystemRequest): unknown {
+    const obj: any = {};
+    if (message.paths?.length) {
+      obj.paths = message.paths;
+    }
+    if (message.targetPath !== "") {
+      obj.targetPath = message.targetPath;
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const CopyFileSystemResponse: MessageFns<CopyFileSystemResponse> = {
+  fromJSON(object: any): CopyFileSystemResponse {
+    return { task: isSet(object.task) ? FileTaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: CopyFileSystemResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = FileTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const CutFileSystemRequest: MessageFns<CutFileSystemRequest> = {
+  fromJSON(object: any): CutFileSystemRequest {
+    return {
+      paths: globalThis.Array.isArray(object?.paths) ? object.paths.map((e: any) => globalThis.String(e)) : [],
+      targetPath: isSet(object.targetPath)
+        ? globalThis.String(object.targetPath)
+        : isSet(object.target_path)
+        ? globalThis.String(object.target_path)
+        : "",
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: CutFileSystemRequest): unknown {
+    const obj: any = {};
+    if (message.paths?.length) {
+      obj.paths = message.paths;
+    }
+    if (message.targetPath !== "") {
+      obj.targetPath = message.targetPath;
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const CutFileSystemResponse: MessageFns<CutFileSystemResponse> = {
+  fromJSON(object: any): CutFileSystemResponse {
+    return { task: isSet(object.task) ? FileTaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: CutFileSystemResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = FileTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const GetFileTaskRequest: MessageFns<GetFileTaskRequest> = {
+  fromJSON(object: any): GetFileTaskRequest {
+    return {
+      taskId: isSet(object.taskId)
+        ? globalThis.String(object.taskId)
+        : isSet(object.task_id)
+        ? globalThis.String(object.task_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GetFileTaskRequest): unknown {
+    const obj: any = {};
+    if (message.taskId !== "") {
+      obj.taskId = message.taskId;
+    }
+    return obj;
+  },
+};
+
+export const GetFileTaskResponse: MessageFns<GetFileTaskResponse> = {
+  fromJSON(object: any): GetFileTaskResponse {
+    return { task: isSet(object.task) ? FileTaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: GetFileTaskResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = FileTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const FileTaskInfo: MessageFns<FileTaskInfo> = {
+  fromJSON(object: any): FileTaskInfo {
+    return {
+      taskId: isSet(object.taskId)
+        ? globalThis.String(object.taskId)
+        : isSet(object.task_id)
+        ? globalThis.String(object.task_id)
+        : "",
+      operation: isSet(object.operation) ? globalThis.String(object.operation) : "",
+      status: isSet(object.status)
+        ? fileTaskStatusFromJSON(object.status)
+        : FileTaskStatus.FILE_TASK_STATUS_UNSPECIFIED,
+      total: isSet(object.total) ? globalThis.Number(object.total) : 0,
+      finished: isSet(object.finished) ? globalThis.Number(object.finished) : 0,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+      items: globalThis.Array.isArray(object?.items)
+        ? object.items.map((e: any) => FileOperationResult.fromJSON(e))
+        : [],
+      createTime: isSet(object.createTime)
+        ? fromJsonTimestamp(object.createTime)
+        : isSet(object.create_time)
+        ? fromJsonTimestamp(object.create_time)
+        : undefined,
+      updateTime: isSet(object.updateTime)
+        ? fromJsonTimestamp(object.updateTime)
+        : isSet(object.update_time)
+        ? fromJsonTimestamp(object.update_time)
+        : undefined,
+    };
+  },
+
+  toJSON(message: FileTaskInfo): unknown {
+    const obj: any = {};
+    if (message.taskId !== "") {
+      obj.taskId = message.taskId;
+    }
+    if (message.operation !== "") {
+      obj.operation = message.operation;
+    }
+    if (message.status !== FileTaskStatus.FILE_TASK_STATUS_UNSPECIFIED) {
+      obj.status = fileTaskStatusToJSON(message.status);
+    }
+    if (message.total !== 0) {
+      obj.total = Math.round(message.total);
+    }
+    if (message.finished !== 0) {
+      obj.finished = Math.round(message.finished);
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    if (message.items?.length) {
+      obj.items = message.items.map((e) => FileOperationResult.toJSON(e));
+    }
+    if (message.createTime !== undefined) {
+      obj.createTime = message.createTime.toISOString();
+    }
+    if (message.updateTime !== undefined) {
+      obj.updateTime = message.updateTime.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const BatchCompressFileSystemRequest: MessageFns<BatchCompressFileSystemRequest> = {
+  fromJSON(object: any): BatchCompressFileSystemRequest {
+    return {
+      paths: globalThis.Array.isArray(object?.paths)
+        ? object.paths.map((e: any) => globalThis.String(e))
+        : [],
+      targetPath: isSet(object.targetPath)
+        ? globalThis.String(object.targetPath)
+        : isSet(object.target_path)
+        ? globalThis.String(object.target_path)
+        : undefined,
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: BatchCompressFileSystemRequest): unknown {
+    const obj: any = {};
+    if (message.paths?.length) {
+      obj.paths = message.paths;
+    }
+    if (message.targetPath !== undefined) {
+      obj.targetPath = message.targetPath;
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const BatchCompressFileSystemResponse: MessageFns<BatchCompressFileSystemResponse> = {
+  fromJSON(object: any): BatchCompressFileSystemResponse {
+    return {
+      outputPath: isSet(object.outputPath)
+        ? globalThis.String(object.outputPath)
+        : isSet(object.output_path)
+        ? globalThis.String(object.output_path)
+        : "",
+    };
+  },
+
+  toJSON(message: BatchCompressFileSystemResponse): unknown {
+    const obj: any = {};
+    if (message.outputPath !== "") {
+      obj.outputPath = message.outputPath;
+    }
+    return obj;
+  },
+};
+
+export const UnzipFileSystemRequest: MessageFns<UnzipFileSystemRequest> = {
+  fromJSON(object: any): UnzipFileSystemRequest {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      targetPath: isSet(object.targetPath)
+        ? globalThis.String(object.targetPath)
+        : isSet(object.target_path)
+        ? globalThis.String(object.target_path)
+        : undefined,
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: UnzipFileSystemRequest): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.targetPath !== undefined) {
+      obj.targetPath = message.targetPath;
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const UnzipFileSystemResponse: MessageFns<UnzipFileSystemResponse> = {
+  fromJSON(object: any): UnzipFileSystemResponse {
+    return {
+      outputPath: isSet(object.outputPath)
+        ? globalThis.String(object.outputPath)
+        : isSet(object.output_path)
+        ? globalThis.String(object.output_path)
+        : "",
+    };
+  },
+
+  toJSON(message: UnzipFileSystemResponse): unknown {
+    const obj: any = {};
+    if (message.outputPath !== "") {
+      obj.outputPath = message.outputPath;
+    }
+    return obj;
+  },
+};
+
+export const FileCreateItem: MessageFns<FileCreateItem> = {
+  fromJSON(object: any): FileCreateItem {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      isDir: isSet(object.isDir)
+        ? globalThis.Boolean(object.isDir)
+        : isSet(object.is_dir)
+        ? globalThis.Boolean(object.is_dir)
+        : false,
+      content: isSet(object.content) ? bytesFromBase64(object.content) : new Uint8Array(0),
+    };
+  },
+
+  toJSON(message: FileCreateItem): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.isDir !== false) {
+      obj.isDir = message.isDir;
+    }
+    if (message.content.length !== 0) {
+      obj.content = base64FromBytes(message.content);
+    }
+    return obj;
+  },
+};
+
+export const FileOperationResult: MessageFns<FileOperationResult> = {
+  fromJSON(object: any): FileOperationResult {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      success: isSet(object.success) ? globalThis.Boolean(object.success) : false,
+      message: isSet(object.message) ? globalThis.String(object.message) : "",
+    };
+  },
+
+  toJSON(message: FileOperationResult): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.success !== false) {
+      obj.success = message.success;
+    }
+    if (message.message !== "") {
+      obj.message = message.message;
+    }
+    return obj;
+  },
+};
+
+export const EditFileSystemFileRequest: MessageFns<EditFileSystemFileRequest> = {
+  fromJSON(object: any): EditFileSystemFileRequest {
+    return {
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      content: isSet(object.content) ? bytesFromBase64(object.content) : new Uint8Array(0),
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+    };
+  },
+
+  toJSON(message: EditFileSystemFileRequest): unknown {
+    const obj: any = {};
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.content.length !== 0) {
+      obj.content = base64FromBytes(message.content);
+    }
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    return obj;
+  },
+};
+
+export const EditFileSystemFileResponse: MessageFns<EditFileSystemFileResponse> = {
+  fromJSON(_: any): EditFileSystemFileResponse {
+    return {};
+  },
+
+  toJSON(_: EditFileSystemFileResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const CreateFileDownloadRequest: MessageFns<CreateFileDownloadRequest> = {
+  fromJSON(object: any): CreateFileDownloadRequest {
+    return {
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      inline: isSet(object.inline) ? globalThis.Boolean(object.inline) : false,
+    };
+  },
+
+  toJSON(message: CreateFileDownloadRequest): unknown {
+    const obj: any = {};
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.inline !== false) {
+      obj.inline = message.inline;
+    }
+    return obj;
+  },
+};
+
+export const FileDownload: MessageFns<FileDownload> = {
+  fromJSON(object: any): FileDownload {
+    return {
+      url: isSet(object.url) ? globalThis.String(object.url) : "",
+      expiresAt: isSet(object.expiresAt)
+        ? fromJsonTimestamp(object.expiresAt)
+        : isSet(object.expires_at)
+        ? fromJsonTimestamp(object.expires_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: FileDownload): unknown {
+    const obj: any = {};
+    if (message.url !== "") {
+      obj.url = message.url;
+    }
+    if (message.expiresAt !== undefined) {
+      obj.expiresAt = message.expiresAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const CreateFileUploadRequest: MessageFns<CreateFileUploadRequest> = {
+  fromJSON(object: any): CreateFileUploadRequest {
+    return {
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+      fileSize: isSet(object.fileSize)
+        ? globalThis.Number(object.fileSize)
+        : isSet(object.file_size)
+        ? globalThis.Number(object.file_size)
+        : 0,
+      hash: isSet(object.hash) ? globalThis.String(object.hash) : "",
+    };
+  },
+
+  toJSON(message: CreateFileUploadRequest): unknown {
+    const obj: any = {};
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    if (message.fileSize !== 0) {
+      obj.fileSize = Math.round(message.fileSize);
+    }
+    if (message.hash !== "") {
+      obj.hash = message.hash;
+    }
+    return obj;
+  },
+};
+
+export const GetFileUploadStatusRequest: MessageFns<GetFileUploadStatusRequest> = {
+  fromJSON(object: any): GetFileUploadStatusRequest {
+    return {
+      uploadId: isSet(object.uploadId)
+        ? globalThis.String(object.uploadId)
+        : isSet(object.upload_id)
+        ? globalThis.String(object.upload_id)
+        : "",
+    };
+  },
+
+  toJSON(message: GetFileUploadStatusRequest): unknown {
+    const obj: any = {};
+    if (message.uploadId !== "") {
+      obj.uploadId = message.uploadId;
+    }
+    return obj;
+  },
+};
+
+export const GetFileUploadStatusResponse: MessageFns<GetFileUploadStatusResponse> = {
+  fromJSON(object: any): GetFileUploadStatusResponse {
+    return { info: isSet(object.info) ? UploadInfo.fromJSON(object.info) : undefined };
+  },
+
+  toJSON(message: GetFileUploadStatusResponse): unknown {
+    const obj: any = {};
+    if (message.info !== undefined) {
+      obj.info = UploadInfo.toJSON(message.info);
+    }
+    return obj;
+  },
+};
+
+export const CompleteFileUploadRequest: MessageFns<CompleteFileUploadRequest> = {
+  fromJSON(object: any): CompleteFileUploadRequest {
+    return {
+      uploadId: isSet(object.uploadId)
+        ? globalThis.String(object.uploadId)
+        : isSet(object.upload_id)
+        ? globalThis.String(object.upload_id)
+        : "",
+    };
+  },
+
+  toJSON(message: CompleteFileUploadRequest): unknown {
+    const obj: any = {};
+    if (message.uploadId !== "") {
+      obj.uploadId = message.uploadId;
+    }
+    return obj;
+  },
+};
+
+export const CompleteFileUploadResponse: MessageFns<CompleteFileUploadResponse> = {
+  fromJSON(object: any): CompleteFileUploadResponse {
+    return { task: isSet(object.task) ? FileTaskInfo.fromJSON(object.task) : undefined };
+  },
+
+  toJSON(message: CompleteFileUploadResponse): unknown {
+    const obj: any = {};
+    if (message.task !== undefined) {
+      obj.task = FileTaskInfo.toJSON(message.task);
+    }
+    return obj;
+  },
+};
+
+export const CancelFileUploadRequest: MessageFns<CancelFileUploadRequest> = {
+  fromJSON(object: any): CancelFileUploadRequest {
+    return {
+      uploadId: isSet(object.uploadId)
+        ? globalThis.String(object.uploadId)
+        : isSet(object.upload_id)
+        ? globalThis.String(object.upload_id)
+        : "",
+    };
+  },
+
+  toJSON(message: CancelFileUploadRequest): unknown {
+    const obj: any = {};
+    if (message.uploadId !== "") {
+      obj.uploadId = message.uploadId;
+    }
+    return obj;
+  },
+};
+
+export const CancelFileUploadResponse: MessageFns<CancelFileUploadResponse> = {
+  fromJSON(_: any): CancelFileUploadResponse {
+    return {};
+  },
+
+  toJSON(_: CancelFileUploadResponse): unknown {
+    const obj: any = {};
+    return obj;
+  },
+};
+
+export const UploadInfo: MessageFns<UploadInfo> = {
+  fromJSON(object: any): UploadInfo {
+    return {
+      uploadId: isSet(object.uploadId)
+        ? globalThis.String(object.uploadId)
+        : isSet(object.upload_id)
+        ? globalThis.String(object.upload_id)
+        : "",
+      partSize: isSet(object.partSize)
+        ? globalThis.Number(object.partSize)
+        : isSet(object.part_size)
+        ? globalThis.Number(object.part_size)
+        : 0,
+      fileSize: isSet(object.fileSize)
+        ? globalThis.Number(object.fileSize)
+        : isSet(object.file_size)
+        ? globalThis.Number(object.file_size)
+        : 0,
+      totalParts: isSet(object.totalParts)
+        ? globalThis.Number(object.totalParts)
+        : isSet(object.total_parts)
+        ? globalThis.Number(object.total_parts)
+        : 0,
+      uploadedParts: isObject(object.uploadedParts)
+        ? (globalThis.Object.entries(object.uploadedParts) as [string, any][]).reduce(
+          (acc: { [key: number]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, globalThis.Number(key), {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.uploaded_parts)
+        ? (globalThis.Object.entries(object.uploaded_parts) as [string, any][]).reduce(
+          (acc: { [key: number]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, globalThis.Number(key), {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      completed: isSet(object.completed) ? globalThis.Boolean(object.completed) : false,
+      cancel: isSet(object.cancel) ? globalThis.Boolean(object.cancel) : false,
+      expiredAt: isSet(object.expiredAt)
+        ? fromJsonTimestamp(object.expiredAt)
+        : isSet(object.expired_at)
+        ? fromJsonTimestamp(object.expired_at)
+        : undefined,
+      partUrls: isObject(object.partUrls)
+        ? (globalThis.Object.entries(object.partUrls) as [string, any][]).reduce(
+          (acc: { [key: number]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, globalThis.Number(key), {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.part_urls)
+        ? (globalThis.Object.entries(object.part_urls) as [string, any][]).reduce(
+          (acc: { [key: number]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, globalThis.Number(key), {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      direct: isSet(object.direct) ? DirectUpload.fromJSON(object.direct) : undefined,
+    };
+  },
+
+  toJSON(message: UploadInfo): unknown {
+    const obj: any = {};
+    if (message.uploadId !== "") {
+      obj.uploadId = message.uploadId;
+    }
+    if (message.partSize !== 0) {
+      obj.partSize = Math.round(message.partSize);
+    }
+    if (message.fileSize !== 0) {
+      obj.fileSize = Math.round(message.fileSize);
+    }
+    if (message.totalParts !== 0) {
+      obj.totalParts = Math.round(message.totalParts);
+    }
+    if (message.uploadedParts) {
+      const entries = globalThis.Object.entries(message.uploadedParts) as [string, string][];
+      if (entries.length > 0) {
+        obj.uploadedParts = {};
+        entries.forEach(([k, v]) => {
+          obj.uploadedParts[k] = v;
+        });
+      }
+    }
+    if (message.completed !== false) {
+      obj.completed = message.completed;
+    }
+    if (message.cancel !== false) {
+      obj.cancel = message.cancel;
+    }
+    if (message.expiredAt !== undefined) {
+      obj.expiredAt = message.expiredAt.toISOString();
+    }
+    if (message.partUrls) {
+      const entries = globalThis.Object.entries(message.partUrls) as [string, string][];
+      if (entries.length > 0) {
+        obj.partUrls = {};
+        entries.forEach(([k, v]) => {
+          obj.partUrls[k] = v;
+        });
+      }
+    }
+    if (message.direct !== undefined) {
+      obj.direct = DirectUpload.toJSON(message.direct);
+    }
+    return obj;
+  },
+};
+
+export const UploadInfo_UploadedPartsEntry: MessageFns<UploadInfo_UploadedPartsEntry> = {
+  fromJSON(object: any): UploadInfo_UploadedPartsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.Number(object.key) : 0,
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: UploadInfo_UploadedPartsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== 0) {
+      obj.key = Math.round(message.key);
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const UploadInfo_PartUrlsEntry: MessageFns<UploadInfo_PartUrlsEntry> = {
+  fromJSON(object: any): UploadInfo_PartUrlsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.Number(object.key) : 0,
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: UploadInfo_PartUrlsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== 0) {
+      obj.key = Math.round(message.key);
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const DirectUpload: MessageFns<DirectUpload> = {
+  fromJSON(object: any): DirectUpload {
+    return {
+      putUrl: isSet(object.putUrl)
+        ? globalThis.String(object.putUrl)
+        : isSet(object.put_url)
+        ? globalThis.String(object.put_url)
+        : "",
+      createUrl: isSet(object.createUrl)
+        ? globalThis.String(object.createUrl)
+        : isSet(object.create_url)
+        ? globalThis.String(object.create_url)
+        : "",
+      headers: isObject(object.headers)
+        ? (globalThis.Object.entries(object.headers) as [string, any][]).reduce(
+          (acc: { [key: string]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, key, {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      partSize: isSet(object.partSize)
+        ? globalThis.Number(object.partSize)
+        : isSet(object.part_size)
+        ? globalThis.Number(object.part_size)
+        : 0,
+      totalParts: isSet(object.totalParts)
+        ? globalThis.Number(object.totalParts)
+        : isSet(object.total_parts)
+        ? globalThis.Number(object.total_parts)
+        : 0,
+      expiredAt: isSet(object.expiredAt)
+        ? fromJsonTimestamp(object.expiredAt)
+        : isSet(object.expired_at)
+        ? fromJsonTimestamp(object.expired_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: DirectUpload): unknown {
+    const obj: any = {};
+    if (message.putUrl !== "") {
+      obj.putUrl = message.putUrl;
+    }
+    if (message.createUrl !== "") {
+      obj.createUrl = message.createUrl;
+    }
+    if (message.headers) {
+      const entries = globalThis.Object.entries(message.headers) as [string, string][];
+      if (entries.length > 0) {
+        obj.headers = {};
+        entries.forEach(([k, v]) => {
+          obj.headers[k] = v;
+        });
+      }
+    }
+    if (message.partSize !== 0) {
+      obj.partSize = Math.round(message.partSize);
+    }
+    if (message.totalParts !== 0) {
+      obj.totalParts = Math.round(message.totalParts);
+    }
+    if (message.expiredAt !== undefined) {
+      obj.expiredAt = message.expiredAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const DirectUpload_HeadersEntry: MessageFns<DirectUpload_HeadersEntry> = {
+  fromJSON(object: any): DirectUpload_HeadersEntry {
+    return {
+      key: isSet(object.key) ? globalThis.String(object.key) : "",
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DirectUpload_HeadersEntry): unknown {
+    const obj: any = {};
+    if (message.key !== "") {
+      obj.key = message.key;
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+export const PresignDirectUploadPartsRequest: MessageFns<PresignDirectUploadPartsRequest> = {
+  fromJSON(object: any): PresignDirectUploadPartsRequest {
+    return {
+      sourceId: isSet(object.sourceId)
+        ? globalThis.String(object.sourceId)
+        : isSet(object.source_id)
+        ? globalThis.String(object.source_id)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+      fileName: isSet(object.fileName)
+        ? globalThis.String(object.fileName)
+        : isSet(object.file_name)
+        ? globalThis.String(object.file_name)
+        : "",
+      uploadId: isSet(object.uploadId)
+        ? globalThis.String(object.uploadId)
+        : isSet(object.upload_id)
+        ? globalThis.String(object.upload_id)
+        : "",
+      totalParts: isSet(object.totalParts)
+        ? globalThis.Number(object.totalParts)
+        : isSet(object.total_parts)
+        ? globalThis.Number(object.total_parts)
+        : 0,
+    };
+  },
+
+  toJSON(message: PresignDirectUploadPartsRequest): unknown {
+    const obj: any = {};
+    if (message.sourceId !== "") {
+      obj.sourceId = message.sourceId;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    if (message.fileName !== "") {
+      obj.fileName = message.fileName;
+    }
+    if (message.uploadId !== "") {
+      obj.uploadId = message.uploadId;
+    }
+    if (message.totalParts !== 0) {
+      obj.totalParts = Math.round(message.totalParts);
+    }
+    return obj;
+  },
+};
+
+export const DirectUploadParts: MessageFns<DirectUploadParts> = {
+  fromJSON(object: any): DirectUploadParts {
+    return {
+      partUrls: isObject(object.partUrls)
+        ? (globalThis.Object.entries(object.partUrls) as [string, any][]).reduce(
+          (acc: { [key: number]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, globalThis.Number(key), {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : isObject(object.part_urls)
+        ? (globalThis.Object.entries(object.part_urls) as [string, any][]).reduce(
+          (acc: { [key: number]: string }, [key, value]: [string, any]) => {
+            globalThis.Object.defineProperty(acc, globalThis.Number(key), {
+              value: globalThis.String(value),
+              enumerable: true,
+              configurable: true,
+              writable: true,
+            });
+            return acc;
+          },
+          {},
+        )
+        : {},
+      completeUrl: isSet(object.completeUrl)
+        ? globalThis.String(object.completeUrl)
+        : isSet(object.complete_url)
+        ? globalThis.String(object.complete_url)
+        : "",
+      abortUrl: isSet(object.abortUrl)
+        ? globalThis.String(object.abortUrl)
+        : isSet(object.abort_url)
+        ? globalThis.String(object.abort_url)
+        : "",
+      expiredAt: isSet(object.expiredAt)
+        ? fromJsonTimestamp(object.expiredAt)
+        : isSet(object.expired_at)
+        ? fromJsonTimestamp(object.expired_at)
+        : undefined,
+    };
+  },
+
+  toJSON(message: DirectUploadParts): unknown {
+    const obj: any = {};
+    if (message.partUrls) {
+      const entries = globalThis.Object.entries(message.partUrls) as [string, string][];
+      if (entries.length > 0) {
+        obj.partUrls = {};
+        entries.forEach(([k, v]) => {
+          obj.partUrls[k] = v;
+        });
+      }
+    }
+    if (message.completeUrl !== "") {
+      obj.completeUrl = message.completeUrl;
+    }
+    if (message.abortUrl !== "") {
+      obj.abortUrl = message.abortUrl;
+    }
+    if (message.expiredAt !== undefined) {
+      obj.expiredAt = message.expiredAt.toISOString();
+    }
+    return obj;
+  },
+};
+
+export const DirectUploadParts_PartUrlsEntry: MessageFns<DirectUploadParts_PartUrlsEntry> = {
+  fromJSON(object: any): DirectUploadParts_PartUrlsEntry {
+    return {
+      key: isSet(object.key) ? globalThis.Number(object.key) : 0,
+      value: isSet(object.value) ? globalThis.String(object.value) : "",
+    };
+  },
+
+  toJSON(message: DirectUploadParts_PartUrlsEntry): unknown {
+    const obj: any = {};
+    if (message.key !== 0) {
+      obj.key = Math.round(message.key);
+    }
+    if (message.value !== "") {
+      obj.value = message.value;
+    }
+    return obj;
+  },
+};
+
+function bytesFromBase64(b64: string): Uint8Array {
+  if ((globalThis as any).Buffer) {
+    return Uint8Array.from((globalThis as any).Buffer.from(b64, "base64"));
+  } else {
+    const bin = globalThis.atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; ++i) {
+      arr[i] = bin.charCodeAt(i);
+    }
+    return arr;
+  }
+}
+
+function base64FromBytes(arr: Uint8Array): string {
+  if ((globalThis as any).Buffer) {
+    return (globalThis as any).Buffer.from(arr).toString("base64");
+  } else {
+    const bin: string[] = [];
+    arr.forEach((byte) => {
+      bin.push(globalThis.String.fromCharCode(byte));
+    });
+    return globalThis.btoa(bin.join(""));
+  }
+}
+
+function fromTimestamp(t: Timestamp): Date {
+  let millis = (t.seconds || 0) * 1_000;
+  millis += (t.nanos || 0) / 1_000_000;
+  return new globalThis.Date(millis);
+}
+
+function fromJsonTimestamp(o: any): Date {
+  if (o instanceof globalThis.Date) {
+    return o;
+  } else if (typeof o === "string") {
+    return new globalThis.Date(o);
+  } else {
+    return fromTimestamp(Timestamp.fromJSON(o));
+  }
+}
+
+function isObject(value: any): boolean {
+  return typeof value === "object" && value !== null;
+}
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

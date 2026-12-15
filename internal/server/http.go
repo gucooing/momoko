@@ -31,6 +31,7 @@ func NewHTTPServer(c *conf.Server,
 	initializeApi *service.InitializeService,
 	instanceApi *service.InstanceService,
 	openSSHApi *service.OpenSSHService,
+	terminalApi *service.TerminalService,
 	nodeApi *service.NodeService,
 	networkApi *service.NetworkService,
 	tunnelApi *service.TunnelService,
@@ -50,8 +51,10 @@ func NewHTTPServer(c *conf.Server,
 	payApi *service.PayAdminService,
 	clientHookApi *service.ClientHookAdminService,
 	sponsorApi *service.SponsorAdminService,
+	agentSettingApi *service.AgentSettingService,
 	agentApi *service.AgentService,
-	mcpApi *service.McpService,
+	agentGitApi *service.AgentGitService,
+	agentFileApi *service.AgentFileService,
 ) (*http.Server, error) {
 	if err := access.Check("v1"); err != nil {
 		return nil, err
@@ -98,6 +101,7 @@ func NewHTTPServer(c *conf.Server,
 	v1.RegisterSystemHTTPServer(srv, systemApi)
 	v1.RegisterInstanceManagerHTTPServer(srv, instanceApi)
 	v1.RegisterOpenSSHManagerHTTPServer(srv, openSSHApi)
+	v1.RegisterTerminalServiceHTTPServer(srv, terminalApi)
 	v1.RegisterNodeServiceHTTPServer(srv, nodeApi)
 	v1.RegisterNetworkManagerHTTPServer(srv, networkApi)
 	v1.RegisterTunnelManagerHTTPServer(srv, tunnelApi)
@@ -117,18 +121,18 @@ func NewHTTPServer(c *conf.Server,
 	v1.RegisterPayAdminServiceHTTPServer(srv, payApi)
 	v1.RegisterClientHookAdminServiceHTTPServer(srv, clientHookApi)
 	v1.RegisterSponsorAdminServiceHTTPServer(srv, sponsorApi)
+	v1.RegisterAgentSettingServiceHTTPServer(srv, agentSettingApi)
 	v1.RegisterAgentServiceHTTPServer(srv, agentApi)
-	v1.RegisterAgentPublicHTTPServer(srv, agentApi)
-	v1.RegisterMcpServiceHTTPServer(srv, mcpApi)
+	v1.RegisterAgentGitServiceHTTPServer(srv, agentGitApi)
+	v1.RegisterAgentFileServiceHTTPServer(srv, agentFileApi)
 	guard.Mount(srv, gameGMApi.Routes()...)
 	guard.Mount(srv, gameServerApi.Routes()...)
 	guard.Mount(srv, oidcApi.Routes()...)
 	guard.Mount(srv, instanceApi.Routes()...)
-	guard.Mount(srv, openSSHApi.Routes()...)
+	guard.Mount(srv, terminalApi.Routes()...)
 	guard.Mount(srv, fileApi.Routes()...)
 	guard.Mount(srv, dockerApi.Routes()...)
 	guard.Mount(srv, agentApi.Routes()...)
-	guard.Mount(srv, mcpApi.Routes()...)
 	guard.Mount(srv, systemApi.Routes()...)
 	return srv, nil
 }

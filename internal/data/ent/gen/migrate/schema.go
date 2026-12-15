@@ -9,299 +9,209 @@ import (
 )
 
 var (
-	// AgentEventsColumns holds the columns for the "agent_events" table.
-	AgentEventsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "session_id", Type: field.TypeString},
-		{Name: "seq", Type: field.TypeInt64},
-		{Name: "rev", Type: field.TypeInt64},
-		{Name: "type", Type: field.TypeString},
-		{Name: "sub", Type: field.TypeString, Default: ""},
-		{Name: "payload", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "create_time", Type: field.TypeTime},
-	}
-	// AgentEventsTable holds the schema information for the "agent_events" table.
-	AgentEventsTable = &schema.Table{
-		Name:       "agent_events",
-		Columns:    AgentEventsColumns,
-		PrimaryKey: []*schema.Column{AgentEventsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "agentevent_session_id_seq",
-				Unique:  true,
-				Columns: []*schema.Column{AgentEventsColumns[1], AgentEventsColumns[2]},
-			},
-			{
-				Name:    "agentevent_session_id_rev",
-				Unique:  false,
-				Columns: []*schema.Column{AgentEventsColumns[1], AgentEventsColumns[3]},
-			},
-		},
-	}
-	// AgentMcpServersColumns holds the columns for the "agent_mcp_servers" table.
-	AgentMcpServersColumns = []*schema.Column{
+	// AgentsColumns holds the columns for the "agents" table.
+	AgentsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
 		{Name: "create_time", Type: field.TypeTime},
 		{Name: "update_time", Type: field.TypeTime},
-		{Name: "user_id", Type: field.TypeString, Default: ""},
+		{Name: "model", Type: field.TypeString, Default: ""},
+		{Name: "effort", Type: field.TypeString, Default: ""},
+		{Name: "permission_mode", Type: field.TypeInt32, Default: 0},
+		{Name: "sandbox", Type: field.TypeInt32, Default: 0},
+		{Name: "approval", Type: field.TypeInt32, Default: 0},
+		{Name: "acp_mode", Type: field.TypeString, Default: ""},
+		{Name: "output_style", Type: field.TypeString, Default: ""},
+		{Name: "service_tier", Type: field.TypeString, Default: ""},
+		{Name: "approvals_reviewer", Type: field.TypeInt32, Default: 0},
+		{Name: "name", Type: field.TypeString, Default: ""},
+		{Name: "adapter", Type: field.TypeInt32},
+		{Name: "command", Type: field.TypeString, Default: ""},
+		{Name: "proxy_node", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "proxy_timezone", Type: field.TypeString, Default: ""},
+		{Name: "proxy_locale", Type: field.TypeString, Default: ""},
+		{Name: "last_account_id", Type: field.TypeString, Default: ""},
+		{Name: "model_limits", Type: field.TypeJSON, Nullable: true},
+		{Name: "chosen_at", Type: field.TypeTime, Nullable: true},
+		{Name: "check", Type: field.TypeBytes, Nullable: true},
+	}
+	// AgentsTable holds the schema information for the "agents" table.
+	AgentsTable = &schema.Table{
+		Name:       "agents",
+		Columns:    AgentsColumns,
+		PrimaryKey: []*schema.Column{AgentsColumns[0]},
+	}
+	// AgentAccountsColumns holds the columns for the "agent_accounts" table.
+	AgentAccountsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "name", Type: field.TypeString, Unique: true},
+		{Name: "vendor", Type: field.TypeInt32},
+		{Name: "base_url", Type: field.TypeString, Default: ""},
+		{Name: "api_key", Type: field.TypeString, Size: 2147483647},
+		{Name: "models", Type: field.TypeJSON, Nullable: true},
+		{Name: "model", Type: field.TypeString, Default: ""},
+		{Name: "fast_model", Type: field.TypeString, Default: ""},
+		{Name: "proxy_node", Type: field.TypeString, Size: 2147483647, Default: ""},
+		{Name: "proxy_timezone", Type: field.TypeString, Default: ""},
+		{Name: "proxy_locale", Type: field.TypeString, Default: ""},
+		{Name: "tested_at", Type: field.TypeTime, Nullable: true},
+		{Name: "test_error", Type: field.TypeString, Default: ""},
+		{Name: "latency_ms", Type: field.TypeInt64, Default: 0},
+		{Name: "balance", Type: field.TypeString, Default: ""},
+	}
+	// AgentAccountsTable holds the schema information for the "agent_accounts" table.
+	AgentAccountsTable = &schema.Table{
+		Name:       "agent_accounts",
+		Columns:    AgentAccountsColumns,
+		PrimaryKey: []*schema.Column{AgentAccountsColumns[0]},
+	}
+	// AgentHooksColumns holds the columns for the "agent_hooks" table.
+	AgentHooksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "event", Type: field.TypeInt32},
+		{Name: "matcher", Type: field.TypeString, Default: ""},
+		{Name: "command", Type: field.TypeString, Size: 2147483647},
+		{Name: "timeout", Type: field.TypeInt32, Default: 0},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+	}
+	// AgentHooksTable holds the schema information for the "agent_hooks" table.
+	AgentHooksTable = &schema.Table{
+		Name:       "agent_hooks",
+		Columns:    AgentHooksColumns,
+		PrimaryKey: []*schema.Column{AgentHooksColumns[0]},
+	}
+	// AgentProjectsColumns holds the columns for the "agent_projects" table.
+	AgentProjectsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "model", Type: field.TypeString, Default: ""},
+		{Name: "effort", Type: field.TypeString, Default: ""},
+		{Name: "permission_mode", Type: field.TypeInt32, Default: 0},
+		{Name: "sandbox", Type: field.TypeInt32, Default: 0},
+		{Name: "approval", Type: field.TypeInt32, Default: 0},
+		{Name: "acp_mode", Type: field.TypeString, Default: ""},
+		{Name: "output_style", Type: field.TypeString, Default: ""},
+		{Name: "service_tier", Type: field.TypeString, Default: ""},
+		{Name: "approvals_reviewer", Type: field.TypeInt32, Default: 0},
 		{Name: "name", Type: field.TypeString},
+		{Name: "path", Type: field.TypeString, Unique: true},
+		{Name: "state", Type: field.TypeInt32},
+		{Name: "error", Type: field.TypeString, Default: ""},
+		{Name: "default_agent_id", Type: field.TypeString, Default: ""},
+		{Name: "default_account_id", Type: field.TypeString, Default: ""},
+	}
+	// AgentProjectsTable holds the schema information for the "agent_projects" table.
+	AgentProjectsTable = &schema.Table{
+		Name:       "agent_projects",
+		Columns:    AgentProjectsColumns,
+		PrimaryKey: []*schema.Column{AgentProjectsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "agentproject_default_agent_id",
+				Unique:  false,
+				Columns: []*schema.Column{AgentProjectsColumns[16]},
+			},
+			{
+				Name:    "agentproject_default_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{AgentProjectsColumns[17]},
+			},
+		},
+	}
+	// AgentServersColumns holds the columns for the "agent_servers" table.
+	AgentServersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Unique: true},
+		{Name: "create_time", Type: field.TypeTime},
+		{Name: "update_time", Type: field.TypeTime},
+		{Name: "name", Type: field.TypeString, Unique: true},
 		{Name: "description", Type: field.TypeString, Default: ""},
-		{Name: "transport", Type: field.TypeEnum, Enums: []string{"stdio", "http"}, Default: "stdio"},
+		{Name: "transport", Type: field.TypeInt32},
 		{Name: "command", Type: field.TypeString, Default: ""},
 		{Name: "args", Type: field.TypeJSON, Nullable: true},
-		{Name: "env", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "url", Type: field.TypeString, Default: ""},
+		{Name: "env", Type: field.TypeString, Size: 2147483647, Default: ""},
 		{Name: "headers", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "default_on", Type: field.TypeBool, Default: false},
-		{Name: "status", Type: field.TypeString, Default: "untested"},
-		{Name: "status_text", Type: field.TypeString, Default: ""},
-		{Name: "tool_count", Type: field.TypeInt, Default: 0},
-		{Name: "tested_at", Type: field.TypeTime, Nullable: true},
-		{Name: "share", Type: field.TypeString, Default: ""},
-		{Name: "share_users", Type: field.TypeJSON, Nullable: true},
+		{Name: "default_on", Type: field.TypeBool, Default: true},
 	}
-	// AgentMcpServersTable holds the schema information for the "agent_mcp_servers" table.
-	AgentMcpServersTable = &schema.Table{
-		Name:       "agent_mcp_servers",
-		Columns:    AgentMcpServersColumns,
-		PrimaryKey: []*schema.Column{AgentMcpServersColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "agentmcpserver_user_id_name",
-				Unique:  true,
-				Columns: []*schema.Column{AgentMcpServersColumns[3], AgentMcpServersColumns[4]},
-			},
-		},
+	// AgentServersTable holds the schema information for the "agent_servers" table.
+	AgentServersTable = &schema.Table{
+		Name:       "agent_servers",
+		Columns:    AgentServersColumns,
+		PrimaryKey: []*schema.Column{AgentServersColumns[0]},
 	}
-	// AgentNotifyColumns holds the columns for the "agent_notify" table.
-	AgentNotifyColumns = []*schema.Column{
+	// AgentSkillPacksColumns holds the columns for the "agent_skill_packs" table.
+	AgentSkillPacksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
 		{Name: "create_time", Type: field.TypeTime},
 		{Name: "update_time", Type: field.TypeTime},
-		{Name: "on_ask", Type: field.TypeBool, Default: true},
-		{Name: "on_done", Type: field.TypeBool, Default: true},
-		{Name: "on_error", Type: field.TypeBool, Default: true},
-		{Name: "channels", Type: field.TypeJSON, Nullable: true},
-	}
-	// AgentNotifyTable holds the schema information for the "agent_notify" table.
-	AgentNotifyTable = &schema.Table{
-		Name:       "agent_notify",
-		Columns:    AgentNotifyColumns,
-		PrimaryKey: []*schema.Column{AgentNotifyColumns[0]},
-	}
-	// AgentProvidersColumns holds the columns for the "agent_providers" table.
-	AgentProvidersColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Unique: true},
-		{Name: "create_time", Type: field.TypeTime},
-		{Name: "update_time", Type: field.TypeTime},
-		{Name: "user_id", Type: field.TypeString, Default: ""},
-		{Name: "vendor", Type: field.TypeString},
-		{Name: "name", Type: field.TypeString},
-		{Name: "status", Type: field.TypeString, Default: "untested"},
-		{Name: "status_text", Type: field.TypeString, Default: ""},
-		{Name: "base_url", Type: field.TypeString, Default: ""},
-		{Name: "api_key", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "models", Type: field.TypeJSON, Nullable: true},
-		{Name: "main_model", Type: field.TypeString, Default: ""},
-		{Name: "fast_model", Type: field.TypeString, Default: ""},
-		{Name: "env", Type: field.TypeJSON, Nullable: true},
-		{Name: "test_latency_ms", Type: field.TypeInt64, Default: 0},
-		{Name: "tested_at", Type: field.TypeTime, Nullable: true},
-		{Name: "share", Type: field.TypeString, Default: ""},
-		{Name: "share_users", Type: field.TypeJSON, Nullable: true},
-		{Name: "proxy", Type: field.TypeString, Size: 2147483647, Default: ""},
-	}
-	// AgentProvidersTable holds the schema information for the "agent_providers" table.
-	AgentProvidersTable = &schema.Table{
-		Name:       "agent_providers",
-		Columns:    AgentProvidersColumns,
-		PrimaryKey: []*schema.Column{AgentProvidersColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "agentprovider_user_id",
-				Unique:  false,
-				Columns: []*schema.Column{AgentProvidersColumns[3]},
-			},
-		},
-	}
-	// AgentRuntimesColumns holds the columns for the "agent_runtimes" table.
-	AgentRuntimesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Unique: true},
-		{Name: "create_time", Type: field.TypeTime},
-		{Name: "update_time", Type: field.TypeTime},
-		{Name: "name", Type: field.TypeString},
-		{Name: "kind", Type: field.TypeEnum, Enums: []string{"claude", "codex", "antigravity", "custom"}, Default: "custom"},
-		{Name: "managed", Type: field.TypeBool, Default: false},
-		{Name: "command", Type: field.TypeString, Default: ""},
-		{Name: "version", Type: field.TypeString, Default: ""},
-		{Name: "ready", Type: field.TypeBool, Default: false},
-		{Name: "agent_name", Type: field.TypeString, Default: ""},
-		{Name: "agent_version", Type: field.TypeString, Default: ""},
-		{Name: "error", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "detected_at", Type: field.TypeTime, Nullable: true},
-		{Name: "caps", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "auth_label", Type: field.TypeString, Default: ""},
-		{Name: "auth_detail", Type: field.TypeString, Default: ""},
-		{Name: "logged_in", Type: field.TypeBool, Default: false},
-		{Name: "catalog", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "sort", Type: field.TypeInt, Default: 0},
-		{Name: "proxy", Type: field.TypeString, Size: 2147483647, Default: ""},
-	}
-	// AgentRuntimesTable holds the schema information for the "agent_runtimes" table.
-	AgentRuntimesTable = &schema.Table{
-		Name:       "agent_runtimes",
-		Columns:    AgentRuntimesColumns,
-		PrimaryKey: []*schema.Column{AgentRuntimesColumns[0]},
-	}
-	// AgentRuntimeModelsColumns holds the columns for the "agent_runtime_models" table.
-	AgentRuntimeModelsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeInt, Increment: true},
-		{Name: "create_time", Type: field.TypeTime},
-		{Name: "update_time", Type: field.TypeTime},
-		{Name: "runtime_id", Type: field.TypeString},
-		{Name: "model", Type: field.TypeString},
-		{Name: "name", Type: field.TypeString, Default: ""},
-		{Name: "efforts", Type: field.TypeJSON, Nullable: true},
-		{Name: "default_effort", Type: field.TypeString, Default: ""},
-		{Name: "context_window", Type: field.TypeInt64, Default: 0},
-		{Name: "max_output", Type: field.TypeInt64, Default: 0},
-		{Name: "sort", Type: field.TypeInt, Default: 0},
-	}
-	// AgentRuntimeModelsTable holds the schema information for the "agent_runtime_models" table.
-	AgentRuntimeModelsTable = &schema.Table{
-		Name:       "agent_runtime_models",
-		Columns:    AgentRuntimeModelsColumns,
-		PrimaryKey: []*schema.Column{AgentRuntimeModelsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "agentruntimemodel_runtime_id_model",
-				Unique:  true,
-				Columns: []*schema.Column{AgentRuntimeModelsColumns[3], AgentRuntimeModelsColumns[4]},
-			},
-		},
-	}
-	// AgentSessionsColumns holds the columns for the "agent_sessions" table.
-	AgentSessionsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Unique: true},
-		{Name: "create_time", Type: field.TypeTime},
-		{Name: "update_time", Type: field.TypeTime},
-		{Name: "user_id", Type: field.TypeString},
-		{Name: "title", Type: field.TypeString, Default: ""},
-		{Name: "title_custom", Type: field.TypeBool, Default: false},
-		{Name: "runtime_id", Type: field.TypeString},
-		{Name: "workspace_id", Type: field.TypeString, Default: ""},
-		{Name: "cwd", Type: field.TypeString, Default: ""},
-		{Name: "extra_dirs", Type: field.TypeJSON, Nullable: true},
-		{Name: "worktree", Type: field.TypeString, Default: ""},
-		{Name: "provider_id", Type: field.TypeString, Default: ""},
-		{Name: "model", Type: field.TypeString, Default: ""},
-		{Name: "effort", Type: field.TypeString, Default: ""},
-		{Name: "mode", Type: field.TypeString, Default: ""},
-		{Name: "unrestricted", Type: field.TypeBool, Default: false},
-		{Name: "status", Type: field.TypeEnum, Enums: []string{"running", "waiting", "idle", "error", "archived"}, Default: "idle"},
-		{Name: "error", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "acp_session_id", Type: field.TypeString, Default: ""},
-		{Name: "parent_id", Type: field.TypeString, Default: ""},
-		{Name: "detached", Type: field.TypeBool, Default: false},
-		{Name: "active_at", Type: field.TypeTime},
-		{Name: "turns", Type: field.TypeInt, Default: 0},
-		{Name: "usage_total", Type: field.TypeInt64, Default: 0},
-		{Name: "usage_input", Type: field.TypeInt64, Default: 0},
-		{Name: "usage_output", Type: field.TypeInt64, Default: 0},
-		{Name: "usage_cache_read", Type: field.TypeInt64, Default: 0},
-		{Name: "usage_cache_write", Type: field.TypeInt64, Default: 0},
-		{Name: "usage_thought", Type: field.TypeInt64, Default: 0},
-		{Name: "last_usage", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "context_used", Type: field.TypeInt64, Default: 0},
-		{Name: "context_size", Type: field.TypeInt64, Default: 0},
-		{Name: "mcp_ids", Type: field.TypeJSON, Nullable: true},
-		{Name: "state", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "origin", Type: field.TypeString, Default: ""},
-	}
-	// AgentSessionsTable holds the schema information for the "agent_sessions" table.
-	AgentSessionsTable = &schema.Table{
-		Name:       "agent_sessions",
-		Columns:    AgentSessionsColumns,
-		PrimaryKey: []*schema.Column{AgentSessionsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "agentsession_user_id_status",
-				Unique:  false,
-				Columns: []*schema.Column{AgentSessionsColumns[3], AgentSessionsColumns[16]},
-			},
-			{
-				Name:    "agentsession_workspace_id",
-				Unique:  false,
-				Columns: []*schema.Column{AgentSessionsColumns[7]},
-			},
-			{
-				Name:    "agentsession_parent_id",
-				Unique:  false,
-				Columns: []*schema.Column{AgentSessionsColumns[19]},
-			},
-			{
-				Name:    "agentsession_active_at",
-				Unique:  false,
-				Columns: []*schema.Column{AgentSessionsColumns[21]},
-			},
-		},
-	}
-	// AgentSkillsColumns holds the columns for the "agent_skills" table.
-	AgentSkillsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Unique: true},
-		{Name: "create_time", Type: field.TypeTime},
-		{Name: "update_time", Type: field.TypeTime},
-		{Name: "user_id", Type: field.TypeString, Default: ""},
-		{Name: "name", Type: field.TypeString},
-		{Name: "description", Type: field.TypeString, Default: ""},
-		{Name: "source", Type: field.TypeEnum, Enums: []string{"local", "git", "zip", "dir"}, Default: "local"},
-		{Name: "location", Type: field.TypeString, Default: ""},
+		{Name: "name", Type: field.TypeString, Unique: true},
+		{Name: "source", Type: field.TypeInt32},
 		{Name: "enabled", Type: field.TypeBool, Default: true},
-		{Name: "file_count", Type: field.TypeInt, Default: 0},
-		{Name: "share", Type: field.TypeString, Default: ""},
-		{Name: "share_users", Type: field.TypeJSON, Nullable: true},
 	}
-	// AgentSkillsTable holds the schema information for the "agent_skills" table.
-	AgentSkillsTable = &schema.Table{
-		Name:       "agent_skills",
-		Columns:    AgentSkillsColumns,
-		PrimaryKey: []*schema.Column{AgentSkillsColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "agentskill_user_id_name",
-				Unique:  true,
-				Columns: []*schema.Column{AgentSkillsColumns[3], AgentSkillsColumns[4]},
-			},
-		},
+	// AgentSkillPacksTable holds the schema information for the "agent_skill_packs" table.
+	AgentSkillPacksTable = &schema.Table{
+		Name:       "agent_skill_packs",
+		Columns:    AgentSkillPacksColumns,
+		PrimaryKey: []*schema.Column{AgentSkillPacksColumns[0]},
 	}
-	// AgentWorkspacesColumns holds the columns for the "agent_workspaces" table.
-	AgentWorkspacesColumns = []*schema.Column{
+	// AgentThreadsColumns holds the columns for the "agent_threads" table.
+	AgentThreadsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString, Unique: true},
 		{Name: "create_time", Type: field.TypeTime},
 		{Name: "update_time", Type: field.TypeTime},
-		{Name: "user_id", Type: field.TypeString},
-		{Name: "name", Type: field.TypeString},
-		{Name: "path", Type: field.TypeString},
-		{Name: "git_url", Type: field.TypeString, Default: ""},
-		{Name: "clone_status", Type: field.TypeString, Default: ""},
-		{Name: "clone_error", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "runtime_id", Type: field.TypeString, Default: ""},
-		{Name: "provider_id", Type: field.TypeString, Default: ""},
 		{Name: "model", Type: field.TypeString, Default: ""},
 		{Name: "effort", Type: field.TypeString, Default: ""},
-		{Name: "mode", Type: field.TypeString, Default: ""},
-		{Name: "mcp_ids", Type: field.TypeJSON, Nullable: true},
+		{Name: "permission_mode", Type: field.TypeInt32, Default: 0},
+		{Name: "sandbox", Type: field.TypeInt32, Default: 0},
+		{Name: "approval", Type: field.TypeInt32, Default: 0},
+		{Name: "acp_mode", Type: field.TypeString, Default: ""},
+		{Name: "output_style", Type: field.TypeString, Default: ""},
+		{Name: "service_tier", Type: field.TypeString, Default: ""},
+		{Name: "approvals_reviewer", Type: field.TypeInt32, Default: 0},
+		{Name: "title", Type: field.TypeString},
+		{Name: "agent_id", Type: field.TypeString},
+		{Name: "remote_id", Type: field.TypeString, Default: ""},
+		{Name: "project_id", Type: field.TypeString, Default: ""},
+		{Name: "cwd", Type: field.TypeString},
+		{Name: "account_id", Type: field.TypeString, Default: ""},
+		{Name: "servers", Type: field.TypeJSON, Nullable: true},
+		{Name: "budget_usd", Type: field.TypeFloat64, Default: 0},
+		{Name: "fork_from", Type: field.TypeString, Default: ""},
+		{Name: "cut_at", Type: field.TypeString, Default: ""},
+		{Name: "resume_at", Type: field.TypeString, Default: ""},
+		{Name: "forked_from", Type: field.TypeString, Default: ""},
+		{Name: "pinned", Type: field.TypeBool, Default: false},
+		{Name: "archived", Type: field.TypeBool, Default: false},
 	}
-	// AgentWorkspacesTable holds the schema information for the "agent_workspaces" table.
-	AgentWorkspacesTable = &schema.Table{
-		Name:       "agent_workspaces",
-		Columns:    AgentWorkspacesColumns,
-		PrimaryKey: []*schema.Column{AgentWorkspacesColumns[0]},
+	// AgentThreadsTable holds the schema information for the "agent_threads" table.
+	AgentThreadsTable = &schema.Table{
+		Name:       "agent_threads",
+		Columns:    AgentThreadsColumns,
+		PrimaryKey: []*schema.Column{AgentThreadsColumns[0]},
 		Indexes: []*schema.Index{
 			{
-				Name:    "agentworkspace_user_id_path",
-				Unique:  true,
-				Columns: []*schema.Column{AgentWorkspacesColumns[3], AgentWorkspacesColumns[5]},
+				Name:    "agentthread_agent_id_remote_id",
+				Unique:  false,
+				Columns: []*schema.Column{AgentThreadsColumns[13], AgentThreadsColumns[14]},
+			},
+			{
+				Name:    "agentthread_project_id",
+				Unique:  false,
+				Columns: []*schema.Column{AgentThreadsColumns[15]},
+			},
+			{
+				Name:    "agentthread_account_id",
+				Unique:  false,
+				Columns: []*schema.Column{AgentThreadsColumns[17]},
+			},
+			{
+				Name:    "agentthread_archived",
+				Unique:  false,
+				Columns: []*schema.Column{AgentThreadsColumns[25]},
 			},
 		},
 	}
@@ -2273,15 +2183,13 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
-		AgentEventsTable,
-		AgentMcpServersTable,
-		AgentNotifyTable,
-		AgentProvidersTable,
-		AgentRuntimesTable,
-		AgentRuntimeModelsTable,
-		AgentSessionsTable,
-		AgentSkillsTable,
-		AgentWorkspacesTable,
+		AgentsTable,
+		AgentAccountsTable,
+		AgentHooksTable,
+		AgentProjectsTable,
+		AgentServersTable,
+		AgentSkillPacksTable,
+		AgentThreadsTable,
 		ClientHooksTable,
 		ClientHookAccessesTable,
 		ClientLogsTable,
@@ -2343,33 +2251,6 @@ var (
 )
 
 func init() {
-	AgentEventsTable.Annotation = &entsql.Annotation{
-		Table: "agent_events",
-	}
-	AgentMcpServersTable.Annotation = &entsql.Annotation{
-		Table: "agent_mcp_servers",
-	}
-	AgentNotifyTable.Annotation = &entsql.Annotation{
-		Table: "agent_notify",
-	}
-	AgentProvidersTable.Annotation = &entsql.Annotation{
-		Table: "agent_providers",
-	}
-	AgentRuntimesTable.Annotation = &entsql.Annotation{
-		Table: "agent_runtimes",
-	}
-	AgentRuntimeModelsTable.Annotation = &entsql.Annotation{
-		Table: "agent_runtime_models",
-	}
-	AgentSessionsTable.Annotation = &entsql.Annotation{
-		Table: "agent_sessions",
-	}
-	AgentSkillsTable.Annotation = &entsql.Annotation{
-		Table: "agent_skills",
-	}
-	AgentWorkspacesTable.Annotation = &entsql.Annotation{
-		Table: "agent_workspaces",
-	}
 	EmailTemplatesTable.Annotation = &entsql.Annotation{
 		Table: "email_templates",
 	}

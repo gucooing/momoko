@@ -21,6 +21,7 @@ import (
 	"momoko/pkg/auth"
 	"momoko/pkg/cache"
 	"momoko/pkg/constant"
+	"momoko/pkg/file"
 	"momoko/pkg/nodeauth"
 	"momoko/pkg/response"
 	"momoko/pkg/utils"
@@ -177,11 +178,6 @@ func (p *NodeProxy) operator(ctx context.Context) string {
 func (p *NodeProxy) Filter() khttp.FilterFunc {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Agent 文件页的 HTML 预览：节点在路径里（页面里的相对链接带不上查询参数），签名由节点自己验
-			if rest, ok := strings.CutPrefix(r.URL.Path, biz.AgentPreviewPrefix); ok {
-				p.forwardPreview(w, r, next, rest)
-				return
-			}
 			nodeID := strings.TrimSpace(r.URL.Query().Get(NodeQueryKey))
 			if nodeID == "" {
 				nodeID = strings.TrimSpace(r.Header.Get(NodeHeader))
@@ -224,27 +220,6 @@ func (p *NodeProxy) Filter() khttp.FilterFunc {
 	}
 }
 
-// forwardPreview 预览地址 {节点}/{签名}/{路径}：本机的直接处理；远程节点的把节点换成本机（节点那边就是本机）再转过去。
-func (p *NodeProxy) forwardPreview(w http.ResponseWriter, r *http.Request, next http.Handler, rest string) {
-	nodeID, tail, _ := strings.Cut(rest, "/")
-	if isLocalNode(nodeID) {
-		next.ServeHTTP(w, r)
-		return
-	}
-	client, err := p.nodes.NodeClient(r.Context(), nodeID)
-	if err != nil {
-		response.WriteError(w, r, err)
-		return
-	}
-	out := r.Clone(r.Context())
-	out.URL.Path = biz.AgentPreviewPrefix + LocalNodeID + "/" + tail
-	out.URL.RawPath = ""
-	out.Header.Del("Authorization")
-	out.Header.Del("Cookie")
-	out.Header.Del(NodeHeader)
-	p.reverseProxy(client).ServeHTTP(w, out)
-}
-
 func (p *NodeProxy) reverseProxy(client *biz.NodeClient) *httputil.ReverseProxy {
 	if v, ok := p.proxies.Load(client.Config.ID); ok {
 		if cached := v.(*nodeReverseProxy); cached.client == client {
@@ -270,12 +245,15 @@ func (p *NodeProxy) reverseProxy(client *biz.NodeClient) *httputil.ReverseProxy 
 		Transport:     transport,
 		FlushInterval: -1,
 		// 主控 CORS filter 已写过跨域头，丢弃节点返回的同名头，避免重复导致浏览器拒绝。
+		// 节点的响应和主控同源，内容却由节点决定（下载地址不用登录就转发）：一律加上沙箱，
+		// 被攻破的节点不能借此在主控源上运行脚本。
 		ModifyResponse: func(res *http.Response) error {
 			for key := range res.Header {
 				if strings.HasPrefix(key, "Access-Control-") {
 					res.Header.Del(key)
 				}
 			}
+			file.Sandbox(res.Header)
 			return nil
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {

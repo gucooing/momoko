@@ -45,23 +45,6 @@ func Platform() (goos, arch string, ok bool) {
 	return p[0], p[1], ok
 }
 
-// Musl 这台 Linux 用的是不是 musl（Alpine 等）：按 glibc 构建的程序在上面跑不起来。
-func Musl() bool {
-	if _, err := os.Stat("/etc/alpine-release"); err == nil {
-		return true
-	}
-	if found, _ := filepath.Glob("/lib/ld-musl-*"); len(found) == 0 {
-		return false
-	}
-	// glibc 的发行版也可能另外装了 musl：两种加载器都在时按 glibc 算。
-	for _, pattern := range []string{"/lib/ld-linux-*", "/lib64/ld-linux-*"} {
-		if found, _ := filepath.Glob(pattern); len(found) > 0 {
-			return false
-		}
-	}
-	return true
-}
-
 const (
 	// 整个安装（下载、解压）最多这么久。
 	installTimeout = 30 * time.Minute
@@ -108,20 +91,6 @@ func Installed(dir string) (launch *Launch, ok bool) {
 		return nil, false
 	}
 	return &Launch{Version: m.Version, Command: filepath.Join(dir, m.Files[0])}, true
-}
-
-// Latest 查最新版本号。
-func Latest(ctx context.Context, rel Release) (string, error) {
-	if _, ok := ctx.Deadline(); !ok {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, lookupTimeout)
-		defer cancel()
-	}
-	r, err := latestRelease(ctx, rel.Repo)
-	if err != nil {
-		return "", err
-	}
-	return r.version(), nil
 }
 
 // Install 把最新版本装进 dir（已是最新就直接返回）。progress 可为 nil，用来上报「正在下载 42%」这类文字。

@@ -31,6 +31,16 @@ export const resolveFilePreviewKind = (path: string): FilePreviewKind | null => 
 
 export const isMediaFile = (path: string): boolean => resolveFilePreviewKind(path) !== null
 
+export type FileDocKind = 'markdown' | 'html'
+
+// 能渲染出来看的文档（Markdown、HTML），其余返回 null。
+export const resolveDocKind = (path: string): FileDocKind | null => {
+  const ext = getFileExtension(path)
+  if (ext === 'md' || ext === 'markdown' || ext === 'mdx') return 'markdown'
+  if (ext === 'html' || ext === 'htm') return 'html'
+  return null
+}
+
 export const MAX_EDITOR_FILE_SIZE = 5 * 1024 * 1024
 
 export const isFileTooLargeForEditor = (

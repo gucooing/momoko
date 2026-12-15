@@ -111,6 +111,9 @@
         <PField :label="t('auth.mfa.code')">
           <input v-model.trim="totpCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" class="pp-num" required />
         </PField>
+        <PField :label="t('account.security.currentPassword')">
+          <input v-model="setupPassword" type="password" autocomplete="current-password" required />
+        </PField>
       </form>
       <template #footer>
         <PButton v-if="recovery.length" variant="primary" @click="closeSetup">{{ t('account.security.saved') }}</PButton>
@@ -202,6 +205,7 @@ const em = reactive({ email: '', code: '', password: '' })
 const setupOpen = ref(false)
 const setup = ref<SetupPassportTotpResponse | null>(null)
 const totpCode = ref('')
+const setupPassword = ref('')
 const recovery = ref<string[]>([])
 const disableOpen = ref(false)
 const dis = reactive({ password: '', code: '' })
@@ -270,6 +274,7 @@ const startTotp = async () => {
   try {
     setup.value = await api.setupTotp()
     totpCode.value = ''
+    setupPassword.value = ''
     recovery.value = []
     setupOpen.value = true
   } catch (e) {
@@ -281,7 +286,8 @@ const startTotp = async () => {
 const confirmTotp = async () => {
   busy.value = true
   try {
-    recovery.value = (await api.enableTotp(totpCode.value)).codes || []
+    recovery.value = (await api.enableTotp(setupPassword.value, totpCode.value)).codes || []
+    setupPassword.value = ''
     await session.loadMe()
   } catch (e) {
     fail(e)
@@ -292,6 +298,7 @@ const confirmTotp = async () => {
 const closeSetup = () => {
   setupOpen.value = false
   setup.value = null
+  setupPassword.value = ''
   recovery.value = []
 }
 

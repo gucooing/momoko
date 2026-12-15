@@ -61,7 +61,8 @@ export const sendEmailChangeCode = (email: string) => http.post<SendPassportEmai
 export const changeEmail = (req: ChangePassportEmailRequest) => http.put<PassportMe>('/me/email', req)
 export const setEmailLogin = (enabled: boolean) => http.put<PassportMe>('/me/email-login', { enabled })
 export const setupTotp = () => http.post<SetupPassportTotpResponse>('/me/totp/setup')
-export const enableTotp = (code: string) => http.post<PassportRecoveryCodes>('/me/totp/enable', { code })
+export const enableTotp = (password: string, code: string) =>
+  http.post<PassportRecoveryCodes>('/me/totp/enable', { password, code })
 export const disableTotp = (password: string, code: string) => http.post<PassportMe>('/me/totp/disable', { password, code })
 export const regenerateRecoveryCodes = (code: string) => http.post<PassportRecoveryCodes>('/me/totp/recovery-codes', { code })
 export const listDevices = () => http.get<ListPassportDevicesResponse>('/me/devices')

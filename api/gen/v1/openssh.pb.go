@@ -1583,8 +1583,6 @@ type SSHHostInfo struct {
 	SharedUsers []*SSHHostSharedUser `protobuf:"bytes,11,rep,name=shared_users,json=sharedUsers,proto3" json:"shared_users,omitempty"`
 	// 当前用户访问身份
 	AccessRole SSHHostAccessRole `protobuf:"varint,12,opt,name=access_role,json=accessRole,proto3,enum=v1.SSHHostAccessRole" json:"access_role,omitempty"`
-	// WebSocket 路径
-	WsPath string `protobuf:"bytes,13,opt,name=ws_path,json=wsPath,proto3" json:"ws_path,omitempty"`
 	// 创建时间
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	// 更新时间
@@ -1719,13 +1717,6 @@ func (x *SSHHostInfo) GetAccessRole() SSHHostAccessRole {
 		return x.AccessRole
 	}
 	return SSHHostAccessRole_SSH_HOST_ACCESS_ROLE_UNSPECIFIED
-}
-
-func (x *SSHHostInfo) GetWsPath() string {
-	if x != nil {
-		return x.WsPath
-	}
-	return ""
 }
 
 func (x *SSHHostInfo) GetCreateTime() *timestamppb.Timestamp {
@@ -1982,7 +1973,7 @@ const file_v1_openssh_proto_rawDesc = "" +
 	"\x13TestSSHHostResponse\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12 \n" +
-	"\vfingerprint\x18\x03 \x01(\tR\vfingerprint\"\xe5\x06\n" +
+	"\vfingerprint\x18\x03 \x01(\tR\vfingerprint\"\xcc\x06\n" +
 	"\vSSHHostInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -1997,8 +1988,7 @@ const file_v1_openssh_proto_rawDesc = "" +
 	" \x01(\tR\vownerUserId\x128\n" +
 	"\fshared_users\x18\v \x03(\v2\x15.v1.SSHHostSharedUserR\vsharedUsers\x126\n" +
 	"\vaccess_role\x18\f \x01(\x0e2\x15.v1.SSHHostAccessRoleR\n" +
-	"accessRole\x12\x17\n" +
-	"\aws_path\x18\r \x01(\tR\x06wsPath\x12;\n" +
+	"accessRole\x12;\n" +
 	"\vcreate_time\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12;\n" +
 	"\vupdate_time\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\n" +

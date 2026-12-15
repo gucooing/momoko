@@ -5,7 +5,7 @@
 // source: v1/gakumas/passport.proto
 
 /* eslint-disable */
-import type { ManifestGame, Modes } from "./types";
+import { ManifestGame, Modes } from "./types";
 
 export const protobufPackage = "v1.gakumas";
 
@@ -96,4 +96,395 @@ export interface MyGashaDrawsRequest {
 export interface PlayerGame {
   game: ManifestGame | undefined;
   modes: Modes | undefined;
+}
+
+export const MyRequest: MessageFns<MyRequest> = {
+  fromJSON(object: any): MyRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+    };
+  },
+
+  toJSON(message: MyRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    return obj;
+  },
+};
+
+export const MyMemoriesRequest: MessageFns<MyMemoriesRequest> = {
+  fromJSON(object: any): MyMemoriesRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      produced: isSet(object.produced) ? globalThis.Boolean(object.produced) : false,
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      rarity: isSet(object.rarity) ? globalThis.Number(object.rarity) : 0,
+      grades: globalThis.Array.isArray(object?.grades)
+        ? object.grades.map((e: any) => globalThis.Number(e))
+        : [],
+      idolCardIds: globalThis.Array.isArray(object?.idolCardIds)
+        ? object.idolCardIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.idol_card_ids)
+        ? object.idol_card_ids.map((e: any) => globalThis.String(e))
+        : [],
+      cursor: isSet(object.cursor) ? globalThis.String(object.cursor) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: MyMemoriesRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.produced !== false) {
+      obj.produced = message.produced;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.rarity !== 0) {
+      obj.rarity = Math.round(message.rarity);
+    }
+    if (message.grades?.length) {
+      obj.grades = message.grades.map((e) => Math.round(e));
+    }
+    if (message.idolCardIds?.length) {
+      obj.idolCardIds = message.idolCardIds;
+    }
+    if (message.cursor !== "") {
+      obj.cursor = message.cursor;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const MyMemoryRequest: MessageFns<MyMemoryRequest> = {
+  fromJSON(object: any): MyMemoryRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      memoryId: isSet(object.memoryId)
+        ? globalThis.String(object.memoryId)
+        : isSet(object.memory_id)
+        ? globalThis.String(object.memory_id)
+        : "",
+    };
+  },
+
+  toJSON(message: MyMemoryRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.memoryId !== "") {
+      obj.memoryId = message.memoryId;
+    }
+    return obj;
+  },
+};
+
+export const MyMemoryPhotoRequest: MessageFns<MyMemoryPhotoRequest> = {
+  fromJSON(object: any): MyMemoryPhotoRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      path: isSet(object.path) ? globalThis.String(object.path) : "",
+    };
+  },
+
+  toJSON(message: MyMemoryPhotoRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.path !== "") {
+      obj.path = message.path;
+    }
+    return obj;
+  },
+};
+
+export const MyRentalMemoryRequest: MessageFns<MyRentalMemoryRequest> = {
+  fromJSON(object: any): MyRentalMemoryRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      memoryId: isSet(object.memoryId)
+        ? globalThis.String(object.memoryId)
+        : isSet(object.memory_id)
+        ? globalThis.String(object.memory_id)
+        : "",
+    };
+  },
+
+  toJSON(message: MyRentalMemoryRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.memoryId !== "") {
+      obj.memoryId = message.memoryId;
+    }
+    return obj;
+  },
+};
+
+export const MyRentalSupportCardRequest: MessageFns<MyRentalSupportCardRequest> = {
+  fromJSON(object: any): MyRentalSupportCardRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      supportCardId: isSet(object.supportCardId)
+        ? globalThis.String(object.supportCardId)
+        : isSet(object.support_card_id)
+        ? globalThis.String(object.support_card_id)
+        : "",
+    };
+  },
+
+  toJSON(message: MyRentalSupportCardRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.supportCardId !== "") {
+      obj.supportCardId = message.supportCardId;
+    }
+    return obj;
+  },
+};
+
+export const MyIdolCardsRequest: MessageFns<MyIdolCardsRequest> = {
+  fromJSON(object: any): MyIdolCardsRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      characterId: isSet(object.characterId)
+        ? globalThis.String(object.characterId)
+        : isSet(object.character_id)
+        ? globalThis.String(object.character_id)
+        : "",
+      rarity: isSet(object.rarity) ? globalThis.Number(object.rarity) : 0,
+      idolCardIds: globalThis.Array.isArray(object?.idolCardIds)
+        ? object.idolCardIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.idol_card_ids)
+        ? object.idol_card_ids.map((e: any) => globalThis.String(e))
+        : [],
+      cursor: isSet(object.cursor) ? globalThis.String(object.cursor) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: MyIdolCardsRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.characterId !== "") {
+      obj.characterId = message.characterId;
+    }
+    if (message.rarity !== 0) {
+      obj.rarity = Math.round(message.rarity);
+    }
+    if (message.idolCardIds?.length) {
+      obj.idolCardIds = message.idolCardIds;
+    }
+    if (message.cursor !== "") {
+      obj.cursor = message.cursor;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const MySupportCardsRequest: MessageFns<MySupportCardsRequest> = {
+  fromJSON(object: any): MySupportCardsRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      q: isSet(object.q) ? globalThis.String(object.q) : "",
+      rarity: isSet(object.rarity) ? globalThis.Number(object.rarity) : 0,
+      supportCardIds: globalThis.Array.isArray(object?.supportCardIds)
+        ? object.supportCardIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.support_card_ids)
+        ? object.support_card_ids.map((e: any) => globalThis.String(e))
+        : [],
+      cursor: isSet(object.cursor) ? globalThis.String(object.cursor) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: MySupportCardsRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.q !== "") {
+      obj.q = message.q;
+    }
+    if (message.rarity !== 0) {
+      obj.rarity = Math.round(message.rarity);
+    }
+    if (message.supportCardIds?.length) {
+      obj.supportCardIds = message.supportCardIds;
+    }
+    if (message.cursor !== "") {
+      obj.cursor = message.cursor;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const MyGiftsRequest: MessageFns<MyGiftsRequest> = {
+  fromJSON(object: any): MyGiftsRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      state: isSet(object.state) ? globalThis.String(object.state) : "",
+      source: isSet(object.source) ? globalThis.String(object.source) : "",
+      expiring: isSet(object.expiring) ? globalThis.Boolean(object.expiring) : false,
+      cursor: isSet(object.cursor) ? globalThis.String(object.cursor) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: MyGiftsRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.state !== "") {
+      obj.state = message.state;
+    }
+    if (message.source !== "") {
+      obj.source = message.source;
+    }
+    if (message.expiring !== false) {
+      obj.expiring = message.expiring;
+    }
+    if (message.cursor !== "") {
+      obj.cursor = message.cursor;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const MyGashaDrawsRequest: MessageFns<MyGashaDrawsRequest> = {
+  fromJSON(object: any): MyGashaDrawsRequest {
+    return {
+      serverId: isSet(object.serverId)
+        ? globalThis.String(object.serverId)
+        : isSet(object.server_id)
+        ? globalThis.String(object.server_id)
+        : "",
+      gashaIds: globalThis.Array.isArray(object?.gashaIds)
+        ? object.gashaIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.gasha_ids)
+        ? object.gasha_ids.map((e: any) => globalThis.String(e))
+        : [],
+      cardIds: globalThis.Array.isArray(object?.cardIds)
+        ? object.cardIds.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.card_ids)
+        ? object.card_ids.map((e: any) => globalThis.String(e))
+        : [],
+      cursor: isSet(object.cursor) ? globalThis.String(object.cursor) : "",
+      limit: isSet(object.limit) ? globalThis.Number(object.limit) : 0,
+    };
+  },
+
+  toJSON(message: MyGashaDrawsRequest): unknown {
+    const obj: any = {};
+    if (message.serverId !== "") {
+      obj.serverId = message.serverId;
+    }
+    if (message.gashaIds?.length) {
+      obj.gashaIds = message.gashaIds;
+    }
+    if (message.cardIds?.length) {
+      obj.cardIds = message.cardIds;
+    }
+    if (message.cursor !== "") {
+      obj.cursor = message.cursor;
+    }
+    if (message.limit !== 0) {
+      obj.limit = Math.round(message.limit);
+    }
+    return obj;
+  },
+};
+
+export const PlayerGame: MessageFns<PlayerGame> = {
+  fromJSON(object: any): PlayerGame {
+    return {
+      game: isSet(object.game) ? ManifestGame.fromJSON(object.game) : undefined,
+      modes: isSet(object.modes) ? Modes.fromJSON(object.modes) : undefined,
+    };
+  },
+
+  toJSON(message: PlayerGame): unknown {
+    const obj: any = {};
+    if (message.game !== undefined) {
+      obj.game = ManifestGame.toJSON(message.game);
+    }
+    if (message.modes !== undefined) {
+      obj.modes = Modes.toJSON(message.modes);
+    }
+    return obj;
+  },
+};
+
+function isSet(value: any): boolean {
+  return value !== null && value !== undefined;
+}
+
+export interface MessageFns<T> {
+  fromJSON(object: any): T;
+  toJSON(message: T): unknown;
 }

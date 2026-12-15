@@ -42,15 +42,13 @@ type Authorization struct {
 	ar     biz.AuthRepo
 	system *biz.SystemUsecase
 	agent  *biz.NodeAgentUsecase
-	mcpUc  *biz.McpUsecase
 }
 
-func NewAuthorization(ar biz.AuthRepo, system *biz.SystemUsecase, agent *biz.NodeAgentUsecase, mcpUc *biz.McpUsecase) *Authorization {
+func NewAuthorization(ar biz.AuthRepo, system *biz.SystemUsecase, agent *biz.NodeAgentUsecase) *Authorization {
 	return &Authorization{
 		ar:     ar,
 		system: system,
 		agent:  agent,
-		mcpUc:  mcpUc,
 	}
 }
 
@@ -101,7 +99,7 @@ func (a *Authorization) session(r *http.Request) (context.Context, bool) {
 	return auth.NewContext(r.Context(), authInfo), true
 }
 
-// Guard 管理端认可的鉴权：登录（后台账号）、权限（角色）与 API Key（MCP）。
+// Guard 管理端认可的鉴权：登录（后台账号）与权限（角色）。
 func (a *Authorization) Guard() access.Guard {
 	return access.Guard{
 		Login: func(ctx context.Context, _ *http.Request) (context.Context, error) {
@@ -112,10 +110,6 @@ func (a *Authorization) Guard() access.Guard {
 		},
 		Allowed: func(ctx context.Context, permission string) error {
 			return a.system.Check(ctx, constant.Permissions(permission))
-		},
-		APIKey: func(ctx context.Context, r *http.Request) (context.Context, error) {
-			token := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
-			return a.mcpUc.Authenticate(ctx, token, utils.ClientIP(r))
 		},
 		PublicError: func(err error) error {
 			return response.HideInternal(err, publicSystemErrorMessage)

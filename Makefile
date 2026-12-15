@@ -45,7 +45,7 @@ ACCESS_PROTO_FILES := $(sort $(call rwildcard,api/proto/momoko,*.proto))
 API_PROTO_FILES := $(sort $(call rwildcard,api/proto/v1,*.proto))
 INTERNAL_PROTO_FILES := $(sort $(call rwildcard,internal,*.proto))
 
-TS_PROTO_OPTIONS := paths=source_relative,outputServices=none,outputClientImpl=false,outputEncodeMethods=false,outputJsonMethods=false,stringEnums=true,outputPartialMethods=false
+TS_PROTO_OPTIONS := paths=source_relative,outputServices=none,outputClientImpl=false,outputEncodeMethods=false,outputJsonMethods=true,stringEnums=true,outputPartialMethods=false
 
 GO_SOURCES := api cmd internal pkg $(wildcard *.go)
 GOFMT_FILES = $(shell gofmt -l $(GO_SOURCES))

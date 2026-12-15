@@ -92,7 +92,7 @@ type PassportServiceHTTPServer interface {
 	DenyPassportClientAuth(context.Context, *PassportClientAuthCodeRequest) (*PassportEmpty, error)
 	// DisablePassportTotp 关闭两步验证（需要密码与验证码）
 	DisablePassportTotp(context.Context, *DisablePassportTotpRequest) (*PassportMe, error)
-	// EnablePassportTotp 输入身份验证器的验证码确认开启，返回恢复码（只显示这一次）
+	// EnablePassportTotp 输入当前密码与身份验证器的验证码确认开启，返回恢复码（只显示这一次）
 	EnablePassportTotp(context.Context, *EnablePassportTotpRequest) (*PassportRecoveryCodes, error)
 	// GetPassportClientAuth 授权页：读取一个待授权的客户端请求（客户端名称、设备名、user_code、发起时间）；不存在、已过期或已处理时 404 PASSPORT_AUTH_NOT_FOUND
 	GetPassportClientAuth(context.Context, *PassportClientAuthCodeRequest) (*PassportClientAuth, error)
@@ -1340,7 +1340,7 @@ type PassportServiceHTTPClient interface {
 	DenyPassportClientAuth(ctx context.Context, req *PassportClientAuthCodeRequest, opts ...http.CallOption) (rsp *PassportEmpty, err error)
 	// DisablePassportTotp 关闭两步验证（需要密码与验证码）
 	DisablePassportTotp(ctx context.Context, req *DisablePassportTotpRequest, opts ...http.CallOption) (rsp *PassportMe, err error)
-	// EnablePassportTotp 输入身份验证器的验证码确认开启，返回恢复码（只显示这一次）
+	// EnablePassportTotp 输入当前密码与身份验证器的验证码确认开启，返回恢复码（只显示这一次）
 	EnablePassportTotp(ctx context.Context, req *EnablePassportTotpRequest, opts ...http.CallOption) (rsp *PassportRecoveryCodes, err error)
 	// GetPassportClientAuth 授权页：读取一个待授权的客户端请求（客户端名称、设备名、user_code、发起时间）；不存在、已过期或已处理时 404 PASSPORT_AUTH_NOT_FOUND
 	GetPassportClientAuth(ctx context.Context, req *PassportClientAuthCodeRequest, opts ...http.CallOption) (rsp *PassportClientAuth, err error)
@@ -1576,7 +1576,7 @@ func (c *PassportServiceHTTPClientImpl) DisablePassportTotp(ctx context.Context,
 	return &out, nil
 }
 
-// EnablePassportTotp 输入身份验证器的验证码确认开启，返回恢复码（只显示这一次）
+// EnablePassportTotp 输入当前密码与身份验证器的验证码确认开启，返回恢复码（只显示这一次）
 func (c *PassportServiceHTTPClientImpl) EnablePassportTotp(ctx context.Context, in *EnablePassportTotpRequest, opts ...http.CallOption) (*PassportRecoveryCodes, error) {
 	var out PassportRecoveryCodes
 	pattern := "/api/v1/me/totp/enable"

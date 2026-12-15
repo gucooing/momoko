@@ -8,13 +8,11 @@ import (
 	"net/http"
 	"strings"
 
+	v1 "momoko/api/gen/v1"
 	"momoko/pkg/agentapi"
 	"momoko/pkg/agentapi/anthropic"
 	"momoko/pkg/agentapi/openai"
 )
-
-// ID 记在供应商上的类型。
-const ID = "deepseek"
 
 const baseURL = "https://api.deepseek.com"
 
@@ -26,23 +24,23 @@ var (
 	_ agentapi.Balancer = Vendor{}
 )
 
-func (Vendor) ID() string { return ID }
-func (Vendor) Protocols() []string {
-	return []string{agentapi.ProtocolAnthropic, agentapi.ProtocolOpenAI}
+func (Vendor) ID() v1.AgentVendor { return v1.AgentVendor_AGENT_VENDOR_DEEPSEEK }
+func (Vendor) Protocols() []v1.AgentApiProtocol {
+	return []v1.AgentApiProtocol{v1.AgentApiProtocol_AGENT_API_PROTOCOL_ANTHROPIC, v1.AgentApiProtocol_AGENT_API_PROTOCOL_OPENAI}
 }
 func (Vendor) BaseURL() string { return baseURL }
 
 // Endpoint Anthropic 兼容的在 /anthropic 下，Responses 在根地址下。
-func (Vendor) Endpoint(protocol string, _ agentapi.Conn) string {
-	if protocol == agentapi.ProtocolAnthropic {
+func (Vendor) Endpoint(protocol v1.AgentApiProtocol, _ agentapi.Conn) string {
+	if protocol == v1.AgentApiProtocol_AGENT_API_PROTOCOL_ANTHROPIC {
 		return baseURL + "/anthropic"
 	}
 	return baseURL
 }
 
-func (v Vendor) Test(ctx context.Context, protocol string, c agentapi.Conn, model, message string) (agentapi.Reply, error) {
+func (v Vendor) Test(ctx context.Context, protocol v1.AgentApiProtocol, c agentapi.Conn, model, message string) (agentapi.Reply, error) {
 	endpoint := v.Endpoint(protocol, c)
-	if protocol == agentapi.ProtocolAnthropic {
+	if protocol == v1.AgentApiProtocol_AGENT_API_PROTOCOL_ANTHROPIC {
 		return anthropic.Send(ctx, c, endpoint, model, message)
 	}
 	return openai.Send(ctx, c, endpoint, model, message)

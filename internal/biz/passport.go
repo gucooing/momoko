@@ -26,6 +26,7 @@ import (
 	auth2 "momoko/pkg/auth"
 	"momoko/pkg/cache"
 	"momoko/pkg/common"
+	"momoko/pkg/emailcode"
 	"momoko/pkg/mgp"
 	"momoko/pkg/mgp/gakumas"
 	"momoko/pkg/mgp/games"
@@ -211,6 +212,49 @@ type PassportExecFilter struct {
 	Limit      int
 }
 
+// Change 补丁里的一个字段：Set 为 false 表示不动它。
+type Change[T any] struct {
+	Set   bool
+	Value T
+}
+
+// ChangeTo 把字段改成 v。
+func ChangeTo[T any](v T) Change[T] { return Change[T]{Set: true, Value: v} }
+
+// PassportUserPatch 一次更新要写的通行证用户字段，没给出的不动：并发的请求各写各的字段，
+// 不会把别处刚改过的状态、密码、两步验证写回旧值。时间字段给 nil 表示清空，恢复码给空表示清空。
+type PassportUserPatch struct {
+	Name        Change[string]
+	Bio         Change[string]
+	Language    Change[string]
+	Timezone    Change[string]
+	Avatar      Change[string]
+	AvatarKey   Change[string]
+	AvatarAsset Change[string]
+
+	Email          Change[string]
+	EmailVerified  Change[bool]
+	EmailCodeLogin Change[bool]
+
+	Password          Change[string]
+	PasswordUpdatedAt Change[*time.Time]
+
+	TotpSecret    Change[string]
+	TotpEnabledAt Change[*time.Time]
+	RecoveryCodes Change[[]string]
+
+	Status         Change[passportuser.Status]
+	DisabledAt     Change[*time.Time]
+	DisabledByName Change[string]
+
+	DeletionScheduledAt Change[*time.Time]
+	ReviewsSyncedAt     Change[*time.Time]
+
+	LastLoginAt     Change[*time.Time]
+	LastLoginIP     Change[string]
+	LastLoginDevice Change[string]
+}
+
 // PassportRepo 用户通行证的持久化：passport_users / sessions / login_logs / messages / invites / grants / plays，
 // 以及通行证用户在 gm_execution、gift_code_redeem 里的记录。
 type PassportRepo interface {
@@ -221,8 +265,8 @@ type PassportRepo interface {
 	UsersByID(ctx context.Context, ids []string) ([]*gen.PassportUser, error)
 	FindUserByUsername(ctx context.Context, username string) (*gen.PassportUser, error)
 	FindUserByEmail(ctx context.Context, email string) (*gen.PassportUser, error)
-	// SaveUser 写回全部可修改字段。
-	SaveUser(ctx context.Context, u *gen.PassportUser) (*gen.PassportUser, error)
+	// UpdateUser 只写补丁里给出的字段，返回更新后的用户。
+	UpdateUser(ctx context.Context, id string, p PassportUserPatch) (*gen.PassportUser, error)
 	ListUsers(ctx context.Context, f PassportUserFilter) ([]*gen.PassportUser, int, error)
 	// UserCounts 各状态 chip 的数量（忽略 f.Status）。
 	UserCounts(ctx context.Context, f PassportUserFilter) (map[string]int32, error)
@@ -337,9 +381,8 @@ type PassportUsecase struct {
 	system     *SystemUsecase
 	log        *log.Helper
 
-	// 邮箱验证码：用途+邮箱 → 验证码；最近一次发送时间（重发节流）。
-	emailCodes    *cache.Cache[string, expiring[string]]
-	emailCodeSent *cache.Cache[string, time.Time]
+	// 邮箱验证码（键为 用途:邮箱）：同一键 60 秒内只发一次，输错 5 次作废。
+	emailCodes *emailcode.Store
 	// 登录失败计数（账号）。
 	loginFails *cache.Cache[string, failCount]
 	// 邀请页按邀请码查询的限流（按 IP）。
@@ -348,6 +391,10 @@ type PassportUsecase struct {
 	mfaChallenges *cache.Cache[string, expiring[mfaChallenge]]
 	totpPending   *cache.Cache[string, expiring[string]]
 	totpUsed      *cache.Cache[string, int64]
+	// mfaFails 两步验证输错次数（按账号）：窗口内错满就锁到窗口结束，重新登录不清零。
+	mfaFails *cache.Cache[string, failCount]
+	// mfaLocks 串行化同一账号的两步验证校验：并发请求不能多试，同一个恢复码只能用一次。
+	mfaLocks sync.Map
 	// 客户端日志上传：每个游戏账号（服务器+pid）每小时的上传次数。
 	clientLogRate *slidingLimit
 	// 客户端浏览器授权：待授权的请求（键为 device_code 的 SHA-256）、user_code → 请求、发起的限流（按 IP）、
@@ -419,13 +466,13 @@ func NewPassportUsecase(servers *GameServerUsecase, records GmRepo, codes GiftCo
 		configUc:      configUc,
 		system:        system,
 		log:           log.NewHelper(log.With(logger, "module", "biz/passport")),
-		emailCodes:    cache.New[string, expiring[string]](EmailCodeTTL),
-		emailCodeSent: cache.New[string, time.Time](EmailCodeResendInterval),
+		emailCodes:    emailcode.New(emailCodePolicy),
 		loginFails:    cache.New[string, failCount](passportLockWindow),
 		inviteRate:    newSlidingLimit(inviteRateLimit, inviteRateWindow),
 		mfaChallenges: cache.New[string, expiring[mfaChallenge]](passportMfaTTL),
 		totpPending:   cache.New[string, expiring[string]](15 * time.Minute),
 		totpUsed:      cache.New[string, int64](5 * time.Minute),
+		mfaFails:      cache.New[string, failCount](passportLockWindow),
 		clientLogRate: newSlidingLimit(clientLogRateLimit, clientLogRateWindow),
 
 		clientAuths:      cache.New[string, *clientAuth](clientAuthTTL),
@@ -1179,13 +1226,19 @@ func (uc *PassportUsecase) UpdateProfile(ctx context.Context, userID string, req
 			return nil, ErrPassportAvatarAsset
 		}
 	}
+	patch := PassportUserPatch{
+		Name:        ChangeTo(name),
+		Bio:         ChangeTo(bio),
+		Language:    ChangeTo(normalizeLanguage(req.Language)),
+		Timezone:    ChangeTo(tz),
+		AvatarAsset: ChangeTo(asset),
+	}
 	oldKey := ""
 	if asset != "" || req.ClearAvatar {
 		oldKey = u.AvatarKey
-		u.Avatar, u.AvatarKey = "", ""
+		patch.Avatar, patch.AvatarKey = ChangeTo(""), ChangeTo("")
 	}
-	u.Name, u.Bio, u.Language, u.Timezone, u.AvatarAsset = name, bio, normalizeLanguage(req.Language), tz, asset
-	if u, err = uc.repo.SaveUser(ctx, u); err != nil {
+	if u, err = uc.repo.UpdateUser(ctx, u.ID, patch); err != nil {
 		return nil, ErrSystem(err)
 	}
 	uc.configUc.deleteMedia(ctx, oldKey)
@@ -1218,8 +1271,11 @@ func (uc *PassportUsecase) CompleteAvatar(ctx context.Context, userID, token str
 		return nil, err
 	}
 	oldKey := u.AvatarKey
-	u.Avatar, u.AvatarKey, u.AvatarAsset = link, key, ""
-	if u, err = uc.repo.SaveUser(ctx, u); err != nil {
+	if u, err = uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{
+		Avatar:      ChangeTo(link),
+		AvatarKey:   ChangeTo(key),
+		AvatarAsset: ChangeTo(""),
+	}); err != nil {
 		return nil, ErrSystem(err)
 	}
 	if oldKey != key {
@@ -1245,8 +1301,7 @@ func (uc *PassportUsecase) ChangePassword(ctx context.Context, c *passporttoken.
 		return ErrSystem(err)
 	}
 	now := time.Now()
-	u.Password, u.PasswordUpdatedAt = hash, &now
-	if _, err := uc.repo.SaveUser(ctx, u); err != nil {
+	if _, err := uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{Password: ChangeTo(hash), PasswordUpdatedAt: ChangeTo(&now)}); err != nil {
 		return ErrSystem(err)
 	}
 	if err := uc.repo.DeleteSessions(ctx, u.ID, c.SessionID); err != nil {
@@ -1299,8 +1354,7 @@ func (uc *PassportUsecase) ChangeEmail(ctx context.Context, userID string, req *
 		return nil, ErrSystem(err)
 	}
 	old := u.Email
-	u.Email, u.EmailVerified = email, true
-	if u, err = uc.repo.SaveUser(ctx, u); err != nil {
+	if u, err = uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{Email: ChangeTo(email), EmailVerified: ChangeTo(true)}); err != nil {
 		return nil, ErrSystem(err)
 	}
 	uc.notify(ctx, u.ID, PassportMsgEmailChanged, "", map[string]string{"old": maskEmail(old), "new": maskEmail(email)})
@@ -1313,8 +1367,7 @@ func (uc *PassportUsecase) SetEmailLogin(ctx context.Context, userID string, ena
 	if err != nil {
 		return nil, err
 	}
-	u.EmailCodeLogin = enabled
-	if u, err = uc.repo.SaveUser(ctx, u); err != nil {
+	if u, err = uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{EmailCodeLogin: ChangeTo(enabled)}); err != nil {
 		return nil, ErrSystem(err)
 	}
 	return uc.meOf(ctx, u), nil
@@ -1368,14 +1421,17 @@ func (uc *PassportUsecase) newRecoveryCodes() ([]string, []string, error) {
 	return codes, hashes, nil
 }
 
-// EnableTotp 用验证码确认开启，返回恢复码。
-func (uc *PassportUsecase) EnableTotp(ctx context.Context, userID, code string) (*v1.PassportRecoveryCodes, error) {
+// EnableTotp 用当前密码和验证码确认开启，返回恢复码。要密码：只拿到会话的人不能替主人开启、把主人锁在外面。
+func (uc *PassportUsecase) EnableTotp(ctx context.Context, userID, password, code string) (*v1.PassportRecoveryCodes, error) {
 	u, err := uc.user(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 	if u.TotpSecret != "" && u.TotpEnabledAt != nil {
 		return nil, ErrPassportTotpEnabled
+	}
+	if !auth2.VerifyPassword(password, u.Password) {
+		return nil, ErrPassportPasswordInvalid
 	}
 	pending, ok := uc.totpPending.Get(u.ID)
 	if !ok || !pending.alive() {
@@ -1394,8 +1450,11 @@ func (uc *PassportUsecase) EnableTotp(ctx context.Context, userID, code string) 
 		return nil, ErrSystem(err)
 	}
 	now := time.Now()
-	u.TotpSecret, u.TotpEnabledAt, u.RecoveryCodes = enc, &now, hashes
-	if _, err := uc.repo.SaveUser(ctx, u); err != nil {
+	if _, err := uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{
+		TotpSecret:    ChangeTo(enc),
+		TotpEnabledAt: ChangeTo(&now),
+		RecoveryCodes: ChangeTo(hashes),
+	}); err != nil {
 		return nil, ErrSystem(err)
 	}
 	uc.totpPending.Del(u.ID)
@@ -1416,41 +1475,44 @@ func (uc *PassportUsecase) DisableTotp(ctx context.Context, userID, password, co
 	if !auth2.VerifyPassword(password, u.Password) {
 		return nil, ErrPassportPasswordInvalid
 	}
-	if err := uc.verifySecond(ctx, u, code); err != nil {
+	unlock := uc.lockSecondFactor(userID)
+	defer unlock()
+	totpCode, recovery := splitSecondFactor(code)
+	if _, err := uc.verifySecondFactorLocked(ctx, userID, totpCode, recovery); err != nil {
 		return nil, err
 	}
-	u.TotpSecret, u.TotpEnabledAt, u.RecoveryCodes = "", nil, nil
-	if u, err = uc.repo.SaveUser(ctx, u); err != nil {
+	if u, err = uc.repo.UpdateUser(ctx, userID, PassportUserPatch{
+		TotpSecret:    ChangeTo(""),
+		TotpEnabledAt: ChangeTo[*time.Time](nil),
+		RecoveryCodes: ChangeTo[[]string](nil),
+	}); err != nil {
 		return nil, ErrSystem(err)
 	}
 	uc.notify(ctx, u.ID, PassportMsgTotpDisabled, "", nil)
 	return uc.meOf(ctx, u), nil
 }
 
-// verifySecond 校验输入的是 6 位验证码还是恢复码。
-func (uc *PassportUsecase) verifySecond(ctx context.Context, u *gen.PassportUser, code string) error {
+// splitSecondFactor 一个输入框里填的是 6 位验证码还是恢复码。
+func splitSecondFactor(code string) (totpCode, recovery string) {
 	code = strings.TrimSpace(code)
 	if len(code) == 6 && strings.Trim(code, "0123456789") == "" {
-		return uc.checkSecondFactor(ctx, u, code, "")
+		return code, ""
 	}
-	return uc.checkSecondFactor(ctx, u, "", code)
+	return "", code
 }
 
-// RegenerateRecoveryCodes 重新生成恢复码。
+// RegenerateRecoveryCodes 重新生成恢复码（需要验证码；旧恢复码作废）。
 func (uc *PassportUsecase) RegenerateRecoveryCodes(ctx context.Context, userID, code string) (*v1.PassportRecoveryCodes, error) {
-	u, err := uc.user(ctx, userID)
-	if err != nil {
-		return nil, err
-	}
-	if err := uc.checkSecondFactor(ctx, u, code, ""); err != nil {
+	unlock := uc.lockSecondFactor(userID)
+	defer unlock()
+	if _, err := uc.verifySecondFactorLocked(ctx, userID, code, ""); err != nil {
 		return nil, err
 	}
 	codes, hashes, err := uc.newRecoveryCodes()
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	u.RecoveryCodes = hashes
-	if _, err := uc.repo.SaveUser(ctx, u); err != nil {
+	if _, err := uc.repo.UpdateUser(ctx, userID, PassportUserPatch{RecoveryCodes: ChangeTo(hashes)}); err != nil {
 		return nil, ErrSystem(err)
 	}
 	return &v1.PassportRecoveryCodes{Codes: codes}, nil
@@ -1531,8 +1593,7 @@ func (uc *PassportUsecase) RequestDeletion(ctx context.Context, userID, password
 	}
 	if u.DeletionScheduledAt == nil {
 		at := time.Now().Add(PassportDeletionGrace)
-		u.DeletionScheduledAt = &at
-		if u, err = uc.repo.SaveUser(ctx, u); err != nil {
+		if u, err = uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{DeletionScheduledAt: ChangeTo(&at)}); err != nil {
 			return nil, ErrSystem(err)
 		}
 		uc.notify(ctx, u.ID, PassportMsgDeletionScheduled, "", map[string]string{"at": at.UTC().Format(time.RFC3339)})
@@ -1547,8 +1608,7 @@ func (uc *PassportUsecase) CancelDeletion(ctx context.Context, userID string) (*
 		return nil, err
 	}
 	if u.DeletionScheduledAt != nil {
-		u.DeletionScheduledAt = nil
-		if u, err = uc.repo.SaveUser(ctx, u); err != nil {
+		if u, err = uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{DeletionScheduledAt: ChangeTo[*time.Time](nil)}); err != nil {
 			return nil, ErrSystem(err)
 		}
 		uc.notify(ctx, u.ID, PassportMsgDeletionCancelled, "", nil)
@@ -1600,8 +1660,7 @@ func (uc *PassportUsecase) syncReviews(ctx context.Context, u *gen.PassportUser)
 			return
 		}
 	}
-	u.ReviewsSyncedAt = &latest
-	if saved, err := uc.repo.SaveUser(ctx, u); err == nil {
+	if saved, err := uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{ReviewsSyncedAt: ChangeTo(&latest)}); err == nil {
 		*u = *saved
 	}
 }
@@ -1781,7 +1840,6 @@ type mfaChallenge struct {
 	Device     string
 	Method     string
 	Persistent bool
-	Attempts   int
 }
 
 // ---------------- 邮箱验证码 ----------------
@@ -1797,18 +1855,13 @@ func (uc *PassportUsecase) sendCode(ctx context.Context, purpose, email string, 
 	if !uc.EmailEnabled(ctx) {
 		return nil, ErrPassportEmailUnavailable
 	}
-	key := passportCodeKey(purpose, email)
-	if sentAt, ok := uc.emailCodeSent.Get(key); ok {
-		if wait := EmailCodeResendInterval - time.Since(sentAt); wait > 0 {
-			return nil, ErrPassportCodeTooFrequent
-		}
+	code, wait, err := uc.emailCodes.Issue(passportCodeKey(purpose, email))
+	if wait > 0 {
+		return nil, ErrPassportCodeTooFrequent
 	}
-	code, err := utils.GenerateEmailCode(emailCodeLength)
 	if err != nil {
 		return nil, ErrSystem(err)
 	}
-	uc.emailCodes.Set(key, expiring[string]{V: code, Exp: time.Now().Add(EmailCodeTTL)})
-	uc.emailCodeSent.Set(key, time.Now())
 	if deliver {
 		data["code"] = code
 		data["email"] = email
@@ -1825,14 +1878,11 @@ func (uc *PassportUsecase) sendCode(ctx context.Context, purpose, email string, 
 	}, nil
 }
 
-// verifyCode 校验并消费验证码。
+// verifyCode 校验并消费验证码：过期、或者输错满 5 次都作废，要重新发。
 func (uc *PassportUsecase) verifyCode(purpose, email, code string) error {
-	key := passportCodeKey(purpose, email)
-	v, ok := uc.emailCodes.Get(key)
-	if !ok || !v.alive() || v.V != strings.TrimSpace(code) {
+	if !uc.emailCodes.Verify(passportCodeKey(purpose, email), code) {
 		return ErrPassportCodeInvalid
 	}
-	uc.emailCodes.Del(key)
 	return nil
 }
 
@@ -2134,7 +2184,7 @@ func (uc *PassportUsecase) Login(ctx context.Context, req *v1.PassportLoginReque
 	return uc.issue(ctx, u, req.DeviceId, req.Device, method, req.Remember)
 }
 
-// LoginMfa 两步验证：验证码或恢复码。
+// LoginMfa 两步验证：验证码或恢复码。输错次数按账号计（见 verifySecondFactorLocked），挑战本身在有效期内可以重试。
 func (uc *PassportUsecase) LoginMfa(ctx context.Context, req *v1.PassportLoginMfaRequest) (*v1.PassportLoginResponse, error) {
 	ch, ok := uc.mfaChallenges.Get(req.MfaToken)
 	if !ok || !ch.alive() {
@@ -2147,54 +2197,91 @@ func (uc *PassportUsecase) LoginMfa(ctx context.Context, req *v1.PassportLoginMf
 	if u.Status != passportuser.StatusActive {
 		return nil, ErrPassportDisabled
 	}
-	if err := uc.checkSecondFactor(ctx, u, req.Code, req.RecoveryCode); err != nil {
-		ch.V.Attempts++
-		if ch.V.Attempts >= passportLockThreshold {
-			uc.mfaChallenges.Del(req.MfaToken)
-			return nil, ErrPassportMfaExpired
+	if u, err = uc.checkSecondFactor(ctx, u.ID, req.Code, req.RecoveryCode); err != nil {
+		if err == ErrPassportMfaInvalid {
+			uc.recordLogin(ctx, ch.V.UserID, ch.V.DeviceID, ch.V.Device, ch.V.Method, false, "mfa_invalid")
 		}
-		uc.mfaChallenges.Set(req.MfaToken, ch)
-		uc.recordLogin(ctx, u.ID, ch.V.DeviceID, ch.V.Device, ch.V.Method, false, "mfa_invalid")
 		return nil, err
 	}
 	uc.mfaChallenges.Del(req.MfaToken)
 	return uc.issue(ctx, u, ch.V.DeviceID, ch.V.Device, ch.V.Method, ch.V.Persistent)
 }
 
-// checkSecondFactor 校验身份验证器验证码（拒绝重放）或恢复码（用过即删）。
-func (uc *PassportUsecase) checkSecondFactor(ctx context.Context, u *gen.PassportUser, code, recovery string) error {
-	if u.TotpSecret == "" || u.TotpEnabledAt == nil {
-		return ErrPassportTotpDisabled
+// lockSecondFactor 取得账号的两步验证锁，返回解锁函数。
+func (uc *PassportUsecase) lockSecondFactor(userID string) func() {
+	v, _ := uc.mfaLocks.LoadOrStore(userID, &sync.Mutex{})
+	mu := v.(*sync.Mutex)
+	mu.Lock()
+	return mu.Unlock
+}
+
+// checkSecondFactor 在账号的两步验证锁里校验验证码或恢复码，返回校验后的用户。
+func (uc *PassportUsecase) checkSecondFactor(ctx context.Context, userID, code, recovery string) (*gen.PassportUser, error) {
+	unlock := uc.lockSecondFactor(userID)
+	defer unlock()
+	return uc.verifySecondFactorLocked(ctx, userID, code, recovery)
+}
+
+// verifySecondFactorLocked 校验身份验证器验证码（拒绝重放）或恢复码（用过即删），调用方已持有账号的两步验证锁。
+// 读最新的用户记录；passportLockWindow 内输错满 passportLockThreshold 次就锁到窗口结束，登录、关闭两步验证、
+// 重新生成恢复码、高风险自助操作共用这一个计数。
+func (uc *PassportUsecase) verifySecondFactorLocked(ctx context.Context, userID, code, recovery string) (*gen.PassportUser, error) {
+	u, err := uc.user(ctx, userID)
+	if err != nil {
+		return nil, err
 	}
+	if u.TotpSecret == "" || u.TotpEnabledAt == nil {
+		return nil, ErrPassportTotpDisabled
+	}
+	if f, ok := uc.mfaFails.Get(userID); ok && f.N >= passportLockThreshold && time.Since(f.First) < passportLockWindow {
+		return nil, ErrPassportLocked
+	}
+	ok, err := uc.matchSecondFactor(ctx, u, code, recovery)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		bumpFail(uc.mfaFails, userID)
+		return nil, ErrPassportMfaInvalid
+	}
+	uc.mfaFails.Del(userID)
+	return u, nil
+}
+
+// matchSecondFactor 验证码或恢复码对不对；对的恢复码当场删掉（u 随之更新）。err 只表示系统错误。
+func (uc *PassportUsecase) matchSecondFactor(ctx context.Context, u *gen.PassportUser, code, recovery string) (bool, error) {
 	if strings.TrimSpace(code) != "" {
 		secret, err := gameBox().Decrypt(u.TotpSecret)
 		if err != nil {
-			return ErrSystem(err)
+			return false, ErrSystem(err)
 		}
 		step, ok := totp.Verify(secret, code, time.Now(), 1)
 		if !ok {
-			return ErrPassportMfaInvalid
+			return false, nil
 		}
 		if last, used := uc.totpUsed.Get(u.ID); used && step <= last {
-			return ErrPassportMfaInvalid
+			return false, nil
 		}
 		uc.totpUsed.Set(u.ID, step)
-		return nil
+		return true, nil
 	}
 	recovery = totp.NormalizeRecoveryCode(recovery)
 	if recovery == "" {
-		return ErrPassportMfaInvalid
+		return false, nil
 	}
 	for i, hash := range u.RecoveryCodes {
-		if auth2.VerifyPassword(recovery, hash) {
-			u.RecoveryCodes = append(append([]string{}, u.RecoveryCodes[:i]...), u.RecoveryCodes[i+1:]...)
-			if _, err := uc.repo.SaveUser(ctx, u); err != nil {
-				return ErrSystem(err)
-			}
-			return nil
+		if !auth2.VerifyPassword(recovery, hash) {
+			continue
 		}
+		left := append(append([]string{}, u.RecoveryCodes[:i]...), u.RecoveryCodes[i+1:]...)
+		saved, err := uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{RecoveryCodes: ChangeTo(left)})
+		if err != nil {
+			return false, ErrSystem(err)
+		}
+		*u = *saved
+		return true, nil
 	}
-	return ErrPassportMfaInvalid
+	return false, nil
 }
 
 func randomToken(n int) (string, error) {
@@ -2263,8 +2350,11 @@ func (uc *PassportUsecase) issue(ctx context.Context, u *gen.PassportUser, devic
 			"method":      method,
 		})
 	}
-	u.LastLoginAt, u.LastLoginIP, u.LastLoginDevice = &now, client.IP, passportFirst(device, Platform(client.UserAgent))
-	if _, err := uc.repo.SaveUser(ctx, u); err != nil {
+	if _, err := uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{
+		LastLoginAt:     ChangeTo(&now),
+		LastLoginIP:     ChangeTo(client.IP),
+		LastLoginDevice: ChangeTo(passportFirst(device, Platform(client.UserAgent))),
+	}); err != nil {
 		uc.log.Warnf("touch passport last login: %v", err)
 	}
 	return uc.tokens(sess)
@@ -2377,8 +2467,7 @@ func (uc *PassportUsecase) ResetPassword(ctx context.Context, req *v1.PassportRe
 		return ErrSystem(err)
 	}
 	now := time.Now()
-	u.Password, u.PasswordUpdatedAt = hash, &now
-	if _, err := uc.repo.SaveUser(ctx, u); err != nil {
+	if _, err := uc.repo.UpdateUser(ctx, u.ID, PassportUserPatch{Password: ChangeTo(hash), PasswordUpdatedAt: ChangeTo(&now)}); err != nil {
 		return ErrSystem(err)
 	}
 	if err := uc.repo.DeleteSessions(ctx, u.ID, ""); err != nil {
@@ -3048,7 +3137,7 @@ func (uc *PassportUsecase) selfServiceActor(ctx context.Context, userID, serverI
 		if strings.TrimSpace(totpCode) == "" {
 			return passportActor{}, selfTarget{}, ErrPassportTotpRequired
 		}
-		if err := uc.checkSecondFactor(ctx, u, totpCode, ""); err != nil {
+		if _, err := uc.checkSecondFactor(ctx, u.ID, totpCode, ""); err != nil {
 			return passportActor{}, selfTarget{}, err
 		}
 	}

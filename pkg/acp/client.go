@@ -2,7 +2,7 @@
 //
 // v1 和 v2 都说：握手时请求 v2，Agent 选了哪个版本，之后的请求和回复就按哪个版本的形状收发；
 // 两个版本的会话更新都交给同一个 Events，由调用方按 Version 分辨语义（v2 里一轮的结束看 state_update）。
-// 只实现 Momoko 用到的部分：初始化、会话的新建 / 恢复 / 复刻 / 关闭、发消息、停止、设置配置项、单独停一个工具调用或终端，
+// 只实现 Momoko 用到的部分：初始化、会话的新建 / 打开 / 恢复 / 复刻 / 列出 / 关闭、发消息、停止、设置配置项、单独停一个工具调用或终端，
 // 以及 Agent 发回来的会话更新、批准请求和表单询问（和它们的撤回）、登录身份。某个 Agent 自己的扩展字段由 agentrun 里对应的驱动处理。
 package acp
 
@@ -87,6 +87,25 @@ func (c *Client) ResumeSession(ctx context.Context, sessionID string, setup Sess
 	return c.sessionCall(ctx, MethodSessionResume, &ExistingSessionRequest{SessionID: sessionID, SessionSetup: normalizeSetup(setup)})
 }
 
+// LoadSession v1：打开已有会话。回复之前 Agent 先用 session/update 把整段对话重放一遍（经 Events.SessionUpdate 到达），
+// 回复里是会话的配置项和模式。
+func (c *Client) LoadSession(ctx context.Context, sessionID string, setup SessionSetup) (*SessionState, error) {
+	state, err := c.sessionCall(ctx, MethodSessionLoad, &ExistingSessionRequest{SessionID: sessionID, SessionSetup: normalizeSetup(setup)})
+	if err == nil && state.SessionID == "" {
+		state.SessionID = sessionID
+	}
+	return state, err
+}
+
+// ListSessions 列出 Agent 自己的会话（一页）。
+func (c *Client) ListSessions(ctx context.Context, req ListSessionsRequest) (*ListSessionsResponse, error) {
+	resp := &ListSessionsResponse{}
+	if err := c.conn.Call(ctx, MethodSessionList, &req, resp); err != nil {
+		return nil, err
+	}
+	return resp, nil
+}
+
 // ForkSession 复刻会话，返回新会话；setup.Cwd 可以和原会话不同。
 func (c *Client) ForkSession(ctx context.Context, sessionID string, setup SessionSetup) (*SessionState, error) {
 	return c.sessionCall(ctx, MethodSessionFork, &ExistingSessionRequest{SessionID: sessionID, SessionSetup: normalizeSetup(setup)})
@@ -114,9 +133,9 @@ func (c *Client) CloseSession(ctx context.Context, sessionID string) error {
 
 // Prompt 发一条消息。v1：等这一轮结束才返回，回复里是结束原因；v2：消息收下就返回（回复里是消息 id），
 // 一轮的进展和结束都从 state_update 来。过程中的内容通过 Events.SessionUpdate 到达。
-func (c *Client) Prompt(ctx context.Context, sessionID string, blocks []ContentBlock) (*PromptResponse, error) {
+func (c *Client) Prompt(ctx context.Context, sessionID, messageID string, blocks []ContentBlock) (*PromptResponse, error) {
 	resp := &PromptResponse{}
-	if err := c.conn.Call(ctx, MethodSessionPrompt, &PromptRequest{SessionID: sessionID, Prompt: blocks}, resp); err != nil {
+	if err := c.conn.Call(ctx, MethodSessionPrompt, &PromptRequest{SessionID: sessionID, Prompt: blocks, MessageID: messageID}, resp); err != nil {
 		return nil, err
 	}
 	return resp, nil
@@ -148,6 +167,11 @@ func (c *Client) SetConfigOption(ctx context.Context, sessionID, configID, value
 		return nil, err
 	}
 	return resp.ConfigOptions, nil
+}
+
+// SetMode 换会话的模式（Agent 在 modes 里给的）。
+func (c *Client) SetMode(ctx context.Context, sessionID, modeID string) error {
+	return c.conn.Call(ctx, MethodSessionSetMode, &SetModeRequest{SessionID: sessionID, ModeID: modeID}, nil)
 }
 
 // clientHandler 把连接上收到的通知和请求分给 Events。

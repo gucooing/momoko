@@ -211,7 +211,7 @@ service PassportService {
       body: "*"
     };
   }
-  // 输入身份验证器的验证码确认开启，返回恢复码（只显示这一次）
+  // 输入当前密码与身份验证器的验证码确认开启，返回恢复码（只显示这一次）
   rpc EnablePassportTotp(EnablePassportTotpRequest) returns (PassportRecoveryCodes) {
     option (momoko.access) = {login: true};
     option (google.api.http) = {
@@ -669,7 +669,10 @@ message SetupPassportTotpResponse {
 }
 
 message EnablePassportTotpRequest {
+  // 身份验证器显示的 6 位验证码
   string code = 1;
+  // 当前密码：开启两步验证要先确认是本人
+  string password = 2;
 }
 
 message DisablePassportTotpRequest {

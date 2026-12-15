@@ -210,7 +210,7 @@ func (s *PassportService) EnablePassportTotp(ctx context.Context, req *v1.Enable
 	if err != nil {
 		return nil, err
 	}
-	return s.uc.EnableTotp(ctx, c.UserID, req.Code)
+	return s.uc.EnableTotp(ctx, c.UserID, req.Password, req.Code)
 }
 
 func (s *PassportService) DisablePassportTotp(ctx context.Context, req *v1.DisablePassportTotpRequest) (*v1.PassportMe, error) {

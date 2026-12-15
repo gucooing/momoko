@@ -89,6 +89,8 @@ pnpm dev
 
 不带 `-tags dev` 的 `go build`、`go vet`、`go test` 要嵌入前端产物，需要先 `make frontend`；只看后端时加 `-tags dev`。
 
+`pkg/claudesdk`（Go 写的官方 Claude Agent SDK 会话函数）有一组和官方 SDK 对照的测试：本机装一份 `@anthropic-ai/claude-agent-sdk`、有 Node 时，把环境变量 `CLAUDE_AGENT_SDK_DIR` 设成它的目录再跑 `go test ./pkg/claudesdk/ -run Official -v`，会拿本机所有 Claude Code 会话（先复制一份，删除只在复制的上做）和测试用例逐个比对两边的结果。Claude Code 或官方 SDK 升级后跑一遍，看结果还对不对得上。没设时这组测试跳过。
+
 ## 构建
 
 ```bash

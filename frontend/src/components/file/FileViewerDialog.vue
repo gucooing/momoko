@@ -1,5 +1,6 @@
 <template>
   <FileDialog v-model="visible" :title="name" :width="1080" @close="onClose">
+    <div v-if="doc && text !== null" class="fv-bar"><DocViewSwitch v-model:source="source" /></div>
     <div class="fv-body">
       <div v-if="loading" class="fv-state">{{ t('file.share.loading') }}</div>
       <div v-else-if="unpreviewable" class="fv-state">
@@ -7,6 +8,7 @@
         <p>{{ t('fileManager.cannotEditBinary') }}</p>
       </div>
       <div v-else ref="monacoEl" class="fv-monaco"></div>
+      <DocPreview v-if="doc && !source && text !== null" :kind="doc" :text="text" :title="name" class="fv-doc" />
     </div>
 
     <template #footer>
@@ -25,13 +27,16 @@
 import { useI18n } from 'vue-i18n'
 import { useThemeStore } from '@/stores/theme'
 import { isBinaryBytes } from '@/utils/fileEncoding'
-import { detectMonacoLanguage } from '@/utils/file'
+import { detectMonacoLanguage, resolveDocKind } from '@/utils/file'
 import { monaco } from './monaco'
+import DocPreview from './DocPreview.vue'
+import DocViewSwitch from './DocViewSwitch.vue'
 import FileDialog from './FileDialog.vue'
 import { IconDownload, IconWarning } from './icons'
 
 // 只读文本查看器：与编辑器“打开文件”一致（Monaco 高亮；图片、视频、音频由 FileMediaDialog 查看），
-// 但仅查看 + 下载，不能编辑。用于公开分享页等只读场景。
+// 但仅查看 + 下载，不能编辑；Markdown、HTML 打开时显示渲染后的样子（DocPreview），能切到源码。
+// 用于公开分享页、Agent 工作区里消息提到的文件等只读场景。
 const MAX_PREVIEW_SIZE = 5 * 1024 * 1024 // 超过则不在线预览，仅下载
 
 const props = defineProps<{
@@ -55,6 +60,10 @@ const visible = computed({
 const loading = ref(false)
 const unpreviewable = ref(false)
 const language = ref('plaintext')
+/** 能渲染的文档；读到的文字（没读到为 null）；显示源码（打开时是渲染后的样子） */
+const doc = computed(() => resolveDocKind(props.name))
+const text = ref<string | null>(null)
+const source = ref(false)
 
 const statusText = computed(() => {
   if (unpreviewable.value || loading.value) return ''
@@ -69,12 +78,13 @@ const disposeEditor = () => {
   editorInstance = null
 }
 
-const showText = async (text: string) => {
+const showText = async (content: string) => {
+  text.value = content
   language.value = detectMonacoLanguage(props.name)
   await nextTick()
   if (!monacoEl.value) return
   editorInstance = monaco.editor.create(monacoEl.value, {
-    value: text,
+    value: content,
     language: language.value,
     theme: themeStore.isDarkTheme ? 'vs-dark' : 'vs',
     readOnly: true,
@@ -93,6 +103,8 @@ const loadPreview = async () => {
   unpreviewable.value = false
   loading.value = false
   language.value = 'plaintext'
+  text.value = null
+  source.value = false
 
   if (props.size !== undefined && props.size > MAX_PREVIEW_SIZE) {
     unpreviewable.value = true
@@ -108,9 +120,8 @@ const loadPreview = async () => {
       unpreviewable.value = true
       return
     }
-    const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes)
     loading.value = false
-    await showText(text)
+    await showText(new TextDecoder('utf-8', { fatal: false }).decode(bytes))
   } catch {
     unpreviewable.value = true
   } finally {
@@ -139,7 +150,13 @@ onBeforeUnmount(disposeEditor)
 </script>
 
 <style scoped>
+.fv-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
 .fv-body {
+  position: relative;
   height: 70vh;
   display: flex;
   align-items: center;
@@ -151,6 +168,10 @@ onBeforeUnmount(disposeEditor)
 .fv-monaco {
   width: 100%;
   height: 100%;
+}
+.fv-doc {
+  position: absolute;
+  inset: 0;
 }
 .fv-state {
   display: flex;

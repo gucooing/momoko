@@ -19,6 +19,7 @@
 - **能配第三方 API**：设置 › 模型供应商里「本机登录」和「第三方接口」分开列，每个 Agent 选默认账户；会话里模型菜单最上面选用哪个账户。
 
 **接法**
+- **只用 Agent 原生的能力**：附件、模式、退回这些都照 Agent 自己客户端的做法接；Agent 本来不支持的功能不由 Momoko 另外补（比如 Codex 不能按消息还原文件，就不给它拍文件快照）。
 - **有自己接口的用自己的**：Claude Code 走 Go 写的 Agent SDK 客户端（不要 Node），Codex 走 codex app-server。没有自己接口的（Gemini CLI、现有的 Antigravity、设置里自己加的）走 ACP。
 - **两种不叠加**：有自己接法的不再加一层 ACP 兜底。迁移期间旧的 ACP 接法可以先留着，新接法跑稳后删掉，不长期并存。
 
@@ -93,7 +94,7 @@
 | 原型里的东西 | 对应 |
 |---|---|
 | 会话 | `thread/start`、`thread/resume`、`thread/fork`、`thread/list`、`thread/read`、`thread/name/set`、`thread/archive` |
-| 退回对话 | `thread/revert`（不动文件，文件用 Momoko 自己的检查点还原）。`thread/rollback` 已经去掉了 |
+| 退回对话 | `thread/revert`（只退回对话，不动文件；Codex 不能还原文件，Momoko 也不补）。`thread/rollback` 已经去掉了 |
 | 发消息、补话、打断 | `turn/start`、`turn/steer`（要带 `expectedTurnId`）、`turn/interrupt` |
 | 批准卡片 | `item/commandExecution/requestApproval`、`item/fileChange/requestApproval`（允许、本会话都允许、拒绝、取消，命令还能改执行规则） |
 | 权限申请卡片 | `item/permissions/requestApproval`：给一部分网络或文件权限，范围是这一轮或整个会话 |
@@ -112,7 +113,7 @@
 | MCP、技能、钩子 | `mcpServerStatus/list`、`skills/list`、`hooks/list` |
 | 从别的 Agent 导入配置 | `externalAgentConfig/detect`、`externalAgentConfig/import`（会写进 Codex 自己的配置，所以只在用户点了才做） |
 
-**ACP**：`pkg/acp` 照旧，不能复刻、不能退回对话的 Agent 只能用 Momoko 的检查点还原文件。
+**ACP**：`pkg/acp` 照旧；协议里没有退回，ACP Agent 不能退回。
 
 ## 4. 实施顺序
 

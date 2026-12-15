@@ -59,8 +59,8 @@ export default defineConfig(({ mode }) => {
     build: {
       rollupOptions: {
         output: {
-          // 在外壳以外单独显示的页面：登录、初始化、公开页、主题编辑器、错误页
-          manualChunks: manualChunksFor(['login', 'initialize', 'public', 'theme-editor', 'exception', 'redirect']),
+          // 在外壳以外单独显示的页面：登录、初始化、公开页、主题编辑器、Agent 工作区的独立整页、错误页
+          manualChunks: manualChunksFor(['login', 'initialize', 'public', 'theme-editor', 'agent-workspace', 'exception', 'redirect']),
         },
       },
     },

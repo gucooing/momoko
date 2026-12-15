@@ -1,13 +1,15 @@
 <!-- 极简下划线标签（复用 tabsStore 逻辑，重写视觉）。仅 PC、且多于一个标签时显示（04 §5）。 -->
 <template>
   <div v-if="!menuStore.isMobile && themeStore.showTabs && tabsStore.tabs.length > 1" class="app-tabs">
-    <div class="app-tabs__scroll">
+    <TabStrip :items="items" :active="tabsStore.activePath || undefined" :label="t('tabStrip.pages')" @select="select" @close="closeKey">
       <button
         v-for="tab in tabsStore.tabs"
         :key="tab.fullPath"
         type="button"
+        role="tab"
         class="app-tab"
         :class="{ 'is-active': tab.fullPath === tabsStore.activePath }"
+        :aria-selected="tab.fullPath === tabsStore.activePath"
         v-prefetch="tab.fullPath"
         @click="go(tab)"
       >
@@ -21,11 +23,14 @@
           <component :is="menuStore.iconComponents['HOutline:XMarkIcon']" />
         </span>
       </button>
-    </div>
+    </TabStrip>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import TabStrip from '@/components/ui/TabStrip.vue'
 import { translateKnownText } from '@/locales'
 
 interface TabLike {
@@ -39,7 +44,19 @@ const menuStore = useMenuStore()
 const tabsStore = useTabsStore()
 const themeStore = useThemeStore()
 
+const { t } = useI18n()
 const tabLabel = (tab: TabLike) => translateKnownText(tab.title)
+/** 放不下时「全部标签」列表里的 */
+const items = computed(() => tabsStore.tabs.map((tab) => ({ key: tab.fullPath, label: tabLabel(tab), closable: tab.closable })))
+const byPath = (path: string) => tabsStore.tabs.find((tab) => tab.fullPath === path)
+const select = (path: string) => {
+  const tab = byPath(path)
+  if (tab) go(tab)
+}
+const closeKey = (path: string) => {
+  const tab = byPath(path)
+  if (tab) closeTab(tab)
+}
 const go = (tab: TabLike) => {
   if (tab.fullPath !== tabsStore.activePath) router.push(tab.fullPath)
 }
@@ -62,16 +79,9 @@ const closeTab = (tab: TabLike) => {
   border-bottom: 1px solid var(--el-border-color-light);
   overflow: hidden;
 }
-.app-tabs__scroll {
-  display: flex;
-  align-items: stretch;
-  gap: 2px;
-  height: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.app-tabs__scroll::-webkit-scrollbar {
-  display: none;
+.app-tabs {
+  --ts-gap: 2px;
+  --ts-align: stretch;
 }
 .app-tab {
   position: relative;
